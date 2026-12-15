@@ -1,0 +1,462 @@
+{
+  "config": {
+    "total_timesteps": 250000,
+    "n_envs": 4,
+    "seed": 0,
+    "elapsed_s": 48.009896457893774,
+    "sps": 5207.259720279923
+  },
+  "dev": {
+    "policy_name": "sb3_maskable_ppo_seed0",
+    "split_name": "dev",
+    "n_episodes": 200,
+    "wins": 198,
+    "losses": 2,
+    "truncations": 0,
+    "win_rate": 0.99,
+    "loss_rate": 0.01,
+    "truncation_rate": 0.0,
+    "avg_hp_loss_on_win": 26.616161616161616,
+    "avg_decisions": 15.26,
+    "per_encounter": {
+      "CUBEX_CONSTRUCT_NORMAL": {
+        "n": 16,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 21.9375,
+        "avg_decisions": 13.4375
+      },
+      "FLYCONID_NORMAL": {
+        "n": 16,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 31.875,
+        "avg_decisions": 17.625
+      },
+      "FOGMOG_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 35.86666666666667,
+        "avg_decisions": 17.066666666666666
+      },
+      "FUZZY_WURM_CRAWLER_WEAK": {
+        "n": 16,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 6.5,
+        "avg_decisions": 10.6875
+      },
+      "INKLETS_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 25.733333333333334,
+        "avg_decisions": 14.066666666666666
+      },
+      "MAWLER_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 21.466666666666665,
+        "avg_decisions": 12.4
+      },
+      "NIBBITS_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 44.4,
+        "avg_decisions": 20.333333333333332
+      },
+      "NIBBITS_WEAK": {
+        "n": 16,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 10.0,
+        "avg_decisions": 8.875
+      },
+      "OVERGROWTH_CRAWLERS": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 39.2,
+        "avg_decisions": 21.2
+      },
+      "RUBY_RAIDERS_NORMAL": {
+        "n": 15,
+        "win_rate": 0.8666666666666667,
+        "loss_rate": 0.13333333333333333,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 42.0,
+        "avg_decisions": 17.8
+      },
+      "SHRINKER_BEETLE_WEAK": {
+        "n": 16,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 3.125,
+        "avg_decisions": 9.0
+      },
+      "SLIMES_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 36.333333333333336,
+        "avg_decisions": 24.866666666666667
+      },
+      "VINE_SHAMBLER_NORMAL": {
+        "n": 15,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 33.6,
+        "avg_decisions": 12.133333333333333
+      }
+    },
+    "sample_failures": [
+      {
+        "seed": 1101,
+        "encounter": "RUBY_RAIDERS_NORMAL",
+        "initial_hp": 80,
+        "reward_mode": "sparse",
+        "actions": [
+          2,
+          2,
+          2,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          3,
+          5,
+          1,
+          1,
+          0,
+          2,
+          2,
+          0
+        ],
+        "snapshot_hashes": [
+          "c46afec09a26b1a4",
+          "5c324e7f4dfbaa65",
+          "a03b32851f003213",
+          "d0dc7e4e65426333",
+          "c006a6c4156e39eb",
+          "b5dea139a65da978",
+          "165dfabcd6461f62",
+          "1a55c6d69ad28a8c",
+          "fa535fd19cc61ca3",
+          "98ef1a90886c5d0c",
+          "513297348ef8b174",
+          "54d0efad6ede0656",
+          "cdc480b58535abcf",
+          "b93adeea18dbe001",
+          "e8b56c50aa7fbaa6",
+          "c182fd1a73836b9a",
+          "9040fafac5c4409b",
+          "00750e204bec5f06"
+        ],
+        "status": "lost",
+        "truncated": false,
+        "steps": 17,
+        "final_hp": 0,
+        "hp_loss": 80,
+        "total_reward": -1.0,
+        "error": null,
+        "first_anomaly_step": 17
+      },
+      {
+        "seed": 1153,
+        "encounter": "RUBY_RAIDERS_NORMAL",
+        "initial_hp": 80,
+        "reward_mode": "sparse",
+        "actions": [
+          1,
+          3,
+          0,
+          7,
+          7,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          1,
+          2,
+          3
+        ],
+        "snapshot_hashes": [
+          "06fcc16324abd39c",
+          "05b6a2e02e4b34d6",
+          "0aafb307ef50714a",
+          "36516c3bc4688354",
+          "b932887d771b4f3b",
+          "e3d0a2a048e0d057",
+          "57c12c4c8f4b0ca8",
+          "d8453ad7609cfdba",
+          "704c7f7f299959ce",
+          "c37837f47bf5f8e6",
+          "d3b757715a55550c",
+          "bf56876d5e149baa",
+          "f05af8aa16c1d1ba",
+          "49ba72e6b8fc86d5",
+          "6b84469ce8a671ab",
+          "525716dfec2bfaee",
+          "21eca03d766cd3ed",
+          "5a6443b0afb6ddff"
+        ],
+        "status": "lost",
+        "truncated": false,
+        "steps": 17,
+        "final_hp": 0,
+        "hp_loss": 80,
+        "total_reward": -1.0,
+        "error": null,
+        "first_anomaly_step": 17
+      }
+    ]
+  },
+  "test": {
+    "policy_name": "sb3_maskable_ppo_seed0",
+    "split_name": "test",
+    "n_episodes": 500,
+    "wins": 499,
+    "losses": 1,
+    "truncations": 0,
+    "win_rate": 0.998,
+    "loss_rate": 0.002,
+    "truncation_rate": 0.0,
+    "avg_hp_loss_on_win": 28.06813627254509,
+    "avg_decisions": 15.426,
+    "per_encounter": {
+      "CUBEX_CONSTRUCT_NORMAL": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 26.23076923076923,
+        "avg_decisions": 13.41025641025641
+      },
+      "FLYCONID_NORMAL": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 31.358974358974358,
+        "avg_decisions": 17.256410256410255
+      },
+      "FOGMOG_NORMAL": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 34.717948717948715,
+        "avg_decisions": 16.94871794871795
+      },
+      "FUZZY_WURM_CRAWLER_WEAK": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 3.0,
+        "avg_decisions": 9.794871794871796
+      },
+      "INKLETS_NORMAL": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 21.31578947368421,
+        "avg_decisions": 14.18421052631579
+      },
+      "MAWLER_NORMAL": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 24.57894736842105,
+        "avg_decisions": 13.0
+      },
+      "NIBBITS_NORMAL": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 42.13157894736842,
+        "avg_decisions": 20.36842105263158
+      },
+      "NIBBITS_WEAK": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 10.282051282051283,
+        "avg_decisions": 8.615384615384615
+      },
+      "OVERGROWTH_CRAWLERS": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 42.078947368421055,
+        "avg_decisions": 22.0
+      },
+      "RUBY_RAIDERS_NORMAL": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 50.0,
+        "avg_decisions": 17.92105263157895
+      },
+      "SHRINKER_BEETLE_WEAK": {
+        "n": 39,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 4.615384615384615,
+        "avg_decisions": 9.41025641025641
+      },
+      "SLIMES_NORMAL": {
+        "n": 38,
+        "win_rate": 0.9736842105263158,
+        "loss_rate": 0.02631578947368421,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 43.24324324324324,
+        "avg_decisions": 25.894736842105264
+      },
+      "VINE_SHAMBLER_NORMAL": {
+        "n": 38,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 33.26315789473684,
+        "avg_decisions": 12.18421052631579
+      }
+    },
+    "sample_failures": [
+      {
+        "seed": 2323,
+        "encounter": "SLIMES_NORMAL",
+        "initial_hp": 80,
+        "reward_mode": "sparse",
+        "actions": [
+          7,
+          7,
+          0,
+          0,
+          4,
+          7,
+          2,
+          0,
+          2,
+          1,
+          1,
+          0,
+          7,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          0
+        ],
+        "snapshot_hashes": [
+          "d9f35479b1c19f15",
+          "5820b39d517075f5",
+          "fff07171e7028670",
+          "0b5e3c7e2b459c81",
+          "9f293d223a64174e",
+          "fc50543fd4ee2247",
+          "d0475b28bb2454fa",
+          "d93d43d7bd732c72",
+          "3744c13fd8e6eeb7",
+          "353e885c5091ccb6",
+          "6dfcb06819fdcea9",
+          "ee0618fb4b21f6a4",
+          "0a6a8550eb4c6a38",
+          "77bd2188eae367f7",
+          "e4c6e33c7c0294c6",
+          "cd4794f27860c43e",
+          "5a8facdd57081111",
+          "72e12937ee48f8b5",
+          "45c88918628b42af",
+          "e7f1b1d995e55115",
+          "6505fa7a46ed79c8",
+          "b5f50f50ef23f86c",
+          "b82878f5406b567d",
+          "82c984e12126b8b9"
+        ],
+        "status": "lost",
+        "truncated": false,
+        "steps": 23,
+        "final_hp": 0,
+        "hp_loss": 80,
+        "total_reward": -1.0,
+        "error": null,
+        "first_anomaly_step": 23
+      }
+    ]
+  },
+  "unseen_encounters": {
+    "policy_name": "sb3_maskable_ppo_seed0",
+    "split_name": "unseen_encounters",
+    "n_episodes": 300,
+    "wins": 300,
+    "losses": 0,
+    "truncations": 0,
+    "win_rate": 1.0,
+    "loss_rate": 0.0,
+    "truncation_rate": 0.0,
+    "avg_hp_loss_on_win": 27.12,
+    "avg_decisions": 16.023333333333333,
+    "per_encounter": {
+      "SLIMES_WEAK": {
+        "n": 100,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 12.33,
+        "avg_decisions": 13.4
+      },
+      "SLITHERING_STRANGLER_NORMAL": {
+        "n": 100,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 33.66,
+        "avg_decisions": 18.24
+      },
+      "SNAPPING_JAXFRUIT_NORMAL": {
+        "n": 100,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 35.37,
+        "avg_decisions": 16.43
+      }
+    },
+    "sample_failures": []
+  }
+}

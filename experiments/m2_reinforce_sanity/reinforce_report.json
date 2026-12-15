@@ -1,0 +1,136 @@
+{
+  "checks": {
+    "max_invalid_prob": 0.0,
+    "max_valid_logit_diff_under_padding_mutation": 0.0,
+    "value_diff_under_padding_mutation": 0.0,
+    "max_invalid_grad": 0.0,
+    "max_value_head_grad_from_policy": 0.0,
+    "log_prob_before": -1.7915914058685303,
+    "log_prob_after_pos_step": -1.7455061674118042,
+    "log_prob_after_neg_step": -1.7905353307724
+  },
+  "config": {
+    "episodes": 800,
+    "batch_episodes": 16,
+    "lr": 0.003,
+    "gamma": 0.99,
+    "entropy_coef": 0.01,
+    "seed": 0
+  },
+  "history": [
+    {
+      "episode": 80,
+      "total_steps": 1701,
+      "batch_win_rate": 0.6875,
+      "entropy": 1.278641700744629,
+      "loss": 0.009291267022490501,
+      "grad_norm": 0.06640442460775375,
+      "elapsed_s": 0.9936540829949081
+    },
+    {
+      "episode": 160,
+      "total_steps": 3380,
+      "batch_win_rate": 0.9375,
+      "entropy": 1.1700845956802368,
+      "loss": -0.06382891535758972,
+      "grad_norm": 0.18831299245357513,
+      "elapsed_s": 1.8959577500354499
+    },
+    {
+      "episode": 240,
+      "total_steps": 4923,
+      "batch_win_rate": 1.0,
+      "entropy": 1.0094090700149536,
+      "loss": -0.1029680073261261,
+      "grad_norm": 0.2415722757577896,
+      "elapsed_s": 2.7399058749433607
+    },
+    {
+      "episode": 320,
+      "total_steps": 6243,
+      "batch_win_rate": 1.0,
+      "entropy": 0.8530561923980713,
+      "loss": -0.12329315394163132,
+      "grad_norm": 0.22892343997955322,
+      "elapsed_s": 3.4489407499786466
+    },
+    {
+      "episode": 400,
+      "total_steps": 7487,
+      "batch_win_rate": 1.0,
+      "entropy": 0.726895809173584,
+      "loss": -0.039052240550518036,
+      "grad_norm": 0.0710851401090622,
+      "elapsed_s": 4.116444542072713
+    },
+    {
+      "episode": 480,
+      "total_steps": 8660,
+      "batch_win_rate": 1.0,
+      "entropy": 0.686424195766449,
+      "loss": -0.15132588148117065,
+      "grad_norm": 0.18149162828922272,
+      "elapsed_s": 4.748484957963228
+    },
+    {
+      "episode": 560,
+      "total_steps": 9808,
+      "batch_win_rate": 1.0,
+      "entropy": 0.6488184928894043,
+      "loss": -0.16119182109832764,
+      "grad_norm": 0.14114896953105927,
+      "elapsed_s": 5.3634027920197695
+    },
+    {
+      "episode": 640,
+      "total_steps": 10935,
+      "batch_win_rate": 1.0,
+      "entropy": 0.5901297330856323,
+      "loss": -0.0662679523229599,
+      "grad_norm": 0.08176920562982559,
+      "elapsed_s": 5.983772791922092
+    },
+    {
+      "episode": 720,
+      "total_steps": 12023,
+      "batch_win_rate": 1.0,
+      "entropy": 0.5362250804901123,
+      "loss": -0.023447412997484207,
+      "grad_norm": 0.11332278698682785,
+      "elapsed_s": 6.600809708004817
+    },
+    {
+      "episode": 800,
+      "total_steps": 13123,
+      "batch_win_rate": 1.0,
+      "entropy": 0.5447511672973633,
+      "loss": -0.08490686118602753,
+      "grad_norm": 0.08957850188016891,
+      "elapsed_s": 7.190017458051443
+    }
+  ],
+  "eval_sanity_small": {
+    "policy_name": "reinforce_seed0",
+    "split_name": "sanity_small",
+    "n_episodes": 100,
+    "wins": 100,
+    "losses": 0,
+    "truncations": 0,
+    "win_rate": 1.0,
+    "loss_rate": 0.0,
+    "truncation_rate": 0.0,
+    "avg_hp_loss_on_win": 20.12,
+    "avg_decisions": 13.53,
+    "per_encounter": {
+      "CUBEX_CONSTRUCT_NORMAL": {
+        "n": 100,
+        "win_rate": 1.0,
+        "loss_rate": 0.0,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 20.12,
+        "avg_decisions": 13.53
+      }
+    },
+    "sample_failures": []
+  }
+}

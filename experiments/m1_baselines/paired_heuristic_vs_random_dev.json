@@ -1,0 +1,35 @@
+{
+  "policy_a": "heuristic_lethal_defend",
+  "policy_b": "random_legal",
+  "split": "dev",
+  "win_rate_a": 0.69,
+  "win_rate_b": 0.42,
+  "paired_win_rate_diff": {
+    "mean": 0.27,
+    "ci95_low": 0.2,
+    "ci95_high": 0.3401249999999982,
+    "normal_ci95_low": 0.19955006909996936,
+    "normal_ci95_high": 0.3404499309000307,
+    "se": 0.03594384229593402,
+    "n": 200
+  },
+  "joint_wins_count": 78,
+  "paired_hp_loss_diff_on_joint_wins": {
+    "mean": -24.846153846153847,
+    "ci95_low": -28.692307692307693,
+    "ci95_high": -20.871794871794872,
+    "normal_ci95_low": -28.727137733430045,
+    "normal_ci95_high": -20.96516995887765,
+    "se": 1.9800938200388767,
+    "n": 78
+  },
+  "paired_decisions_diff": {
+    "mean": 9.93,
+    "ci95_low": 8.345,
+    "ci95_high": 11.5,
+    "normal_ci95_low": 8.332392605256631,
+    "normal_ci95_high": 11.527607394743368,
+    "se": 0.8151058136445758,
+    "n": 200
+  }
+}
