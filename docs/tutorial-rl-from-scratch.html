@@ -1105,6 +1105,113 @@
     .gloss-card.rl { border-top-color: var(--accent-2); }
     .gloss-card .tip-tactic { margin-top: 8px; }
 
+    /* Player-friendly Homepage Journey & Stage 7 Sub-areas */
+    .journey-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 1.2rem 0 2rem;
+    }
+    .journey-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-2);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .journey-card.clickable:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border));
+    }
+    .journey-card.lab {
+      border-left-color: var(--accent);
+    }
+    .journey-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .journey-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .journey-title-wrap h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--text-strong);
+    }
+    .journey-cols {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .journey-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+    .journey-box.result {
+      border-top: 2px solid var(--accent-2);
+    }
+    .journey-box.strategy {
+      border-top: 2px solid var(--gold);
+    }
+    .jbox-kicker {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      color: var(--accent-2);
+    }
+    .journey-box.strategy .jbox-kicker {
+      color: var(--gold);
+    }
+    .subarea-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .subarea-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13.3px;
+      line-height: 1.6;
+    }
+    .subarea-card.done {
+      border-color: color-mix(in srgb, var(--accent-2) 50%, var(--border));
+      background: color-mix(in srgb, var(--accent-2-soft) 45%, var(--surface));
+    }
+    .subarea-card h4 {
+      margin: 4px 0 6px;
+      font-family: var(--serif);
+      font-size: 0.98rem;
+      color: var(--text-strong);
+    }
+    .subarea-card p {
+      margin: 0 0 6px;
+      font-size: 13.2px;
+      line-height: 1.58;
+      color: var(--text);
+    }
+    .subarea-card p:last-child { margin-bottom: 0; }
+
     /* Responsive */
     @media (max-width: 980px) {
       .page-grid { grid-template-columns: minmax(0, 720px); }
@@ -1112,7 +1219,7 @@
     }
     @media (max-width: 680px) {
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-      .roadmap-grid, .glossary-grid, .pager, .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
+      .roadmap-grid, .glossary-grid, .pager, .slider-grid, .arena, .reward-readout, .journey-cols, .subarea-grid { grid-template-columns: 1fr; }
       .mask-row { grid-template-columns: 28px 130px 1fr 50px; }
       .mask-row .hide-sm { display: none; }
     }
@@ -1128,7 +1235,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–6 已完成 / 共 7 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–6 + 7A 已完成 / 共 7 阶段</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1144,6 +1251,7 @@
       <button class="tab-pill" data-tab="stage4" type="button"><span class="tab-dot"></span>Stage 4 · 第一幕整局</button>
       <button class="tab-pill" data-tab="stage5" type="button"><span class="tab-dot"></span>Stage 5 · 宏观 RL</button>
       <button class="tab-pill" data-tab="stage6" type="button"><span class="tab-dot"></span>Stage 6 · 三幕打通</button>
+      <button class="tab-pill" data-tab="stage7" type="button"><span class="tab-dot"></span>Stage 7 · 优化实验室</button>
       <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
       <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
     </div>
@@ -1152,14 +1260,14 @@
   <div class="hero-wrap" id="hero-wrap">
   <div class="lang-pane" data-lang="zh">
   <section class="hero">
-    <div class="hero-kicker">Reinforcement Learning From Scratch</div>
-    <h1>手把手用《杀戮尖塔 2》<br />从零写一个强化学习战斗 AI</h1>
+    <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
+    <h1>手把手教一个 AI 学会玩<br />《杀戮尖塔 2》</h1>
     <p class="hero-sub">
-      假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
+      哪怕你完全没学过强化学习（RL），只要玩过《杀戮尖塔》，就能看懂我们是如何分 <strong>7 个阶段</strong> 把一个“连打击和防御都分不清”的随机模型，一步步训练成能打赢精英 Boss、会运营卡组、能跑在游戏旁给出毫秒级出牌建议、并打通全部三幕的尖塔 AI。
     </p>
     <div class="hero-meta">
-      <span><strong>覆盖进度：</strong>Stage 1–6（第一幕 77.1% → 三幕全流程 0 崩溃跑通 &amp; 瓶颈定位）</span>
-      <span><strong>阅读时间：</strong>约 50 分钟</span>
+      <span><strong>当前进度：</strong>Stage 1–6 全通 · Stage 7 优化实验室（7A 已完成，7B–7D 推进中）</span>
+      <span><strong>阅读方式：</strong>首页看懂全局策略，点进各 Stage 看代码、Loss 与排错</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1170,33 +1278,33 @@
   <section class="kpi-strip" aria-label="核心实验指标">
     <div class="kpi-card">
       <div class="kpi-val teal">100.0%</div>
-      <div class="kpi-label">Stage 1 盲测胜率<br />500 局（省血 -9.33 HP）</div>
+      <div class="kpi-label">Stage 1 初始卡组胜率<br />500 场小怪全胜（省血 9.3 HP）</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">90.4%</div>
-      <div class="kpi-label">Stage 2 盲测总胜率<br />含精英 92.7% / Boss 76.7%</div>
+      <div class="kpi-label">Stage 2 全卡池战斗胜率<br />精英 92.7% · Boss 76.7%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val teal">77.1%</div>
-      <div class="kpi-label">Stage 5 第一幕整局通关率<br />140 盲测（+41.4% vs 规则宏观）</div>
+      <div class="kpi-label">Stage 5 第一幕整局通关<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.226 ms</div>
-      <div class="kpi-label">Stage 3 C# 端到端 P95 延迟<br />120/120 快照 Python↔C# 100% 对齐</div>
+      <div class="kpi-val">75.0%</div>
+      <div class="kpi-label">Stage 7A 二幕 Hive 战斗<br />+5.0% 独立提升 · 0.205 ms 推理</div>
     </div>
   </section>
   </div>
 
   <div class="lang-pane" data-lang="en">
   <section class="hero">
-    <div class="hero-kicker">Reinforcement Learning From Scratch</div>
-    <h1>Building a Slay the Spire 2<br />Combat AI with RL from Scratch</h1>
+    <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
+    <h1>Teaching an AI to Play<br />Slay the Spire 2 from Scratch</h1>
     <p class="hero-sub">
-      Assuming the combat simulator is ready, this hands-on Wiki walks step-by-step from modeling card combat as a masked POMDP to baselines, deterministic replay, REINFORCE gradient checks, MaskablePPO, custom PyTorch PPO + GAE, Embedding + DeepSets + Attention, reward ablations, and sub-millisecond ONNX inference.
+      Even if you have never studied reinforcement learning (RL), if you know Slay the Spire, you can follow our <strong>7-stage journey</strong> — turning a random clicker into an AI that beats Elites &amp; Bosses, drafts lean decks, runs live alongside the game in 0.2 ms, and completes full 3-Act runs.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–6 (Act 1 77.1% → Full 3-Act E2E Pipeline &amp; Bottleneck Audit)</span>
-      <span><strong>Read time:</strong> ~50 min</span>
+      <span><strong>Progress:</strong> Stages 1–6 Done · Stage 7 Optimization Lab (7A Done, 7B–7D Next)</span>
+      <span><strong>How to Read:</strong> Start here for the plain-English game view; click any Stage for code, math &amp; debug logs</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1207,19 +1315,19 @@
   <section class="kpi-strip" aria-label="Key Experiment Metrics">
     <div class="kpi-card">
       <div class="kpi-val teal">100.0%</div>
-      <div class="kpi-label">Stage 1 Blind Test Win Rate<br />500 fights (-9.33 HP vs Heuristic)</div>
+      <div class="kpi-label">Stage 1 Starter-Deck Wins<br />500/500 Act 1 fights (-9.3 HP lost)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">90.4%</div>
-      <div class="kpi-label">Stage 2 Blind Test Win Rate<br />Elites 92.7% · Bosses 76.7%</div>
+      <div class="kpi-label">Stage 2 Full-Pool Combat<br />Elites 92.7% · Bosses 76.7%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val teal">77.1%</div>
-      <div class="kpi-label">Stage 5 Act 1 Clear Rate<br />140 blind runs (+41.4% vs Heuristic)</div>
+      <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.226 ms</div>
-      <div class="kpi-label">Stage 3 C# E2E P95 Latency<br />120/120 Python↔C# 100% Top-3 parity</div>
+      <div class="kpi-val">75.0%</div>
+      <div class="kpi-label">Stage 7A Act 2 Hive Combat<br />+5.0% standalone · 0.205 ms P95</div>
     </div>
   </section>
   </div>
@@ -1235,80 +1343,197 @@
       <!-- ==================== VIEW: OVERVIEW ==================== -->
       <section class="wiki-view active" data-view="overview">
       <div class="lang-pane" data-lang="zh">
-      <!-- ROADMAP OVERVIEW -->
-      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 7 个演进阶段</h2>
+      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>7 个阶段：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
       <p>
-        这份 Wiki 写给<strong>熟悉《杀戮尖塔 2》但对强化学习还不算熟</strong>的读者。我们把整套工程拆成 <strong>7 个递进阶段</strong>，每个阶段只解决一个清晰的核心问题——先讲清<strong>数据从哪来</strong>与<strong>用了什么模型/工程技术</strong>，再展开代码、Loss、排错与实测对照。
+        这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，再按一个个具体短板（Stage 7A / 7B / 7C / 7D）逐项开刀提分。
       </p>
 
-      <div class="roadmap-grid">
-        <div class="stage-card done clickable" data-jump="stage1">
-          <div class="stage-head">
-            <span class="stage-label">Stage 1</span>
+      <div class="journey-list">
+        <!-- Stage 1 -->
+        <div class="journey-card clickable" data-jump="stage1">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 1</span>
+              <h3>新手村练基本功：初始 10 张牌 × 第一幕普通怪</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>最小闭环：初始卡组 × 第一幕普通战斗</h4>
-          <p>在极受控的卡池（初始 10 张牌 + 燃烧之血）与 16 个普通怪池里，从零跑通 POMDP 编码、严格动作掩码、评测回放、REINFORCE / MaskablePPO / 手写 PPO+GAE、掉血惩罚消融与 ONNX 导出。</p>
-          <div class="stage-cta">进入 Stage 1 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              只用铁甲战士初始的 5 打击 + 4 防御 + 1 痛击，面对第一幕 16 种普通怪（含 3 种训练时从未见过的新怪）：<strong>500 场盲测 100.0% 全胜</strong>，打完每场平均只掉 <strong>6.2 血</strong>（比手写规则少掉 9.3 血，几乎每场靠初始遗物「燃烧之血」直接回满）。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：我们到底教 AI 学了什么策略？</span>
+              <strong>最核心的单场出牌直觉</strong>：① 什么时候先打「痛击」挂易伤再补打击更赚；② 敌人要打 16 点伤害时，该老实叠甲还是直接斩杀抢血；③ 多怪同场时先集火哪只最能减少下回合挨打；④ 赢下战斗还不够，还要<strong>尽量少掉血</strong>。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 1 技术细节与对局回放 →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage2">
-          <div class="stage-head">
-            <span class="stage-label">Stage 2</span>
+        <!-- Stage 2 -->
+        <div class="journey-card clickable" data-jump="stage2">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 2</span>
+              <h3>放开全卡池打硬仗：85 张红卡 + 遗物 + 药水 + 精英与 Boss</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>复杂战斗：全卡池 / 遗物 / 药水 / 精英与 Boss</h4>
-          <p>放开全部 85 张铁甲战士卡牌（含升级）、126 件遗物、48 种药水、残血开局与战斗内选牌弹窗（Choice），覆盖精英与 Boss；升级为 Embedding + DeepSets + 敌人多头自注意力架构（344K 参数）。</p>
-          <div class="stage-cta">进入 Stage 2 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              覆盖铁甲战士全部 85 张卡牌（含升级）、126 件遗物、48 种药水、残血开局与全部第一幕精英/Boss：<strong>600 场盲测总胜率 90.4%</strong>（普通怪 96.7%、<strong>精英 92.7%</strong>、<strong>Boss 76.7%</strong>），远超常规规则脚本（67.5%）。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：我们到底教 AI 学了什么策略？</span>
+              <strong>复杂构筑与临场配合</strong>：① 看懂不同流派怎么联动（力量翻倍、格挡保底、抽牌过牌、消耗联动）；② 面对「从手牌/弃牌堆选一张牌升级/弃掉/消耗」的战斗弹窗时，懂得挑最关键的那张牌；③ 残血进 Boss 房时知道什么时候交药水续命或斩杀。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 2 网络架构与 Boss 战回放 →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage3">
-          <div class="stage-head">
-            <span class="stage-label">Stage 3</span>
+        <!-- Stage 3 -->
+        <div class="journey-card clickable" data-jump="stage3">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 3</span>
+              <h3>实机上屏：只读 Mod + 置顶悬浮出牌建议窗</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>实机落地：只读 C# Mod + Avalonia 桌面端 ONNX 建议窗</h4>
-          <p>用 .NET 11 + Avalonia 12 + ONNX Runtime 1.32 建成跨平台置顶小窗与只读 Mod；120 个真实快照 Python↔C# 13 张张量与 Top-3 100% 对齐，端到端 P95 仅 0.226 ms，已完成 osx-arm64 / win-x64 双端打包。</p>
-          <div class="stage-cta">进入 Stage 3 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              建成不修改游戏逻辑的只读 C# Mod 与桌面置顶小窗（已打通 macOS arm64 与 Windows x64 独立安装包）：从读取真实游戏状态到给出 Top-3 出牌推荐仅需 <strong>0.226 毫秒</strong>（P95），120 份实盘快照与训练端推荐 <strong>100% 完全一致</strong>。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：这一步在游戏里做了什么？</span>
+              <strong>这一阶段不教新策略，而是把 AI 变成你的“场边副驾驶”</strong>：你正常手打游戏，它实时盯住你的血量、手牌、敌人意图和遗物，瞬间在屏幕角落报出“我建议你先打这张（概率 78%）”，不自动代打、不改存档。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 3 实机架构与双端对齐验证 →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage4">
-          <div class="stage-head">
-            <span class="stage-label">Stage 4</span>
+        <!-- Stage 4 -->
+        <div class="journey-card clickable" data-jump="stage4">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 4</span>
+              <h3>跨战斗算大账：打通整趟第一幕（从 1 层到 Boss）</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>第一幕整局闭环与跨战斗桥接（Ironclad A0）</h4>
-          <p>接通真实 <code>sts2-core::Run</code> 整局流程（Neow/地图/战斗/奖励/营火/商店/事件），固定规则宏观，同 140 盲测种子量化战斗策略 + 跨战斗省血与药水保留的真实通关率增益（7.1% → 35.7%）。</p>
-          <div class="stage-cta">进入 Stage 4 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              接通完整的 Neow 赐福 → 选路线 → 战斗 → 战利品 → 营火 → 商店 → Boss 流程。在选牌与路线全用简单固定规则的前提下，140 局盲测第一幕通关率从普通规则战斗的 <strong>7.1%</strong> → 仅看输赢的 AI <strong>19.3%</strong> → 懂省血+留药的 AI <strong>35.7%</strong>。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：我们到底教 AI 学了什么策略？</span>
+              <strong>把“单场赢”变成“爬塔能活到最后”</strong>：① <strong>跨战斗省血意识</strong>——这局多贪 10 点血，两层后遇精英就直接暴毙；② <strong>药水资源管理</strong>——普通小怪房哪怕会多掉一点血也绝不乱喝好药，把药水攒给精英和幕底 Boss。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 4 跨战斗消融实验 →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage5">
-          <div class="stage-head">
-            <span class="stage-label">Stage 5</span>
+        <!-- Stage 5 -->
+        <div class="journey-card clickable" data-jump="stage5">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 5</span>
+              <h3>学会整局运营：抓牌跳过、选路线、营火与商店</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>宏观决策 RL：选牌、路线、营火、商店与事件</h4>
-          <p>训练 <code>MacroCandidateActorCritic</code>（196K 参数），按「选牌 → +路线/营火 → 全宏观」三档递增 + BC 预热 vs 纯从零 PPO 消融；第一幕盲测通关率从 35.7% 暴涨至 <strong>77.1%</strong>（+41.4%），并导出 784 KB Macro ONNX（0.12 ms）。</p>
-          <div class="stage-cta">进入 Stage 5 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              同 140 粒盲测种子，让 AI 自己接管战斗之外的运营决策后，第一幕整局通关率从 <strong>35.7% 暴涨至 77.1%（+41.4%）</strong>，同时整局平均卡组从臃肿的 22+ 张瘦身到 <strong>~16 张</strong>，宏观推理仅 0.12 毫秒。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：我们到底教 AI 学了什么策略？</span>
+              <strong>真正的大局观（构筑与运营）</strong>：① <strong>克制抓牌、果断跳过</strong>——烂牌拿多了会稀释关键牌导致鬼抽；② <strong>读地图挑路线</strong>——血厚去打精英赚遗物，血残绕道找营火保命；③ <strong>营火与商店权衡</strong>——什么时候回血、什么时候锻造、攒钱买什么遗物/删什么牌。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 5 宏观决策训练与能力边界审计 →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage6">
-          <div class="stage-head">
-            <span class="stage-label">Stage 6</span>
+        <!-- Stage 6 -->
+        <div class="journey-card clickable" data-jump="stage6">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 6</span>
+              <h3>跑通完整三幕：第一幕 → 第二幕 → 第三幕端到端基线</h3>
+            </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>三幕全流程打通（Act 1 → Act 2 → Act 3 端到端基线）</h4>
-          <p>完整打通 Overgrowth → Hive → Glory → The Architect 三幕闭环（0% 崩溃/截断，100 局仅需 2.6 秒），锁死 100 盲测三幕种子并精准定位 Act 2 死因（65% 死在未见二幕怪 + 仅 0.5 张升级牌）。</p>
-          <div class="stage-cta">进入 Stage 6 教程 →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">游戏里达到的实际效果</span>
+              完整跑通三幕（过度生长 → 蜂巢 → 荣光 → 建筑师终局），<strong>0% 崩溃、0% 卡死</strong>，100 局盲测全流程仅需 2.6 秒。锁定 100 粒三幕盲测种子作为统一考场，测出初始三幕基线：<strong>过一幕 70%、过二幕 5%–6%、三幕全通 0%–1%</strong>。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">玩家视角：这一步在游戏里学/查出了什么？</span>
+              先让 AI 完整走完一整局真正的三幕爬塔，并给“为什么卡死在第二幕（65% 阵亡）”拍 X 光：它能靠一幕基本功进二幕，但<strong>从未见过二/三幕的高血量怪物和 Boss 机制</strong>，且进二幕时卡组太弱（平均只升级了 <strong>0.5 张牌</strong>，还留着 4.3 张基础打击）。
+            </div>
+          </div>
+          <div class="stage-cta">查看 Stage 6 三幕通关漏斗与死因解剖 →</div>
         </div>
 
-        <div class="stage-card upcoming" style="grid-column: 1 / -1;">
-          <div class="stage-head">
-            <span class="stage-label">Stage 7</span>
-            <span class="stage-pill next">下一步 · 专项优化实验室（7A / 7B / 7C / 7D）</span>
+        <!-- Stage 7 with explicit Sub-areas -->
+        <div class="journey-card lab clickable" data-jump="stage7">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label" style="color:var(--accent);">Stage 7</span>
+              <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D）</h3>
+            </div>
+            <span class="stage-pill next">进行中 · 7A 已完成 ✓</span>
           </div>
-          <h4>Case-by-Case 专项优化实验室（同 100 三幕盲测种子逐项测 Δ 收益）</h4>
-          <p>在三幕跑通基线上逐项开小节做 A/B 提分：<strong>7A · Act 2/3 多幕战斗 RL 微调</strong> → <strong>7B · 公平信息集限时搜索</strong>（已在第一幕验证 Boss +11.4%、整局 77.1%→86.4%）→ <strong>7C · <code>?</code> 问号事件语义编码</strong> → <strong>7D · 高进阶（A1–A10）与全 5 角色扩展</strong>。</p>
+          <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
+            三幕全流程跑通后，我们不再一锅炖大改，而是像职业玩家复盘一样<strong>把每个具体弱点单开一节</strong>，全部在同一套 <strong>100 粒三幕盲测种子</strong> 上做严格 A/B 对照，看每一项能力升级到底带来多少真实通关率提升：
+          </p>
+
+          <div class="subarea-grid">
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7A · 多幕战斗加练</span>
+                <span class="stage-pill done">已完成 ✓</span>
+              </div>
+              <h4>把战斗 AI 丢进二/三幕 38 种新怪里特训</h4>
+              <p><strong>教它学什么：</strong>适应二幕蜂巢和三幕荣光的高血量怪、多怪围攻与 4 费牌组节奏，同时不能把一幕基本功忘掉。</p>
+              <p><strong>实际效果：</strong>二幕 Hive 独立战斗胜率 <strong>70.0% → 75.0%（+5.0%）</strong>，一幕保持 <strong>89.0%</strong>；但三幕整局过二幕仍停在 <strong>5%–8%</strong>——这用硬数据证明了单练出牌不够，<strong>进二幕卡组太弱 + 看不懂新 Boss 机制</strong>才是更深瓶颈。</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7B · 关键回合多步前瞻</span>
+                <span class="stage-pill next">引擎就绪 · 下一项</span>
+              </div>
+              <h4>难打的战斗不再“一眼拍脑袋”，往后多算 2–3 步</h4>
+              <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。7B 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
+              <p><strong>已验证潜力：</strong>已在第一幕提前测通——210 场 Boss 战胜率 <strong>+11.4%</strong>，第一幕整局通关率 <strong>77.1% → 86.4%</strong>；即将放到 100 粒三幕种子实测。</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7C · 给 AI “配眼镜”看懂机制</span>
+                <span class="stage-pill">规划中</span>
+              </div>
+              <h4>真正读懂 <code>?</code> 问号事件 &amp; 二/三幕 Boss 专属状态</h4>
+              <p><strong>教它学什么：</strong>现在 AI 进 <code>?</code> 房间其实像个“文盲”（只看到第 1/2/3 个按钮，不知道谁给遗物谁掉血），而且看不懂二幕 Boss 的吞噬流沙（<code>Sandpit</code> / <code>FranticEscape</code>）和螃蟹狂怒（<code>CrabRage</code>）。7C 让它真正“看得见、读得懂”。</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7D · 中后期构筑 + 高进阶 &amp; 全角色</span>
+                <span class="stage-pill">规划中</span>
+              </div>
+              <h4>学会真正养出能打穿三幕的成型卡组，并扩展全游戏</h4>
+              <p><strong>教它学什么：</strong>教 AI 在一二幕积极<strong>锻造核心牌、删基础打击、抢 4 费 Boss 遗物和后期成长牌</strong>（解决目前进二幕平均只升级 0.5 张牌的短板），并把整套体系扩展到进阶 A1–A10 与全部 5 名角色。</p>
+            </div>
+          </div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A 实测数据与训练排错手记 →</div>
         </div>
       </div>
 
@@ -1320,7 +1545,7 @@
             <span class="stage-pill">强烈推荐</span>
           </div>
           <h4>RL 工程实战手册：调参、排错、切分与在线推理</h4>
-          <p>系统回答 4 个最真实的工程问题：一开始参数怎么定？Loss 出问题怎么查？RL 怎么做 Train/Dev/Test/Unseen 切分？Online Inference 怎么优化到 0.2 ms？</p>
+          <p>如果你读完首页想往深处学技术，这里系统回答 4 个最真实的工程问题：超参数怎么起步？Loss 崩了怎么查？RL 怎么做防泄露切分？ONNX 怎么压到 0.2 毫秒？</p>
           <div class="stage-cta" style="color:var(--accent);">打开工程手册 →</div>
         </div>
 
@@ -1335,98 +1560,213 @@
         </div>
       </div>
 
-      <h2 id="ch10"><span class="ch-num">Next · Stage 7 Optimization Lab</span>当前进度与仓库入口</h2>
-      <p>
-        现在我们已经跑通全部三幕端到端流程（Stage 1–6），并锁死了 100 个三幕盲测种子。接下来进入 <strong>Stage 7 专项优化实验室（7A / 7B / 7C / 7D）</strong>，按每个优化单独开节，实测每一步改动带来的三幕通关率净增量与延迟代价。
-      </p>
-      <div class="cta-card" style="margin-top:1.4rem;">
+      <h2 id="ch10"><span class="ch-num">Repo Entry Points</span>核心代码与实验产物入口</h2>
+      <div class="cta-card" style="margin-top:0.8rem;">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1–6 及已就绪的 7B 信息集搜索源码、报告与 ONNX 模型包均保存在本仓库中：</p>
+        <p style="margin-bottom:0;">Stage 1–6、Stage 7A 源码、报告、锁定盲测种子与 ONNX 模型包均保存在本仓库中：</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage6_3act_seeds.json</span>
-          <span class="cta-chip">python/sts2_rl/stage6/train_3act.py</span>
-          <span class="cta-chip">experiments/stage6_3act/summary.md</span>
-          <span class="cta-chip">experiments/stage6_3act_package/</span>
+          <span class="cta-chip">contracts/stage7a_combat_seeds.json</span>
+          <span class="cta-chip">python/sts2_rl/stage7_opt/train_7a_combat.py</span>
+          <span class="cta-chip">experiments/stage7a_multiact_eval/summary.md</span>
+          <span class="cta-chip">experiments/stage7a_combat_package/</span>
           <span class="cta-chip">python/sts2_rl/stage7_opt/infoset_search.py</span>
-          <span class="cta-chip">experiments/stage7a_search/summary.md</span>
         </div>
       </div>
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>Seven Progressive Stages of the Project</h2>
+      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · Player-First Map</span>7 Stages: How We Taught an AI to Play Slay the Spire 2</h2>
       <p>
-        This Wiki is written for readers who <strong>know Slay the Spire 2 well, even if they are new to reinforcement learning</strong>. We break the engineering journey into <strong>seven focused stages</strong> — each solving one clear question, starting with <strong>where the data comes from</strong> and <strong>what tech stack is used</strong> before diving into code, loss, debugging, and benchmarks.
+        You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and finally fix specific weaknesses one by one in our <strong>Stage 7 Optimization Lab (7A / 7B / 7C / 7D)</strong>.
       </p>
 
-      <div class="roadmap-grid">
-        <div class="stage-card done clickable" data-jump="stage1">
-          <div class="stage-head">
-            <span class="stage-label">Stage 1</span>
+      <div class="journey-list">
+        <!-- Stage 1 -->
+        <div class="journey-card clickable" data-jump="stage1">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 1</span>
+              <h3>Combat Basics: 10 Starter Cards × Act 1 Normal Mobs</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Minimal Closed Loop: Starter Deck × Act 1 Normal Combats</h4>
-          <p>In a tightly controlled card pool (10 starter cards + Burning Blood) across 16 Act 1 normal encounters, validate masked POMDP encoding, baselines, deterministic replay, REINFORCE / MaskablePPO / custom PyTorch PPO+GAE, HP-penalty ablation, and ONNX export.</p>
-          <div class="stage-cta">Open Stage 1 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              Using only Ironclad's 5 Strikes, 4 Defends, and 1 Bash against 16 Act 1 normal encounters (including 3 never seen during training): <strong>100.0% win rate across 500 blind fights</strong>, losing only <strong>6.2 HP/fight</strong> (9.3 HP cleaner than a hand-written rule bot — Burning Blood heals almost every fight back to full).
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Strategy Did the AI Actually Learn?</span>
+              <strong>Core turn-by-turn fundamentals:</strong> ① play Bash for Vulnerable before Strikes; ② know when to block incoming hits vs race for lethal; ③ focus-fire the deadliest enemy in multi-mob rooms; ④ don't just win — <strong>finish with maximum HP intact</strong>.
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 1 Deep Dive &amp; Replays →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage2">
-          <div class="stage-head">
-            <span class="stage-label">Stage 2</span>
+        <!-- Stage 2 -->
+        <div class="journey-card clickable" data-jump="stage2">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 2</span>
+              <h3>Full Card Pool &amp; Hard Fights: 85 Cards, Relics, Potions, Elites &amp; Bosses</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Complex Combat: Full Pool, Relics, Potions, Choices, Elites &amp; Bosses</h4>
-          <p>Open all 85 single-player Ironclad cards (with upgrades), 126 relics, 48 potions, chipped-HP starts, in-combat Choice prompts, plus Act 1 Elites and Bosses; upgrade to Embedding + DeepSets + Enemy Multi-Head Self-Attention (344K params).</p>
-          <div class="stage-cta">Open Stage 2 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              Across all 85 Ironclad cards (plus upgrades), 126 relics, 48 potions, chipped-HP starts, and Act 1 Elites/Bosses: <strong>90.4% overall win rate on 600 blind fights</strong> (Normals 96.7%, <strong>Elites 92.7%</strong>, <strong>Bosses 76.7%</strong>), crushing the rule baseline (67.5%).
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Strategy Did the AI Actually Learn?</span>
+              <strong>Synergy &amp; tactical judgment:</strong> ① pilot Strength, Block, Draw, and Exhaust combos; ② make smart picks on mid-combat popups ("choose a card to upgrade/exhaust/discard"); ③ decide when a chipped-HP Boss fight demands burning a life-saving potion.
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 2 Architecture &amp; Boss Replay →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage3">
-          <div class="stage-head">
-            <span class="stage-label">Stage 3</span>
+        <!-- Stage 3 -->
+        <div class="journey-card clickable" data-jump="stage3">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 3</span>
+              <h3>Live In-Game Copilot: Read-Only Mod + Floating Overlay</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Live Companion: Read-Only C# Mod + Avalonia ONNX Overlay</h4>
-          <p>Built cross-platform .NET 11 + Avalonia 12 always-on-top overlay + read-only C# Mod; 120/120 Python↔C# tensor &amp; Top-3 parity, 0.226 ms E2E P95 latency, and verified osx-arm64 / win-x64 standalone bundles.</p>
-          <div class="stage-cta">Open Stage 3 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              Shipped a read-only C# Mod + cross-platform always-on-top desktop overlay (macOS arm64 &amp; Windows x64 standalone builds): reads live combat state and returns Top-3 recommendations in <strong>0.226 ms (P95)</strong> with <strong>100% (120/120) exact parity</strong> against Python.
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Does This Add in the Game?</span>
+              <strong>No new strategy — pure real-time usability:</strong> you play the game yourself while the AI watches your hand, HP, enemy intents, and relics in real time and whispers its Top-3 recommended plays in the corner — zero auto-clicking, zero save edits.
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 3 Live Architecture &amp; Parity Audit →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage4">
-          <div class="stage-head">
-            <span class="stage-label">Stage 4</span>
+        <!-- Stage 4 -->
+        <div class="journey-card clickable" data-jump="stage4">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 4</span>
+              <h3>Thinking Beyond One Fight: Full Act 1 Cross-Combat Loop</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Act 1 Full-Run Closed Loop &amp; Cross-Combat Bridge (Ironclad A0)</h4>
-          <p>Connected the real <code>sts2-core::Run</code> engine (Neow, map, combats, rewards, rest sites, shops, events). Holding the macro heuristic fixed across 140 blind seeds, isolated HP preservation + potion conservation gains (7.1% → 35.7% Act 1 clear).</p>
-          <div class="stage-cta">Open Stage 4 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              Connected the full Act 1 loop (Neow → Map → Combats → Rewards → Campfires → Shops → Boss). Holding card drafting fixed to a simple rule bot across 140 blind seeds, Act 1 clear rate jumped from <strong>7.1%</strong> (rule combat) → <strong>19.3%</strong> (win-only AI) → <strong>35.7%</strong> (HP-saving + potion-conserving AI).
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Strategy Did the AI Actually Learn?</span>
+              <strong>Long-horizon resource discipline:</strong> ① <strong>protect your HP bar across floors</strong> (taking 10 careless damage in Floor 4 kills you at the Floor 8 Elite); ② <strong>hold potions in hallway fights</strong> so you enter Elites and the Act Boss armed.
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 4 Cross-Combat Ablations →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage5">
-          <div class="stage-head">
-            <span class="stage-label">Stage 5</span>
+        <!-- Stage 5 -->
+        <div class="journey-card clickable" data-jump="stage5">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 5</span>
+              <h3>Learning Macro Play: Card Drafting, Pathing, Campfires &amp; Shops</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Macro Decision RL: Card Picks, Pathing, Rests, Shops &amp; Events</h4>
-          <p>Trained <code>MacroCandidateActorCritic</code> (196K params) across 3 progressive tiers + BC vs Scratch PPO ablation. Blind Act 1 clear rate jumped from 35.7% to <strong>77.1%</strong> (+41.4%), with 784 KB Macro ONNX (0.12 ms P95).</p>
-          <div class="stage-cta">Open Stage 5 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              On the exact same 140 blind seeds, letting an RL macro brain make out-of-combat choices vaulted Act 1 clear rate from <strong>35.7% to 77.1% (+41.4%)</strong>, trimming bloated 22+ card piles down to crisp <strong>~16-card decks</strong> at 0.12 ms inference.
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Strategy Did the AI Actually Learn?</span>
+              <strong>True Spire macro judgment:</strong> ① <strong>skip mediocre card rewards</strong> so your deck stays lean and draws its best cards fast; ② <strong>read the map</strong> (hunt Elites when healthy, route to campfires when low); ③ <strong>balance Rest vs Smith</strong> and shop purchases.
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 5 Macro RL &amp; Honest Capability Audit →</div>
         </div>
 
-        <div class="stage-card done clickable" data-jump="stage6">
-          <div class="stage-head">
-            <span class="stage-label">Stage 6</span>
+        <!-- Stage 6 -->
+        <div class="journey-card clickable" data-jump="stage6">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label">Stage 6</span>
+              <h3>Full 3-Act End-to-End Pipeline (Act 1 → Act 2 → Act 3 Baseline)</h3>
+            </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Full 3-Act End-to-End Pipeline &amp; Baseline (Act 1 → 2 → 3)</h4>
-          <p>Wired Overgrowth → Hive → Glory → The Architect cleanly (0% crash/stop/truncation, 100 runs in 2.6s), locked 100 blind 3-Act seeds, and pinpointed Act 2's exact bottlenecks (65% die to unseen Act 2 fights + 0.5 upgrades).</p>
-          <div class="stage-cta">Open Stage 6 Guide →</div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Actual In-Game Result</span>
+              Verified full 3-Act runs (Overgrowth → Hive → Glory → The Architect) with <strong>0% crashes or stuck loops</strong> (100 blind runs in 2.6s). Locked 100 blind 3-Act seeds as our permanent scoreboard: <strong>Act 1 clear 70%, Act 2 clear 5%–6%, 3-Act Victory 0%–1%</strong>.
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Player Lens: What Did This Stage Reveal?</span>
+              We got the full 3-Act climb working first, then X-rayed why 65% of runs died in Act 2: the AI had <strong>never practiced against Act 2/3 enemies or Boss gimmicks</strong>, and arrived in Act 2 with an under-scaled deck (avg <strong>0.5 upgraded cards</strong> and 4.3 Strikes still in deck).
+            </div>
+          </div>
+          <div class="stage-cta">Open Stage 6 3-Act Funnel &amp; Death Audit →</div>
         </div>
 
-        <div class="stage-card upcoming" style="grid-column: 1 / -1;">
-          <div class="stage-head">
-            <span class="stage-label">Stage 7</span>
-            <span class="stage-pill next">Next · Optimization Lab (7A / 7B / 7C / 7D)</span>
+        <!-- Stage 7 with explicit Sub-areas -->
+        <div class="journey-card lab clickable" data-jump="stage7">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label" style="color:var(--accent);">Stage 7</span>
+              <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D)</h3>
+            </div>
+            <span class="stage-pill next">Active · 7A Done ✓</span>
           </div>
-          <h4>Case-by-Case Optimization Lab (Paired Δ3-Act Victory on Same 100 Seeds)</h4>
-          <p>Each targeted optimization gets its own A/B section on the locked 100 3-Act seeds: <strong>7A · Multi-Act Combat RL (Hive + Glory)</strong> → <strong>7B · Fair Infoset Search</strong> (already verified +11.4% Boss / 77.1%→86.4% Act 1) → <strong>7C · <code>?</code> Event Semantics</strong> → <strong>7D · Higher Ascensions (A1–A10) &amp; All 5 Characters</strong>.</p>
+          <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
+            Now that all 3 Acts run end-to-end, we isolate every remaining weakness into its own focused section and benchmark each upgrade apples-to-apples on the locked <strong>100 blind 3-Act seeds</strong>:
+          </p>
+
+          <div class="subarea-grid">
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7A · Multi-Act Combat Training</span>
+                <span class="stage-pill done">Done ✓</span>
+              </div>
+              <h4>Drilling the Combat AI on All 38 Act 2 Hive &amp; Act 3 Glory Fights</h4>
+              <p><strong>What it teaches:</strong> Handle high-HP Act 2/3 elites, multi-enemy scaling, and 4-energy decks without forgetting Act 1 fundamentals.</p>
+              <p><strong>Actual result:</strong> Standalone Act 2 Hive win rate climbed <strong>70.0% → 75.0% (+5.0%)</strong> while Act 1 held <strong>89.0%</strong> — yet full 3-Act Act 2 clear stayed <strong>5%–8%</strong>, proving that <strong>weak Act 2 decks + unreadable Boss powers</strong> are the deeper bottleneck.</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7B · Multi-Turn Lookahead Search</span>
+                <span class="stage-pill next">Engine Ready · Next</span>
+              </div>
+              <h4>Stop Playing Purely on Gut Instinct — Think 2–3 Turns Ahead</h4>
+              <p><strong>What it teaches:</strong> Instead of snap-picking a card, let the AI mentally shuffle the unseen draw pile across several possible worlds and simulate 2–3 turns ahead before committing on hard Elite/Boss turns.</p>
+              <p><strong>Proven upside:</strong> Already verified on Act 1 (+<strong>11.4%</strong> on 210 Bosses; Act 1 clear <strong>77.1% → 86.4%</strong>); next up on our locked 100 3-Act seeds.</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7C · Reading <code>?</code> Events &amp; Boss Gimmicks</span>
+                <span class="stage-pill">Planned</span>
+              </div>
+              <h4>Give the AI "Glasses" to Read Events &amp; Act 2/3 Boss Mechanics</h4>
+              <p><strong>What it teaches:</strong> Right now the AI enters <code>?</code> rooms "blind" (sees Button 1/2/3 without knowing which gives a relic vs costs HP) and cannot see Act 2/3 Boss powers like <code>Sandpit</code> / <code>FranticEscape</code> or <code>CrabRage</code>. 7C makes those mechanics readable.</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">7D · Late-Game Scaling + High Ascensions &amp; All 5 Characters</span>
+                <span class="stage-pill">Planned</span>
+              </div>
+              <h4>Build True Act 3-Winning Decks, Then Scale Across STS2</h4>
+              <p><strong>What it teaches:</strong> Teach the macro AI to actively <strong>Smith key upgrades, remove Strikes, and take 4-energy Boss relics + scaling powers</strong> (fixing the 0.5-upgrade gap), then generalize to Ascensions A1–A10 and all 5 characters.</p>
+            </div>
+          </div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A Results &amp; Real Training Debug Diary →</div>
         </div>
       </div>
 
@@ -1438,7 +1778,7 @@
             <span class="stage-pill">Recommended</span>
           </div>
           <h4>RL Engineering Playbook: Hyperparams, Debugging, Splits &amp; Inference</h4>
-          <p>Directly answers four real-world questions: How do you pick initial hyperparameters? What do you do when loss/training breaks? How do you split train/dev/test in RL? How is online ONNX inference optimized down to 0.2 ms?</p>
+          <p>Ready to go under the hood? Answers four real engineering questions: how to pick initial hyperparams, how to diagnose broken loss/forgetting, how to split RL seeds without leakage, and how to optimize ONNX inference to 0.2 ms.</p>
           <div class="stage-cta" style="color:var(--accent);">Open RL Playbook →</div>
         </div>
 
@@ -1453,20 +1793,17 @@
         </div>
       </div>
 
-      <h2 id="en-next"><span class="ch-num">Next · Stage 7 Optimization Lab</span>Current Status &amp; Repo Entry Points</h2>
-      <p>
-        Stages 1–6 are complete: the full 3-Act pipeline runs cleanly end-to-end on 100 locked blind seeds. Next comes the <strong>Stage 7 Optimization Lab (7A / 7B / 7C / 7D)</strong>, where each ad-hoc optimization is benchmarked individually on the exact same 100 3-Act seeds.
-      </p>
-      <div class="cta-card" style="margin-top:1.4rem;">
+      <h2 id="en-next"><span class="ch-num">Repo Entry Points</span>Code, Locked Seeds &amp; ONNX Packages</h2>
+      <div class="cta-card" style="margin-top:0.8rem;">
         <h3>Reproduce &amp; Explore</h3>
-        <p style="margin-bottom:0;">All Stage 1–6 code, 3-Act benchmark reports, ONNX packages, and ready-to-plug Infoset Search live in this repository:</p>
+        <p style="margin-bottom:0;">All Stage 1–6 and Stage 7A code, locked benchmarks, reports, and ONNX packages live in this repository:</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage6_3act_seeds.json</span>
-          <span class="cta-chip">python/sts2_rl/stage6/train_3act.py</span>
-          <span class="cta-chip">experiments/stage6_3act/summary.md</span>
-          <span class="cta-chip">experiments/stage6_3act_package/</span>
+          <span class="cta-chip">contracts/stage7a_combat_seeds.json</span>
+          <span class="cta-chip">python/sts2_rl/stage7_opt/train_7a_combat.py</span>
+          <span class="cta-chip">experiments/stage7a_multiact_eval/summary.md</span>
+          <span class="cta-chip">experiments/stage7a_combat_package/</span>
           <span class="cta-chip">python/sts2_rl/stage7_opt/infoset_search.py</span>
-          <span class="cta-chip">experiments/stage7a_search/summary.md</span>
         </div>
       </div>
       </div>
@@ -3671,6 +4008,245 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
       </section>
 
+      <!-- ==================== VIEW: STAGE 7 ==================== -->
+      <section class="wiki-view" data-view="stage7">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>专项优化实验室：把短板拆开，逐项 A/B 测真实增益</h2>
+      <p>
+        Stage 6 跑通三幕全流程后，我们把 Stage 7 拆成 <strong>4 个独立的专项子方向（7A / 7B / 7C / 7D）</strong>，全部锁在同一套 <strong>100 粒盲测三幕种子</strong>（<code>contracts/stage6_3act_seeds.json</code>）上做严格对照——每项优化不仅报出实测涨跌，更把训练中踩过的真实工程坑全部记下来当学习材料。
+      </p>
+
+      <h2 id="s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · 多幕战斗 RL 微调（一幕过度生长 + 二幕蜂巢 + 三幕荣光）</h2>
+
+      <div class="intro-card data">
+        <h3>① 7A 用的 Training Data 是什么？</h3>
+        <ul>
+          <li><strong>全 60 个三幕遭遇战全面开放：</strong>先扩展 <code>src/main.rs</code> 独立战斗桥，接通 <code>sts2-core::run::rooms::ALL_ACTS</code> 中全部 4 幕 80 个遭遇战；7A 训练聚焦完整三幕路线上的 <strong>60 个遭遇战</strong>：第一幕 <code>OVERGROWTH</code>（22 个）+ 第二幕 <code>HIVE</code>（20 个）+ 第三幕 <code>GLORY</code>（18 个）。</li>
+          <li><strong>真实对局开局采集 + 4 套铁甲战士成长构筑：</strong>从互不重叠的训练种子（<code>S7AHARV_0..79</code>）里采集了 <strong>356 个真实进入二/三幕战斗的开局状态</strong>（真实卡组、遗物、药水、残血、费用），按 20% 比例混入训练；其余 80%（28% 一幕锚定防遗忘 + 42% 二幕蜂巢 + 30% 三幕荣光）由 4 套贴合实战的铁甲战士构筑（力量流 / 格挡壁垒流 / 消耗过牌流 / 高节奏易伤流）生成。</li>
+          <li><strong>双锁死盲测集：</strong>独立多幕战斗测试集 <code>contracts/stage7a_combat_seeds.json</code>（<code>dev=240</code>，盲测 <code>test=300</code> = 一/二/三幕各 100 场）；外加完整三幕测试集 <code>contracts/stage6_3act_seeds.json</code>（100 粒三幕盲测种子）。</li>
+        </ul>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② 7A 用的模型与防遗忘微调技术是什么？</h3>
+        <ul>
+          <li><strong>零改动热启动（100% 兼容 Stage 3 实机小窗）：</strong>直接加载 Stage 4 冠军权重 <code>stage2_ppo_hp_penalty/seed_2/best.pt</code>（同 344K 参数 <code>SetCandidateActorCritic</code> + 同 13 张输入张量协议），导出后的 ONNX 可以直接无缝替换桌面悬浮窗模型。</li>
+          <li><strong>防遗忘微调四件套：</strong>① <strong>前 12 轮 Critic-Only Warmup</strong>（先冻结出牌网络，只让价值头适应二/三幕更高的血量与胜率分布）；② 低学习率（<code>7e-5 → 1e-5</code>）+ 低熵系数（<code>0.005 → 0.001</code>）+ 紧 KL 早停（<code>target_kl=0.015</code>）；③ 28% 第一幕锚定回放；④ <strong>有界战败伤害进度塑形</strong>：战败奖励为 <code>-1.0 + 0.30 × (打掉敌人总血量比例) ∈ [-1.0, -0.70]</code>，严格低于获胜区间 <code>[+0.65, +1.0]</code>，让 AI 打 400 HP Boss 哪怕没打死也能区分“打掉 80% 血”比“打掉 10% 血”好得多。</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7a-pitfalls"><span class="ch-num">7A · Training Debug Diary</span>实战排错手记：7A 训练中真实踩到的 4 个坑（极其宝贵的学习资料）</h2>
+      <p>
+        强化学习真正的功夫不在“一次跑通”，而在<strong>盯着日志和异常把问题根因挖出来</strong>。以下是 7A 开发中我们完整经历、定位并修复的 4 个真实案例：
+      </p>
+
+      <div class="callout warn">
+        <strong>坑 #1 · Rust 引擎在训练第 17 秒直接崩溃：<code>a creature is added outside of combat</code></strong>
+        <p style="margin:6px 0 0;">
+          <strong>现象：</strong>Stage 1/2 跑了上百万步零崩溃，切到 Act 2 Hive 仅 17 秒就触发 Rust panic（exit 101）。<br />
+          <strong>定位：</strong>挂上 <code>RUST_BACKTRACE=1</code> 写 15 行脚本轮询全 60 遭遇，立刻在 <code>OVICOPTER_NORMAL</code>（蜂巢召唤怪）抓出完整调用栈：<code>observe_combat() → s.intents(id) → Ovicopter::perform_move() → add_created_enemy() → assert!(self.s.in_progress)</code>！原来玩家阵亡后 <code>s.in_progress</code> 已变为 <code>false</code>，但我们的桥接层仍在终局快照里调用 <code>s.intents(id)</code>，底层干跑召唤怪意图直接炸了断言。<br />
+          <strong>修复与门禁：</strong>在 <code>src/main.rs</code> 的 <code>observe_combat()</code> 和 <code>preview_summary()</code> 加上 <code>if s.in_progress</code> 保护，跑全 60 遭遇 × 20 局 = <strong>1,200 场压力测试，0 panic / 0 unsupported</strong>（提交 <code>5cbdcae</code>）。
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <strong>坑 #2 · 第一版热启动越练越差：一幕胜率从 <code>88.3%</code> 暴跌到 <code>75.0%</code>！</strong>
+        <p style="margin:6px 0 0;">
+          <strong>现象：</strong>v1 用随机拼凑的二/三幕卡组 + <code>lr=1.5e-4</code> + <code>ent=0.015</code> 训练 256K 步，不仅二/三幕没涨，连原本熟练的一幕都从 <code>88.3%</code> 掉到 <code>75.0%</code>。<br />
+          <strong>定位（一针见血的两重根因）：</strong><br />
+          1. <strong>0.0% 胜率死区（Zero-Reward Dead Zone）：</strong>分房统计一跑吓一跳——随机卡组打 320–512 HP 的二/三幕 Boss 是 <code>0/30 (0.0%)</code> 和 <code>0/25 (0.0%)</code>！全负 <code>-1</code> 奖励没有任何正样本梯度，纯粹往网络里灌噪声。<br />
+          2. <strong>价值头休克 + 熵爆炸：</strong>一幕热启动模型的价值头默认预测 <code>V ≈ +0.7</code>，刚进二/三幕遇到大量 <code>-1</code> 战败，瞬间产生 <code>-1.7</code> 的巨大 TD 误差冲击策略头；同时 <code>ent=0.015</code> 把原本锐利的策略强行推回随机（<code>entropy ≈ 0.65</code>）。<br />
+          <strong>修复：</strong>升级为 7A v2（真实采集开局 + 4 套铁甲战士成长构筑使 Hive Boss 初始进入可学的 <code>26.7%</code> 区间 + <strong>前 12 轮 Critic-Only Warmup</strong> + <code>lr=7e-5</code> + <code>ent=0.005→0.001</code> + 有界伤害进度塑形）。结果：<strong>零遗忘</strong>，一幕稳步维持 <code>88.3% → 91.7%</code>，二幕 Hive 顺势抬升！
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>坑 #3 · 真实对局采集器混入事件专属怪：<code>unknown encounter: MYSTERIOUS_KNIGHT_EVENT_ENCOUNTER</code></strong>
+        <p style="margin:6px 0 0;">
+          <strong>现象：</strong>从真实三幕对局采集 359 条二/三幕实战开局后，训练第 31 秒报错 <code>unknown encounter</code>。<br />
+          <strong>原因与修复：</strong>真实爬塔在 <code>?</code> 事件里会触发非标准房间遭遇（如神秘骑士事件战），不在独立战斗桥的 <code>ALL_ACTS</code> 房间目录中。在采集器里按 <code>valid_encounters</code> 白名单过滤后，干净保留 <strong>356 条实战开局</strong>，全程零报错。
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <strong>坑 #4（最重要的科学发现）· 独立二幕战斗涨了 <code>+5.0%</code>，为什么三幕整局过二幕仍停在 <code>5%–8%</code>？</strong>
+        <p style="margin:6px 0 0;">
+          我们用一次非常干净的 A/B 诊断，直接<strong>证伪了“只要让战斗 AI 见过二/三幕怪就能打穿三幕”的直觉</strong>，并挖出两个更本质的瓶颈：<br />
+          ① <strong>协议词表盲区（Encoder Blindness）：</strong>统计所有二/三幕对战中落入 <code>__UNKNOWN__</code>（0 号槽）的状态与卡牌，排在最前面的全是二/三幕 Boss 机制本体——吞噬流沙 <code>Sandpit</code> 与逃脱牌 <code>FranticEscape</code>、螃蟹狂怒 <code>CrabRage</code> &amp; <code>BackAttackLeft/Right</code>、分段重生 <code>Reattach</code>、凋零光环 <code>WitheringPresence</code>、阶段适应 <code>Adaptable</code>，以及红卡后期核心状态 <code>Plating / Inferno / CrimsonMantle / Cruelty</code>！AI 根本“看不见”这些机制，当然学不会针对反制。<br />
+          ② <strong>进二幕卡组硬实力不足：</strong>只要给 7A 战斗 AI 一套像样的 4 费+升级卡组，它在二幕 Hive 独立盲测已经能赢 <strong>75.0%</strong>（小怪 87.5%、精英 80.0%）；但当前宏观 AI 进二幕时平均只有 <strong>0.5 张升级牌</strong>、留着 <strong>4.3 张基础打击</strong>，导致哪怕打到 33 层二幕 Boss，也被 380–408 HP 的血量墙硬生生碾死。<br />
+          → 这两条硬证据直接把后续 <strong>7B（多步搜索）</strong>、<strong>7C（协议升级：读懂 <code>?</code> 事件与 Boss 专属状态）</strong>、<strong>7D（宏观锻造升级与后期构筑）</strong> 的优先级排得明明白白！
+        </p>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7a-results"><span class="ch-num">7A · Benchmarks &amp; ONNX</span>实测数据：300 场多幕盲测 + 100 粒锁定三幕全流程 + ONNX 验证</h2>
+
+      <h3>1. 独立 300 场多幕盲测（<code>contracts/stage7a_combat_seeds.json</code>，一/二/三幕各 100 场）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>战斗模型（同 344K 参数 · 零改动无缝替换）</th><th class="num">总胜率 (300)</th><th class="num">第一幕 Overgrowth</th><th class="num">第二幕 Hive</th><th class="num">第三幕 Glory</th><th class="num">胜局均掉血</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 4 第一幕冠军 ONNX</td><td class="num">73.0%</td><td class="num">88.0%</td><td class="num">70.0%</td><td class="num">61.0%</td><td class="num">22.2</td></tr>
+            <tr class="highlight"><td><strong>Stage 7A 多幕微调 ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. 锁定 100 粒盲测三幕完整对局（<code>contracts/stage6_3act_seeds.json</code> · 同宏观只换战斗模型）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略组合（100 粒三幕盲测种子）</th><th class="num">过第一幕</th><th class="num">过第二幕</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡分布 (A1/A2/A3)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 6 基线（Stage4 战斗 + Stage6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
+            <tr class="highlight"><td><strong>7A 多幕战斗 + Stage6 三幕宏观</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
+            <tr class="highlight"><td><strong>7A 多幕战斗 + Stage5 一幕宏观</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
+            <tr><td>7A 多幕战斗 + 规则宏观</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. ONNX 模型包导出与对齐验证（<code>experiments/stage7a_combat_package/</code>）</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>experiments/stage7a_combat_package/manifest.json (ONNX Parity &amp; Latency)</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>onnx_file:               model.onnx (1.3 MB, sha256=fd6ee7dc35fb...)
+n_snapshots:             120 / 120
+top1_match_rate:         100.0%  |  top3_match_rate: 100.0%
+max_valid_logit_diff:    3.34e-6 |  max_prob_diff:   7.15e-7
+ort_cpu_latency_ms_p50:  0.155 ms
+ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Overlay)</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Stage 7 · Roadmap</span>下一步实验排队：7B → 7C → 7D</h2>
+      <div class="roadmap-grid">
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-label">7B · Next</span><span class="stage-pill next">引擎已就绪</span></div>
+          <h4>公平信息集限时搜索（100 三幕盲测 A/B）</h4>
+          <p>用已在第一幕验证（Boss +11.4%、整局 77.1% → 86.4%）的 <code>infoset_search.py</code> 叠加 7A 战斗模型，实测在关键精英/Boss 回合往后多算 2–3 步能给三幕带来多大收益。</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-label">7C · Planned</span><span class="stage-pill">协议升级</span></div>
+          <h4><code>?</code> 事件语义 + 二/三幕 Boss 专属词表</h4>
+          <p>把 7A 抓出来的 <code>Sandpit / FranticEscape / CrabRage / Reattach / WitheringPresence</code> 等机制与 <code>?</code> 事件 ID/选项语义编进特征，彻底摘掉 AI 的“盲人眼罩”。</p>
+        </div>
+      </div>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>Case-by-Case Optimization Lab (Locked 100 Blind 3-Act Seeds)</h2>
+      <p>
+        With the full 3-Act pipeline verified in Stage 6, Stage 7 isolates each concrete upgrade into its own sub-section (<strong>7A / 7B / 7C / 7D</strong>), evaluated apples-to-apples on the locked <strong>100 blind 3-Act seeds</strong> (<code>contracts/stage6_3act_seeds.json</code>) — documenting both exact benchmark gains and every real training pitfall we hit along the way.
+      </p>
+
+      <h2 id="en-s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · Multi-Act Combat RL Fine-Tuning (Overgrowth + Hive + Glory)</h2>
+
+      <div class="intro-card data">
+        <h3>① What Training Data Does 7A Use?</h3>
+        <ul>
+          <li><strong>All 60 3-Act Encounters Unlocked:</strong> Extended <code>src/main.rs</code> to expose all 80 encounters across <code>ALL_ACTS</code>; 7A trains across the <strong>60 encounters</strong> on the 3-Act path: Act 1 <code>OVERGROWTH</code> (22), Act 2 <code>HIVE</code> (20), and Act 3 <code>GLORY</code> (18).</li>
+          <li><strong>Real-Run Harvested Combats + 4 Ironclad Scaling Archetypes:</strong> Harvested <strong>356 real Act 2/3 combat start states</strong> from disjoint runs (<code>S7AHARV_0..79</code>) mixed at 20%, plus 80% realistic synthetic matchups (28% Act 1 anti-forgetting anchor, 42% Act 2 Hive, 30% Act 3 Glory) built from 4 coherent Ironclad archetypes (Strength, Barricade/Block, Exhaust/Draw, Tempo/Vulnerable).</li>
+          <li><strong>Dual Locked Test Suites:</strong> 300 blind Multi-Act standalone combats (<code>contracts/stage7a_combat_seeds.json</code>, 100 per Act) + 100 blind 3-Act full runs (<code>contracts/stage6_3act_seeds.json</code>).</li>
+        </ul>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② Model &amp; Anti-Forgetting Fine-Tuning Recipe</h3>
+        <ul>
+          <li><strong>Zero-Change Drop-In Warm-Start:</strong> Initialized from Stage 4 Champion <code>stage2_ppo_hp_penalty/seed_2/best.pt</code> (same 344K-param <code>SetCandidateActorCritic</code> and 13-tensor protocol), keeping 100% compatibility with the Stage 3 C# Desktop Overlay.</li>
+          <li><strong>4-Part Anti-Forgetting Recipe:</strong> ① <strong>12-Update Critic-Only Warmup</strong> (freeze actor while value head adapts to Act 2/3 HP/win scales); ② low LR (<code>7e-5 → 1e-5</code>), low entropy (<code>0.005 → 0.001</code>), tight KL (<code>0.015</code>); ③ 28% Act 1 anchor replay; ④ <strong>Bounded Loss Damage-Progress Shaping</strong>: <code>-1.0 + 0.30 × enemy_hp_dealt_frac ∈ [-1.0, -0.70]</code> vs win rewards <code>[+0.65, +1.0]</code>.</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7a-pitfalls"><span class="ch-num">7A · Training Debug Diary</span>4 Real Training Pitfalls Caught &amp; Solved (Hands-On Learning Material)</h2>
+
+      <div class="callout warn">
+        <strong>Pitfall #1 · Rust Engine Panic 17 Seconds Into Training: <code>a creature is added outside of combat</code></strong>
+        <p style="margin:6px 0 0;">
+          <strong>Cause:</strong> A 15-line repro with <code>RUST_BACKTRACE=1</code> caught <code>OVICOPTER_NORMAL</code> (Act 2 Hive summoner): after player death set <code>s.in_progress = false</code>, our bridge still called <code>s.intents(id)</code> on surviving enemies, dry-running <code>Ovicopter::perform_move() → add_created_enemy()</code> and hitting <code>assert!(self.s.in_progress)</code>.<br />
+          <strong>Fix:</strong> Guarded <code>s.intents(id)</code> and <code>card_preview()</code> on <code>s.in_progress</code> in <code>src/main.rs</code> (<code>5cbdcae</code>) and stress-tested 60 encounters × 20 fights = <strong>1,200 combats with 0 panics / 0 unsupported</strong>.
+        </p>
+      </div>
+
+      <div class="callout warn">
+        <strong>Pitfall #2 · v1 Fine-Tuning Regressed Act 1 From <code>88.3%</code> Down to <code>75.0%</code>!</strong>
+        <p style="margin:6px 0 0;">
+          <strong>Root Causes:</strong> (1) Naive random Act 2/3 decks went <strong>0/30 (0.0%)</strong> on Hive Bosses and <strong>0/25 (0.0%)</strong> on Glory Bosses (pure <code>-1</code> gradient noise); (2) jumping straight into <code>lr=1.5e-4, ent=0.015</code> without Critic Warmup sent massive <code>-1.7</code> TD-error shocks into the converged Act 1 actor and blew up entropy to <code>0.65</code>.<br />
+          <strong>Fix:</strong> Realistic archetype scaling + real-run harvested states (bringing Hive Boss baseline into a learnable <code>26.7%</code>) + 12-update Critic Warmup + low LR/entropy + bounded damage shaping completely eliminated forgetting (Act 1 held at <strong>89.0%</strong> while Act 2 Hive climbed <strong>+5.0%</strong>).
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>Pitfall #3 · Event-Only Monster in Harvested Pool: <code>MYSTERIOUS_KNIGHT_EVENT_ENCOUNTER</code></strong>
+        <p style="margin:6px 0 0;">
+          Real 3-Act runs occasionally trigger special <code>?</code>-event combats not listed in <code>ALL_ACTS</code>. Filtering harvested states against <code>valid_encounters</code> kept <strong>356 clean Act 2/3 combat starts</strong> with zero errors.
+        </p>
+      </div>
+
+      <div class="callout ok">
+        <strong>Pitfall #4 (Key Scientific Discovery) · Standalone Hive Combat Rose <code>+5.0%</code>, Yet 3-Act Act 2 Clear Stayed <code>5%–8%</code> — Why?</strong>
+        <p style="margin:6px 0 0;">
+          Our controlled A/B test <strong>falsified the naive assumption</strong> that combat fine-tuning alone unlocks Act 2/3, exposing two deeper structural walls:<br />
+          ① <strong>Protocol Vocabulary Blindness:</strong> Auditing <code>__UNKNOWN__</code> tokens in Act 2/3 fights revealed that Act 2/3 Boss-defining powers &amp; cards — <code>Sandpit</code>, <code>FranticEscape</code>, <code>CrabRage</code>, <code>BackAttackLeft/Right</code>, <code>Reattach</code>, <code>WitheringPresence</code>, <code>Adaptable</code>, plus Ironclad scaling powers (<code>Plating / Inferno / CrimsonMantle / Cruelty</code>) — all collapse to index 0.<br />
+          ② <strong>Weak Decks Entering Act 2:</strong> Given a realistic 4-energy, upgraded Act 2 deck, 7A already wins <strong>75.0%</strong> of Hive fights (87.5% Monsters, 80.0% Elites). In real 3-Act runs, however, our current macro enters Act 2 with only <strong>0.5 upgraded cards</strong> and <strong>4.3 Strikes</strong> — hitting a 380–408 HP wall at Floor 33.<br />
+          → This directly motivates <strong>7B (Lookahead Search)</strong>, <strong>7C (Event + Boss-Power Vocabulary)</strong>, and <strong>7D (Macro Scaling/Smithing)</strong>!
+        </p>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7a-results"><span class="ch-num">7A · Benchmarks &amp; ONNX</span>300 Multi-Act Combats + 100 Blind 3-Act Full Runs + ONNX Parity</h2>
+
+      <h3>1. Standalone 300 Blind Multi-Act Combats (<code>contracts/stage7a_combat_seeds.json</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Combat Model (Same 344K Architecture)</th><th class="num">Overall (300)</th><th class="num">Act 1 Overgrowth</th><th class="num">Act 2 Hive</th><th class="num">Act 3 Glory</th><th class="num">Win HP Loss</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 4 Act-1 Combat ONNX</td><td class="num">73.0%</td><td class="num">88.0%</td><td class="num">70.0%</td><td class="num">61.0%</td><td class="num">22.2</td></tr>
+            <tr class="highlight"><td><strong>Stage 7A Multi-Act Combat ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. Locked 100 Blind 3-Act Full Runs (<code>contracts/stage6_3act_seeds.json</code> · Swap Combat Only)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deaths (A1/A2/A3)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
+            <tr class="highlight"><td><strong>7A Combat + Stage 6 3-Act Macro</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
+            <tr class="highlight"><td><strong>7A Combat + Stage 5 Act-1 Macro</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
+            <tr><td>7A Combat + Heuristic Macro</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. ONNX Export &amp; Parity Check (<code>experiments/stage7a_combat_package/</code>)</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>experiments/stage7a_combat_package/manifest.json</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>onnx_file:               model.onnx (1.3 MB, sha256=fd6ee7dc35fb...)
+n_snapshots:             120 / 120
+top1_match_rate:         100.0%  |  top3_match_rate: 100.0%
+max_valid_logit_diff:    3.34e-6 |  max_prob_diff:   7.15e-7
+ort_cpu_latency_ms_p50:  0.155 ms
+ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Overlay)</code></pre>
+      </div>
+      </div>
+      </section>
+
       <!-- ==================== VIEW: PLAYBOOK ==================== -->
       <section class="wiki-view" data-view="playbook">
       <div class="lang-pane" data-lang="zh">
@@ -4019,7 +4595,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–6 已完成 / 共 7 阶段",
+        topStatus: "Wiki · Stage 1–6 + 7A 已完成 / 共 7 阶段",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -4035,6 +4611,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           { id: "stage4", label: "Stage 4 · 第一幕整局" },
           { id: "stage5", label: "Stage 5 · 宏观 RL" },
           { id: "stage6", label: "Stage 6 · 三幕打通" },
+          { id: "stage7", label: "Stage 7 · 优化实验室" },
           { id: "playbook", label: "RL 工程实战手册" },
           { id: "glossary", label: "术语速查表" },
         ],
@@ -4087,7 +4664,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–6 Done / 7 Total",
+        topStatus: "Wiki · Stages 1–6 + 7A Done / 7 Total",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -4103,6 +4680,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           { id: "stage4", label: "Stage 4 · Act 1 Full-Run" },
           { id: "stage5", label: "Stage 5 · Macro RL" },
           { id: "stage6", label: "Stage 6 · 3-Act E2E" },
+          { id: "stage7", label: "Stage 7 · Opt Lab" },
           { id: "playbook", label: "RL Playbook" },
           { id: "glossary", label: "Glossary" },
         ],
