@@ -21,7 +21,7 @@ use sts2_core::{
         RoomType, Run, RunAction, RunCard, RunDecision, RunState, SelectPurpose, UnlockState,
         potions::potion_options,
         relic_bag::SHARED_RELIC_POOL,
-        rooms::{EncounterInfo, EncounterRoom, OVERGROWTH},
+        rooms::{ALL_ACTS, EncounterInfo, EncounterRoom, OVERGROWTH},
         shop,
     },
 };
@@ -94,11 +94,12 @@ fn potion_by_name(name: &str) -> Option<PotionKind> {
 
 fn resolve_encounter(req: &Value) -> Result<&'static EncounterInfo, String> {
     if let Some(id) = req["encounter"].as_str() {
-        return OVERGROWTH
-            .encounters
-            .iter()
-            .find(|e| e.id == id)
-            .ok_or_else(|| format!("unknown Overgrowth encounter: {id}"));
+        for act in ALL_ACTS {
+            if let Some(e) = act.encounters.iter().find(|e| e.id == id) {
+                return Ok(e);
+            }
+        }
+        return Err(format!("unknown encounter: {id}"));
     }
     let index = req["encounter"]
         .as_u64()
@@ -554,8 +555,24 @@ fn list_catalog() -> Value {
 
     let powers: Vec<_> = PowerKind::ALL.iter().map(|p| format!("{p:?}")).collect();
 
+    let all_act_encounters: Vec<_> = ALL_ACTS
+        .iter()
+        .flat_map(|act| {
+            act.encounters.iter().map(move |e| {
+                json!({
+                    "act": act.id,
+                    "id": e.id,
+                    "room": format!("{:?}", e.room),
+                    "is_weak": e.is_weak,
+                    "supported": Encounter::from_entry(e.id).is_some(),
+                })
+            })
+        })
+        .collect();
+
     json!({
         "encounters": encounters,
+        "all_act_encounters": all_act_encounters,
         "ironclad_cards": ironclad_cards,
         "relics": relics,
         "potions": potions,
