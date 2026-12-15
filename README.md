@@ -2,7 +2,7 @@
 
 目标是用《杀戮尖塔 2》学习强化学习，并让自己训练的策略在 Windows 和 macOS 的真实单人对局里提供建议。
 
-**M0 离线战斗原型已跑通。** 目前可以从 Python 与 Spireborn 逐步交互，尚无训练好的模型或实机助手。详见[模拟器选型](docs/simulators.md)和[开发与学习路线](docs/roadmap.md)。
+**Stage 1（初始卡组普通战）与 Stage 2（85 张铁甲战士全卡池 / 126 遗物 / 48 药水 / 选牌弹窗 / 第一幕精英与 Boss）训练与 ONNX 导出均已完成。** 详见[模拟器选型](docs/simulators.md)、[开发与学习路线](docs/roadmap.md)，以及手把手实战教程（[Markdown 版](docs/tutorial-rl-from-scratch.md) / [交互式 HTML 版](docs/tutorial-rl-from-scratch.html)）。
 
 ## 第一个可玩的版本
 
