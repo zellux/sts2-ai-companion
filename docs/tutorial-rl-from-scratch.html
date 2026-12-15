@@ -3135,7 +3135,54 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
       <hr class="ornament" />
 
-      <h2 id="s4-ch1"><span class="ch-num">Stage 4 · Section 01</span>140 盲测种子同宏观 6 臂对照实验（铁甲战士 A0 第一幕）</h2>
+      <h2 id="s4-ch0"><span class="ch-num">Stage 4 · Section 01</span>当前战斗外决策是怎么做的？（规则宏观 <code>HeuristicMacroPolicy</code> 全拆解）</h2>
+      <p>
+        在 Stage 4 里，<strong>所有战斗外决策都由一套确定性的手工规则（<code>python/sts2_rl/stage4/macro_heuristic.py</code>）统一接管，还没有引入宏观 RL</strong>。这样做的目的是把“战斗外变量”彻底锁死，确保同种子对照只反映战斗策略本身的质量。以下是 6 类战斗外屏幕当前的精确规则：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>战斗外屏幕（<code>phase</code>）</th><th>当前规则决策逻辑（<code>HeuristicMacroPolicy</code>）</th><th>已知短板（留给 Stage 5 宏观 RL 攻克）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>营火（<code>rest_site</code>）</strong></td>
+              <td>血量 <strong>&lt; 60%</strong>（或第 13 层后临近 Boss 且血量 <strong>&lt; 75%</strong>）选 <strong>回血（<code>HEAL</code>）</strong>；否则优先触发遗物动作（<code>DIG</code> 挖遗物 / <code>LIFT</code> 举重），再选 <strong>锻造升级（<code>SMITH</code>）</strong>，按静态权重优先升级 <code>Bash</code>、<code>Armaments</code>、<code>Inflame</code>、<code>PrimalForce</code>、<code>ShrugItOff</code>、<code>PommelStrike</code> 等。</td>
+              <td>60%/75% 是拍脑袋阈值，不会结合下几层是否还有营火、当前打哪只 Boss、或某张关键升级能否质变来权衡。</td>
+            </tr>
+            <tr>
+              <td><strong>地图路线（<code>map</code>）</strong></td>
+              <td>引擎只基于<strong>可见地图</strong>计算每个候选节点未来 4 层的房间统计（<code>lookahead</code>：怪物/精英/营火/商店数），规则打分：血量 &lt; 62% 强偏营火并大幅避开精英；血量 ≥ 70% 且牌组 ≥ 12 张优先走精英拿遗物；金币 ≥ 150 偏商店；前期偏普通怪拿牌；宝箱固定高分。</td>
+              <td>只看静态血线与节点数，无法根据当前卡组爆发力/遗物组合规划“激进多精英路线”或“安全发育路线”。</td>
+            </tr>
+            <tr>
+              <td><strong>战后奖励与选牌（<code>rewards</code>）</strong></td>
+              <td>金币、遗物、空槽药水一律全拿；选牌用静态梯队表 <code>CARD_TIERS</code>（0–100 分，同名牌 ≥ 2 张每次 -8 分）打分，高于门槛才拿，否则跳过（门槛随卡组变厚提高：&lt;15 张 52 分、&lt;20 张 68 分、≥20 张 80 分）。</td>
+              <td>不懂卡组与遗物协同（如拿到 <code>FeelNoPain</code> / <code>Corruption</code> 后消耗牌价值暴涨），容易抓出 20+ 张偏臃肿牌组。</td>
+            </tr>
+            <tr>
+              <td><strong>商店（<code>shop</code>）</strong></td>
+              <td>固定优先级：① 牌库有打击/诅咒且买得起 → <strong>删牌</strong>；② 买最便宜的买得起的遗物；③ 买 &gt; 76 分的强牌（打折 +8 分）；④ 第 10 层后且有空药槽买 ≤ 65G 的药水；⑤ 离开。</td>
+              <td>不会为了 Boss 战关键药水或强力遗物攒钱，也不会识别“删防御 vs 删打击”的细微差异。</td>
+            </tr>
+            <tr>
+              <td><strong><code>?</code> 问号事件（<code>event</code>）</strong></td>
+              <td>当前最粗糙的一环：血量 &lt; 40% 时在选项文本/标签里搜索 <code>leave / decline / skip / heal / rest</code> 走安全路线，其余情况直接选第 0 个合法选项。</td>
+              <td>几乎等同于“默认点第一个选项”，不会权衡扣血换遗物、诅咒换金币或特定事件收益。</td>
+            </tr>
+            <tr>
+              <td><strong>Neow 赐福 &amp; 选牌弹窗（<code>ancient</code> / <code>card_select</code>）</strong></td>
+              <td>Neow 静态偏好几件强遗物；删牌/变化固定优先扔 <code>Curse</code> → <code>StrikeIronclad</code> → <code>DefendIronclad</code>；升级挑梯队分+升级加分最高的牌。</td>
+              <td>未结合整局地图形态（例如是否早早有精英/商店）选择 Neow 开局赐福。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s4-ch1"><span class="ch-num">Stage 4 · Section 02</span>140 盲测种子同宏观 6 臂对照实验（铁甲战士 A0 第一幕）</h2>
       <p>
         所有 6 组策略均共享完全相同的规则宏观 <code>HeuristicMacroPolicy</code>（Neow / 路线 / 选牌与跳过 / 营火回血或锻造 / 商店删打击买遗物 / 事件）与完全相同的 140 个盲测种子，仅替换战斗策略（完整报告见 <code>experiments/stage4_fullrun/summary.md</code>）：
       </p>
@@ -3167,7 +3214,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
       <hr class="ornament" />
 
-      <h2 id="s4-ch2"><span class="ch-num">Stage 4 · Section 02</span>真实第一幕通关全流程回放（种子 <code>S4TST4</code> · 击杀未见 Boss <code>VANTOM_BOSS</code>）</h2>
+      <h2 id="s4-ch2"><span class="ch-num">Stage 4 · Section 03</span>真实第一幕通关全流程回放（种子 <code>S4TST4</code> · 击杀未见 Boss <code>VANTOM_BOSS</code>）</h2>
       <p>
         下面是一局真实的 17 层第一幕通关轨迹（保存于 <code>experiments/stage4_fullrun/sample_run_S4TST4.json</code>）：全程连斩 2 个精英、收获 5 件遗物、普通怪房零浪费药水，最终 69/80 血携多瓶药水进 Boss 并以 23/80 血击杀未见 Boss <code>VANTOM_BOSS</code> 跨入第二幕：
       </p>
@@ -3221,7 +3268,54 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <hr class="ornament" />
 
-      <h2 id="en-s4-ch1"><span class="ch-num">Stage 4 · Section 01</span>140-Seed Blind Controlled Benchmark (Ironclad A0 · Act 1)</h2>
+      <h2 id="en-s4-ch0"><span class="ch-num">Stage 4 · Section 01</span>How Are Out-of-Combat Decisions Made Today? (<code>HeuristicMacroPolicy</code> Breakdown)</h2>
+      <p>
+        In Stage 4, <strong>every out-of-combat macro decision is handled by a fixed, deterministic rule set (<code>python/sts2_rl/stage4/macro_heuristic.py</code>) — no macro RL yet</strong>. Freezing the macro policy isolates the true impact of combat quality across the exact same 140 blind seeds:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Macro Screen (<code>phase</code>)</th><th>Current Rule Logic (<code>HeuristicMacroPolicy</code>)</th><th>Known Limitation (Target for Stage 5 Macro RL)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Rest Site (<code>rest_site</code>)</strong></td>
+              <td><strong>Heal</strong> if HP <strong>&lt; 60%</strong> (or <strong>&lt; 75%</strong> at floor ≥ 13 approaching the Boss); otherwise trigger relic actions (<code>DIG</code> / <code>LIFT</code>) first, then <strong>Smith</strong> the highest-value upgrade (<code>Bash</code>, <code>Armaments</code>, <code>Inflame</code>, <code>PrimalForce</code>, <code>ShrugItOff</code>, <code>PommelStrike</code>).</td>
+              <td>Fixed HP thresholds ignore upcoming Rest Sites, which Act 1 Boss awaits, and whether a key upgrade beats extra HP.</td>
+            </tr>
+            <tr>
+              <td><strong>Map Pathing (<code>map</code>)</strong></td>
+              <td>Scores each reachable node using visible room type + 4-floor visible map <code>lookahead</code> counts: strongly favors Rest Sites &amp; avoids Elites when HP &lt; 62%; hunts Elites for relics when HP ≥ 70% &amp; deck ≥ 12; visits Shops when gold ≥ 150.</td>
+              <td>Ignores actual deck power curve and relic synergies when deciding between aggressive multi-Elite lines vs safe scaling lines.</td>
+            </tr>
+            <tr>
+              <td><strong>Rewards &amp; Card Draft (<code>rewards</code>)</strong></td>
+              <td>Always claims gold, relics, and potions (if a slot is free). Scores offered cards via static tier list <code>CARD_TIERS</code> (-8 per duplicate beyond 1) and skips below a deck-size threshold (52 if &lt;15 cards, 68 if &lt;20, 80 if ≥20).</td>
+              <td>Blind to deck/relic synergies (e.g., Exhaust value with <code>FeelNoPain</code>/<code>Corruption</code>) and tends to bloat decks past 20 cards.</td>
+            </tr>
+            <tr>
+              <td><strong>Shop (<code>shop</code>)</strong></td>
+              <td>Fixed priority: (1) remove Strike/Curse if affordable; (2) buy cheapest affordable relic; (3) buy &gt;76-tier card (+8 if on sale); (4) buy ≤65G potion at floor ≥10 if belt has room; (5) proceed.</td>
+              <td>Never saves gold for high-impact relics or Boss potions; static removal/purchase order.</td>
+            </tr>
+            <tr>
+              <td><strong><code>?</code> Events (<code>event</code>)</strong></td>
+              <td>Coarsest rule right now: when HP &lt; 40%, searches option keys for safe words (<code>leave / decline / skip / heal / rest</code>); otherwise picks option 0.</td>
+              <td>Effectively defaults to option 0 without weighing HP-for-relic or curse-for-gold tradeoffs.</td>
+            </tr>
+            <tr>
+              <td><strong>Neow &amp; Card Select (<code>ancient</code> / <code>card_select</code>)</strong></td>
+              <td>Static preference for strong Neow relics; removes/transforms Curses → Strikes → Defends first; upgrades highest tier + upgrade-bonus card.</td>
+              <td>Does not adapt Neow picks to the generated Act 1 map layout.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s4-ch1"><span class="ch-num">Stage 4 · Section 02</span>140-Seed Blind Controlled Benchmark (Ironclad A0 · Act 1)</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -3244,7 +3338,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <hr class="ornament" />
 
-      <h2 id="en-s4-ch2"><span class="ch-num">Stage 4 · Section 02</span>Real Act 1 Clear Walkthrough (Seed <code>S4TST4</code> vs Unseen <code>VANTOM_BOSS</code>)</h2>
+      <h2 id="en-s4-ch2"><span class="ch-num">Stage 4 · Section 03</span>Real Act 1 Clear Walkthrough (Seed <code>S4TST4</code> vs Unseen <code>VANTOM_BOSS</code>)</h2>
       <p>
         In <code>sample_run_S4TST4.json</code>, the agent takes <code>LeadPaperweight</code> at Neow, clears 6 normal fights while saving <code>LuckyTonic</code> and <code>EnergyPotion</code>, Smiths twice at Rest Sites instead of healing, defeats <code>BYGONE_EFFIGY_ELITE</code> (net <strong>+6 HP</strong> via Burning Blood!) and <code>PHROG_PARASITE_ELITE</code> (only -3 HP!), and enters the unseen <code>VANTOM_BOSS</code> at 69/80 HP to clear Act 1 at 23/80 HP. Yet the rule-based macro still bloated the deck to 22 cards — setting up <strong>Stage 5 (Macro Decision RL)</strong>!
       </p>

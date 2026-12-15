@@ -757,7 +757,12 @@ Stage 3 不再重新训练权重，而是把训练阶段冻结的 `combat-v1` �
 
 ## Stage 4 导读：数据流与核心发现
 - **真实整局引擎接入（[`src/main.rs`](../src/main.rs) + [`python/combat.py`](../python/combat.py)）**：接通 `sts2-core::run::Run` 完整 17 层第一幕流程（Neow / 完整可见地图 + 4 层前瞻特征 / 战斗 / 奖励 / 选牌 / 营火 / 宝箱 / 商店 / 事件），战斗房 100% 复用 `combat-v1` 快照，战斗外通过 `Run::accepts()` 预检实现 0 崩溃、0 截断。
-- **固定盲测考卷（[`contracts/stage4_seeds.json`](../contracts/stage4_seeds.json)）**：锁定 `dev=60` 局 + `test=140` 局，所有对照臂共享完全相同的规则宏观 [`HeuristicMacroPolicy`](../python/sts2_rl/stage4/macro_heuristic.py)，严格隔离战斗策略与跨战斗资源管理的影响。
+- **固定盲测考卷与当前规则宏观（[`contracts/stage4_seeds.json`](../contracts/stage4_seeds.json) + [`macro_heuristic.py`](../python/sts2_rl/stage4/macro_heuristic.py)）**：锁定 `dev=60` 局 + `test=140` 局，所有对照臂共享同一套确定性手工规则宏观（Stage 4 暂未引入宏观 RL，专用于隔离战斗策略贡献）：
+  - **营火（`rest_site`）**：血量 `< 60%`（或第 13 层后临近 Boss 时 `< 75%`）回血（`HEAL`）；否则优先遗物动作（`DIG`/`LIFT`）再锻造（`SMITH`，优先升级 `Bash`/`Armaments`/`Inflame`/`PrimalForce`/`ShrugItOff` 等）。
+  - **地图路线（`map`）**：结合可见节点类型与未来 4 层前瞻统计打分：血量 `< 62%` 偏营火避精英；血量 `≥ 70%` 且牌组 `≥ 12` 张优先走精英拿遗物；金币 `≥ 150` 偏商店。
+  - **战后奖励（`rewards`）**：金币、遗物、空槽药水全拿；卡牌按静态梯队表 `CARD_TIERS`（重复 ≥2 张扣分）打分，高于随卡组膨胀提高的门槛（52 / 68 / 80）才拿，否则跳过。
+  - **商店（`shop`）**：固定按「删打击/诅咒 → 买便宜遗物 → 买高分牌 → 第 10 层后买便宜药水 → 离开」执行。
+  - **`?` 问号事件（`event`）与 Neow/选牌弹窗**：血量 `< 40%` 时尽量找安全/退出/回血关键词，否则默认选第 0 项；删牌优先扔诅咒 → `StrikeIronclad` → `DefendIronclad`。这些静态规则的短板（不懂 Boss 针对、不懂卡组遗物协同、事件过粗）将交由 **Stage 5 宏观决策 RL** 逐项攻克。
 - **140 盲测种子 6 臂对照实测**（报告见 [`experiments/stage4_fullrun/summary.md`](../experiments/stage4_fullrun/summary.md)）：
   - `Random Combat`：**0.0%**（0/140，均层 5.04）
   - `Stage2 Heuristic Combat`：**7.1%**（10/140，均层 12.29，进 Boss 43.6%）
