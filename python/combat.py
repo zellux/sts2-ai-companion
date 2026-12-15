@@ -62,6 +62,34 @@ class Combat:
         """Use an index into the most recent state's actions list."""
         return self._request(op="step", index=index)
 
+    def run_reset(self, seed, *, character="Ironclad", ascension=0, act1="Overgrowth"):
+        """Start a full multi-act run at Neow / Act 1."""
+        return self._request(
+            op="run_reset",
+            seed=seed,
+            character=character,
+            ascension=ascension,
+            act1=act1,
+        )
+
+    def run_step(self, index):
+        """Apply an accepted action index in the active full run (combat or macro)."""
+        return self._request(op="run_step", index=index)
+
+    def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat"):
+        """Create determinized Information-Set branches for fair lookahead search."""
+        return self._request(
+            op="search_init",
+            source=source,
+            candidates=list(candidates),
+            worlds=int(worlds),
+            seed_base=int(seed_base),
+        )["branches"]
+
+    def search_step(self, actions):
+        """Step all active determinized search branches in one batch."""
+        return self._request(op="search_step", actions=list(actions))["branches"]
+
     def __enter__(self):
         return self
 

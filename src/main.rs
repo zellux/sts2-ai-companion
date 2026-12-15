@@ -9,6 +9,7 @@ use sts2_core::{
     Action, Character, Combat, CombatConfig, Status,
     combat::{BeltPotion, CardId, CombatState, CreatureId, DeckCard, Decision, DecisionRequest, PromptSource},
     content::{
+        ancients::AncientOption,
         cards::{CardKeyword, CardKind, PreviewMode, Var},
         encounters::Encounter,
         potions::PotionKind,
@@ -16,20 +17,40 @@ use sts2_core::{
         relics::{OwnedRelic, RelicKind},
     },
     run::{
-        RoomType,
+        Act1, ActMap, CardAlternative, MapCoord, MapPointType, RestOptionKind, Reward, Room,
+        RoomType, Run, RunAction, RunCard, RunDecision, RunState, SelectPurpose, UnlockState,
         potions::potion_options,
         relic_bag::SHARED_RELIC_POOL,
         rooms::{EncounterInfo, EncounterRoom, OVERGROWTH},
+        shop,
     },
 };
 
 const PROTOCOL_VERSION: &str = "combat-v1";
+const RUN_PROTOCOL_VERSION: &str = "run-v1";
 const GAME_VERSION: &str = "sts2-0.111.0";
 
 struct Session {
     combat: Combat,
     encounter: &'static EncounterInfo,
     snapshot_id: u64,
+}
+
+struct RunSession {
+    run: Run,
+    snapshot_id: u64,
+}
+
+struct SearchArena {
+    branches: Vec<Option<Combat>>,
+    encounter_id: String,
+    room_str: String,
+}
+
+struct BridgeState {
+    combat: Option<Session>,
+    run: Option<RunSession>,
+    arena: Option<SearchArena>,
 }
 
 fn card_by_name(name: &str) -> Option<CardKind> {
@@ -273,7 +294,20 @@ fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
 }
 
 fn observe(sess: &Session) -> Result<Value, String> {
-    let c = &sess.combat;
+    observe_combat(
+        &sess.combat,
+        sess.encounter.id,
+        &format!("{:?}", sess.encounter.room),
+        sess.snapshot_id,
+    )
+}
+
+fn observe_combat(
+    c: &Combat,
+    encounter_id: &str,
+    room_str: &str,
+    snapshot_id: u64,
+) -> Result<Value, String> {
     let s = c.state();
     let p = &s.player;
     let mut unsupported_reason: Option<String> = None;
@@ -430,9 +464,9 @@ fn observe(sess: &Session) -> Result<Value, String> {
     let mut out = json!({
         "protocol_version": PROTOCOL_VERSION,
         "game_version": GAME_VERSION,
-        "snapshot_id": sess.snapshot_id,
-        "encounter": sess.encounter.id,
-        "room": format!("{:?}", sess.encounter.room),
+        "snapshot_id": snapshot_id,
+        "encounter": encounter_id,
+        "room": room_str,
         "status": status,
         "round": s.round,
         "player": creature(p.creature),
@@ -529,7 +563,426 @@ fn list_catalog() -> Value {
     })
 }
 
-fn respond(game: &mut Option<Session>, line: &str) -> Result<Value, String> {
+fn parse_character(name: Option<&str>) -> Result<Character, String> {
+    match name.unwrap_or("Ironclad") {
+        "Ironclad" | "IRONCLAD" => Ok(Character::Ironclad),
+        "Silent" | "SILENT" => Ok(Character::Silent),
+        "Defect" | "DEFECT" => Ok(Character::Defect),
+        "Necrobinder" | "NECROBINDER" => Ok(Character::Necrobinder),
+        "Regent" | "REGENT" => Ok(Character::Regent),
+        other => Err(format!("unknown character: {other}")),
+    }
+}
+
+fn parse_act1(name: Option<&str>) -> Result<Act1, String> {
+    match name.unwrap_or("Overgrowth") {
+        "Overgrowth" | "OVERGROWTH" => Ok(Act1::Overgrowth),
+        "Underdocks" | "UNDERDOCKS" => Ok(Act1::Underdocks),
+        "Random" | "RANDOM" => Ok(Act1::Random),
+        other => Err(format!("unknown act1: {other}")),
+    }
+}
+
+fn run_card_json(rc: RunCard) -> Value {
+    let kind_opt = rc.kind();
+    let kind_str = kind_opt
+        .map(|k| format!("{k:?}"))
+        .unwrap_or_else(|| rc.id.to_string());
+    let card_type = kind_opt
+        .map(|k| format!("{:?}", k.card_type()))
+        .unwrap_or_else(|| "Unknown".into());
+    let cost = kind_opt.map(|k| k.cost()).unwrap_or(1);
+    let is_x_cost = kind_opt.map(|k| k.has_energy_cost_x()).unwrap_or(false);
+    json!({
+        "id": rc.id,
+        "kind": kind_str,
+        "upgraded": rc.upgrade_level,
+        "upgradable": rc.is_upgradable(),
+        "card_type": card_type,
+        "cost": cost,
+        "is_x_cost": is_x_cost,
+    })
+}
+
+fn relic_kind_str(id: &str) -> String {
+    RelicKind::from_id(id)
+        .map(|k| format!("{k:?}"))
+        .unwrap_or_else(|| id.to_string())
+}
+
+fn potion_kind_str(id: &str) -> String {
+    PotionKind::from_id(id)
+        .map(|k| format!("{k:?}"))
+        .unwrap_or_else(|| id.to_string())
+}
+
+fn map_node_lookahead(map: &ActMap, start: MapCoord) -> Value {
+    use std::collections::{HashSet, VecDeque};
+    let mut visited = HashSet::new();
+    let mut queue = VecDeque::new();
+    visited.insert(start);
+    queue.push_back((start, 0usize));
+
+    let mut monsters = 0usize;
+    let mut elites = 0usize;
+    let mut rests = 0usize;
+    let mut shops = 0usize;
+    let mut unknowns = 0usize;
+    let mut treasures = 0usize;
+    let mut dist_rest: Option<usize> = None;
+    let mut dist_elite: Option<usize> = None;
+    let mut dist_shop: Option<usize> = None;
+
+    while let Some((coord, dist)) = queue.pop_front() {
+        if let Some(pt) = map.point(coord) {
+            if dist > 0 {
+                match pt.kind {
+                    MapPointType::Monster => monsters += 1,
+                    MapPointType::Elite => {
+                        elites += 1;
+                        if dist_elite.is_none() {
+                            dist_elite = Some(dist);
+                        }
+                    }
+                    MapPointType::RestSite => {
+                        rests += 1;
+                        if dist_rest.is_none() {
+                            dist_rest = Some(dist);
+                        }
+                    }
+                    MapPointType::Shop => {
+                        shops += 1;
+                        if dist_shop.is_none() {
+                            dist_shop = Some(dist);
+                        }
+                    }
+                    MapPointType::Unknown => unknowns += 1,
+                    MapPointType::Treasure => treasures += 1,
+                    _ => {}
+                }
+            }
+            if dist < 4 {
+                for next in pt.children.iter() {
+                    if visited.insert(next) {
+                        queue.push_back((next, dist + 1));
+                    }
+                }
+            }
+        }
+    }
+    json!({
+        "monsters_4": monsters,
+        "elites_4": elites,
+        "rests_4": rests,
+        "shops_4": shops,
+        "unknowns_4": unknowns,
+        "treasures_4": treasures,
+        "dist_rest": dist_rest.unwrap_or(9),
+        "dist_elite": dist_elite.unwrap_or(9),
+        "dist_shop": dist_shop.unwrap_or(9),
+    })
+}
+
+fn accepted_run_actions(run: &Run) -> Vec<RunAction> {
+    if matches!(run.pending_decision(), RunDecision::Combat(_)) {
+        return run.legal_actions();
+    }
+    let legal = run.legal_actions();
+    let accepted: Vec<RunAction> = legal.into_iter().filter(|a| run.accepts(a)).collect();
+    accepted
+}
+
+fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
+    match act {
+        RunAction::AncientOption(idx) => {
+            let (rid, rkind) = match run.pending_decision() {
+                RunDecision::Ancient(room) => match room.options.get(*idx) {
+                    Some(AncientOption::Relic { id, .. }) => ((*id).to_string(), relic_kind_str(id)),
+                    _ => ("UNKNOWN".into(), "UNKNOWN".into()),
+                },
+                _ => ("UNKNOWN".into(), "UNKNOWN".into()),
+            };
+            json!({"type": "ancient_option", "index": idx, "relic_id": rid, "relic_kind": rkind})
+        }
+        RunAction::EventOption(idx) => {
+            let (ev_id, text_key, tag) = match run.pending_decision() {
+                RunDecision::Event(room) => {
+                    let ev = format!("{:?}", room.kind);
+                    let opt = room.options.get(*idx);
+                    let tk = opt.map(|o| o.text_key.clone()).unwrap_or_default();
+                    let tg = opt.and_then(|o| o.action).map(|a| a.tag).unwrap_or("");
+                    (ev, tk, tg.to_string())
+                }
+                _ => ("".into(), "".into(), "".into()),
+            };
+            json!({"type": "event_option", "index": idx, "event_id": ev_id, "text_key": text_key, "tag": tag})
+        }
+        RunAction::ChooseNode(coord) => {
+            let pt_kind = s
+                .map
+                .point(*coord)
+                .map(|p| format!("{:?}", p.kind))
+                .unwrap_or_else(|| "Unknown".into());
+            json!({
+                "type": "choose_node",
+                "col": coord.col,
+                "row": coord.row,
+                "point_type": pt_kind,
+                "lookahead": map_node_lookahead(&s.map, *coord),
+            })
+        }
+        RunAction::ClaimReward(r_idx) => {
+            if let RunDecision::Rewards(rewards) = run.pending_decision() {
+                match rewards.get(*r_idx) {
+                    Some(Reward::Gold(g)) => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "gold", "gold": g}),
+                    Some(Reward::Potion(id)) => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "potion", "id": id, "kind": potion_kind_str(id)}),
+                    Some(Reward::Relic(id)) => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "relic", "id": id, "kind": relic_kind_str(id)}),
+                    Some(Reward::WaxRelic(id)) => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "wax_relic", "id": id, "kind": relic_kind_str(id)}),
+                    Some(Reward::SpecialCard(rc)) => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "special_card", "card": run_card_json(*rc)}),
+                    _ => json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "other"}),
+                }
+            } else {
+                json!({"type": "claim_reward", "reward_index": r_idx, "reward_kind": "other"})
+            }
+        }
+        RunAction::PickCard { reward, card } => {
+            let card_val = if let RunDecision::Rewards(rewards) = run.pending_decision() {
+                if let Some(Reward::Card(cr)) = rewards.get(*reward) {
+                    cr.cards.get(*card).map(|rc| run_card_json(*rc)).unwrap_or(Value::Null)
+                } else {
+                    Value::Null
+                }
+            } else {
+                Value::Null
+            };
+            json!({"type": "pick_card", "reward_index": reward, "card_index": card, "card": card_val})
+        }
+        RunAction::SkipReward(r_idx) => {
+            let rk = if let RunDecision::Rewards(rewards) = run.pending_decision() {
+                match rewards.get(*r_idx) {
+                    Some(Reward::Card(_)) => "card",
+                    Some(Reward::Potion(_)) => "potion",
+                    Some(Reward::Relic(_) | Reward::WaxRelic(_)) => "relic",
+                    Some(Reward::Gold(_)) => "gold",
+                    _ => "other",
+                }
+            } else {
+                "other"
+            };
+            json!({"type": "skip_reward", "reward_index": r_idx, "reward_kind": rk})
+        }
+        RunAction::CardAlternative { reward, alternative } => {
+            let alt_kind = match run.card_reward_alternatives(*reward).get(*alternative) {
+                Some(CardAlternative::Reroll) => "reroll",
+                Some(CardAlternative::Skip) => "skip",
+                Some(CardAlternative::Relic { option, .. }) => option,
+                None => "other",
+            };
+            json!({"type": "card_alternative", "reward_index": reward, "alt_index": alternative, "alt_kind": alt_kind})
+        }
+        RunAction::RestOption(idx) => {
+            let (kind_id, heal_amt) = match run.pending_decision() {
+                RunDecision::RestSite(opts) => match opts.get(*idx) {
+                    Some(o) => {
+                        let heal = if o.kind == RestOptionKind::Heal {
+                            s.rest_option_vars(o.kind)
+                                .into_iter()
+                                .find(|(k, _)| *k == "Heal")
+                                .map(|(_, v)| v.to_int_truncating())
+                                .unwrap_or(0)
+                        } else {
+                            0
+                        };
+                        (o.kind.id().to_string(), heal)
+                    }
+                    None => ("UNKNOWN".into(), 0),
+                },
+                _ => ("UNKNOWN".into(), 0),
+            };
+            json!({"type": "rest_option", "index": idx, "kind": kind_id, "heal_amount": heal_amt})
+        }
+        RunAction::UsePotion(slot) => {
+            let pid = s.potions.get(*slot).and_then(|o| *o).unwrap_or("UNKNOWN");
+            json!({"type": "use_potion", "slot": slot, "id": pid, "kind": potion_kind_str(pid)})
+        }
+        RunAction::SelectCard(idx) => {
+            let (purpose, card_val) = match run.pending_decision() {
+                RunDecision::CardSelect(sel) => {
+                    let cards = sel.cards(&s.deck);
+                    let purp = match sel.purpose {
+                        SelectPurpose::Smith | SelectPurpose::Upgrade => "upgrade",
+                        SelectPurpose::Remove { .. } | SelectPurpose::ShopRemoval { .. } | SelectPurpose::Cook => "remove",
+                        SelectPurpose::AddToDeck | SelectPurpose::AddToDeckUpTo | SelectPurpose::ChooseACard { .. } => "add",
+                        SelectPurpose::TransformRandom | SelectPurpose::TransformRandomUpgraded => "transform",
+                        SelectPurpose::Enchant { .. } | SelectPurpose::EnchantUpTo { .. } => "enchant",
+                        SelectPurpose::Clone => "clone",
+                        _ => "other",
+                    };
+                    (purp, cards.get(*idx).map(|rc| run_card_json(*rc)).unwrap_or(Value::Null))
+                }
+                _ => ("other", Value::Null),
+            };
+            json!({"type": "select_card", "index": idx, "purpose": purpose, "card": card_val})
+        }
+        RunAction::DeselectCard(idx) => json!({"type": "deselect_card", "index": idx}),
+        RunAction::ConfirmSelect => json!({"type": "confirm_select"}),
+        RunAction::CancelSelect => json!({"type": "cancel_select"}),
+        RunAction::TakeRelic => {
+            let rid = match run.pending_decision() {
+                RunDecision::Treasure(Some(id)) => id,
+                _ => "UNKNOWN",
+            };
+            json!({"type": "take_relic", "relic_id": rid, "relic_kind": relic_kind_str(rid)})
+        }
+        RunAction::BuyCard(idx) => {
+            if let RunDecision::Shop(sh) = run.pending_decision() {
+                if let Some(sc) = sh.cards.get(*idx) {
+                    let p = shop::price(s, sc.base_cost);
+                    return json!({
+                        "type": "buy_card",
+                        "index": idx,
+                        "price": p,
+                        "on_sale": sc.on_sale,
+                        "card": sc.card.map(run_card_json).unwrap_or(Value::Null),
+                    });
+                }
+            }
+            json!({"type": "buy_card", "index": idx, "price": 0})
+        }
+        RunAction::BuyRelic(idx) => {
+            if let RunDecision::Shop(sh) = run.pending_decision() {
+                if let Some(sr) = sh.relics.get(*idx) {
+                    let p = shop::price(s, sr.base_cost);
+                    let id = sr.id.unwrap_or("UNKNOWN");
+                    return json!({
+                        "type": "buy_relic",
+                        "index": idx,
+                        "price": p,
+                        "id": id,
+                        "kind": relic_kind_str(id),
+                    });
+                }
+            }
+            json!({"type": "buy_relic", "index": idx, "price": 0})
+        }
+        RunAction::BuyPotion(idx) => {
+            if let RunDecision::Shop(sh) = run.pending_decision() {
+                if let Some(sp) = sh.potions.get(*idx) {
+                    let p = shop::price(s, sp.base_cost);
+                    let id = sp.id.unwrap_or("UNKNOWN");
+                    return json!({
+                        "type": "buy_potion",
+                        "index": idx,
+                        "price": p,
+                        "id": id,
+                        "kind": potion_kind_str(id),
+                    });
+                }
+            }
+            json!({"type": "buy_potion", "index": idx, "price": 0})
+        }
+        RunAction::RemoveCard => {
+            let p = if let RunDecision::Shop(sh) = run.pending_decision() {
+                shop::price(s, sh.removal_base_cost)
+            } else {
+                75
+            };
+            json!({"type": "remove_card", "price": p})
+        }
+        RunAction::SelectBundle(idx) => {
+            let cards = if let RunDecision::Bundles(bs) = run.pending_decision() {
+                bs.get(*idx)
+                    .map(|b| b.iter().map(|rc| run_card_json(*rc)).collect::<Vec<_>>())
+                    .unwrap_or_default()
+            } else {
+                vec![]
+            };
+            json!({"type": "select_bundle", "index": idx, "cards": cards})
+        }
+        RunAction::Proceed => json!({"type": "proceed"}),
+        other => json!({"type": "other", "debug": format!("{other:?}")}),
+    }
+}
+
+fn observe_run(sess: &RunSession) -> Result<Value, String> {
+    let run = &sess.run;
+    let s = run.state();
+    let dec = run.pending_decision();
+    let phase = match &dec {
+        RunDecision::Ancient(_) => "ancient",
+        RunDecision::Event(_) => "event",
+        RunDecision::Map(_) => "map",
+        RunDecision::Combat(_) => "combat",
+        RunDecision::Rewards(_) => "rewards",
+        RunDecision::CardSelect(_) => "card_select",
+        RunDecision::Bundles(_) => "bundles",
+        RunDecision::RestSite(_) => "rest_site",
+        RunDecision::Treasure(_) => "treasure",
+        RunDecision::Shop(_) => "shop",
+        RunDecision::Unsupported(_) => "unsupported",
+        RunDecision::Stopped(_) => "stopped",
+        RunDecision::GameOver => "game_over",
+        RunDecision::Victory => "victory",
+    };
+
+    let deck: Vec<Value> = s.deck.iter().map(|&rc| run_card_json(rc)).collect();
+    let relics: Vec<Value> = s
+        .relics
+        .iter()
+        .map(|r| json!({"id": r.kind.id(), "kind": format!("{:?}", r.kind)}))
+        .collect();
+    let live_pots = run.potions();
+    let potions: Vec<Value> = live_pots
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, opt)| {
+            opt.map(|id| json!({"slot": slot, "id": id, "kind": potion_kind_str(id)}))
+        })
+        .collect();
+
+    let mut out = json!({
+        "protocol_version": RUN_PROTOCOL_VERSION,
+        "game_version": GAME_VERSION,
+        "snapshot_id": sess.snapshot_id,
+        "phase": phase,
+        "character": format!("{:?}", s.character),
+        "ascension": s.ascension,
+        "act_index": s.act_index,
+        "act_id": s.act().act.id,
+        "boss_id": s.act().boss.id,
+        "act_floor": s.act_floor,
+        "total_floor": s.total_floor(),
+        "hp": s.hp,
+        "max_hp": s.max_hp,
+        "gold": s.gold,
+        "max_energy": s.max_energy,
+        "potion_slots": live_pots.len(),
+        "potions_held": potions.len(),
+        "deck": deck,
+        "relics": relics,
+        "potions": potions,
+    });
+
+    if let RunDecision::Combat(combat) = dec {
+        let (enc_id, room_str) = match s.room {
+            Room::Combat { room_type, encounter } => (encounter, room_type.name()),
+            _ => ("UNKNOWN_ENCOUNTER", "Monster"),
+        };
+        out["combat"] = observe_combat(combat, enc_id, room_str, sess.snapshot_id)?;
+    } else if !matches!(dec, RunDecision::GameOver | RunDecision::Victory | RunDecision::Stopped(_)) {
+        let actions: Vec<Value> = accepted_run_actions(run)
+            .iter()
+            .map(|a| describe_run_action(run, s, a))
+            .collect();
+        out["actions"] = json!(actions);
+    } else {
+        out["actions"] = json!([]);
+    }
+
+    Ok(out)
+}
+
+fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
     let req: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
     match req["op"].as_str() {
         Some("list_encounters") => {
@@ -547,14 +1000,15 @@ fn respond(game: &mut Option<Session>, line: &str) -> Result<Value, String> {
                     })
                 })
                 .collect();
-            return Ok(json!({"encounters": list}));
+            Ok(json!({"encounters": list}))
         }
-        Some("list_catalog") => return Ok(list_catalog()),
+        Some("list_catalog") => Ok(list_catalog()),
         Some("reset") => {
-            *game = Some(start(&req)?);
+            state.combat = Some(start(&req)?);
+            observe(state.combat.as_ref().ok_or("reset first")?)
         }
         Some("step") => {
-            let sess = game.as_mut().ok_or("reset first")?;
+            let sess = state.combat.as_mut().ok_or("reset first")?;
             if !matches!(sess.combat.status(), Status::PlayerTurn | Status::Decision) {
                 return Err("reset required".into());
             }
@@ -565,16 +1019,126 @@ fn respond(game: &mut Option<Session>, line: &str) -> Result<Value, String> {
                 .ok_or("illegal action index")?;
             sess.combat.apply(a.clone()).map_err(|e| format!("{e:?}"))?;
             sess.snapshot_id += 1;
+            observe(sess)
         }
-        _ => return Err("expected list_encounters, list_catalog, reset, or step".into()),
+        Some("run_reset") => {
+            let seed_str = if let Some(s) = req["seed"].as_str() {
+                s.to_string()
+            } else if let Some(n) = req["seed"].as_u64() {
+                format!("RUN{n}")
+            } else {
+                "RUN0".to_string()
+            };
+            let character = parse_character(req["character"].as_str())?;
+            let ascension = req["ascension"].as_u64().unwrap_or(0).min(10) as u8;
+            let act1 = parse_act1(req["act1"].as_str())?;
+            let run = Run::new(character, &seed_str, ascension, UnlockState::all(), act1)
+                .map_err(|e| format!("{e:?}"))?;
+            state.run = Some(RunSession { run, snapshot_id: 0 });
+            observe_run(state.run.as_ref().ok_or("run_reset failed")?)
+        }
+        Some("run_step") => {
+            let sess = state.run.as_mut().ok_or("run_reset first")?;
+            let actions = accepted_run_actions(&sess.run);
+            let idx = req["index"].as_u64().ok_or("missing index")? as usize;
+            let a = actions.get(idx).ok_or("illegal run action index")?.clone();
+            sess.run.apply(a).map_err(|e| format!("{e:?}"))?;
+            sess.snapshot_id += 1;
+            observe_run(sess)
+        }
+        Some("search_init") => {
+            let source = req["source"].as_str().unwrap_or("combat");
+            let (base_combat, enc_id, room_str): (&Combat, String, String) = if source == "run" {
+                let rs = state.run.as_ref().ok_or("run_reset first")?;
+                let c = rs.run.combat().ok_or("run is not in combat")?;
+                let (e, r) = match rs.run.state().room {
+                    Room::Combat { room_type, encounter } => (encounter.to_string(), room_type.name().to_string()),
+                    _ => ("UNKNOWN".into(), "Monster".into()),
+                };
+                (c, e, r)
+            } else {
+                let cs = state.combat.as_ref().ok_or("reset first")?;
+                (&cs.combat, cs.encounter.id.to_string(), format!("{:?}", cs.encounter.room))
+            };
+
+            let candidates: Vec<usize> = req["candidates"]
+                .as_array()
+                .ok_or("missing candidates")?
+                .iter()
+                .filter_map(|v| v.as_u64().map(|x| x as usize))
+                .collect();
+            let worlds = req["worlds"].as_u64().unwrap_or(4).clamp(1, 32) as usize;
+            let seed_base = req["seed_base"].as_u64().unwrap_or(1);
+
+            let mut branches = Vec::with_capacity(candidates.len() * worlds);
+            let mut snapshots = Vec::with_capacity(candidates.len() * worlds);
+            let mut b_id = 0u64;
+            for w in 0..worlds {
+                let mut det_world = base_combat.clone();
+                // Strictly fair Information-Set determinization: reseeds hidden RNG & shuffles draw pile.
+                det_world.determinize(seed_base.wrapping_add(w as u64));
+                let legal = det_world.legal_actions();
+                for &cand_idx in &candidates {
+                    let mut branch = det_world.clone();
+                    if let Some(act) = legal.get(cand_idx) {
+                        if branch.apply(act.clone()).is_ok() {
+                            let snap = observe_combat(&branch, &enc_id, &room_str, b_id)?;
+                            snapshots.push(snap);
+                            let alive = matches!(branch.status(), Status::PlayerTurn | Status::Decision);
+                            branches.push(if alive { Some(branch) } else { None });
+                        } else {
+                            snapshots.push(Value::Null);
+                            branches.push(None);
+                        }
+                    } else {
+                        snapshots.push(Value::Null);
+                        branches.push(None);
+                    }
+                    b_id += 1;
+                }
+            }
+            state.arena = Some(SearchArena { branches, encounter_id: enc_id, room_str });
+            Ok(json!({"branches": snapshots}))
+        }
+        Some("search_step") => {
+            let arena = state.arena.as_mut().ok_or("search_init first")?;
+            let act_arr = req["actions"].as_array().ok_or("missing actions")?;
+            if act_arr.len() != arena.branches.len() {
+                return Err("actions length mismatch".into());
+            }
+            let mut snapshots = Vec::with_capacity(arena.branches.len());
+            for (i, slot) in arena.branches.iter_mut().enumerate() {
+                if let Some(branch) = slot.as_mut() {
+                    if let Some(idx) = act_arr[i].as_u64() {
+                        let legal = branch.legal_actions();
+                        if let Some(act) = legal.get(idx as usize) {
+                            let _ = branch.apply(act.clone());
+                        }
+                    }
+                    let snap = observe_combat(branch, &arena.encounter_id, &arena.room_str, i as u64)?;
+                    let alive = matches!(branch.status(), Status::PlayerTurn | Status::Decision);
+                    snapshots.push(snap);
+                    if !alive {
+                        *slot = None;
+                    }
+                } else {
+                    snapshots.push(Value::Null);
+                }
+            }
+            Ok(json!({"branches": snapshots}))
+        }
+        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, search_init, or search_step".into()),
     }
-    observe(game.as_ref().ok_or("reset first")?)
 }
 
 fn main() {
-    let mut game = None;
+    let mut state = BridgeState {
+        combat: None,
+        run: None,
+        arena: None,
+    };
     for line in io::stdin().lock().lines().map_while(Result::ok) {
-        let result = respond(&mut game, &line).unwrap_or_else(|e| json!({"error":e}));
+        let result = respond(&mut state, &line).unwrap_or_else(|e| json!({"error":e}));
         println!("{result}");
     }
 }
