@@ -3429,6 +3429,43 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <p>
         已通过 <code>python/sts2_rl/stage5/export_macro_onnx.py</code> 将 <code>Scratch PPO</code> 导出至 <code>experiments/stage5_macro_package/</code>（<code>model.onnx</code> 仅 <strong>784 KB</strong>，8 个结构化输入张量）：在 120 个真实宏观快照上，PyTorch vs ONNX Runtime 最大概率误差 <strong><code>3.28e-7</code></strong>、最大价值误差 <strong><code>7.15e-7</code></strong>、<strong>Top-1 / Top-3 100.0% 对齐</strong>，单线程 CPU 延迟 <strong>P50 <code>0.093 ms</code> / P95 <code>0.124 ms</code></strong>。
       </p>
+
+      <hr class="ornament" />
+
+      <h2 id="s5-ch4"><span class="ch-num">Stage 5 · Section 04</span>诚实盘点：到 Stage 5 为止，现在能做什么、还不能做什么？</h2>
+      <p>
+        做到这里，<strong>铁甲战士 A0 第一幕整局端到端链路已经完全跑通</strong>（77.1% 盲测通关率），但在进入 Stage 6 之前，把当前系统的<strong>真实能力边界与已知盲区</strong>摊开讲清楚非常重要：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>目前已经真懂 / 能做好</th><th>目前仍是盲区 / 还不能做</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>战斗内 AI</strong><br /><small>Stage 2 / 4 ONNX</small></td>
+              <td>全部 85 张铁甲战士卡牌（含动态 <code>card_preview</code> 伤害/格挡/斩杀）、126 遗物、48 药水、40 种核心状态、多段意图、战斗内选牌弹窗；无序牌堆计数（零作弊）。单场普通 99%、精英 93%、Boss 77%。</td>
+              <td><strong>无多步前瞻算棋</strong>（纯 0.15 ms 单步直觉，复杂连锁抽牌/斩杀算术仍有失误 → <strong>Stage 6</strong>）；尚未训练二三幕新怪与其他 4 角色专属机制（→ <strong>Stage 7</strong>）。</td>
+            </tr>
+            <tr>
+              <td><strong>战斗外宏观 AI</strong><br /><small>Stage 5 ONNX</small></td>
+              <td>看得见候选卡牌/遗物/药水 ID 与费用/价格/打折/牌库重复数、可见地图未来 4 层统计、营火回血/锻造选项、以及本幕最终 Boss；A0 第一幕盲测通关率 <strong>77.1%</strong>。</td>
+              <td><strong><code>?</code> 问号事件目前看不懂具体内容</strong>（<code>MacroEncoder</code> 仅编入选项下标 <code>index</code>，未编入事件 ID 或扣血/给遗物效果，目前只学出了“第 2 项通常更安全”的统计规律）；且只针对 Act 1 通关优化，二三幕长期发育未训（→ <strong>Stage 7</strong>）。</td>
+            </tr>
+            <tr>
+              <td><strong>实机桌面助手</strong><br /><small>Stage 3 C# Avalonia</small></td>
+              <td>独立跨平台置顶窗（macOS arm64 / Windows x64）、0.23 ms 端到端延迟、120 快照 Python↔C# 100% 对齐、断连/操作立即清过期建议、严格只读。</td>
+              <td>UI 目前只接了战斗内 ONNX（尚未接入 Stage 5 宏观 ONNX）；Mod 的实时游戏内存反射字段待连接真实 STS2 0.111.0 进程对接验证。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <strong>补充概念：什么是 <code>Behavioral Cloning</code>（BC 预热）？</strong><br />
+        BC 预热 = 先让手工规则打 800 局录下「局面 → 动作」样本，用监督学习交叉熵把神经网络初始化到接近规则的水平（35%–38%），再接 PPO 实战微调。在奖励极稀疏的任务里能跨过冷启动；但我们 Stage 5 实测证明：当进度奖励已经足够顺滑时，BC 抄得太死反而把熵压低、把模型困在人类规则偏见里，<strong>纯从零 Scratch PPO 反而拿到最高的 77.1%</strong>！
+      </div>
       </div>
 
       <div class="lang-pane" data-lang="en">
@@ -3490,6 +3527,34 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         <li><strong>Attrition-Aware Routing &amp; Safe Events:</strong> Trades risky Elites (<code>36 → 25</code>) for Rest Sites (<code>89 → 124</code>), Shops, and safer <code>?</code> Event options (<code>opt 1</code> instead of naive <code>opt 0</code>), pushing Boss Reach from 70.7% → <strong>93.6%</strong>.</li>
         <li><strong>Why Scratch PPO Beat BC+PPO (and Real Bug Caught):</strong> Hard BC crushed policy entropy to <code>0.05</code>, trapping Tier 1/2 near heuristic local optima. Moreover, our behavioral audit caught <code>BC+PPO s1</code> oscillating <code>SMITH ↔ CancelSelect</code> at Rest Sites, whereas <strong>Scratch PPO had zero loops</strong> and was cleanly exported to <code>experiments/stage5_macro_package/</code> (784 KB, 100% Top-3 parity, <strong>0.124 ms P95</strong>).</li>
       </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s5-ch3"><span class="ch-num">Stage 5 · Section 03</span>Honest Capability Matrix: What Works Now vs Current Blind Spots</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Component</th><th>What It Genuinely Understands &amp; Does Well</th><th>Current Blind Spots / Not Yet Supported</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Combat AI</strong><br /><small>Stage 2 / 4 ONNX</small></td>
+              <td>All 85 Ironclad cards with live engine <code>card_preview</code>, 126 relics, 48 potions, 40 powers, multi-hit intents, in-combat Choice prompts, leak-free unordered pile counts. Standalone: 99% Monster / 93% Elite / 77% Boss.</td>
+              <td><strong>No multi-step lookahead calculation</strong> (fixed 0.15 ms single-pass intuition → <strong>Stage 6</strong>); Acts 2–3 enemies and other 4 characters not trained yet (→ <strong>Stage 7</strong>).</td>
+            </tr>
+            <tr>
+              <td><strong>Macro AI</strong><br /><small>Stage 5 ONNX</small></td>
+              <td>Sees card/relic/potion IDs, prices, discounts, deck duplicates, 4-floor visible map lookahead, Rest Heal/Smith options, and visible Act Boss. Achieves <strong>77.1%</strong> blind Act 1 clear rate.</td>
+              <td><strong><code>?</code> Events are still blind to event semantics</strong> (<code>MacroEncoder</code> only encodes option index, not event ID or option outcomes — it learned statistically that option 1 is usually safer than option 0); optimized strictly for Act 1 clears rather than 3-Act scaling (→ <strong>Stage 7</strong>).</td>
+            </tr>
+            <tr>
+              <td><strong>Live Desktop Overlay</strong><br /><small>Stage 3 Avalonia</small></td>
+              <td>Standalone macOS arm64 / Windows x64 overlay, 0.23 ms E2E, 120/120 Python↔C# parity, instant stale clearing, strictly read-only.</td>
+              <td>UI currently wires combat ONNX only (macro ONNX not wired into overlay yet); Mod reflection bindings await live STS2 0.111.0 attachment.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       </div>
       </section>
 
