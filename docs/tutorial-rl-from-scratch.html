@@ -1121,7 +1121,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–3 已完成 / 共 4 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–4 已完成 / 共 7 阶段</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1134,6 +1134,7 @@
       <button class="tab-pill" data-tab="stage1" type="button"><span class="tab-dot"></span>Stage 1 · 最小闭环</button>
       <button class="tab-pill" data-tab="stage2" type="button"><span class="tab-dot"></span>Stage 2 · 复杂战斗</button>
       <button class="tab-pill" data-tab="stage3" type="button"><span class="tab-dot"></span>Stage 3 · 实机落地</button>
+      <button class="tab-pill" data-tab="stage4" type="button"><span class="tab-dot"></span>Stage 4 · 第一幕整局</button>
       <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
       <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
     </div>
@@ -1148,8 +1149,8 @@
       假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
     </p>
     <div class="hero-meta">
-      <span><strong>覆盖进度：</strong>Stage 1（初始卡组）+ Stage 2（全卡池/精英/Boss）+ Stage 3（C# Mod + Avalonia ONNX 实机助手）</span>
-      <span><strong>阅读时间：</strong>约 35 分钟</span>
+      <span><strong>覆盖进度：</strong>Stage 1–4（初始战 → 全卡池/Boss → C# Avalonia 助手 → 第一幕整局闭环）</span>
+      <span><strong>阅读时间：</strong>约 40 分钟</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1167,8 +1168,8 @@
       <div class="kpi-label">Stage 2 盲测总胜率<br />含精英 92.7% / Boss 76.7%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val teal">93.7%</div>
-      <div class="kpi-label">Stage 2 未见遭遇胜率<br />未见精英 98% / Boss 75%</div>
+      <div class="kpi-val teal">35.7%</div>
+      <div class="kpi-label">Stage 4 第一幕整局通关率<br />140 盲测种子（5× 规则基线）</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">0.226 ms</div>
@@ -1185,8 +1186,8 @@
       Assuming the combat simulator is ready, this hands-on Wiki walks step-by-step from modeling card combat as a masked POMDP to baselines, deterministic replay, REINFORCE gradient checks, MaskablePPO, custom PyTorch PPO + GAE, Embedding + DeepSets + Attention, reward ablations, and sub-millisecond ONNX inference.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stage 1 (Starter) + Stage 2 (85 Cards / Elites &amp; Bosses) + Stage 3 (C# Mod + Avalonia ONNX Overlay)</span>
-      <span><strong>Read time:</strong> ~35 min</span>
+      <span><strong>Progress:</strong> Stages 1–4 (Starter → Full Pool/Boss → C# Avalonia Overlay → Act 1 Full Run)</span>
+      <span><strong>Read time:</strong> ~40 min</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1204,8 +1205,8 @@
       <div class="kpi-label">Stage 2 Blind Test Win Rate<br />Elites 92.7% · Bosses 76.7%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val teal">93.7%</div>
-      <div class="kpi-label">Stage 2 Unseen Encounters<br />Unseen Elite 98% · Boss 75%</div>
+      <div class="kpi-val teal">35.7%</div>
+      <div class="kpi-label">Stage 4 Act 1 Clear Rate<br />140 blind runs (5× Heuristic)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">0.226 ms</div>
@@ -1226,9 +1227,9 @@
       <section class="wiki-view active" data-view="overview">
       <div class="lang-pane" data-lang="zh">
       <!-- ROADMAP OVERVIEW -->
-      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 4 个演进阶段</h2>
+      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 7 个演进阶段</h2>
       <p>
-        这份 Wiki 写给<strong>熟悉《杀戮尖塔 2》但对强化学习还不算熟</strong>的读者。我们不追求一口气训练出能打通全游戏的终极 AI，而是把项目拆成 <strong>4 个递进阶段</strong>，并按顶部标签分篇阅读——每一阶段都先讲清<strong>训练数据从哪来</strong>与<strong>用了什么模型技术</strong>，再展开代码、Loss、排错与实机推理细节。
+        这份 Wiki 写给<strong>熟悉《杀戮尖塔 2》但对强化学习还不算熟</strong>的读者。我们把整套工程拆成 <strong>7 个递进阶段</strong>，每个阶段只解决一个清晰的核心问题——先讲清<strong>数据从哪来</strong>与<strong>用了什么模型/工程技术</strong>，再展开代码、Loss、排错与实测对照。
       </p>
 
       <div class="roadmap-grid">
@@ -1262,13 +1263,41 @@
           <div class="stage-cta">进入 Stage 3 教程 →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage4">
           <div class="stage-head">
             <span class="stage-label">Stage 4</span>
-            <span class="stage-pill next">下一步 · M4</span>
+            <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>整局爬塔：战斗外决策 + 多角色 + 信息集搜索</h4>
-          <p>接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于玩家可见信息的信息集限时搜索。</p>
+          <h4>第一幕整局闭环与跨战斗桥接（Ironclad A0）</h4>
+          <p>接通真实 <code>sts2-core::Run</code> 整局流程（Neow/地图/战斗/奖励/营火/商店/事件），固定规则宏观，同 140 盲测种子量化战斗策略 + 跨战斗省血与药水保留的真实通关率增益（7.1% → 35.7%）。</p>
+          <div class="stage-cta">进入 Stage 4 教程 →</div>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 5</span>
+            <span class="stage-pill next">下一步</span>
+          </div>
+          <h4>宏观决策 RL：选牌、路线、营火、商店与事件</h4>
+          <p>训练 <code>MacroCandidateActorCritic</code>（PPO+GAE），按「选牌/跳过 → +路线与营火 → 全宏观」同 140 盲测种子逐项验证宏观 RL 带来的通关率提升，并导出 Macro ONNX 模型包。</p>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 6</span>
+            <span class="stage-pill">待做</span>
+          </div>
+          <h4>信息集限时搜索（Determinized Infoset Search）</h4>
+          <p>基于 <code>Combat::determinize()</code>（仅用玩家可见信息采样可能世界，严格零作弊）实现限时前瞻搜索，独立报告纯策略 vs 策略+搜索的胜率提升与延迟开销。</p>
+        </div>
+
+        <div class="stage-card upcoming" style="grid-column: 1 / -1;">
+          <div class="stage-head">
+            <span class="stage-label">Stage 7</span>
+            <span class="stage-pill">待做 · 上体量</span>
+          </div>
+          <h4>规模化与泛化：三幕通关（Act 1–3）、高进阶（A1–A10）与全 5 角色</h4>
+          <p>从第一幕扩展至第二幕（Hive）与第三幕（Glory）全流程通关，引入课程学习攻克 A1→A10 高进阶机制，并扩展到 Silent / Defect / Necrobinder / Regent 多职业大体量训练。</p>
         </div>
       </div>
 
@@ -1295,28 +1324,28 @@
         </div>
       </div>
 
-      <h2 id="ch10"><span class="ch-num">Next · Stage 4</span>当前进度与仓库入口</h2>
+      <h2 id="ch10"><span class="ch-num">Next · Stages 5–7</span>当前进度与仓库入口</h2>
       <p>
-        现在我们已经完成 Stage 1（极简闭环）、Stage 2（全卡池/精英/Boss）与 Stage 3（C# 只读 Mod + Avalonia 跨平台置顶桌面建议窗 + 120 快照 Python↔C# 100% 对齐）。下一步 Stage 4 将把决策扩展到整局爬塔（选牌、路线、营火、商店与事件）。
+        现在我们已经完成 Stage 1–4（极简闭环 → 全卡池/Boss → C# Avalonia 实机助手 → 第一幕真实整局闭环与跨战斗桥接）。接下来将依次推进 Stage 5（宏观决策 RL）、Stage 6（信息集限时搜索）与 Stage 7（三幕/高进阶/多角色上体量）。
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1–3 的全部契约、训练代码、C# 桌面端、只读 Mod、评测报告与 ONNX 模型包均已完整保存在本仓库中：</p>
+        <p style="margin-bottom:0;">Stage 1–4 的全部契约、训练代码、C# 桌面端、只读 Mod、整局评测与 ONNX 模型包均保存在本仓库中：</p>
         <div class="cta-links">
-          <span class="cta-chip">contracts/stage2_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
-          <span class="cta-chip">desktop/STS2Companion.Core/</span>
+          <span class="cta-chip">src/main.rs</span>
+          <span class="cta-chip">python/sts2_rl/stage4/eval_run.py</span>
+          <span class="cta-chip">experiments/stage4_fullrun/summary.md</span>
+          <span class="cta-chip">experiments/stage4_combat_package/</span>
           <span class="cta-chip">desktop/STS2Companion.App/</span>
           <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
-          <span class="cta-chip">experiments/stage3_parity/summary.md</span>
         </div>
       </div>
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>Four Progressive Stages of the Project</h2>
+      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>Seven Progressive Stages of the Project</h2>
       <p>
-        This Wiki is written for readers who <strong>know Slay the Spire 2 well, even if they are new to reinforcement learning</strong>. Instead of trying to train a full-game superhuman bot on day one, we break the engineering journey into <strong>four clean stages</strong>. For each completed stage, we first introduce <strong>where the training data comes from</strong> and <strong>what modeling/RL techniques are used</strong>, then walk through the code, loss function, debugging, and online inference details.
+        This Wiki is written for readers who <strong>know Slay the Spire 2 well, even if they are new to reinforcement learning</strong>. We break the engineering journey into <strong>seven focused stages</strong> — each solving one clear question, starting with <strong>where the data comes from</strong> and <strong>what tech stack is used</strong> before diving into code, loss, debugging, and benchmarks.
       </p>
 
       <div class="roadmap-grid">
@@ -1350,13 +1379,41 @@
           <div class="stage-cta">Open Stage 3 Guide →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage4">
           <div class="stage-head">
             <span class="stage-label">Stage 4</span>
-            <span class="stage-pill next">Next · M4</span>
+            <span class="stage-pill done">Completed ✓</span>
           </div>
-          <h4>Full-Run Spire Climbing: Out-of-Combat, Multi-Class &amp; Infoset Search</h4>
-          <p>Add card rewards/skips, map pathing, rest sites, shops, and events; scale to Acts 2–3, other characters, higher Ascensions, and time-budgeted information-set search over visible state.</p>
+          <h4>Act 1 Full-Run Closed Loop &amp; Cross-Combat Bridge (Ironclad A0)</h4>
+          <p>Connected the real <code>sts2-core::Run</code> engine (Neow, map, combats, rewards, rest sites, shops, events). Holding the macro heuristic fixed across 140 blind seeds, isolated HP preservation + potion conservation gains (7.1% → 35.7% Act 1 clear).</p>
+          <div class="stage-cta">Open Stage 4 Guide →</div>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 5</span>
+            <span class="stage-pill next">Next</span>
+          </div>
+          <h4>Macro Decision RL: Card Picks, Pathing, Rests, Shops &amp; Events</h4>
+          <p>Train <code>MacroCandidateActorCritic</code> (PPO+GAE) progressively — Card Rewards/Skip → +Map &amp; Rests → Full Macro — with same-seed paired tests on the exact same 140 blind seeds, plus Macro ONNX export.</p>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 6</span>
+            <span class="stage-pill">Planned</span>
+          </div>
+          <h4>Time-Budgeted Information-Set Search (Determinized Lookahead)</h4>
+          <p>Use <code>Combat::determinize()</code> to sample possible worlds strictly from visible information (zero cheating), reporting pure-policy vs policy+search win-rate gains and latency costs separately.</p>
+        </div>
+
+        <div class="stage-card upcoming" style="grid-column: 1 / -1;">
+          <div class="stage-head">
+            <span class="stage-label">Stage 7</span>
+            <span class="stage-pill">Planned · Scale Up</span>
+          </div>
+          <h4>Scaling Up: Full 3-Act Runs (Act 1–3), Higher Ascensions (A1–A10) &amp; All 5 Characters</h4>
+          <p>Expand from Act 1 into Hive (Act 2) and Glory (Act 3), climb Ascensions A1–A10 via curriculum learning, and scale to Silent, Defect, Necrobinder, and Regent with class-specific mechanics.</p>
         </div>
       </div>
 
@@ -1383,20 +1440,20 @@
         </div>
       </div>
 
-      <h2 id="en-next"><span class="ch-num">Next · Stage 4</span>Current Status &amp; Repo Entry Points</h2>
+      <h2 id="en-next"><span class="ch-num">Next · Stages 5–7</span>Current Status &amp; Repo Entry Points</h2>
       <p>
-        Stages 1 (minimal loop), 2 (full-pool Elites &amp; Bosses), and 3 (read-only C# Mod + Avalonia overlay + 120-snapshot Python↔C# parity + osx-arm64/win-x64 packaging) are complete. Stage 4 will expand decision-making to full-run Spire climbing.
+        Stages 1–4 are complete (Minimal Loop → Full Pool/Boss → C# Avalonia Live Overlay → Act 1 Full-Run Closed Loop). Next up are Stage 5 (Macro Decision RL), Stage 6 (Fair Information-Set Search), and Stage 7 (Multi-Act, Higher Ascensions &amp; Multi-Character Scaling).
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>Reproduce &amp; Explore</h3>
-        <p style="margin-bottom:0;">All contracts, training code, C# desktop app, read-only Mod, reports, and ONNX packages live directly in this repository:</p>
+        <p style="margin-bottom:0;">All contracts, training code, C# desktop app, read-only Mod, full-run benchmarks, and ONNX packages live in this repository:</p>
         <div class="cta-links">
-          <span class="cta-chip">contracts/stage2_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
-          <span class="cta-chip">desktop/STS2Companion.Core/</span>
+          <span class="cta-chip">src/main.rs</span>
+          <span class="cta-chip">python/sts2_rl/stage4/eval_run.py</span>
+          <span class="cta-chip">experiments/stage4_fullrun/summary.md</span>
+          <span class="cta-chip">experiments/stage4_combat_package/</span>
           <span class="cta-chip">desktop/STS2Companion.App/</span>
           <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
-          <span class="cta-chip">experiments/stage3_parity/summary.md</span>
         </div>
       </div>
       </div>
@@ -3035,6 +3092,153 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       </ul>
       </div>
       </section>
+
+      <!-- ==================== VIEW: STAGE 4 ==================== -->
+      <section class="wiki-view" data-view="stage4">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="stage4-overview"><span class="ch-num">Stage 4 · Overview</span>阶段四导读：把单场战斗 AI 放进真实第一幕整局</h2>
+      <p>
+        单场战斗 90% 胜率，放进真实的 17 层连续爬塔里到底能打通多少？这是从「战斗 AI」迈向「整局 AI」前必须先回答的基准问题。在 Stage 4，我们不急着同时训练宏观决策，而是先把规则宏观固定住，在完全相同的 <strong>140 个盲测整局种子</strong>上，单独测量不同战斗策略以及「跨战斗省血 &amp; 药水保留」对第一幕通关率的真实贡献。
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Full-Run Data · 真实整局引擎与固定盲测考卷</div>
+          <h4>sts2-core::Run 完整第一幕（17 层连续资源传递）</h4>
+          <ul>
+            <li><strong>全流程引擎接入（<code>src/main.rs</code>）</strong>：接入 Neow 开局赐福、完整可见 Act 1 地图、普通/精英/Boss 战斗、战后金币/药水/遗物/选牌与跳过、营火（休整/锻造）、宝箱、商店（买牌/买遗物/删牌）与 <code>?</code> 事件。</li>
+            <li><strong>与 Stage 2 零缝隙复用</strong>：每进入战斗房，桥接层直接吐出完全一致的 <code>combat-v1</code> 快照；战斗外使用 <code>Run::accepts</code> 预先过滤未移植极罕见选项，实现 <strong>0.0% 报错、0.0% 卡死、0.0% 截断</strong>。</li>
+            <li><strong>固定互斥整局种子（<code>contracts/stage4_seeds.json</code>）</strong>：<code>dev=60</code> 局 + <code>test=140</code> 局（Ironclad A0 Overgrowth），所有对照臂打完全相同的种子与规则宏观（<code>HeuristicMacroPolicy</code>）。</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Bridge Discovery · 从单场到整局的 2 个关键差距</div>
+          <h4>为什么单场 90% 胜率的模型直接进整局只有 19.3%？</h4>
+          <ul>
+            <li><strong>差距 1 · 血量会跨战斗继承（<code>hp_penalty</code> 反超 <code>sparse</code>）</strong>：单场评测里 <code>sparse</code> 略赢 <code>dev</code>，但它每局掉 21 血；放进 17 层连战后，<strong>掉血惩罚训练出的 <code>hp_penalty</code> 策略</strong>直接让整局通关率从 <code>19.3% → 25.7%</code>（<strong>+6.4%</strong>），进 Boss 血量多出近 4 点！</li>
+            <li><strong>差距 2 · 单场 AI 以为每场都是最后一战（<code>Potion Conservation</code>）</strong>：单场策略一拿到药水就在普通小怪房喝光（进 Boss 仅剩 <code>0.62</code> 瓶）。仅在安全普通房（HP &gt; 35 且无致死风险）屏蔽药水动作、把药水留给精英和 Boss，通关率立刻再暴涨 <strong>+10.0%</strong>（<code>25.7% → 35.7%</code>），Boss 转化率突破 <strong>50.5%</strong>！</li>
+            <li><strong>ONNX 极速化（14× 加速）</strong>：把整局冠军模型 <code>stage2_ppo_hp_penalty/seed_2/best.pt</code> 导出至 <code>experiments/stage4_combat_package/</code>（Top-3 100% 对齐，P95 <code>0.210 ms</code>），跑完 140 整局仅需 <strong>2.2 秒</strong>，为 Stage 5 宏观 RL 铺平极速采样通道。</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s4-ch1"><span class="ch-num">Stage 4 · Section 01</span>140 盲测种子同宏观 6 臂对照实验（铁甲战士 A0 第一幕）</h2>
+      <p>
+        所有 6 组策略均共享完全相同的规则宏观 <code>HeuristicMacroPolicy</code>（Neow / 路线 / 选牌与跳过 / 营火回血或锻造 / 商店删打击买遗物 / 事件）与完全相同的 140 个盲测种子，仅替换战斗策略（完整报告见 <code>experiments/stage4_fullrun/summary.md</code>）：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>战斗策略（同规则宏观 · 140 盲测种子）</th><th class="num">Act 1 通关率</th><th class="num">均层</th><th class="num">进 Boss 率</th><th class="num">Boss 转化率</th><th class="num">进 Boss 血量</th><th class="num">进 Boss 药水</th><th class="num">耗药（小怪/精+B）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Random Combat</td><td class="num">0.0% (0/140)</td><td class="num">5.04</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0</td><td class="num">0.00</td><td class="num">1.10 / 0.03</td></tr>
+            <tr><td>Stage2 Heuristic Combat</td><td class="num">7.1% (10/140)</td><td class="num">12.29</td><td class="num">43.6%</td><td class="num">16.4%</td><td class="num">61.4</td><td class="num">0.80</td><td class="num">1.89 / 1.21</td></tr>
+            <tr><td>Stage2 PPO <code>sparse</code> (ONNX)</td><td class="num">19.3% (27/140)</td><td class="num">13.82</td><td class="num">56.4%</td><td class="num">34.2%</td><td class="num">58.5</td><td class="num">0.62</td><td class="num">2.66 / 0.83</td></tr>
+            <tr><td>Stage2 PPO <code>sparse</code> + 药水保留</td><td class="num">25.7% (36/140)</td><td class="num">14.42</td><td class="num">65.7%</td><td class="num">39.1%</td><td class="num">60.0</td><td class="num">1.02</td><td class="num">1.62 / 2.01</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s2)</td><td class="num">25.7% (36/140)</td><td class="num">14.18</td><td class="num">62.1%</td><td class="num">41.4%</td><td class="num">62.4</td><td class="num">0.67</td><td class="num">2.89 / 0.95</td></tr>
+            <tr class="highlight"><td><strong>Stage2 PPO <code>hp_penalty</code> + 药水保留</strong></td><td class="num"><strong>35.7% (50/140)</strong></td><td class="num"><strong>14.73</strong></td><td class="num"><strong>70.7%</strong></td><td class="num"><strong>50.5%</strong></td><td class="num"><strong>62.3</strong></td><td class="num"><strong>1.08</strong></td><td class="num"><strong>1.53 / 2.16</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout teal">
+        <strong>配对 Bootstrap 95% 置信区间检验（同 140 种子）：</strong>
+        <ul>
+          <li><strong>vs Stage2 规则战斗基线</strong>：第一幕通关率从 <code>7.1% → 35.7%</code>（<strong>5× 提升</strong>），配对差值 <strong><code>+28.6%</code></strong>，95% CI <code>[+20.7%, +35.7%]</code>。</li>
+          <li><strong>vs 朴素单场 <code>sparse</code> PPO</strong>：仅靠「省血奖励选择 + 跨战斗药水保留」两项跨战斗桥接，通关率几乎翻倍（<code>19.3% → 35.7%</code>），配对差值 <strong><code>+16.4%</code></strong>，95% CI <code>[+8.6%, +24.3%]</code>。</li>
+          <li><strong>三大第一幕 Boss 转化率</strong>：<code>THE_KIN_BOSS</code> <strong>57.6%</strong>（19/33）、<code>CEREMONIAL_BEAST_BOSS</code> <strong>53.3%</strong>（16/30）、连训练期从未见过的 <code>VANTOM_BOSS</code> 也达到 <strong>41.7%</strong>（15/36）！</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s4-ch2"><span class="ch-num">Stage 4 · Section 02</span>真实第一幕通关全流程回放（种子 <code>S4TST4</code> · 击杀未见 Boss <code>VANTOM_BOSS</code>）</h2>
+      <p>
+        下面是一局真实的 17 层第一幕通关轨迹（保存于 <code>experiments/stage4_fullrun/sample_run_S4TST4.json</code>）：全程连斩 2 个精英、收获 5 件遗物、普通怪房零浪费药水，最终 69/80 血携多瓶药水进 Boss 并以 23/80 血击杀未见 Boss <code>VANTOM_BOSS</code> 跨入第二幕：
+      </p>
+
+<pre><code><button class="copy-btn" type="button">复制</button>F01 [Neow 赐福]    80/80 HP → 领取遗物 LeadPaperweight
+F02–F09 [6 场普通] 80→61 HP → 抓取 Bludgeon / PommelStrike / IronWave / Headbutt×2 / PrimalForce
+                               囤积 LuckyTonic + EnergyPotion（小怪房安全血线严格留药）
+F10 [宝箱]         61/80 HP → 领取遗物 SturdyClamp
+F11 [营火]         61/80 HP → 选择 Smith 锻造升级（因战斗省血出色，无需回血！）
+F12 [精英战]       61→67 HP → 击杀 BYGONE_EFFIGY_ELITE（靠燃烧之血反而净回 +6 HP！）→ 获 JossPaper + BattleTrance
+F14 [普通战]       67→72 HP → 击杀 NIBBITS_NORMAL → 获 HeartOfIron 药水
+F15 [精英战]       72→69 HP → 击杀 PHROG_PARASITE_ELITE（仅掉 3 HP！）→ 获 ArtOfWar + 第 2 张 BattleTrance
+F16 [营火]         69/80 HP → 再次 Smith 锻造升级
+F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barricade，顺利迈入 Act 2！</code></pre>
+
+      <p>
+        同时我们也清楚看到了天花板所在：本局结束时卡组膨胀到了 <strong>22 张牌</strong>，且规则宏观还不会围绕当前遗物/Boss 精确做选牌与路线取舍——这正是下一阶段 <strong>Stage 5（宏观决策 RL）</strong> 要攻克的真正战场！
+      </p>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-stage4-overview"><span class="ch-num">Stage 4 · Overview</span>Plugging Our Combat AI into Real 17-Floor Act 1 Runs</h2>
+      <p>
+        A 90% standalone combat win rate does not automatically translate to 90% full-run clears. Before training a macro RL policy, Stage 4 holds a deterministic out-of-combat macro heuristic constant across <strong>140 identical blind Act 1 seeds</strong> and measures the true full-run impact of each combat policy plus two crucial cross-combat bridges: HP preservation and potion conservation.
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Full-Run Engine · Real Consecutive 17-Floor Runs</div>
+          <h4>sts2-core::Run Bridge (Zero Crashes, Zero Truncations)</h4>
+          <ul>
+            <li><strong>Complete Act 1 Loop (<code>src/main.rs</code>):</strong> Wires Neow blessings, full visible Act map (with 4-floor visible lookahead stats), Monster/Elite/Boss fights, card/gold/relic/potion rewards, Rest Sites (Heal/Smith), Treasures, Shops (Buy/Remove), and <code>?</code> Events.</li>
+            <li><strong>Seamless <code>combat-v1</code> Reuse:</strong> Every combat room emits the exact Stage 2 snapshot format; out-of-combat screens filter legal actions via <code>Run::accepts</code>, achieving <strong>0.0% stopped / 0.0% truncated</strong> across all runs.</li>
+            <li><strong>Locked Blind Split (<code>contracts/stage4_seeds.json</code>):</strong> <code>dev=60</code> + <code>test=140</code> Ironclad A0 Overgrowth runs, all sharing identical seeds and <code>HeuristicMacroPolicy</code>.</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Cross-Combat Insights · Why Single-Fight RL Drops to 19.3%</div>
+          <h4>Two Orthogonal Fixes Double Act 1 Clear Rate (19.3% → 35.7%)</h4>
+          <ul>
+            <li><strong>Insight 1 — HP Carries Across Fights (<code>hp_penalty</code> beats <code>sparse</code> by +6.4%):</strong> While <code>sparse</code> slightly edged <code>dev</code> in single fights, it bled ~21 HP/fight. Across 17 consecutive floors, <code>hp_penalty</code> lifts Act 1 clears from <code>19.3% → 25.7%</code> and enters the Boss with +3.9 more HP.</li>
+            <li><strong>Insight 2 — Cross-Combat <code>Potion Conservation</code> (+10.0% more!):</strong> Single-fight agents assume every fight is their last and burn potions on Floor 3 Monsters (entering Boss with <code>0.62</code> potions). Masking potions in safe normal rooms (HP &gt; 35 &amp; non-lethal incoming) jumps potions at Boss to <code>1.08</code> and lifts Act 1 clear rate from <code>25.7% → 35.7%</code> (Boss conversion <strong>50.5%</strong>)!</li>
+            <li><strong>14× Faster ONNX Package:</strong> Exported <code>stage2_ppo_hp_penalty/seed_2/best.pt</code> to <code>experiments/stage4_combat_package/</code> (100% Top-3 parity, P95 <code>0.210 ms</code>) — 140 full runs now finish in <strong>2.2 seconds</strong>, unlocking fast Stage 5 Macro RL training.</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s4-ch1"><span class="ch-num">Stage 4 · Section 01</span>140-Seed Blind Controlled Benchmark (Ironclad A0 · Act 1)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Combat Policy (Same Macro Heuristic · 140 Seeds)</th><th class="num">Act 1 Clear</th><th class="num">Avg Flr</th><th class="num">Boss Reach</th><th class="num">Boss Conv</th><th class="num">HP @ Boss</th><th class="num">Pot @ Boss</th><th class="num">Pot (Mon/E+B)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Random Combat</td><td class="num">0.0% (0/140)</td><td class="num">5.04</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0</td><td class="num">0.00</td><td class="num">1.10 / 0.03</td></tr>
+            <tr><td>Stage2 Heuristic Combat</td><td class="num">7.1% (10/140)</td><td class="num">12.29</td><td class="num">43.6%</td><td class="num">16.4%</td><td class="num">61.4</td><td class="num">0.80</td><td class="num">1.89 / 1.21</td></tr>
+            <tr><td>Stage2 PPO <code>sparse</code> (ONNX)</td><td class="num">19.3% (27/140)</td><td class="num">13.82</td><td class="num">56.4%</td><td class="num">34.2%</td><td class="num">58.5</td><td class="num">0.62</td><td class="num">2.66 / 0.83</td></tr>
+            <tr><td>Stage2 PPO <code>sparse</code> + Potion Conservation</td><td class="num">25.7% (36/140)</td><td class="num">14.42</td><td class="num">65.7%</td><td class="num">39.1%</td><td class="num">60.0</td><td class="num">1.02</td><td class="num">1.62 / 2.01</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s2)</td><td class="num">25.7% (36/140)</td><td class="num">14.18</td><td class="num">62.1%</td><td class="num">41.4%</td><td class="num">62.4</td><td class="num">0.67</td><td class="num">2.89 / 0.95</td></tr>
+            <tr class="highlight"><td><strong>Stage2 PPO <code>hp_penalty</code> + Potion Conservation</strong></td><td class="num"><strong>35.7% (50/140)</strong></td><td class="num"><strong>14.73</strong></td><td class="num"><strong>70.7%</strong></td><td class="num"><strong>50.5%</strong></td><td class="num"><strong>62.3</strong></td><td class="num"><strong>1.08</strong></td><td class="num"><strong>1.53 / 2.16</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Paired Bootstrap 95% CIs on the 140 blind seeds: <strong><code>+28.6%</code> CI <code>[+20.7%, +35.7%]</code></strong> over Stage 2 Heuristic (5× clear rate), and <strong><code>+16.4%</code> CI <code>[+8.6%, +24.3%]</code></strong> over naive single-fight <code>sparse</code> PPO. By Act 1 Boss: <code>THE_KIN_BOSS</code> <strong>57.6%</strong> (19/33), <code>CEREMONIAL_BEAST_BOSS</code> <strong>53.3%</strong> (16/30), and the unseen <code>VANTOM_BOSS</code> <strong>41.7%</strong> (15/36).
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s4-ch2"><span class="ch-num">Stage 4 · Section 02</span>Real Act 1 Clear Walkthrough (Seed <code>S4TST4</code> vs Unseen <code>VANTOM_BOSS</code>)</h2>
+      <p>
+        In <code>sample_run_S4TST4.json</code>, the agent takes <code>LeadPaperweight</code> at Neow, clears 6 normal fights while saving <code>LuckyTonic</code> and <code>EnergyPotion</code>, Smiths twice at Rest Sites instead of healing, defeats <code>BYGONE_EFFIGY_ELITE</code> (net <strong>+6 HP</strong> via Burning Blood!) and <code>PHROG_PARASITE_ELITE</code> (only -3 HP!), and enters the unseen <code>VANTOM_BOSS</code> at 69/80 HP to clear Act 1 at 23/80 HP. Yet the rule-based macro still bloated the deck to 22 cards — setting up <strong>Stage 5 (Macro Decision RL)</strong>!
+      </p>
+      </div>
+      </section>
+
+      <!-- ==================== VIEW: PLAYBOOK ==================== -->
       <section class="wiki-view" data-view="playbook">
       <div class="lang-pane" data-lang="zh">
       <h2 id="pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>调参起点：一开始那些超参数是怎么设定的？</h2>
@@ -3382,7 +3586,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–3 已完成 / 共 4 阶段",
+        topStatus: "Wiki · Stage 1–4 已完成 / 共 7 阶段",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -3395,6 +3599,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           { id: "stage1", label: "Stage 1 · 最小闭环" },
           { id: "stage2", label: "Stage 2 · 复杂战斗" },
           { id: "stage3", label: "Stage 3 · 实机落地" },
+          { id: "stage4", label: "Stage 4 · 第一幕整局" },
           { id: "playbook", label: "RL 工程实战手册" },
           { id: "glossary", label: "术语速查表" },
         ],
@@ -3447,7 +3652,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–3 Done / 4 Total",
+        topStatus: "Wiki · Stages 1–4 Done / 7 Total",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -3460,6 +3665,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           { id: "stage1", label: "Stage 1 · Minimal Loop" },
           { id: "stage2", label: "Stage 2 · Complex Combat" },
           { id: "stage3", label: "Stage 3 · Live Companion" },
+          { id: "stage4", label: "Stage 4 · Act 1 Full-Run" },
           { id: "playbook", label: "RL Playbook" },
           { id: "glossary", label: "Glossary" },
         ],
@@ -4066,6 +4272,12 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       "Near-Tie": { type: "rl",
         zh: { cat: "推理诊断", title: "Near-Tie（近似并列）", desc: "当排名前二的候选动作策略偏好差小于 0.1%（常见于两张完全相同的打击或等价选牌）时触发提示，表明二者几乎等价。" },
         en: { cat: "Inference Diagnostic", title: "Near-Tie (<0.1% Policy Gap)", desc: "Flagged when Top-1 and Top-2 policy preferences differ by <0.1% (e.g., identical Strike copies), signaling effectively equivalent lines." } },
+      "Potion Conservation": { type: "rl",
+        zh: { cat: "跨战斗桥接", title: "Potion Conservation（跨战斗药水保留）", desc: "单场训练的 AI 以为每战都是终局而立刻喝光药水；在安全普通房（HP > 35 且无致死风险）屏蔽药水，留给精英与 Boss，实测第一幕通关率暴涨 +10.0%。" },
+        en: { cat: "Cross-Combat Bridge", title: "Potion Conservation", desc: "Single-fight RL burns potions in Floor 3 Monsters; masking potions in safe normal rooms saves them for Elites & Bosses, adding +10.0% Act 1 clear rate." } },
+      "Run::accepts": { type: "rl",
+        zh: { cat: "引擎安全过滤", title: "Run::accepts（合法动作预检）", desc: "sts2-core 提供的零副作用动作预检：提前过滤尚未移植的极罕见事件/遗物选项，确保整局模拟 0 崩溃、0 截断。" },
+        en: { cat: "Engine Safety Filter", title: "Run::accepts (Action Prefilter)", desc: "Zero-side-effect pre-check in sts2-core that filters unported edge-case options, ensuring 0% stopped and 0% truncated full runs." } },
     };
 
     const tipEl = document.createElement("div");
