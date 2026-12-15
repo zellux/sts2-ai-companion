@@ -1,0 +1,4431 @@
+{
+  "protocol_version": "combat-v1",
+  "game_version": "sts2-0.111.0",
+  "train": {
+    "seed_min": 10000,
+    "seed_max": 1000000,
+    "encounters": [
+      "FUZZY_WURM_CRAWLER_WEAK",
+      "NIBBITS_WEAK",
+      "SHRINKER_BEETLE_WEAK",
+      "CUBEX_CONSTRUCT_NORMAL",
+      "FLYCONID_NORMAL",
+      "FOGMOG_NORMAL",
+      "INKLETS_NORMAL",
+      "MAWLER_NORMAL",
+      "NIBBITS_NORMAL",
+      "OVERGROWTH_CRAWLERS",
+      "RUBY_RAIDERS_NORMAL",
+      "SLIMES_NORMAL",
+      "VINE_SHAMBLER_NORMAL"
+    ]
+  },
+  "sanity_small": [
+    {
+      "seed": 500,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 501,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 502,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 503,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 504,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 505,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 506,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 507,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 508,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 509,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 510,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 511,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 512,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 513,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 514,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 515,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 516,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 517,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 518,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 519,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 520,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 521,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 522,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 523,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 524,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 525,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 526,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 527,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 528,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 529,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 530,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 531,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 532,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 533,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 534,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 535,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 536,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 537,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 538,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 539,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 540,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 541,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 542,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 543,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 544,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 545,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 546,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 547,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 548,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 549,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 550,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 551,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 552,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 553,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 554,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 555,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 556,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 557,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 558,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 559,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 560,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 561,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 562,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 563,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 564,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 565,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 566,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 567,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 568,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 569,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 570,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 571,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 572,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 573,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 574,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 575,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 576,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 577,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 578,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 579,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 580,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 581,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 582,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 583,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 584,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 585,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 586,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 587,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 588,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 589,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 590,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 591,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 592,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 593,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 594,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 595,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 596,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 597,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 598,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 599,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    }
+  ],
+  "dev": [
+    {
+      "seed": 1000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1001,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1002,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1004,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1005,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1006,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1007,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1008,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1009,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1010,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1011,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1012,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1013,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1014,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1015,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1016,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1017,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1018,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1019,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1020,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1021,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1022,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1023,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1024,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1025,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1026,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1027,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1028,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1029,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1030,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1031,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1032,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1033,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1034,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1035,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1036,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1037,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1038,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1039,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1040,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1041,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1042,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1043,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1044,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1045,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1046,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1047,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1048,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1049,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1050,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1051,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1052,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1053,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1054,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1055,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1056,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1057,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1058,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1059,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1060,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1061,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1062,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1063,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1064,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1065,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1066,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1067,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1068,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1069,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1070,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1071,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1072,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1073,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1074,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1075,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1076,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1077,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1078,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1079,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1080,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1081,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1082,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1083,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1084,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1085,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1086,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1087,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1088,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1089,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1090,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1091,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1092,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1093,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1094,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1095,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1096,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1097,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1098,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1099,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1100,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1101,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1102,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1103,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1104,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1105,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1106,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1107,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1108,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1109,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1110,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1111,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1112,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1113,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1114,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1115,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1116,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1117,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1118,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1119,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1120,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1121,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1122,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1123,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1124,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1125,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1126,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1127,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1128,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1129,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1130,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1131,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1132,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1133,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1134,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1135,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1136,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1137,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1138,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1139,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1140,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1141,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1142,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1143,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1144,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1145,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1146,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1147,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1148,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1149,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1150,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1151,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1152,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1153,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1154,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1155,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1156,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1157,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1158,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1159,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1160,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1161,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1162,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1163,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1164,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1165,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1166,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1167,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1168,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1169,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1170,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1171,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1172,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1173,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1174,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1175,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1176,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1177,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1178,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1179,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1180,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1181,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1182,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1183,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1184,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1185,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1186,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 1187,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 1188,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 1189,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 1190,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 1191,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 1192,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 1193,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 1194,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 1195,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 1196,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 1197,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 1198,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 1199,
+      "encounter": "FLYCONID_NORMAL"
+    }
+  ],
+  "test": [
+    {
+      "seed": 2000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2001,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2002,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2004,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2005,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2006,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2007,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2008,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2009,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2010,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2011,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2012,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2013,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2014,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2015,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2016,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2017,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2018,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2019,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2020,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2021,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2022,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2023,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2024,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2025,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2026,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2027,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2028,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2029,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2030,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2031,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2032,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2033,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2034,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2035,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2036,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2037,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2038,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2039,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2040,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2041,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2042,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2043,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2044,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2045,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2046,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2047,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2048,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2049,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2050,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2051,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2052,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2053,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2054,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2055,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2056,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2057,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2058,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2059,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2060,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2061,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2062,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2063,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2064,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2065,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2066,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2067,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2068,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2069,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2070,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2071,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2072,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2073,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2074,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2075,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2076,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2077,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2078,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2079,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2080,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2081,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2082,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2083,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2084,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2085,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2086,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2087,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2088,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2089,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2090,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2091,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2092,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2093,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2094,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2095,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2096,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2097,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2098,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2099,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2100,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2101,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2102,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2103,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2104,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2105,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2106,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2107,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2108,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2109,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2110,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2111,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2112,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2113,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2114,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2115,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2116,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2117,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2118,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2119,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2120,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2121,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2122,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2123,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2124,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2125,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2126,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2127,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2128,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2129,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2130,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2131,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2132,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2133,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2134,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2135,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2136,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2137,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2138,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2139,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2140,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2141,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2142,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2143,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2144,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2145,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2146,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2147,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2148,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2149,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2150,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2151,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2152,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2153,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2154,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2155,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2156,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2157,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2158,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2159,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2160,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2161,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2162,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2163,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2164,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2165,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2166,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2167,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2168,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2169,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2170,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2171,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2172,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2173,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2174,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2175,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2176,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2177,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2178,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2179,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2180,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2181,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2182,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2183,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2184,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2185,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2186,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2187,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2188,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2189,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2190,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2191,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2192,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2193,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2194,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2195,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2196,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2197,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2198,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2199,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2200,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2201,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2202,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2203,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2204,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2205,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2206,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2207,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2208,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2209,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2210,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2211,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2212,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2213,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2214,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2215,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2216,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2217,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2218,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2219,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2220,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2221,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2222,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2223,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2224,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2225,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2226,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2227,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2228,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2229,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2230,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2231,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2232,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2233,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2234,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2235,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2236,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2237,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2238,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2239,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2240,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2241,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2242,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2243,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2244,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2245,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2246,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2247,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2248,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2249,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2250,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2251,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2252,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2253,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2254,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2255,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2256,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2257,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2258,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2259,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2260,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2261,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2262,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2263,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2264,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2265,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2266,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2267,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2268,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2269,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2270,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2271,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2272,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2273,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2274,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2275,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2276,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2277,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2278,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2279,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2280,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2281,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2282,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2283,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2284,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2285,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2286,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2287,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2288,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2289,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2290,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2291,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2292,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2293,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2294,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2295,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2296,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2297,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2298,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2299,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2300,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2301,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2302,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2303,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2304,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2305,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2306,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2307,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2308,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2309,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2310,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2311,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2312,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2313,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2314,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2315,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2316,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2317,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2318,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2319,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2320,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2321,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2322,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2323,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2324,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2325,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2326,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2327,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2328,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2329,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2330,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2331,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2332,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2333,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2334,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2335,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2336,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2337,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2338,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2339,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2340,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2341,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2342,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2343,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2344,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2345,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2346,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2347,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2348,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2349,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2350,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2351,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2352,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2353,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2354,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2355,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2356,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2357,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2358,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2359,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2360,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2361,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2362,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2363,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2364,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2365,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2366,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2367,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2368,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2369,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2370,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2371,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2372,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2373,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2374,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2375,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2376,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2377,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2378,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2379,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2380,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2381,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2382,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2383,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2384,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2385,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2386,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2387,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2388,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2389,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2390,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2391,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2392,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2393,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2394,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2395,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2396,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2397,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2398,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2399,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2400,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2401,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2402,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2403,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2404,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2405,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2406,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2407,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2408,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2409,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2410,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2411,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2412,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2413,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2414,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2415,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2416,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2417,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2418,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2419,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2420,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2421,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2422,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2423,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2424,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2425,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2426,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2427,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2428,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2429,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2430,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2431,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2432,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2433,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2434,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2435,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2436,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2437,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2438,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2439,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2440,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2441,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2442,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2443,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2444,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2445,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2446,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2447,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2448,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2449,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2450,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2451,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2452,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2453,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2454,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2455,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2456,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2457,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2458,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2459,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2460,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2461,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2462,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2463,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2464,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2465,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2466,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2467,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2468,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2469,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2470,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2471,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2472,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2473,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2474,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2475,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2476,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2477,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2478,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2479,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2480,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2481,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2482,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2483,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2484,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2485,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2486,
+      "encounter": "FOGMOG_NORMAL"
+    },
+    {
+      "seed": 2487,
+      "encounter": "INKLETS_NORMAL"
+    },
+    {
+      "seed": 2488,
+      "encounter": "MAWLER_NORMAL"
+    },
+    {
+      "seed": 2489,
+      "encounter": "NIBBITS_NORMAL"
+    },
+    {
+      "seed": 2490,
+      "encounter": "OVERGROWTH_CRAWLERS"
+    },
+    {
+      "seed": 2491,
+      "encounter": "RUBY_RAIDERS_NORMAL"
+    },
+    {
+      "seed": 2492,
+      "encounter": "SLIMES_NORMAL"
+    },
+    {
+      "seed": 2493,
+      "encounter": "VINE_SHAMBLER_NORMAL"
+    },
+    {
+      "seed": 2494,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK"
+    },
+    {
+      "seed": 2495,
+      "encounter": "NIBBITS_WEAK"
+    },
+    {
+      "seed": 2496,
+      "encounter": "SHRINKER_BEETLE_WEAK"
+    },
+    {
+      "seed": 2497,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL"
+    },
+    {
+      "seed": 2498,
+      "encounter": "FLYCONID_NORMAL"
+    },
+    {
+      "seed": 2499,
+      "encounter": "FOGMOG_NORMAL"
+    }
+  ],
+  "unseen_encounters": [
+    {
+      "seed": 3000,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3001,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3002,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3003,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3004,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3005,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3006,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3007,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3008,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3009,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3010,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3011,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3012,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3013,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3014,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3015,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3016,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3017,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3018,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3019,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3020,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3021,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3022,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3023,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3024,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3025,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3026,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3027,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3028,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3029,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3030,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3031,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3032,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3033,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3034,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3035,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3036,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3037,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3038,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3039,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3040,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3041,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3042,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3043,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3044,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3045,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3046,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3047,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3048,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3049,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3050,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3051,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3052,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3053,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3054,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3055,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3056,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3057,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3058,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3059,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3060,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3061,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3062,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3063,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3064,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3065,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3066,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3067,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3068,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3069,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3070,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3071,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3072,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3073,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3074,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3075,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3076,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3077,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3078,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3079,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3080,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3081,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3082,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3083,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3084,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3085,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3086,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3087,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3088,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3089,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3090,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3091,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3092,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3093,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3094,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3095,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3096,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3097,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3098,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3099,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3100,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3101,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3102,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3103,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3104,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3105,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3106,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3107,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3108,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3109,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3110,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3111,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3112,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3113,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3114,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3115,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3116,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3117,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3118,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3119,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3120,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3121,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3122,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3123,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3124,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3125,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3126,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3127,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3128,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3129,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3130,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3131,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3132,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3133,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3134,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3135,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3136,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3137,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3138,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3139,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3140,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3141,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3142,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3143,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3144,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3145,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3146,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3147,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3148,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3149,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3150,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3151,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3152,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3153,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3154,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3155,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3156,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3157,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3158,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3159,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3160,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3161,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3162,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3163,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3164,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3165,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3166,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3167,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3168,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3169,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3170,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3171,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3172,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3173,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3174,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3175,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3176,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3177,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3178,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3179,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3180,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3181,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3182,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3183,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3184,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3185,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3186,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3187,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3188,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3189,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3190,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3191,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3192,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3193,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3194,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3195,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3196,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3197,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3198,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3199,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3200,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3201,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3202,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3203,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3204,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3205,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3206,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3207,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3208,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3209,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3210,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3211,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3212,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3213,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3214,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3215,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3216,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3217,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3218,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3219,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3220,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3221,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3222,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3223,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3224,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3225,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3226,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3227,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3228,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3229,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3230,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3231,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3232,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3233,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3234,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3235,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3236,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3237,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3238,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3239,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3240,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3241,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3242,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3243,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3244,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3245,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3246,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3247,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3248,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3249,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3250,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3251,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3252,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3253,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3254,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3255,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3256,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3257,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3258,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3259,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3260,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3261,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3262,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3263,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3264,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3265,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3266,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3267,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3268,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3269,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3270,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3271,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3272,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3273,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3274,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3275,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3276,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3277,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3278,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3279,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3280,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3281,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3282,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3283,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3284,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3285,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3286,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3287,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3288,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3289,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3290,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3291,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3292,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3293,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3294,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3295,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3296,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    },
+    {
+      "seed": 3297,
+      "encounter": "SLIMES_WEAK"
+    },
+    {
+      "seed": 3298,
+      "encounter": "SLITHERING_STRANGLER_NORMAL"
+    },
+    {
+      "seed": 3299,
+      "encounter": "SNAPPING_JAXFRUIT_NORMAL"
+    }
+  ]
+}

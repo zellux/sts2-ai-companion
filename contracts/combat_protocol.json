@@ -1,0 +1,112 @@
+{
+  "protocol_version": "combat-v1",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "act": "OVERGROWTH",
+  "limits": {
+    "max_enemies": 5,
+    "max_actions": 64,
+    "max_steps": 200
+  },
+  "encounters": {
+    "seen": [
+      "FUZZY_WURM_CRAWLER_WEAK",
+      "NIBBITS_WEAK",
+      "SHRINKER_BEETLE_WEAK",
+      "CUBEX_CONSTRUCT_NORMAL",
+      "FLYCONID_NORMAL",
+      "FOGMOG_NORMAL",
+      "INKLETS_NORMAL",
+      "MAWLER_NORMAL",
+      "NIBBITS_NORMAL",
+      "OVERGROWTH_CRAWLERS",
+      "RUBY_RAIDERS_NORMAL",
+      "SLIMES_NORMAL",
+      "VINE_SHAMBLER_NORMAL"
+    ],
+    "unseen": [
+      "SLIMES_WEAK",
+      "SLITHERING_STRANGLER_NORMAL",
+      "SNAPPING_JAXFRUIT_NORMAL"
+    ],
+    "sanity_small": [
+      "CUBEX_CONSTRUCT_NORMAL"
+    ]
+  },
+  "vocab": {
+    "cards": [
+      "__UNKNOWN__",
+      "StrikeIronclad",
+      "DefendIronclad",
+      "Bash",
+      "Dazed",
+      "Slimed",
+      "Wound",
+      "Burn",
+      "Void"
+    ],
+    "card_types": [
+      "__UNKNOWN__",
+      "Attack",
+      "Skill",
+      "Power",
+      "Status",
+      "Curse"
+    ],
+    "powers": [
+      "__UNKNOWN__",
+      "Strength",
+      "Dexterity",
+      "Vulnerable",
+      "Weak",
+      "Frail",
+      "Artifact",
+      "Constrict",
+      "Shrink",
+      "Slippery",
+      "Tangled",
+      "Minion",
+      "Illusion",
+      "Ritual",
+      "Thorns"
+    ],
+    "intents": [
+      "__UNKNOWN__",
+      "Attack",
+      "Buff",
+      "Debuff",
+      "DebuffStrong",
+      "Defend",
+      "Heal",
+      "StatusCard",
+      "CardDebuff",
+      "Summon",
+      "Sleep",
+      "Stun",
+      "Escape",
+      "DeathBlow",
+      "Hidden"
+    ],
+    "relics": [
+      "__UNKNOWN__",
+      "BurningBlood"
+    ]
+  },
+  "card_base_stats": {
+    "StrikeIronclad": {"damage": 6, "damage_upg": 9, "block": 0, "block_upg": 0, "vulnerable": 0, "vulnerable_upg": 0},
+    "DefendIronclad": {"damage": 0, "damage_upg": 0, "block": 5, "block_upg": 8, "vulnerable": 0, "vulnerable_upg": 0},
+    "Bash": {"damage": 8, "damage_upg": 10, "block": 0, "block_upg": 0, "vulnerable": 2, "vulnerable_upg": 3}
+  },
+  "normalization": {
+    "hp_scale": 80.0,
+    "enemy_hp_scale": 100.0,
+    "block_scale": 30.0,
+    "damage_scale": 30.0,
+    "energy_scale": 5.0,
+    "round_scale": 15.0,
+    "pile_scale": 15.0,
+    "power_scale": 10.0,
+    "hits_scale": 5.0
+  }
+}
