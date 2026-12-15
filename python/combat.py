@@ -28,8 +28,33 @@ class Combat:
     def list_encounters(self):
         return self._request(op="list_encounters")["encounters"]
 
-    def reset(self, seed, encounter=0, *, hp=80, deck=None, no_relic=False):
-        options = {} if deck is None else {"deck": deck}
+    def list_catalog(self):
+        return self._request(op="list_catalog")
+
+    def reset(
+        self,
+        seed,
+        encounter=0,
+        *,
+        hp=80,
+        max_hp=None,
+        max_energy=None,
+        deck=None,
+        relics=None,
+        potions=None,
+        no_relic=False,
+    ):
+        options = {}
+        if max_hp is not None:
+            options["max_hp"] = max_hp
+        if max_energy is not None:
+            options["max_energy"] = max_energy
+        if deck is not None:
+            options["deck"] = deck
+        if relics is not None:
+            options["relics"] = relics
+        if potions is not None:
+            options["potions"] = potions
         return self._request(op="reset", seed=seed, encounter=encounter, hp=hp,
                              no_relic=no_relic, **options)
 
