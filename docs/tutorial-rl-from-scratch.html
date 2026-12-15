@@ -848,6 +848,246 @@
       padding-left: 6px;
     }
 
+    /* Hover Glossary Terms & Floating Tooltip */
+    .term {
+      border-bottom: 1.5px dotted var(--gold);
+      cursor: help;
+      border-radius: 3px;
+      padding: 0 2px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .term:hover, .term:focus {
+      background: var(--gold-soft);
+      outline: none;
+    }
+    .term.rl {
+      border-bottom-color: var(--accent-2);
+    }
+    .term.rl:hover, .term.rl:focus {
+      background: var(--accent-2-soft);
+    }
+    code.term {
+      border-bottom: 2px dotted var(--gold);
+    }
+    code.term.rl {
+      border-bottom-color: var(--accent-2);
+    }
+    #glossary-tip {
+      position: fixed;
+      z-index: 2000;
+      max-width: 340px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 11px 14px;
+      box-shadow: 0 14px 36px rgba(15, 12, 8, 0.22);
+      font-size: 13.5px;
+      line-height: 1.58;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #glossary-tip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #glossary-tip.rl {
+      border-top-color: var(--accent-2);
+    }
+    .tip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .tip-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--text-strong);
+    }
+    .tip-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    #glossary-tip.rl .tip-badge {
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+    }
+    .tip-tactic {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .hover-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto 22px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Multi-view Tabbed Wiki Navigation & Glossary Page */
+    .stage-tabs-bar {
+      position: sticky;
+      top: 46px;
+      z-index: 85;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .stage-tabs-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-tabs-inner::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover {
+      background: var(--surface-alt);
+      color: var(--text-strong);
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .tab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+    .hero-wrap { transition: opacity 0.15s ease; }
+    .hero-wrap.hidden { display: none; }
+    .page-grid { padding-top: 26px; }
+    .toc { top: 108px; }
+    article h2 { scroll-margin-top: 116px; }
+    .wiki-view { display: none; animation: fadeIn 0.18s ease; }
+    .wiki-view.active { display: block; }
+    .wiki-view > h2:first-of-type { margin-top: 0.35rem; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-card.clickable {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .stage-card.clickable:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 14px 34px rgba(24, 20, 14, 0.1);
+    }
+    .stage-cta {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .pager {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pager-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+    .pager-btn.next { text-align: right; }
+    .pager-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .pager-btn .dir { font-size: 11.5px; color: var(--text-muted); display: block; margin-bottom: 3px; }
+    .pager-btn .lbl { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--text-strong); }
+    .pager-btn.empty { visibility: hidden; pointer-events: none; }
+
+    /* Searchable Glossary Directory */
+    .glossary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 1rem 0 1.4rem;
+    }
+    .glossary-search {
+      flex: 1 1 220px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-strong);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .glossary-search:focus { border-color: var(--accent-2); }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .gloss-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+      line-height: 1.58;
+    }
+    .gloss-card.rl { border-top-color: var(--accent-2); }
+    .gloss-card .tip-tactic { margin-top: 8px; }
+
     /* Responsive */
     @media (max-width: 980px) {
       .page-grid { grid-template-columns: minmax(0, 720px); }
@@ -855,7 +1095,7 @@
     }
     @media (max-width: 680px) {
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-      .roadmap-grid, .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
+      .roadmap-grid, .glossary-grid, .pager, .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
       .mask-row { grid-template-columns: 28px 130px 1fr 50px; }
       .mask-row .hide-sm { display: none; }
     }
@@ -877,6 +1117,17 @@
     </div>
   </header>
 
+  <nav class="stage-tabs-bar" aria-label="Wiki 章节切换">
+    <div class="stage-tabs-inner" id="stage-tabs">
+      <button class="tab-pill active" data-tab="overview" type="button">总览 · 路线图</button>
+      <button class="tab-pill" data-tab="stage1" type="button"><span class="tab-dot"></span>Stage 1 · 最小闭环</button>
+      <button class="tab-pill" data-tab="stage2" type="button"><span class="tab-dot"></span>Stage 2 · 复杂战斗</button>
+      <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
+      <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
+    </div>
+  </nav>
+
+  <div class="hero-wrap" id="hero-wrap">
   <section class="hero">
     <div class="hero-kicker">Reinforcement Learning From Scratch</div>
     <h1>手把手用《杀戮尖塔 2》<br />从零写一个强化学习战斗 AI</h1>
@@ -885,8 +1136,11 @@
     </p>
     <div class="hero-meta">
       <span><strong>覆盖进度：</strong>Stage 1（初始卡组普通战）+ Stage 2（85 卡 / 126 遗物 / 48 药水 / 精英与 Boss）</span>
-      <span><strong>阅读时间：</strong>约 25 分钟</span>
+      <span><strong>阅读时间：</strong>约 30 分钟</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
+    </div>
+    <div style="margin-top:16px;">
+      <span class="hover-hint">💡 <strong>阅读提示：</strong>文中带虚线下划线的 <span class="term" data-term="Slippery">游戏机制/卡牌/遗物</span> 与 <span class="term rl" data-term="GAE">RL 术语</span> 均可<strong>鼠标悬停（Hover）</strong>查看速查卡片</span>
     </div>
   </section>
 
@@ -908,63 +1162,42 @@
       <div class="kpi-label">Stage 2 ONNX P95 延迟<br />344K 参数 · Top-3 100% 对齐</div>
     </div>
   </section>
+  </div>
 
   <div class="page-grid">
-    <aside class="toc" aria-label="文章目录">
-      <p class="toc-title">Wiki Contents</p>
-      <ol id="toc-list">
-        <li class="toc-group">全局路线</li>
-        <li><a href="#roadmap">项目 4 个演进阶段</a></li>
-        <li class="toc-group">Stage 1 · 导读</li>
-        <li><a href="#stage1-overview">训练数据 × 模型技术</a></li>
-        <li class="toc-group">Stage 1 · 技术细节</li>
-        <li><a href="#ch0">0. 模拟器接口与环境</a></li>
-        <li><a href="#ch1">1. 战斗建模成 MDP</a></li>
-        <li><a href="#ch2">2. JSON 编码成张量</a></li>
-        <li><a href="#ch3">3. 评测协议与两条基线</a></li>
-        <li><a href="#ch4">4. 候选打分网络架构</a></li>
-        <li><a href="#ch5">5. 手写 REINFORCE 体检</a></li>
-        <li><a href="#ch6">6. SB3 MaskablePPO 参照</a></li>
-        <li><a href="#ch7">7. 手写 PyTorch PPO+GAE</a></li>
-        <li><a href="#ch8">8. 掉血惩罚消融与实盘体检</a></li>
-        <li><a href="#ch9">9. ONNX 导出与推理对齐</a></li>
-        <li class="toc-group">Stage 2 · 导读</li>
-        <li><a href="#stage2-overview">训练数据 × 模型技术</a></li>
-        <li class="toc-group">Stage 2 · 技术细节</li>
-        <li><a href="#s2-ch1">S2.1 药水、选牌与实时数值</a></li>
-        <li><a href="#s2-ch2">S2.2 Embedding+DeepSets+Attn</a></li>
-        <li><a href="#s2-ch3">S2.3 训练全过程与 Loss 拆解</a></li>
-        <li><a href="#s2-ch4">S2.4 精英/Boss 盲测与实盘连招</a></li>
-        <li><a href="#s2-ch5">S2.5 Stage 2 ONNX 模型包</a></li>
-        <li class="toc-group">后续阶段</li>
-        <li><a href="#ch10">Stage 3–4 预告</a></li>
-      </ol>
+    <aside class="toc" aria-label="本页目录">
+      <p class="toc-title" id="toc-title">本页目录</p>
+      <ol id="toc-list"></ol>
     </aside>
 
     <article>
+      <!-- ==================== VIEW: OVERVIEW ==================== -->
+      <section class="wiki-view active" data-view="overview">
       <!-- ROADMAP OVERVIEW -->
       <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 4 个演进阶段</h2>
       <p>
-        我们不追求一口气训练出能打通全游戏的终极 AI，而是把整个 STS2 强化学习项目拆成 <strong>4 个递进阶段</strong>。每完成一个阶段，都在这份 Wiki 里先讲清该阶段的<strong>训练数据来源</strong>与<strong>模型技术栈</strong>，再展开具体工程与算法细节。
+        这份 Wiki 写给<strong>熟悉《杀戮尖塔 2》但对强化学习还不算熟</strong>的读者。我们不追求一口气训练出能打通全游戏的终极 AI，而是把项目拆成 <strong>4 个递进阶段</strong>，并按顶部标签分篇阅读——每一阶段都先讲清<strong>训练数据从哪来</strong>与<strong>用了什么模型技术</strong>，再展开代码、Loss、排错与实机推理细节。
       </p>
 
       <div class="roadmap-grid">
-        <div class="stage-card done">
+        <div class="stage-card done clickable" data-jump="stage1">
           <div class="stage-head">
             <span class="stage-label">Stage 1</span>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
           <h4>最小闭环：初始卡组 × 第一幕普通战斗</h4>
           <p>在极受控的卡池（初始 10 张牌 + 燃烧之血）与 16 个普通怪池里，从零跑通 POMDP 编码、严格动作掩码、评测回放、REINFORCE / MaskablePPO / 手写 PPO+GAE、掉血惩罚消融与 ONNX 导出。</p>
+          <div class="stage-cta">进入 Stage 1 教程 →</div>
         </div>
 
-        <div class="stage-card done">
+        <div class="stage-card done clickable" data-jump="stage2">
           <div class="stage-head">
             <span class="stage-label">Stage 2</span>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
           <h4>复杂战斗：全卡池 / 遗物 / 药水 / 精英与 Boss</h4>
           <p>放开全部 85 张铁甲战士卡牌（含升级）、126 件遗物、48 种药水、残血开局与战斗内选牌弹窗（Choice），覆盖精英与 Boss；升级为 Embedding + DeepSets + 敌人多头自注意力架构（344K 参数）。</p>
+          <div class="stage-cta">进入 Stage 2 教程 →</div>
         </div>
 
         <div class="stage-card upcoming">
@@ -986,8 +1219,48 @@
         </div>
       </div>
 
-      <hr class="ornament" />
+      <h2 id="quick-guides"><span class="ch-num">Companion Guides</span>配套实战手册与术语速查</h2>
+      <div class="roadmap-grid">
+        <div class="stage-card clickable" data-jump="playbook" style="border-top:3px solid var(--accent);">
+          <div class="stage-head">
+            <span class="stage-label">Playbook</span>
+            <span class="stage-pill">强烈推荐</span>
+          </div>
+          <h4>RL 工程实战手册：调参、排错、切分与在线推理</h4>
+          <p>系统回答 4 个最真实的工程问题：一开始参数怎么定？Loss 出问题怎么查？RL 怎么做 Train/Dev/Test/Unseen 切分？Online Inference 怎么优化到 0.2 ms？</p>
+          <div class="stage-cta" style="color:var(--accent);">打开工程手册 →</div>
+        </div>
 
+        <div class="stage-card clickable" data-jump="glossary" style="border-top:3px solid var(--gold);">
+          <div class="stage-head">
+            <span class="stage-label" style="color:var(--gold);">Glossary</span>
+            <span class="stage-pill">全站支持 Hover</span>
+          </div>
+          <h4>STS2 游戏机制 &amp; RL 核心术语速查表</h4>
+          <p>收录 40+ 词条（Shrink/Slippery/Constrict/PrimalForce+/LiquidMemories 以及 POMDP/GAE/KL/DeepSets），支持分类筛选与实时搜索；正文中鼠标悬停即可弹出卡片。</p>
+          <div class="stage-cta" style="color:var(--gold);">浏览术语速查 →</div>
+        </div>
+      </div>
+
+      <h2 id="ch10"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>当前进度与仓库入口</h2>
+      <p>
+        现在我们已经手握两份经过严格验证的 ONNX 模型包（Stage 1 极简基线 + Stage 2 全卡池/精英/Boss 模型）。剩下的 Stage 3 与 Stage 4 将把模型真正带入游戏客户端并扩展到整局爬塔决策。
+      </p>
+      <div class="cta-card" style="margin-top:1.4rem;">
+        <h3>复现与继续探索</h3>
+        <p style="margin-bottom:0;">Stage 1 与 Stage 2 的全部契约、源码、评测报告与 ONNX 模型包均已完整保存在本仓库中，最常用的入口文件：</p>
+        <div class="cta-links">
+          <span class="cta-chip">contracts/stage2_protocol.json</span>
+          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
+          <span class="cta-chip">experiments/stage2_summary.md</span>
+        </div>
+      </div>
+      </section>
+
+      <!-- ==================== VIEW: STAGE 1 ==================== -->
+      <section class="wiki-view" data-view="stage1">
       <!-- STAGE 1 OVERVIEW: TRAINING DATA & MODELING TECH -->
       <h2 id="stage1-overview"><span class="ch-num">Stage 1 · Overview</span>阶段一导读：本阶段的训练数据与模型技术</h2>
       <p>
@@ -1629,10 +1902,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
   #2 (preference   0.7%): Play [0] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)
   #3 (preference   0.3%): Play [2] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)</code></pre>
       </div>
+      </section>
 
-      <hr class="ornament" />
-
-      <!-- ==================== STAGE 2 ==================== -->
+      <!-- ==================== VIEW: STAGE 2 ==================== -->
+      <section class="wiki-view" data-view="stage2">
       <h2 id="stage2-overview"><span class="ch-num">Stage 2 · Overview</span>阶段二导读：复杂战斗的训练数据与模型技术</h2>
       <p>
         Stage 1 在初始卡组普通战上已经把胜率拉满到 100%，但离真实对局还差一大截——真实爬塔里手里有几十种功能迥异的抓牌与升级、成堆遗物、随时可喝的药水、出牌触发的选牌弹窗（如武装升级手牌、燃烧契约消耗、药水从弃牌堆捞牌），以及数值残酷的精英怪和第一幕 Boss。<strong>Stage 2 一次性把这些全部打开。</strong>
@@ -2159,38 +2432,360 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
         <li><strong>120 个真实 Stage 2 快照对齐结果：</strong>最大概率误差 <code>4.77e-7</code>、最大价值误差 <code>8.94e-7</code>、Top-1 / Top-3 排序一致率 <strong>100.0%（120/120）</strong>；</li>
         <li><strong>ONNX Runtime CPU 延迟：</strong>尽管架构升级为 Embedding + DeepSets + Multi-Head Attention（344K 参数），单次推理 P50 仅 <strong>0.153 ms</strong>，P95 仅 <strong>0.214 ms</strong>（仍比实机 150 ms 目标快 700 倍！）。</li>
       </ul>
+      </section>
+
+      <!-- ==================== VIEW: PLAYBOOK ==================== -->
+      <section class="wiki-view" data-view="playbook">
+      <h2 id="pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>调参起点：一开始那些超参数是怎么设定的？</h2>
+      <p>
+        如果你刚接触强化学习，看到代码里一堆数字（<code>lr=3e-4</code>、<code>gamma=0.995</code>、<code>clip=0.2</code>、<code>num_envs=8</code>）往往会一脸懵：“这些数字是炼丹猜出来的吗？”其实大部分初始值都有非常清晰的工程直觉，按下面这套起点设，90% 的离散动作卡牌任务第一次就能跑通：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>超参数</th>
+              <th>我们的初始设定</th>
+              <th>为什么这样定？（给 RL 新手的直觉）</th>
+              <th>什么信号说明要调它？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>batch_size</code><br /><small><code>num_envs × num_steps</code></small></td>
+              <td><code>8 × 256 = 2048</code><br /><small><code>minibatch = 256</code></small></td>
+              <td>单场战斗 15–35 步，2,048 步刚好包含约 60–120 场完整战斗——既够算稳梯度方差，又不至于攒太久导致策略变旧（On-Policy 忌讳拿老数据反复更新）。</td>
+              <td>回报震荡剧烈 → 加大到 4,096；单次更新太慢 → 保持 2,048。</td>
+            </tr>
+            <tr>
+              <td><code>lr</code> &amp; 优化器</td>
+              <td>Adam <code>3e-4 → 2e-5</code><br /><small><code>eps = 1e-5</code></small></td>
+              <td><code>3e-4</code> 是 PPO + 小型 MLP/Attention 的经典黄金起点；后期线性退火到 <code>2e-5</code>，避免快收敛时把好策略又震散。</td>
+              <td><code>approx_kl</code> 频繁 &gt; 0.04 → 减半 lr；前 50k 步曲线完全不动 → 查完 bug 后再试 <code>5e-4</code>。</td>
+            </tr>
+            <tr>
+              <td><code>gamma</code> (折扣因子)</td>
+              <td>Stage 1: <code>0.99</code><br />Stage 2: <code>0.995</code></td>
+              <td>算一笔账就懂：Boss 战长达 40 步，<code>0.99^40 = 0.67</code>（第 1 回合开的能力牌功劳被打 67 折），换成 <code>0.995^40 = 0.82</code> 后，前期布局更容易拿到功劳。</td>
+              <td>短局用 <code>0.99</code>，长局（Boss/整局）往 <code>0.995–0.999</code> 调。</td>
+            </tr>
+            <tr>
+              <td><code>gae_lambda</code></td>
+              <td><code>0.95</code></td>
+              <td>在“低方差但有偏（TD）”和“无偏但高方差（蒙特卡洛）”之间折中，绝大多数 PPO 论文默认锁死 <code>0.95</code>，一般不用动。</td>
+              <td>基本无需调整。</td>
+            </tr>
+            <tr>
+              <td><code>clip_coef</code> / <code>vf_coef</code></td>
+              <td><code>0.2</code> / <code>0.5</code></td>
+              <td>限制单步策略概率变化在 <code>[0.8×, 1.2×]</code>；价值损失权重 <code>0.5</code> 防止共享编码器被价值头梯度完全主导。</td>
+              <td><code>clipfrac</code> 长期 &gt; 30% → 降 <code>lr</code> 或缩 <code>clip_coef</code> 到 <code>0.1</code>。</td>
+            </tr>
+            <tr>
+              <td><code>ent_coef</code> (熵系数)</td>
+              <td>S1: <code>0.015 → 0.003</code><br />S2: <code>0.020 → 0.004</code></td>
+              <td>卡池越大（85 张牌 + 48 种药水），前期越需要鼓励随机试错，否则模型很容易一辈子只敢打熟悉的 Strike/Defend；后期退火让策略果断斩杀。</td>
+              <td>熵很快掉到 &lt; 0.1 → 调大初值；后期一直犹豫不决 → 调小终值。</td>
+            </tr>
+            <tr>
+              <td><code>hp_penalty_coef</code> (α)</td>
+              <td>S1: <code>0.80</code><br />S2: <code>0.35</code></td>
+              <td><strong>核心原则：</strong>永远让“1 血险胜”的奖励远高于“战败(-1)”。Stage 1 胜率已 100%，可以重罚掉血；Stage 2 Boss 胜率未饱和，必须把 α 降到 <code>0.35</code>，确保模型先把赢 Boss 放第一位。</td>
+              <td>掉血降了但胜率反而跌了 → 立刻调小 α。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <blockquote class="teal">
+        <p><strong>新手调参铁律（优先级顺序）：</strong>不要一上来就瞎改网络层数和学习率！按 <strong>① 掩码与梯度体检（0 泄漏） → ② 奖励量级在 [-1, +1] 且无漏洞 → ③ <code>terminated/truncated</code> 自举无误 → ④ <code>lr</code> 与 <code>ent_coef</code> → ⑤ 特征与模型容量</strong> 这个顺序排，能省掉 80% 盲调时间。</p>
+      </blockquote>
 
       <hr class="ornament" />
 
-      <!-- CH 10 -->
-      <h2 id="ch10"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>接下来要做什么</h2>
+      <h2 id="pb-debug"><span class="ch-num">RL Engineering Playbook · 02</span>Loss 与训练出问题了怎么办？（真实踩坑 + 排错手册）</h2>
       <p>
-        现在我们已经手握两份经过严格验证的 ONNX 模型包（Stage 1 极简基线 + Stage 2 全卡池/精英/Boss 模型）。剩下的两个阶段将把这条路线推向终点：
+        监督学习里「Loss 越低越好」，但在强化学习里 <strong><code>pg_loss</code> 本身几乎没有绝对意义</strong>（因为每一轮 rollout 采样的数据分布都在变！）。真正决定模型有没有在学的，是 <code>dev</code> 胜率、<code>explained_var</code>、<code>approx_kl</code> 和 <code>entropy</code> 四个监控指标。
       </p>
-      <ul>
-        <li><strong>Stage 3 · 双平台实机建议助手（M3）：</strong>用 C# 编写只读游戏状态 Mod + Avalonia 置顶浮窗，加载 <code>stage2_model_package/model.onnx</code>，用 <code>test_cases.json</code> 验证 C# 与 Python 编码器和 ONNX Top-3 排序 100% 一致，做到 Windows / macOS 双端实机可用。</li>
-        <li><strong>Stage 4 · 整局爬塔（M4）：</strong>从单场战斗迈向整局决策——开放选牌/跳过、地图选路、营火休息/升级、商店与事件，再扩展到二三幕、其他角色、高进阶，以及基于玩家可见信息的信息集限时搜索。</li>
-      </ul>
 
-      <div class="cta-card">
-        <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1 与 Stage 2 的全部契约、源码、评测报告与 ONNX 模型包均已完整保存在本仓库中，最常用的入口文件：</p>
-        <div class="cta-links">
-          <span class="cta-chip">contracts/stage2_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
-          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
-          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
-          <span class="cta-chip">experiments/stage2_summary.md</span>
-        </div>
+      <h3>本项目真实遇到并解决的 3 个典型问题</h3>
+      <ol>
+        <li>
+          <strong>坑 1：Stage 1 胜率到 100% 后，<code>explained_var</code> 骤降、掉血越训越差。</strong><br />
+          <em>排查过程：</em>观察日志发现第 50 次更新 <code>dev_win=100%</code>、<code>hp_loss=21.3</code>，但训到 150 次更新 <code>ev</code> 掉到 <code>-0.019</code>、<code>hp_loss</code> 漂回 <code>24.5</code>。一算回报方差立刻破案——几乎每局都赢，回报恒等于 <code>+1.0</code>，方差接近 0，Critic 没东西可拟合、Actor 也没省血梯度。<strong>解法：</strong>引入 <code>hp_penalty</code>，回报变成连续平滑的省血分数，<code>ev</code> 立刻稳在 <code>0.85+</code>，掉血稳定降到 <code>18–19</code>。
+        </li>
+        <li>
+          <strong>坑 2：接 SB3 <code>MaskablePPO</code> 做 4 线程评测，突然报 <code>ValueError: illegal action 3</code>。</strong><br />
+          <em>排查过程：</em>单线程正常、多线程必现。查源码发现 SB3 把当前步掩码缓存在模型内部可变属性 <code>self.policy.action_dist</code> 上，线程 B 覆写了线程 A 的掩码。<strong>解法：</strong>给 SB3 适配层加 <code>threading.Lock()</code>，同时坚定了自研完全无状态 <code>CandidateActorCritic</code> 的路线。
+        </li>
+        <li>
+          <strong>坑 3：Stage 2 一旦跑出 90%+ 胜率，怎么确认不是卡了模拟器 bug？</strong><br />
+          <em>排查过程：</em>训练前先跑 400 局全卡池随机压测（确认 0 报错/0 unsupported）+ 6 项掩码/置换不变性体检（确认全 <code>0.0</code>）；训练完专门挑 PPO 赢而启发式输的 Boss 战（如 <code>THE_KIN_BOSS</code> seed <code>20365</code>），逐行打印每一步能量、血量、药水、选牌弹窗，肉眼核对每一条结算规则合法。
+        </li>
+      </ol>
+
+      <h3>RL 训练故障速查表（遇到异常先查这里）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>异常现象（日志症状）</th>
+              <th>最可能的原因</th>
+              <th>第一步怎么做？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>胜率一直卡在随机基线附近，纹丝不动</td>
+              <td>掩码写反 / 奖励符号写反 / GAE 索引错位 / 优势没标准化</td>
+              <td>立刻切回单遭遇跑 <code>train_reinforce.py</code> 的 5 项数学体检（10 秒出结果）。</td>
+            </tr>
+            <tr>
+              <td><code>approx_kl</code> 飙到 <code>&gt; 0.05</code>，胜率过山车式暴跌</td>
+              <td>学习率太大、单批 epoch 太多、或某特征未归一化出现 <code>1e4</code> 极大值</td>
+              <td>检查特征值范围（裁剪到 <code>[-5, 5]</code>）、减半 <code>lr</code>、打开 <code>target_kl=0.03</code> 早停。</td>
+            </tr>
+            <tr>
+              <td><code>entropy</code> 几万步内就跌破 <code>0.1</code>（策略坍缩）</td>
+              <td><code>ent_coef</code> 太小或策略头初始化方差过大，开局直接锁死某张牌</td>
+              <td>策略最后一层用 <code>orthogonal_(gain=0.01)</code> 初始化，提高 <code>ent_coef</code> 到 <code>0.02</code>。</td>
+            </tr>
+            <tr>
+              <td><code>v_loss</code> 炸裂或 <code>explained_var ≤ 0</code></td>
+              <td><code>terminated</code> 与 <code>truncated</code> 混用、回报未缩放到 <code>[-1, 1]</code>、或价值头没裁剪</td>
+              <td>核对自然终局自举是否为 <code>0</code>、截断帧是否取 <code>reset()</code> 前的真实状态。</td>
+            </tr>
+            <tr>
+              <td><code>dev</code> 胜率很高但 <code>test</code> / <code>unseen</code> 暴跌</td>
+              <td>训练种子池太小、或不小心把怪物名字/遭遇 ID 喂给了模型（背题过拟合）</td>
+              <td>把训练种子扩大到 <code>100k–1M</code>，从特征里彻底删除怪物名/遭遇 ID。</td>
+            </tr>
+            <tr>
+              <td>截断率上升，AI 疯狂拖回合甚至主动找死</td>
+              <td>奖励设计有漏洞（Reward Hacking：比如加了“每打一张牌给正分”或掉血惩罚重过战败）</td>
+              <td>坚持中间步奖励为 <code>0</code>，并保证 1 血险胜的终局回报远高于战败 <code>-1.0</code>。</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <hr class="ornament" />
+
+      <h2 id="pb-split"><span class="ch-num">RL Engineering Playbook · 03</span>数据切分：RL 边打边生成数据，为什么还要分 Train / Dev / Test / Unseen？</h2>
+      <p>
+        很多刚学 RL 的同学会疑惑：“监督学习要把图片切分成训练集和测试集，强化学习都是实时跟模拟器交互，还需要切分吗？”<strong>答案是：非常需要！</strong> 如果训练和测试用同一批种子或遭遇，模型可能只是背住了“种子 42 第 1 回合发牌是 3 打击 2 防御”，换成真实玩家的新对局就会露馅。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>数据集</th>
+              <th>Stage 1 切分</th>
+              <th>Stage 2 切分</th>
+              <th>用途与铁律</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>train</code></strong></td>
+              <td><code>seed 10,000..999,999</code><br />13 个普通怪</td>
+              <td><code>seed 100,000..999,999</code><br />17 个遭遇（13普通+2精英+2Boss）</td>
+              <td>仅用于交互采样与梯度更新。Stage 2 刻意按 <strong>45% 普通 / 30% 精英 / 25% Boss</strong> 过采样难题，避免 90% 算力浪费在简单小怪上。</td>
+            </tr>
+            <tr>
+              <td><strong><code>dev</code>（验证集）</strong></td>
+              <td>200 局（<code>1000..1199</code>）</td>
+              <td>240 局（<code>10000..10239</code>）<br />普通 / 精英 / Boss 各 80 局</td>
+              <td>训练期间每 25 次 Update 跑一次，<strong>专门用来挑超参和决定保存哪个 <code>best.pt</code></strong>。</td>
+            </tr>
+            <tr>
+              <td><strong><code>test</code>（盲测集）</strong></td>
+              <td>500 局（<code>2000..2499</code>）</td>
+              <td>500 局（<code>20000..20499</code>）<br />200 普通 + 150 精英 + 150 Boss</td>
+              <td><strong>终极考试：训练与调参全程封存，绝不拿 <code>test</code> 挑模型</strong>；只用于最终报告配对 95% 置信区间。</td>
+            </tr>
+            <tr class="highlight">
+              <td><strong><code>unseen</code>（未见遭遇）</strong></td>
+              <td>300 局（<code>3000..3299</code>）<br />3 个训练外普通怪</td>
+              <td>300 局（<code>30000..30299</code>）<br />3 未见普通 + 未见精英 + 未见 Boss</td>
+              <td><strong>防背题大考：</strong>考验模型有没有学到“看血量、意图、Buff 打牌”的通用能力，而不是死背见过的怪物。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        另外注意一个细节：Stage 2 的 <code>dev</code> / <code>test</code> / <code>unseen</code> 每一局不仅锁死了 <code>seed</code> 和 <code>encounter</code>，还把随机生成的<strong>整套卡组、遗物、药水和开局残血</strong>全部固化在 <code>contracts/stage2_seeds.json</code> 里——这样 Random、Heuristic、PPO <code>sparse</code> 和 PPO <code>hp_penalty</code> 打的是<strong>完全同一套考卷</strong>，才能做严谨的逐局配对检验。
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="pb-infer"><span class="ch-num">RL Engineering Playbook · 04</span>Online Inference：模型上线怎么跑，我们做了哪些优化？</h2>
+      <p>
+        训练跑在 Python + PyTorch 上，但真实玩家在 Windows / macOS 打《杀戮尖塔 2》时，不可能装 3 GB 的 PyTorch 或配显卡。我们的在线推理链路（为 Stage 3 实机助手铺路，现已通过 <code>demo_advisor.py</code> 和 <code>export_onnx.py</code> 跑通验证）是这样工作的：
+      </p>
+
+      <div class="flow-strip" aria-label="Online Inference 全链路">
+        <span class="flow-node">1. 游戏快照到达<br /><small style="font-weight:400;color:var(--text-muted)">带 snapshot_id + 版本号</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">2. 协议与掩码校验<br /><small style="font-weight:400;color:var(--text-muted)">未知机制/超限立刻停建议</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">3. 编码固定张量<br /><small style="font-weight:400;color:var(--text-muted)">纯算术 · 零隐藏信息</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">4. ONNX Runtime CPU<br /><small style="font-weight:400;color:var(--text-muted)">单线程预热 · &lt;0.22 ms</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">5. Top-3 策略偏好<br /><small style="font-weight:400;color:var(--text-muted)">不标胜率 · 切帧即清空</small></span>
+      </div>
+
+      <h3>我们落地并实测验证的 5 项在线推理优化</h3>
+      <ol>
+        <li>
+          <strong>脱离 PyTorch，导出轻量纯计算图（<code>model.onnx</code>）：</strong>
+          把 <code>action_mask → -1e9 → Softmax</code> 整条逻辑固化进 ONNX 计算图里，Stage 1 仅 <strong>296 KB</strong>、Stage 2（含 3 套 Embedding + DeepSets + Multi-Head Attention）仅 <strong>1.4 MB</strong>，推理端只需几兆的 ONNX Runtime CPU 库，零 Python / GPU 依赖。
+        </li>
+        <li>
+          <strong>反直觉但极关键的提速——锁死单线程（<code>intra_op = 1, inter_op = 1</code>）：</strong>
+          ONNX Runtime 默认会开满 CPU 核数做并行矩阵乘。但我们的模型参数量只有 50K–344K，单次推理只需极少量浮点计算——多线程同步唤醒的开销反而比计算本身贵好几倍！在 <code>export_onnx.py</code> 里强制锁单线程后，单帧 CPU 推理延迟直接压到：
+          <strong>Stage 1 P50 <code>0.046 ms</code> / P95 <code>0.072 ms</code></strong>，<strong>Stage 2 P50 <code>0.153 ms</code> / P95 <code>0.214 ms</code></strong>（距离人类感知的 150 ms 预算还有 <strong>700 倍</strong>余量！）。
+        </li>
+        <li>
+          <strong>会话预热（10 次 Warmup）：</strong>
+          ONNX Runtime 第一次 <code>session.run()</code> 会触发算子图优化与内存池初始化，首帧耗时可能是稳态的 10–20 倍。程序启动加载模型时先喂 10 次哑输入预热，确保玩家进入第一场战斗的第一帧就丝滑无卡顿。
+        </li>
+        <li>
+          <strong>防错帧与安全降级（<code>snapshot_id</code> + 禁止静默截断）：</strong>
+          每次快照带递增的 <code>snapshot_id</code>。只要玩家出了一张牌、断连或切出战斗，界面立刻丢弃旧快照的推理结果；如果遇到版本不匹配、候选超过 64 或未支持机制，直接暂停建议并说明原因，绝不胡乱输出。
+        </li>
+        <li>
+          <strong>跨语言数值对齐门禁（<code>manifest.json</code> + <code>test_cases.json</code>）：</strong>
+          每次导出自动在 120 份真实快照上跑 PyTorch vs ONNX Runtime 校验（要求 <code>max_prob_diff &lt; 1e-4</code>，实测仅 <code>4.77e-7</code>，Top-1 / Top-3 排序 <strong>100% 一致</strong>），并把 25 份输入快照、期望 Top-3 概率与 SHA-256 校验值打进模型包，供 Stage 3 的 C# 客户端做单元测试一比特不差地对齐。
+        </li>
+      </ol>
+      </section>
+
+      <!-- ==================== VIEW: GLOSSARY ==================== -->
+      <section class="wiki-view" data-view="glossary">
+        <h2 id="glossary-top"><span class="ch-num">Glossary · 速查词典</span>STS2 游戏机制 &amp; RL 核心术语速查表</h2>
+        <p>
+          支持实时关键词搜索与分类筛选；在任意教程正文里，把鼠标悬停（Hover）到带虚线下划线的词条上也会直接弹出相同的解释卡片。
+        </p>
+        <div class="glossary-controls">
+          <input class="glossary-search" id="glossary-search" type="search" placeholder="搜索机制、卡牌、遗物、药水或 RL 术语（如 Slippery、PrimalForce、GAE、KL）..." />
+          <div class="seg-group" id="glossary-filters">
+            <button class="seg-btn active teal" data-filter="all" type="button">全部</button>
+            <button class="seg-btn" data-filter="game" type="button">STS2 游戏机制/卡牌</button>
+            <button class="seg-btn" data-filter="rl" type="button">RL 算法与指标</button>
+          </div>
+        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+
+      <nav class="pager" id="wiki-pager" aria-label="章节翻页">
+        <button class="pager-btn prev" id="pager-prev" type="button">
+          <span class="dir">← 上一篇</span>
+          <span class="lbl" id="pager-prev-lbl"></span>
+        </button>
+        <button class="pager-btn next" id="pager-next" type="button">
+          <span class="dir">下一篇 →</span>
+          <span class="lbl" id="pager-next-lbl"></span>
+        </button>
+      </nav>
     </article>
   </div>
 
   <script>
-    // 1. Reading progress bar & active TOC highlight
+    // 1. Multi-view Tabbed Navigation + Dynamic Contextual TOC + Reading Progress
+    const VIEW_ORDER = [
+      { id: "overview", label: "总览 · 路线图" },
+      { id: "stage1", label: "Stage 1 · 最小闭环" },
+      { id: "stage2", label: "Stage 2 · 复杂战斗" },
+      { id: "playbook", label: "RL 工程实战手册" },
+      { id: "glossary", label: "术语速查表" },
+    ];
     const progressBar = document.getElementById("progress-bar");
-    const tocLinks = Array.from(document.querySelectorAll("#toc-list a"));
-    const sections = tocLinks.map((a) => document.querySelector(a.getAttribute("href")));
+    const heroWrap = document.getElementById("hero-wrap");
+    const tocList = document.getElementById("toc-list");
+    const tocTitle = document.getElementById("toc-title");
+    const tabButtons = Array.from(document.querySelectorAll("#stage-tabs .tab-pill"));
+    const viewSections = Array.from(document.querySelectorAll(".wiki-view"));
+    const pagerPrev = document.getElementById("pager-prev");
+    const pagerNext = document.getElementById("pager-next");
+    const pagerPrevLbl = document.getElementById("pager-prev-lbl");
+    const pagerNextLbl = document.getElementById("pager-next-lbl");
+
+    let activeView = "overview";
+    let activeTocLinks = [];
+    let activeHeadings = [];
+
+    function rebuildToc(viewId) {
+      const sec = document.querySelector(`.wiki-view[data-view="${viewId}"]`);
+      const meta = VIEW_ORDER.find((v) => v.id === viewId);
+      tocTitle.textContent = meta ? meta.label : "本页目录";
+      tocList.innerHTML = "";
+      activeHeadings = sec ? Array.from(sec.querySelectorAll("h2[id]")) : [];
+      activeTocLinks = [];
+      activeHeadings.forEach((h) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + h.id;
+        // Strip the small .ch-num kicker for crisp sidebar readability
+        const clone = h.cloneNode(true);
+        const kicker = clone.querySelector(".ch-num");
+        if (kicker) kicker.remove();
+        a.textContent = clone.textContent.trim();
+        li.appendChild(a);
+        tocList.appendChild(li);
+        activeTocLinks.push(a);
+      });
+    }
+
+    function updatePager(viewId) {
+      const idx = VIEW_ORDER.findIndex((v) => v.id === viewId);
+      if (idx > 0) {
+        pagerPrev.classList.remove("empty");
+        pagerPrevLbl.textContent = VIEW_ORDER[idx - 1].label;
+        pagerPrev.dataset.target = VIEW_ORDER[idx - 1].id;
+      } else {
+        pagerPrev.classList.add("empty");
+      }
+      if (idx >= 0 && idx < VIEW_ORDER.length - 1) {
+        pagerNext.classList.remove("empty");
+        pagerNextLbl.textContent = VIEW_ORDER[idx + 1].label;
+        pagerNext.dataset.target = VIEW_ORDER[idx + 1].id;
+      } else {
+        pagerNext.classList.add("empty");
+      }
+    }
+
+    function switchView(viewId, scrollToId = null, pushHash = true) {
+      if (!VIEW_ORDER.some((v) => v.id === viewId)) viewId = "overview";
+      activeView = viewId;
+      viewSections.forEach((s) => s.classList.toggle("active", s.dataset.view === viewId));
+      tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === viewId));
+      heroWrap.classList.toggle("hidden", viewId !== "overview");
+      rebuildToc(viewId);
+      updatePager(viewId);
+
+      if (pushHash) {
+        const newHash = scrollToId ? "#" + scrollToId : "#view-" + viewId;
+        if (window.location.hash !== newHash) {
+          history.replaceState(null, "", newHash);
+        }
+      }
+
+      if (scrollToId) {
+        const target = document.getElementById(scrollToId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(updateScrollUI, 120);
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      updateScrollUI();
+    }
 
     function updateScrollUI() {
       const doc = document.documentElement;
@@ -2198,14 +2793,49 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       progressBar.style.width = ((doc.scrollTop / maxScroll) * 100).toFixed(2) + "%";
 
       let activeIdx = 0;
-      const y = window.scrollY + 120;
-      for (let i = 0; i < sections.length; i++) {
-        if (sections[i] && sections[i].offsetTop <= y) activeIdx = i;
+      const y = window.scrollY + 140;
+      for (let i = 0; i < activeHeadings.length; i++) {
+        if (activeHeadings[i].offsetTop <= y) activeIdx = i;
       }
-      tocLinks.forEach((a, i) => a.classList.toggle("active", i === activeIdx));
+      activeTocLinks.forEach((a, i) => a.classList.toggle("active", i === activeIdx));
     }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.tab));
+    });
+    document.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => switchView(el.getAttribute("data-jump")));
+    });
+    pagerPrev.addEventListener("click", () => {
+      if (pagerPrev.dataset.target) switchView(pagerPrev.dataset.target);
+    });
+    pagerNext.addEventListener("click", () => {
+      if (pagerNext.dataset.target) switchView(pagerNext.dataset.target);
+    });
+
+    function routeFromHash() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw) {
+        switchView("overview", null, false);
+        return;
+      }
+      if (raw.startsWith("view-")) {
+        switchView(raw.slice(5), null, false);
+        return;
+      }
+      const target = document.getElementById(raw);
+      if (target) {
+        const owner = target.closest(".wiki-view");
+        if (owner) {
+          switchView(owner.dataset.view, raw, false);
+          return;
+        }
+      }
+      switchView("overview", null, false);
+    }
+    window.addEventListener("hashchange", routeFromHash);
     window.addEventListener("scroll", updateScrollUI, { passive: true });
-    updateScrollUI();
+    routeFromHash();
 
     // 2. Theme toggle
     const themeBtn = document.getElementById("theme-toggle");
@@ -2637,6 +3267,416 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     document.getElementById("s2-next").addEventListener("click", () => { s2Step++; renderS2Replay(); });
     s2Slider.addEventListener("input", () => { s2Step = parseInt(s2Slider.value, 10); renderS2Replay(); });
     renderS2Replay();
+
+    // 8. Hover Glossary Tooltip System (STS2 Game Mechanics + Cards/Relics/Potions + RL Terms)
+    const GLOSSARY = {
+      // --- STS2 机制 ---
+      "Shrink": {
+        cat: "STS2 机制", type: "game",
+        title: "Shrink（缩小）",
+        desc: "Shrinker Beetle 施加给玩家的负面状态，使玩家所有攻击牌造成的伤害大幅降低（约 −30%）。",
+        tactic: "战术要点：拖越久输出越乏力，往往需要卖血优先集火击杀 Shrinker Beetle。"
+      },
+      "Slippery": {
+        cat: "STS2 机制", type: "game",
+        title: "Slippery（滑溜）",
+        desc: "Inklet 等敌人持有的防护 Buff：下一次受到攻击时，伤害被强制封顶为 1 点，随后层数消耗。",
+        tactic: "战术要点：千万别直接把高伤 Bash 砸在滑溜上，应先用 1 费 Strike 破盾。"
+      },
+      "Constrict": {
+        cat: "STS2 机制", type: "game",
+        title: "Constrict（缠绕）",
+        desc: "回合结束时对玩家造成等同于层数的伤害（可以被当前格挡抵消）。",
+        tactic: "战术要点：算本回合总入伤时必须把 Constrict 加进去，否则容易漏算格挡。"
+      },
+      "Artifact": {
+        cat: "STS2 机制", type: "game",
+        title: "Artifact（人工制品）",
+        desc: "抵消下一次施加到该目标身上的负面效果（如易伤、虚弱），并消耗 1 层。",
+        tactic: "战术要点：敌方有 Artifact 时，Bash 的易伤会被直接挡掉，编码器会据此把 applies_vulnerable 置 0。"
+      },
+      "Vulnerable": {
+        cat: "STS2 机制", type: "game",
+        title: "Vulnerable（易伤）",
+        desc: "目标受到的攻击伤害提高 50%（配合铁甲战士遗物 Paper Phrog 提高至 75%）。",
+        tactic: "战术要点：同一回合里应先打 Bash/Taunt 挂易伤，再倾泻高伤攻击牌。"
+      },
+      "Weak": {
+        cat: "STS2 机制", type: "game",
+        title: "Weak（虚弱）",
+        desc: "目标造成的攻击伤害降低 25%（向下取整）。",
+        tactic: "战术要点：面对多段攻击 Boss 时，挂虚弱能省下大量血量。"
+      },
+      "Frail": {
+        cat: "STS2 机制", type: "game",
+        title: "Frail（脆弱）",
+        desc: "玩家从卡牌获得的格挡降低 25%（向下取整，基础防御 5 → 3）。",
+        tactic: "战术要点：脆弱时盲目打基础防御效率极低，往往不如抢攻或靠遗物格挡。"
+      },
+      "Tangled": {
+        cat: "STS2 机制", type: "game",
+        title: "Tangled（纠缠）",
+        desc: "STS2 新增负面状态，使手牌中攻击牌的能量消耗临时 +1。",
+        tactic: "战术要点：模拟器会自动计算变更后的实时 energy_cost，模型无需死记规则。"
+      },
+      "Minion": {
+        cat: "STS2 机制", type: "game",
+        title: "Minion / Illusion（召唤物）",
+        desc: "Fogmog 等怪物召唤出的随从单位；只要击杀本体，召唤物会直接逃离/结束战斗。",
+        tactic: "战术要点：状态词表显式编码 Minion/Illusion，帮助模型识别谁是本体。"
+      },
+      "Status::Decision": {
+        cat: "STS2 机制", type: "game",
+        title: "选牌弹窗（Decision / Choice）",
+        desc: "某些卡牌或药水（如 Armaments、TrueGrit、LiquidMemories）打出后会暂停回合，弹出选牌界面让玩家从手牌或弃牌堆挑牌。",
+        tactic: "工程处理：引擎拆成单步 choose_pick / choose_done，与普通出牌共用同一套 64 槽候选打分头。"
+      },
+      "card_preview": {
+        cat: "引擎机制", type: "game",
+        title: "实时卡牌预览（card_preview）",
+        desc: "直接调用游戏内核的动态数值计算——相当于你在游戏里把鼠标悬停到敌人身上时，牌面上实时跳出的绿字/红字伤害与格挡。",
+        tactic: "工程价值：自动覆盖全身撞击、完美打击、纸蛙易伤与力量/虚弱结算，彻底告别手写卡面表。"
+      },
+      // --- 卡牌 / 遗物 / 药水 ---
+      "BurningBlood": {
+        cat: "遗物", type: "game",
+        title: "Burning Blood（燃烧之血）",
+        desc: "铁甲战士初始遗物：每场战斗胜利后回复 6 点生命值。",
+        tactic: "战术要点：只要战损 ≤ 6 血就等于无伤，因此第 1 回合常值得卖 4 点血换爆发击杀。"
+      },
+      "PaperPhrog": {
+        cat: "遗物", type: "game",
+        title: "Paper Phrog（纸蛙）",
+        desc: "铁甲战士罕见遗物：处于易伤状态的敌人承受的攻击伤害从 +50% 提升至 +75%。",
+        tactic: "战术要点：配合 Bash / Taunt+ 能让 GiantRock+ 单发轰出 42 点巨额伤害！"
+      },
+      "HornCleat": {
+        cat: "遗物", type: "game",
+        title: "Horn Cleat（船角钉）",
+        desc: "罕见遗物：每场战斗第 2 回合开始时自动获得 14 点格挡。",
+        tactic: "战术要点：第 2 回合自带 14 格挡，可腾出全部能量开能力牌（如 Inferno+）或抢输出。"
+      },
+      "PrimalForce+": {
+        cat: "卡牌", type: "game",
+        title: "Primal Force+（原始之力+）",
+        desc: "STS2 铁甲战士稀有技能牌（升级后 0 费）：将手牌中所有打击牌转化为高伤的 GiantRock+。",
+        tactic: "实盘高光：Stage 2 PPO 没经任何硬编码，自己学出了第 1 回合先开 PrimalForce+ 再 3 连巨石秒杀小弟！"
+      },
+      "GiantRock+": {
+        cat: "卡牌", type: "game",
+        title: "Giant Rock+（巨石+）",
+        desc: "由 Primal Force+ 转化生成的 1 费高伤攻击牌，基础伤害高达 24 点。",
+        tactic: "实盘高光：配合 PaperPhrog 易伤单张可打 42 血，还是 LiquidMemories 捞回 0 费白嫖的绝佳目标。"
+      },
+      "LiquidMemories": {
+        cat: "药水", type: "game",
+        title: "Liquid Memories（液态记忆）",
+        desc: "稀有药水：从弃牌堆选择一张牌放回手牌，且本回合其费用变为 0。",
+        tactic: "战术要点：弃牌堆为空时喝等于白白浪费！PPO 学会了先打空能量送 GiantRock+ 进弃牌堆再喝。"
+      },
+      "FirePotion": {
+        cat: "药水", type: "game",
+        title: "Fire Potion（火焰药水）",
+        desc: "普通药水：对选定目标直接造成 20 点伤害（不吃虚弱/力量）。",
+        tactic: "战术要点：适合在精英/Boss 战抢杀关键小弟或补足斩杀线。"
+      },
+      "Armaments": {
+        cat: "卡牌", type: "game",
+        title: "Armaments（武装）",
+        desc: "1 费普通技能牌：获得 5 点格挡，并触发弹窗在本场战斗内升级 1 张手牌（升级后升级全部手牌）。",
+        tactic: "实盘高光：PPO 在弹窗里精准选了 StoneArmor 升级，而不是乱升基础打击。"
+      },
+      "StoneArmor": {
+        cat: "卡牌", type: "game",
+        title: "Stone Armor（石甲）",
+        desc: "STS2 铁甲战士能力牌：每回合结束时提供持续护甲，升级后数值更高，是长局 Boss 战的强力防御引擎。"
+      },
+      "Inferno+": {
+        cat: "卡牌", type: "game",
+        title: "Inferno+（炼狱+）",
+        desc: "STS2 铁甲战士能力牌：持续对全体敌人造成高额火焰伤害，极大缩短多怪与 Boss 战斗回合数。"
+      },
+      "Taunt+": {
+        cat: "卡牌", type: "game",
+        title: "Taunt+（嘲讽+）",
+        desc: "1 费技能牌：获得格挡的同时给指定敌人施加易伤，攻守兼备。"
+      },
+      "BodySlam": {
+        cat: "卡牌", type: "game",
+        title: "Body Slam（全身撞击）",
+        desc: "普通攻击牌：造成等同于你当前格挡值的伤害。依赖引擎实时 card_preview 才能准确知道当下能打多少血。"
+      },
+      "Rampage": {
+        cat: "卡牌", type: "game",
+        title: "Rampage（暴走）",
+        desc: "罕见攻击牌：每次打出后，本场战斗内伤害永久递增，适合长局 Boss 战。"
+      },
+      "Whirlwind": {
+        cat: "卡牌", type: "game",
+        title: "Whirlwind（旋风斩）",
+        desc: "X 费群体攻击牌：消耗所有剩余能量，对全体敌人造成 X 次伤害。"
+      },
+      "Slimed": {
+        cat: "状态牌", type: "game",
+        title: "Slimed（黏液）",
+        desc: "史莱姆塞进牌堆的状态牌：消耗 1 点能量打出并消耗，本身无正面效果；优秀策略会避免在关键回合浪费能量去清它。"
+      },
+      "Dazed": {
+        cat: "状态牌", type: "game",
+        title: "Dazed（晕眩）",
+        desc: "不可打出（Unplayable）且虚无（Ethereal）的状态牌，占手牌槽位，回合结束自动消耗。"
+      },
+      // --- 敌人与遭遇 ---
+      "Shrinker Beetle": {
+        cat: "敌人", type: "game",
+        title: "Shrinker Beetle（缩小甲虫）",
+        desc: "第一幕 Overgrowth 怪物，会给玩家施加 Shrink（减伤约 30%）；在双怪战 OVERGROWTH_CRAWLERS 中是必须优先集火秒杀的核心威胁。"
+      },
+      "Cubex Construct": {
+        cat: "敌人", type: "game",
+        title: "Cubex Construct（魔方构装体）",
+        desc: "第一幕普通怪，拖得越久威胁越大；是 Stage 1 手写 REINFORCE 检验梯度方向的固定小场景。"
+      },
+      "OVERGROWTH_CRAWLERS": {
+        cat: "遭遇", type: "game",
+        title: "OVERGROWTH_CRAWLERS（双虫战）",
+        desc: "由 Shrinker Beetle + Fuzzy Wurm Crawler 组成的困难双怪遭遇；随机策略 0% 胜率，过度防御的启发式也是 0%，但 PPO 学会抢杀甲虫拿到 100%。"
+      },
+      "THE_KIN_BOSS": {
+        cat: "第一幕 Boss", type: "game",
+        title: "The Kin（第一幕 Boss）",
+        desc: "由 190 血主怪 Kin Priest + 两只 ~59 血随从 Kin Follower 组成的三怪 Boss 战；考验第 1–2 回合快速减员、药水时机与爆发节奏。"
+      },
+      "BYRDONIS_ELITE": {
+        cat: "未见精英", type: "game",
+        title: "Byrdonis（Stage 2 留出未见精英）",
+        desc: "训练期间从未给模型见过的第一幕精英；Stage 2 PPO 靠通用特征泛化拿到 93%–98% 胜率（启发式仅 70%）。"
+      },
+      "VANTOM_BOSS": {
+        cat: "未见 Boss", type: "game",
+        title: "Vantom（Stage 2 留出未见 Boss）",
+        desc: "训练期间从未给模型见过的第一幕 Boss；用来检验模型遇到全新机制 Boss 时的真实零样本泛化能力（PPO 拿到 68%–75%）。"
+      },
+      // --- RL 术语 ---
+      "POMDP": {
+        cat: "RL 概念", type: "rl",
+        title: "POMDP（部分可观测马尔可夫决策过程）",
+        desc: "智能体看不到环境的全部内部状态（如抽牌堆顺序、随机数种子），只能根据玩家可见的部分信息做决策。"
+      },
+      "On-Policy": {
+        cat: "RL 概念", type: "rl",
+        title: "On-Policy（同策略在线学习）",
+        desc: "必须用「当前正在训练的策略」亲自去和环境交互产生新轨迹，更新完参数后立刻丢弃旧轨迹（PPO 和 REINFORCE 都属于此类）。"
+      },
+      "GAE": {
+        cat: "RL 概念", type: "rl",
+        title: "GAE（广义优势估计）",
+        desc: "用超参数 λ(0.95) 融合多步 TD 误差，用来估计「这一步动作比当前局面平均水平好多少（Advantage）」，大幅降低梯度方差。"
+      },
+      "Action Mask": {
+        cat: "RL 概念", type: "rl",
+        title: "Action Mask（动作掩码）",
+        desc: "用布尔数组标出当前合法候选；在 Softmax 前把非法/填充槽位的 logit 强制置为 -1e9，确保概率与梯度严格为 0。"
+      },
+      "terminated": {
+        cat: "RL 概念", type: "rl",
+        title: "terminated（自然终局）",
+        desc: "战斗真正分出胜负（won / lost）。此后没有任何未来回报，GAE 计算时的自举值必须严格为 0。"
+      },
+      "truncated": {
+        cat: "RL 概念", type: "rl",
+        title: "truncated（步数截断）",
+        desc: "因达到最大步数上限被人为掐断（战斗其实没结束）。GAE 必须用价值头对截断那一刻状态的估计 V(s_T) 来做自举，不能当 0 处理。"
+      },
+      "approx_kl": {
+        cat: "RL 监控指标", type: "rl",
+        title: "approx_kl（近似 KL 散度）",
+        desc: "衡量一次更新后新策略相对旧策略漂移了多远。健康范围通常在 0.0005–0.02；超过 0.045 触发早停，防止步子太大把策略训崩。"
+      },
+      "explained_var": {
+        cat: "RL 监控指标", type: "rl",
+        title: "Explained Variance（价值解释方差）",
+        desc: "1 − Var(真实回报 − 预测价值) / Var(真实回报)。越接近 1 说明 Critic 预测越准；≤ 0 说明价值头还不如猜常数。"
+      },
+      "entropy": {
+        cat: "RL 监控指标", type: "rl",
+        title: "Entropy（策略熵）",
+        desc: "衡量出牌概率分布的随机性。训练初期高熵鼓励探索冷门连招，后期缓慢下降收敛；瞬间跌破 0.1 往往意味着过早坍缩。"
+      },
+      "DeepSets": {
+        cat: "神经网络架构", type: "rl",
+        title: "DeepSets（置换不变集合编码）",
+        desc: "对变长集合（手牌、遗物、药水）逐元素编码后再做带掩码的 mean + max 池化，无论元素怎么排列输出完全一致。"
+      },
+      "ONNX Runtime": {
+        cat: "推理引擎", type: "rl",
+        title: "ONNX Runtime",
+        desc: "跨平台高性能推理引擎，可在没有 Python/PyTorch/GPU 的玩家电脑上直接以 C# 在 CPU 上毫秒级运行导出的 model.onnx。"
+      }
+    };
+
+    // Floating tooltip element
+    const tipEl = document.createElement("div");
+    tipEl.id = "glossary-tip";
+    tipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(tipEl);
+
+    function showTip(target) {
+      const key = target.getAttribute("data-term");
+      const entry = GLOSSARY[key];
+      if (!entry) return;
+      tipEl.className = entry.type === "rl" ? "rl visible" : "visible";
+      tipEl.innerHTML = `
+        <div class="tip-head">
+          <span class="tip-title">${entry.title}</span>
+          <span class="tip-badge">${entry.cat}</span>
+        </div>
+        <div>${entry.desc}</div>
+        ${entry.tactic ? `<div class="tip-tactic">${entry.tactic}</div>` : ""}
+      `;
+      const rect = target.getBoundingClientRect();
+      const tipW = tipEl.offsetWidth || 320;
+      const tipH = tipEl.offsetHeight || 100;
+      let left = rect.left + rect.width / 2 - tipW / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - tipW - 12));
+      let top = rect.top - tipH - 10;
+      if (top < 12) top = rect.bottom + 10;
+      tipEl.style.left = left + "px";
+      tipEl.style.top = top + "px";
+    }
+    function hideTip() {
+      tipEl.classList.remove("visible");
+    }
+
+    // Auto-upgrade matching inline <code> tags across <article> into hoverable glossary terms
+    const articleEl = document.querySelector("article");
+    articleEl.querySelectorAll("code").forEach((el) => {
+      if (el.closest("pre")) return;
+      const txt = el.textContent.trim();
+      const matched = GLOSSARY[txt] ? txt : (txt.startsWith("approx_kl") ? "approx_kl" : null);
+      if (matched && GLOSSARY[matched]) {
+        el.classList.add("term");
+        if (GLOSSARY[matched].type === "rl") el.classList.add("rl");
+        el.setAttribute("data-term", matched);
+        el.setAttribute("tabindex", "0");
+      }
+    });
+
+    // Also link key plain-text terms (Chinese + English) safely in paragraph/list/table text nodes
+    const PLAIN_TERM_MAP = [
+      ["Shrinker Beetle", "Shrinker Beetle"],
+      ["Cubex Construct", "Cubex Construct"],
+      ["ONNX Runtime", "ONNX Runtime"],
+      ["On-Policy", "On-Policy"],
+      ["DeepSets", "DeepSets"],
+      ["POMDP", "POMDP"],
+      ["GAE", "GAE"],
+      ["燃烧之血", "BurningBlood"],
+      ["动作掩码", "Action Mask"],
+      ["易伤", "Vulnerable"],
+      ["人工制品", "Artifact"],
+      ["缠绕", "Constrict"],
+    ];
+    const SKIP_TAGS = new Set(["PRE", "CODE", "H1", "H2", "H3", "H4", "A", "BUTTON", "SVG", "SCRIPT", "STYLE"]);
+    const termRegex = new RegExp(
+      "(" + PLAIN_TERM_MAP.map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")",
+      "g"
+    );
+    const plainLookup = Object.fromEntries(PLAIN_TERM_MAP);
+
+    const walker = document.createTreeWalker(articleEl, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !termRegex.test(node.nodeValue)) continue;
+      termRegex.lastIndex = 0;
+      let p = node.parentNode;
+      let skip = false;
+      while (p && p !== articleEl) {
+        if (SKIP_TAGS.has(p.tagName) || (p.classList && p.classList.contains("term"))) {
+          skip = true;
+          break;
+        }
+        p = p.parentNode;
+      }
+      if (!skip) textNodes.push(node);
+    }
+    textNodes.forEach((tNode) => {
+      const frag = document.createDocumentFragment();
+      const parts = tNode.nodeValue.split(termRegex);
+      parts.forEach((part) => {
+        const key = plainLookup[part];
+        if (key && GLOSSARY[key]) {
+          const sp = document.createElement("span");
+          sp.className = GLOSSARY[key].type === "rl" ? "term rl" : "term";
+          sp.setAttribute("data-term", key);
+          sp.textContent = part;
+          frag.appendChild(sp);
+        } else if (part) {
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      tNode.parentNode.replaceChild(frag, tNode);
+    });
+
+    // Attach hover & keyboard focus listeners to all .term elements (including Hero hint)
+    document.querySelectorAll(".term[data-term]").forEach((el) => {
+      el.setAttribute("tabindex", "0");
+      el.addEventListener("mouseenter", () => showTip(el));
+      el.addEventListener("mouseleave", hideTip);
+      el.addEventListener("focus", () => showTip(el));
+      el.addEventListener("blur", hideTip);
+      el.addEventListener("click", (ev) => { ev.stopPropagation(); showTip(el); });
+    });
+    document.addEventListener("click", hideTip);
+    window.addEventListener("scroll", hideTip, { passive: true });
+
+    // 9. Searchable Glossary Directory View
+    const glossGrid = document.getElementById("glossary-grid");
+    const glossSearch = document.getElementById("glossary-search");
+    const glossFilterBtns = Array.from(document.querySelectorAll("#glossary-filters .seg-btn"));
+    let glossFilter = "all";
+
+    function renderGlossaryDirectory() {
+      const q = (glossSearch.value || "").trim().toLowerCase();
+      const entries = Object.entries(GLOSSARY).filter(([key, val]) => {
+        if (glossFilter !== "all" && val.type !== glossFilter) return false;
+        if (!q) return true;
+        return (
+          key.toLowerCase().includes(q) ||
+          val.title.toLowerCase().includes(q) ||
+          val.cat.toLowerCase().includes(q) ||
+          val.desc.toLowerCase().includes(q) ||
+          (val.tactic || "").toLowerCase().includes(q)
+        );
+      });
+      if (!entries.length) {
+        glossGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">没有找到匹配的词条，试试换一个关键词。</p>`;
+        return;
+      }
+      glossGrid.innerHTML = entries.map(([, e]) => `
+        <div class="gloss-card ${e.type === "rl" ? "rl" : ""}">
+          <div class="tip-head">
+            <span class="tip-title">${e.title}</span>
+            <span class="tip-badge">${e.cat}</span>
+          </div>
+          <div>${e.desc}</div>
+          ${e.tactic ? `<div class="tip-tactic">${e.tactic}</div>` : ""}
+        </div>
+      `).join("");
+    }
+    glossSearch.addEventListener("input", renderGlossaryDirectory);
+    glossFilterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        glossFilter = btn.dataset.filter;
+        glossFilterBtns.forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.classList.toggle("teal", b === btn);
+        });
+        renderGlossaryDirectory();
+      });
+    });
+    renderGlossaryDirectory();
   </script>
 </body>
 </html>

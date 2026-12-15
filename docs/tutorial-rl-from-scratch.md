@@ -655,6 +655,69 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
 - **120 个真实 Stage 2 快照 PyTorch vs ONNX Runtime 对齐**：最大概率误差 `4.77e-7`，最大价值误差 `8.94e-7`，Top-1 / Top-3 排序一致率 **100.0%**；
 - **CPU 推理延迟**：P50 **0.153 ms**，P95 **0.214 ms**（比实机 150 ms 目标快 700 倍）。
 
+---
+
+# RL 工程实战手册：调参、排错、数据切分与在线推理优化
+
+> 这一部分专门写给**熟悉游戏但对 RL 工程还不熟**的读者，回答从零训练到上线最常碰到的 4 个问题。
+
+## 1. 一开始那些超参数是怎么设定的？
+
+| 超参数 | 初始设定 | 为什么这样定？ | 什么信号说明要调它？ |
+| --- | --- | --- | --- |
+| `batch_size` (`num_envs × num_steps`) | `8 × 256 = 2,048` (`minibatch = 256`) | 单场战斗 15–35 步，2,048 步约覆盖 60–120 场完整对局，兼顾梯度方差与 On-Policy 数据新鲜度。 | 回报震荡剧烈 → 加大到 4,096；太慢 → 保持 2,048。 |
+| `lr` & 优化器 | Adam `3e-4 → 2e-5`, `eps = 1e-5` | `3e-4` 是 PPO 经典黄金起点；线性退火防止后期震荡。 | `approx_kl > 0.04` 频繁出现 → 减半 `lr`。 |
+| `gamma` | Stage 1: `0.99`；Stage 2: `0.995` | 40 步 Boss 战中 `0.99^40 = 0.67`，调到 `0.995^40 = 0.82`，第 1 回合开能力牌/药水更容易分到功劳。 | 短局 `0.99`，Boss/整局 `0.995–0.999`。 |
+| `gae_lambda` / `clip_coef` / `vf_coef` | `0.95` / `0.2` / `0.5` | PPO 经典默认组合，平衡偏差/方差并保护共享表征。 | `clipfrac > 30%` → 降 `lr`。 |
+| `ent_coef` | S1: `0.015 → 0.003`；S2: `0.020 → 0.004` | 卡池扩大到 85 张时前期需要更强探索，后期退火收敛到果断斩杀。 | 熵瞬间掉破 `0.1` → 调大初值。 |
+| `hp_penalty_coef` ($\alpha$) | S1: `0.80`；S2: `0.35` | 保证「1 血险胜」远好于「战败 -1」。Boss 战胜率未饱和时必须调低 $\alpha$，避免为了省血牺牲胜率。 | 掉血降了但胜率跌了 → 调小 $\alpha$。 |
+
+**最小调参优先级**：① 掩码与梯度 0 泄漏体检 → ② 奖励量级在 `[-1, +1]` 且无漏洞 → ③ `terminated/truncated` 自举无误 → ④ `lr` / `ent_coef` → ⑤ 网络结构。
+
+## 2. Loss 与训练出问题了怎么办？（真实踩坑 + 故障速查）
+
+强化学习里 **`pg_loss` 绝对值没有意义**，真正看的是 `dev` 胜率、`explained_var`、`approx_kl`、`entropy`。
+
+**本项目真实踩过的 3 个坑**：
+1. **Stage 1 胜率到 100% 后 `ev` 骤降、掉血漂移**：回报几乎恒等于 `+1.0`，方差归零导致 Critic 无信号；引入 `hp_penalty` 后 `ev` 稳在 `0.85+`。
+2. **SB3 `MaskablePPO` 4 线程评测报 `illegal action`**：内部可变 `action_dist` 非线程安全，加 `threading.Lock()` 修复，也验证了自研无状态模型的并发优势。
+3. **验证 90%+ 高胜率不是卡模拟器 bug**：训练前跑 400 局随机压测 + 6 项掩码/置换不变性体检（全 `0.0`），训练后逐行人工抽检 Boss 战实盘日志。
+
+| 异常现象 | 最可能原因 | 第一步怎么查/修？ |
+| --- | --- | --- |
+| 胜率卡在随机基线不动 | 掩码/奖励符号写反、GAE 错位、优势未标准化 | 回单遭遇跑 `train_reinforce.py` 的 5 项数学体检（10 秒出结果）。 |
+| `approx_kl > 0.05`，胜率暴跌 | `lr` 过高、或有未归一化的极大异常特征 | 检查特征裁剪 `[-5, 5]`、减半 `lr`、开 `target_kl=0.03` 早停。 |
+| `entropy < 0.1` 过早坍缩 | `ent_coef` 太小或策略头初始化方差过大 | 最后一层用 `orthogonal_(gain=0.01)`，调大 `ent_coef`。 |
+| `v_loss` 炸裂或 `ev ≤ 0` | `terminated`/`truncated` 混用、价值未裁剪 | 确认自然终局自举 `0`、截断帧取 `reset()` 前真实状态。 |
+| `dev` 涨但 `test`/`unseen` 跌 | 训练种子太少，或泄露了怪物名/遭遇 ID | 扩大训练种子池并彻底去掉怪物名/遭遇 ID 特征。 |
+| 截断率上升或主动找死 | Reward Hacking（如每步给正分或掉血惩罚重过战败） | 中间奖励置 `0`，确保 1 血险胜远高于战败 `-1.0`。 |
+
+## 3. RL 没有离线数据集，为什么还要切分 Train / Dev / Test / Unseen？
+
+- **`train`**：Stage 1 用 13 普通怪（`seed 10k..1M`）；Stage 2 用 17 遭遇（13 普通 + 2 精英 + 2 Boss，`seed 100k..1M`），并刻意按 **45% 普通 / 30% 精英 / 25% Boss** 过采样难题。
+- **`dev`（200 / 240 局）**：训练中周期评估，**专门用来挑超参和选 `best.pt`**。
+- **`test`（500 局）**：全程封存，绝不拿来调参；Stage 2 固化了每一局的卡组、遗物、药水与残血，保证所有策略打同一套考卷做配对检验。
+- **`unseen_encounters`（300 局）**：包含训练外未见普通怪、未见精英 `BYRDONIS_ELITE` 和未见 Boss `VANTOM_BOSS`，专门检验是否背题。
+
+## 4. Online Inference：线上推理怎么跑，做了哪些优化？
+
+端到端链路：`快照到达 (snapshot_id) → 协议/超限校验 → 纯算术编码 → ONNX Runtime CPU → 屏蔽非法位 + Softmax 排序 → Top-3 策略偏好（不标胜率）`。
+
+5 项实测优化：
+1. **脱离 PyTorch/GPU**：导出纯 `model.onnx`（Stage 1 296 KB / Stage 2 1.4 MB）。
+2. **锁定单线程（`intra_op=1, inter_op=1`）**：消除小模型的多线程唤醒开销，CPU 延迟压到 Stage 1 **P95 `0.072 ms`**、Stage 2 **P95 `0.214 ms`**（快于 150 ms 目标 700 倍）。
+3. **10 次启动预热（Warmup）**：把首次算子优化与内存分配消化在开局前，消除首帧毛刺。
+4. **`snapshot_id` 防错帧与安全降级**：玩家出牌或切换战斗立即清空旧建议；候选超限或未知版本立刻停建议，禁止静默截断。
+5. **120 快照跨运行时门禁**：PyTorch vs ONNX Runtime 最大概率误差 `4.77e-7`，Top-1/Top-3 一致率 100%，并打包 `test_cases.json` 供 C# 端对齐。
+
+---
+
+## 游戏机制与 RL 术语速查（网页版支持正文中鼠标 Hover 弹出）
+
+- **游戏机制**：`Shrink`（攻击减伤约 30%）、`Slippery`（首次受击伤害封顶 1，宜先用低费牌破盾）、`Constrict`（回合末受等于层数的伤害，可格挡）、`Artifact`（抵消下一次负面状态）、`Vulnerable`（受攻伤 +50%，配 `PaperPhrog` +75%）、`Tangled`（攻击牌费 +1）、`Status::Decision`（武装/消耗/液态记忆等选牌弹窗）、`card_preview`（引擎实时动态卡面预览）。
+- **关键卡牌/遗物/药水**：`BurningBlood`（战后回 6 血）、`PaperPhrog`（易伤增伤至 75%）、`HornCleat`（第 2 回合给 14 格挡）、`PrimalForce+`（0 费把手里打击全变 24 伤 `GiantRock+`）、`LiquidMemories`（从弃牌堆捞 1 张牌变 0 费）、`FirePotion`（单体 20 伤）、`Armaments`（格挡并升级手牌）、`StoneArmor`（每回合加护甲）。
+- **RL 术语**：`On-Policy`（边打边学、更新完即弃旧轨迹）、`POMDP`（部分可观测决策）、`Action Mask`（softmax 前非法位置 `-1e9`）、`GAE`（广义优势估计）、`terminated`/`truncated`（自然终局自举 0 vs 步数截断自举 $V(s_T)$）、`approx_kl`（策略单步漂移量）、`explained_var`（价值头拟合精度）、`DeepSets`（置换不变变长集合池化）。
+
 ### 接下来（Stage 3 & Stage 4）
 1. **Stage 3 · 实机落地（M3）**：写 C# 只读 Mod + Avalonia 双平台置顶建议窗，加载 `stage2_model_package/model.onnx`，用 `test_cases.json` 验证 Python/C# 编码与 Top-3 排序 100% 一致；
 2. **Stage 4 · 整局爬塔（M4）**：开放选牌/跳过、地图路线、营火、商店与事件，再扩展到二三幕、其他角色、高进阶与信息集限时搜索。
