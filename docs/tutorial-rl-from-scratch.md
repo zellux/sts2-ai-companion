@@ -830,11 +830,20 @@ Stage 3 不再重新训练权重，而是把训练阶段冻结的 `combat-v1` �
 - **训练数据（[`python/sts2_rl/stage7_opt/train_7a_combat.py`](../python/sts2_rl/stage7_opt/train_7a_combat.py)）**：扩展 `src/main.rs` 独立战斗桥覆盖全部 4 幕 80 个遭遇战；7A 训练覆盖三幕主线全 60 个遭遇战（Overgrowth 22 + Hive 20 + Glory 18），混入 **356 个从互不重叠三幕对局中真实采集的二/三幕开局状态**（20%）+ 4 套铁甲战士成长构筑（力量 / 壁垒格挡 / 消耗过牌 / 易伤节奏，80%，其中保留 28% 第一幕锚定防遗忘）。
 - **防遗忘微调四件套**：从 `stage2_ppo_hp_penalty/seed_2/best.pt`（344K 参数）零改动热启动 + **前 12 轮 Critic-Only Warmup** + 低微调学习率（`7e-5 → 1e-5`）与低熵（`0.005 → 0.001`）+ 紧 KL 早停（`0.015`）+ **有界战败伤害进度塑形**（战败 `-1.0 + 0.30 × 敌方掉血比例 ∈ [-1.0, -0.70]`，严格低于获胜区间 `[+0.65, +1.0]`）。
 
-## 2. 真实踩到的 4 个训练工程坑（学习资料）
+## 2. 7A 排错迭代 Metrics 瀑布表（每修一个坑的真实增幅）
+
+| 迭代步骤 / 修复问题 | 核心衡量指标 | 修复前 (Before) | 修复后 (After) | 净增幅 (Δ) |
+| --- | --- | ---: | ---: | ---: |
+| **Step 1 · 坑 #1**：Rust 终端态 `Ovicopter` 断言崩溃 | 60 遭遇压力测试 / 训练吞吐 | 第 17s 崩溃 (0 步) | **1,200 场 0 崩溃** | **解除阻断 (~780 sps)** |
+| **Step 2 · 坑 #2**：0% Boss 死区 + 遗忘 → v2 防遗忘 | 240 场 Dev（A1 / A2 Hive） | A1 75.0% · A2 49.0% | **A1 91.7% · A2 71.0%** | **A1 +16.7% · A2 +22.0%** |
+| **Step 3 · 坑 #3**：过滤未映射事件怪采集报错 | 真实三幕对局实战开局采集 | 第 31s 报错中断 | **356 条干净实战开局** | **可用率 0% → 100%** |
+| **Step 4 · 7A 最终盲测**：独立 300 场 vs 锁定 100 场三幕 | 二幕独立胜率 / 三幕整局过二幕 | 独立 70.0% / 整局 5% | **独立 75.0% / 整局 5%–8%** | **独立 +5.0% · 整局 +0%~3%** |
+
+### 4 个真实训练坑速览
 1. **Rust 终端态 `Ovicopter` 断言崩溃（`a creature is added outside of combat`）**：玩家阵亡导致 `s.in_progress == false` 后，`src/main.rs::observe_combat()` 仍对存活召唤怪调用 `s.intents(id)` 干跑召唤逻辑触发断言 panic → 加入 `s.in_progress` 守卫（提交 `5cbdcae`），通过全 60 遭遇 × 20 局 = **1,200 场压力测试（0 panic / 0 unsupported）**。
-2. **v1 无解 Boss 死区 + 缺少 Critic Warmup 导致灾难性遗忘**：v1 随机拼凑的二/三幕卡组打 320–512 HP Boss 0/55 全败（纯 `-1` 噪声）且 `ent=0.015` 吹大熵值，导致一幕胜率从 `88.3%` 掉至 `75.0%` → 升级 v2（真实采集 + 4 套成长构筑 + Critic Warmup 12 步 + 有界伤害塑形）后彻底消除遗忘（一幕稳住 `89.0%`，二幕 Hive 提升 `+5.0%`）。
+2. **v1 无解 Boss 死区 + 缺少 Critic Warmup 导致灾难性遗忘**：v1 随机拼凑的二/三幕卡组打 320–512 HP Boss 0/55 全败（纯 `-1` 噪声）且 `ent=0.015` 吹大熵值，导致一幕胜率从 `88.3%` 掉至 `75.0%` → 升级 v2（真实采集 + 4 套成长构筑 + Critic Warmup 12 步 + 有界伤害塑形）后彻底消除遗忘（一幕盲测稳住 `89.0%`，二幕 Hive 提升 `+5.0%`）。
 3. **真实对局采集混入未映射事件怪（`MYSTERIOUS_KNIGHT_EVENT_ENCOUNTER`）**：在采集器中按 `valid_encounters` 白名单过滤，干净保留 356 条实战开局。
-4. **核心科学发现（为什么独立二幕战斗 `+5.0%`，但三幕整局过二幕仍停在 `5%–8%`？）**：精确 A/B 实验证伪了“纯微调战斗就能打穿三幕”的直觉，定量揪出两个更深瓶颈：① **协议词表盲区**（`Sandpit / FranticEscape / CrabRage / BackAttackLeft/Right / Reattach / WitheringPresence / Adaptable` 及红卡后期能力 `Plating / Inferno / CrimsonMantle / Cruelty` 全部塌缩到 `__UNKNOWN__` 0 号槽）；② **进二幕卡组太弱**（当前宏观进二幕平均仅 0.5 张升级牌 + 4.3 张打击）。
+4. **核心科学发现（为什么独立二幕战斗 `+5.0%`，但三幕整局过二幕仍停在 `5%–8%`？）**：精确 A/B 实验证伪了“纯微调战斗就能打穿三幕”的直觉，定量揪出两个更深瓶颈：① **11 个核心机制全塌缩为 `__UNKNOWN__`（0 号槽）**——二/三幕 Boss 机制（`Sandpit` 流沙吞噬、`FranticEscape` 仓皇逃脱、`CrabRage` 螃蟹狂怒、`BackAttack L/R` 前后夹击、`Reattach` 分段重生、`WitheringPresence` 凋零光环、`Adaptable` 阶段适应）与红卡后期能力（`Plating` 护甲镀层、`Inferno` 炼狱、`CrimsonMantle` 猩红斗篷、`Cruelty` 残忍），网页版均支持鼠标 Hover 查看完整机制卡片；② **进二幕卡组太弱**（当前宏观进二幕平均仅 0.5 张升级牌 + 4.3 张打击）。
 
 ## 3. 实测结果与 ONNX 导出验证
 - **独立 300 场多幕盲测（[`contracts/stage7a_combat_seeds.json`](../contracts/stage7a_combat_seeds.json)）**：Stage 4 ONNX `73.0%`（A1 `88.0%` / A2 `70.0%` / A3 `61.0%`）→ **Stage 7A ONNX `74.7%`（`+1.7%`）**（A1 **`89.0%`**, A2 Hive **`75.0%` (+5.0%)**, A3 `60.0%`）。
