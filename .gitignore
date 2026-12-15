@@ -1,0 +1,7 @@
+/third_party/spireborn/
+/target/
+__pycache__/
+.venv/
+.DS_Store
+experiments/**/*.pt
+experiments/**/*.zip

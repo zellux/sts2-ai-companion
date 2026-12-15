@@ -1,0 +1,9 @@
+[package]
+name = "combat-bridge"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sts2-core = { path = "third_party/spireborn/crates/sts2-core" }
+serde_json = "1"

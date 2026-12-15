@@ -1,0 +1,16 @@
+[project]
+name = "sts2-ai-companion"
+version = "0.1.0"
+description = "RL training and evaluation stack for Slay the Spire 2 (Ironclad A0 Act 1 normal combats)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "torch",
+    "gymnasium",
+    "sb3-contrib",
+    "stable-baselines3",
+    "onnx",
+    "onnxscript",
+    "onnxruntime",
+    "scipy",
+]
