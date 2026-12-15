@@ -1,0 +1,55 @@
+{
+  "policy_a": "stage2_heuristic",
+  "policy_b": "stage2_random",
+  "split": "test",
+  "win_rate_a": 0.692,
+  "win_rate_b": 0.254,
+  "paired_win_rate_diff": {
+    "mean": 0.438,
+    "ci95_low": 0.394,
+    "ci95_high": 0.482,
+    "normal_ci95_low": 0.3937660235956898,
+    "normal_ci95_high": 0.4822339764043102,
+    "se": 0.022568355308321547,
+    "n": 500
+  },
+  "paired_win_rate_diff_by_room": {
+    "Monster": {
+      "mean": 0.36,
+      "ci95_low": 0.295,
+      "ci95_high": 0.43,
+      "normal_ci95_low": 0.29187652947639187,
+      "normal_ci95_high": 0.4281234705236081,
+      "se": 0.03475687271612659,
+      "n": 200
+    },
+    "Elite": {
+      "mean": 0.6,
+      "ci95_low": 0.52,
+      "ci95_high": 0.68,
+      "normal_ci95_low": 0.5213373526981394,
+      "normal_ci95_high": 0.6786626473018605,
+      "se": 0.04013400372543907,
+      "n": 150
+    },
+    "Boss": {
+      "mean": 0.38,
+      "ci95_low": 0.3,
+      "ci95_high": 0.46,
+      "normal_ci95_low": 0.2998867289591293,
+      "normal_ci95_high": 0.4601132710408707,
+      "se": 0.04087411787799525,
+      "n": 150
+    }
+  },
+  "joint_wins_count": 125,
+  "paired_hp_loss_diff_on_joint_wins": {
+    "mean": -17.128,
+    "ci95_low": -19.8322,
+    "ci95_high": -14.463600000000007,
+    "normal_ci95_low": -19.863313114154302,
+    "normal_ci95_high": -14.392686885845697,
+    "se": 1.3955679153848488,
+    "n": 125
+  }
+}

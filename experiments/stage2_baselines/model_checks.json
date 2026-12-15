@@ -1,0 +1,9 @@
+{
+  "num_parameters": 344002,
+  "max_invalid_prob": 0.0,
+  "max_valid_logit_diff_under_padding_mutation": 0.0,
+  "value_diff_under_padding_mutation": 0.0,
+  "value_diff_under_set_permutation": 0.0,
+  "max_invalid_grad": 0.0,
+  "max_value_head_grad_from_policy": 0.0
+}

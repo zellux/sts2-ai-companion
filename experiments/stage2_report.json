@@ -1,0 +1,1559 @@
+{
+  "baselines": {
+    "dev": {
+      "random": {
+        "policy_name": "stage2_random",
+        "split_name": "dev",
+        "n_episodes": 240,
+        "wins": 62,
+        "losses": 178,
+        "truncations": 0,
+        "win_rate": 0.25833333333333336,
+        "loss_rate": 0.7416666666666667,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 28.56451612903226,
+        "avg_decisions": 22.279166666666665,
+        "avg_potions_used": 1.3875,
+        "avg_choice_steps": 0.6708333333333333,
+        "by_room": {
+          "Monster": {
+            "n": 80,
+            "wins": 44,
+            "win_rate": 0.55,
+            "loss_rate": 0.45,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 26.022727272727273,
+            "avg_decisions": 19.85,
+            "avg_potions_used": 0.825
+          },
+          "Elite": {
+            "n": 80,
+            "wins": 13,
+            "win_rate": 0.1625,
+            "loss_rate": 0.8375,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 29.76923076923077,
+            "avg_decisions": 22.0625,
+            "avg_potions_used": 1.175
+          },
+          "Boss": {
+            "n": 80,
+            "wins": 5,
+            "win_rate": 0.0625,
+            "loss_rate": 0.9375,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 47.8,
+            "avg_decisions": 24.925,
+            "avg_potions_used": 2.1625
+          }
+        },
+        "per_encounter": {
+          "BYGONE_EFFIGY_ELITE": {
+            "n": 40,
+            "wins": 6,
+            "win_rate": 0.15,
+            "loss_rate": 0.85,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 30.833333333333332,
+            "avg_decisions": 19.4,
+            "avg_potions_used": 1.2
+          },
+          "CEREMONIAL_BEAST_BOSS": {
+            "n": 40,
+            "wins": 4,
+            "win_rate": 0.1,
+            "loss_rate": 0.9,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 51.75,
+            "avg_decisions": 23.875,
+            "avg_potions_used": 2.175
+          },
+          "CUBEX_CONSTRUCT_NORMAL": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333,
+            "loss_rate": 0.6666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 29.0,
+            "avg_decisions": 18.166666666666668,
+            "avg_potions_used": 0.6666666666666666
+          },
+          "FLYCONID_NORMAL": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333,
+            "loss_rate": 0.6666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 26.5,
+            "avg_decisions": 20.333333333333332,
+            "avg_potions_used": 1.0
+          },
+          "FOGMOG_NORMAL": {
+            "n": 6,
+            "wins": 1,
+            "win_rate": 0.16666666666666666,
+            "loss_rate": 0.8333333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 48.0,
+            "avg_decisions": 28.5,
+            "avg_potions_used": 0.8333333333333334
+          },
+          "FUZZY_WURM_CRAWLER_WEAK": {
+            "n": 7,
+            "wins": 6,
+            "win_rate": 0.8571428571428571,
+            "loss_rate": 0.14285714285714285,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 12.333333333333334,
+            "avg_decisions": 18.714285714285715,
+            "avg_potions_used": 0.42857142857142855
+          },
+          "INKLETS_NORMAL": {
+            "n": 6,
+            "wins": 5,
+            "win_rate": 0.8333333333333334,
+            "loss_rate": 0.16666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 29.6,
+            "avg_decisions": 17.0,
+            "avg_potions_used": 0.6666666666666666
+          },
+          "MAWLER_NORMAL": {
+            "n": 6,
+            "wins": 4,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 24.25,
+            "avg_decisions": 16.333333333333332,
+            "avg_potions_used": 0.5
+          },
+          "NIBBITS_NORMAL": {
+            "n": 6,
+            "wins": 0,
+            "win_rate": 0.0,
+            "loss_rate": 1.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": null,
+            "avg_decisions": 22.166666666666668,
+            "avg_potions_used": 1.0
+          },
+          "NIBBITS_WEAK": {
+            "n": 7,
+            "wins": 7,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 18.714285714285715,
+            "avg_decisions": 17.428571428571427,
+            "avg_potions_used": 0.8571428571428571
+          },
+          "OVERGROWTH_CRAWLERS": {
+            "n": 6,
+            "wins": 1,
+            "win_rate": 0.16666666666666666,
+            "loss_rate": 0.8333333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 17.0,
+            "avg_decisions": 19.666666666666668,
+            "avg_potions_used": 1.3333333333333333
+          },
+          "PHROG_PARASITE_ELITE": {
+            "n": 40,
+            "wins": 7,
+            "win_rate": 0.175,
+            "loss_rate": 0.825,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 28.857142857142858,
+            "avg_decisions": 24.725,
+            "avg_potions_used": 1.15
+          },
+          "RUBY_RAIDERS_NORMAL": {
+            "n": 6,
+            "wins": 5,
+            "win_rate": 0.8333333333333334,
+            "loss_rate": 0.16666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 41.8,
+            "avg_decisions": 18.0,
+            "avg_potions_used": 1.0
+          },
+          "SHRINKER_BEETLE_WEAK": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 18.0,
+            "avg_decisions": 19.5,
+            "avg_potions_used": 1.5
+          },
+          "SLIMES_NORMAL": {
+            "n": 6,
+            "wins": 3,
+            "win_rate": 0.5,
+            "loss_rate": 0.5,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 41.333333333333336,
+            "avg_decisions": 27.833333333333332,
+            "avg_potions_used": 0.5
+          },
+          "THE_KIN_BOSS": {
+            "n": 40,
+            "wins": 1,
+            "win_rate": 0.025,
+            "loss_rate": 0.975,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 32.0,
+            "avg_decisions": 25.975,
+            "avg_potions_used": 2.15
+          },
+          "VINE_SHAMBLER_NORMAL": {
+            "n": 6,
+            "wins": 2,
+            "win_rate": 0.3333333333333333,
+            "loss_rate": 0.6666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 39.0,
+            "avg_decisions": 15.0,
+            "avg_potions_used": 0.5
+          }
+        }
+      },
+      "heuristic": {
+        "policy_name": "stage2_heuristic",
+        "split_name": "dev",
+        "n_episodes": 240,
+        "wins": 160,
+        "losses": 80,
+        "truncations": 0,
+        "win_rate": 0.6666666666666666,
+        "loss_rate": 0.3333333333333333,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 18.98125,
+        "avg_decisions": 30.645833333333332,
+        "avg_potions_used": 1.2916666666666667,
+        "avg_choice_steps": 1.0208333333333333,
+        "by_room": {
+          "Monster": {
+            "n": 80,
+            "wins": 74,
+            "win_rate": 0.925,
+            "loss_rate": 0.075,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 11.14864864864865,
+            "avg_decisions": 22.025,
+            "avg_potions_used": 0.475
+          },
+          "Elite": {
+            "n": 80,
+            "wins": 50,
+            "win_rate": 0.625,
+            "loss_rate": 0.375,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 19.52,
+            "avg_decisions": 28.6125,
+            "avg_potions_used": 1.2375
+          },
+          "Boss": {
+            "n": 80,
+            "wins": 36,
+            "win_rate": 0.45,
+            "loss_rate": 0.55,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 34.333333333333336,
+            "avg_decisions": 41.3,
+            "avg_potions_used": 2.1625
+          }
+        },
+        "per_encounter": {
+          "BYGONE_EFFIGY_ELITE": {
+            "n": 40,
+            "wins": 20,
+            "win_rate": 0.5,
+            "loss_rate": 0.5,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 23.05,
+            "avg_decisions": 28.775,
+            "avg_potions_used": 1.275
+          },
+          "CEREMONIAL_BEAST_BOSS": {
+            "n": 40,
+            "wins": 24,
+            "win_rate": 0.6,
+            "loss_rate": 0.4,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 34.75,
+            "avg_decisions": 38.85,
+            "avg_potions_used": 2.15
+          },
+          "CUBEX_CONSTRUCT_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 12.666666666666666,
+            "avg_decisions": 22.0,
+            "avg_potions_used": 0.6666666666666666
+          },
+          "FLYCONID_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 14.5,
+            "avg_decisions": 20.166666666666668,
+            "avg_potions_used": 1.0
+          },
+          "FOGMOG_NORMAL": {
+            "n": 6,
+            "wins": 4,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 28.75,
+            "avg_decisions": 42.666666666666664,
+            "avg_potions_used": 0.8333333333333334
+          },
+          "FUZZY_WURM_CRAWLER_WEAK": {
+            "n": 7,
+            "wins": 7,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 0.0,
+            "avg_decisions": 15.714285714285714,
+            "avg_potions_used": 0.0
+          },
+          "INKLETS_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 4.833333333333333,
+            "avg_decisions": 17.833333333333332,
+            "avg_potions_used": 0.3333333333333333
+          },
+          "MAWLER_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 9.166666666666666,
+            "avg_decisions": 19.166666666666668,
+            "avg_potions_used": 0.3333333333333333
+          },
+          "NIBBITS_NORMAL": {
+            "n": 6,
+            "wins": 5,
+            "win_rate": 0.8333333333333334,
+            "loss_rate": 0.16666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 13.4,
+            "avg_decisions": 32.166666666666664,
+            "avg_potions_used": 0.8333333333333334
+          },
+          "NIBBITS_WEAK": {
+            "n": 7,
+            "wins": 7,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 1.8571428571428572,
+            "avg_decisions": 9.857142857142858,
+            "avg_potions_used": 0.0
+          },
+          "OVERGROWTH_CRAWLERS": {
+            "n": 6,
+            "wins": 4,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 29.5,
+            "avg_decisions": 31.666666666666668,
+            "avg_potions_used": 1.3333333333333333
+          },
+          "PHROG_PARASITE_ELITE": {
+            "n": 40,
+            "wins": 30,
+            "win_rate": 0.75,
+            "loss_rate": 0.25,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 17.166666666666668,
+            "avg_decisions": 28.45,
+            "avg_potions_used": 1.2
+          },
+          "RUBY_RAIDERS_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 23.833333333333332,
+            "avg_decisions": 19.666666666666668,
+            "avg_potions_used": 0.6666666666666666
+          },
+          "SHRINKER_BEETLE_WEAK": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 1.0,
+            "avg_decisions": 13.333333333333334,
+            "avg_potions_used": 0.0
+          },
+          "SLIMES_NORMAL": {
+            "n": 6,
+            "wins": 5,
+            "win_rate": 0.8333333333333334,
+            "loss_rate": 0.16666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 9.0,
+            "avg_decisions": 26.5,
+            "avg_potions_used": 0.3333333333333333
+          },
+          "THE_KIN_BOSS": {
+            "n": 40,
+            "wins": 12,
+            "win_rate": 0.3,
+            "loss_rate": 0.7,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 33.5,
+            "avg_decisions": 43.75,
+            "avg_potions_used": 2.175
+          },
+          "VINE_SHAMBLER_NORMAL": {
+            "n": 6,
+            "wins": 6,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 11.833333333333334,
+            "avg_decisions": 18.666666666666668,
+            "avg_potions_used": 0.0
+          }
+        }
+      }
+    },
+    "test": {
+      "random": {
+        "policy_name": "stage2_random",
+        "split_name": "test",
+        "n_episodes": 500,
+        "wins": 127,
+        "losses": 373,
+        "truncations": 0,
+        "win_rate": 0.254,
+        "loss_rate": 0.746,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 27.755905511811022,
+        "avg_decisions": 21.654,
+        "avg_potions_used": 1.308,
+        "avg_choice_steps": 0.688,
+        "by_room": {
+          "Monster": {
+            "n": 200,
+            "wins": 107,
+            "win_rate": 0.535,
+            "loss_rate": 0.465,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 25.64485981308411,
+            "avg_decisions": 20.04,
+            "avg_potions_used": 0.85
+          },
+          "Elite": {
+            "n": 150,
+            "wins": 13,
+            "win_rate": 0.08666666666666667,
+            "loss_rate": 0.9133333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 34.84615384615385,
+            "avg_decisions": 21.84,
+            "avg_potions_used": 1.2733333333333334
+          },
+          "Boss": {
+            "n": 150,
+            "wins": 7,
+            "win_rate": 0.04666666666666667,
+            "loss_rate": 0.9533333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 46.857142857142854,
+            "avg_decisions": 23.62,
+            "avg_potions_used": 1.9533333333333334
+          }
+        },
+        "per_encounter": {
+          "BYGONE_EFFIGY_ELITE": {
+            "n": 75,
+            "wins": 5,
+            "win_rate": 0.06666666666666667,
+            "loss_rate": 0.9333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 27.0,
+            "avg_decisions": 19.0,
+            "avg_potions_used": 1.2133333333333334
+          },
+          "CEREMONIAL_BEAST_BOSS": {
+            "n": 75,
+            "wins": 6,
+            "win_rate": 0.08,
+            "loss_rate": 0.92,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 45.166666666666664,
+            "avg_decisions": 23.893333333333334,
+            "avg_potions_used": 2.026666666666667
+          },
+          "CUBEX_CONSTRUCT_NORMAL": {
+            "n": 16,
+            "wins": 7,
+            "win_rate": 0.4375,
+            "loss_rate": 0.5625,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 25.0,
+            "avg_decisions": 19.6875,
+            "avg_potions_used": 1.0625
+          },
+          "FLYCONID_NORMAL": {
+            "n": 16,
+            "wins": 5,
+            "win_rate": 0.3125,
+            "loss_rate": 0.6875,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 34.2,
+            "avg_decisions": 18.375,
+            "avg_potions_used": 0.9375
+          },
+          "FOGMOG_NORMAL": {
+            "n": 15,
+            "wins": 4,
+            "win_rate": 0.26666666666666666,
+            "loss_rate": 0.7333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 36.0,
+            "avg_decisions": 27.333333333333332,
+            "avg_potions_used": 1.2
+          },
+          "FUZZY_WURM_CRAWLER_WEAK": {
+            "n": 16,
+            "wins": 14,
+            "win_rate": 0.875,
+            "loss_rate": 0.125,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 9.357142857142858,
+            "avg_decisions": 17.125,
+            "avg_potions_used": 1.1875
+          },
+          "INKLETS_NORMAL": {
+            "n": 15,
+            "wins": 11,
+            "win_rate": 0.7333333333333333,
+            "loss_rate": 0.26666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 26.0,
+            "avg_decisions": 17.066666666666666,
+            "avg_potions_used": 0.9333333333333333
+          },
+          "MAWLER_NORMAL": {
+            "n": 15,
+            "wins": 10,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 28.6,
+            "avg_decisions": 18.0,
+            "avg_potions_used": 0.8
+          },
+          "NIBBITS_NORMAL": {
+            "n": 15,
+            "wins": 6,
+            "win_rate": 0.4,
+            "loss_rate": 0.6,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 48.666666666666664,
+            "avg_decisions": 21.066666666666666,
+            "avg_potions_used": 0.4666666666666667
+          },
+          "NIBBITS_WEAK": {
+            "n": 16,
+            "wins": 16,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 17.75,
+            "avg_decisions": 18.375,
+            "avg_potions_used": 0.875
+          },
+          "OVERGROWTH_CRAWLERS": {
+            "n": 15,
+            "wins": 2,
+            "win_rate": 0.13333333333333333,
+            "loss_rate": 0.8666666666666667,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 15.0,
+            "avg_decisions": 19.6,
+            "avg_potions_used": 0.5333333333333333
+          },
+          "PHROG_PARASITE_ELITE": {
+            "n": 75,
+            "wins": 8,
+            "win_rate": 0.10666666666666667,
+            "loss_rate": 0.8933333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 39.75,
+            "avg_decisions": 24.68,
+            "avg_potions_used": 1.3333333333333333
+          },
+          "RUBY_RAIDERS_NORMAL": {
+            "n": 15,
+            "wins": 2,
+            "win_rate": 0.13333333333333333,
+            "loss_rate": 0.8666666666666667,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 54.0,
+            "avg_decisions": 17.333333333333332,
+            "avg_potions_used": 0.7333333333333333
+          },
+          "SHRINKER_BEETLE_WEAK": {
+            "n": 16,
+            "wins": 14,
+            "win_rate": 0.875,
+            "loss_rate": 0.125,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 20.5,
+            "avg_decisions": 20.375,
+            "avg_potions_used": 0.75
+          },
+          "SLIMES_NORMAL": {
+            "n": 15,
+            "wins": 6,
+            "win_rate": 0.4,
+            "loss_rate": 0.6,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 41.666666666666664,
+            "avg_decisions": 25.466666666666665,
+            "avg_potions_used": 0.7333333333333333
+          },
+          "THE_KIN_BOSS": {
+            "n": 75,
+            "wins": 1,
+            "win_rate": 0.013333333333333334,
+            "loss_rate": 0.9866666666666667,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 57.0,
+            "avg_decisions": 23.346666666666668,
+            "avg_potions_used": 1.88
+          },
+          "VINE_SHAMBLER_NORMAL": {
+            "n": 15,
+            "wins": 10,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 30.0,
+            "avg_decisions": 21.133333333333333,
+            "avg_potions_used": 0.8
+          }
+        }
+      },
+      "heuristic": {
+        "policy_name": "stage2_heuristic",
+        "split_name": "test",
+        "n_episodes": 500,
+        "wins": 346,
+        "losses": 154,
+        "truncations": 0,
+        "win_rate": 0.692,
+        "loss_rate": 0.308,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 20.534682080924856,
+        "avg_decisions": 29.592,
+        "avg_potions_used": 1.166,
+        "avg_choice_steps": 1.176,
+        "by_room": {
+          "Monster": {
+            "n": 200,
+            "wins": 179,
+            "win_rate": 0.895,
+            "loss_rate": 0.105,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 12.899441340782124,
+            "avg_decisions": 23.345,
+            "avg_potions_used": 0.455
+          },
+          "Elite": {
+            "n": 150,
+            "wins": 103,
+            "win_rate": 0.6866666666666666,
+            "loss_rate": 0.31333333333333335,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 23.300970873786408,
+            "avg_decisions": 27.64,
+            "avg_potions_used": 1.2866666666666666
+          },
+          "Boss": {
+            "n": 150,
+            "wins": 64,
+            "win_rate": 0.4266666666666667,
+            "loss_rate": 0.5733333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 37.4375,
+            "avg_decisions": 39.873333333333335,
+            "avg_potions_used": 1.9933333333333334
+          }
+        },
+        "per_encounter": {
+          "BYGONE_EFFIGY_ELITE": {
+            "n": 75,
+            "wins": 46,
+            "win_rate": 0.6133333333333333,
+            "loss_rate": 0.38666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 23.891304347826086,
+            "avg_decisions": 26.30666666666667,
+            "avg_potions_used": 1.2533333333333334
+          },
+          "CEREMONIAL_BEAST_BOSS": {
+            "n": 75,
+            "wins": 41,
+            "win_rate": 0.5466666666666666,
+            "loss_rate": 0.4533333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 36.41463414634146,
+            "avg_decisions": 40.013333333333335,
+            "avg_potions_used": 2.066666666666667
+          },
+          "CUBEX_CONSTRUCT_NORMAL": {
+            "n": 16,
+            "wins": 16,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 9.0,
+            "avg_decisions": 20.5,
+            "avg_potions_used": 0.8125
+          },
+          "FLYCONID_NORMAL": {
+            "n": 16,
+            "wins": 15,
+            "win_rate": 0.9375,
+            "loss_rate": 0.0625,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 19.666666666666668,
+            "avg_decisions": 22.9375,
+            "avg_potions_used": 0.5
+          },
+          "FOGMOG_NORMAL": {
+            "n": 15,
+            "wins": 10,
+            "win_rate": 0.6666666666666666,
+            "loss_rate": 0.3333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 24.3,
+            "avg_decisions": 42.733333333333334,
+            "avg_potions_used": 0.8666666666666667
+          },
+          "FUZZY_WURM_CRAWLER_WEAK": {
+            "n": 16,
+            "wins": 16,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 0.125,
+            "avg_decisions": 13.0625,
+            "avg_potions_used": 0.0625
+          },
+          "INKLETS_NORMAL": {
+            "n": 15,
+            "wins": 15,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 7.8,
+            "avg_decisions": 19.266666666666666,
+            "avg_potions_used": 0.4666666666666667
+          },
+          "MAWLER_NORMAL": {
+            "n": 15,
+            "wins": 15,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 13.0,
+            "avg_decisions": 23.333333333333332,
+            "avg_potions_used": 0.8
+          },
+          "NIBBITS_NORMAL": {
+            "n": 15,
+            "wins": 11,
+            "win_rate": 0.7333333333333333,
+            "loss_rate": 0.26666666666666666,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 25.454545454545453,
+            "avg_decisions": 32.46666666666667,
+            "avg_potions_used": 0.4666666666666667
+          },
+          "NIBBITS_WEAK": {
+            "n": 16,
+            "wins": 15,
+            "win_rate": 0.9375,
+            "loss_rate": 0.0625,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 2.4,
+            "avg_decisions": 14.375,
+            "avg_potions_used": 0.0
+          },
+          "OVERGROWTH_CRAWLERS": {
+            "n": 15,
+            "wins": 6,
+            "win_rate": 0.4,
+            "loss_rate": 0.6,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 30.666666666666668,
+            "avg_decisions": 30.466666666666665,
+            "avg_potions_used": 0.6
+          },
+          "PHROG_PARASITE_ELITE": {
+            "n": 75,
+            "wins": 57,
+            "win_rate": 0.76,
+            "loss_rate": 0.24,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 22.82456140350877,
+            "avg_decisions": 28.973333333333333,
+            "avg_potions_used": 1.32
+          },
+          "RUBY_RAIDERS_NORMAL": {
+            "n": 15,
+            "wins": 14,
+            "win_rate": 0.9333333333333333,
+            "loss_rate": 0.06666666666666667,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 27.428571428571427,
+            "avg_decisions": 25.933333333333334,
+            "avg_potions_used": 0.7333333333333333
+          },
+          "SHRINKER_BEETLE_WEAK": {
+            "n": 16,
+            "wins": 16,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 0.0625,
+            "avg_decisions": 12.125,
+            "avg_potions_used": 0.0
+          },
+          "SLIMES_NORMAL": {
+            "n": 15,
+            "wins": 15,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 14.133333333333333,
+            "avg_decisions": 24.8,
+            "avg_potions_used": 0.6666666666666666
+          },
+          "THE_KIN_BOSS": {
+            "n": 75,
+            "wins": 23,
+            "win_rate": 0.30666666666666664,
+            "loss_rate": 0.6933333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 39.26086956521739,
+            "avg_decisions": 39.733333333333334,
+            "avg_potions_used": 1.92
+          },
+          "VINE_SHAMBLER_NORMAL": {
+            "n": 15,
+            "wins": 15,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 14.4,
+            "avg_decisions": 23.733333333333334,
+            "avg_potions_used": 0.0
+          }
+        }
+      }
+    },
+    "unseen_encounters": {
+      "random": {
+        "policy_name": "stage2_random",
+        "split_name": "unseen_encounters",
+        "n_episodes": 300,
+        "wins": 121,
+        "losses": 179,
+        "truncations": 0,
+        "win_rate": 0.4033333333333333,
+        "loss_rate": 0.5966666666666667,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 24.950413223140497,
+        "avg_decisions": 20.26,
+        "avg_potions_used": 1.12,
+        "avg_choice_steps": 0.53,
+        "by_room": {
+          "Monster": {
+            "n": 180,
+            "wins": 107,
+            "win_rate": 0.5944444444444444,
+            "loss_rate": 0.40555555555555556,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 23.953271028037385,
+            "avg_decisions": 19.43888888888889,
+            "avg_potions_used": 0.8277777777777777
+          },
+          "Elite": {
+            "n": 60,
+            "wins": 13,
+            "win_rate": 0.21666666666666667,
+            "loss_rate": 0.7833333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 30.692307692307693,
+            "avg_decisions": 16.25,
+            "avg_potions_used": 1.1333333333333333
+          },
+          "Boss": {
+            "n": 60,
+            "wins": 1,
+            "win_rate": 0.016666666666666666,
+            "loss_rate": 0.9833333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 57.0,
+            "avg_decisions": 26.733333333333334,
+            "avg_potions_used": 1.9833333333333334
+          }
+        },
+        "per_encounter": {
+          "BYRDONIS_ELITE": {
+            "n": 60,
+            "wins": 13,
+            "win_rate": 0.21666666666666667,
+            "loss_rate": 0.7833333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 30.692307692307693,
+            "avg_decisions": 16.25,
+            "avg_potions_used": 1.1333333333333333
+          },
+          "SLIMES_WEAK": {
+            "n": 60,
+            "wins": 57,
+            "win_rate": 0.95,
+            "loss_rate": 0.05,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 12.456140350877194,
+            "avg_decisions": 18.683333333333334,
+            "avg_potions_used": 0.8833333333333333
+          },
+          "SLITHERING_STRANGLER_NORMAL": {
+            "n": 60,
+            "wins": 25,
+            "win_rate": 0.4166666666666667,
+            "loss_rate": 0.5833333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 36.08,
+            "avg_decisions": 21.683333333333334,
+            "avg_potions_used": 0.8
+          },
+          "SNAPPING_JAXFRUIT_NORMAL": {
+            "n": 60,
+            "wins": 25,
+            "win_rate": 0.4166666666666667,
+            "loss_rate": 0.5833333333333334,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 38.04,
+            "avg_decisions": 17.95,
+            "avg_potions_used": 0.8
+          },
+          "VANTOM_BOSS": {
+            "n": 60,
+            "wins": 1,
+            "win_rate": 0.016666666666666666,
+            "loss_rate": 0.9833333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 57.0,
+            "avg_decisions": 26.733333333333334,
+            "avg_potions_used": 1.9833333333333334
+          }
+        }
+      },
+      "heuristic": {
+        "policy_name": "stage2_heuristic",
+        "split_name": "unseen_encounters",
+        "n_episodes": 300,
+        "wins": 247,
+        "losses": 53,
+        "truncations": 0,
+        "win_rate": 0.8233333333333334,
+        "loss_rate": 0.17666666666666667,
+        "truncation_rate": 0.0,
+        "avg_hp_loss_on_win": 17.672064777327936,
+        "avg_decisions": 25.153333333333332,
+        "avg_potions_used": 0.8633333333333333,
+        "avg_choice_steps": 0.74,
+        "by_room": {
+          "Monster": {
+            "n": 180,
+            "wins": 171,
+            "win_rate": 0.95,
+            "loss_rate": 0.05,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 11.432748538011696,
+            "avg_decisions": 20.45,
+            "avg_potions_used": 0.38333333333333336
+          },
+          "Elite": {
+            "n": 60,
+            "wins": 42,
+            "win_rate": 0.7,
+            "loss_rate": 0.3,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 25.023809523809526,
+            "avg_decisions": 24.55,
+            "avg_potions_used": 1.1666666666666667
+          },
+          "Boss": {
+            "n": 60,
+            "wins": 34,
+            "win_rate": 0.5666666666666667,
+            "loss_rate": 0.43333333333333335,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 39.970588235294116,
+            "avg_decisions": 39.86666666666667,
+            "avg_potions_used": 2.0
+          }
+        },
+        "per_encounter": {
+          "BYRDONIS_ELITE": {
+            "n": 60,
+            "wins": 42,
+            "win_rate": 0.7,
+            "loss_rate": 0.3,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 25.023809523809526,
+            "avg_decisions": 24.55,
+            "avg_potions_used": 1.1666666666666667
+          },
+          "SLIMES_WEAK": {
+            "n": 60,
+            "wins": 60,
+            "win_rate": 1.0,
+            "loss_rate": 0.0,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 0.9,
+            "avg_decisions": 15.083333333333334,
+            "avg_potions_used": 0.0
+          },
+          "SLITHERING_STRANGLER_NORMAL": {
+            "n": 60,
+            "wins": 58,
+            "win_rate": 0.9666666666666667,
+            "loss_rate": 0.03333333333333333,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 13.982758620689655,
+            "avg_decisions": 23.616666666666667,
+            "avg_potions_used": 0.55
+          },
+          "SNAPPING_JAXFRUIT_NORMAL": {
+            "n": 60,
+            "wins": 53,
+            "win_rate": 0.8833333333333333,
+            "loss_rate": 0.11666666666666667,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 20.566037735849058,
+            "avg_decisions": 22.65,
+            "avg_potions_used": 0.6
+          },
+          "VANTOM_BOSS": {
+            "n": 60,
+            "wins": 34,
+            "win_rate": 0.5666666666666667,
+            "loss_rate": 0.43333333333333335,
+            "truncation_rate": 0.0,
+            "avg_hp_loss_on_win": 39.970588235294116,
+            "avg_decisions": 39.86666666666667,
+            "avg_potions_used": 2.0
+          }
+        }
+      }
+    }
+  },
+  "ppo_groups": {
+    "sparse": {
+      "seeds": [
+        0
+      ],
+      "test_win_rate_mean": 0.882,
+      "test_win_rate_std": 0.0,
+      "test_hp_loss_on_win_mean": 20.766439909297052
+    },
+    "hp_penalty": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "test_win_rate_mean": 0.8833333333333333,
+      "test_win_rate_std": 0.025104227178350327,
+      "test_hp_loss_on_win_mean": 19.719136484817565
+    }
+  },
+  "paired_test": {
+    "stage2_ppo_sparse_s0": {
+      "vs_random": {
+        "policy_a": "s2_ppo_sparse_s0",
+        "policy_b": "stage2_random",
+        "split": "test",
+        "win_rate_a": 0.882,
+        "win_rate_b": 0.254,
+        "paired_win_rate_diff": {
+          "mean": 0.628,
+          "ci95_low": 0.586,
+          "ci95_high": 0.67,
+          "normal_ci95_low": 0.5855910919479842,
+          "normal_ci95_high": 0.6704089080520158,
+          "se": 0.021637197985722334,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.455,
+            "ci95_low": 0.385,
+            "ci95_high": 0.525,
+            "normal_ci95_low": 0.3858115689224357,
+            "normal_ci95_high": 0.5241884310775644,
+            "se": 0.03530021993753284,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.8266666666666667,
+            "ci95_low": 0.7666666666666667,
+            "ci95_high": 0.8866666666666667,
+            "normal_ci95_low": 0.7658854772220224,
+            "normal_ci95_high": 0.8874478561113109,
+            "se": 0.03101081094114506,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.66,
+            "ci95_low": 0.5866666666666667,
+            "ci95_high": 0.7333333333333333,
+            "normal_ci95_low": 0.5839368400912636,
+            "normal_ci95_high": 0.7360631599087365,
+            "se": 0.038807734647314525,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 127,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -18.858267716535433,
+          "ci95_low": -21.8503937007874,
+          "ci95_high": -15.984251968503937,
+          "normal_ci95_low": -21.818001092822897,
+          "normal_ci95_high": -15.89853434024797,
+          "se": 1.5100680491262566,
+          "n": 127
+        }
+      },
+      "vs_heuristic": {
+        "policy_a": "s2_ppo_sparse_s0",
+        "policy_b": "stage2_heuristic",
+        "split": "test",
+        "win_rate_a": 0.882,
+        "win_rate_b": 0.692,
+        "paired_win_rate_diff": {
+          "mean": 0.19,
+          "ci95_low": 0.15395000000000003,
+          "ci95_high": 0.228,
+          "normal_ci95_low": 0.152169202778201,
+          "normal_ci95_high": 0.227830797221799,
+          "se": 0.019301427153979075,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.095,
+            "ci95_low": 0.055,
+            "ci95_high": 0.14,
+            "normal_ci95_low": 0.054260506487459975,
+            "normal_ci95_high": 0.13573949351254003,
+            "se": 0.02078545587374491,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.22666666666666666,
+            "ci95_low": 0.15333333333333332,
+            "ci95_high": 0.3,
+            "normal_ci95_low": 0.1521636693144338,
+            "normal_ci95_high": 0.3011696640188995,
+            "se": 0.03801173334297594,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.28,
+            "ci95_low": 0.2,
+            "ci95_high": 0.36666666666666664,
+            "normal_ci95_low": 0.19683390813144439,
+            "normal_ci95_high": 0.36316609186855564,
+            "se": 0.04243167952477329,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 338,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -3.239644970414201,
+          "ci95_low": -4.772189349112426,
+          "ci95_high": -1.7869082840236696,
+          "normal_ci95_low": -4.714243149135796,
+          "normal_ci95_high": -1.7650467916926065,
+          "se": 0.7523460095518341,
+          "n": 338
+        }
+      }
+    },
+    "stage2_ppo_hp_penalty_s0": {
+      "vs_random": {
+        "policy_a": "s2_ppo_hp_penalty_s0",
+        "policy_b": "stage2_random",
+        "split": "test",
+        "win_rate_a": 0.848,
+        "win_rate_b": 0.254,
+        "paired_win_rate_diff": {
+          "mean": 0.594,
+          "ci95_low": 0.55,
+          "ci95_high": 0.636,
+          "normal_ci95_low": 0.5509114343034306,
+          "normal_ci95_high": 0.6370885656965694,
+          "se": 0.02198396209008642,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.46,
+            "ci95_low": 0.39,
+            "ci95_high": 0.53,
+            "normal_ci95_low": 0.3907523038860828,
+            "normal_ci95_high": 0.5292476961139172,
+            "se": 0.035330457200978174,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.78,
+            "ci95_low": 0.7133333333333334,
+            "ci95_high": 0.8466666666666667,
+            "normal_ci95_low": 0.7134846962152026,
+            "normal_ci95_high": 0.8465153037847974,
+            "se": 0.03393637948203952,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.5866666666666667,
+            "ci95_low": 0.5066666666666667,
+            "ci95_high": 0.6666666666666666,
+            "normal_ci95_low": 0.5075971909911929,
+            "normal_ci95_high": 0.6657361423421404,
+            "se": 0.04034156922218047,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 127,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -19.716535433070867,
+          "ci95_low": -22.598425196850393,
+          "ci95_high": -16.913385826771652,
+          "normal_ci95_low": -22.59260957508468,
+          "normal_ci95_high": -16.840461291057053,
+          "se": 1.4673847663335788,
+          "n": 127
+        }
+      },
+      "vs_heuristic": {
+        "policy_a": "s2_ppo_hp_penalty_s0",
+        "policy_b": "stage2_heuristic",
+        "split": "test",
+        "win_rate_a": 0.848,
+        "win_rate_b": 0.692,
+        "paired_win_rate_diff": {
+          "mean": 0.156,
+          "ci95_low": 0.12195000000000004,
+          "ci95_high": 0.192,
+          "normal_ci95_low": 0.11964656840437818,
+          "normal_ci95_high": 0.19235343159562182,
+          "se": 0.018547669181439703,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.1,
+            "ci95_low": 0.06,
+            "ci95_high": 0.145,
+            "normal_ci95_low": 0.05831778514550986,
+            "normal_ci95_high": 0.14168221485449015,
+            "se": 0.021266436150250076,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.18,
+            "ci95_low": 0.11333333333333333,
+            "ci95_high": 0.24666666666666667,
+            "normal_ci95_low": 0.11045284734115261,
+            "normal_ci95_high": 0.24954715265884736,
+            "se": 0.03548324115247315,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.20666666666666667,
+            "ci95_low": 0.12666666666666668,
+            "ci95_high": 0.2866666666666667,
+            "normal_ci95_low": 0.1252199741091369,
+            "normal_ci95_high": 0.28811335922419645,
+            "se": 0.041554434978331514,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 336,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -3.7291666666666665,
+          "ci95_low": -5.279761904761905,
+          "ci95_high": -2.238095238095238,
+          "normal_ci95_low": -5.281371437200608,
+          "normal_ci95_high": -2.1769618961327253,
+          "se": 0.7919412094560925,
+          "n": 336
+        }
+      }
+    },
+    "stage2_ppo_hp_penalty_s1": {
+      "vs_random": {
+        "policy_a": "s2_ppo_hp_penalty_s1",
+        "policy_b": "stage2_random",
+        "split": "test",
+        "win_rate_a": 0.898,
+        "win_rate_b": 0.254,
+        "paired_win_rate_diff": {
+          "mean": 0.644,
+          "ci95_low": 0.602,
+          "ci95_high": 0.684,
+          "normal_ci95_low": 0.6019879637820975,
+          "normal_ci95_high": 0.6860120362179025,
+          "se": 0.02143471235607269,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.45,
+            "ci95_low": 0.38,
+            "ci95_high": 0.52,
+            "normal_ci95_low": 0.38087786644833893,
+            "normal_ci95_high": 0.519122133551661,
+            "se": 0.03526639466921483,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.8333333333333334,
+            "ci95_low": 0.7733333333333333,
+            "ci95_high": 0.8933333333333333,
+            "normal_ci95_low": 0.7734926300551362,
+            "normal_ci95_high": 0.8931740366115305,
+            "se": 0.030530971060304658,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.7133333333333334,
+            "ci95_low": 0.64,
+            "ci95_high": 0.7866666666666666,
+            "normal_ci95_low": 0.6407231062930421,
+            "normal_ci95_high": 0.7859435603736247,
+            "se": 0.03704603420423028,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 127,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -20.15748031496063,
+          "ci95_low": -22.95275590551181,
+          "ci95_high": -17.440748031496064,
+          "normal_ci95_low": -22.969957910560165,
+          "normal_ci95_high": -17.345002719361094,
+          "se": 1.4349375487752731,
+          "n": 127
+        }
+      },
+      "vs_heuristic": {
+        "policy_a": "s2_ppo_hp_penalty_s1",
+        "policy_b": "stage2_heuristic",
+        "split": "test",
+        "win_rate_a": 0.898,
+        "win_rate_b": 0.692,
+        "paired_win_rate_diff": {
+          "mean": 0.206,
+          "ci95_low": 0.168,
+          "ci95_high": 0.244,
+          "normal_ci95_low": 0.16719834460073324,
+          "normal_ci95_high": 0.24480165539926674,
+          "se": 0.019796762958809565,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.09,
+            "ci95_low": 0.055,
+            "ci95_high": 0.135,
+            "normal_ci95_low": 0.050237701248418115,
+            "normal_ci95_high": 0.12976229875158188,
+            "se": 0.02028688711815402,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.23333333333333334,
+            "ci95_low": 0.15333333333333332,
+            "ci95_high": 0.31333333333333335,
+            "normal_ci95_low": 0.15595580989478902,
+            "normal_ci95_high": 0.31071085677187765,
+            "se": 0.039478328284971595,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.3333333333333333,
+            "ci95_low": 0.24666666666666667,
+            "ci95_high": 0.42,
+            "normal_ci95_low": 0.24904498905396572,
+            "normal_ci95_high": 0.4176216776127009,
+            "se": 0.043004257285391624,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 338,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -4.408284023668639,
+          "ci95_low": -5.976331360946745,
+          "ci95_high": -2.8757396449704142,
+          "normal_ci95_low": -5.966854281833549,
+          "normal_ci95_high": -2.8497137655037283,
+          "se": 0.7951889072269952,
+          "n": 338
+        }
+      }
+    },
+    "stage2_ppo_hp_penalty_s2": {
+      "vs_random": {
+        "policy_a": "s2_ppo_hp_penalty_s2",
+        "policy_b": "stage2_random",
+        "split": "test",
+        "win_rate_a": 0.904,
+        "win_rate_b": 0.254,
+        "paired_win_rate_diff": {
+          "mean": 0.65,
+          "ci95_low": 0.608,
+          "ci95_high": 0.692,
+          "normal_ci95_low": 0.6081499000990028,
+          "normal_ci95_high": 0.6918500999009972,
+          "se": 0.021352091786223066,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.455,
+            "ci95_low": 0.385,
+            "ci95_high": 0.525,
+            "normal_ci95_low": 0.3858115689224357,
+            "normal_ci95_high": 0.5241884310775644,
+            "se": 0.03530021993753284,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.84,
+            "ci95_low": 0.78,
+            "ci95_high": 0.8933333333333333,
+            "normal_ci95_low": 0.78113426493196,
+            "normal_ci95_high": 0.8988657350680399,
+            "se": 0.030033538300020392,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.72,
+            "ci95_low": 0.6466666666666666,
+            "ci95_high": 0.7866666666666666,
+            "normal_ci95_low": 0.647904492874722,
+            "normal_ci95_high": 0.792095507125278,
+            "se": 0.036783422002692835,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 127,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -19.929133858267715,
+          "ci95_low": -22.968503937007874,
+          "ci95_high": -16.93681102362205,
+          "normal_ci95_low": -22.966563152632368,
+          "normal_ci95_high": -16.891704563903062,
+          "se": 1.5497088236554348,
+          "n": 127
+        }
+      },
+      "vs_heuristic": {
+        "policy_a": "s2_ppo_hp_penalty_s2",
+        "policy_b": "stage2_heuristic",
+        "split": "test",
+        "win_rate_a": 0.904,
+        "win_rate_b": 0.692,
+        "paired_win_rate_diff": {
+          "mean": 0.212,
+          "ci95_low": 0.176,
+          "ci95_high": 0.25,
+          "normal_ci95_low": 0.17445969621838373,
+          "normal_ci95_high": 0.24954030378161626,
+          "se": 0.019153216215110336,
+          "n": 500
+        },
+        "paired_win_rate_diff_by_room": {
+          "Monster": {
+            "mean": 0.095,
+            "ci95_low": 0.055,
+            "ci95_high": 0.14,
+            "normal_ci95_low": 0.054260506487459975,
+            "normal_ci95_high": 0.13573949351254003,
+            "se": 0.02078545587374491,
+            "n": 200
+          },
+          "Elite": {
+            "mean": 0.24,
+            "ci95_low": 0.16666666666666666,
+            "ci95_high": 0.31333333333333335,
+            "normal_ci95_low": 0.1642765611278062,
+            "normal_ci95_high": 0.3157234388721938,
+            "se": 0.03863440758785398,
+            "n": 150
+          },
+          "Boss": {
+            "mean": 0.34,
+            "ci95_low": 0.26,
+            "ci95_high": 0.42,
+            "normal_ci95_low": 0.26170969642982844,
+            "normal_ci95_high": 0.4182903035701716,
+            "se": 0.039944032433761004,
+            "n": 150
+          }
+        },
+        "joint_wins_count": 342,
+        "paired_hp_loss_diff_on_joint_wins": {
+          "mean": -4.038011695906433,
+          "ci95_low": -5.628654970760234,
+          "ci95_high": -2.491228070175439,
+          "normal_ci95_low": -5.602440735449468,
+          "normal_ci95_high": -2.4735826563633982,
+          "se": 0.7981780813995075,
+          "n": 342
+        }
+      }
+    }
+  },
+  "best_selected_on_dev": {
+    "mode": "sparse",
+    "seed": 0,
+    "checkpoint": "/Users/zellux/projects/sts2-ai-companion/experiments/stage2_ppo_sparse/seed_0/best.pt"
+  }
+}

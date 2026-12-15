@@ -1,0 +1,6930 @@
+{
+  "cases": [
+    {
+      "case_id": 0,
+      "seed": 10000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 9,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 4,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 1,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 11,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 2,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 7,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 9,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 56,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  4,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Fuzzy Wurm Crawler",
+            "max_hp": 56,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Thunderclap",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 4,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 1,
+              "weak": 0
+            },
+            "target_type": "AllEnemies",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 2,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 7,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 59,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 0,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 1,
+          "prob": 0.6803175806999207
+        },
+        {
+          "action_index": 3,
+          "prob": 0.10986638069152832
+        },
+        {
+          "action_index": 2,
+          "prob": 0.10722467303276062
+        }
+      ],
+      "expected_value": 0.8755896091461182
+    },
+    {
+      "case_id": 1,
+      "seed": 10000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 11,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 21,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 2,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 7,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "Thunderclap"
+        ],
+        "draw_count": 9,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 52,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  4,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Fuzzy Wurm Crawler",
+            "max_hp": 56,
+            "powers": [
+              [
+                "Vulnerable",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 2,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 7,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 59,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 1,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.7597768306732178
+        },
+        {
+          "action_index": 2,
+          "prob": 0.11960145831108093
+        },
+        {
+          "action_index": 1,
+          "prob": 0.11675911396741867
+        }
+      ],
+      "expected_value": 0.9269364476203918
+    },
+    {
+      "case_id": 2,
+      "seed": 10000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 7,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "discard_count": 2,
+        "discard_pile": [
+          "StrikeIronclad",
+          "Thunderclap"
+        ],
+        "draw_count": 9,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 43,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  4,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Fuzzy Wurm Crawler",
+            "max_hp": 56,
+            "powers": [
+              [
+                "Vulnerable",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 7,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 59,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 2,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.9816067218780518
+        },
+        {
+          "action_index": 1,
+          "prob": 0.017504429444670677
+        },
+        {
+          "action_index": 2,
+          "prob": 0.0008888859301805496
+        }
+      ],
+      "expected_value": 0.9204481244087219
+    },
+    {
+      "case_id": 3,
+      "seed": 10000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 13,
+            "preview": {
+              "block": 0,
+              "cards": 1,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 1,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 5,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 0,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 3,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "discard_count": 5,
+        "discard_pile": [
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "draw_count": 4,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight"
+        ],
+        "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 43,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Fuzzy Wurm Crawler",
+            "max_hp": 56,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PommelStrike",
+            "preview": {
+              "block": 0,
+              "cards": 1,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 5,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PactsEnd",
+            "preview": {
+              "block": 0,
+              "cards": 3,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AllEnemies",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 55,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 2,
+        "snapshot_id": 3,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.7744764685630798
+        },
+        {
+          "action_index": 4,
+          "prob": 0.09230798482894897
+        },
+        {
+          "action_index": 3,
+          "prob": 0.06722158938646317
+        }
+      ],
+      "expected_value": 1.0190742015838623
+    },
+    {
+      "case_id": 4,
+      "seed": 10000,
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 13,
+            "preview": {
+              "block": 0,
+              "cards": 1,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 1,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 5,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 3,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight",
+          "PactsEnd",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "discard_count": 6,
+        "discard_pile": [
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Thunderclap",
+          "Unrelenting"
+        ],
+        "draw_count": 4,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "ExpectAFight"
+        ],
+        "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 37,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Fuzzy Wurm Crawler",
+            "max_hp": 56,
+            "powers": []
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PommelStrike",
+            "preview": {
+              "block": 0,
+              "cards": 1,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 5,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PactsEnd",
+            "preview": {
+              "block": 0,
+              "cards": 3,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AllEnemies",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 55,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 2,
+        "snapshot_id": 4,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.8385350108146667
+        },
+        {
+          "action_index": 1,
+          "prob": 0.08201073110103607
+        },
+        {
+          "action_index": 3,
+          "prob": 0.07823418080806732
+        }
+      ],
+      "expected_value": 1.0332168340682983
+    },
+    {
+      "case_id": 5,
+      "seed": 10001,
+      "encounter": "NIBBITS_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 11,
+            "preview": {
+              "block": 6,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 1,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 9,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 1,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 0,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 13,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 11,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "encounter": "NIBBITS_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 44,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  12,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Nibbit",
+            "max_hp": 44,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Taunt",
+            "preview": {
+              "block": 6,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 1,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PerfectedStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 71,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 0,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 4,
+          "prob": 0.5112016797065735
+        },
+        {
+          "action_index": 1,
+          "prob": 0.16670548915863037
+        },
+        {
+          "action_index": 0,
+          "prob": 0.11156556010246277
+        }
+      ],
+      "expected_value": 0.9725911021232605
+    },
+    {
+      "case_id": 6,
+      "seed": 10001,
+      "encounter": "NIBBITS_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 9,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 12,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 1,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 0,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 13,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 27,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "Taunt"
+        ],
+        "draw_count": 11,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "encounter": "NIBBITS_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 44,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  12,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Nibbit",
+            "max_hp": 44,
+            "powers": [
+              [
+                "Vulnerable",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PerfectedStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 6,
+          "hp": 71,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 1,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.6457271575927734
+        },
+        {
+          "action_index": 0,
+          "prob": 0.14756932854652405
+        },
+        {
+          "action_index": 2,
+          "prob": 0.10459113121032715
+        }
+      ],
+      "expected_value": 0.9356065392494202
+    },
+    {
+      "case_id": 7,
+      "seed": 10001,
+      "encounter": "NIBBITS_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 0,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 9,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "discard_count": 2,
+        "discard_pile": [
+          "StrikeIronclad",
+          "Taunt"
+        ],
+        "draw_count": 11,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "encounter": "NIBBITS_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 35,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  12,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Nibbit",
+            "max_hp": 44,
+            "powers": [
+              [
+                "Vulnerable",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PerfectedStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 6,
+          "hp": 71,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 2,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.999136745929718
+        },
+        {
+          "action_index": 1,
+          "prob": 0.0008632944081909955
+        }
+      ],
+      "expected_value": 0.9705823063850403
+    },
+    {
+      "case_id": 8,
+      "seed": 10001,
+      "encounter": "NIBBITS_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "discard_count": 3,
+        "discard_pile": [
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt"
+        ],
+        "draw_count": 11,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "encounter": "NIBBITS_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 26,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  12,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Nibbit",
+            "max_hp": 44,
+            "powers": [
+              [
+                "Vulnerable",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 0,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "PerfectedStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 18,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 6,
+          "hp": 71,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 3,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 1.0
+        }
+      ],
+      "expected_value": 1.0073914527893066
+    },
+    {
+      "case_id": 9,
+      "seed": 10001,
+      "encounter": "NIBBITS_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 4,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 6,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 2,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 7,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "FightMe",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt",
+          "Unmovable",
+          "Unrelenting"
+        ],
+        "discard_count": 5,
+        "discard_pile": [
+          "Bash",
+          "PerfectedStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Taunt"
+        ],
+        "draw_count": 6,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "FightMe",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "NIBBITS_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 26,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  6,
+                  1
+                ],
+                "kind": "Attack"
+              },
+              {
+                "attack": null,
+                "kind": "Defend"
+              }
+            ],
+            "kind": "Nibbit",
+            "max_hp": 44,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Power",
+            "cost": 2,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unmovable",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 4,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 6,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "FightMe",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 2,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 7,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 65,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 2,
+        "snapshot_id": 4,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.7855497598648071
+        },
+        {
+          "action_index": 1,
+          "prob": 0.19739973545074463
+        },
+        {
+          "action_index": 0,
+          "prob": 0.007216037716716528
+        }
+      ],
+      "expected_value": 0.9607886075973511
+    },
+    {
+      "case_id": 10,
+      "seed": 10002,
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 13,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 4,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "potion_kind": "RegenPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "SneckoOil",
+            "slot": 1,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "Juggling",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "TearAsunder",
+          "Unrelenting"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 10,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "SHRINKER_BEETLE_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 40,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "DebuffStrong"
+              }
+            ],
+            "kind": "Shrinker Beetle",
+            "max_hp": 40,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Power",
+            "cost": 1,
+            "gains_block": false,
+            "id": 13,
+            "is_x_cost": false,
+            "keywords": [
+              "Innate"
+            ],
+            "kind": "Juggling",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 1
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 4,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "TearAsunder",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 64,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "RegenPotion",
+            "slot": 0,
+            "usage": "CombatOnly"
+          },
+          {
+            "kind": "SneckoOil",
+            "slot": 1,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "OldCoin"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 0,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 4,
+          "prob": 0.38984283804893494
+        },
+        {
+          "action_index": 0,
+          "prob": 0.23361876606941223
+        },
+        {
+          "action_index": 6,
+          "prob": 0.148249089717865
+        }
+      ],
+      "expected_value": 0.9948650002479553
+    },
+    {
+      "case_id": 11,
+      "seed": 10002,
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 4,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "potion_kind": "RegenPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "SneckoOil",
+            "slot": 1,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "Juggling",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "TearAsunder",
+          "Unrelenting"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 10,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "SHRINKER_BEETLE_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 40,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "DebuffStrong"
+              }
+            ],
+            "kind": "Shrinker Beetle",
+            "max_hp": 40,
+            "powers": []
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 4,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "TearAsunder",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 64,
+          "id": 0,
+          "max_hp": 80,
+          "powers": [
+            [
+              "Juggling",
+              1
+            ]
+          ]
+        },
+        "potions": [
+          {
+            "kind": "RegenPotion",
+            "slot": 0,
+            "usage": "CombatOnly"
+          },
+          {
+            "kind": "SneckoOil",
+            "slot": 1,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "OldCoin"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 1,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.5231436491012573
+        },
+        {
+          "action_index": 5,
+          "prob": 0.1777973622083664
+        },
+        {
+          "action_index": 1,
+          "prob": 0.10742314904928207
+        }
+      ],
+      "expected_value": 1.000454306602478
+    },
+    {
+      "case_id": 12,
+      "seed": 10002,
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "potion_kind": "RegenPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "SneckoOil",
+            "slot": 1,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "Juggling",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "TearAsunder",
+          "Unrelenting"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "StrikeIronclad"
+        ],
+        "draw_count": 10,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "SHRINKER_BEETLE_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 34,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "DebuffStrong"
+              }
+            ],
+            "kind": "Shrinker Beetle",
+            "max_hp": 40,
+            "powers": []
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "TearAsunder",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 64,
+          "id": 0,
+          "max_hp": 80,
+          "powers": [
+            [
+              "Juggling",
+              1
+            ]
+          ]
+        },
+        "potions": [
+          {
+            "kind": "RegenPotion",
+            "slot": 0,
+            "usage": "CombatOnly"
+          },
+          {
+            "kind": "SneckoOil",
+            "slot": 1,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "OldCoin"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 2,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 2,
+          "prob": 0.5557340383529663
+        },
+        {
+          "action_index": 0,
+          "prob": 0.34885069727897644
+        },
+        {
+          "action_index": 1,
+          "prob": 0.09519197791814804
+        }
+      ],
+      "expected_value": 1.0074492692947388
+    },
+    {
+      "case_id": 13,
+      "seed": 10002,
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 6,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 11,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 24,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 8,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "RegenPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "Juggling",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "TearAsunder",
+          "Unrelenting"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "StrikeIronclad"
+        ],
+        "draw_count": 3,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "SHRINKER_BEETLE_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 34,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "DebuffStrong"
+              }
+            ],
+            "kind": "Shrinker Beetle",
+            "max_hp": 40,
+            "powers": []
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "TearAsunder",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 0,
+            "gains_block": true,
+            "id": 6,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 10,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "HowlFromBeyond",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 24,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AllEnemies",
+            "upgraded": 1
+          },
+          {
+            "card_type": "Skill",
+            "cost": 2,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 64,
+          "id": 0,
+          "max_hp": 80,
+          "powers": [
+            [
+              "Juggling",
+              1
+            ]
+          ]
+        },
+        "potions": [
+          {
+            "kind": "RegenPotion",
+            "slot": 0,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "OldCoin"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 3,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 4,
+          "prob": 0.5797224640846252
+        },
+        {
+          "action_index": 2,
+          "prob": 0.287794828414917
+        },
+        {
+          "action_index": 0,
+          "prob": 0.07909192889928818
+        }
+      ],
+      "expected_value": 0.9752142429351807
+    },
+    {
+      "case_id": 14,
+      "seed": 10002,
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 12,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 11,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 24,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 7,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "RegenPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "HowlFromBeyond",
+          "Juggling",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "TearAsunder",
+          "Unrelenting"
+        ],
+        "discard_count": 2,
+        "discard_pile": [
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "draw_count": 3,
+        "draw_pile": [
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "SHRINKER_BEETLE_WEAK",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 34,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "DebuffStrong"
+              }
+            ],
+            "kind": "Shrinker Beetle",
+            "max_hp": 40,
+            "powers": []
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 12,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "TearAsunder",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 5,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Unrelenting",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 14,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 10,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 1,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 11,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "HowlFromBeyond",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 24,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AllEnemies",
+            "upgraded": 1
+          },
+          {
+            "card_type": "Skill",
+            "cost": 2,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 64,
+          "id": 0,
+          "max_hp": 80,
+          "powers": [
+            [
+              "Juggling",
+              1
+            ]
+          ]
+        },
+        "potions": [
+          {
+            "kind": "RegenPotion",
+            "slot": 0,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "OldCoin"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 4,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.5619351863861084
+        },
+        {
+          "action_index": 2,
+          "prob": 0.2993150055408478
+        },
+        {
+          "action_index": 0,
+          "prob": 0.08474992215633392
+        }
+      ],
+      "expected_value": 0.9668758511543274
+    },
+    {
+      "case_id": 15,
+      "seed": 10003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 7,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 6,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 9,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 6,
+        "draw_pile": [
+          "Bludgeon",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "CUBEX_CONSTRUCT_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 65,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Cubex Construct",
+            "max_hp": 65,
+            "powers": [
+              [
+                "Artifact",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 7,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 6,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 62,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 0,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 4,
+          "prob": 0.7820706367492676
+        },
+        {
+          "action_index": 3,
+          "prob": 0.20886878669261932
+        },
+        {
+          "action_index": 2,
+          "prob": 0.0030378338415175676
+        }
+      ],
+      "expected_value": 0.9245533347129822
+    },
+    {
+      "case_id": 16,
+      "seed": 10003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 6,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 9,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "DefendIronclad"
+        ],
+        "draw_count": 6,
+        "draw_pile": [
+          "Bludgeon",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "CUBEX_CONSTRUCT_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 65,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Cubex Construct",
+            "max_hp": 65,
+            "powers": [
+              [
+                "Artifact",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 6,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 62,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 1,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.767493724822998
+        },
+        {
+          "action_index": 2,
+          "prob": 0.22455458343029022
+        },
+        {
+          "action_index": 1,
+          "prob": 0.003949212376028299
+        }
+      ],
+      "expected_value": 0.908962607383728
+    },
+    {
+      "case_id": 17,
+      "seed": 10003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "discard_count": 2,
+        "discard_pile": [
+          "DefendIronclad",
+          "DefendIronclad"
+        ],
+        "draw_count": 6,
+        "draw_pile": [
+          "Bludgeon",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "encounter": "CUBEX_CONSTRUCT_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 65,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Cubex Construct",
+            "max_hp": 65,
+            "powers": [
+              [
+                "Artifact",
+                1
+              ]
+            ]
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 2,
+            "gains_block": false,
+            "id": 9,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bash",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 8,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 2,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 10,
+          "hp": 62,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 2,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 1,
+          "prob": 0.9820910096168518
+        },
+        {
+          "action_index": 0,
+          "prob": 0.01718083582818508
+        },
+        {
+          "action_index": 2,
+          "prob": 0.0007281993748620152
+        }
+      ],
+      "expected_value": 0.9104729890823364
+    },
+    {
+      "case_id": 18,
+      "seed": 10003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 0,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 2,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 5,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 10,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 32,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 4,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "discard_count": 5,
+        "discard_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "draw_count": 1,
+        "draw_pile": [
+          "StrikeIronclad"
+        ],
+        "encounter": "CUBEX_CONSTRUCT_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 65,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  9,
+                  1
+                ],
+                "kind": "Attack"
+              },
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Cubex Construct",
+            "max_hp": 65,
+            "powers": [
+              [
+                "Artifact",
+                1
+              ],
+              [
+                "Strength",
+                2
+              ]
+            ]
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 2,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 5,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 3,
+            "gains_block": false,
+            "id": 10,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Bludgeon",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 32,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 4,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 62,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 2,
+        "snapshot_id": 3,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.7838611602783203
+        },
+        {
+          "action_index": 4,
+          "prob": 0.07387084513902664
+        },
+        {
+          "action_index": 1,
+          "prob": 0.06853324174880981
+        }
+      ],
+      "expected_value": 0.8485252261161804
+    },
+    {
+      "case_id": 19,
+      "seed": 10003,
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad"
+        ],
+        "discard_count": 6,
+        "discard_pile": [
+          "Bash",
+          "Bludgeon",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "draw_count": 1,
+        "draw_pile": [
+          "StrikeIronclad"
+        ],
+        "encounter": "CUBEX_CONSTRUCT_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 33,
+            "id": 1,
+            "intents": [
+              {
+                "attack": [
+                  9,
+                  1
+                ],
+                "kind": "Attack"
+              },
+              {
+                "attack": null,
+                "kind": "Buff"
+              }
+            ],
+            "kind": "Cubex Construct",
+            "max_hp": 65,
+            "powers": [
+              [
+                "Artifact",
+                1
+              ],
+              [
+                "Strength",
+                2
+              ]
+            ]
+          }
+        ],
+        "energy": 0,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 0,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 2,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 5,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 4,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 62,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood"
+        ],
+        "room": "Monster",
+        "round": 2,
+        "snapshot_id": 4,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 1.0
+        }
+      ],
+      "expected_value": 0.9875456690788269
+    },
+    {
+      "case_id": 20,
+      "seed": 10004,
+      "encounter": "FLYCONID_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 5,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 4,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "EntropicBrew",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Anger",
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "discard_count": 0,
+        "discard_pile": [],
+        "draw_count": 12,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "FLYCONID_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 35,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "StatusCard"
+              }
+            ],
+            "kind": "Leaf Slime (M)",
+            "max_hp": 35,
+            "powers": []
+          },
+          {
+            "block": 0,
+            "hp": 47,
+            "id": 2,
+            "intents": [
+              {
+                "attack": [
+                  11,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Flyconid",
+            "max_hp": 47,
+            "powers": []
+          }
+        ],
+        "energy": 3,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 5,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Anger",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 15,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 0,
+          "hp": 78,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "EntropicBrew",
+            "slot": 0,
+            "usage": "AnyTime"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "LoomingFruit"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 0,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 4,
+          "prob": 0.41729575395584106
+        },
+        {
+          "action_index": 3,
+          "prob": 0.41660186648368835
+        },
+        {
+          "action_index": 8,
+          "prob": 0.0791250467300415
+        }
+      ],
+      "expected_value": 0.9139723181724548
+    },
+    {
+      "case_id": 21,
+      "seed": 10004,
+      "encounter": "FLYCONID_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 14,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 3,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "EntropicBrew",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Anger",
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "discard_count": 1,
+        "discard_pile": [
+          "DefendIronclad"
+        ],
+        "draw_count": 12,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "FLYCONID_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 35,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "StatusCard"
+              }
+            ],
+            "kind": "Leaf Slime (M)",
+            "max_hp": 35,
+            "powers": []
+          },
+          {
+            "block": 0,
+            "hp": 47,
+            "id": 2,
+            "intents": [
+              {
+                "attack": [
+                  11,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Flyconid",
+            "max_hp": 47,
+            "powers": []
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 0,
+            "gains_block": false,
+            "id": 14,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "Anger",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 15,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 78,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "EntropicBrew",
+            "slot": 0,
+            "usage": "AnyTime"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "LoomingFruit"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 1,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 3,
+          "prob": 0.4052523374557495
+        },
+        {
+          "action_index": 2,
+          "prob": 0.40455883741378784
+        },
+        {
+          "action_index": 7,
+          "prob": 0.08010189235210419
+        }
+      ],
+      "expected_value": 0.8932767510414124
+    },
+    {
+      "case_id": 22,
+      "seed": 10004,
+      "encounter": "FLYCONID_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 3,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 2,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "EntropicBrew",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Anger",
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "discard_count": 3,
+        "discard_pile": [
+          "Anger",
+          "Anger",
+          "DefendIronclad"
+        ],
+        "draw_count": 12,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "FLYCONID_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 35,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "StatusCard"
+              }
+            ],
+            "kind": "Leaf Slime (M)",
+            "max_hp": 35,
+            "powers": []
+          },
+          {
+            "block": 0,
+            "hp": 41,
+            "id": 2,
+            "intents": [
+              {
+                "attack": [
+                  11,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Flyconid",
+            "max_hp": 47,
+            "powers": []
+          }
+        ],
+        "energy": 2,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 15,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 3,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "StrikeIronclad",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 6,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 78,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "EntropicBrew",
+            "slot": 0,
+            "usage": "AnyTime"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "LoomingFruit"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 2,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 1,
+          "prob": 0.42119479179382324
+        },
+        {
+          "action_index": 0,
+          "prob": 0.39240431785583496
+        },
+        {
+          "action_index": 5,
+          "prob": 0.07543089240789413
+        }
+      ],
+      "expected_value": 0.9473618865013123
+    },
+    {
+      "case_id": 23,
+      "seed": 10004,
+      "encounter": "FLYCONID_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "EntropicBrew",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Anger",
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "discard_count": 4,
+        "discard_pile": [
+          "Anger",
+          "Anger",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "draw_count": 12,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "FLYCONID_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 29,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "StatusCard"
+              }
+            ],
+            "kind": "Leaf Slime (M)",
+            "max_hp": 35,
+            "powers": []
+          },
+          {
+            "block": 0,
+            "hp": 41,
+            "id": 2,
+            "intents": [
+              {
+                "attack": [
+                  11,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Flyconid",
+            "max_hp": 47,
+            "powers": []
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 15,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 78,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "EntropicBrew",
+            "slot": 0,
+            "usage": "AnyTime"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "LoomingFruit"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 3,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.4778926372528076
+        },
+        {
+          "action_index": 1,
+          "prob": 0.4581499397754669
+        },
+        {
+          "action_index": 3,
+          "prob": 0.06311573833227158
+        }
+      ],
+      "expected_value": 0.9573997259140015
+    },
+    {
+      "case_id": 24,
+      "seed": 10004,
+      "encounter": "FLYCONID_NORMAL",
+      "room": "Monster",
+      "raw_state": {
+        "actions": [
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 1,
+            "type": "play"
+          },
+          {
+            "card_id": 15,
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 0,
+            "target": 2,
+            "type": "play"
+          },
+          {
+            "card_id": 8,
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "slot": 1,
+            "target": null,
+            "type": "play"
+          },
+          {
+            "potion_kind": "BloodPotion",
+            "slot": 0,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "VulnerablePotion",
+            "slot": 1,
+            "target": 1,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "VulnerablePotion",
+            "slot": 1,
+            "target": 2,
+            "type": "potion"
+          },
+          {
+            "potion_kind": "AttackPotion",
+            "slot": 2,
+            "target": 0,
+            "type": "potion"
+          },
+          {
+            "type": "end"
+          }
+        ],
+        "decision": null,
+        "deck": [
+          "Anger",
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "SetupStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "discard_count": 4,
+        "discard_pile": [
+          "Anger",
+          "Anger",
+          "DefendIronclad",
+          "StrikeIronclad"
+        ],
+        "draw_count": 12,
+        "draw_pile": [
+          "Bash",
+          "DefendIronclad",
+          "DefendIronclad",
+          "Hemokinesis",
+          "InfernalBlade",
+          "PerfectedStrike",
+          "PommelStrike",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "StrikeIronclad",
+          "Unrelenting"
+        ],
+        "encounter": "FLYCONID_NORMAL",
+        "enemies": [
+          {
+            "block": 0,
+            "hp": 29,
+            "id": 1,
+            "intents": [
+              {
+                "attack": null,
+                "kind": "StatusCard"
+              }
+            ],
+            "kind": "Leaf Slime (M)",
+            "max_hp": 35,
+            "powers": []
+          },
+          {
+            "block": 0,
+            "hp": 41,
+            "id": 2,
+            "intents": [
+              {
+                "attack": [
+                  11,
+                  1
+                ],
+                "kind": "Attack"
+              }
+            ],
+            "kind": "Flyconid",
+            "max_hp": 47,
+            "powers": []
+          }
+        ],
+        "energy": 1,
+        "exhaust_count": 0,
+        "exhaust_pile": [],
+        "game_version": "sts2-0.111.0",
+        "hand": [
+          {
+            "card_type": "Attack",
+            "cost": 1,
+            "gains_block": false,
+            "id": 15,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "SetupStrike",
+            "preview": {
+              "block": 0,
+              "cards": 0,
+              "damage": 7,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 3,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "AnyEnemy",
+            "upgraded": 0
+          },
+          {
+            "card_type": "Skill",
+            "cost": 1,
+            "gains_block": true,
+            "id": 8,
+            "is_x_cost": false,
+            "keywords": [],
+            "kind": "DefendIronclad",
+            "preview": {
+              "block": 5,
+              "cards": 0,
+              "damage": 0,
+              "energy": 0,
+              "hp_loss": 0,
+              "repeat": 1,
+              "strength": 0,
+              "vulnerable": 0,
+              "weak": 0
+            },
+            "target_type": "Myself",
+            "upgraded": 0
+          }
+        ],
+        "max_energy": 3,
+        "player": {
+          "block": 5,
+          "hp": 78,
+          "id": 0,
+          "max_hp": 80,
+          "powers": []
+        },
+        "potions": [
+          {
+            "kind": "BloodPotion",
+            "slot": 0,
+            "usage": "AnyTime"
+          },
+          {
+            "kind": "VulnerablePotion",
+            "slot": 1,
+            "usage": "CombatOnly"
+          },
+          {
+            "kind": "AttackPotion",
+            "slot": 2,
+            "usage": "CombatOnly"
+          }
+        ],
+        "protocol_version": "combat-v1",
+        "relics": [
+          "BurningBlood",
+          "LoomingFruit"
+        ],
+        "room": "Monster",
+        "round": 1,
+        "snapshot_id": 4,
+        "status": "play"
+      },
+      "expected_top3": [
+        {
+          "action_index": 0,
+          "prob": 0.4091297388076782
+        },
+        {
+          "action_index": 1,
+          "prob": 0.3967227637767792
+        },
+        {
+          "action_index": 4,
+          "prob": 0.1075664833188057
+        }
+      ],
+      "expected_value": 0.9314877390861511
+    }
+  ]
+}
