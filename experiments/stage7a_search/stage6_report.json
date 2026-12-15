@@ -1,0 +1,124 @@
+{
+  "boss_210": {
+    "arms": {
+      "Pure Policy (Stage 4 ONNX · 0 search)": {
+        "n_fights": 210,
+        "win_rate": 0.7428571428571429,
+        "wins": 156,
+        "seen_boss_win_rate": 0.7666666666666667,
+        "unseen_vantom_win_rate": 0.6833333333333333,
+        "avg_hp_loss_on_win": 35.166666666666664,
+        "total_decisions": 7750,
+        "search_trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "latency_all_p50_ms": 0.33120857551693916,
+        "latency_all_p95_ms": 0.5735231097787619,
+        "latency_all_mean_ms": 0.3474612923999948,
+        "latency_search_p50_ms": 0.0,
+        "latency_search_p95_ms": 0.0,
+        "elapsed_s": 0.8163581669796258
+      },
+      "Infoset Search Fast (B=3, K=4, D=12, <=25ms)": {
+        "n_fights": 210,
+        "win_rate": 0.8333333333333334,
+        "wins": 175,
+        "seen_boss_win_rate": 0.86,
+        "unseen_vantom_win_rate": 0.7666666666666667,
+        "avg_hp_loss_on_win": 30.337142857142858,
+        "total_decisions": 7726,
+        "search_trigger_rate": 0.5904737250841315,
+        "override_rate_when_searched": 0.21569487067075843,
+        "latency_all_p50_ms": 24.413791485130787,
+        "latency_all_p95_ms": 32.471749698743224,
+        "latency_all_mean_ms": 16.406397981618113,
+        "latency_search_p50_ms": 29.00264540221542,
+        "latency_search_p95_ms": 33.398113993462175,
+        "elapsed_s": 24.443942917045206
+      },
+      "Infoset Search Deep (B=4, K=8, D=20, <=60ms)": {
+        "n_fights": 210,
+        "win_rate": 0.8571428571428571,
+        "wins": 180,
+        "seen_boss_win_rate": 0.8933333333333333,
+        "unseen_vantom_win_rate": 0.7666666666666667,
+        "avg_hp_loss_on_win": 31.444444444444443,
+        "total_decisions": 7573,
+        "search_trigger_rate": 0.611778687442229,
+        "override_rate_when_searched": 0.22426073818260306,
+        "latency_all_p50_ms": 64.26537502557039,
+        "latency_all_p95_ms": 80.15291644260287,
+        "latency_all_mean_ms": 40.97789426409343,
+        "latency_search_p50_ms": 70.76208293437958,
+        "latency_search_p95_ms": 82.22938310354947,
+        "elapsed_s": 59.70051670912653
+      }
+    },
+    "paired_vs_pure": {
+      "Infoset Search Fast (B=3, K=4, D=12, <=25ms)": {
+        "mean": 0.09047619047619047,
+        "ci95_low": 0.0380952380952381,
+        "ci95_high": 0.14285714285714285,
+        "normal_ci95_low": 0.038150705230787035,
+        "normal_ci95_high": 0.1428016757215939,
+        "se": 0.026696676145614,
+        "n": 210
+      },
+      "Infoset Search Deep (B=4, K=8, D=20, <=60ms)": {
+        "mean": 0.11428571428571428,
+        "ci95_low": 0.06666666666666667,
+        "ci95_high": 0.1619047619047619,
+        "normal_ci95_low": 0.06544146420906513,
+        "normal_ci95_high": 0.16312996436236343,
+        "se": 0.024920535753392422,
+        "n": 210
+      }
+    }
+  },
+  "full_run_140": {
+    "arms": {
+      "Pure Policy + Stage 5 Macro ONNX": {
+        "n_runs": 140,
+        "clear_rate": 0.7714285714285715,
+        "clears": 108,
+        "avg_total_floor": 16.692857142857143,
+        "boss_reach_rate": 0.9357142857142857,
+        "boss_conversion_rate": 0.8244274809160306,
+        "avg_final_hp_on_clear": 38.166666666666664,
+        "search_trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "latency_all_p50_ms": 0.16,
+        "latency_all_p95_ms": 0.16,
+        "latency_search_p50_ms": 0.0,
+        "latency_search_p95_ms": 0.0,
+        "elapsed_s": 2.276235416997224
+      },
+      "Infoset Search (Elite+Boss, B=3, K=6, D=16, <=40ms) + Macro ONNX": {
+        "n_runs": 140,
+        "clear_rate": 0.8642857142857143,
+        "clears": 121,
+        "avg_total_floor": 16.75,
+        "boss_reach_rate": 0.95,
+        "boss_conversion_rate": 0.9097744360902256,
+        "avg_final_hp_on_clear": 38.603305785123965,
+        "search_trigger_rate": 0.24501186886507986,
+        "override_rate_when_searched": 0.13485205551191412,
+        "latency_all_p50_ms": 0.8898330852389336,
+        "latency_all_p95_ms": 48.23119975626469,
+        "latency_search_p50_ms": 45.39775010198355,
+        "latency_search_p95_ms": 51.30732881370932,
+        "elapsed_s": 32.812591375084594
+      }
+    },
+    "paired_vs_pure": {
+      "Infoset Search (Elite+Boss, B=3, K=6, D=16, <=40ms) + Macro ONNX": {
+        "mean": 0.09285714285714286,
+        "ci95_low": 0.03571428571428571,
+        "ci95_high": 0.15,
+        "normal_ci95_low": 0.037021051798149476,
+        "normal_ci95_high": 0.14869323391613626,
+        "se": 0.028487801560710912,
+        "n": 140
+      }
+    }
+  }
+}
