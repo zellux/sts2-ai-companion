@@ -1,4 +1,4 @@
-# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–2）
+# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–3）
 
 > 本文是整套 STS2 强化学习项目的演进式实战 Wiki。我们**假设底层的 STS2 战斗模拟器已经现成可用**，把整套工程拆成 4 个阶段，每完成一个阶段，都先讲清该阶段的**训练数据来源**与**模型技术栈**，再展开具体工程、Loss 函数、训练细节与实验结果。
 >
@@ -12,8 +12,8 @@
 | --- | --- | --- |
 | **Stage 1 · 最小闭环** | **已完成 ✓** | 铁甲战士初始 10 张牌 + 燃烧之血 + 满血 80 × 第一幕 16 个普通怪池；跑通 POMDP 编码、严格动作掩码、评测回放、REINFORCE / MaskablePPO / 手写 PPO+GAE、掉血惩罚消融与 ONNX 导出。 |
 | **Stage 2 · 复杂战斗** | **已完成 ✓** | 开放全部 85 张铁甲战士单人卡牌（含升级）、126 件遗物、48 种药水、随机残血开局、战斗内选牌弹窗（`Choice`）与第一幕全部 22 个遭遇（含精英与 Boss）；模型升级为 Embedding + DeepSets + 敌人多头自注意力（`SetCandidateActorCritic`，344K 参数）。 |
-| **Stage 3 · 实机落地（M3）** | 下一步（待做） | 编写 C# 只读 Mod 实时采集真实游戏快照，Avalonia 跨平台置顶小窗用 ONNX Runtime 推理并展示 Top-3 建议，完成 100+ 快照的 Python/C# 跨语言数值对齐。 |
-| **Stage 4 · 整局爬塔（M4）** | 待做 | 接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于可见信息的信息集限时搜索。 |
+| **Stage 3 · 实机落地（M3）** | **已完成 ✓** | .NET 11 + Avalonia 12 跨平台置顶小窗 + C# 只读 Mod + ONNX Runtime 1.32 CPU 推理；120 快照 Python↔C# 13 张张量与 Top-3 100% 对齐，端到端 P95 `0.226 ms`，完成 `osx-arm64` / `win-x64` 双端打包与断连重连联调。 |
+| **Stage 4 · 整局爬塔（M4）** | 下一步（待做） | 接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于可见信息的信息集限时搜索。 |
 
 ---
 
@@ -712,12 +712,41 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
 
 ---
 
+# Stage 3 · 实机落地：C# 只读 Mod + Avalonia 跨平台 ONNX 桌面助手
+
+## Stage 3 导读：本阶段的实机数据流与工程技术栈
+
+Stage 3 不再重新训练权重，而是把训练阶段冻结的 `combat-v1` 决策协议与 `experiments/stage2_model_package/model.onnx` 严格移植到跨平台 .NET/C# 桌面端与只读 Mod，确保在真实游戏客户端旁给出亚毫秒级、可信赖的 Top-3 建议。
+
+### 1. 实机数据流是什么？（零自动出牌、零隐信息泄漏）
+- **只读 Mod 采集（[`mod/STS2ReadOnlyExporter/`](../mod/STS2ReadOnlyExporter/)）**：通过 `ICombatReflectionAdapter` 仅在游戏稳定决策点读取可见局面，经 `CombatSnapshotBuilder` 强制按字母序重排 `draw_pile` / `discard_pile` / `exhaust_pile` 杜绝抽牌顺序泄漏，绝不调用任何出牌、喝药、结束回合或 RNG 写入方法。
+- **非阻塞回环管道（`Loopback NDJSON`, `127.0.0.1:47221`）**：`LoopbackPublisher` 使用有界 Channel 异步发送快照，永不卡死游戏渲染线程；玩家操作、切战斗、终局或断连时立即发送 `{"event":"clear"}` 清空过期建议。
+- **失败安全停用（`GameVersionGuard` + `Stage2Protocol.Validate`）**：版本不符（`!= sts2-0.111.0`）、多人联机、非铁甲战士、候选数 `> 64` 或未知动作类型立即暂停建议，**严禁静默截断**。
+
+### 2. 模型推理与跨平台技术栈
+- **C# 逐位镜像编码器（[`desktop/STS2Companion.Core/Encoding/Stage2Encoder.cs`](../desktop/STS2Companion.Core/Encoding/Stage2Encoder.cs)）**：1:1 复刻 Python `stage2/encoder.py` 的全部 13 张输入张量；沿用 IEEE-754 `double` 中间运算后落 `float32` 存储，并用自定义 `PowerEntryConverter` 解析异构 `[["Strength", 2]]` 元组。
+- **ONNX Runtime CPU 推理（[`desktop/STS2Companion.Core/Inference/OnnxAdvisor.cs`](../desktop/STS2Companion.Core/Inference/OnnxAdvisor.cs)）**：加载前校验 `model.onnx` SHA-256，使用 `Microsoft.ML.OnnxRuntime 1.32.0` 单线程（`IntraOp=1 / InterOp=1`）+ 10 次预热，稳定排序输出 Top-3（偏好差 `< 0.1%` 标记 `Near-Tie`）。
+- **Avalonia 12 置顶小窗（[`desktop/STS2Companion.App/`](../desktop/STS2Companion.App/)）**：`Topmost=true` 紧凑悬浮窗，显式标注 **Policy Preference（策略偏好，非胜率）**，支持一键打包 `osx-arm64`（157 MB）与 `win-x64`（255 MB）独立目录（[`desktop/publish.sh`](../desktop/publish.sh)）。
+
+### 3. 实战排错记录：macOS ORT 退出竞态（exit 134）
+- 初版引用 `Microsoft.ML.OnnxRuntime 1.21.0` 时，120 个快照全部通过，但在 macOS arm64 进程退出时抛出底层 C++ `std::__1::system_error: mutex lock failed`。将 C# 包同步升至与 Python 一致的 **`1.32.0`** 并使用 `using var opts = new SessionOptions()` 显式释放后，退出码稳定为 `0`，且 ORT CPU P95 进一步从 `0.213 ms` 降到 `0.142 ms`。
+
+### 4. 120 快照 Python ↔ C# 对齐、延迟与实盘回环联调结果
+- 完整报告见 [`experiments/stage3_parity/summary.md`](../experiments/stage3_parity/summary.md) 与 [`experiments/stage3_parity/parity_report.json`](../experiments/stage3_parity/parity_report.json)：
+  - **13 张编码张量误差**：最大 float32 绝对误差 **`2.980e-8`**（1 ULP），Int64 ID 错位 `0`，Bool Mask 错位 `0`。
+  - **C# ORT vs Python ORT 推理对齐**：最大概率误差 `1.192e-7`，最大价值误差 `2.980e-7`，**Top-1 / Top-3 一致率 120/120（100.00%）**（含 5 个单独审计的 Near-Tie 快照）。
+  - **预热端到端延迟（360 次：JSON 解析 + C# 编码 + ORT CPU）**：**P50 `0.197 ms` / P95 `0.226 ms` / P99 `0.237 ms` / Max `0.440 ms`**（远低于 150 ms 目标，快 **660×**；其中 C# 编码仅 `0.004 ms` P50）。
+  - **安全门禁自检**：版本漂移、候选超限（65 > 64）、未知动作类型 3/3 全部拦截拒绝。
+  - **实盘回环 E2E 联调**：用 `python -m sts2_rl.stage3_bridge_test stream-demo --seed 20365 --test-reconnect` 对接 `SnapshotPipeServer` 跑完 33 步 `THE_KIN_BOSS` Boss 战，中途强行断连重连，验证了出牌清空、断连清空、自动恢复与胜局终局清空全链路通过。
+- Windows x64 / macOS arm64 安装、实机核验、断连重连与卸载清单见 [`mod/README.md`](../mod/README.md)。
+
+---
+
 ## 游戏机制与 RL 术语速查（网页版支持正文中鼠标 Hover 弹出）
 
 - **游戏机制**：`Shrink`（攻击减伤约 30%）、`Slippery`（首次受击伤害封顶 1，宜先用低费牌破盾）、`Constrict`（回合末受等于层数的伤害，可格挡）、`Artifact`（抵消下一次负面状态）、`Vulnerable`（受攻伤 +50%，配 `PaperPhrog` +75%）、`Tangled`（攻击牌费 +1）、`Status::Decision`（武装/消耗/液态记忆等选牌弹窗）、`card_preview`（引擎实时动态卡面预览）。
 - **关键卡牌/遗物/药水**：`BurningBlood`（战后回 6 血）、`PaperPhrog`（易伤增伤至 75%）、`HornCleat`（第 2 回合给 14 格挡）、`PrimalForce+`（0 费把手里打击全变 24 伤 `GiantRock+`）、`LiquidMemories`（从弃牌堆捞 1 张牌变 0 费）、`FirePotion`（单体 20 伤）、`Armaments`（格挡并升级手牌）、`StoneArmor`（每回合加护甲）。
-- **RL 术语**：`On-Policy`（边打边学、更新完即弃旧轨迹）、`POMDP`（部分可观测决策）、`Action Mask`（softmax 前非法位置 `-1e9`）、`GAE`（广义优势估计）、`terminated`/`truncated`（自然终局自举 0 vs 步数截断自举 $V(s_T)$）、`approx_kl`（策略单步漂移量）、`explained_var`（价值头拟合精度）、`DeepSets`（置换不变变长集合池化）。
+- **RL 与实机部署术语**：`On-Policy`（边打边学、更新完即弃旧轨迹）、`POMDP`（部分可观测决策）、`Action Mask`（softmax 前非法位置 `-1e9`）、`GAE`（广义优势估计）、`terminated`/`truncated`（自然终局自举 0 vs 步数截断自举 $V(s_T)$）、`approx_kl`（策略单步漂移量）、`explained_var`（价值头拟合精度）、`DeepSets`（置换不变变长集合池化）、`Avalonia`（跨平台 .NET 置顶窗）、`Loopback NDJSON`（127.0.0.1 逐行 JSON 管道）、`snapshot_id`（单调递增防错帧编号）、`Near-Tie`（前二策略偏好差 `< 0.1%` 提示）。
 
-### 接下来（Stage 3 & Stage 4）
-1. **Stage 3 · 实机落地（M3）**：写 C# 只读 Mod + Avalonia 双平台置顶建议窗，加载 `stage2_model_package/model.onnx`，用 `test_cases.json` 验证 Python/C# 编码与 Top-3 排序 100% 一致；
-2. **Stage 4 · 整局爬塔（M4）**：开放选牌/跳过、地图路线、营火、商店与事件，再扩展到二三幕、其他角色、高进阶与信息集限时搜索。
+### 接下来（Stage 4）
+1. **Stage 4 · 整局爬塔（M4）**：先让规则策略负责战斗外选择，单独测战斗策略对第一幕通关率的影响；依次开放选牌/跳过、地图路线、营火、商店与事件，再扩展到多幕、其他角色、高进阶与基于可见信息的信息集限时搜索。

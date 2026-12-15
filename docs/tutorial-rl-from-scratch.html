@@ -1121,7 +1121,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–2 已完成 / 共 4 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–3 已完成 / 共 4 阶段</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1133,6 +1133,7 @@
       <button class="tab-pill active" data-tab="overview" type="button">总览 · 路线图</button>
       <button class="tab-pill" data-tab="stage1" type="button"><span class="tab-dot"></span>Stage 1 · 最小闭环</button>
       <button class="tab-pill" data-tab="stage2" type="button"><span class="tab-dot"></span>Stage 2 · 复杂战斗</button>
+      <button class="tab-pill" data-tab="stage3" type="button"><span class="tab-dot"></span>Stage 3 · 实机落地</button>
       <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
       <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
     </div>
@@ -1147,8 +1148,8 @@
       假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
     </p>
     <div class="hero-meta">
-      <span><strong>覆盖进度：</strong>Stage 1（初始卡组普通战）+ Stage 2（85 卡 / 126 遗物 / 48 药水 / 精英与 Boss）</span>
-      <span><strong>阅读时间：</strong>约 30 分钟</span>
+      <span><strong>覆盖进度：</strong>Stage 1（初始卡组）+ Stage 2（全卡池/精英/Boss）+ Stage 3（C# Mod + Avalonia ONNX 实机助手）</span>
+      <span><strong>阅读时间：</strong>约 35 分钟</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1170,8 +1171,8 @@
       <div class="kpi-label">Stage 2 未见遭遇胜率<br />未见精英 98% / Boss 75%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.214 ms</div>
-      <div class="kpi-label">Stage 2 ONNX P95 延迟<br />344K 参数 · Top-3 100% 对齐</div>
+      <div class="kpi-val">0.226 ms</div>
+      <div class="kpi-label">Stage 3 C# 端到端 P95 延迟<br />120/120 快照 Python↔C# 100% 对齐</div>
     </div>
   </section>
   </div>
@@ -1184,8 +1185,8 @@
       Assuming the combat simulator is ready, this hands-on Wiki walks step-by-step from modeling card combat as a masked POMDP to baselines, deterministic replay, REINFORCE gradient checks, MaskablePPO, custom PyTorch PPO + GAE, Embedding + DeepSets + Attention, reward ablations, and sub-millisecond ONNX inference.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stage 1 (Starter Normal Combats) + Stage 2 (85 Cards / 126 Relics / 48 Potions / Elites &amp; Bosses)</span>
-      <span><strong>Read time:</strong> ~30 min</span>
+      <span><strong>Progress:</strong> Stage 1 (Starter) + Stage 2 (85 Cards / Elites &amp; Bosses) + Stage 3 (C# Mod + Avalonia ONNX Overlay)</span>
+      <span><strong>Read time:</strong> ~35 min</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1207,8 +1208,8 @@
       <div class="kpi-label">Stage 2 Unseen Encounters<br />Unseen Elite 98% · Boss 75%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.214 ms</div>
-      <div class="kpi-label">Stage 2 ONNX CPU P95 Latency<br />344K params · 100% Top-3 parity</div>
+      <div class="kpi-val">0.226 ms</div>
+      <div class="kpi-label">Stage 3 C# E2E P95 Latency<br />120/120 Python↔C# 100% Top-3 parity</div>
     </div>
   </section>
   </div>
@@ -1251,19 +1252,20 @@
           <div class="stage-cta">进入 Stage 2 教程 →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage3">
           <div class="stage-head">
             <span class="stage-label">Stage 3</span>
-            <span class="stage-pill next">下一步 · M3</span>
+            <span class="stage-pill done">已完成 ✓</span>
           </div>
-          <h4>实机落地：只读 Mod + 桌面端 ONNX 建议窗</h4>
-          <p>编写 C# 只读 Mod 实时导出真实游戏快照，通过 Avalonia 跨平台置顶小窗在 CPU 上用 ONNX Runtime 推理并展示 Top-3 建议，完成 100+ 快照的 Python/C# 数值对齐。</p>
+          <h4>实机落地：只读 C# Mod + Avalonia 桌面端 ONNX 建议窗</h4>
+          <p>用 .NET 11 + Avalonia 12 + ONNX Runtime 1.32 建成跨平台置顶小窗与只读 Mod；120 个真实快照 Python↔C# 13 张张量与 Top-3 100% 对齐，端到端 P95 仅 0.226 ms，已完成 osx-arm64 / win-x64 双端打包。</p>
+          <div class="stage-cta">进入 Stage 3 教程 →</div>
         </div>
 
         <div class="stage-card upcoming">
           <div class="stage-head">
             <span class="stage-label">Stage 4</span>
-            <span class="stage-pill">待做 · M4</span>
+            <span class="stage-pill next">下一步 · M4</span>
           </div>
           <h4>整局爬塔：战斗外决策 + 多角色 + 信息集搜索</h4>
           <p>接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于玩家可见信息的信息集限时搜索。</p>
@@ -1293,19 +1295,20 @@
         </div>
       </div>
 
-      <h2 id="ch10"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>当前进度与仓库入口</h2>
+      <h2 id="ch10"><span class="ch-num">Next · Stage 4</span>当前进度与仓库入口</h2>
       <p>
-        现在我们已经手握两份经过严格验证的 ONNX 模型包（Stage 1 极简基线 + Stage 2 全卡池/精英/Boss 模型）。剩下的 Stage 3 与 Stage 4 将把模型真正带入游戏客户端并扩展到整局爬塔决策。
+        现在我们已经完成 Stage 1（极简闭环）、Stage 2（全卡池/精英/Boss）与 Stage 3（C# 只读 Mod + Avalonia 跨平台置顶桌面建议窗 + 120 快照 Python↔C# 100% 对齐）。下一步 Stage 4 将把决策扩展到整局爬塔（选牌、路线、营火、商店与事件）。
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1 与 Stage 2 的全部契约、源码、评测报告与 ONNX 模型包均已完整保存在本仓库中，最常用的入口文件：</p>
+        <p style="margin-bottom:0;">Stage 1–3 的全部契约、训练代码、C# 桌面端、只读 Mod、评测报告与 ONNX 模型包均已完整保存在本仓库中：</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage2_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
-          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
           <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
-          <span class="cta-chip">experiments/stage2_summary.md</span>
+          <span class="cta-chip">desktop/STS2Companion.Core/</span>
+          <span class="cta-chip">desktop/STS2Companion.App/</span>
+          <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
+          <span class="cta-chip">experiments/stage3_parity/summary.md</span>
         </div>
       </div>
       </div>
@@ -1337,19 +1340,20 @@
           <div class="stage-cta">Open Stage 2 Guide →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage3">
           <div class="stage-head">
             <span class="stage-label">Stage 3</span>
-            <span class="stage-pill next">Next · M3</span>
+            <span class="stage-pill done">Completed ✓</span>
           </div>
           <h4>Live Companion: Read-Only C# Mod + Avalonia ONNX Overlay</h4>
-          <p>Build a read-only C# Mod streaming real game snapshots to a cross-platform Avalonia always-on-top window running ONNX Runtime on CPU, verified against 100+ Python/C# parity snapshots.</p>
+          <p>Built cross-platform .NET 11 + Avalonia 12 always-on-top overlay + read-only C# Mod; 120/120 Python↔C# tensor &amp; Top-3 parity, 0.226 ms E2E P95 latency, and verified osx-arm64 / win-x64 standalone bundles.</p>
+          <div class="stage-cta">Open Stage 3 Guide →</div>
         </div>
 
         <div class="stage-card upcoming">
           <div class="stage-head">
             <span class="stage-label">Stage 4</span>
-            <span class="stage-pill">Planned · M4</span>
+            <span class="stage-pill next">Next · M4</span>
           </div>
           <h4>Full-Run Spire Climbing: Out-of-Combat, Multi-Class &amp; Infoset Search</h4>
           <p>Add card rewards/skips, map pathing, rest sites, shops, and events; scale to Acts 2–3, other characters, higher Ascensions, and time-budgeted information-set search over visible state.</p>
@@ -1379,19 +1383,20 @@
         </div>
       </div>
 
-      <h2 id="en-next"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>Current Status &amp; Repo Entry Points</h2>
+      <h2 id="en-next"><span class="ch-num">Next · Stage 4</span>Current Status &amp; Repo Entry Points</h2>
       <p>
-        We now have two verified ONNX model packages in the repo (Stage 1 starter baseline + Stage 2 full-pool Elite/Boss model). Stages 3 and 4 will connect this model to the live Windows/macOS client and expand into full-run decisions.
+        Stages 1 (minimal loop), 2 (full-pool Elites &amp; Bosses), and 3 (read-only C# Mod + Avalonia overlay + 120-snapshot Python↔C# parity + osx-arm64/win-x64 packaging) are complete. Stage 4 will expand decision-making to full-run Spire climbing.
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>Reproduce &amp; Explore</h3>
-        <p style="margin-bottom:0;">All contracts, training code, evaluation reports, and ONNX packages live directly in this repository:</p>
+        <p style="margin-bottom:0;">All contracts, training code, C# desktop app, read-only Mod, reports, and ONNX packages live directly in this repository:</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage2_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
-          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
           <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
-          <span class="cta-chip">experiments/stage2_summary.md</span>
+          <span class="cta-chip">desktop/STS2Companion.Core/</span>
+          <span class="cta-chip">desktop/STS2Companion.App/</span>
+          <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
+          <span class="cta-chip">experiments/stage3_parity/summary.md</span>
         </div>
       </div>
       </div>
@@ -2828,7 +2833,208 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       </div>
       </section>
 
-      <!-- ==================== VIEW: PLAYBOOK ==================== -->
+      <!-- ==================== VIEW: STAGE 3 ==================== -->
+      <section class="wiki-view" data-view="stage3">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="stage3-overview"><span class="ch-num">Stage 3 · Overview</span>阶段三导读：从训练模型到实机置顶助手</h2>
+      <p>
+        训练好的 <code>model.onnx</code> 只有走出 Python 实验室、在真实《杀戮尖塔 2》客户端旁低延迟给出可读建议，才算完成闭环。Stage 3 不再改动模型权重，而是把「<strong>同一份决策协议</strong>」严格落地到 C# / .NET 桌面端与只读 Mod，并用 120 个真实快照验证 Python 与 C# 的逐位数值一致性。
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Runtime Data Flow · 实机数据流与安全边界</div>
+          <h4>只读快照流，零自动出牌、零隐信息泄漏</h4>
+          <ul>
+            <li><strong>只读 Mod 采集（<code>mod/STS2ReadOnlyExporter</code>）</strong>：仅在游戏稳定决策点读取可见局面，推送 <code>combat-v1</code> JSON 快照；<strong>绝不调用出牌/喝药/结束回合接口</strong>，且强制在序列化前按字母序重排 <code>draw_pile</code> / <code>discard_pile</code> / <code>exhaust_pile</code>，物理杜绝抽牌顺序泄漏。</li>
+            <li><strong>本地回环管道（<code>Loopback NDJSON</code>）</strong>：Mod 通过非阻塞有界通道（<code>127.0.0.1:47221</code>）异步发送快照，永不卡死游戏渲染帧；玩家一操作、切战斗或断连即立刻发出 <code>{"event":"clear"}</code> 清空过期建议。</li>
+            <li><strong>失败安全停用（Fail-Safe Guard）</strong>：一旦遇到版本漂移（<code>!= sts2-0.111.0</code>）、多人联机、非铁甲战士、候选动作超过 64 或未知动作类型，立即暂停建议并提示原因——<strong>禁止静默截断</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Deployment Tech Stack · 跨平台推理与 UI 技术栈</div>
+          <h4>.NET 11 + ONNX Runtime CPU + Avalonia 12 置顶小窗</h4>
+          <ul>
+            <li><strong>C# 逐位镜像编码器（<code>Stage2Encoder.cs</code>）</strong>：1:1 复刻 Python <code>stage2/encoder.py</code> 的 13 张输入张量（全局、敌人集合、手牌、牌堆无序计数、遗物、药水、候选动作与严格布尔掩码），保持 <code>double</code> 中间计算再落 <code>float32</code>。</li>
+            <li><strong>CPU 毫秒级推理（<code>OnnxAdvisor.cs</code>）</strong>：启动前强制校验 <code>model.onnx</code> 的 SHA-256，使用 <code>Microsoft.ML.OnnxRuntime 1.32.0</code>（单线程 <code>IntraOp=1 / InterOp=1</code> + 10 次预热），无需安装 Python/PyTorch/GPU。</li>
+            <li><strong>跨平台置顶小窗（<code>Avalonia</code> 12）</strong>：<code>Topmost=true</code> 紧凑暗色悬浮窗，只展示当前 <code>snapshot_id</code> 的 Top-3 动作、目标与<strong>策略偏好（Policy Preference）</strong>（绝不标成胜率）；一键打包 <code>osx-arm64</code> 与 <code>win-x64</code> 独立可执行目录。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Stage 3 实机闭环架构（训练期 vs 实机期共享同一份 combat-v1 契约）</div>
+        <div class="flow-row">
+          <div class="flow-node">STS2 客户端<small>只读 Mod 反射读取</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">127.0.0.1:47221<small>Loopback NDJSON</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">Stage2Encoder.cs<small>13 张张量 · 0.004 ms</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node accent">ONNX Runtime CPU<small>SHA-256 校验 · 0.140 ms</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">Avalonia 置顶窗<small>Top-3 策略偏好</small></div>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s3-ch1"><span class="ch-num">Stage 3 · Section 01</span>跨语言工程细节与我们踩到的真实坑</h2>
+      <p>
+        RL 上线最隐蔽的 bug 从来不是模型崩溃，而是「训练时 Python 编的张量」和「上线时 C# 编的张量」差了一个字段或浮点舍入方向——模型不会报错，但会悄悄给出变傻的出牌。我们在 <code>desktop/STS2Companion.Core/</code> 中做了四项关键对齐：
+      </p>
+      <ul>
+        <li><strong>IEEE-754 中间精度一致</strong>：Python 里 <code>out[i] += float(amt) / scale</code> 是把 <code>float32</code> 元素转成 <code>float64</code> 加上除商再存回 <code>float32</code>。C# 如果全用 <code>float</code> 累加会产生 <code>1e-6</code> 漂移；改成 <code>(float)(buf[i] + ((double)amt / scale))</code> 后，13 张张量最大绝对误差压到 <strong><code>2.98e-8</code>（1 个 float32 ULP）</strong>。</li>
+        <li><strong>异构 JSON 元组反序列化</strong>：快照里的 <code>powers</code> 是 <code>[["Strength", 2], ["Vulnerable", 1]]</code> 这种字符串+整数混合数组。手写 <code>PowerEntryConverter</code> 兼容元组与对象两种格式，避免反序列化异常。</li>
+        <li><strong>稳定排序与近似并列提示（<code>Near-Tie</code>）</strong>：当两张等价牌（例如两张完全一样的打击或手牌升级选牌）策略偏好差 <code>&lt; 0.1%</code> 时，使用稳定排序 <code>OrderByDescending(prob).ThenBy(idx)</code> 保证与 Python Timsort 一致，并在界面亮起 <code>NEAR-TIE</code> 徽章提醒玩家这几个选项几乎等价。</li>
+        <li><strong>实战排错记录：macOS ORT 退出崩溃（exit 134）</strong>：初版引用 <code>Microsoft.ML.OnnxRuntime 1.21.0</code> 时，虽然 120 个快照全部通过，但进程退出时在 macOS arm64 触发了底层 C++ <code>std::__1::system_error: mutex lock failed</code>（<code>OrtEnv</code> 静态析构竞态）。将 C# 包升级至与 Python 同版本的 <strong><code>1.32.0</code></strong> 并确保 <code>using var opts = new SessionOptions()</code> 显式释放后，退出码立刻稳定为 <code>0</code>，且 P95 推理耗时还从 <code>0.213 ms</code> 进一步降到了 <code>0.142 ms</code>。</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="s3-ch2"><span class="ch-num">Stage 3 · Section 02</span>120 快照 Python ↔ C# 跨语言数值对齐与延迟实测</h2>
+      <p>
+        我们用 <code>python/sts2_rl/stage3_bridge_test.py export-parity</code> 从真实 Stage 2 <code>dev + test</code> 战斗（覆盖普通怪、精英、Boss、药水与战斗内选牌弹窗）导出 <strong>120 个真实快照</strong>（<code>105 play + 15 decision</code>，含 <code>5</code> 个近似并列样本），连同 Python 编码出的 13 张张量原始字节（Base64）与 Python ORT 输出，喂给 C# 验证工具 <code>desktop/STS2Companion.Parity</code> 逐位比对并连续跑 3 轮（360 次）预热端到端测速（报告见 <code>experiments/stage3_parity/summary.md</code>）：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>验收维度</th><th>实测结果（macOS Arm64 · .NET 11 · ORT 1.32）</th><th>验收门槛</th><th>结论</th></tr>
+          </thead>
+          <tbody>
+            <tr class="highlight"><td>13 张编码张量最大浮点误差</td><td class="num"><code>2.980e-8</code>（<code>pile_counts[189]</code>）</td><td>&lt; 1e-6</td><td><strong>PASS</strong></td></tr>
+            <tr><td>Int64 ID / Bool Mask 错位数</td><td class="num"><code>0</code> ID 错位 · <code>0</code> Mask 错位</td><td>严格 0</td><td><strong>PASS</strong></td></tr>
+            <tr><td>C# ORT vs Python ORT 概率/价值误差</td><td class="num">prob <code>1.192e-7</code> · value <code>2.980e-7</code></td><td>&lt; 1e-5</td><td><strong>PASS</strong></td></tr>
+            <tr class="highlight"><td>Top-1 / Top-3 排名一致率（含 5 个 Near-Tie）</td><td class="num"><strong>120 / 120（100.00%）</strong></td><td>非并列 100%</td><td><strong>PASS</strong></td></tr>
+            <tr class="highlight"><td>端到端延迟（JSON 解析 + C# 编码 + ORT CPU）</td><td class="num">P50 <strong>0.197 ms</strong> · P95 <strong>0.226 ms</strong> · Max 0.440 ms</td><td>P95 &lt; 150 ms</td><td><strong>PASS（快 660×）</strong></td></tr>
+            <tr><td>分项耗时拆解（360 次预热均值分位）</td><td class="num">C# 编码 <code>0.004 ms</code> · ORT CPU <code>0.140 ms</code></td><td>—</td><td>极低开销</td></tr>
+            <tr><td>安全门禁（版本漂移 / &gt;64 候选 / 未知动作）</td><td class="num">3 / 3 全部拒绝并暂停建议（无静默截断）</td><td>100% 拦截</td><td><strong>PASS</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s3-ch3"><span class="ch-num">Stage 3 · Section 03</span>实盘回环联调（断连重连 + 过期清空）与双平台打包</h2>
+      <p>
+        除了静态 120 快照对照，我们还启动 <code>SnapshotPipeServer</code> 并用 <code>stage3_bridge_test.py stream-demo --seed 20365 --test-reconnect</code> 实时回放整场 Act 1 Boss 战 <code>THE_KIN_BOSS</code>（33 步决策，含药水与 <code>Armaments</code> / <code>LiquidMemories</code> 选牌弹窗），在第 3 步强行断开 TCP 套接字模拟 Mod/桌面端掉线后重连：
+      </p>
+
+<pre><code><button class="copy-btn" type="button">复制</button>[ConnectedIdle]  Mod connected — awaiting stable decision snapshot
+[ActiveAdvice]   Snap #0  · THE_KIN_BOSS (Boss) | Top1=#12 (34.0%) Use Potion: FirePotion
+[ClearedStale]   Advice cleared (player_acted) (0.057 ms)
+[ActiveAdvice]   Snap #2  · Near-tie detected (&lt;0.1%) | Top1=#0 (33.3%) Pick StrikeIronclad
+[ClearedStale]   Advice cleared (player_acted) (0.011 ms)
+[WaitingForGame] Mod disconnected — stale advice cleared. Waiting to reconnect...
+[ConnectedIdle]  Mod connected — awaiting stable decision snapshot
+[ActiveAdvice]   Snap #4  · THE_KIN_BOSS (Boss) | Top1=#6 (21.7%) [2] GiantRock+ (1E) [24 dmg]
+...
+[ActiveAdvice]   Snap #6  · THE_KIN_BOSS (Boss) | Top1=#0 (100.0%) Use Potion: LiquidMemories
+[ActiveAdvice]   Snap #7  · Near-tie detected (&lt;0.1%) | Top1=#2 (49.2%) Pick GiantRock+
+[ActiveAdvice]   Snap #8  · THE_KIN_BOSS (Boss) | Top1=#0 (90.9%) [1] GiantRock+ (0E) [24 dmg]
+...
+[CombatEnded]    Combat ended (won) — advice cleared (0.601 ms)</code></pre>
+
+      <p>
+        最后，通过单一脚本 <code>./desktop/publish.sh osx-arm64 win-x64</code> 已成功验证双平台独立打包（自动嵌入 <code>assets/model_package/model.onnx</code>、<code>manifest.json</code> 与 <code>stage2_protocol.json</code>，目标机器无需安装 .NET 或 Python）：
+      </p>
+      <ul>
+        <li><strong>macOS Apple Silicon (<code>osx-arm64</code>)</strong>：独立目录 <code>desktop/publish/osx-arm64/STS2Companion</code>（157 MB），含原生 <code>libonnxruntime.dylib</code> 与模型资产。</li>
+        <li><strong>Windows x64 (<code>win-x64</code>)</strong>：独立目录 <code>desktop/publish/win-x64/STS2Companion.exe</code>（255 MB），含原生 <code>onnxruntime.dll</code> 与模型资产。</li>
+        <li><strong>只读 Mod 构件与安装手册</strong>：<code>mod/STS2ReadOnlyExporter/STS2ReadOnlyExporter.csproj</code> 独立编译 0 警告，完整安装 / 实机核验 / 重连 / 卸载清单见 <code>mod/README.md</code>（仓库绝不提交任何游戏 DLL）。</li>
+      </ul>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Overview</span>From Trained ONNX to a Live Always-on-Top Companion</h2>
+      <p>
+        A trained <code>model.onnx</code> only delivers real value once it leaves the Python lab and gives sub-millisecond, human-readable advice beside the live Slay the Spire 2 client. Stage 3 keeps the Stage 2 policy weights fixed and implements the <strong>exact same <code>combat-v1</code> contract</strong> in C#/.NET (read-only Mod + cross-platform Avalonia overlay), verified bit-for-bit across 120 real snapshots.
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Runtime Data Flow · Read-Only Guarantees</div>
+          <h4>Live Snapshot Stream — Zero Auto-Play, Zero Hidden Info</h4>
+          <ul>
+            <li><strong>Read-Only C# Mod (<code>mod/STS2ReadOnlyExporter</code>):</strong> Reads visible combat state only at stable decision points and emits <code>combat-v1</code> JSON. Never calls play/potion/end-turn hooks, and alphabetically sorts <code>draw_pile</code> / <code>discard_pile</code> / <code>exhaust_pile</code> before serialization so draw order can never leak.</li>
+            <li><strong>Loopback Pipe (<code>127.0.0.1:47221</code> NDJSON):</strong> Uses a bounded non-blocking channel so the game render thread never stalls. Emits <code>{"event":"clear"}</code> immediately on player action, combat switch, or disconnect.</li>
+            <li><strong>Fail-Safe Guards:</strong> Immediately pauses advice on game-version drift (<code>!= sts2-0.111.0</code>), multiplayer sessions, non-Ironclad runs, &gt;64 candidate actions, or unknown action types — <strong>never silently truncates</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Deployment Stack · Cross-Platform Inference &amp; UI</div>
+          <h4>.NET 11 + ONNX Runtime CPU + Avalonia 12 Overlay</h4>
+          <ul>
+            <li><strong>Bit-Exact C# Encoder (<code>Stage2Encoder.cs</code>):</strong> 1:1 mirror of Python <code>stage2/encoder.py</code> across all 13 structured tensors, preserving IEEE-754 <code>double</code> intermediate math before casting to <code>float32</code>.</li>
+            <li><strong>Sub-Millisecond CPU Inference (<code>OnnxAdvisor.cs</code>):</strong> Verifies <code>model.onnx</code> SHA-256 against <code>manifest.json</code> on startup, runs <code>Microsoft.ML.OnnxRuntime 1.32.0</code> (1 CPU thread, 10 warmup runs) with zero Python or GPU dependencies.</li>
+            <li><strong>Avalonia 12 Overlay (<code>STS2Companion.App</code>):</strong> Compact <code>Topmost=true</code> dark window showing Top-3 actions, enemy targets, and <strong>Policy Preference %</strong> (never labeled Win Rate); builds standalone <code>osx-arm64</code> &amp; <code>win-x64</code> bundles.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Stage 3 Live Architecture (Shared combat-v1 Contract Across Training &amp; Live Inference)</div>
+        <div class="flow-row">
+          <div class="flow-node">STS2 Client<small>Read-Only Mod</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">127.0.0.1:47221<small>Loopback NDJSON</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">Stage2Encoder.cs<small>13 Tensors · 0.004 ms</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node accent">ONNX Runtime CPU<small>SHA-256 · 0.140 ms</small></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">Avalonia Overlay<small>Top-3 Preference</small></div>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s3-ch1"><span class="ch-num">Stage 3 · Section 01</span>Cross-Language Parity Engineering &amp; Real Bug Fixed</h2>
+      <ul>
+        <li><strong>Exact IEEE-754 Rounding:</strong> In Python, <code>out[i] += float(amt) / scale</code> accumulates in <code>float64</code> before storing into <code>float32</code>. Mirroring this in C# with <code>(float)(buf[i] + ((double)amt / scale))</code> keeps worst-case float32 drift across all 13 tensors to <strong><code>2.98e-8</code> (1 ULP)</strong>.</li>
+        <li><strong>Heterogeneous JSON Tuples &amp; Near-Ties:</strong> Custom <code>PowerEntryConverter</code> cleanly parses <code>[["Strength", 2]]</code> arrays. Stable sorting (<code>OrderByDescending(p).ThenBy(i)</code>) matches Python Timsort, and any top-2 gap <code>&lt; 0.1%</code> lights up the <code>NEAR-TIE</code> badge in the overlay.</li>
+        <li><strong>Real Bug Caught — macOS ORT 1.21 Shutdown Race (Exit 134):</strong> On macOS arm64, <code>Microsoft.ML.OnnxRuntime 1.21.0</code> passed all 120 parity checks but threw a native C++ <code>std::__1::system_error: mutex lock failed</code> on process teardown. Upgrading to <strong><code>1.32.0</code></strong> (matching Python ORT) and disposing <code>SessionOptions</code> with <code>using</code> fixed exit code cleanly to <code>0</code> and cut ORT CPU P95 from <code>0.213 ms</code> down to <code>0.142 ms</code>.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s3-ch2"><span class="ch-num">Stage 3 · Section 02</span>120-Snapshot Python ↔ C# Parity &amp; Latency Benchmarks</h2>
+      <p>
+        Using <code>python/sts2_rl/stage3_bridge_test.py export-parity</code>, we exported <strong>120 real Stage 2 snapshots</strong> (<code>105 play + 15 decision</code>, including <code>5</code> near-ties) with base64 raw bytes for all 13 tensors and Python ORT predictions, then verified them in C# via <code>STS2Companion.Parity</code> (full report in <code>experiments/stage3_parity/summary.md</code>):
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Verification Gate</th><th>Measured Result (macOS Arm64 · .NET 11 · ORT 1.32)</th><th>Target Gate</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr class="highlight"><td>Max float32 diff across all 13 encoded tensors</td><td class="num"><code>2.980e-8</code> (<code>pile_counts[189]</code>)</td><td>&lt; 1e-6</td><td><strong>PASS</strong></td></tr>
+            <tr><td>Int64 ID &amp; Bool Mask mismatches</td><td class="num"><code>0</code> ID · <code>0</code> Mask</td><td>Exact 0</td><td><strong>PASS</strong></td></tr>
+            <tr><td>C# ORT vs Python ORT max prob / value diff</td><td class="num">prob <code>1.192e-7</code> · value <code>2.980e-7</code></td><td>&lt; 1e-5</td><td><strong>PASS</strong></td></tr>
+            <tr class="highlight"><td>Top-1 / Top-3 ranking match (all 120 incl. 5 near-ties)</td><td class="num"><strong>120 / 120 (100.00%)</strong></td><td>100% non-tie</td><td><strong>PASS</strong></td></tr>
+            <tr class="highlight"><td>Warmed-up E2E latency (JSON + Encode + ORT, 360 runs)</td><td class="num">P50 <strong>0.197 ms</strong> · P95 <strong>0.226 ms</strong> · Max 0.440 ms</td><td>P95 &lt; 150 ms</td><td><strong>PASS (660× faster)</strong></td></tr>
+            <tr><td>Breakdown (P50)</td><td class="num">C# Encode <code>0.004 ms</code> · ORT CPU <code>0.140 ms</code></td><td>—</td><td>Negligible</td></tr>
+            <tr><td>Fail-safe guards (version / &gt;64 actions / unknown action)</td><td class="num">3 / 3 refused cleanly (no silent truncation)</td><td>100% refused</td><td><strong>PASS</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s3-ch3"><span class="ch-num">Stage 3 · Section 03</span>Live Loopback E2E Test (Reconnect &amp; Stale Clear) &amp; Packaging</h2>
+      <p>
+        We also streamed an entire 33-step <code>THE_KIN_BOSS</code> combat (<code>seed=20365</code>, including potions and <code>Decision</code> prompts) over loopback TCP to <code>SnapshotPipeServer</code> with a simulated mid-combat socket disconnect at step 3 — confirming immediate stale-advice clearing on player action &amp; disconnect, seamless reconnect, and clean terminal clearing upon victory.
+      </p>
+      <ul>
+        <li><strong>Single-command cross-platform publish (<code>./desktop/publish.sh osx-arm64 win-x64</code>):</strong> Produces self-contained <code>osx-arm64</code> (157 MB, <code>STS2Companion</code>) and <code>win-x64</code> (255 MB, <code>STS2Companion.exe</code>) folders bundling <code>assets/model_package/model.onnx</code>, <code>manifest.json</code>, and <code>stage2_protocol.json</code>.</li>
+        <li><strong>Read-Only Mod &amp; Checklist:</strong> <code>mod/STS2ReadOnlyExporter</code> builds standalone with 0 warnings (no game DLLs committed); see <code>mod/README.md</code> for Windows x64 and macOS arm64 install, live combat, reconnect, and uninstall steps.</li>
+      </ul>
+      </div>
+      </section>
       <section class="wiki-view" data-view="playbook">
       <div class="lang-pane" data-lang="zh">
       <h2 id="pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>调参起点：一开始那些超参数是怎么设定的？</h2>
@@ -3176,7 +3382,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–2 已完成 / 共 4 阶段",
+        topStatus: "Wiki · Stage 1–3 已完成 / 共 4 阶段",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -3188,6 +3394,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           { id: "overview", label: "总览 · 路线图" },
           { id: "stage1", label: "Stage 1 · 最小闭环" },
           { id: "stage2", label: "Stage 2 · 复杂战斗" },
+          { id: "stage3", label: "Stage 3 · 实机落地" },
           { id: "playbook", label: "RL 工程实战手册" },
           { id: "glossary", label: "术语速查表" },
         ],
@@ -3240,7 +3447,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–2 Done / 4 Total",
+        topStatus: "Wiki · Stages 1–3 Done / 4 Total",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -3252,6 +3459,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           { id: "overview", label: "Overview" },
           { id: "stage1", label: "Stage 1 · Minimal Loop" },
           { id: "stage2", label: "Stage 2 · Complex Combat" },
+          { id: "stage3", label: "Stage 3 · Live Companion" },
           { id: "playbook", label: "RL Playbook" },
           { id: "glossary", label: "Glossary" },
         ],
@@ -3846,6 +4054,18 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       "ONNX Runtime": { type: "rl",
         zh: { cat: "推理引擎", title: "ONNX Runtime", desc: "跨平台推理引擎，无需 Python/PyTorch/GPU 即可在 CPU 上以 C# 毫秒级运行 model.onnx。" },
         en: { cat: "Inference Engine", title: "ONNX Runtime", desc: "Cross-platform CPU inference engine running model.onnx in <0.22 ms with zero Python or GPU dependencies." } },
+      "Avalonia": { type: "rl",
+        zh: { cat: "桌面端框架", title: "Avalonia UI（跨平台 .NET 桌面框架）", desc: "一套 C# / XAML 代码同时打包 macOS arm64 与 Windows x64 独立置顶悬浮窗，无需用户安装 .NET 或 Python。" },
+        en: { cat: "Desktop UI", title: "Avalonia UI (Cross-Platform .NET)", desc: "Single C#/XAML codebase publishing standalone macOS arm64 and Windows x64 always-on-top overlays." } },
+      "Loopback NDJSON": { type: "rl",
+        zh: { cat: "本地通信协议", title: "Loopback NDJSON（127.0.0.1 逐行 JSON）", desc: "仅在本机回环网卡上传输换行分隔 JSON，零外网通信、无需防火墙放行，游戏进程断连时桌面端立刻清空过期建议。" },
+        en: { cat: "Local Transport", title: "Loopback NDJSON (127.0.0.1)", desc: "Newline-delimited JSON over localhost only — no external network traffic, instant stale-advice clear on disconnect." } },
+      "snapshot_id": { type: "rl",
+        zh: { cat: "决策协议字段", title: "snapshot_id（单调递增决策编号）", desc: "每个稳定决策点唯一递增编号，防止异步延迟导致旧帧建议覆盖新回合局面。" },
+        en: { cat: "Protocol Field", title: "snapshot_id (Monotonic Decision ID)", desc: "Strictly increasing ID per stable decision point, preventing stale advice from leaking across turns." } },
+      "Near-Tie": { type: "rl",
+        zh: { cat: "推理诊断", title: "Near-Tie（近似并列）", desc: "当排名前二的候选动作策略偏好差小于 0.1%（常见于两张完全相同的打击或等价选牌）时触发提示，表明二者几乎等价。" },
+        en: { cat: "Inference Diagnostic", title: "Near-Tie (<0.1% Policy Gap)", desc: "Flagged when Top-1 and Top-2 policy preferences differ by <0.1% (e.g., identical Strike copies), signaling effectively equivalent lines." } },
     };
 
     const tipEl = document.createElement("div");
