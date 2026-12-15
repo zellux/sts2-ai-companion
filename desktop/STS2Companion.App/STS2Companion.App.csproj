@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AssemblyName>STS2Companion</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\STS2Companion.Core\STS2Companion.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Bundle protocol + ONNX model package for standalone Windows x64 / macOS arm64 distribution -->
+  <ItemGroup>
+    <Content Include="..\..\contracts\stage2_protocol.json" Link="assets\stage2_protocol.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\experiments\stage2_model_package\manifest.json" Link="assets\model_package\manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\experiments\stage2_model_package\model.onnx" Link="assets\model_package\model.onnx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,131 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="STS2Companion.App.MainWindow"
+        Title="STS2 AI Companion (Read-Only)"
+        Width="376"
+        Height="436"
+        MinWidth="340"
+        MinHeight="380"
+        Topmost="True"
+        CanResize="True"
+        Background="#0F1117"
+        Foreground="#F1F5F9">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+
+    <!-- Header Bar -->
+    <Border Grid.Row="0" Background="#171B24" BorderBrush="#252B39" BorderThickness="1" CornerRadius="10" Padding="10,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#F59E0B" VerticalAlignment="Center"/>
+            <TextBlock Text="STS2 AI Companion" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+            <Border Background="#26171C" BorderBrush="#5C242E" BorderThickness="1" CornerRadius="4" Padding="5,1">
+              <TextBlock Text="READ-ONLY" FontSize="9" FontWeight="Bold" Foreground="#F87171"/>
+            </Border>
+          </StackPanel>
+          <TextBlock x:Name="SubtitleText" Text="Initializing ONNX Runtime (CPU)..." FontSize="11" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border Background="#1E2430" CornerRadius="5" Padding="6,3">
+            <TextBlock x:Name="LatencyBadge" Text="-- ms" FontSize="11" FontWeight="SemiBold" Foreground="#38BDF8"/>
+          </Border>
+          <ToggleButton x:Name="TopmostToggle" IsChecked="True" Padding="6,3" FontSize="10" Content="Pin" Click="OnTopmostClicked"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Combat HUD Summary -->
+    <Border Grid.Row="1" x:Name="HudCard" Margin="0,8,0,0" Background="#151922" BorderBrush="#242A38" BorderThickness="1" CornerRadius="9" Padding="10,7" IsVisible="False">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="6">
+          <TextBlock x:Name="EncounterText" Text="ENCOUNTER" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis"/>
+          <Border x:Name="RoomBadge" Background="#272F40" CornerRadius="4" Padding="5,1">
+            <TextBlock x:Name="RoomText" Text="Monster" FontSize="10" FontWeight="SemiBold" Foreground="#CBD5E1"/>
+          </Border>
+        </StackPanel>
+        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="SnapRoundText" Text="R1 · #0" FontSize="11" Foreground="#94A3B8"/>
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12" Margin="0,5,0,0">
+          <TextBlock x:Name="HpText" Text="HP 80/80" FontSize="11" FontWeight="SemiBold" Foreground="#FB7185"/>
+          <TextBlock x:Name="BlockText" Text="Block 0" FontSize="11" FontWeight="SemiBold" Foreground="#60A5FA"/>
+          <TextBlock x:Name="EnergyText" Text="Energy 3/3" FontSize="11" FontWeight="SemiBold" Foreground="#FBBF24"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Main Advice Body -->
+    <Grid Grid.Row="2" Margin="0,8,0,0">
+
+      <!-- Active Top-3 Recommendations Panel -->
+      <StackPanel x:Name="AdvicePanel" Spacing="7" IsVisible="False">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="TOP-3 POLICY PREFERENCE (NOT WIN RATE)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" LetterSpacing="0.5"/>
+          <TextBlock x:Name="NearTieBadge" Text="NEAR-TIE" FontSize="10" FontWeight="Bold" Foreground="#FBBF24" IsVisible="False"/>
+        </Grid>
+
+        <!-- Rank 1 -->
+        <Border x:Name="Rec1Card" Background="#181F2D" BorderBrush="#D94E4E" BorderThickness="1.2" CornerRadius="9" Padding="10,8" IsVisible="False">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Background="#D94E4E" CornerRadius="4" Padding="5,1" Margin="0,0,7,0">
+                <TextBlock Text="#1" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"/>
+              </Border>
+              <TextBlock Grid.Column="1" x:Name="Rec1Label" Text="" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" x:Name="Rec1Pct" Text="" FontSize="13" FontWeight="Bold" Foreground="#FCA5A5" Margin="6,0,0,0"/>
+            </Grid>
+            <TextBlock x:Name="Rec1Target" Text="" FontSize="11" Foreground="#94A3B8" IsVisible="False"/>
+            <ProgressBar x:Name="Rec1Bar" Minimum="0" Maximum="100" Value="0" Height="5" Foreground="#EF4444" Background="#262F40"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Rank 2 -->
+        <Border x:Name="Rec2Card" Background="#151A24" BorderBrush="#2A3244" BorderThickness="1" CornerRadius="9" Padding="10,7" IsVisible="False">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Background="#334155" CornerRadius="4" Padding="5,1" Margin="0,0,7,0">
+                <TextBlock Text="#2" FontSize="11" FontWeight="Bold" Foreground="#E2E8F0"/>
+              </Border>
+              <TextBlock Grid.Column="1" x:Name="Rec2Label" Text="" FontSize="12" FontWeight="Medium" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" x:Name="Rec2Pct" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#93C5FD" Margin="6,0,0,0"/>
+            </Grid>
+            <TextBlock x:Name="Rec2Target" Text="" FontSize="11" Foreground="#94A3B8" IsVisible="False"/>
+            <ProgressBar x:Name="Rec2Bar" Minimum="0" Maximum="100" Value="0" Height="4" Foreground="#3B82F6" Background="#232B3B"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Rank 3 -->
+        <Border x:Name="Rec3Card" Background="#141820" BorderBrush="#232A38" BorderThickness="1" CornerRadius="9" Padding="10,7" IsVisible="False">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Background="#273040" CornerRadius="4" Padding="5,1" Margin="0,0,7,0">
+                <TextBlock Text="#3" FontSize="11" FontWeight="Bold" Foreground="#CBD5E1"/>
+              </Border>
+              <TextBlock Grid.Column="1" x:Name="Rec3Label" Text="" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" x:Name="Rec3Pct" Text="" FontSize="12" Foreground="#94A3B8" Margin="6,0,0,0"/>
+            </Grid>
+            <TextBlock x:Name="Rec3Target" Text="" FontSize="11" Foreground="#94A3B8" IsVisible="False"/>
+            <ProgressBar x:Name="Rec3Bar" Minimum="0" Maximum="100" Value="0" Height="4" Foreground="#64748B" Background="#1F2633"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Idle / Cleared / Paused Placeholder Panel -->
+      <Border x:Name="StateBanner" Background="#151922" BorderBrush="#262D3D" BorderThickness="1" CornerRadius="10" Padding="14">
+        <StackPanel VerticalAlignment="Center" Spacing="6">
+          <TextBlock x:Name="BannerTitle" Text="Waiting for STS2 Mod..." FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+          <TextBlock x:Name="BannerDetail" Text="Start STS2 (Ironclad A0, Act 1) with the read-only exporter Mod enabled, or stream a demo replay over 127.0.0.1:47221." FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+
+    </Grid>
+
+    <!-- Footer -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+      <TextBlock x:Name="ModelInfoText" Text="Model: loading..." FontSize="10" Foreground="#64748B" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <Button Grid.Column="1" Content="Clear" Padding="8,2" FontSize="10" Click="OnManualClearClicked"/>
+    </Grid>
+
+  </Grid>
+</Window>

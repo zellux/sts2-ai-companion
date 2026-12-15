@@ -9,5 +9,6 @@ experiments/**/*.zip
 **/obj/
 **/.nuget/
 **/.local/
+**/.avalonia-build-tasks/
 desktop/publish/
 contracts/stage2_parity_120.json

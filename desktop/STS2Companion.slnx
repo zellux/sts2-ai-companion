@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="STS2Companion.Core/STS2Companion.Core.csproj" />
+  <Project Path="STS2Companion.Parity/STS2Companion.Parity.csproj" />
+  <Project Path="STS2Companion.App/STS2Companion.App.csproj" />
+</Solution>
