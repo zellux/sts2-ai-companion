@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 experiments/**/*.pt
 experiments/**/*.zip
+**/bin/
+**/obj/
+desktop/publish/
+contracts/stage2_parity_120.json
