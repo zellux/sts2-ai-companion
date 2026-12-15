@@ -232,19 +232,21 @@ fn preview_summary(s: &CombatState, card_id: CardId, target: Option<CreatureId>)
     let mut weak: i64 = 0;
     let mut strength: i64 = 0;
 
-    for (var, val) in s.card_preview(card_id, target, PreviewMode::Normal) {
-        let n = i64::from(val.to_int_truncating());
-        match var {
-            Var::Damage | Var::CalculatedDamage => damage = damage.max(n),
-            Var::Block | Var::CalculatedBlock => block = block.max(n),
-            Var::Cards => cards = cards.max(n),
-            Var::Energy => energy = energy.max(n),
-            Var::Repeat => repeat = repeat.max(n),
-            Var::HpLoss => hp_loss = hp_loss.max(n),
-            Var::Power(PowerKind::Vulnerable) => vulnerable = vulnerable.max(n),
-            Var::Power(PowerKind::Weak) => weak = weak.max(n),
-            Var::Power(PowerKind::Strength) => strength = strength.max(n),
-            _ => {}
+    if s.in_progress {
+        for (var, val) in s.card_preview(card_id, target, PreviewMode::Normal) {
+            let n = i64::from(val.to_int_truncating());
+            match var {
+                Var::Damage | Var::CalculatedDamage => damage = damage.max(n),
+                Var::Block | Var::CalculatedBlock => block = block.max(n),
+                Var::Cards => cards = cards.max(n),
+                Var::Energy => energy = energy.max(n),
+                Var::Repeat => repeat = repeat.max(n),
+                Var::HpLoss => hp_loss = hp_loss.max(n),
+                Var::Power(PowerKind::Vulnerable) => vulnerable = vulnerable.max(n),
+                Var::Power(PowerKind::Weak) => weak = weak.max(n),
+                Var::Power(PowerKind::Strength) => strength = strength.max(n),
+                _ => {}
+            }
         }
     }
     json!({
@@ -337,14 +339,17 @@ fn observe_combat(
         .map(|&id| {
             let mut v = creature(id);
             v["kind"] = json!(s.creature(id).monster.as_ref().map(|m| m.kind.name()));
-            let intents: Vec<_> = s
-                .intents(id)
-                .iter()
-                .map(|i| {
-                    json!({"kind":format!("{:?}",i.kind),
-            "attack":i.attack.map(|a|[i64::from(a.damage),i64::from(a.hits)])})
-                })
-                .collect();
+            let intents: Vec<_> = if s.in_progress && !s.creature(id).is_dead() {
+                s.intents(id)
+                    .iter()
+                    .map(|i| {
+                        json!({"kind":format!("{:?}",i.kind),
+                "attack":i.attack.map(|a|[i64::from(a.damage),i64::from(a.hits)])})
+                    })
+                    .collect()
+            } else {
+                vec![]
+            };
             v["intents"] = json!(intents);
             v
         })
