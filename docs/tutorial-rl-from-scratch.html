@@ -944,6 +944,16 @@
       color: var(--text-muted);
     }
 
+    /* Bilingual Language Panes */
+    html:not([data-lang="en"]) .lang-pane[data-lang="en"] { display: none; }
+    html[data-lang="en"] .lang-pane[data-lang="zh"] { display: none; }
+    .lang-btn {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-color: color-mix(in srgb, var(--accent-2) 55%, var(--border));
+      color: var(--accent-2);
+    }
+
     /* Multi-view Tabbed Wiki Navigation & Glossary Page */
     .stage-tabs-bar {
       position: sticky;
@@ -1108,10 +1118,11 @@
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>STS2 AI Companion · RL 实战手记</span>
+        <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span>Wiki · Stage 1–2 已完成 / 共 4 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–2 已完成 / 共 4 阶段</span>
+        <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
     </div>
@@ -1128,6 +1139,7 @@
   </nav>
 
   <div class="hero-wrap" id="hero-wrap">
+  <div class="lang-pane" data-lang="zh">
   <section class="hero">
     <div class="hero-kicker">Reinforcement Learning From Scratch</div>
     <h1>手把手用《杀戮尖塔 2》<br />从零写一个强化学习战斗 AI</h1>
@@ -1164,6 +1176,44 @@
   </section>
   </div>
 
+  <div class="lang-pane" data-lang="en">
+  <section class="hero">
+    <div class="hero-kicker">Reinforcement Learning From Scratch</div>
+    <h1>Building a Slay the Spire 2<br />Combat AI with RL from Scratch</h1>
+    <p class="hero-sub">
+      Assuming the combat simulator is ready, this hands-on Wiki walks step-by-step from modeling card combat as a masked POMDP to baselines, deterministic replay, REINFORCE gradient checks, MaskablePPO, custom PyTorch PPO + GAE, Embedding + DeepSets + Attention, reward ablations, and sub-millisecond ONNX inference.
+    </p>
+    <div class="hero-meta">
+      <span><strong>Progress:</strong> Stage 1 (Starter Normal Combats) + Stage 2 (85 Cards / 126 Relics / 48 Potions / Elites &amp; Bosses)</span>
+      <span><strong>Read time:</strong> ~30 min</span>
+      <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
+    </div>
+    <div style="margin-top:16px;">
+      <span class="hover-hint">💡 <strong>Tip:</strong> Hover any dotted-underlined <span class="term" data-term="Slippery">STS2 mechanic / card / relic</span> or <span class="term rl" data-term="GAE">RL term</span> for an instant quick-reference card.</span>
+    </div>
+  </section>
+
+  <section class="kpi-strip" aria-label="Key Experiment Metrics">
+    <div class="kpi-card">
+      <div class="kpi-val teal">100.0%</div>
+      <div class="kpi-label">Stage 1 Blind Test Win Rate<br />500 fights (-9.33 HP vs Heuristic)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">90.4%</div>
+      <div class="kpi-label">Stage 2 Blind Test Win Rate<br />Elites 92.7% · Bosses 76.7%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val teal">93.7%</div>
+      <div class="kpi-label">Stage 2 Unseen Encounters<br />Unseen Elite 98% · Boss 75%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">0.214 ms</div>
+      <div class="kpi-label">Stage 2 ONNX CPU P95 Latency<br />344K params · 100% Top-3 parity</div>
+    </div>
+  </section>
+  </div>
+  </div>
+
   <div class="page-grid">
     <aside class="toc" aria-label="本页目录">
       <p class="toc-title" id="toc-title">本页目录</p>
@@ -1173,6 +1223,7 @@
     <article>
       <!-- ==================== VIEW: OVERVIEW ==================== -->
       <section class="wiki-view active" data-view="overview">
+      <div class="lang-pane" data-lang="zh">
       <!-- ROADMAP OVERVIEW -->
       <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 4 个演进阶段</h2>
       <p>
@@ -1257,10 +1308,98 @@
           <span class="cta-chip">experiments/stage2_summary.md</span>
         </div>
       </div>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>Four Progressive Stages of the Project</h2>
+      <p>
+        This Wiki is written for readers who <strong>know Slay the Spire 2 well, even if they are new to reinforcement learning</strong>. Instead of trying to train a full-game superhuman bot on day one, we break the engineering journey into <strong>four clean stages</strong>. For each completed stage, we first introduce <strong>where the training data comes from</strong> and <strong>what modeling/RL techniques are used</strong>, then walk through the code, loss function, debugging, and online inference details.
+      </p>
+
+      <div class="roadmap-grid">
+        <div class="stage-card done clickable" data-jump="stage1">
+          <div class="stage-head">
+            <span class="stage-label">Stage 1</span>
+            <span class="stage-pill done">Completed ✓</span>
+          </div>
+          <h4>Minimal Closed Loop: Starter Deck × Act 1 Normal Combats</h4>
+          <p>In a tightly controlled card pool (10 starter cards + Burning Blood) across 16 Act 1 normal encounters, validate masked POMDP encoding, baselines, deterministic replay, REINFORCE / MaskablePPO / custom PyTorch PPO+GAE, HP-penalty ablation, and ONNX export.</p>
+          <div class="stage-cta">Open Stage 1 Guide →</div>
+        </div>
+
+        <div class="stage-card done clickable" data-jump="stage2">
+          <div class="stage-head">
+            <span class="stage-label">Stage 2</span>
+            <span class="stage-pill done">Completed ✓</span>
+          </div>
+          <h4>Complex Combat: Full Pool, Relics, Potions, Choices, Elites &amp; Bosses</h4>
+          <p>Open all 85 single-player Ironclad cards (with upgrades), 126 relics, 48 potions, chipped-HP starts, in-combat Choice prompts, plus Act 1 Elites and Bosses; upgrade to Embedding + DeepSets + Enemy Multi-Head Self-Attention (344K params).</p>
+          <div class="stage-cta">Open Stage 2 Guide →</div>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 3</span>
+            <span class="stage-pill next">Next · M3</span>
+          </div>
+          <h4>Live Companion: Read-Only C# Mod + Avalonia ONNX Overlay</h4>
+          <p>Build a read-only C# Mod streaming real game snapshots to a cross-platform Avalonia always-on-top window running ONNX Runtime on CPU, verified against 100+ Python/C# parity snapshots.</p>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 4</span>
+            <span class="stage-pill">Planned · M4</span>
+          </div>
+          <h4>Full-Run Spire Climbing: Out-of-Combat, Multi-Class &amp; Infoset Search</h4>
+          <p>Add card rewards/skips, map pathing, rest sites, shops, and events; scale to Acts 2–3, other characters, higher Ascensions, and time-budgeted information-set search over visible state.</p>
+        </div>
+      </div>
+
+      <h2 id="en-quick-guides"><span class="ch-num">Companion Guides</span>RL Engineering Playbook &amp; Interactive Glossary</h2>
+      <div class="roadmap-grid">
+        <div class="stage-card clickable" data-jump="playbook" style="border-top:3px solid var(--accent);">
+          <div class="stage-head">
+            <span class="stage-label">Playbook</span>
+            <span class="stage-pill">Recommended</span>
+          </div>
+          <h4>RL Engineering Playbook: Hyperparams, Debugging, Splits &amp; Inference</h4>
+          <p>Directly answers four real-world questions: How do you pick initial hyperparameters? What do you do when loss/training breaks? How do you split train/dev/test in RL? How is online ONNX inference optimized down to 0.2 ms?</p>
+          <div class="stage-cta" style="color:var(--accent);">Open RL Playbook →</div>
+        </div>
+
+        <div class="stage-card clickable" data-jump="glossary" style="border-top:3px solid var(--gold);">
+          <div class="stage-head">
+            <span class="stage-label" style="color:var(--gold);">Glossary</span>
+            <span class="stage-pill">Hover Enabled</span>
+          </div>
+          <h4>STS2 Game Mechanics &amp; RL Terminology Reference</h4>
+          <p>44 searchable entries (Shrink, Slippery, Constrict, PrimalForce+, LiquidMemories, POMDP, GAE, KL, DeepSets, ONNX Runtime). Hover any dotted-underlined term anywhere in the Wiki for an instant popup.</p>
+          <div class="stage-cta" style="color:var(--gold);">Browse Glossary →</div>
+        </div>
+      </div>
+
+      <h2 id="en-next"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>Current Status &amp; Repo Entry Points</h2>
+      <p>
+        We now have two verified ONNX model packages in the repo (Stage 1 starter baseline + Stage 2 full-pool Elite/Boss model). Stages 3 and 4 will connect this model to the live Windows/macOS client and expand into full-run decisions.
+      </p>
+      <div class="cta-card" style="margin-top:1.4rem;">
+        <h3>Reproduce &amp; Explore</h3>
+        <p style="margin-bottom:0;">All contracts, training code, evaluation reports, and ONNX packages live directly in this repository:</p>
+        <div class="cta-links">
+          <span class="cta-chip">contracts/stage2_protocol.json</span>
+          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
+          <span class="cta-chip">experiments/stage2_summary.md</span>
+        </div>
+      </div>
+      </div>
       </section>
 
       <!-- ==================== VIEW: STAGE 1 ==================== -->
       <section class="wiki-view" data-view="stage1">
+      <div class="lang-pane" data-lang="zh">
       <!-- STAGE 1 OVERVIEW: TRAINING DATA & MODELING TECH -->
       <h2 id="stage1-overview"><span class="ch-num">Stage 1 · Overview</span>阶段一导读：本阶段的训练数据与模型技术</h2>
       <p>
@@ -1576,17 +1715,19 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.replay experiments/m1_baselines/he
       </div>
 
       <!-- Interactive Mask Playground -->
-      <div class="widget">
+      <div class="widget-slot" data-slot="mask">
+      <div class="widget" id="widget-mask">
         <div class="widget-head">
-          <span class="widget-title">交互实验 4.2 · 动作掩码（Action Mask）与 Softmax 实验室</span>
+          <span class="widget-title" id="w-mask-title">交互实验 4.2 · 动作掩码（Action Mask）与 Softmax 实验室</span>
           <span class="widget-tag">INTERACTIVE</span>
         </div>
         <div class="widget-body">
           <div id="mask-playground"></div>
-          <p class="widget-note">
+          <p class="widget-note" id="w-mask-note">
             试着勾选/取消左侧复选框（模拟某张牌能量不足或该槽位为填充位），或者拖动任意候选的 <code>raw_logit</code>。你会看到：被屏蔽槽位即使原始分数高达 <code>+5.0</code>，在经由 <code>-1e9</code> 掩码后概率依然精确为 <strong>0.0%</strong>，且不会扰动其他合法动作的相对比例。
           </p>
         </div>
+      </div>
       </div>
 
       <hr class="ornament" />
@@ -1687,29 +1828,31 @@ returns = advantages + values_buf</code></pre>
       </div>
 
       <!-- Interactive Reward Explorer -->
-      <div class="widget">
+      <div class="widget-slot" data-slot="reward">
+      <div class="widget" id="widget-reward">
         <div class="widget-head">
-          <span class="widget-title">交互实验 8.1 · 掉血惩罚奖励函数调参器</span>
+          <span class="widget-title" id="w-reward-title">交互实验 8.1 · 掉血惩罚奖励函数调参器</span>
           <span class="widget-tag">INTERACTIVE</span>
         </div>
         <div class="widget-body">
           <div class="slider-grid">
             <div class="slider-box">
-              <label for="alpha-slider"><span>惩罚系数 α (<code>hp_penalty_coef</code>)</span><span id="alpha-val">0.80</span></label>
+              <label for="alpha-slider"><span id="lbl-alpha">惩罚系数 α (<code>hp_penalty_coef</code>)</span><span id="alpha-val">0.80</span></label>
               <input id="alpha-slider" type="range" min="0" max="2.5" step="0.05" value="0.80" />
             </div>
             <div class="slider-box">
-              <label for="hploss-slider"><span>本场掉血 <code>hp_loss</code> (最大 79)</span><span id="hploss-val">20 HP</span></label>
+              <label for="hploss-slider"><span id="lbl-hploss">本场掉血 <code>hp_loss</code> (最大 79)</span><span id="hploss-val">20 HP</span></label>
               <input id="hploss-slider" type="range" min="0" max="79" step="1" value="20" />
             </div>
           </div>
           <div class="reward-readout">
-            <div class="readout-card"><div class="v" id="rw-win">+0.80</div><div class="l">当前获胜奖励 R<sub>win</sub></div></div>
-            <div class="readout-card"><div class="v" id="rw-1hp">+0.21</div><div class="l">1 血险胜奖励 (hp_loss=79)</div></div>
-            <div class="readout-card"><div class="v" id="rw-gap">+1.21</div><div class="l">1 血险胜 − 战败(-1.0) 安全边际</div></div>
+            <div class="readout-card"><div class="v" id="rw-win">+0.80</div><div class="l" id="lbl-rw-win">当前获胜奖励 R<sub>win</sub></div></div>
+            <div class="readout-card"><div class="v" id="rw-1hp">+0.21</div><div class="l" id="lbl-rw-1hp">1 血险胜奖励 (hp_loss=79)</div></div>
+            <div class="readout-card"><div class="v" id="rw-gap">+1.21</div><div class="l" id="lbl-rw-gap">1 血险胜 − 战败(-1.0) 安全边际</div></div>
           </div>
           <p class="widget-note" id="rw-warning"></p>
         </div>
+      </div>
       </div>
 
       <!-- Real Training Curve SVG -->
@@ -1834,9 +1977,10 @@ returns = advantages + values_buf</code></pre>
       </p>
 
       <!-- Interactive Combat Replay Viewer -->
-      <div class="widget">
+      <div class="widget-slot" data-slot="s1-replay">
+      <div class="widget" id="widget-s1-replay">
         <div class="widget-head">
-          <span class="widget-title">交互实验 8.3 · 真实对局逐回合回放（OVERGROWTH_CRAWLERS · seed 2009）</span>
+          <span class="widget-title" id="w-s1-title">交互实验 8.3 · 真实对局逐回合回放（OVERGROWTH_CRAWLERS · seed 2009）</span>
           <span class="widget-tag">REAL REPLAY</span>
         </div>
         <div class="widget-body">
@@ -1853,12 +1997,12 @@ returns = advantages + values_buf</code></pre>
 
           <div class="arena">
             <div class="combatant">
-              <div class="combatant-head"><span>铁甲战士（Player）</span><span id="rp-player-hp">80 / 80</span></div>
+              <div class="combatant-head"><span id="rp-player-lbl">铁甲战士（Player）</span><span id="rp-player-hp">80 / 80</span></div>
               <div class="hp-bar"><div class="hp-fill" id="rp-player-bar" style="width:100%"></div></div>
               <div class="badge-row" id="rp-player-badges"></div>
             </div>
             <div class="combatant">
-              <div class="combatant-head"><span>敌方阵营（Enemies）</span><span id="rp-round">Round 1</span></div>
+              <div class="combatant-head"><span id="rp-enemy-lbl">敌方阵营（Enemies）</span><span id="rp-round">Round 1</span></div>
               <div id="rp-enemies"></div>
             </div>
           </div>
@@ -1870,6 +2014,7 @@ returns = advantages + values_buf</code></pre>
           </div>
           <p class="widget-note" id="rp-commentary"></p>
         </div>
+      </div>
       </div>
 
       <hr class="ornament" />
@@ -1902,10 +2047,168 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
   #2 (preference   0.7%): Play [0] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)
   #3 (preference   0.3%): Play [2] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)</code></pre>
       </div>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-stage1-overview"><span class="ch-num">Stage 1 · Overview</span>Stage 1 Overview: Training Data &amp; Modeling Techniques</h2>
+      <p>
+        Before diving into code and math, let us answer the two most fundamental questions: <strong>Where does Stage 1's training data come from? And what models and RL algorithms are used?</strong>
+      </p>
+
+      <div class="intro-card data">
+        <h3>① What is the Training Data in Stage 1? (Not an Offline Dataset!)</h3>
+        <ul>
+          <li><strong>Online Self-Play (On-Policy):</strong> There is no pre-recorded CSV of labeled games. At step 0 the network weights are randomly initialized. Eight parallel Rust workers play live combats using the current policy, collecting <code>2,048</code> transitions per rollout; after updating the weights, <strong>all old trajectories are discarded</strong> and the updated policy plays fresh fights.</li>
+          <li><strong>Where do the cards, relics, and HP come from?</strong> Built directly into the Rust engine <code>sts2-core</code> via <code>CombatConfig::new(Character::Ironclad, seed, 0)</code>: a <strong>fixed 10-card starter deck</strong> (5× <code>StrikeIronclad</code>, 4× <code>DefendIronclad</code>, 1× <code>Bash</code>), <strong>fixed starter relic</strong> <code>BurningBlood</code>, <strong>full 80 HP / 3 Energy</strong>, plus enemy-injected <code>Slimed</code> / <code>Dazed</code> status cards.</li>
+          <li><strong>What changes per fight?</strong> On every <code>reset()</code>, Python samples a random <code>(seed, encounter)</code>; the engine rolls monster HP, shuffles the draw pile, draws 5 opening cards, and computes Turn 1 intents.</li>
+          <li><strong>Splits &amp; Honest Scope:</strong> Training runs on <strong>13 Act 1 normal encounters</strong> (<code>seed ∈ [10000, 1000000)</code>), with strictly disjoint <code>dev</code> (200), blind <code>test</code> (500), and <strong>3 unseen normal encounters</strong> (300). Stage 1 intentionally focuses on mastering tempo with the starter deck; non-starter cards, relics, potions, and Choice prompts are deferred to Stage 2.</li>
+        </ul>
+      </div>
+
+      <div class="flow-strip" aria-label="Stage 1 Online Data Flow">
+        <span class="flow-node">sts2-core Defaults<br /><small style="font-weight:400;color:var(--text-muted)">10 Starter Cards + BurningBlood + 80 HP</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">reset(seed, encounter)<br /><small style="font-weight:400;color:var(--text-muted)">13 Encounters + Shuffle</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">Visible JSON Snapshot<br /><small style="font-weight:400;color:var(--text-muted)">No Draw Order or RNG</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">Encoder Tensors<br /><small style="font-weight:400;color:var(--text-muted)">248d State + 64×49 Actions</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">Online PPO Update<br /><small style="font-weight:400;color:var(--text-muted)">8 Workers · 400K Steps</small></span>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② What Modeling &amp; RL Techniques Are Used in Stage 1?</h3>
+        <ul>
+          <li><strong>Masked POMDP Formulation:</strong> Draw/discard piles are encoded strictly as unordered counts; monster names and encounter IDs are omitted to force generalization; dynamic legal actions use <code>MAX_ACTIONS = 64</code> + strict boolean <code>action_mask</code> (hard error on overflow, never silent truncation); natural <code>terminated</code> vs step-cap <code>truncated</code> are strictly separated.</li>
+          <li><strong>Network Architecture (<code>CandidateActorCritic</code>):</strong> A compact ~50K-parameter MLP — a state encoder outputs a 128-d embedding, a <strong>value head reads ONLY the state</strong> for <em>V</em>(<em>s</em>), and a <strong>weight-shared candidate scorer</strong> scores each <code>(state_emb, action_emb[i])</code> pair with <code>-1e9</code> masking before softmax.</li>
+          <li><strong>Three-Step Training Ladder:</strong> Hand-written <strong>REINFORCE</strong> on one fixed encounter for 5 mathematical mask/gradient checks → <strong>SB3 <code>MaskablePPO</code></strong> as an external sanity reference → custom 8-worker vectorized <strong>PyTorch PPO + GAE</strong> (truncation bootstrapping, clipped value loss, annealed entropy, KL early stopping).</li>
+          <li><strong>Reward Ablation &amp; Statistical Rigor:</strong> Compare sparse win/loss (<code>+1/-1</code>) against HP-loss penalty (<code>1 - 0.8·hp_loss/80</code>) across 3 training seeds, selecting checkpoints strictly on <code>dev</code> and reporting paired Bootstrap 95% CIs on the 500-fight blind <code>test</code> split.</li>
+          <li><strong>Deployment Package:</strong> Export <code>model.onnx</code> + <code>manifest.json</code> + <code>test_cases.json</code> + SHA-256 and verify numerical parity across 120 real snapshots.</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch0"><span class="ch-num">Stage 1 · Chapter 00</span>Prerequisites: Simulator Interface &amp; Environment</h2>
+      <p>
+        We assume the combat simulator is already wrapped behind a clean synchronous Python bridge (<code>python/combat.py</code>) exposing <code>reset(seed, encounter)</code> and <code>step(action_index)</code>. Every call returns a JSON snapshot with player state, enemies and visible intents, hand, unordered pile counts, and the list of legal candidate <code>actions</code>.
+      </p>
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · Create Python 3.12 ML Environment</span><button class="copy-btn" type="button">Copy</button></div>
+        <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python numpy torch gymnasium sb3-contrib stable-baselines3 onnx onnxscript onnxruntime scipy</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch1"><span class="ch-num">Stage 1 · Chapter 01</span>Modeling Combat as a Masked POMDP (Zero Info Leakage)</h2>
+      <p>
+        Three design rules make card-game RL transferable to the live client:
+      </p>
+      <ul>
+        <li><strong>No God-View Leakage:</strong> Never feed draw-pile order, internal RNG, unrevealed intents, or monster name IDs. Draw/discard/exhaust piles are encoded strictly as sorted multiset counts.</li>
+        <li><strong>Dynamic Action Masking (No Silent Truncation):</strong> Legal actions fluctuate from 1 (End Turn) to 20+. We allocate <code>MAX_ACTIONS = 64</code> with a boolean <code>action_mask</code> and raise <code>ProtocolError</code> immediately if an action list overflows or is empty on a non-terminal state.</li>
+        <li><strong><code>terminated</code> vs <code>truncated</code>:</strong> Natural victory/defeat sets <code>terminated=True</code> (bootstrap value = <code>0</code>); hitting the 200-step cap sets <code>truncated=True</code> and bootstraps with <em>V</em>(<em>s</em><sub>T</sub>) computed on the true post-step state before auto-reset.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch2"><span class="ch-num">Stage 1 · Chapter 02</span>Feature Engineering: Encoding Snapshots into Tensors</h2>
+      <p>
+        <code>python/sts2_rl/encoder.py</code> deterministically maps every validated snapshot into <code>state_vec (248,)</code>, <code>action_feats (64, 49)</code>, and <code>action_mask (64,)</code> using vocabularies and normalization scales declared in <code>contracts/combat_protocol.json</code>. Each candidate's 49 features combine card identity/cost with pure-arithmetic visible combat semantics: <code>est_damage</code> (accounting for <code>Strength</code>, <code>Weak</code>, <code>Shrink</code>, <code>Vulnerable</code>, <code>Slippery</code>), <code>is_lethal</code>, <code>useful_block</code> (including <code>Constrict</code>), and <code>applies_vulnerable</code> (zeroed if target has <code>Artifact</code>).
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch3"><span class="ch-num">Stage 1 · Chapter 03</span>Evaluation Protocol, Baselines &amp; Deterministic Replay</h2>
+      <p>
+        Before writing any neural network, we lock 5 mutually exclusive splits in <code>contracts/seeds.json</code> (<code>train</code>, <code>sanity_small</code> 100, <code>dev</code> 200, <code>test</code> 500, <code>unseen_encounters</code> 300) and evaluate two baselines with paired 10,000-resample Bootstrap 95% CIs and step-by-step SHA-256 failure replay (<code>sts2_rl.replay</code>):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Split</th><th>Policy</th><th class="num">Win Rate</th><th class="num">Avg HP Loss (Win)</th><th class="num">Trunc</th><th class="num">Avg Steps</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>sanity_small</code> (100)</td><td>Random Legal</td><td class="num">22.0%</td><td class="num">55.77</td><td class="num">0.0%</td><td class="num">20.9</td></tr>
+            <tr><td><code>sanity_small</code> (100)</td><td>Heuristic (Lethal + Defend)</td><td class="num">84.0%</td><td class="num">51.43</td><td class="num">0.0%</td><td class="num">34.2</td></tr>
+            <tr><td><code>test</code> (500)</td><td>Random Legal</td><td class="num">48.0%</td><td class="num">41.83</td><td class="num">0.0%</td><td class="num">22.9</td></tr>
+            <tr class="highlight"><td><code>test</code> (500)</td><td>Heuristic (Lethal + Defend)</td><td class="num">70.0%</td><td class="num">25.33</td><td class="num">0.0%</td><td class="num">32.8</td></tr>
+            <tr><td><code>unseen_encounters</code> (300)</td><td>Heuristic (Lethal + Defend)</td><td class="num">62.7%</td><td class="num">27.96</td><td class="num">0.0%</td><td class="num">31.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch4"><span class="ch-num">Stage 1 · Chapter 04</span>Candidate-Scoring Architecture (<code>CandidateActorCritic</code>)</h2>
+      <p>
+        Instead of a brittle fixed 64-output MLP head, <code>CandidateActorCritic</code> encodes the state once into <code>state_emb (128)</code>, predicts <em>V</em>(<em>s</em>) strictly from <code>state_emb</code>, and scores every candidate slot with a shared-weight <code>Scorer</code> MLP over <code>concat(state_emb, action_emb[i])</code>. Invalid/padded slots are replaced with <code>-1e9</code> strictly before softmax (exact <code>0.0</code> probability and <code>0.0</code> gradient leakage). Try toggling masks and dragging raw logits live below:
+      </p>
+      <div class="widget-slot" data-slot="mask"></div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch5"><span class="ch-num">Stage 1 · Chapter 05</span>Hand-Written REINFORCE &amp; 5 Mask/Gradient Sanity Checks</h2>
+      <p>
+        Before writing PPO, <code>train_reinforce.py</code> runs 5 automated assertions on <code>CUBEX_CONSTRUCT_NORMAL</code>: (1) invalid prob = <code>0.0</code>; (2) mutating padded <code>action_feats</code> to <code>999.0</code> changes valid logits and value by <code>0.0</code>; (3) masked gradient = <code>0.0</code>; (4) policy loss gradient into <code>value_head</code> = <code>0.0</code>; (5) positive return increases taken-action <code>log_prob</code> (<code>-1.7916 → -1.7455</code>) and negative return decreases it (<code>-1.7455 → -1.7905</code>). In just 13,123 steps (~10s), REINFORCE jumps from 22% random (84% heuristic / 51.43 HP loss) to <strong>100.0% win rate and 20.12 HP loss</strong> by learning aggressive Bash + Strike burst.
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch6"><span class="ch-num">Stage 1 · Chapter 06</span>SB3 <code>MaskablePPO</code> Reference (&amp; Real Thread-Safety Bug)</h2>
+      <p>
+        As a reference benchmark across all 13 training encounters, <code>train_sb3.py</code> runs 250K steps of <code>sb3_contrib.MaskablePPO</code> in 48 seconds (5,207 SPS), reaching <strong>99.8%</strong> on 500-fight <code>test</code> and <strong>100.0%</strong> on <code>unseen_encounters</code> — though with high HP loss (<strong>28.07</strong>). During 4-thread evaluation we caught a real bug: SB3 caches <code>action_dist</code> mutably on the policy object, causing cross-thread mask corruption until guarded with <code>threading.Lock()</code> — highlighting the advantage of our stateless <code>CandidateActorCritic</code>.
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch7"><span class="ch-num">Stage 1 · Chapter 07</span>Custom Vectorized PyTorch PPO + GAE</h2>
+      <p>
+        <code>train_ppo.py</code> drives 8 persistent Rust workers (4,000–5,500 SPS on Apple M4 Max), computes GAE(λ=0.95, γ=0.99) with exact truncation bootstrapping, updates over 4 epochs × 8 minibatches with clipped policy + clipped value loss + annealed entropy (`0.015 → 0.003`) + KL early stopping, and selects <code>best.pt</code> strictly on <code>dev</code>.
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch8"><span class="ch-num">Stage 1 · Chapter 08</span>Reward Ablation (<code>sparse</code> vs <code>hp_penalty</code>) &amp; Replay Audit</h2>
+      <p>
+        Once <code>sparse</code> (+1/-1) saturates at 100% win rate around 100K steps, episode return variance collapses to zero and HP loss drifts upward. Adding a terminal HP-preservation term <code>R_win = 1.0 - α · (hp_loss / 80)</code> with <code>α = 0.8</code> keeps 1-HP survival (<code>+0.21</code>) far above defeat (<code>-1.0</code>), lifts Critic <code>explained_var</code> from <code>~0.55</code> to <code>~0.85</code>, and saves 2.4–3.4 HP per combat across all 3 seeds with zero stalling:
+      </p>
+      <div class="widget-slot" data-slot="reward"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy</th><th class="num">test Win (500)</th><th class="num">Win HP Loss</th><th class="num">Steps</th><th>vs Heuristic ΔWin (95% CI)</th><th>vs Heuristic Joint-Win ΔHP</th><th class="num">Unseen (300)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Random Legal</td><td class="num">48.0%</td><td class="num">41.83</td><td class="num">22.9</td><td>-22.0% [-26.2%, -17.6%]</td><td>+26.03 [+23.86, +28.19]</td><td class="num">42.3%</td></tr>
+            <tr><td>Heuristic (Lethal+Defend)</td><td class="num">70.0%</td><td class="num">25.33</td><td class="num">32.8</td><td>0.0%</td><td>0.00</td><td class="num">62.7%</td></tr>
+            <tr><td>SB3 MaskablePPO (ref)</td><td class="num">99.8%</td><td class="num">28.07</td><td class="num">15.4</td><td>+29.8% [+25.8%, +33.8%]</td><td>-2.31 [-3.84, -0.81]</td><td class="num">100.0%</td></tr>
+            <tr><td>PPO <code>sparse</code> (3-seed mean)</td><td class="num">100.0%</td><td class="num">22.29</td><td class="num">14.8</td><td>+30.0% [+26.2%, +34.0%]</td><td>-5.95 ~ -6.74</td><td class="num">100.0%</td></tr>
+            <tr class="highlight"><td>PPO <code>hp_penalty</code> (3-seed mean)</td><td class="num">100.0%</td><td class="num">19.43</td><td class="num">15.4</td><td>+30.0% [+26.2%, +34.0%]</td><td>-8.35 ~ -9.81</td><td class="num">100.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Whenever an RL agent hits 100% win rate, inspect real trajectories to rule out simulator exploits. Step through our real <code>OVERGROWTH_CRAWLERS</code> (seed <code>2009</code>) log below to see how PPO trades 4 Turn-1 HP (covered by <code>BurningBlood</code>) to burst down <code>Shrinker Beetle</code> by Turn 3, while the over-defensive heuristic dies on Turn 9:
+      </p>
+      <div class="widget-slot" data-slot="s1-replay"></div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-ch9"><span class="ch-num">Stage 1 · Chapter 09</span>ONNX Model Package &amp; Runtime Parity</h2>
+      <p>
+        Exporting the dev-selected checkpoint (<code>ppo_hp_penalty_seed1</code>) produces <code>experiments/model_package/</code> (<code>model.onnx</code> 296 KB + <code>manifest.json</code> + <code>test_cases.json</code>). Across 120 real snapshots, PyTorch vs ONNX Runtime matches with <code>max_prob_diff = 5.07e-7</code>, <strong>100% Top-1 &amp; Top-3 ranking parity</strong>, and CPU latency of <strong>0.046 ms P50 / 0.072 ms P95</strong>.
+      </p>
+      </div>
       </section>
 
       <!-- ==================== VIEW: STAGE 2 ==================== -->
       <section class="wiki-view" data-view="stage2">
+      <div class="lang-pane" data-lang="zh">
       <h2 id="stage2-overview"><span class="ch-num">Stage 2 · Overview</span>阶段二导读：复杂战斗的训练数据与模型技术</h2>
       <p>
         Stage 1 在初始卡组普通战上已经把胜率拉满到 100%，但离真实对局还差一大截——真实爬塔里手里有几十种功能迥异的抓牌与升级、成堆遗物、随时可喝的药水、出牌触发的选牌弹窗（如武装升级手牌、燃烧契约消耗、药水从弃牌堆捞牌），以及数值残酷的精英怪和第一幕 Boss。<strong>Stage 2 一次性把这些全部打开。</strong>
@@ -2378,9 +2681,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
       </p>
 
       <!-- Interactive Stage 2 Boss Replay Viewer -->
-      <div class="widget">
+      <div class="widget-slot" data-slot="s2-replay">
+      <div class="widget" id="widget-s2-replay">
         <div class="widget-head">
-          <span class="widget-title">交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）</span>
+          <span class="widget-title" id="w-s2-title">交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）</span>
           <span class="widget-tag">REAL BOSS REPLAY</span>
         </div>
         <div class="widget-body">
@@ -2397,12 +2701,12 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
 
           <div class="arena">
             <div class="combatant">
-              <div class="combatant-head"><span>铁甲战士（62/80 残血开局）</span><span id="s2-player-hp">62 / 80</span></div>
+              <div class="combatant-head"><span id="s2-player-lbl">铁甲战士（62/80 残血开局）</span><span id="s2-player-hp">62 / 80</span></div>
               <div class="hp-bar"><div class="hp-fill" id="s2-player-bar" style="width:77.5%"></div></div>
               <div class="badge-row" id="s2-player-badges"></div>
             </div>
             <div class="combatant">
-              <div class="combatant-head"><span>Boss 阵营（The Kin）</span><span id="s2-round">Round 1</span></div>
+              <div class="combatant-head"><span id="s2-enemy-lbl">Boss 阵营（The Kin）</span><span id="s2-round">Round 1</span></div>
               <div id="s2-enemies"></div>
             </div>
           </div>
@@ -2414,6 +2718,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
           </div>
           <p class="widget-note" id="s2-commentary"></p>
         </div>
+      </div>
       </div>
 
       <hr class="ornament" />
@@ -2432,10 +2737,100 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
         <li><strong>120 个真实 Stage 2 快照对齐结果：</strong>最大概率误差 <code>4.77e-7</code>、最大价值误差 <code>8.94e-7</code>、Top-1 / Top-3 排序一致率 <strong>100.0%（120/120）</strong>；</li>
         <li><strong>ONNX Runtime CPU 延迟：</strong>尽管架构升级为 Embedding + DeepSets + Multi-Head Attention（344K 参数），单次推理 P50 仅 <strong>0.153 ms</strong>，P95 仅 <strong>0.214 ms</strong>（仍比实机 150 ms 目标快 700 倍！）。</li>
       </ul>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-stage2-overview"><span class="ch-num">Stage 2 · Overview</span>Stage 2 Overview: Complex Combat Training Data &amp; Modeling Tech</h2>
+      <p>
+        Stage 1 saturated at 100% win rate on starter-deck normal fights, but real Spire runs feature dozens of diverse cards and upgrades, stacking relics, potions, mid-combat Choice screens (Armaments, Burning Pact, Liquid Memories), and punishing Elites and Act 1 Bosses. <strong>Stage 2 unlocks all of them at once.</strong>
+      </p>
+
+      <div class="intro-card data">
+        <h3>① What is the Training Data in Stage 2?</h3>
+        <ul>
+          <li><strong>Online Self-Play over a Realistic Act 1 Progression Sampler:</strong> <code>sample_act1_loadout()</code> synthesizes room-appropriate Ironclad decks, upgrades, relics, potions, and chipped-HP starts on every reset across 8 parallel Rust workers.</li>
+          <li><strong>Full Ported Catalog from <code>sts2-core</code>:</strong> <strong>85 single-player Ironclad cards</strong> (weighted 60% Common / 30% Uncommon / 10% Rare+Ancient, plus 16 Status/Curse cards), <strong>126 relics</strong>, and <strong>48 potions</strong>:
+            <ul>
+              <li><em>Normal Monsters:</em> +1–7 cards (15% upgraded), 0–2 extra relics, 0–2 potions, 40–80 HP;</li>
+              <li><em>Elites:</em> +4–9 cards (25% upgraded), 1–3 extra relics, 1–2 potions, 45–80 HP;</li>
+              <li><em>Act 1 Bosses:</em> 0–2 Strikes removed, +6–12 cards (35% upgraded, Bash 50%+), 2–4 extra relics, 1–3 potions, 50–80 HP.</li>
+            </ul>
+          </li>
+          <li><strong>All 22 Overgrowth Encounters + Unseen Elite &amp; Boss Test:</strong> Train on <strong>17 encounters</strong> (13 Monsters + 2 Elites + 2 Bosses, oversampled 45%/30%/25%); lock disjoint <code>dev</code> (240 = 80/80/80), blind <code>test</code> (500 = 200/150/150), and <code>unseen_encounters</code> (300) containing a <strong>never-seen Elite (<code>BYRDONIS_ELITE</code>) and never-seen Boss (<code>VANTOM_BOSS</code>)</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② What Modeling &amp; RL Upgrades Were Introduced in Stage 2?</h3>
+        <ul>
+          <li><strong>Live Engine <code>card_preview(card, target)</code>:</strong> Replaces hand-coded card tables with the game's own live dynamic var preview (automatically handling <code>BodySlam</code>, <code>Rampage</code>, <code>PaperPhrog</code>, Strength, Weak, Frail, X-costs).</li>
+          <li><strong>Unified 5-Type Action Protocol:</strong> <code>play</code>, <code>potion</code>, <code>end</code>, <code>choose_pick</code>, and <code>choose_done</code> all live inside one 64-slot masked candidate list (multi-pick prompts decomposed one pick at a time — never subset explosion).</li>
+          <li><strong><code>SetCandidateActorCritic</code> (344K params):</strong> Shared discrete Embeddings for Cards (24d), Relics (16d), Potions (16d) → DeepSets masked <code>mean + max</code> pooling over Hand/Relics/Potions → differentiable Bag-of-Embeddings over Draw/Discard/Exhaust piles → 2-Head Masked Self-Attention over Enemies → Cross-Candidate Context pooling + <code>-1e9</code> mask.</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s2-ch1"><span class="ch-num">Stage 2 · Section 01</span>Engine Upgrade: Potions, <code>Status::Decision</code> &amp; Live Previews</h2>
+      <p>
+        We upgraded <code>src/main.rs</code> (while keeping Stage 1's <code>check.py</code> 100% intact) to support arbitrary Ironclad decks/upgrades, relics, potions, <code>UsePotion</code>, <code>Status::Decision</code> choice prompts, and live per-target <code>card_preview</code>. A 400-fight full-pool stress test (7,602 steps, 211 choice decisions, 416 potion uses) passed with <strong>0 errors, 0 truncations, and 0 unsupported hits</strong>.
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s2-ch2"><span class="ch-num">Stage 2 · Section 02</span>Architecture Leap: <code>SetCandidateActorCritic</code> (344K Params)</h2>
+      <p>
+        Before training, <code>stage2/run_baselines.py</code> verified 6 strict mathematical invariants on <code>SetCandidateActorCritic</code>: invalid prob = <code>0.0</code>, padded-slot mutation diff = <code>0.0</code>, <strong>reversing hand &amp; relic order changes value by exact <code>0.0</code> (DeepSets permutation invariance)</strong>, masked gradient = <code>0.0</code>, and policy-to-value-head gradient = <code>0.0</code>.
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s2-ch3"><span class="ch-num">Stage 2 · Section 03</span>Training Deep Dive: Loss Function, Update Loop &amp; Log Diagnostics</h2>
+      <div class="formula-box">
+        L<sub>total</sub>(θ) = L<sub>clip</sub>(θ) &nbsp;+&nbsp; c<sub>v</sub> · L<sub>VF</sub>(θ) &nbsp;−&nbsp; c<sub>ent</sub>(t) · H(π<sub>θ</sub>)
+      </div>
+      <ul>
+        <li><strong>Clipped Policy Loss (<code>L_clip</code>):</strong> Computes <code>ratio = exp(new_lp - old_lp)</code>, normalizes minibatch advantages, and takes <code>max(-adv * ratio, -adv * clamp(ratio, 0.8, 1.2))</code> — cutting off gradients once a good action exceeds 1.2× or a bad action drops below 0.8× so one update never destabilizes the policy.</li>
+        <li><strong>Clipped Value Loss (<code>c_v = 0.5</code>):</strong> Clips <code>new_val</code> within <code>±0.2</code> of old predictions before MSE. Crucial because Actor and Critic share Card/Relic/Potion Embeddings and StateFusion MLP.</li>
+        <li><strong>Annealed Entropy Bonus (<code>0.020 → 0.004</code>):</strong> Encourages broad combo/potion exploration early across 85 cards, then sharpens into decisive lethal lines late.</li>
+        <li><strong>4-Phase Update Loop (292 updates = 600K steps):</strong> (1) 8 Rust workers × 256 steps = 2,048 transitions sampled stochastically; (2) reverse GAE with <strong><code>γ = 0.995</code></strong> (so Turn-1 powers/potions retain <code>0.995^40 = 0.82</code> credit in 40-step Boss fights); (3) 4 epochs × 8 minibatches (256 each) with Adam <code>3e-4 → 2e-5</code>, grad clip <code>0.5</code>, and KL early stopping at <code>0.045</code>; (4) greedy 240-fight <code>dev</code> eval every 25 updates to save <code>best.pt</code>.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s2-ch4"><span class="ch-num">Stage 2 · Section 04</span>500-Fight Blind Test, Unseen Elite/Boss &amp; Real Boss Combo Replay</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy</th><th class="num">test Win (500)</th><th class="num">Monster</th><th class="num">Elite</th><th class="num">Boss</th><th class="num">Win HP Loss</th><th>vs Heuristic ΔWin (95% CI)</th><th class="num">Unseen (300)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage2 Random</td><td class="num">25.4%</td><td class="num">53.5%</td><td class="num">8.7%</td><td class="num">4.7%</td><td class="num">27.76</td><td>-43.8% [-48.2%, -39.4%]</td><td class="num">40.3%</td></tr>
+            <tr><td>Stage2 Heuristic</td><td class="num">69.2%</td><td class="num">89.5%</td><td class="num">68.7%</td><td class="num">42.7%</td><td class="num">20.53</td><td>0.0%</td><td class="num">82.3%</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s=0)</td><td class="num">84.8%</td><td class="num">99.5%</td><td class="num">86.7%</td><td class="num">63.3%</td><td class="num">18.96</td><td>+15.6% [+12.2%, +19.2%]</td><td class="num">89.3%</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s=1)</td><td class="num">89.8%</td><td class="num">98.5%</td><td class="num">92.0%</td><td class="num">76.0%</td><td class="num">19.76</td><td>+20.6% [+16.8%, +24.4%]</td><td class="num">91.3%</td></tr>
+            <tr class="highlight"><td>Stage2 PPO <code>hp_penalty</code> (s=2)</td><td class="num">90.4%</td><td class="num">99.0%</td><td class="num">92.7%</td><td class="num">76.7%</td><td class="num">20.44</td><td>+21.2% [+17.6%, +25.0%]</td><td class="num">93.3%</td></tr>
+            <tr class="highlight"><td>Stage2 PPO <code>sparse</code> (s=0, dev best)</td><td class="num">88.2%</td><td class="num">99.0%</td><td class="num">91.3%</td><td class="num">70.7%</td><td class="num">20.77</td><td>+19.0% [+15.4%, +22.8%]</td><td class="num">93.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        On the 300-fight <code>unseen_encounters</code> split, Stage 2 PPO achieved <strong>93.3%–98.3%</strong> on the never-seen Elite <code>BYRDONIS_ELITE</code> (Heuristic: 70.0%) and up to <strong>75.0%</strong> on the never-seen Boss <code>VANTOM_BOSS</code> (Heuristic: 56.7%). Step through our real <code>THE_KIN_BOSS</code> (seed <code>20365</code>) fight below — zero hardcoded combos, pure learned synergy:
+      </p>
+      <div class="widget-slot" data-slot="s2-replay"></div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s2-ch5"><span class="ch-num">Stage 2 · Section 05</span>Stage 2 ONNX Package &amp; Sub-Millisecond Latency</h2>
+      <p>
+        The dev-selected checkpoint (<code>stage2_ppo_sparse_s0</code>, <code>dev=92.9%</code>) exported cleanly to <code>experiments/stage2_model_package/</code> (1.4 MB ONNX, 13 structured input tensors). Across 120 real Stage 2 snapshots: <code>max_prob_diff = 4.77e-7</code>, <strong>100% Top-1 &amp; Top-3 ranking parity</strong>, and CPU latency of <strong>0.153 ms P50 / 0.214 ms P95</strong> (700× faster than the 150 ms live overlay budget).
+      </p>
+      </div>
       </section>
 
       <!-- ==================== VIEW: PLAYBOOK ==================== -->
       <section class="wiki-view" data-view="playbook">
+      <div class="lang-pane" data-lang="zh">
       <h2 id="pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>调参起点：一开始那些超参数是怎么设定的？</h2>
       <p>
         如果你刚接触强化学习，看到代码里一堆数字（<code>lr=3e-4</code>、<code>gamma=0.995</code>、<code>clip=0.2</code>、<code>num_envs=8</code>）往往会一脸懵：“这些数字是炼丹猜出来的吗？”其实大部分初始值都有非常清晰的工程直觉，按下面这套起点设，90% 的离散动作卡牌任务第一次就能跑通：
@@ -2663,20 +3058,100 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           每次导出自动在 120 份真实快照上跑 PyTorch vs ONNX Runtime 校验（要求 <code>max_prob_diff &lt; 1e-4</code>，实测仅 <code>4.77e-7</code>，Top-1 / Top-3 排序 <strong>100% 一致</strong>），并把 25 份输入快照、期望 Top-3 概率与 SHA-256 校验值打进模型包，供 Stage 3 的 C# 客户端做单元测试一比特不差地对齐。
         </li>
       </ol>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>Initial Hyperparameters: How Do You Pick Starting Values?</h2>
+      <p>
+        If you are new to RL, PPO configs can look like black magic. In practice, every initial value has concrete first-principles reasoning:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Hyperparameter</th><th>Our Starting Choice</th><th>Why? (Intuition for Beginners)</th><th>Signal to Tune It</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>batch_size</code></td><td><code>8 × 256 = 2,048</code><br /><small><code>minibatch = 256</code></small></td><td>A combat lasts 15–35 steps, so 2,048 steps covers ~60–120 full fights — low enough variance without going stale for On-Policy updates.</td><td>Noisy returns → 4,096; slow iterations → keep 2,048.</td></tr>
+            <tr><td><code>lr</code> &amp; Adam</td><td><code>3e-4 → 2e-5</code>, <code>eps=1e-5</code></td><td>Classic PPO sweet spot for small MLPs/Attention; linear annealing prevents late-stage oscillation.</td><td><code>approx_kl &gt; 0.04</code> → halve lr.</td></tr>
+            <tr><td><code>gamma</code></td><td>S1: <code>0.99</code> · S2: <code>0.995</code></td><td>In a 40-step Boss fight, <code>0.99^40 = 0.67</code> vs <code>0.995^40 = 0.82</code> — Turn-1 setup cards keep strong credit.</td><td>Longer fights → <code>0.995–0.999</code>.</td></tr>
+            <tr><td><code>clip_coef</code> / <code>vf_coef</code></td><td><code>0.2</code> / <code>0.5</code></td><td>Caps per-update policy ratio to <code>[0.8×, 1.2×]</code>; <code>0.5</code> keeps Critic gradients from overwhelming shared embeddings.</td><td><code>clipfrac &gt; 30%</code> → lower lr.</td></tr>
+            <tr><td><code>ent_coef</code></td><td>S1: <code>0.015→0.003</code><br />S2: <code>0.020→0.004</code></td><td>Larger card/potion pools need stronger early exploration, then decay into sharp lethal execution.</td><td>Entropy &lt; 0.1 early → raise initial coef.</td></tr>
+            <tr><td><code>hp_penalty_coef</code> (α)</td><td>S1: <code>0.80</code> · S2: <code>0.35</code></td><td>Always keep 1-HP survival far above defeat (<code>-1.0</code>). Lower α in Stage 2 so Boss win rate always comes first.</td><td>HP drops but win rate dips → lower α.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <blockquote class="teal">
+        <p><strong>Golden Tuning Order:</strong> ① Mask &amp; gradient zero-leakage checks → ② Reward scale in <code>[-1, +1]</code> with no loopholes → ③ Exact <code>terminated/truncated</code> bootstrapping → ④ <code>lr</code> &amp; <code>ent_coef</code> → ⑤ Model capacity.</p>
+      </blockquote>
+
+      <hr class="ornament" />
+
+      <h2 id="en-pb-debug"><span class="ch-num">RL Engineering Playbook · 02</span>Debugging Broken Loss &amp; Training (Real Pitfalls + Field Guide)</h2>
+      <p>
+        Unlike supervised learning, <strong>raw <code>pg_loss</code> magnitude means very little in RL</strong> because the data distribution shifts every update. Watch <code>dev</code> win rate, <code>explained_var</code>, <code>approx_kl</code>, and <code>entropy</code> instead.
+      </p>
+      <ol>
+        <li><strong>Real Bug #1 — Stage 1 EV collapse &amp; HP drift at 100% win rate:</strong> Once nearly every combat returned <code>+1.0</code>, return variance vanished. Adding <code>hp_penalty</code> restored smooth variance and lifted EV from <code>~0.55</code> to <code>~0.85</code>.</li>
+        <li><strong>Real Bug #2 — SB3 <code>MaskablePPO</code> illegal actions under 4-thread eval:</strong> SB3 stores <code>action_dist</code> mutably on the policy. Wrapping predict with <code>threading.Lock()</code> fixed it and confirmed the concurrency win of our stateless architecture.</li>
+        <li><strong>Real Safeguard #3 — Auditing 90–100% win rates:</strong> Always run random stress tests + mathematical invariance assertions before training, and manually inspect full Boss turn logs afterward to verify zero simulator exploits.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Symptom in Logs</th><th>Most Likely Cause</th><th>First Fix to Try</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Win rate stuck at random baseline</td><td>Flipped mask / reward sign / GAE indexing bug</td><td>Run 10-second 5-check REINFORCE sanity test on one encounter.</td></tr>
+            <tr><td><code>approx_kl &gt; 0.05</code>, win rate crashes</td><td>Too-high <code>lr</code> or unnormalized outlier feature</td><td>Clip features to <code>[-5, 5]</code>, halve <code>lr</code>, enable <code>target_kl=0.03</code> early stop.</td></tr>
+            <tr><td><code>entropy &lt; 0.1</code> early (collapse)</td><td>Low <code>ent_coef</code> or loud policy head init</td><td>Use <code>orthogonal_(gain=0.01)</code> on scorer head and raise <code>ent_coef</code> to <code>0.02</code>.</td></tr>
+            <tr><td><code>v_loss</code> explodes or <code>ev ≤ 0</code></td><td>Mixed <code>terminated</code>/<code>truncated</code> or unclipped Critic</td><td>Verify terminal bootstrap = <code>0</code> and truncated bootstrap uses pre-reset obs.</td></tr>
+            <tr><td>High <code>dev</code>, collapsing <code>unseen</code></td><td>Tiny seed pool or leaked encounter/monster IDs</td><td>Use 900K training seeds and strip all monster/encounter name IDs.</td></tr>
+            <tr><td>Rising truncations or intentional suicide</td><td>Reward hacking (e.g. per-card reward or excessive HP penalty)</td><td>Keep intermediate reward = <code>0</code>; keep 1-HP win &gt;&gt; <code>-1.0</code> loss.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-pb-split"><span class="ch-num">RL Engineering Playbook · 03</span>Why On-Policy RL Still Needs Train / Dev / Test / Unseen Splits</h2>
+      <p>
+        Even though RL generates data online, policies can still overfit fixed RNG deals or memorize specific monsters. We enforce four strictly disjoint splits:
+      </p>
+      <ul>
+        <li><strong><code>train</code>:</strong> 900K+ seeds on seen encounters; Stage 2 intentionally oversamples hard rooms (<strong>45% Monster / 30% Elite / 25% Boss</strong>) so the model does not waste 90% of compute on easy hallway fights.</li>
+        <li><strong><code>dev</code> (200 / 240 fights):</strong> Used exclusively during training to tune hyperparameters and pick <code>best.pt</code>.</li>
+        <li><strong><code>test</code> (500 fights):</strong> Locked blind exam with pre-frozen decks, relics, potions, and starting HP so every policy is compared via paired 95% Bootstrap CIs on identical combats.</li>
+        <li><strong><code>unseen_encounters</code> (300 fights):</strong> Held-out Monsters plus a never-seen Elite (<code>BYRDONIS_ELITE</code>) and Boss (<code>VANTOM_BOSS</code>) to measure true zero-shot generalization.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-pb-infer"><span class="ch-num">RL Engineering Playbook · 04</span>Online Inference Pipeline &amp; 5 Concrete Optimizations</h2>
+      <p>
+        End-to-end live path: <code>Snapshot (snapshot_id) → Protocol &amp; Overflow Check → Pure-Arithmetic Encoding → ONNX Runtime CPU → Mask &amp; Softmax → Top-3 Policy Preferences</code>.
+      </p>
+      <ol>
+        <li><strong>Zero Python/PyTorch/GPU at Runtime:</strong> Export pure <code>model.onnx</code> (296 KB for Stage 1, 1.4 MB for Stage 2) with <code>-1e9</code> masking and Softmax baked into the graph.</li>
+        <li><strong>Single-Thread Pinning (<code>intra_op = 1, inter_op = 1</code>):</strong> For compact 50K–344K networks, multi-thread pool synchronization costs more than the matmuls themselves. Pinning to 1 thread drops CPU latency to <strong>0.072 ms P95 (Stage 1)</strong> and <strong>0.214 ms P95 (Stage 2)</strong> — 700× faster than the 150 ms UX budget.</li>
+        <li><strong>10-Step Startup Warmup:</strong> Absorbs first-run graph optimization and arena allocation before the player enters Turn 1.</li>
+        <li><strong><code>snapshot_id</code> Stale-Advice Guard:</strong> Immediately clears recommendations on any card play, disconnect, or combat transition; halts gracefully on unsupported mechanics or candidate overflow.</li>
+        <li><strong>120-Snapshot Cross-Runtime Gate:</strong> Every export verifies PyTorch vs ONNX Runtime parity (<code>max_prob_diff = 4.77e-7</code>, 100% Top-3 match) and bundles <code>test_cases.json</code> + SHA-256 for Stage 3 C# unit tests.</li>
+      </ol>
+      </div>
       </section>
 
       <!-- ==================== VIEW: GLOSSARY ==================== -->
       <section class="wiki-view" data-view="glossary">
-        <h2 id="glossary-top"><span class="ch-num">Glossary · 速查词典</span>STS2 游戏机制 &amp; RL 核心术语速查表</h2>
-        <p>
+        <h2 id="glossary-top"><span class="ch-num" id="gloss-kicker">Glossary · 速查词典</span><span id="gloss-title">STS2 游戏机制 &amp; RL 核心术语速查表</span></h2>
+        <p id="gloss-sub">
           支持实时关键词搜索与分类筛选；在任意教程正文里，把鼠标悬停（Hover）到带虚线下划线的词条上也会直接弹出相同的解释卡片。
         </p>
         <div class="glossary-controls">
           <input class="glossary-search" id="glossary-search" type="search" placeholder="搜索机制、卡牌、遗物、药水或 RL 术语（如 Slippery、PrimalForce、GAE、KL）..." />
           <div class="seg-group" id="glossary-filters">
-            <button class="seg-btn active teal" data-filter="all" type="button">全部</button>
-            <button class="seg-btn" data-filter="game" type="button">STS2 游戏机制/卡牌</button>
-            <button class="seg-btn" data-filter="rl" type="button">RL 算法与指标</button>
+            <button class="seg-btn active teal" data-filter="all" id="gf-all" type="button">全部</button>
+            <button class="seg-btn" data-filter="game" id="gf-game" type="button">STS2 游戏机制/卡牌</button>
+            <button class="seg-btn" data-filter="rl" id="gf-rl" type="button">RL 算法与指标</button>
           </div>
         </div>
         <div class="glossary-grid" id="glossary-grid"></div>
@@ -2684,11 +3159,11 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
       <nav class="pager" id="wiki-pager" aria-label="章节翻页">
         <button class="pager-btn prev" id="pager-prev" type="button">
-          <span class="dir">← 上一篇</span>
+          <span class="dir" id="pager-prev-dir">← 上一篇</span>
           <span class="lbl" id="pager-prev-lbl"></span>
         </button>
         <button class="pager-btn next" id="pager-next" type="button">
-          <span class="dir">下一篇 →</span>
+          <span class="dir" id="pager-next-dir">下一篇 →</span>
           <span class="lbl" id="pager-next-lbl"></span>
         </button>
       </nav>
@@ -2696,14 +3171,150 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
   </div>
 
   <script>
-    // 1. Multi-view Tabbed Navigation + Dynamic Contextual TOC + Reading Progress
-    const VIEW_ORDER = [
-      { id: "overview", label: "总览 · 路线图" },
-      { id: "stage1", label: "Stage 1 · 最小闭环" },
-      { id: "stage2", label: "Stage 2 · 复杂战斗" },
-      { id: "playbook", label: "RL 工程实战手册" },
-      { id: "glossary", label: "术语速查表" },
-    ];
+    // ==================== 0. I18N STRINGS & STATE ====================
+    const UI_STR = {
+      zh: {
+        docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
+        brand: "STS2 AI Companion · RL 实战手记",
+        topStatus: "Wiki · Stage 1–2 已完成 / 共 4 阶段",
+        langBtn: "EN",
+        themeLight: "切换浅色",
+        themeDark: "切换深色",
+        copy: "复制",
+        copied: "已复制",
+        prevDir: "← 上一篇",
+        nextDir: "下一篇 →",
+        views: [
+          { id: "overview", label: "总览 · 路线图" },
+          { id: "stage1", label: "Stage 1 · 最小闭环" },
+          { id: "stage2", label: "Stage 2 · 复杂战斗" },
+          { id: "playbook", label: "RL 工程实战手册" },
+          { id: "glossary", label: "术语速查表" },
+        ],
+        maskTitle: "交互实验 4.2 · 动作掩码（Action Mask）与 Softmax 实验室",
+        maskNote: '试着勾选/取消左侧复选框（模拟某张牌能量不足或该槽位为填充位），或者拖动任意候选的 <code>raw_logit</code>。你会看到：被屏蔽槽位即使原始分数高达 <code>+5.0</code>，在经由 <code>-1e9</code> 掩码后概率依然精确为 <strong>0.0%</strong>，且不会扰动其他合法动作的相对比例。',
+        maskLabels: [
+          "Bash → 甲虫#1 (2费)",
+          "Strike → 甲虫#1 (1费)",
+          "Strike → 爬虫#2 (1费)",
+          "Defend (1费)",
+          "End Turn",
+          "[填充槽位 #5 · 无效]",
+        ],
+        rewardTitle: "交互实验 8.1 · 掉血惩罚奖励函数调参器",
+        lblAlpha: '惩罚系数 α (<code>hp_penalty_coef</code>)',
+        lblHpLoss: '本场掉血 <code>hp_loss</code> (最大 79)',
+        lblRwWin: "当前获胜奖励 R<sub>win</sub>",
+        lblRw1hp: "1 血险胜奖励 (hp_loss=79)",
+        lblRwGap: "1 血险胜 − 战败(-1.0) 安全边际",
+        rwWarn0: "α = 0 退化为纯胜负 sparse 奖励：剩 80 血和剩 1 血奖励完全相同，胜率饱和后模型不再优化省血。",
+        rwWarnDanger: "⚠️ 危险区！惩罚系数过高，残血险胜的回报接近甚至低于战败(-1.0)，可能诱发模型「宁可死也不愿拖下去掉血」的奖励黑客行为。",
+        rwWarnSafe: (a, gap, per10) => `安全且有效：当前 α=${a} 下，哪怕 1 血险胜也比战败高出 ${gap}，且每省下 10 点血可直接多拿 +${per10} 终局奖励。`,
+        s1Title: "交互实验 8.3 · 真实对局逐回合回放（OVERGROWTH_CRAWLERS · seed 2009）",
+        s1BtnPpo: "PPO hp_penalty（第 6 回合 58/80 胜）",
+        s1BtnHeur: "Heuristic 规则（第 9 回合 0/80 败）",
+        s1PlayerLbl: "铁甲战士（Player）",
+        s1EnemyLbl: "敌方阵营（Enemies）",
+        prevStep: "← 上一步",
+        nextStep: "下一步 →",
+        blkLbl: "格挡",
+        engLbl: "能量",
+        potLbl: "药水",
+        actPrefix: "本回合操作：",
+        s2ActPrefix: "本阶段关键操作：",
+        stageFmt: (i, n) => `阶段 ${i} / ${n}`,
+        s2Title: "交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）",
+        s2BtnPpo: "Stage2 PPO（6 回合 52/62 胜 · 仅掉 10 血）",
+        s2BtnHeur: "Stage2 Heuristic（9 回合 0/62 败）",
+        s2PlayerLbl: "铁甲战士（62/80 残血开局）",
+        s2EnemyLbl: "Boss 阵营（The Kin）",
+        glossKicker: "Glossary · 速查词典",
+        glossTitle: "STS2 游戏机制 & RL 核心术语速查表",
+        glossSub: "支持实时关键词搜索与分类筛选；在任意教程正文里，把鼠标悬停（Hover）到带虚线下划线的词条上也会直接弹出相同的解释卡片。",
+        glossSearch: "搜索机制、卡牌、遗物、药水或 RL 术语（如 Slippery、PrimalForce、GAE、KL）...",
+        gfAll: "全部",
+        gfGame: "STS2 游戏机制/卡牌",
+        gfRl: "RL 算法与指标",
+        glossEmpty: "没有找到匹配的词条，试试换一个关键词。",
+      },
+      en: {
+        docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
+        brand: "STS2 AI Companion · RL Wiki",
+        topStatus: "Wiki · Stages 1–2 Done / 4 Total",
+        langBtn: "中文",
+        themeLight: "Light",
+        themeDark: "Dark",
+        copy: "Copy",
+        copied: "Copied",
+        prevDir: "← Previous",
+        nextDir: "Next →",
+        views: [
+          { id: "overview", label: "Overview" },
+          { id: "stage1", label: "Stage 1 · Minimal Loop" },
+          { id: "stage2", label: "Stage 2 · Complex Combat" },
+          { id: "playbook", label: "RL Playbook" },
+          { id: "glossary", label: "Glossary" },
+        ],
+        maskTitle: "Interactive 4.2 · Action Mask & Softmax Playground",
+        maskNote: 'Toggle the checkboxes on the left (simulating unaffordable cards or padded slots) or drag any <code>raw_logit</code>. Notice that masked slots stay at exact <strong>0.0%</strong> probability via <code>-1e9</code> even with a raw logit of <code>+5.0</code>, without distorting valid action probabilities.',
+        maskLabels: [
+          "Bash → Beetle#1 (2E)",
+          "Strike → Beetle#1 (1E)",
+          "Strike → Crawler#2 (1E)",
+          "Defend (1E)",
+          "End Turn",
+          "[Padded Slot #5 · Invalid]",
+        ],
+        rewardTitle: "Interactive 8.1 · HP-Penalty Reward Explorer",
+        lblAlpha: 'Penalty Coef α (<code>hp_penalty_coef</code>)',
+        lblHpLoss: 'Combat HP Lost <code>hp_loss</code> (max 79)',
+        lblRwWin: "Current Win Reward R<sub>win</sub>",
+        lblRw1hp: "1-HP Survival Reward (loss=79)",
+        lblRwGap: "1-HP Win − Loss(-1.0) Safety Margin",
+        rwWarn0: "α = 0 reduces to sparse win/loss reward: finishing at 80 HP or 1 HP gives identical reward, so HP preservation stops optimizing once win rate saturates.",
+        rwWarnDanger: "⚠️ Danger zone! Penalty is too high — surviving at 1 HP approaches or falls below defeat (-1.0), risking reward hacking where the agent prefers dying early.",
+        rwWarnSafe: (a, gap, per10) => `Safe & effective: at α=${a}, even 1-HP survival beats defeat by +${gap}, while every 10 HP saved adds +${per10} terminal reward.`,
+        s1Title: "Interactive 8.3 · Real Combat Replay (OVERGROWTH_CRAWLERS · seed 2009)",
+        s1BtnPpo: "PPO hp_penalty (Turn 6 Win · 58/80 HP)",
+        s1BtnHeur: "Heuristic Baseline (Turn 9 Loss · 0/80 HP)",
+        s1PlayerLbl: "Ironclad (Player)",
+        s1EnemyLbl: "Enemies",
+        prevStep: "← Prev",
+        nextStep: "Next →",
+        blkLbl: "Block",
+        engLbl: "Energy",
+        potLbl: "Potions",
+        actPrefix: "Turn Play: ",
+        s2ActPrefix: "Key Play: ",
+        stageFmt: (i, n) => `Step ${i} / ${n}`,
+        s2Title: "Interactive S2.4 · Real Boss Fight Replay (THE_KIN_BOSS · seed 20365)",
+        s2BtnPpo: "Stage2 PPO (Turn 6 Win · 52/62 HP)",
+        s2BtnHeur: "Stage2 Heuristic (Turn 9 Loss · 0/62 HP)",
+        s2PlayerLbl: "Ironclad (62/80 chipped start)",
+        s2EnemyLbl: "Boss Encounter (The Kin)",
+        glossKicker: "Glossary · Quick Reference",
+        glossTitle: "STS2 Game Mechanics & RL Terminology",
+        glossSub: "Search or filter by category below. Anywhere inside the Wiki, hovering a dotted-underlined term pops up the same reference card.",
+        glossSearch: "Search mechanics, cards, relics, potions, or RL terms (e.g. Slippery, PrimalForce, GAE, KL)...",
+        gfAll: "All",
+        gfGame: "STS2 Mechanics / Cards",
+        gfRl: "RL Concepts & Metrics",
+        glossEmpty: "No matching entries found. Try another keyword.",
+      },
+    };
+
+    function detectInitialLang() {
+      const p = new URLSearchParams(window.location.search).get("lang");
+      if (p === "en" || p === "zh") return p;
+      try {
+        const saved = localStorage.getItem("sts2_wiki_lang");
+        if (saved === "en" || saved === "zh") return saved;
+      } catch (_) {}
+      return "zh";
+    }
+    let currentLang = detectInitialLang();
+
+    // ==================== 1. MULTI-VIEW NAVIGATION & DYNAMIC TOC ====================
     const progressBar = document.getElementById("progress-bar");
     const heroWrap = document.getElementById("hero-wrap");
     const tocList = document.getElementById("toc-list");
@@ -2719,18 +3330,42 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     let activeTocLinks = [];
     let activeHeadings = [];
 
+    function viewOrder() {
+      return UI_STR[currentLang].views;
+    }
+
+    function moveWidgetsToActiveLang(lang) {
+      const map = [
+        ["mask", "widget-mask"],
+        ["reward", "widget-reward"],
+        ["s1-replay", "widget-s1-replay"],
+        ["s2-replay", "widget-s2-replay"],
+      ];
+      map.forEach(([slotName, widgetId]) => {
+        const widget = document.getElementById(widgetId);
+        const slot = document.querySelector(`.lang-pane[data-lang="${lang}"] .widget-slot[data-slot="${slotName}"]`);
+        if (widget && slot && widget.parentElement !== slot) {
+          slot.appendChild(widget);
+        }
+      });
+    }
+
     function rebuildToc(viewId) {
       const sec = document.querySelector(`.wiki-view[data-view="${viewId}"]`);
-      const meta = VIEW_ORDER.find((v) => v.id === viewId);
-      tocTitle.textContent = meta ? meta.label : "本页目录";
+      const meta = viewOrder().find((v) => v.id === viewId);
+      tocTitle.textContent = meta ? meta.label : (currentLang === "en" ? "On This Page" : "本页目录");
       tocList.innerHTML = "";
-      activeHeadings = sec ? Array.from(sec.querySelectorAll("h2[id]")) : [];
+      let root = sec;
+      if (sec) {
+        const pane = sec.querySelector(`.lang-pane[data-lang="${currentLang}"]`);
+        if (pane) root = pane;
+      }
+      activeHeadings = root ? Array.from(root.querySelectorAll("h2[id]")) : [];
       activeTocLinks = [];
       activeHeadings.forEach((h) => {
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = "#" + h.id;
-        // Strip the small .ch-num kicker for crisp sidebar readability
         const clone = h.cloneNode(true);
         const kicker = clone.querySelector(".ch-num");
         if (kicker) kicker.remove();
@@ -2742,25 +3377,27 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     }
 
     function updatePager(viewId) {
-      const idx = VIEW_ORDER.findIndex((v) => v.id === viewId);
+      const order = viewOrder();
+      const idx = order.findIndex((v) => v.id === viewId);
       if (idx > 0) {
         pagerPrev.classList.remove("empty");
-        pagerPrevLbl.textContent = VIEW_ORDER[idx - 1].label;
-        pagerPrev.dataset.target = VIEW_ORDER[idx - 1].id;
+        pagerPrevLbl.textContent = order[idx - 1].label;
+        pagerPrev.dataset.target = order[idx - 1].id;
       } else {
         pagerPrev.classList.add("empty");
       }
-      if (idx >= 0 && idx < VIEW_ORDER.length - 1) {
+      if (idx >= 0 && idx < order.length - 1) {
         pagerNext.classList.remove("empty");
-        pagerNextLbl.textContent = VIEW_ORDER[idx + 1].label;
-        pagerNext.dataset.target = VIEW_ORDER[idx + 1].id;
+        pagerNextLbl.textContent = order[idx + 1].label;
+        pagerNext.dataset.target = order[idx + 1].id;
       } else {
         pagerNext.classList.add("empty");
       }
     }
 
     function switchView(viewId, scrollToId = null, pushHash = true) {
-      if (!VIEW_ORDER.some((v) => v.id === viewId)) viewId = "overview";
+      const order = viewOrder();
+      if (!order.some((v) => v.id === viewId)) viewId = "overview";
       activeView = viewId;
       viewSections.forEach((s) => s.classList.toggle("active", s.dataset.view === viewId));
       tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === viewId));
@@ -2774,7 +3411,6 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           history.replaceState(null, "", newHash);
         }
       }
-
       if (scrollToId) {
         const target = document.getElementById(scrollToId);
         if (target) {
@@ -2791,7 +3427,6 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - doc.clientHeight);
       progressBar.style.width = ((doc.scrollTop / maxScroll) * 100).toFixed(2) + "%";
-
       let activeIdx = 0;
       const y = window.scrollY + 140;
       for (let i = 0; i < activeHeadings.length; i++) {
@@ -2800,75 +3435,63 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       activeTocLinks.forEach((a, i) => a.classList.toggle("active", i === activeIdx));
     }
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.tab));
-    });
+    tabButtons.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.tab)));
     document.querySelectorAll("[data-jump]").forEach((el) => {
       el.addEventListener("click", () => switchView(el.getAttribute("data-jump")));
     });
-    pagerPrev.addEventListener("click", () => {
-      if (pagerPrev.dataset.target) switchView(pagerPrev.dataset.target);
-    });
-    pagerNext.addEventListener("click", () => {
-      if (pagerNext.dataset.target) switchView(pagerNext.dataset.target);
-    });
+    pagerPrev.addEventListener("click", () => { if (pagerPrev.dataset.target) switchView(pagerPrev.dataset.target); });
+    pagerNext.addEventListener("click", () => { if (pagerNext.dataset.target) switchView(pagerNext.dataset.target); });
 
     function routeFromHash() {
       const raw = (window.location.hash || "").replace(/^#/, "");
-      if (!raw) {
-        switchView("overview", null, false);
-        return;
-      }
-      if (raw.startsWith("view-")) {
-        switchView(raw.slice(5), null, false);
-        return;
-      }
+      if (!raw) { switchView("overview", null, false); return; }
+      if (raw.startsWith("view-")) { switchView(raw.slice(5), null, false); return; }
       const target = document.getElementById(raw);
       if (target) {
         const owner = target.closest(".wiki-view");
-        if (owner) {
-          switchView(owner.dataset.view, raw, false);
-          return;
-        }
+        if (owner) { switchView(owner.dataset.view, raw, false); return; }
       }
       switchView("overview", null, false);
     }
     window.addEventListener("hashchange", routeFromHash);
     window.addEventListener("scroll", updateScrollUI, { passive: true });
-    routeFromHash();
 
-    // 2. Theme toggle
+    // ==================== 2. THEME & COPY BUTTONS ====================
     const themeBtn = document.getElementById("theme-toggle");
+    function updateThemeLabel() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const s = UI_STR[currentLang];
+      themeBtn.textContent = dark ? s.themeLight : s.themeDark;
+    }
     themeBtn.addEventListener("click", () => {
       const dark = document.documentElement.getAttribute("data-theme") === "dark";
       document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
-      themeBtn.textContent = dark ? "切换深色" : "切换浅色";
+      updateThemeLabel();
     });
 
-    // 3. Copy code buttons
     document.querySelectorAll(".copy-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const code = btn.closest(".code-wrap").querySelector("pre").innerText;
         navigator.clipboard?.writeText(code).then(() => {
-          const old = btn.textContent;
-          btn.textContent = "已复制";
-          setTimeout(() => (btn.textContent = old), 1200);
+          btn.textContent = UI_STR[currentLang].copied;
+          setTimeout(() => (btn.textContent = UI_STR[currentLang].copy), 1200);
         });
       });
     });
 
-    // 4. Interactive Action-Mask & Softmax Playground
+    // ==================== 3. ACTION MASK PLAYGROUND ====================
     const maskItems = [
-      { label: "Bash → 甲虫#1 (2费)", mask: true, logit: 4.2 },
-      { label: "Strike → 甲虫#1 (1费)", mask: true, logit: 1.4 },
-      { label: "Strike → 爬虫#2 (1费)", mask: true, logit: 0.2 },
-      { label: "Defend (1费)", mask: true, logit: -0.6 },
-      { label: "End Turn", mask: true, logit: -2.0 },
-      { label: "[填充槽位 #5 · 无效]", mask: false, logit: 5.0 },
+      { mask: true, logit: 4.2 },
+      { mask: true, logit: 1.4 },
+      { mask: true, logit: 0.2 },
+      { mask: true, logit: -0.6 },
+      { mask: true, logit: -2.0 },
+      { mask: false, logit: 5.0 },
     ];
     const maskHost = document.getElementById("mask-playground");
 
     function renderMaskPlayground() {
+      const labels = UI_STR[currentLang].maskLabels;
       const maskedLogits = maskItems.map((it) => (it.mask ? it.logit : -1e9));
       const maxL = Math.max(...maskedLogits);
       const exps = maskedLogits.map((l) => (l <= -1e8 ? 0 : Math.exp(l - maxL)));
@@ -2880,21 +3503,17 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           const row = document.createElement("div");
           row.className = "mask-row";
           row.innerHTML = `
-            <input type="checkbox" ${it.mask ? "checked" : ""} aria-label="合法掩码" />
-            <span style="font-weight:600;">${it.label}</span>
-            <input class="hide-sm" type="range" min="-4" max="5" step="0.1" value="${it.logit}" aria-label="原始 logit" />
-            <span class="hide-sm" style="font-family:var(--mono);font-size:12px;text-align:right;"></span>
+            <input type="checkbox" ${it.mask ? "checked" : ""} aria-label="mask" />
+            <span class="m-lbl" style="font-weight:600;"></span>
+            <input class="hide-sm" type="range" min="-4" max="5" step="0.1" value="${it.logit}" aria-label="raw logit" />
+            <span class="hide-sm m-logit" style="font-family:var(--mono);font-size:12px;text-align:right;"></span>
             <div class="prob-track"><div class="prob-fill"></div></div>
-            <span style="font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:right;"></span>
+            <span class="m-prob" style="font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:right;"></span>
           `;
           const cb = row.querySelector('input[type="checkbox"]');
           const rng = row.querySelector('input[type="range"]');
           cb.addEventListener("change", () => {
-            // Prevent unchecking all items
-            if (!cb.checked && maskItems.filter((x) => x.mask).length <= 1) {
-              cb.checked = true;
-              return;
-            }
+            if (!cb.checked && maskItems.filter((x) => x.mask).length <= 1) { cb.checked = true; return; }
             maskItems[idx].mask = cb.checked;
             renderMaskPlayground();
           });
@@ -2905,153 +3524,76 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           maskHost.appendChild(row);
         });
       }
-
       Array.from(maskHost.children).forEach((row, idx) => {
         const it = maskItems[idx];
         const p = probs[idx];
         row.classList.toggle("masked", !it.mask);
-        const spans = row.querySelectorAll("span");
-        spans[1].textContent = it.mask ? it.logit.toFixed(1) : "-1e9";
+        row.querySelector(".m-lbl").textContent = labels[idx];
+        row.querySelector(".m-logit").textContent = it.mask ? it.logit.toFixed(1) : "-1e9";
         row.querySelector(".prob-fill").style.width = (p * 100).toFixed(1) + "%";
-        spans[2].textContent = (p * 100).toFixed(1) + "%";
+        row.querySelector(".m-prob").textContent = (p * 100).toFixed(1) + "%";
       });
     }
-    renderMaskPlayground();
 
-    // 5. Interactive Reward Explorer
+    // ==================== 4. REWARD EXPLORER ====================
     const alphaSlider = document.getElementById("alpha-slider");
     const hpSlider = document.getElementById("hploss-slider");
     function updateRewardExplorer() {
+      const s = UI_STR[currentLang];
       const a = parseFloat(alphaSlider.value);
       const loss = parseInt(hpSlider.value, 10);
       const rWin = 1.0 - a * (loss / 80.0);
       const r1hp = 1.0 - a * (79 / 80.0);
       const gap = r1hp - (-1.0);
-
       document.getElementById("alpha-val").textContent = a.toFixed(2);
       document.getElementById("hploss-val").textContent = `${loss} HP`;
       document.getElementById("rw-win").textContent = (rWin >= 0 ? "+" : "") + rWin.toFixed(2);
       document.getElementById("rw-1hp").textContent = (r1hp >= 0 ? "+" : "") + r1hp.toFixed(2);
       document.getElementById("rw-gap").textContent = (gap >= 0 ? "+" : "") + gap.toFixed(2);
-
       const warn = document.getElementById("rw-warning");
-      if (a === 0) {
-        warn.textContent = "α = 0 退化为纯胜负 sparse 奖励：剩 80 血和剩 1 血奖励完全相同，胜率饱和后模型不再优化省血。";
-      } else if (gap <= 0.1) {
-        warn.textContent = "⚠️ 危险区！惩罚系数过高，残血险胜的回报接近甚至低于战败(-1.0)，可能诱发模型「宁可死也不愿拖下去掉血」的奖励黑客行为。";
-      } else {
-        warn.textContent = `安全且有效：当前 α=${a.toFixed(2)} 下，哪怕 1 血险胜也比战败高出 ${gap.toFixed(2)}，且每省下 10 点血可直接多拿 +${(a * 10 / 80).toFixed(3)} 终局奖励。`;
-      }
+      if (a === 0) warn.textContent = s.rwWarn0;
+      else if (gap <= 0.1) warn.textContent = s.rwWarnDanger;
+      else warn.textContent = s.rwWarnSafe(a.toFixed(2), gap.toFixed(2), (a * 10 / 80).toFixed(3));
     }
     alphaSlider.addEventListener("input", updateRewardExplorer);
     hpSlider.addEventListener("input", updateRewardExplorer);
-    updateRewardExplorer();
 
-    // 6. Interactive Combat Replay Viewer (Real logs from OVERGROWTH_CRAWLERS seed=2009)
+    // ==================== 5. STAGE 1 COMBAT REPLAY ====================
     const REPLAYS = {
-      ppo: [
-        {
-          round: "Round 1（开局）", hp: 80, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 40, max: 40, note: "准备施加 Shrink" },
-            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "即将成长/进攻" }
-          ],
-          action: "打出 3× Strike 全砸向 Shrinker Beetle（40 → 22 HP），结束回合",
-          note: "关键决策：本回合仅有 4 点入伤，战后燃烧之血能回 6 血。PPO 拒绝交防御，直接把 3 费全灌在威胁最大的 Shrinker Beetle 身上。"
-        },
-        {
-          round: "Round 2", hp: 76, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 22, max: 40, note: "半血" },
-            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }
-          ],
-          action: "Bash (2费) + Strike (1费) 继续集火 Shrinker Beetle（22 → 11 HP）",
-          note: "即便吃到 Shrink 减伤，依然优先压死甲虫并挂上易伤，为下一回合秒杀铺路。"
-        },
-        {
-          round: "Round 3", hp: 69, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 11, max: 40, note: "濒死" },
-            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "准备攻击" }
-          ],
-          action: "2× Strike 斩杀 Shrinker Beetle！最后 1 费顺手打 Defend (+5 格挡)",
-          note: "第 3 回合就彻底拔掉减伤源！并且因为 hp_penalty 奖励，剩下 1 费顺手出防御稳稳省下 5 点血。"
-        },
-        {
-          round: "Round 4", hp: 63, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
-            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "单挑阶段" }
-          ],
-          action: "Bash (2费) 挂易伤 + Strike (1费)（55 → 38 HP）",
-          note: "进入单挑后立刻打 Bash 挂 2 回合易伤，下一回合打击伤害从 6 飙升到 9。"
-        },
-        {
-          round: "Round 5", hp: 52, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
-            { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "易伤状态" }
-          ],
-          action: "3× 易伤 Strike 连打（每张 9 伤，38 → 11 HP）",
-          note: "吃满易伤窗口单回合打掉 27 血，把对手直接推进斩杀线。"
-        },
-        {
-          round: "Round 6（终局）", hp: 58, blk: 0, energy: 0,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
-            { name: "Fuzzy Wurm Crawler", hp: 0, max: 55, note: "已击杀" }
-          ],
-          action: "Bash + Strike 斩杀！燃烧之血回 6 血（52 → 58/80 HP），20 步获胜",
-          note: "整场干净利落仅 6 回合，净掉血 22 点。每一张牌、易伤倍率与回血均经模拟器精确核验。"
-        }
-      ],
-      heur: [
-        {
-          round: "Round 1（开局）", hp: 80, blk: 0, energy: 3,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 40, max: 40, note: "满血" },
-            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }
-          ],
-          action: "先打 Defend (+5 格挡)，再打 2× Strike 砸向 Fuzzy Wurm Crawler（55 → 43）",
-          note: "启发式看到有入伤就机械先防，且按「攻击目标优先」把输出分散到了高血量爬虫身上，放任 Shrinker Beetle 满血存活。"
-        },
-        {
-          round: "Round 2–3", hp: 80, blk: 15, energy: 0,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 36, max: 40, note: "已给玩家挂上 Shrink" },
-            { name: "Fuzzy Wurm Crawler", hp: 43, max: 55, note: "持续叠伤" }
-          ],
-          action: "连续两回合打出 5 张 Defend + 1 张 Strike（只打了 4 点伤害！）",
-          note: "被 Shrink 降攻后每张 Strike 仅剩 4 伤，启发式陷入「只防不攻」的慢性死亡循环。"
-        },
-        {
-          round: "Round 4–6", hp: 55, blk: 10, energy: 0,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 28, max: 40, note: "依然健在" },
-            { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "伤害越来越高" }
-          ],
-          action: "继续每回合 2× Defend + 1× 刮痧攻击，两只怪 6 回合一个都没死",
-          note: "此时 PPO 已经赢完收工满载而归了，而启发式面前的两只怪还剩一半以上血量。"
-        },
-        {
-          round: "Round 7–8", hp: 14, blk: 10, energy: 0,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 24, max: 40, note: "依然健在" },
-            { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "高额爆发" }
-          ],
-          action: "防御彻底挡不住高额合击，血量从 55 → 40 → 14 断崖下跌",
-          note: "这就是为什么单纯「见伤就防」的启发式在 Overgrowth 困难双怪战里胜率只有 0%。"
-        },
-        {
-          round: "Round 9（终局）", hp: 0, blk: 15, energy: 0,
-          enemies: [
-            { name: "Shrinker Beetle", hp: 24, max: 40, note: "存活" },
-            { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "存活" }
-          ],
-          action: "打出 3× Defend (+15 格挡) 依然被破防击杀，34 步战败（0/80 HP）",
-          note: "对比之下，RL 通过与模拟器交互自然学会了「卖血换节奏、优先集火威胁源」这一核心爬塔原则。"
-        }
-      ]
+      zh: {
+        ppo: [
+          { round: "Round 1（开局）", hp: 80, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 40, max: 40, note: "准备施加 Shrink" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "即将成长/进攻" }], action: "打出 3× Strike 全砸向 Shrinker Beetle（40 → 22 HP），结束回合", note: "关键决策：本回合仅有 4 点入伤，战后燃烧之血能回 6 血。PPO 拒绝交防御，直接把 3 费全灌在威胁最大的 Shrinker Beetle 身上。" },
+          { round: "Round 2", hp: 76, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 22, max: 40, note: "半血" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }], action: "Bash (2费) + Strike (1费) 继续集火 Shrinker Beetle（22 → 11 HP）", note: "即便吃到 Shrink 减伤，依然优先压死甲虫并挂上易伤，为下一回合秒杀铺路。" },
+          { round: "Round 3", hp: 69, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 11, max: 40, note: "濒死" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "准备攻击" }], action: "2× Strike 斩杀 Shrinker Beetle！最后 1 费顺手打 Defend (+5 格挡)", note: "第 3 回合就彻底拔掉减伤源！并且因为 hp_penalty 奖励，剩下 1 费顺手出防御稳稳省下 5 点血。" },
+          { round: "Round 4", hp: 63, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "单挑阶段" }], action: "Bash (2费) 挂易伤 + Strike (1费)（55 → 38 HP）", note: "进入单挑后立刻打 Bash 挂 2 回合易伤，下一回合打击伤害从 6 飙升到 9。" },
+          { round: "Round 5", hp: 52, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" }, { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "易伤状态" }], action: "3× 易伤 Strike 连打（每张 9 伤，38 → 11 HP）", note: "吃满易伤窗口单回合打掉 27 血，把对手直接推进斩杀线。" },
+          { round: "Round 6（终局）", hp: 58, blk: 0, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" }, { name: "Fuzzy Wurm Crawler", hp: 0, max: 55, note: "已击杀" }], action: "Bash + Strike 斩杀！燃烧之血回 6 血（52 → 58/80 HP），20 步获胜", note: "整场干净利落仅 6 回合，净掉血 22 点。每一张牌、易伤倍率与回血均经模拟器精确核验。" },
+        ],
+        heur: [
+          { round: "Round 1（开局）", hp: 80, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 40, max: 40, note: "满血" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }], action: "先打 Defend (+5 格挡)，再打 2× Strike 砸向 Fuzzy Wurm Crawler（55 → 43）", note: "启发式看到有入伤就机械先防，且把输出分散到了高血量爬虫身上，放任 Shrinker Beetle 满血存活。" },
+          { round: "Round 2–3", hp: 80, blk: 15, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 36, max: 40, note: "已施加 Shrink" }, { name: "Fuzzy Wurm Crawler", hp: 43, max: 55, note: "持续叠伤" }], action: "连续两回合打出 5 张 Defend + 1 张 Strike（只打了 4 点伤害！）", note: "被 Shrink 降攻后每张 Strike 仅剩 4 伤，启发式陷入「只防不攻」的慢性死亡循环。" },
+          { round: "Round 4–6", hp: 55, blk: 10, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 28, max: 40, note: "依然健在" }, { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "伤害越来越高" }], action: "继续每回合 2× Defend + 1× 刮痧攻击，两只怪 6 回合一个都没死", note: "此时 PPO 已经赢完收工满载而归了，而启发式面前的两只怪还剩一半以上血量。" },
+          { round: "Round 7–8", hp: 14, blk: 10, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 24, max: 40, note: "依然健在" }, { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "高额爆发" }], action: "防御彻底挡不住高额合击，血量从 55 → 40 → 14 断崖下跌", note: "这就是为什么单纯「见伤就防」的启发式在 Overgrowth 困难双怪战里胜率只有 0%。" },
+          { round: "Round 9（终局）", hp: 0, blk: 15, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 24, max: 40, note: "存活" }, { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "存活" }], action: "打出 3× Defend (+15 格挡) 依然被破防击杀，34 步战败（0/80 HP）", note: "对比之下，RL 通过与模拟器交互自然学会了「卖血换节奏、优先集火威胁源」这一核心爬塔原则。" },
+        ],
+      },
+      en: {
+        ppo: [
+          { round: "Round 1 (Opening)", hp: 80, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 40, max: 40, note: "About to Shrink" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "Scaling threat" }], action: "Plays 3× Strike straight into Shrinker Beetle (40 → 22 HP), ends turn", note: "Key insight: incoming damage is only 4 (covered by Burning Blood +6 HP). PPO ignores Defend and dumps all 3 Energy into the Shrink threat." },
+          { round: "Round 2", hp: 76, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 22, max: 40, note: "Half HP" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "Full HP" }], action: "Bash (2E) + Strike (1E) focusing Shrinker Beetle (22 → 11 HP)", note: "Even while Shrunk, PPO commits to finishing the Beetle and applies Vulnerable for a Turn-3 kill." },
+          { round: "Round 3", hp: 69, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 11, max: 40, note: "Low HP" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "Attacking" }], action: "2× Strike kills Shrinker Beetle! Spends last 1E on Defend (+5 Block)", note: "Eliminates Shrinker Beetle by Turn 3, and thanks to hp_penalty uses leftover energy to save 5 HP." },
+          { round: "Round 4", hp: 63, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "Defeated" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "1v1 phase" }], action: "Bash (2E) applies Vulnerable + Strike (1E) (55 → 38 HP)", note: "Immediately opens Vulnerable on the remaining Crawler, lifting Strike damage from 6 to 9." },
+          { round: "Round 5", hp: 52, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "Defeated" }, { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "Vulnerable" }], action: "3× Vulnerable Strikes (9 dmg each, 38 → 11 HP)", note: "Deals 27 damage in one Vulnerable window, putting the Crawler in lethal range." },
+          { round: "Round 6 (Victory)", hp: 58, blk: 0, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 0, max: 40, note: "Defeated" }, { name: "Fuzzy Wurm Crawler", hp: 0, max: 55, note: "Defeated" }], action: "Bash + Strike for lethal! Burning Blood heals +6 (52 → 58/80 HP), 20 steps", note: "Clean 6-turn victory losing only 22 net HP. Every card play, multiplier, and heal is 100% engine-verified." },
+        ],
+        heur: [
+          { round: "Round 1 (Opening)", hp: 80, blk: 0, energy: 3, enemies: [{ name: "Shrinker Beetle", hp: 40, max: 40, note: "Full HP" }, { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "Full HP" }], action: "Plays Defend (+5 Block) then 2× Strike on Crawler (55 → 43 HP)", note: "Blindly blocks tiny chip damage and splits fire onto the high-HP Crawler while leaving Shrinker Beetle untouched." },
+          { round: "Round 2–3", hp: 80, blk: 15, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 36, max: 40, note: "Applied Shrink" }, { name: "Fuzzy Wurm Crawler", hp: 43, max: 55, note: "Scaling" }], action: "Plays 5× Defend + 1× Strike over two turns (only 4 damage dealt!)", note: "Shrunk Strikes hit for just 4 damage — the rule baseline gets trapped in a passive death spiral." },
+          { round: "Round 4–6", hp: 55, blk: 10, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 28, max: 40, note: "Alive" }, { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "Hitting harder" }], action: "Keeps blocking every turn; neither enemy is dead after 6 turns", note: "By Turn 6 PPO has already won and healed up, while the heuristic still faces two healthy enemies." },
+          { round: "Round 7–8", hp: 14, blk: 10, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 24, max: 40, note: "Alive" }, { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "Heavy burst" }], action: "Incoming damage overwhelms Defends; HP crashes 55 → 40 → 14", note: "Why greedy defend-first rules score 0% on OVERGROWTH_CRAWLERS." },
+          { round: "Round 9 (Defeat)", hp: 0, blk: 15, energy: 0, enemies: [{ name: "Shrinker Beetle", hp: 24, max: 40, note: "Alive" }, { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "Alive" }], action: "3× Defend (+15 Block) fails to survive; defeated in 34 steps (0/80 HP)", note: "RL organically discovered core Spire tempo: trade small HP early to eliminate scaling debuffers." },
+        ],
+      },
     };
 
     let curMode = "ppo";
@@ -3061,158 +3603,73 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     const rpSlider = document.getElementById("rp-slider");
 
     function renderReplay() {
-      const frames = REPLAYS[curMode];
+      const s = UI_STR[currentLang];
+      const frames = REPLAYS[currentLang][curMode];
       curStep = Math.max(0, Math.min(curStep, frames.length - 1));
       const f = frames[curStep];
       rpSlider.max = frames.length - 1;
       rpSlider.value = curStep;
-
       document.getElementById("rp-player-hp").textContent = `${f.hp} / 80`;
       document.getElementById("rp-player-bar").style.width = `${(f.hp / 80) * 100}%`;
       document.getElementById("rp-player-badges").innerHTML =
-        `<span class="mini-badge">格挡 ${f.blk}</span><span class="mini-badge">能量 ${f.energy}/3</span>`;
+        `<span class="mini-badge">${s.blkLbl} ${f.blk}</span><span class="mini-badge">${s.engLbl} ${f.energy}/3</span>`;
       document.getElementById("rp-round").textContent = f.round;
-
       document.getElementById("rp-enemies").innerHTML = f.enemies.map((e) => `
         <div style="margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;">
             <span>${e.name} <span style="color:var(--text-muted);font-size:11.5px;">(${e.note})</span></span>
             <span style="font-family:var(--mono);">${e.hp}/${e.max}</span>
           </div>
-          <div class="hp-bar" style="margin-bottom:0;">
-            <div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div>
-          </div>
+          <div class="hp-bar" style="margin-bottom:0;"><div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div></div>
         </div>
       `).join("");
-
       const banner = document.getElementById("rp-action");
       banner.style.borderLeftColor = curMode === "ppo" ? "var(--accent-2)" : "var(--accent)";
-      banner.innerHTML = `<strong>本回合操作：</strong>${f.action}`;
-      document.getElementById("rp-step-label").textContent = `阶段 ${curStep + 1} / ${frames.length}`;
+      banner.innerHTML = `<strong>${s.actPrefix}</strong>${f.action}`;
+      document.getElementById("rp-step-label").textContent = s.stageFmt(curStep + 1, frames.length);
       document.getElementById("rp-commentary").textContent = f.note;
     }
 
-    btnPpo.addEventListener("click", () => {
-      curMode = "ppo"; curStep = 0;
-      btnPpo.classList.add("active", "teal"); btnHeur.classList.remove("active");
-      renderReplay();
-    });
-    btnHeur.addEventListener("click", () => {
-      curMode = "heur"; curStep = 0;
-      btnHeur.classList.add("active"); btnPpo.classList.remove("active", "teal");
-      renderReplay();
-    });
+    btnPpo.addEventListener("click", () => { curMode = "ppo"; curStep = 0; btnPpo.classList.add("active", "teal"); btnHeur.classList.remove("active"); renderReplay(); });
+    btnHeur.addEventListener("click", () => { curMode = "heur"; curStep = 0; btnHeur.classList.add("active"); btnPpo.classList.remove("active", "teal"); renderReplay(); });
     document.getElementById("replay-prev").addEventListener("click", () => { curStep--; renderReplay(); });
     document.getElementById("replay-next").addEventListener("click", () => { curStep++; renderReplay(); });
     rpSlider.addEventListener("input", () => { curStep = parseInt(rpSlider.value, 10); renderReplay(); });
-    renderReplay();
 
-    // 7. Interactive Stage 2 Boss Replay Viewer (THE_KIN_BOSS seed=20365)
+    // ==================== 6. STAGE 2 BOSS REPLAY ====================
     const S2_REPLAYS = {
-      ppo: [
-        {
-          round: "Round 1 · 爆发连招", hp: 62, blk: 0, energy: 3, pots: "FirePotion, LiquidMemories",
-          enemies: [
-            { name: "Kin Follower #1", hp: 58, max: 58, note: "满血" },
-            { name: "Kin Follower #2", hp: 59, max: 59, note: "满血" },
-            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }
-          ],
-          action: "PrimalForce+(0费) 把手牌 3 张 Strike 变成 GiantRock+(24伤)，3 连巨石第 1 回合直接秒杀 Follower #2！",
-          note: "高光起手：模型认出 PrimalForce+ 带来的爆发转化，3 费全砸同一目标，开局 1 回合立刻减员 1 个敌人。"
-        },
-        {
-          round: "Round 1 · 0 费双药水+选牌", hp: 62, blk: 0, energy: 0, pots: "已消耗 2 瓶",
-          enemies: [
-            { name: "Kin Follower #1", hp: 14, max: 58, note: "残血" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }
-          ],
-          action: "0 费时扔 FirePotion 砸 Follower #1 (58→38)，再喝 LiquidMemories 在 CHOOSE(Own) 弹窗精准捞回 GiantRock+ 免费打出 (38→14)！",
-          note: "教科书级药水+选牌配合：先用完能量把 GiantRock+ 送进弃牌堆，再用 LiquidMemories 捞出来白嫖 24 点伤害！"
-        },
-        {
-          round: "Round 2 · 清场+上易伤", hp: 54, blk: 19, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "已挂易伤(PaperPhrog +75%)" }
-          ],
-          action: "HornCleat 给 14 格挡 → 开 Inferno+ → MoltenFist+ 斩杀 Follower #1 → Taunt+ 给 Boss 挂易伤",
-          note: "第 2 回合就清光全部小弟，只剩单挑 Boss，且遗物 PaperPhrog 让易伤增伤从 50% 飙升到 75%。"
-        },
-        {
-          round: "Round 3–4 · 节奏压血", hp: 48, blk: 5, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 98, max: 190, note: "半血以下" }
-          ],
-          action: "Havoc+(0费) + Anger(0费) + SetupStrike+ + GiantRock+ 配合 Inferno 灼烧，Boss 两回合狂掉 92 血",
-          note: "稳定兼顾格挡与爆发，血量健康维持在 48/80。"
-        },
-        {
-          round: "Round 5 · 武装选牌升级", hp: 47, blk: 12, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 79, max: 190, note: "易伤状态" }
-          ],
-          action: "Taunt+ 续易伤 + Anger + Armaments → 在 CHOOSE(UpgradeFromHand) 精准选中 StoneArmor 升级 → 打出 StoneArmor+！",
-          note: "选牌弹窗零失误：没有乱升 Strike，而是精准升级并立即打出能力牌 StoneArmor+。"
-        },
-        {
-          round: "Round 6 · 斩杀 Boss！", hp: 52, blk: 0, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 0, max: 190, note: "已击杀" }
-          ],
-          action: "GiantRock+ 吃满 PaperPhrog 易伤轰出 42 伤 + 2×Strike + Anger 斩杀！燃烧之血回血至 52/80 HP（仅净掉 10 血）",
-          note: "32 步完胜第一幕 Boss！从 PrimalForce 变巨石、LiquidMemories 捞牌、Armaments 精准升级到 PaperPhrog 斩杀，全程纯靠 RL 学出。"
-        }
-      ],
-      heur: [
-        {
-          round: "Round 1 · 空放药水失误", hp: 62, blk: 5, energy: 0, pots: "2 瓶全浪费",
-          enemies: [
-            { name: "Kin Follower #1", hp: 58, max: 58, note: "满血" },
-            { name: "Kin Follower #2", hp: 44, max: 59, note: "轻伤" },
-            { name: "Kin Priest (Boss)", hp: 170, max: 190, note: "轻伤" }
-          ],
-          action: "先扔 FirePotion 砸 Boss，再在弃牌堆为空时直接喝掉 LiquidMemories（零收益浪费！），没打 PrimalForce+，只用 Armaments 升级了一张 Strike",
-          note: "规则基线的硬伤：它不理解「弃牌堆为空时喝 LiquidMemories 没效果」，也不懂 PrimalForce+ 能把整手打击变 24 伤巨石。"
-        },
-        {
-          round: "Round 2–4 · 三怪夹击", hp: 43, blk: 10, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 33, max: 58, note: "存活" },
-            { name: "Kin Follower #2", hp: 26, max: 59, note: "存活" },
-            { name: "Kin Priest (Boss)", hp: 131, max: 190, note: "存活" }
-          ],
-          action: "三只怪全部存活，每回合被迫连打 2 张 Defend 疲于招架，输出严重不足",
-          note: "因为第 1 回合没秒掉小弟，战斗节奏彻底崩盘。"
-        },
-        {
-          round: "Round 6 · 勉强清完小弟", hp: 30, blk: 3, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 108, max: 190, note: "仍有 108 HP" }
-          ],
-          action: "拖到第 6 回合才杀掉两只小弟，此时 PPO 已经赢完 Boss 了",
-          note: "血量只剩 30，面前 Boss 还有 108 血。"
-        },
-        {
-          round: "Round 9 · 战败（0/80）", hp: 0, blk: 5, energy: 0, pots: "无",
-          enemies: [
-            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
-            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
-            { name: "Kin Priest (Boss)", hp: 19, max: 190, note: "残血存活" }
-          ],
-          action: "41 步被 Boss 击杀（0/80 HP），Boss 仅剩 19 血",
-          note: "同一手发牌、同一套遗物药水：规则基线倒在 19 血前，Stage 2 PPO 仅掉 10 血轻松过关。"
-        }
-      ]
+      zh: {
+        ppo: [
+          { round: "Round 1 · 爆发连招", hp: 62, blk: 0, energy: 3, pots: "FirePotion, LiquidMemories", enemies: [{ name: "Kin Follower #1", hp: 58, max: 58, note: "满血" }, { name: "Kin Follower #2", hp: 59, max: 59, note: "满血" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }], action: "PrimalForce+(0费) 把手牌 3 张 Strike 变成 GiantRock+(24伤)，3 连巨石第 1 回合直接秒杀 Follower #2！", note: "高光起手：模型认出 PrimalForce+ 带来的爆发转化，3 费全砸同一目标，开局 1 回合立刻减员 1 个敌人。" },
+          { round: "Round 1 · 0 费双药水+选牌", hp: 62, blk: 0, energy: 0, pots: "已消耗 2 瓶", enemies: [{ name: "Kin Follower #1", hp: 14, max: 58, note: "残血" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }], action: "0 费时扔 FirePotion 砸 Follower #1 (58→38)，再喝 LiquidMemories 在 CHOOSE(Own) 弹窗精准捞回 GiantRock+ 免费打出 (38→14)！", note: "教科书级药水+选牌配合：先用完能量把 GiantRock+ 送进弃牌堆，再用 LiquidMemories 捞出来白嫖 24 点伤害！" },
+          { round: "Round 2 · 清场+上易伤", hp: 54, blk: 19, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "易伤(PaperPhrog +75%)" }], action: "HornCleat 给 14 格挡 → 开 Inferno+ → MoltenFist+ 斩杀 Follower #1 → Taunt+ 给 Boss 挂易伤", note: "第 2 回合就清光全部小弟，只剩单挑 Boss，且遗物 PaperPhrog 让易伤增伤从 50% 飙升到 75%。" },
+          { round: "Round 3–4 · 节奏压血", hp: 48, blk: 5, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 98, max: 190, note: "半血以下" }], action: "Havoc+(0费) + Anger(0费) + SetupStrike+ + GiantRock+ 配合 Inferno 灼烧，Boss 两回合狂掉 92 血", note: "稳定兼顾格挡与爆发，血量健康维持在 48/80。" },
+          { round: "Round 5 · 武装选牌升级", hp: 47, blk: 12, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 79, max: 190, note: "易伤状态" }], action: "Taunt+ 续易伤 + Anger + Armaments → 在 CHOOSE(UpgradeFromHand) 精准选中 StoneArmor 升级 → 打出 StoneArmor+！", note: "选牌弹窗零失误：没有乱升 Strike，而是精准升级并立即打出能力牌 StoneArmor+。" },
+          { round: "Round 6 · 斩杀 Boss！", hp: 52, blk: 0, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 0, max: 190, note: "已击杀" }], action: "GiantRock+ 吃满 PaperPhrog 易伤轰出 42 伤 + 2×Strike + Anger 斩杀！燃烧之血回血至 52/80 HP（仅净掉 10 血）", note: "32 步完胜第一幕 Boss！从 PrimalForce 变巨石、LiquidMemories 捞牌、Armaments 精准升级到 PaperPhrog 斩杀，全程纯靠 RL 学出。" },
+        ],
+        heur: [
+          { round: "Round 1 · 空放药水失误", hp: 62, blk: 5, energy: 0, pots: "2 瓶全浪费", enemies: [{ name: "Kin Follower #1", hp: 58, max: 58, note: "满血" }, { name: "Kin Follower #2", hp: 44, max: 59, note: "轻伤" }, { name: "Kin Priest (Boss)", hp: 170, max: 190, note: "轻伤" }], action: "先扔 FirePotion 砸 Boss，再在弃牌堆为空时直接喝掉 LiquidMemories（零收益浪费！），没打 PrimalForce+，只用 Armaments 升级了一张 Strike", note: "规则基线的硬伤：不理解弃牌堆为空时喝 LiquidMemories 没效果，也不懂 PrimalForce+ 能把整手打击变 24 伤巨石。" },
+          { round: "Round 2–4 · 三怪夹击", hp: 43, blk: 10, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 33, max: 58, note: "存活" }, { name: "Kin Follower #2", hp: 26, max: 59, note: "存活" }, { name: "Kin Priest (Boss)", hp: 131, max: 190, note: "存活" }], action: "三只怪全部存活，每回合被迫连打 2 张 Defend 疲于招架，输出严重不足", note: "因为第 1 回合没秒掉小弟，战斗节奏彻底崩盘。" },
+          { round: "Round 6 · 勉强清完小弟", hp: 30, blk: 3, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 108, max: 190, note: "仍有 108 HP" }], action: "拖到第 6 回合才杀掉两只小弟，此时 PPO 已经赢完 Boss 了", note: "血量只剩 30，面前 Boss 还有 108 血。" },
+          { round: "Round 9 · 战败（0/80）", hp: 0, blk: 5, energy: 0, pots: "无", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" }, { name: "Kin Priest (Boss)", hp: 19, max: 190, note: "残血存活" }], action: "41 步被 Boss 击杀（0/80 HP），Boss 仅剩 19 血", note: "同一手发牌、同一套遗物药水：规则基线倒在 19 血前，Stage 2 PPO 仅掉 10 血轻松过关。" },
+        ],
+      },
+      en: {
+        ppo: [
+          { round: "Round 1 · Burst Opener", hp: 62, blk: 0, energy: 3, pots: "FirePotion, LiquidMemories", enemies: [{ name: "Kin Follower #1", hp: 58, max: 58, note: "Full HP" }, { name: "Kin Follower #2", hp: 59, max: 59, note: "Full HP" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "Full HP" }], action: "Plays 0-cost PrimalForce+ transforming 3 Strikes into 24-dmg GiantRock+, then slams all 3 into Follower #2 for a Turn-1 kill!", note: "Learned combo: recognizes PrimalForce+ burst conversion and deletes one enemy on Turn 1." },
+          { round: "Round 1 · 0E Potions + Choice", hp: 62, blk: 0, energy: 0, pots: "2 used", enemies: [{ name: "Kin Follower #1", hp: 14, max: 58, note: "Low HP" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "Full HP" }], action: "At 0 Energy: throws FirePotion at Follower #1 (58→38), pops LiquidMemories, picks GiantRock+ from discard in CHOOSE(Own), and plays it for 0 cost (38→14)!", note: "Grandmaster sequencing: spends energy first so GiantRock+ enters discard, then fishes it back for a free 4th 24-damage slam!" },
+          { round: "Round 2 · Clear + Vulnerable", hp: 54, blk: 19, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "Vuln (PaperPhrog +75%)" }], action: "HornCleat grants 14 Block → Inferno+ → MoltenFist+ finishes Follower #1 → Taunt+ applies Vulnerable to Boss", note: "Both Followers cleared by Turn 2, setting up PaperPhrog's +75% Vulnerable multiplier on the Boss." },
+          { round: "Round 3–4 · Tempo Pressure", hp: 48, blk: 5, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 98, max: 190, note: "Below half" }], action: "Havoc+(0E) + Anger(0E) + SetupStrike+ + GiantRock+ with Inferno ticks chunks Boss for 92 HP over 2 turns", note: "Cleanly balances offense and defense while staying healthy at 48/80 HP." },
+          { round: "Round 5 · Smart Armaments Choice", hp: 47, blk: 12, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 79, max: 190, note: "Vulnerable" }], action: "Taunt+ + Anger + Armaments → selects StoneArmor in CHOOSE(UpgradeFromHand) → plays StoneArmor+!", note: "Zero-error choice selection: upgrades and immediately plays the scaling Power instead of a basic Strike." },
+          { round: "Round 6 · Boss Lethal!", hp: 52, blk: 0, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 0, max: 190, note: "Defeated" }], action: "PaperPhrog-boosted GiantRock+ hits for 42 + 2×Strike + Anger for lethal! Burning Blood heals to 52/80 HP (only 10 net HP lost)", note: "32-step Act 1 Boss victory — PrimalForce, LiquidMemories choice, Armaments upgrade, and PaperPhrog lethal all learned purely from RL." },
+        ],
+        heur: [
+          { round: "Round 1 · Wasted Potions", hp: 62, blk: 5, energy: 0, pots: "2 wasted", enemies: [{ name: "Kin Follower #1", hp: 58, max: 58, note: "Full HP" }, { name: "Kin Follower #2", hp: 44, max: 59, note: "Chipped" }, { name: "Kin Priest (Boss)", hp: 170, max: 190, note: "Chipped" }], action: "Throws FirePotion at Boss, then drinks LiquidMemories while discard pile is EMPTY (zero value!), skips PrimalForce+, upgrades a Strike with Armaments", note: "Hard limit of hand-written rules: does not understand LiquidMemories needs a card in discard or PrimalForce+ burst." },
+          { round: "Round 2–4 · Swarmed by 3 Enemies", hp: 43, blk: 10, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 33, max: 58, note: "Alive" }, { name: "Kin Follower #2", hp: 26, max: 59, note: "Alive" }, { name: "Kin Priest (Boss)", hp: 131, max: 190, note: "Alive" }], action: "All 3 enemies survive; forced to play 2× Defend every turn with weak chip damage", note: "Missing the Turn-1 Follower kill collapses the entire fight tempo." },
+          { round: "Round 6 · Barely Clears Adds", hp: 30, blk: 3, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 108, max: 190, note: "108 HP left" }], action: "Takes 6 turns just to clear both Followers — the exact turn PPO already killed the Boss", note: "Down to 30 HP with 108 HP still left on Kin Priest." },
+          { round: "Round 9 · Defeat (0/80 HP)", hp: 0, blk: 5, energy: 0, pots: "None", enemies: [{ name: "Kin Follower #1", hp: 0, max: 58, note: "Defeated" }, { name: "Kin Follower #2", hp: 0, max: 59, note: "Defeated" }, { name: "Kin Priest (Boss)", hp: 19, max: 190, note: "19 HP left" }], action: "Defeated on step 41 (0/80 HP) with Boss surviving at 19 HP", note: "Identical seed, deck, relics, and potions: Heuristic falls short by 19 HP while Stage 2 PPO wins losing only 10 HP." },
+        ],
+      },
     };
 
     let s2Mode = "ppo";
@@ -3222,300 +3679,175 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     const s2Slider = document.getElementById("s2-slider");
 
     function renderS2Replay() {
-      const frames = S2_REPLAYS[s2Mode];
+      const s = UI_STR[currentLang];
+      const frames = S2_REPLAYS[currentLang][s2Mode];
       s2Step = Math.max(0, Math.min(s2Step, frames.length - 1));
       const f = frames[s2Step];
       s2Slider.max = frames.length - 1;
       s2Slider.value = s2Step;
-
       document.getElementById("s2-player-hp").textContent = `${f.hp} / 80`;
       document.getElementById("s2-player-bar").style.width = `${(f.hp / 80) * 100}%`;
       document.getElementById("s2-player-badges").innerHTML =
-        `<span class="mini-badge">格挡 ${f.blk}</span><span class="mini-badge">能量 ${f.energy}/3</span><span class="mini-badge">药水: ${f.pots}</span>`;
+        `<span class="mini-badge">${s.blkLbl} ${f.blk}</span><span class="mini-badge">${s.engLbl} ${f.energy}/3</span><span class="mini-badge">${s.potLbl}: ${f.pots}</span>`;
       document.getElementById("s2-round").textContent = f.round;
-
       document.getElementById("s2-enemies").innerHTML = f.enemies.map((e) => `
         <div style="margin-bottom:6px;">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;">
             <span>${e.name} <span style="color:var(--text-muted);font-size:11px;">(${e.note})</span></span>
             <span style="font-family:var(--mono);">${e.hp}/${e.max}</span>
           </div>
-          <div class="hp-bar" style="margin-bottom:0;">
-            <div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div>
-          </div>
+          <div class="hp-bar" style="margin-bottom:0;"><div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div></div>
         </div>
       `).join("");
-
       const banner = document.getElementById("s2-action");
       banner.style.borderLeftColor = s2Mode === "ppo" ? "var(--accent-2)" : "var(--accent)";
-      banner.innerHTML = `<strong>本阶段关键操作：</strong>${f.action}`;
-      document.getElementById("s2-step-label").textContent = `阶段 ${s2Step + 1} / ${frames.length}`;
+      banner.innerHTML = `<strong>${s.s2ActPrefix}</strong>${f.action}`;
+      document.getElementById("s2-step-label").textContent = s.stageFmt(s2Step + 1, frames.length);
       document.getElementById("s2-commentary").textContent = f.note;
     }
 
-    s2BtnPpo.addEventListener("click", () => {
-      s2Mode = "ppo"; s2Step = 0;
-      s2BtnPpo.classList.add("active", "teal"); s2BtnHeur.classList.remove("active");
-      renderS2Replay();
-    });
-    s2BtnHeur.addEventListener("click", () => {
-      s2Mode = "heur"; s2Step = 0;
-      s2BtnHeur.classList.add("active"); s2BtnPpo.classList.remove("active", "teal");
-      renderS2Replay();
-    });
+    s2BtnPpo.addEventListener("click", () => { s2Mode = "ppo"; s2Step = 0; s2BtnPpo.classList.add("active", "teal"); s2BtnHeur.classList.remove("active"); renderS2Replay(); });
+    s2BtnHeur.addEventListener("click", () => { s2Mode = "heur"; s2Step = 0; s2BtnHeur.classList.add("active"); s2BtnPpo.classList.remove("active", "teal"); renderS2Replay(); });
     document.getElementById("s2-prev").addEventListener("click", () => { s2Step--; renderS2Replay(); });
     document.getElementById("s2-next").addEventListener("click", () => { s2Step++; renderS2Replay(); });
     s2Slider.addEventListener("input", () => { s2Step = parseInt(s2Slider.value, 10); renderS2Replay(); });
-    renderS2Replay();
 
-    // 8. Hover Glossary Tooltip System (STS2 Game Mechanics + Cards/Relics/Potions + RL Terms)
+    // ==================== 7. BILINGUAL 44-TERM HOVER GLOSSARY ====================
     const GLOSSARY = {
-      // --- STS2 机制 ---
-      "Shrink": {
-        cat: "STS2 机制", type: "game",
-        title: "Shrink（缩小）",
-        desc: "Shrinker Beetle 施加给玩家的负面状态，使玩家所有攻击牌造成的伤害大幅降低（约 −30%）。",
-        tactic: "战术要点：拖越久输出越乏力，往往需要卖血优先集火击杀 Shrinker Beetle。"
-      },
-      "Slippery": {
-        cat: "STS2 机制", type: "game",
-        title: "Slippery（滑溜）",
-        desc: "Inklet 等敌人持有的防护 Buff：下一次受到攻击时，伤害被强制封顶为 1 点，随后层数消耗。",
-        tactic: "战术要点：千万别直接把高伤 Bash 砸在滑溜上，应先用 1 费 Strike 破盾。"
-      },
-      "Constrict": {
-        cat: "STS2 机制", type: "game",
-        title: "Constrict（缠绕）",
-        desc: "回合结束时对玩家造成等同于层数的伤害（可以被当前格挡抵消）。",
-        tactic: "战术要点：算本回合总入伤时必须把 Constrict 加进去，否则容易漏算格挡。"
-      },
-      "Artifact": {
-        cat: "STS2 机制", type: "game",
-        title: "Artifact（人工制品）",
-        desc: "抵消下一次施加到该目标身上的负面效果（如易伤、虚弱），并消耗 1 层。",
-        tactic: "战术要点：敌方有 Artifact 时，Bash 的易伤会被直接挡掉，编码器会据此把 applies_vulnerable 置 0。"
-      },
-      "Vulnerable": {
-        cat: "STS2 机制", type: "game",
-        title: "Vulnerable（易伤）",
-        desc: "目标受到的攻击伤害提高 50%（配合铁甲战士遗物 Paper Phrog 提高至 75%）。",
-        tactic: "战术要点：同一回合里应先打 Bash/Taunt 挂易伤，再倾泻高伤攻击牌。"
-      },
-      "Weak": {
-        cat: "STS2 机制", type: "game",
-        title: "Weak（虚弱）",
-        desc: "目标造成的攻击伤害降低 25%（向下取整）。",
-        tactic: "战术要点：面对多段攻击 Boss 时，挂虚弱能省下大量血量。"
-      },
-      "Frail": {
-        cat: "STS2 机制", type: "game",
-        title: "Frail（脆弱）",
-        desc: "玩家从卡牌获得的格挡降低 25%（向下取整，基础防御 5 → 3）。",
-        tactic: "战术要点：脆弱时盲目打基础防御效率极低，往往不如抢攻或靠遗物格挡。"
-      },
-      "Tangled": {
-        cat: "STS2 机制", type: "game",
-        title: "Tangled（纠缠）",
-        desc: "STS2 新增负面状态，使手牌中攻击牌的能量消耗临时 +1。",
-        tactic: "战术要点：模拟器会自动计算变更后的实时 energy_cost，模型无需死记规则。"
-      },
-      "Minion": {
-        cat: "STS2 机制", type: "game",
-        title: "Minion / Illusion（召唤物）",
-        desc: "Fogmog 等怪物召唤出的随从单位；只要击杀本体，召唤物会直接逃离/结束战斗。",
-        tactic: "战术要点：状态词表显式编码 Minion/Illusion，帮助模型识别谁是本体。"
-      },
-      "Status::Decision": {
-        cat: "STS2 机制", type: "game",
-        title: "选牌弹窗（Decision / Choice）",
-        desc: "某些卡牌或药水（如 Armaments、TrueGrit、LiquidMemories）打出后会暂停回合，弹出选牌界面让玩家从手牌或弃牌堆挑牌。",
-        tactic: "工程处理：引擎拆成单步 choose_pick / choose_done，与普通出牌共用同一套 64 槽候选打分头。"
-      },
-      "card_preview": {
-        cat: "引擎机制", type: "game",
-        title: "实时卡牌预览（card_preview）",
-        desc: "直接调用游戏内核的动态数值计算——相当于你在游戏里把鼠标悬停到敌人身上时，牌面上实时跳出的绿字/红字伤害与格挡。",
-        tactic: "工程价值：自动覆盖全身撞击、完美打击、纸蛙易伤与力量/虚弱结算，彻底告别手写卡面表。"
-      },
-      // --- 卡牌 / 遗物 / 药水 ---
-      "BurningBlood": {
-        cat: "遗物", type: "game",
-        title: "Burning Blood（燃烧之血）",
-        desc: "铁甲战士初始遗物：每场战斗胜利后回复 6 点生命值。",
-        tactic: "战术要点：只要战损 ≤ 6 血就等于无伤，因此第 1 回合常值得卖 4 点血换爆发击杀。"
-      },
-      "PaperPhrog": {
-        cat: "遗物", type: "game",
-        title: "Paper Phrog（纸蛙）",
-        desc: "铁甲战士罕见遗物：处于易伤状态的敌人承受的攻击伤害从 +50% 提升至 +75%。",
-        tactic: "战术要点：配合 Bash / Taunt+ 能让 GiantRock+ 单发轰出 42 点巨额伤害！"
-      },
-      "HornCleat": {
-        cat: "遗物", type: "game",
-        title: "Horn Cleat（船角钉）",
-        desc: "罕见遗物：每场战斗第 2 回合开始时自动获得 14 点格挡。",
-        tactic: "战术要点：第 2 回合自带 14 格挡，可腾出全部能量开能力牌（如 Inferno+）或抢输出。"
-      },
-      "PrimalForce+": {
-        cat: "卡牌", type: "game",
-        title: "Primal Force+（原始之力+）",
-        desc: "STS2 铁甲战士稀有技能牌（升级后 0 费）：将手牌中所有打击牌转化为高伤的 GiantRock+。",
-        tactic: "实盘高光：Stage 2 PPO 没经任何硬编码，自己学出了第 1 回合先开 PrimalForce+ 再 3 连巨石秒杀小弟！"
-      },
-      "GiantRock+": {
-        cat: "卡牌", type: "game",
-        title: "Giant Rock+（巨石+）",
-        desc: "由 Primal Force+ 转化生成的 1 费高伤攻击牌，基础伤害高达 24 点。",
-        tactic: "实盘高光：配合 PaperPhrog 易伤单张可打 42 血，还是 LiquidMemories 捞回 0 费白嫖的绝佳目标。"
-      },
-      "LiquidMemories": {
-        cat: "药水", type: "game",
-        title: "Liquid Memories（液态记忆）",
-        desc: "稀有药水：从弃牌堆选择一张牌放回手牌，且本回合其费用变为 0。",
-        tactic: "战术要点：弃牌堆为空时喝等于白白浪费！PPO 学会了先打空能量送 GiantRock+ 进弃牌堆再喝。"
-      },
-      "FirePotion": {
-        cat: "药水", type: "game",
-        title: "Fire Potion（火焰药水）",
-        desc: "普通药水：对选定目标直接造成 20 点伤害（不吃虚弱/力量）。",
-        tactic: "战术要点：适合在精英/Boss 战抢杀关键小弟或补足斩杀线。"
-      },
-      "Armaments": {
-        cat: "卡牌", type: "game",
-        title: "Armaments（武装）",
-        desc: "1 费普通技能牌：获得 5 点格挡，并触发弹窗在本场战斗内升级 1 张手牌（升级后升级全部手牌）。",
-        tactic: "实盘高光：PPO 在弹窗里精准选了 StoneArmor 升级，而不是乱升基础打击。"
-      },
-      "StoneArmor": {
-        cat: "卡牌", type: "game",
-        title: "Stone Armor（石甲）",
-        desc: "STS2 铁甲战士能力牌：每回合结束时提供持续护甲，升级后数值更高，是长局 Boss 战的强力防御引擎。"
-      },
-      "Inferno+": {
-        cat: "卡牌", type: "game",
-        title: "Inferno+（炼狱+）",
-        desc: "STS2 铁甲战士能力牌：持续对全体敌人造成高额火焰伤害，极大缩短多怪与 Boss 战斗回合数。"
-      },
-      "Taunt+": {
-        cat: "卡牌", type: "game",
-        title: "Taunt+（嘲讽+）",
-        desc: "1 费技能牌：获得格挡的同时给指定敌人施加易伤，攻守兼备。"
-      },
-      "BodySlam": {
-        cat: "卡牌", type: "game",
-        title: "Body Slam（全身撞击）",
-        desc: "普通攻击牌：造成等同于你当前格挡值的伤害。依赖引擎实时 card_preview 才能准确知道当下能打多少血。"
-      },
-      "Rampage": {
-        cat: "卡牌", type: "game",
-        title: "Rampage（暴走）",
-        desc: "罕见攻击牌：每次打出后，本场战斗内伤害永久递增，适合长局 Boss 战。"
-      },
-      "Whirlwind": {
-        cat: "卡牌", type: "game",
-        title: "Whirlwind（旋风斩）",
-        desc: "X 费群体攻击牌：消耗所有剩余能量，对全体敌人造成 X 次伤害。"
-      },
-      "Slimed": {
-        cat: "状态牌", type: "game",
-        title: "Slimed（黏液）",
-        desc: "史莱姆塞进牌堆的状态牌：消耗 1 点能量打出并消耗，本身无正面效果；优秀策略会避免在关键回合浪费能量去清它。"
-      },
-      "Dazed": {
-        cat: "状态牌", type: "game",
-        title: "Dazed（晕眩）",
-        desc: "不可打出（Unplayable）且虚无（Ethereal）的状态牌，占手牌槽位，回合结束自动消耗。"
-      },
-      // --- 敌人与遭遇 ---
-      "Shrinker Beetle": {
-        cat: "敌人", type: "game",
-        title: "Shrinker Beetle（缩小甲虫）",
-        desc: "第一幕 Overgrowth 怪物，会给玩家施加 Shrink（减伤约 30%）；在双怪战 OVERGROWTH_CRAWLERS 中是必须优先集火秒杀的核心威胁。"
-      },
-      "Cubex Construct": {
-        cat: "敌人", type: "game",
-        title: "Cubex Construct（魔方构装体）",
-        desc: "第一幕普通怪，拖得越久威胁越大；是 Stage 1 手写 REINFORCE 检验梯度方向的固定小场景。"
-      },
-      "OVERGROWTH_CRAWLERS": {
-        cat: "遭遇", type: "game",
-        title: "OVERGROWTH_CRAWLERS（双虫战）",
-        desc: "由 Shrinker Beetle + Fuzzy Wurm Crawler 组成的困难双怪遭遇；随机策略 0% 胜率，过度防御的启发式也是 0%，但 PPO 学会抢杀甲虫拿到 100%。"
-      },
-      "THE_KIN_BOSS": {
-        cat: "第一幕 Boss", type: "game",
-        title: "The Kin（第一幕 Boss）",
-        desc: "由 190 血主怪 Kin Priest + 两只 ~59 血随从 Kin Follower 组成的三怪 Boss 战；考验第 1–2 回合快速减员、药水时机与爆发节奏。"
-      },
-      "BYRDONIS_ELITE": {
-        cat: "未见精英", type: "game",
-        title: "Byrdonis（Stage 2 留出未见精英）",
-        desc: "训练期间从未给模型见过的第一幕精英；Stage 2 PPO 靠通用特征泛化拿到 93%–98% 胜率（启发式仅 70%）。"
-      },
-      "VANTOM_BOSS": {
-        cat: "未见 Boss", type: "game",
-        title: "Vantom（Stage 2 留出未见 Boss）",
-        desc: "训练期间从未给模型见过的第一幕 Boss；用来检验模型遇到全新机制 Boss 时的真实零样本泛化能力（PPO 拿到 68%–75%）。"
-      },
-      // --- RL 术语 ---
-      "POMDP": {
-        cat: "RL 概念", type: "rl",
-        title: "POMDP（部分可观测马尔可夫决策过程）",
-        desc: "智能体看不到环境的全部内部状态（如抽牌堆顺序、随机数种子），只能根据玩家可见的部分信息做决策。"
-      },
-      "On-Policy": {
-        cat: "RL 概念", type: "rl",
-        title: "On-Policy（同策略在线学习）",
-        desc: "必须用「当前正在训练的策略」亲自去和环境交互产生新轨迹，更新完参数后立刻丢弃旧轨迹（PPO 和 REINFORCE 都属于此类）。"
-      },
-      "GAE": {
-        cat: "RL 概念", type: "rl",
-        title: "GAE（广义优势估计）",
-        desc: "用超参数 λ(0.95) 融合多步 TD 误差，用来估计「这一步动作比当前局面平均水平好多少（Advantage）」，大幅降低梯度方差。"
-      },
-      "Action Mask": {
-        cat: "RL 概念", type: "rl",
-        title: "Action Mask（动作掩码）",
-        desc: "用布尔数组标出当前合法候选；在 Softmax 前把非法/填充槽位的 logit 强制置为 -1e9，确保概率与梯度严格为 0。"
-      },
-      "terminated": {
-        cat: "RL 概念", type: "rl",
-        title: "terminated（自然终局）",
-        desc: "战斗真正分出胜负（won / lost）。此后没有任何未来回报，GAE 计算时的自举值必须严格为 0。"
-      },
-      "truncated": {
-        cat: "RL 概念", type: "rl",
-        title: "truncated（步数截断）",
-        desc: "因达到最大步数上限被人为掐断（战斗其实没结束）。GAE 必须用价值头对截断那一刻状态的估计 V(s_T) 来做自举，不能当 0 处理。"
-      },
-      "approx_kl": {
-        cat: "RL 监控指标", type: "rl",
-        title: "approx_kl（近似 KL 散度）",
-        desc: "衡量一次更新后新策略相对旧策略漂移了多远。健康范围通常在 0.0005–0.02；超过 0.045 触发早停，防止步子太大把策略训崩。"
-      },
-      "explained_var": {
-        cat: "RL 监控指标", type: "rl",
-        title: "Explained Variance（价值解释方差）",
-        desc: "1 − Var(真实回报 − 预测价值) / Var(真实回报)。越接近 1 说明 Critic 预测越准；≤ 0 说明价值头还不如猜常数。"
-      },
-      "entropy": {
-        cat: "RL 监控指标", type: "rl",
-        title: "Entropy（策略熵）",
-        desc: "衡量出牌概率分布的随机性。训练初期高熵鼓励探索冷门连招，后期缓慢下降收敛；瞬间跌破 0.1 往往意味着过早坍缩。"
-      },
-      "DeepSets": {
-        cat: "神经网络架构", type: "rl",
-        title: "DeepSets（置换不变集合编码）",
-        desc: "对变长集合（手牌、遗物、药水）逐元素编码后再做带掩码的 mean + max 池化，无论元素怎么排列输出完全一致。"
-      },
-      "ONNX Runtime": {
-        cat: "推理引擎", type: "rl",
-        title: "ONNX Runtime",
-        desc: "跨平台高性能推理引擎，可在没有 Python/PyTorch/GPU 的玩家电脑上直接以 C# 在 CPU 上毫秒级运行导出的 model.onnx。"
-      }
+      "Shrink": { type: "game",
+        zh: { cat: "STS2 机制", title: "Shrink（缩小）", desc: "Shrinker Beetle 施加的负面状态，使玩家所有攻击牌伤害大幅降低（约 −30%）。", tactic: "战术要点：拖越久越刮痧，常需卖血优先集火击杀 Shrinker Beetle。" },
+        en: { cat: "STS2 Mechanic", title: "Shrink", desc: "Debuff applied by Shrinker Beetle that reduces player attack damage by ~30%.", tactic: "Tactic: Burst down Shrinker Beetle early rather than stalling under Shrink." } },
+      "Slippery": { type: "game",
+        zh: { cat: "STS2 机制", title: "Slippery（滑溜）", desc: "Inklet 等敌人持有的防护 Buff：下一次受到的攻击伤害被强制封顶为 1 点，随后消耗层数。", tactic: "战术要点：先用 1 费 Strike 破盾，千万别把高伤 Bash 直接砸在滑溜上。" },
+        en: { cat: "STS2 Mechanic", title: "Slippery", desc: "Defensive buff (e.g. Inklet) capping the next incoming attack hit to 1 damage before expiring.", tactic: "Tactic: Break Slippery with a cheap Strike before landing heavy hits like Bash." } },
+      "Constrict": { type: "game",
+        zh: { cat: "STS2 机制", title: "Constrict（缠绕）", desc: "回合结束时对玩家造成等同于层数的伤害（可被当前格挡抵消）。", tactic: "战术要点：算本回合净入伤时必须把 Constrict 计入。" },
+        en: { cat: "STS2 Mechanic", title: "Constrict", desc: "Deals end-of-turn damage to the player equal to its stack count (blockable).", tactic: "Tactic: Add Constrict stacks into incoming damage when calculating needed Block." } },
+      "Artifact": { type: "game",
+        zh: { cat: "STS2 机制", title: "Artifact（人工制品）", desc: "抵消下一次施加到该目标身上的负面效果（如易伤、虚弱），并消耗 1 层。", tactic: "战术要点：目标有 Artifact 时，Bash 的易伤会被抵消。" },
+        en: { cat: "STS2 Mechanic", title: "Artifact", desc: "Negates the next debuff (such as Vulnerable or Weak) applied to the creature.", tactic: "Tactic: Bash's Vulnerable gets blocked by Artifact; our encoder zeroes applies_vulnerable." } },
+      "Vulnerable": { type: "game",
+        zh: { cat: "STS2 机制", title: "Vulnerable（易伤）", desc: "目标受到的攻击伤害提高 50%（配遗物 Paper Phrog 提高至 75%）。", tactic: "战术要点：同回合应先挂易伤再倾泻高伤攻击。" },
+        en: { cat: "STS2 Mechanic", title: "Vulnerable", desc: "Target takes +50% more attack damage (+75% with Paper Phrog).", tactic: "Tactic: Sequence Bash/Taunt before heavy attacks in the same turn." } },
+      "Weak": { type: "game",
+        zh: { cat: "STS2 机制", title: "Weak（虚弱）", desc: "目标造成的攻击伤害降低 25%（向下取整）。", tactic: "战术要点：面对多段攻击 Boss 时能省下大量血量。" },
+        en: { cat: "STS2 Mechanic", title: "Weak", desc: "Reduces attack damage dealt by 25% (rounded down).", tactic: "Tactic: High defensive value against multi-hit Elites and Bosses." } },
+      "Frail": { type: "game",
+        zh: { cat: "STS2 机制", title: "Frail（脆弱）", desc: "玩家从卡牌获得的格挡降低 25%（基础防御 5 → 3）。", tactic: "战术要点：脆弱时盲目打基础防御效率极低。" },
+        en: { cat: "STS2 Mechanic", title: "Frail", desc: "Reduces Block gained from cards by 25% (basic Defend drops 5 → 3).", tactic: "Tactic: Prefer offense or relic block over basic Defends while Frail." } },
+      "Tangled": { type: "game",
+        zh: { cat: "STS2 机制", title: "Tangled（纠缠）", desc: "STS2 负面状态，使手牌中攻击牌的能量消耗临时 +1。", tactic: "战术要点：引擎实时更新 energy_cost，模型无需硬背规则。" },
+        en: { cat: "STS2 Mechanic", title: "Tangled", desc: "STS2 debuff that temporarily increases the energy cost of Attacks in hand by +1.", tactic: "Tactic: Handled automatically via live engine energy_cost." } },
+      "Minion": { type: "game",
+        zh: { cat: "STS2 机制", title: "Minion / Illusion（召唤物）", desc: "Fogmog 等怪物召唤出的随从；击杀本体后随从会直接逃离结束战斗。", tactic: "战术要点：显式编码 Minion/Illusion 帮助模型集火本体。" },
+        en: { cat: "STS2 Mechanic", title: "Minion / Illusion", desc: "Summoned adds (e.g. Fogmog) that flee once the main summoner dies.", tactic: "Tactic: Encoding Minion/Illusion lets the agent focus-fire the true boss." } },
+      "Status::Decision": { type: "game",
+        zh: { cat: "STS2 机制", title: "选牌弹窗（Decision / Choice）", desc: "Armaments、TrueGrit、LiquidMemories 等触发的战斗内选牌界面。", tactic: "工程处理：拆成单步 choose_pick / choose_done，共用 64 槽打分头。" },
+        en: { cat: "STS2 Mechanic", title: "Choice Prompt (Status::Decision)", desc: "Mid-combat card-selection prompts triggered by Armaments, True Grit, or Liquid Memories.", tactic: "Engineering: Decomposed into single-step choose_pick / choose_done inside the same 64-slot head." } },
+      "card_preview": { type: "game",
+        zh: { cat: "引擎机制", title: "实时卡牌预览（card_preview）", desc: "调用游戏内核实时计算悬停目标时的动态伤害、格挡、抽牌与自伤。", tactic: "工程价值：自动覆盖全身撞击、纸蛙易伤等 85 张牌，告别手写卡表。" },
+        en: { cat: "Engine API", title: "Live Card Preview (card_preview)", desc: "Queries the engine's exact hover-preview numbers (damage, block, draw, energy, hp_loss) for a specific target.", tactic: "Engineering: Covers all 85 Ironclad cards dynamically with zero hardcoded stat tables." } },
+      "BurningBlood": { type: "game",
+        zh: { cat: "遗物", title: "Burning Blood（燃烧之血）", desc: "铁甲战士初始遗物：每场战斗胜利后回复 6 点生命。", tactic: "战术要点：战损 ≤ 6 血等于无伤，开局常值得卖 4 血抢节奏。" },
+        en: { cat: "Relic", title: "Burning Blood", desc: "Ironclad starter relic: heals 6 HP at the end of every victorious combat.", tactic: "Tactic: Taking ≤6 damage is effectively free, encouraging aggressive Turn-1 tempo." } },
+      "PaperPhrog": { type: "game",
+        zh: { cat: "遗物", title: "Paper Phrog（纸蛙）", desc: "铁甲战士罕见遗物：敌人易伤时承受攻击伤害从 +50% 升至 +75%。", tactic: "战术要点：配 Taunt+/Bash 可让 GiantRock+ 单发打 42 血！" },
+        en: { cat: "Relic", title: "Paper Phrog", desc: "Uncommon Ironclad relic: Vulnerable enemies take +75% attack damage instead of +50%.", tactic: "Tactic: Amplifies GiantRock+ to 42 single-hit damage on Vulnerable Bosses." } },
+      "HornCleat": { type: "game",
+        zh: { cat: "遗物", title: "Horn Cleat（船角钉）", desc: "罕见遗物：第 2 回合开始时自动获得 14 点格挡。", tactic: "战术要点：第 2 回合可安心全费开能力牌或爆发输出。" },
+        en: { cat: "Relic", title: "Horn Cleat", desc: "Uncommon relic: automatically grants 14 Block at the start of Turn 2.", tactic: "Tactic: Frees all Turn-2 energy for Powers (like Inferno+) or kills." } },
+      "PrimalForce+": { type: "game",
+        zh: { cat: "卡牌", title: "Primal Force+（原始之力+）", desc: "STS2 铁甲战士稀有技能（升级后 0 费）：将手牌所有打击转化为 24 伤的 GiantRock+。", tactic: "实盘高光：Stage 2 PPO 自己学出第 1 回合 3 连巨石秒杀 Boss 小弟。" },
+        en: { cat: "Card", title: "Primal Force+", desc: "0-cost upgraded Rare Ironclad Skill: transforms all Strikes in hand into 24-dmg GiantRock+.", tactic: "Replay highlight: Stage 2 PPO discovered Turn-1 3× GiantRock+ burst on its own." } },
+      "GiantRock+": { type: "game",
+        zh: { cat: "卡牌", title: "Giant Rock+（巨石+）", desc: "由 Primal Force+ 变出的 1 费强力攻击牌，基础 24 点伤害。", tactic: "实盘高光：LiquidMemories 捞回 0 费白嫖的绝佳目标。" },
+        en: { cat: "Card", title: "Giant Rock+", desc: "1-cost 24-damage Attack created by Primal Force+.", tactic: "Replay highlight: Prime target to fetch back for 0 cost via Liquid Memories." } },
+      "LiquidMemories": { type: "game",
+        zh: { cat: "药水", title: "Liquid Memories（液态记忆）", desc: "稀有药水：从弃牌堆选 1 张牌放回手牌，且本回合费用变为 0。", tactic: "战术要点：弃牌堆为空时喝等于白白浪费！" },
+        en: { cat: "Potion", title: "Liquid Memories", desc: "Rare potion: choose a card from your discard pile and return it to hand costing 0 this turn.", tactic: "Tactic: Useless if discard is empty — spend energy first, then fetch your strongest attack." } },
+      "FirePotion": { type: "game",
+        zh: { cat: "药水", title: "Fire Potion（火焰药水）", desc: "普通药水：对单个敌人直接造成 20 点伤害。", tactic: "战术要点：精英/Boss 战抢杀关键小弟利器。" },
+        en: { cat: "Potion", title: "Fire Potion", desc: "Common potion: deals 20 direct damage to a target enemy.", tactic: "Tactic: Great for securing early kills on dangerous Elite/Boss adds." } },
+      "Armaments": { type: "game",
+        zh: { cat: "卡牌", title: "Armaments（武装）", desc: "1 费技能：获得 5 点格挡并弹出选牌升级 1 张手牌。", tactic: "实盘高光：PPO 精准选了 StoneArmor 升级而非基础打击。" },
+        en: { cat: "Card", title: "Armaments", desc: "1-cost Skill: gains 5 Block and opens a choice prompt to upgrade a card in hand for combat.", tactic: "Replay highlight: PPO upgraded StoneArmor instead of a basic Strike." } },
+      "StoneArmor": { type: "game",
+        zh: { cat: "卡牌", title: "Stone Armor（石甲）", desc: "铁甲战士能力牌：每回合结束提供持续护甲，适合长局 Boss 战。" },
+        en: { cat: "Card", title: "Stone Armor", desc: "Ironclad Power granting recurring end-of-turn armor — strong defensive scaling for Bosses." } },
+      "Inferno+": { type: "game",
+        zh: { cat: "卡牌", title: "Inferno+（炼狱+）", desc: "铁甲战士能力牌：持续对全体敌人造成高额火焰伤害，极大缩短多怪与 Boss 战。" },
+        en: { cat: "Card", title: "Inferno+", desc: "Upgraded Ironclad Power dealing recurring AoE fire damage every turn." } },
+      "Taunt+": { type: "game",
+        zh: { cat: "卡牌", title: "Taunt+（嘲讽+）", desc: "1 费技能：获得格挡同时给目标施加易伤，攻守兼备。" },
+        en: { cat: "Card", title: "Taunt+", desc: "1-cost Skill that grants Block while applying Vulnerable to a target enemy." } },
+      "BodySlam": { type: "game",
+        zh: { cat: "卡牌", title: "Body Slam（全身撞击）", desc: "造成等同于当前格挡值的伤害，依赖实时 card_preview 准确结算。" },
+        en: { cat: "Card", title: "Body Slam", desc: "Deals damage equal to your current Block; relies on live card_preview for exact lethal checks." } },
+      "Rampage": { type: "game",
+        zh: { cat: "卡牌", title: "Rampage（暴走）", desc: "每次打出后本场战斗内伤害永久递增，适合长局 Boss 战。" },
+        en: { cat: "Card", title: "Rampage", desc: "Permanently increases its own damage each time it is played in combat." } },
+      "Whirlwind": { type: "game",
+        zh: { cat: "卡牌", title: "Whirlwind（旋风斩）", desc: "X 费群体攻击：消耗所有剩余能量攻击全体敌人 X 次。" },
+        en: { cat: "Card", title: "Whirlwind", desc: "X-cost AoE Attack hitting all enemies X times using all remaining Energy." } },
+      "Slimed": { type: "game",
+        zh: { cat: "状态牌", title: "Slimed（黏液）", desc: "消耗 1 费打出并消耗的无收益状态牌；优秀策略避免在关键回合浪费能量清它。" },
+        en: { cat: "Status Card", title: "Slimed", desc: "1-cost Exhaust Status card with no positive effect; strong play avoids wasting key energy on it." } },
+      "Dazed": { type: "game",
+        zh: { cat: "状态牌", title: "Dazed（晕眩）", desc: "不可打出（Unplayable）且虚无（Ethereal）的状态牌，回合结束自动消耗。" },
+        en: { cat: "Status Card", title: "Dazed", desc: "Unplayable, Ethereal Status card that clogs hand size until auto-exhausting at end of turn." } },
+      "Shrinker Beetle": { type: "game",
+        zh: { cat: "敌人", title: "Shrinker Beetle（缩小甲虫）", desc: "第一幕 Overgrowth 怪物，会施加 Shrink 减伤；双虫战里必须优先集火秒杀。" },
+        en: { cat: "Enemy", title: "Shrinker Beetle", desc: "Act 1 Overgrowth enemy that inflicts Shrink (-30% attack dmg); top focus-fire priority." } },
+      "Cubex Construct": { type: "game",
+        zh: { cat: "敌人", title: "Cubex Construct（魔方构装体）", desc: "第一幕普通怪，拖久威胁极大；Stage 1 手写 REINFORCE 的固定体检场景。" },
+        en: { cat: "Enemy", title: "Cubex Construct", desc: "Act 1 normal enemy that punishes slow play; used as Stage 1's REINFORCE sanity benchmark." } },
+      "OVERGROWTH_CRAWLERS": { type: "game",
+        zh: { cat: "遭遇", title: "OVERGROWTH_CRAWLERS（双虫战）", desc: "Shrinker Beetle + Fuzzy Wurm Crawler 双怪战；随机 0% / 启发式 0%，PPO 拿到 100%。" },
+        en: { cat: "Encounter", title: "OVERGROWTH_CRAWLERS", desc: "Hard duo fight (Shrinker Beetle + Fuzzy Wurm Crawler). Random 0%, Heuristic 0%, PPO 100%." } },
+      "THE_KIN_BOSS": { type: "game",
+        zh: { cat: "第一幕 Boss", title: "The Kin（第一幕 Boss）", desc: "190 血主怪 Kin Priest + 两只 ~59 血随从的三怪 Boss 战，极度考验第 1–2 回合爆发减员。" },
+        en: { cat: "Act 1 Boss", title: "The Kin", desc: "3-enemy Act 1 Boss (190-HP Kin Priest + two ~59-HP Followers) testing burst and potion timing." } },
+      "BYRDONIS_ELITE": { type: "game",
+        zh: { cat: "未见精英", title: "Byrdonis（Stage 2 留出未见精英）", desc: "训练期间从未见过的第一幕精英；Stage 2 PPO 靠通用特征泛化拿到 93%–98% 胜率。" },
+        en: { cat: "Unseen Elite", title: "Byrdonis (Held-out Elite)", desc: "Act 1 Elite excluded from training; Stage 2 PPO generalizes zero-shot to 93%–98% win rate." } },
+      "VANTOM_BOSS": { type: "game",
+        zh: { cat: "未见 Boss", title: "Vantom（Stage 2 留出未见 Boss）", desc: "训练期间从未见过的第一幕 Boss；Stage 2 PPO 零样本拿到 68%–75% 胜率（启发式 56.7%）。" },
+        en: { cat: "Unseen Boss", title: "Vantom (Held-out Boss)", desc: "Act 1 Boss excluded from training; Stage 2 PPO achieves 68%–75% zero-shot vs 56.7% Heuristic." } },
+      "POMDP": { type: "rl",
+        zh: { cat: "RL 概念", title: "POMDP（部分可观测 MDP）", desc: "智能体看不到抽牌堆顺序或 RNG 等隐藏状态，只能基于玩家可见信息做决策。" },
+        en: { cat: "RL Concept", title: "POMDP (Partially Observable MDP)", desc: "The agent only sees player-visible info — never draw-pile order, internal RNG, or hidden intents." } },
+      "On-Policy": { type: "rl",
+        zh: { cat: "RL 概念", title: "On-Policy（同策略在线学习）", desc: "用当前策略实时交互收集轨迹，更新完参数立即丢弃旧轨迹（PPO / REINFORCE 属此类）。" },
+        en: { cat: "RL Concept", title: "On-Policy Learning", desc: "Rollouts are collected by the current policy and discarded immediately after each update (PPO, REINFORCE)." } },
+      "GAE": { type: "rl",
+        zh: { cat: "RL 概念", title: "GAE（广义优势估计）", desc: "用 λ(0.95) 融合多步 TD 误差，稳定估计每步动作比当前局面平均水平好多少。" },
+        en: { cat: "RL Concept", title: "GAE (Generalized Advantage Estimation)", desc: "Blends multi-step TD residuals with λ=0.95 to estimate low-variance action advantages." } },
+      "Action Mask": { type: "rl",
+        zh: { cat: "RL 概念", title: "Action Mask（动作掩码）", desc: "在 Softmax 前把非法/填充槽位 logit 置为 -1e9，确保概率与梯度严格为 0。" },
+        en: { cat: "RL Concept", title: "Action Masking", desc: "Sets invalid/padded logits to -1e9 strictly before Softmax so illegal prob and gradient are exact 0.0." } },
+      "terminated": { type: "rl",
+        zh: { cat: "RL 概念", title: "terminated（自然终局）", desc: "战斗自然分出胜负（won / lost），GAE 自举值严格为 0。" },
+        en: { cat: "RL Concept", title: "terminated (True Terminal)", desc: "Combat naturally ended in win or loss; future bootstrap value in GAE is strictly 0." } },
+      "truncated": { type: "rl",
+        zh: { cat: "RL 概念", title: "truncated（步数截断）", desc: "达到步数上限被人为掐断，GAE 必须用 V(s_T) 自举，不能当 0。" },
+        en: { cat: "RL Concept", title: "truncated (Time-Limit Cutoff)", desc: "Episode hit max steps while combat is ongoing; GAE must bootstrap with Critic V(s_T)." } },
+      "approx_kl": { type: "rl",
+        zh: { cat: "RL 监控指标", title: "approx_kl（近似 KL 散度）", desc: "衡量单次更新后策略漂移幅度，健康区间 0.0005–0.02；超 0.045 触发早停。" },
+        en: { cat: "RL Metric", title: "approx_kl (KL Divergence)", desc: "Measures policy drift per update. Healthy: 0.0005–0.02; >0.045 triggers epoch early-stop." } },
+      "explained_var": { type: "rl",
+        zh: { cat: "RL 监控指标", title: "Explained Variance（价值解释方差）", desc: "1 − Var(真实回报 − 预测价值) / Var(真实回报)，越接近 1 说明 Critic 越准。" },
+        en: { cat: "RL Metric", title: "Explained Variance (EV)", desc: "1 − Var(y − ŷ) / Var(y). Closer to 1 means an accurate Critic; ≤0 means worse than predicting a constant." } },
+      "entropy": { type: "rl",
+        zh: { cat: "RL 监控指标", title: "Entropy（策略熵）", desc: "衡量出牌分布的随机度：初期高熵利探索，后期平稳收敛；瞬间跌破 0.1 往往是坍缩。" },
+        en: { cat: "RL Metric", title: "Policy Entropy", desc: "Measures randomness over legal actions. Starts high for exploration and decays smoothly; sudden <0.1 signals collapse." } },
+      "DeepSets": { type: "rl",
+        zh: { cat: "神经网络架构", title: "DeepSets（置换不变集合编码）", desc: "对变长集合逐元素编码后做带掩码的 mean + max 池化，输入怎么排输出完全不变。" },
+        en: { cat: "Architecture", title: "DeepSets (Permutation-Invariant Pooling)", desc: "Encodes variable-length sets (hand, relics, potions) elementwise then applies masked mean+max pooling." } },
+      "ONNX Runtime": { type: "rl",
+        zh: { cat: "推理引擎", title: "ONNX Runtime", desc: "跨平台推理引擎，无需 Python/PyTorch/GPU 即可在 CPU 上以 C# 毫秒级运行 model.onnx。" },
+        en: { cat: "Inference Engine", title: "ONNX Runtime", desc: "Cross-platform CPU inference engine running model.onnx in <0.22 ms with zero Python or GPU dependencies." } },
     };
 
-    // Floating tooltip element
     const tipEl = document.createElement("div");
     tipEl.id = "glossary-tip";
     tipEl.setAttribute("role", "tooltip");
@@ -3523,9 +3855,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
     function showTip(target) {
       const key = target.getAttribute("data-term");
-      const entry = GLOSSARY[key];
-      if (!entry) return;
-      tipEl.className = entry.type === "rl" ? "rl visible" : "visible";
+      const raw = GLOSSARY[key];
+      if (!raw) return;
+      const entry = raw[currentLang] || raw.zh;
+      tipEl.className = raw.type === "rl" ? "rl visible" : "visible";
       tipEl.innerHTML = `
         <div class="tip-head">
           <span class="tip-title">${entry.title}</span>
@@ -3544,11 +3877,9 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       tipEl.style.left = left + "px";
       tipEl.style.top = top + "px";
     }
-    function hideTip() {
-      tipEl.classList.remove("visible");
-    }
+    function hideTip() { tipEl.classList.remove("visible"); }
 
-    // Auto-upgrade matching inline <code> tags across <article> into hoverable glossary terms
+    // Auto-hydrate <code> and key plain-text terms across both ZH and EN panes
     const articleEl = document.querySelector("article");
     articleEl.querySelectorAll("code").forEach((el) => {
       if (el.closest("pre")) return;
@@ -3562,7 +3893,6 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       }
     });
 
-    // Also link key plain-text terms (Chinese + English) safely in paragraph/list/table text nodes
     const PLAIN_TERM_MAP = [
       ["Shrinker Beetle", "Shrinker Beetle"],
       ["Cubex Construct", "Cubex Construct"],
@@ -3576,6 +3906,13 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       ["易伤", "Vulnerable"],
       ["人工制品", "Artifact"],
       ["缠绕", "Constrict"],
+      ["Burning Blood", "BurningBlood"],
+      ["Action Mask", "Action Mask"],
+      ["Vulnerable", "Vulnerable"],
+      ["Artifact", "Artifact"],
+      ["Constrict", "Constrict"],
+      ["Slippery", "Slippery"],
+      ["Paper Phrog", "PaperPhrog"],
     ];
     const SKIP_TAGS = new Set(["PRE", "CODE", "H1", "H2", "H3", "H4", "A", "BUTTON", "SVG", "SCRIPT", "STYLE"]);
     const termRegex = new RegExp(
@@ -3583,28 +3920,22 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       "g"
     );
     const plainLookup = Object.fromEntries(PLAIN_TERM_MAP);
-
     const walker = document.createTreeWalker(articleEl, NodeFilter.SHOW_TEXT);
     const textNodes = [];
-    let node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || !termRegex.test(node.nodeValue)) continue;
+    let tNode;
+    while ((tNode = walker.nextNode())) {
+      if (!tNode.nodeValue || !termRegex.test(tNode.nodeValue)) continue;
       termRegex.lastIndex = 0;
-      let p = node.parentNode;
-      let skip = false;
+      let p = tNode.parentNode, skip = false;
       while (p && p !== articleEl) {
-        if (SKIP_TAGS.has(p.tagName) || (p.classList && p.classList.contains("term"))) {
-          skip = true;
-          break;
-        }
+        if (SKIP_TAGS.has(p.tagName) || (p.classList && p.classList.contains("term"))) { skip = true; break; }
         p = p.parentNode;
       }
-      if (!skip) textNodes.push(node);
+      if (!skip) textNodes.push(tNode);
     }
-    textNodes.forEach((tNode) => {
+    textNodes.forEach((n) => {
       const frag = document.createDocumentFragment();
-      const parts = tNode.nodeValue.split(termRegex);
-      parts.forEach((part) => {
+      n.nodeValue.split(termRegex).forEach((part) => {
         const key = plainLookup[part];
         if (key && GLOSSARY[key]) {
           const sp = document.createElement("span");
@@ -3616,10 +3947,9 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           frag.appendChild(document.createTextNode(part));
         }
       });
-      tNode.parentNode.replaceChild(frag, tNode);
+      n.parentNode.replaceChild(frag, n);
     });
 
-    // Attach hover & keyboard focus listeners to all .term elements (including Hero hint)
     document.querySelectorAll(".term[data-term]").forEach((el) => {
       el.setAttribute("tabindex", "0");
       el.addEventListener("mouseenter", () => showTip(el));
@@ -3631,52 +3961,131 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
     document.addEventListener("click", hideTip);
     window.addEventListener("scroll", hideTip, { passive: true });
 
-    // 9. Searchable Glossary Directory View
+    // ==================== 8. SEARCHABLE GLOSSARY DIRECTORY ====================
     const glossGrid = document.getElementById("glossary-grid");
     const glossSearch = document.getElementById("glossary-search");
     const glossFilterBtns = Array.from(document.querySelectorAll("#glossary-filters .seg-btn"));
     let glossFilter = "all";
 
     function renderGlossaryDirectory() {
+      const s = UI_STR[currentLang];
       const q = (glossSearch.value || "").trim().toLowerCase();
-      const entries = Object.entries(GLOSSARY).filter(([key, val]) => {
-        if (glossFilter !== "all" && val.type !== glossFilter) return false;
+      const entries = Object.entries(GLOSSARY).filter(([key, raw]) => {
+        if (glossFilter !== "all" && raw.type !== glossFilter) return false;
         if (!q) return true;
+        const e = raw[currentLang] || raw.zh;
         return (
           key.toLowerCase().includes(q) ||
-          val.title.toLowerCase().includes(q) ||
-          val.cat.toLowerCase().includes(q) ||
-          val.desc.toLowerCase().includes(q) ||
-          (val.tactic || "").toLowerCase().includes(q)
+          e.title.toLowerCase().includes(q) ||
+          e.cat.toLowerCase().includes(q) ||
+          e.desc.toLowerCase().includes(q) ||
+          (e.tactic || "").toLowerCase().includes(q)
         );
       });
       if (!entries.length) {
-        glossGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">没有找到匹配的词条，试试换一个关键词。</p>`;
+        glossGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">${s.glossEmpty}</p>`;
         return;
       }
-      glossGrid.innerHTML = entries.map(([, e]) => `
-        <div class="gloss-card ${e.type === "rl" ? "rl" : ""}">
-          <div class="tip-head">
-            <span class="tip-title">${e.title}</span>
-            <span class="tip-badge">${e.cat}</span>
+      glossGrid.innerHTML = entries.map(([, raw]) => {
+        const e = raw[currentLang] || raw.zh;
+        return `
+          <div class="gloss-card ${raw.type === "rl" ? "rl" : ""}">
+            <div class="tip-head">
+              <span class="tip-title">${e.title}</span>
+              <span class="tip-badge">${e.cat}</span>
+            </div>
+            <div>${e.desc}</div>
+            ${e.tactic ? `<div class="tip-tactic">${e.tactic}</div>` : ""}
           </div>
-          <div>${e.desc}</div>
-          ${e.tactic ? `<div class="tip-tactic">${e.tactic}</div>` : ""}
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
     glossSearch.addEventListener("input", renderGlossaryDirectory);
     glossFilterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         glossFilter = btn.dataset.filter;
-        glossFilterBtns.forEach((b) => {
-          b.classList.toggle("active", b === btn);
-          b.classList.toggle("teal", b === btn);
-        });
+        glossFilterBtns.forEach((b) => { b.classList.toggle("active", b === btn); b.classList.toggle("teal", b === btn); });
         renderGlossaryDirectory();
       });
     });
-    renderGlossaryDirectory();
+
+    // ==================== 9. LANGUAGE SWITCHER ====================
+    const langBtn = document.getElementById("lang-toggle");
+    function setLang(lang) {
+      currentLang = lang === "en" ? "en" : "zh";
+      document.documentElement.setAttribute("data-lang", currentLang);
+      document.documentElement.setAttribute("lang", currentLang === "en" ? "en" : "zh-CN");
+      try { localStorage.setItem("sts2_wiki_lang", currentLang); } catch (_) {}
+
+      const s = UI_STR[currentLang];
+      document.title = s.docTitle;
+      document.getElementById("brand-title").textContent = s.brand;
+      document.getElementById("topbar-status").textContent = s.topStatus;
+      langBtn.textContent = s.langBtn;
+      updateThemeLabel();
+
+      // Tabs
+      tabButtons.forEach((b) => {
+        const v = s.views.find((x) => x.id === b.dataset.tab);
+        if (!v) return;
+        const dot = b.querySelector(".tab-dot");
+        b.innerHTML = dot ? `<span class="tab-dot"></span>${v.label}` : v.label;
+      });
+      document.getElementById("pager-prev-dir").textContent = s.prevDir;
+      document.getElementById("pager-next-dir").textContent = s.nextDir;
+      document.querySelectorAll(".copy-btn").forEach((b) => (b.textContent = s.copy));
+
+      // Move 4 shared interactive widgets into active language slots & update labels
+      moveWidgetsToActiveLang(currentLang);
+      document.getElementById("w-mask-title").textContent = s.maskTitle;
+      document.getElementById("w-mask-note").innerHTML = s.maskNote;
+      document.getElementById("w-reward-title").textContent = s.rewardTitle;
+      document.getElementById("lbl-alpha").innerHTML = s.lblAlpha;
+      document.getElementById("lbl-hploss").innerHTML = s.lblHpLoss;
+      document.getElementById("lbl-rw-win").innerHTML = s.lblRwWin;
+      document.getElementById("lbl-rw-1hp").textContent = s.lblRw1hp;
+      document.getElementById("lbl-rw-gap").textContent = s.lblRwGap;
+
+      document.getElementById("w-s1-title").textContent = s.s1Title;
+      btnPpo.textContent = s.s1BtnPpo;
+      btnHeur.textContent = s.s1BtnHeur;
+      document.getElementById("replay-prev").textContent = s.prevStep;
+      document.getElementById("replay-next").textContent = s.nextStep;
+      document.getElementById("rp-player-lbl").textContent = s.s1PlayerLbl;
+      document.getElementById("rp-enemy-lbl").textContent = s.s1EnemyLbl;
+
+      document.getElementById("w-s2-title").textContent = s.s2Title;
+      s2BtnPpo.textContent = s.s2BtnPpo;
+      s2BtnHeur.textContent = s.s2BtnHeur;
+      document.getElementById("s2-prev").textContent = s.prevStep;
+      document.getElementById("s2-next").textContent = s.nextStep;
+      document.getElementById("s2-player-lbl").textContent = s.s2PlayerLbl;
+      document.getElementById("s2-enemy-lbl").textContent = s.s2EnemyLbl;
+
+      document.getElementById("gloss-kicker").textContent = s.glossKicker;
+      document.getElementById("gloss-title").textContent = s.glossTitle;
+      document.getElementById("gloss-sub").textContent = s.glossSub;
+      glossSearch.placeholder = s.glossSearch;
+      document.getElementById("gf-all").textContent = s.gfAll;
+      document.getElementById("gf-game").textContent = s.gfGame;
+      document.getElementById("gf-rl").textContent = s.gfRl;
+
+      renderMaskPlayground();
+      updateRewardExplorer();
+      renderReplay();
+      renderS2Replay();
+      renderGlossaryDirectory();
+      rebuildToc(activeView);
+      updatePager(activeView);
+      hideTip();
+      updateScrollUI();
+    }
+
+    langBtn.addEventListener("click", () => setLang(currentLang === "zh" ? "en" : "zh"));
+
+    // Boot
+    routeFromHash();
+    setLang(currentLang);
   </script>
 </body>
 </html>
