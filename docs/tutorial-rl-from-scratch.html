@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f2eee6;
+      --border: #e4ddd0;
+      --text: #2c2a26;
+      --text-strong: #151412;
+      --text-muted: #6c665d;
+      --accent: #a63d2d;
+      --accent-soft: #f6e7e4;
+      --accent-2: #1f5c54;
+      --accent-2-soft: #e3f0ee;
+      --gold: #a8741a;
+      --gold-soft: #f8f0df;
+      --code-bg: #1c1b19;
+      --code-text: #ece7df;
+      --code-muted: #9a9286;
+      --code-kw: #f08a6c;
+      --code-fn: #8bc9be;
+      --code-str: #e6c67c;
+      --code-num: #c9a7eb;
+      --shadow: 0 10px 30px rgba(24, 20, 14, 0.06);
+      --radius: 12px;
+      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141311;
+      --surface: #1d1b18;
+      --surface-alt: #26231e;
+      --border: #332f28;
+      --text: #d7d0c4;
+      --text-strong: #f5f1e9;
+      --text-muted: #9b9387;
+      --accent: #e0725e;
+      --accent-soft: #311d19;
+      --accent-2: #58b5a6;
+      --accent-2-soft: #172b28;
+      --gold: #e0b05c;
+      --gold-soft: #2e2618;
+      --code-bg: #0f0e0d;
+      --code-text: #ebe6de;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.82;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .brand {
+      font-family: var(--serif);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      display: inline-block;
+      transform: rotate(45deg);
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Hero section */
+    .hero {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 64px 24px 40px;
+      text-align: center;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.4vw, 3.15rem);
+      line-height: 1.24;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin: 0 0 18px;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      font-size: 1.12rem;
+      line-height: 1.72;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-meta strong { color: var(--text-strong); font-weight: 600; }
+
+    /* Hero KPI strip */
+    .kpi-strip {
+      max-width: 860px;
+      margin: 0 auto 36px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+    .kpi-val.teal { color: var(--accent-2); }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    /* Main editorial layout */
+    .page-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 720px);
+      justify-content: center;
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Sticky TOC rail */
+    .toc {
+      position: sticky;
+      top: 72px;
+      font-size: 13px;
+      line-height: 1.5;
+      border-right: 1px solid var(--border);
+      padding-right: 18px;
+    }
+    .toc-title {
+      font-family: var(--serif);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+    .toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc li { margin-bottom: 6px; }
+    .toc a {
+      color: var(--text-muted);
+      text-decoration: none;
+      display: block;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border-left: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .toc a:hover { color: var(--text-strong); background: var(--surface-alt); }
+    .toc a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    /* Article prose */
+    article {
+      min-width: 0;
+    }
+    article h2 {
+      font-family: var(--serif);
+      font-size: 1.72rem;
+      line-height: 1.32;
+      color: var(--text-strong);
+      margin: 2.6rem 0 1rem;
+      scroll-margin-top: 76px;
+      letter-spacing: -0.005em;
+    }
+    .ch-num {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    article h3 {
+      font-family: var(--serif);
+      font-size: 1.24rem;
+      line-height: 1.4;
+      color: var(--text-strong);
+      margin: 1.9rem 0 0.7rem;
+    }
+    article p {
+      margin: 0 0 1.15rem;
+    }
+    article a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      text-underline-offset: 3px;
+    }
+    article a:hover { text-decoration-color: var(--accent); }
+
+    /* Custom bullets */
+    article ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0 0 1.25rem;
+    }
+    article ul li {
+      position: relative;
+      padding-left: 1.35rem;
+      margin-bottom: 0.55rem;
+    }
+    article ul li::before {
+      content: "";
+      position: absolute;
+      left: 0.2rem;
+      top: 0.68rem;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 1px;
+      transform: rotate(45deg);
+    }
+    article ol {
+      padding-left: 1.45rem;
+      margin: 0 0 1.25rem;
+    }
+    article ol li { margin-bottom: 0.5rem; }
+
+    /* Blockquote */
+    blockquote {
+      margin: 1.6rem 0;
+      padding: 1rem 1.25rem;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-style: italic;
+      color: var(--text-strong);
+    }
+    blockquote p:last-child { margin-bottom: 0; }
+    blockquote.teal {
+      border-left-color: var(--accent-2);
+      background: var(--accent-2-soft);
+      font-style: normal;
+    }
+    blockquote.gold {
+      border-left-color: var(--gold);
+      background: var(--gold-soft);
+      font-style: normal;
+    }
+
+    /* Inline code */
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      color: var(--text-strong);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      margin: 1.35rem 0 1.55rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--code-bg);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--code-muted);
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: var(--code-muted);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+    pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--code-text);
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .kw { color: var(--code-kw); }
+    .fn { color: var(--code-fn); }
+    .str { color: var(--code-str); }
+    .num { color: var(--code-num); }
+    .cm { color: var(--code-muted); font-style: italic; }
+
+    /* Centered ornament divider */
+    hr.ornament {
+      border: none;
+      text-align: center;
+      margin: 3rem 0;
+      height: 20px;
+      position: relative;
+    }
+    hr.ornament::before {
+      content: "";
+      position: absolute;
+      left: 15%;
+      right: 15%;
+      top: 50%;
+      height: 1px;
+      background: var(--border);
+    }
+    hr.ornament::after {
+      content: "❖";
+      position: relative;
+      display: inline-block;
+      padding: 0 14px;
+      background: var(--bg);
+      color: var(--accent);
+      font-size: 13px;
+      top: -2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.3rem 0 1.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text-strong);
+      font-size: 12.5px;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight td {
+      background: var(--accent-2-soft);
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    /* Interactive widgets */
+    .widget {
+      margin: 1.7rem 0 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .widget-head {
+      padding: 12px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .widget-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-strong);
+    }
+    .widget-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-2);
+      background: var(--accent-2-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .widget-body { padding: 18px; }
+    .widget-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    /* Formula display */
+    .formula-box {
+      margin: 1.25rem 0;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      text-align: center;
+      color: var(--text-strong);
+      overflow-x: auto;
+    }
+
+    /* Action mask playground */
+    .mask-row {
+      display: grid;
+      grid-template-columns: 32px 165px 110px 70px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+    }
+    .mask-row:last-child { border-bottom: none; }
+    .mask-row.masked { opacity: 0.5; }
+    .prob-track {
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+    .mask-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .mask-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-2); cursor: pointer; }
+
+    /* Reward explorer */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-strong);
+    }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .reward-readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .readout-card {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .readout-card .v {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .readout-card .l { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Combat replay viewer */
+    .replay-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .seg-group { display: flex; gap: 6px; }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: var(--sans);
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .seg-btn.active.teal {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+    }
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .combatant {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .combatant-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      color: var(--text-strong);
+    }
+    .hp-bar {
+      height: 10px;
+      background: color-mix(in srgb, var(--border) 75%, transparent);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .hp-fill {
+      height: 100%;
+      background: #c44332;
+      transition: width 0.2s ease;
+    }
+    .hp-fill.enemy { background: #a8741a; }
+    .hp-fill.dead { background: #666; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+    .mini-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .action-banner {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent-2);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .replay-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .replay-controls input[type="range"] { flex: 1; accent-color: var(--accent-2); }
+
+    /* Ending CTA card */
+    .cta-card {
+      margin-top: 3rem;
+      padding: 26px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .cta-card h3 {
+      margin-top: 0;
+      font-family: var(--serif);
+      color: var(--text-strong);
+    }
+    .cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text-strong);
+      text-decoration: none;
+    }
+
+    /* SVG helpers */
+    .svg-box { width: 100%; overflow-x: auto; }
+    .svg-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .page-grid { grid-template-columns: minmax(0, 720px); }
+      .toc { display: none; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
+      .mask-row { grid-template-columns: 28px 130px 1fr 50px; }
+      .mask-row .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>STS2 AI Companion · RL 实战手记</span>
+      </div>
+      <div class="top-actions">
+        <span>Part I · M1–M2 + ONNX</span>
+        <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-kicker">Reinforcement Learning From Scratch</div>
+    <h1>手把手用《杀戮尖塔 2》<br />从零写一个强化学习战斗 AI</h1>
+    <p class="hero-sub">
+      假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
+    </p>
+    <div class="hero-meta">
+      <span><strong>对象：</strong>铁甲战士 · 进阶 0 · 第一幕 Overgrowth 16 个普通遭遇</span>
+      <span><strong>阅读时间：</strong>约 18 分钟</span>
+      <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
+    </div>
+  </section>
+
+  <section class="kpi-strip" aria-label="核心实验指标">
+    <div class="kpi-card">
+      <div class="kpi-val teal">100.0%</div>
+      <div class="kpi-label">500 局盲测胜率<br />（随机 48% / 启发式 70%）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">100.0%</div>
+      <div class="kpi-label">300 局未见遭遇胜率<br />（3 个训练外新怪池）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val teal">-9.33 HP</div>
+      <div class="kpi-label">相对启发式同胜局省血<br />95% CI [-11.01, -7.69]</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">0.072 ms</div>
+      <div class="kpi-label">ONNX CPU P95 延迟<br />Top-3 对齐率 100%</div>
+    </div>
+  </section>
+
+  <div class="page-grid">
+    <aside class="toc" aria-label="文章目录">
+      <p class="toc-title">Contents</p>
+      <ol id="toc-list">
+        <li><a href="#ch0">0. 前提与模拟器接口</a></li>
+        <li><a href="#ch1">1. 战斗建模成 MDP</a></li>
+        <li><a href="#ch2">2. JSON 编码成张量</a></li>
+        <li><a href="#ch3">3. 评测协议与两条基线</a></li>
+        <li><a href="#ch4">4. 候选打分网络架构</a></li>
+        <li><a href="#ch5">5. 手写 REINFORCE 体检</a></li>
+        <li><a href="#ch6">6. SB3 MaskablePPO 参照</a></li>
+        <li><a href="#ch7">7. 手写 PyTorch PPO+GAE</a></li>
+        <li><a href="#ch8">8. 掉血惩罚消融与实盘体检</a></li>
+        <li><a href="#ch9">9. ONNX 导出与推理对齐</a></li>
+        <li><a href="#ch10">10. 当前边界与下一部分</a></li>
+      </ol>
+    </aside>
+
+    <article>
+      <blockquote class="teal">
+        <p><strong>怎么读这篇教程？</strong> 文中所有指标、训练曲线与对局日志都来自本仓库的真实实验产出，没有占位数据。文中穿插了 3 个可交互实验区（动作掩码实验室、奖励曲线调参器、真实对局逐步回放器），建议边点边看。</p>
+      </blockquote>
+
+      <!-- CH 0 -->
+      <h2 id="ch0"><span class="ch-num">Chapter 00</span>前提：现成模拟器长什么样，怎么准备环境</h2>
+      <p>
+        我们假设底层战斗引擎已经封装成了一个干净、同步、确定性的 Python 接口 <code>python/combat.py</code>。它只做两件事：用 <code>reset(seed, encounter)</code> 开一局新战斗，用 <code>step(index)</code> 执行当前候选动作列表里的第 <code>index</code> 个动作。
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Python · python/combat.py 调用方式</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="kw">from</span> combat <span class="kw">import</span> Combat
+
+<span class="kw">with</span> Combat() <span class="kw">as</span> env:
+    state = env.reset(seed=<span class="num">2009</span>, encounter=<span class="str">"OVERGROWTH_CRAWLERS"</span>)
+    <span class="fn">print</span>(state[<span class="str">"hand"</span>], state[<span class="str">"actions"</span>])
+    next_state = env.step(<span class="num">0</span>)  <span class="cm"># 传入当前 state["actions"] 的合法下标</span></code></pre>
+      </div>
+
+      <p>
+        每次交互返回的 JSON 我们称之为一份<strong>快照（Snapshot）</strong>：包含版本号、玩家血量/格挡/能量/状态效果、敌人列表及其可见意图、手牌、排序后的牌堆计数，以及当前步所有合法候选动作 <code>actions</code>。
+      </p>
+
+      <h3>为什么先锁死问题范围？</h3>
+      <p>
+        初学强化学习最容易踩的坑，是一上来就挑战「全角色 + 全卡池 + 整局通关」。问题太大时，只要曲线不涨，你根本分不清是 GAE 写错了符号、动作掩码漏了梯度，还是探索预算不够。因此第一部分我们先锁定一个<strong>有真实策略深度、但单机几分钟就能跑完实验</strong>的子集：
+      </p>
+      <ul>
+        <li><strong>角色与卡组：</strong>铁甲战士（Ironclad），进阶 0，初始卡组（5 打击、4 防御、1 痛击）+ 燃烧之血。</li>
+        <li><strong>场景集合：</strong>第一幕 Overgrowth 的全部 <strong>16 个普通怪物遭遇</strong>（4 个弱怪池 + 12 个普通怪池）。</li>
+        <li><strong>动作范围：</strong>仅处理出牌（<code>play</code>）和结束回合（<code>end</code>），暂不含药水与选牌弹窗。</li>
+      </ul>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · 准备 Python 3.12 环境</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python numpy torch gymnasium sb3-contrib stable-baselines3 onnx onnxscript onnxruntime scipy</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- CH 1 -->
+      <h2 id="ch1"><span class="ch-num">Chapter 01</span>把一场战斗建模成 MDP（并防住信息泄漏）</h2>
+      <p>
+        强化学习的标准形式是马尔可夫决策过程（MDP）：状态 <em>S</em>、动作 <em>A</em>、转移概率 <em>P</em>、奖励 <em>R</em> 和折扣因子 <em>γ</em>。但卡牌游戏有三个<strong>极易踩雷的特殊点</strong>，决定了你的模型未来能不能落地到真实游戏里。
+      </p>
+
+      <h3>1.1 部分可观测性（POMDP）：绝不把「上帝视角」喂给模型</h3>
+      <p>
+        模拟器内部当然知道抽牌堆顺序、随机种子、敌人下一回合未揭示的意图。但真实玩家（以及未来读内存的只读 Mod）完全看不到这些。如果我们把抽牌顺序或怪物名字 ID 塞进特征，模型要么在实机上直接失效，要么靠死记硬背怪物名过关，一遇新怪立刻崩溃。
+      </p>
+      <ul>
+        <li>抽牌堆 / 弃牌堆 / 消耗堆只编码为<strong>排序后的多重集计数</strong>——对应游戏里点击牌堆能看到“还剩几张打击”，绝不泄露先后顺序。</li>
+        <li><strong>故意不输入遭遇 ID 和怪物名称 ID</strong>。模型只能从敌人的血量、格挡、意图和 Buff/Debuff 推断战术，从而逼出真正的跨遭遇泛化能力。</li>
+      </ul>
+
+      <h3>1.2 动态候选动作 + 严格掩码（禁止静默截断）</h3>
+      <p>
+        Atari 游戏的动作空间固定为几个按键，而 STS2 每一步的合法动作数量都在剧烈波动：满能量多怪时可能有 20 个出牌组合，零能量时只剩 1 个「结束回合」。我们在契约 <code>contracts/combat_protocol.json</code> 里定好上限 <code>MAX_ACTIONS = 64</code>（实测 16 个普通遭遇 800 局最大合法动作数为 21），并在 <code>protocol.py</code> 里强制执行两条红线：
+      </p>
+      <ul>
+        <li>填充位用布尔数组 <code>action_mask</code> 标为 <code>False</code>；</li>
+        <li>如果非终局出现空候选、未知动作类型、或候选数超过 64，<strong>立刻抛异常停止</strong>，绝不静默截断。</li>
+      </ul>
+
+      <h3>1.3 <code>terminated</code> 与 <code>truncated</code> 必须严格区分</h3>
+      <p>
+        在 Gymnasium 接口里，回合结束分为自然终局（<code>terminated=True</code>，战斗胜或负）和步数上限截断（<code>truncated=True</code>，本教程设为 200 步）。两者的数学意义截然不同：自然终局之后不再有任何未来回报，自举目标严格为 <code>0</code>；而被人为截断时，战斗并未结束，必须用价值网络估计截断帧的状态价值 <em>V</em>(<em>s</em><sub>T</sub>) 来做<strong>自举（Bootstrapping）</strong>。在 <code>VecCombatEnv</code> 里，我们专门在自动 <code>reset()</code> 前保留截断帧的真实 <code>terminal_obs</code> 供 GAE 计算。
+      </p>
+
+      <hr class="ornament" />
+
+      <!-- CH 2 -->
+      <h2 id="ch2"><span class="ch-num">Chapter 02</span>特征工程：把 JSON 快照编码成神经网络张量</h2>
+      <p>
+        编码器 <code>python/sts2_rl/encoder.py</code> 把每一帧合法快照确定性地转换成三个固定形状的张量，所有词表与归一化系数都写在 <code>contracts/combat_protocol.json</code> 中，确保未来 C# 桌面端能逐位复现。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>张量名称</th>
+              <th>形状</th>
+              <th>类型</th>
+              <th>包含的核心信息</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>state_vec</code></td>
+              <td><code>(248,)</code></td>
+              <td><code>float32</code></td>
+              <td>全局标量(14) + 玩家状态(15) + 遗物(2) + 手/抽/弃牌堆计数(27) + 5 个敌人槽位(5×38)</td>
+            </tr>
+            <tr>
+              <td><code>action_feats</code></td>
+              <td><code>(64, 49)</code></td>
+              <td><code>float32</code></td>
+              <td>动作/牌面基础(8) + 牌种/牌型 one-hot(15) + 推导战斗语义(10) + 目标格挡与状态(16)</td>
+            </tr>
+            <tr>
+              <td><code>action_mask</code></td>
+              <td><code>(64,)</code></td>
+              <td><code>bool</code></td>
+              <td><code>True</code> 为当步合法候选，<code>False</code> 为填充位</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>为什么要在候选特征里算「推导战斗语义」？</h3>
+      <p>
+        仅凭纯算术（不查任何隐藏信息），我们可以为每个候选动作直接算出几个高价值语义特征：
+      </p>
+      <ul>
+        <li><strong>预估伤害与是否斩杀（<code>est_damage</code> / <code>is_lethal</code>）：</strong>结合玩家力量、虚弱、<code>Shrink</code> 与目标易伤、<code>Slippery</code>（首击限伤 1）估算实际伤害，再对比目标剩余血量与格挡。</li>
+        <li><strong>有效格挡（<code>useful_block</code>）：</strong>把本回合所有敌人攻击意图和玩家身上的 <code>Constrict</code>（回合末扣血）加总，扣除已有格挡，算出这张防御牌真正能挡下多少伤害。</li>
+        <li><strong>易伤有效性（<code>applies_vulnerable</code>）：</strong>如果目标身上有 <code>Artifact</code>（人工制品），痛击的易伤会被抵消，特征自动归零。</li>
+      </ul>
+      <blockquote>
+        <p>把人类玩家一眼就能心算出来的「能不能秒」「能挡多少血」提前算好放进 49 维候选特征，一个小得只有 5 万参数的 MLP 也能在几十秒内学出老练的节奏感，而且换到没见过的新怪依然管用。</p>
+      </blockquote>
+
+      <hr class="ornament" />
+
+      <!-- CH 3 -->
+      <h2 id="ch3"><span class="ch-num">Chapter 03</span>先别急着炼丹：建立评测协议、两条基线与确定性回放</h2>
+      <p>
+        写第一个神经网络之前，我们先花时间把尺子造准。在 <code>contracts/seeds.json</code> 中锁死 5 组<strong>完全互斥</strong>的种子集合：
+      </p>
+      <ul>
+        <li><code>train</code>：种子 <code>10000 .. 999999</code>，仅在 13 个可见遭遇里采样；</li>
+        <li><code>sanity_small</code>：100 局（<code>500..599</code>），单遭遇 <code>CUBEX_CONSTRUCT_NORMAL</code>，专用于手写 REINFORCE 体检；</li>
+        <li><code>dev</code>：200 局（<code>1000..1199</code>），13 个可见遭遇，<strong>只用来挑超参和最佳 checkpoint</strong>；</li>
+        <li><code>test</code>：500 局（<code>2000..2499</code>），13 个可见遭遇，<strong>最终盲测</strong>；</li>
+        <li><code>unseen_encounters</code>：300 局（<code>3000..3299</code>），3 个训练从未见过的遭遇（<code>SLIMES_WEAK</code>、<code>SLITHERING_STRANGLER_NORMAL</code>、<code>SNAPPING_JAXFRUIT_NORMAL</code>）。</li>
+      </ul>
+
+      <p>
+        同时在 <code>baselines.py</code> 建立两条基线：<strong>Random Legal</strong>（合法动作均匀随机）和 <strong>Heuristic</strong>（优先斩杀正在攻击的敌人 → 有未格挡入伤则出防御 → 合理挂痛击 → 集火低血攻击怪 → 无收益则结束回合）。对比任何两个策略时，用<strong>配对 Bootstrap 95% 置信区间</strong>（同一批种子逐局做差）压低方差，并额外统计<strong>双方都获胜的局上的配对掉血差</strong>。
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · 运行 M1 基线评测与失败回放验收</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>PYTHONPATH=python .venv/bin/python -m sts2_rl.run_m1
+PYTHONPATH=python .venv/bin/python -m sts2_rl.replay experiments/m1_baselines/heuristic_lethal_defend_test.json --index 0 --verbose</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>评测集</th>
+              <th>策略</th>
+              <th class="num">胜率</th>
+              <th class="num">胜局平均掉血</th>
+              <th class="num">截断率</th>
+              <th class="num">平均决策数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>sanity_small</code> (100)</td><td>Random Legal</td><td class="num">22.0%</td><td class="num">55.77</td><td class="num">0.0%</td><td class="num">20.9</td></tr>
+            <tr><td><code>sanity_small</code> (100)</td><td>Heuristic (斩杀+防御)</td><td class="num">84.0%</td><td class="num">51.43</td><td class="num">0.0%</td><td class="num">34.2</td></tr>
+            <tr><td><code>test</code> (500)</td><td>Random Legal</td><td class="num">48.0%</td><td class="num">41.83</td><td class="num">0.0%</td><td class="num">22.9</td></tr>
+            <tr class="highlight"><td><code>test</code> (500)</td><td>Heuristic (斩杀+防御)</td><td class="num">70.0%</td><td class="num">25.33</td><td class="num">0.0%</td><td class="num">32.8</td></tr>
+            <tr><td><code>unseen_encounters</code> (300)</td><td>Random Legal</td><td class="num">42.3%</td><td class="num">35.52</td><td class="num">0.0%</td><td class="num">22.3</td></tr>
+            <tr><td><code>unseen_encounters</code> (300)</td><td>Heuristic (斩杀+防御)</td><td class="num">62.7%</td><td class="num">27.96</td><td class="num">0.0%</td><td class="num">31.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- CH 4 -->
+      <h2 id="ch4"><span class="ch-num">Chapter 04</span>神经网络设计：为什么用「候选打分」架构而不是固定输出头</h2>
+      <p>
+        如果套用传统 RL 教程的 <code>MLP(obs) → 64 维固定输出</code>，第 0 号输出神经元这一步代表「打击 → 史莱姆」，下一步可能变成「结束回合」，网络被迫死记硬背槽位组合，参数庞大且对候选排序极其敏感。
+      </p>
+      <p>
+        我们采用 <code>CandidateActorCritic</code>（见 <code>python/sts2_rl/model.py</code>）：<strong>局面编码器</strong>提取全局表征 <code>state_emb</code>；<strong>价值头</strong>只读 <code>state_emb</code> 输出标量 <em>V</em>(<em>s</em>)；<strong>打分头</strong>共享权重，逐个评估 <code>concat(state_emb, action_emb[i])</code>，最后在 softmax 之前把 <code>action_mask == False</code> 的位置置为 <code>-1e9</code>。
+      </p>
+
+      <!-- Architecture SVG -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">图 4.1 · CandidateActorCritic 数据流与掩码位置</span>
+          <span class="widget-tag">ARCHITECTURE SVG</span>
+        </div>
+        <div class="widget-body svg-box">
+          <svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CandidateActorCritic 架构图">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65"/>
+              </marker>
+            </defs>
+            <g font-family="-apple-system, PingFang SC, sans-serif" font-size="12" fill="currentColor">
+              <!-- Inputs -->
+              <rect x="12" y="24" width="128" height="44" rx="8" fill="#e3f0ee" stroke="#1f5c54" stroke-width="1.5"/>
+              <text x="76" y="43" text-anchor="middle" font-weight="700" fill="#151412">state_vec</text>
+              <text x="76" y="59" text-anchor="middle" font-size="10.5" fill="#1f5c54">(B, 248)</text>
+
+              <rect x="12" y="108" width="128" height="44" rx="8" fill="#f6e7e4" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="76" y="127" text-anchor="middle" font-weight="700" fill="#151412">action_feats</text>
+              <text x="76" y="143" text-anchor="middle" font-size="10.5" fill="#a63d2d">(B, 64, 49)</text>
+
+              <rect x="12" y="186" width="128" height="40" rx="8" fill="#f8f0df" stroke="#a8741a" stroke-width="1.5"/>
+              <text x="76" y="203" text-anchor="middle" font-weight="700" fill="#151412">action_mask</text>
+              <text x="76" y="218" text-anchor="middle" font-size="10.5" fill="#a8741a">(B, 64) bool</text>
+
+              <!-- Encoders -->
+              <rect x="176" y="24" width="132" height="44" rx="8" fill="#ffffff" stroke="#1f5c54" stroke-width="1.5"/>
+              <text x="242" y="43" text-anchor="middle" font-weight="700" fill="#151412">StateEncoder</text>
+              <text x="242" y="59" text-anchor="middle" font-size="10.5" fill="#6c665d">2×(Linear+LN+Tanh)</text>
+
+              <rect x="176" y="108" width="132" height="44" rx="8" fill="#ffffff" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="242" y="127" text-anchor="middle" font-weight="700" fill="#151412">ActionEncoder</text>
+              <text x="242" y="143" text-anchor="middle" font-size="10.5" fill="#6c665d">共享权重 → (B,64,64)</text>
+
+              <!-- Value Head -->
+              <rect x="356" y="16" width="142" height="44" rx="8" fill="#e3f0ee" stroke="#1f5c54" stroke-width="1.5"/>
+              <text x="427" y="35" text-anchor="middle" font-weight="700" fill="#151412">ValueHead（仅读局面）</text>
+              <text x="427" y="51" text-anchor="middle" font-size="10.5" fill="#1f5c54">Linear(128→64→1)</text>
+
+              <rect x="540" y="16" width="124" height="44" rx="8" fill="#1f5c54"/>
+              <text x="602" y="36" text-anchor="middle" font-weight="700" fill="#ffffff">V(s)</text>
+              <text x="602" y="51" text-anchor="middle" font-size="10.5" fill="#d7f0ec">(B,) 状态价值</text>
+
+              <!-- Scorer -->
+              <rect x="356" y="100" width="142" height="52" rx="8" fill="#ffffff" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="427" y="120" text-anchor="middle" font-weight="700" fill="#151412">Scorer MLP</text>
+              <text x="427" y="136" text-anchor="middle" font-size="10.5" fill="#6c665d">cat(state_emb, act_emb)</text>
+              <text x="427" y="148" text-anchor="middle" font-size="10" fill="#a63d2d">gain=0.01 → raw_logits</text>
+
+              <!-- Mask + Softmax -->
+              <rect x="540" y="108" width="124" height="56" rx="8" fill="#a63d2d"/>
+              <text x="602" y="129" text-anchor="middle" font-weight="700" fill="#ffffff">Mask (-1e9)</text>
+              <text x="602" y="145" text-anchor="middle" font-size="10.5" fill="#f9dcd6">→ Softmax / Cat</text>
+              <text x="602" y="158" text-anchor="middle" font-size="10" fill="#f9dcd6">probs (B, 64)</text>
+
+              <!-- Arrows -->
+              <line x1="140" y1="46" x2="174" y2="46" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <line x1="140" y1="130" x2="174" y2="130" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <line x1="308" y1="38" x2="354" y2="38" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <path d="M 308 56 L 332 56 L 332 114 L 354 114" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <line x1="308" y1="134" x2="354" y2="134" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <line x1="498" y1="38" x2="538" y2="38" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <line x1="498" y1="126" x2="538" y2="126" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+              <path d="M 140 206 L 602 206 L 602 166" fill="none" stroke="#a8741a" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+              <text x="368" y="200" text-anchor="middle" font-size="11" fill="#a8741a">非法/填充槽位在 softmax 前直接置为 -1e9（梯度与概率严格为 0）</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Python · python/sts2_rl/model.py 核心前向传播</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="kw">def</span> <span class="fn">forward</span>(self, state_vec, action_feats, action_mask):
+    state_emb = self.state_encoder(state_vec)                  <span class="cm"># (B, 128)</span>
+    value = self.value_head(state_emb).squeeze(-<span class="num">1</span>)            <span class="cm"># (B,) 价值头只读局面</span>
+
+    act_emb = self.action_encoder(action_feats)                <span class="cm"># (B, 64, 64)</span>
+    state_exp = state_emb.unsqueeze(<span class="num">1</span>).expand(-<span class="num">1</span>, action_feats.shape[<span class="num">1</span>], -<span class="num">1</span>)
+    raw_logits = self.scorer(torch.cat([state_exp, act_emb], dim=-<span class="num">1</span>)).squeeze(-<span class="num">1</span>)
+
+    mask_bool = action_mask.to(dtype=torch.bool)
+    masked_logits = torch.where(
+        mask_bool, raw_logits, torch.full_like(raw_logits, -<span class="num">1e9</span>)
+    )
+    <span class="kw">return</span> masked_logits, value</code></pre>
+      </div>
+
+      <!-- Interactive Mask Playground -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">交互实验 4.2 · 动作掩码（Action Mask）与 Softmax 实验室</span>
+          <span class="widget-tag">INTERACTIVE</span>
+        </div>
+        <div class="widget-body">
+          <div id="mask-playground"></div>
+          <p class="widget-note">
+            试着勾选/取消左侧复选框（模拟某张牌能量不足或该槽位为填充位），或者拖动任意候选的 <code>raw_logit</code>。你会看到：被屏蔽槽位即使原始分数高达 <code>+5.0</code>，在经由 <code>-1e9</code> 掩码后概率依然精确为 <strong>0.0%</strong>，且不会扰动其他合法动作的相对比例。
+          </p>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- CH 5 -->
+      <h2 id="ch5"><span class="ch-num">Chapter 05</span>最小闭环：手写 REINFORCE 与 5 项掩码/梯度体检</h2>
+      <p>
+        千万不要第一天就一口气写完几百行 PPO。先在单一固定遭遇（<code>CUBEX_CONSTRUCT_NORMAL</code>）上写一个 100 行的手写 REINFORCE（见 <code>python/sts2_rl/train_reinforce.py</code>），并在训练前跑完 <strong>5 项自动化数学体检</strong>：
+      </p>
+      <ol>
+        <li><strong>非法位零概率：</strong><code>probs[~mask].max() == 0.0</code>；</li>
+        <li><strong>填充位篡改不变性：</strong>把所有无效槽位的特征改成 <code>999.0</code>，合法位 logits 与 <code>value</code> 差值必须精确为 <code>0.0</code>；</li>
+        <li><strong>填充位零梯度：</strong>对合法动作算策略损失并反向传播，无效槽位的 <code>action_feats.grad</code> 必须精确为 <code>0.0</code>；</li>
+        <li><strong>价值头隔离：</strong>策略损失反向传播后，<code>value_head</code> 所有参数的梯度必须精确为 <code>0.0</code>；</li>
+        <li><strong>梯度符号检查：</strong>对回报 <code>+1</code> 走一步 SGD 后，所选动作的 <code>log_prob</code> 严格上升（实测 <code>-1.7916 → -1.7455</code>）；对回报 <code>-1</code> 走一步后严格下降（<code>-1.7455 → -1.7905</code>）。</li>
+      </ol>
+
+      <div class="formula-box">
+        G<sub>t</sub> = ∑<sub>k=0..T−t</sub> γ<sup>k</sup> r<sub>t+k</sub> &nbsp;&nbsp;|&nbsp;&nbsp;
+        L = − E[ log π<sub>θ</sub>(a<sub>t</sub> | s<sub>t</sub>) · norm(G<sub>t</sub> − b) ] − c<sub>ent</sub> · H(π<sub>θ</sub>)
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · 跑一次 REINFORCE 体检与小场景训练（约 10 秒）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>PYTHONPATH=python .venv/bin/python -m sts2_rl.train_reinforce --episodes 800 --seed 0</code></pre>
+      </div>
+
+      <p>
+        结果只用了 <strong>13,123 步</strong>，手写 REINFORCE 就在 100 局 <code>sanity_small</code> 上从随机 22.0%（启发式 84.0%，掉血 51.43）直接飙到 <strong>100.0% 胜率，胜局平均掉血 20.12（13.5 步）</strong>。原因很直接：<code>Cubex Construct</code> 拖越久伤害越高，启发式太爱防御把战斗拖到 34 步，而 REINFORCE 学会了痛击 + 打击速杀，少掉 31 血！
+      </p>
+
+      <hr class="ornament" />
+
+      <!-- CH 6 -->
+      <h2 id="ch6"><span class="ch-num">Chapter 06</span>用现成库做参照：接入 <code>MaskablePPO</code>（以及我们踩到的线程坑）</h2>
+      <p>
+        在扩展到全部 13 个训练遭遇后，先用成熟的 <code>sb3_contrib.MaskablePPO</code> 跑一个参照物（见 <code>python/sts2_rl/train_sb3.py</code>），验证这个多遭遇问题确实可学。
+      </p>
+
+      <blockquote class="gold">
+        <p><strong>真实踩坑复盘：SB3 的 <code>predict()</code> 不是线程安全的！</strong><br />
+        我们在 4 线程并行评测时直接触发了 <code>ValueError: illegal action 3 (valid count=1)</code>。排查发现 <code>sb3_contrib</code> 会把动作分布缓存在 <code>self.policy.action_dist</code> 的可变成员里，多线程同时调用时线程 B 会覆写线程 A 的掩码！给适配层加一把 <code>threading.Lock()</code> 立刻解决——也顺便印证了为什么我们自己写的无状态 <code>CandidateActorCritic</code> 更适合并发评估与桌面端推理。</p>
+      </blockquote>
+
+      <p>
+        25 万步训练仅耗时 48 秒（5,207 SPS）：<code>dev</code> 99.0%，500 局 <code>test</code> <strong>99.8%</strong>，300 局未见遭遇 <strong>100.0%</strong>——但胜局平均掉血高达 <strong>28.07</strong>（因为纯胜负奖励不在乎剩 75 血还是剩 5 血）。
+      </p>
+
+      <hr class="ornament" />
+
+      <!-- CH 7 -->
+      <h2 id="ch7"><span class="ch-num">Chapter 07</span>从零手写 PyTorch PPO + GAE</h2>
+      <p>
+        现在把「候选打分网络」和「手写 PPO + GAE」合体（见 <code>python/sts2_rl/train_ppo.py</code>）。我们用 <code>VecCombatEnv</code> 并行驱动 <strong>8 个常驻 Rust 进程</strong>，PyTorch 每次以 <code>batch=8</code> 同步推进，在 Apple M4 Max 上稳定跑到 <strong>4,000–5,500 SPS</strong>（40 万步约 80–100 秒）。
+      </p>
+
+      <h3>GAE（广义优势估计）里最关键的几行代码</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Python · python/sts2_rl/train_ppo.py GAE 自举逻辑</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="kw">for</span> t <span class="kw">in</span> <span class="fn">reversed</span>(<span class="fn">range</span>(cfg.num_steps)):
+    next_val_raw = next_value <span class="kw">if</span> t == cfg.num_steps - <span class="num">1</span> <span class="kw">else</span> values_buf[t + <span class="num">1</span>]
+    done = terminateds_buf[t] | truncateds_buf[t]
+    next_nonterminal = (~done).astype(np.float32)
+
+    <span class="cm"># 截断时用 V(terminal_obs) 自举；自然胜负终局自举严格为 0</span>
+    bootstrap_val = np.where(
+        truncateds_buf[t],
+        trunc_bootstrap_buf[t],
+        np.where(terminateds_buf[t], <span class="num">0.0</span>, next_val_raw),
+    )
+    delta = rewards_buf[t] + cfg.gamma * bootstrap_val - values_buf[t]
+    last_gae = delta + cfg.gamma * cfg.gae_lambda * next_nonterminal * last_gae
+    advantages[t] = last_gae
+
+returns = advantages + values_buf</code></pre>
+      </div>
+
+      <h3>训练监控怎么看？</h3>
+      <ul>
+        <li><strong><code>approx_kl</code>：</strong>控制在 <code>0.0005 ~ 0.02</code>，超过 <code>1.5 × target_kl</code> 提前跳出当前 rollout 的多余 epoch，防止策略走太猛。</li>
+        <li><strong><code>entropy</code>：</strong>配合线性退火（<code>ent_coef: 0.015 → 0.003</code>）平滑下降，既探索又不塌缩。</li>
+        <li><strong><code>explained_var</code>：</strong>衡量价值头解释了多少真实回报的方差，越接近 1 说明 Critic 越准。</li>
+        <li><strong>严格按 <code>dev</code> 选模：</strong>每 25 次更新在 200 局 <code>dev</code> 评估一次并保存 <code>best.pt</code>（附带优化器、RNG 状态、配置与 commit），绝不拿 <code>test</code> 挑模型。</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <!-- CH 8 -->
+      <h2 id="ch8"><span class="ch-num">Chapter 08</span>奖励消融与实盘体检：从「100% 胜率」到「少掉血」</h2>
+      <p>
+        跑完第一轮纯胜负奖励（<code>sparse</code>：赢 +1、输 -1）后，三个种子都在 500 局盲测上拿到了 <strong>100.0% 胜率</strong>——但仔细看曲线会发现一个经典问题：第 25–50 次更新胜率就饱和在 100%，此后几乎每局回报都恒为 <code>+1.0</code>，模型失去了继续优化的梯度，胜局掉血反而从 20.7 漂回到 23.5，价值解释方差也只徘徊在 <code>0.55</code> 左右。
+      </p>
+      <p>
+        于是我们单独做了一组<strong>掉血惩罚消融（<code>hp_penalty</code>）</strong>：战败仍为 <code>-1.0</code>，获胜时改为：
+      </p>
+      <div class="formula-box">
+        R<sub>win</sub> = 1.0 − α · ( hp_loss / max_hp ) &nbsp;&nbsp;（实验中 α = 0.8，max_hp = 80）
+      </div>
+
+      <!-- Interactive Reward Explorer -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">交互实验 8.1 · 掉血惩罚奖励函数调参器</span>
+          <span class="widget-tag">INTERACTIVE</span>
+        </div>
+        <div class="widget-body">
+          <div class="slider-grid">
+            <div class="slider-box">
+              <label for="alpha-slider"><span>惩罚系数 α (<code>hp_penalty_coef</code>)</span><span id="alpha-val">0.80</span></label>
+              <input id="alpha-slider" type="range" min="0" max="2.5" step="0.05" value="0.80" />
+            </div>
+            <div class="slider-box">
+              <label for="hploss-slider"><span>本场掉血 <code>hp_loss</code> (最大 79)</span><span id="hploss-val">20 HP</span></label>
+              <input id="hploss-slider" type="range" min="0" max="79" step="1" value="20" />
+            </div>
+          </div>
+          <div class="reward-readout">
+            <div class="readout-card"><div class="v" id="rw-win">+0.80</div><div class="l">当前获胜奖励 R<sub>win</sub></div></div>
+            <div class="readout-card"><div class="v" id="rw-1hp">+0.21</div><div class="l">1 血险胜奖励 (hp_loss=79)</div></div>
+            <div class="readout-card"><div class="v" id="rw-gap">+1.21</div><div class="l">1 血险胜 − 战败(-1.0) 安全边际</div></div>
+          </div>
+          <p class="widget-note" id="rw-warning"></p>
+        </div>
+      </div>
+
+      <!-- Real Training Curve SVG -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">图 8.2 · 实测训练曲线对比（seed 1，40 万步，200 局 dev 评测）</span>
+          <span class="widget-tag">REAL DATA SVG</span>
+        </div>
+        <div class="widget-body svg-box">
+          <svg viewBox="0 0 680 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sparse 与 hp_penalty 实测训练曲线">
+            <!-- Left chart: Dev HP Loss -->
+            <g font-family="-apple-system, PingFang SC, sans-serif">
+              <text x="170" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">dev 胜局平均掉血（越低越好）</text>
+              <!-- Grid -->
+              <g stroke="#d8d0c3" stroke-width="1" stroke-dasharray="3 3" opacity="0.7">
+                <line x1="48" y1="36" x2="318" y2="36"/>
+                <line x1="48" y1="86" x2="318" y2="86"/>
+                <line x1="48" y1="136" x2="318" y2="136"/>
+                <line x1="48" y1="186" x2="318" y2="186"/>
+              </g>
+              <g font-size="10.5" fill="#7c756b" text-anchor="end">
+                <text x="42" y="40">26</text>
+                <text x="42" y="90">23</text>
+                <text x="42" y="140">20</text>
+                <text x="42" y="190">17</text>
+              </g>
+              <g font-size="10" fill="#7c756b" text-anchor="middle">
+                <text x="48" y="205">50k</text>
+                <text x="138" y="205">150k</text>
+                <text x="228" y="205">250k</text>
+                <text x="318" y="205">400k</text>
+              </g>
+              <!-- sparse seed 1: 20.66, 24.48, 23.91, 23.70, 23.86, 23.50, 23.51, 23.41 -->
+              <!-- y = 36 + (26 - val) * (150/9) -->
+              <polyline fill="none" stroke="#a63d2d" stroke-width="2.5"
+                points="48,125 87,61 125,71 164,74 202,72 241,78 279,77 318,79"/>
+              <!-- hp_penalty seed 1: 20.99, 20.37, 19.33, 19.14, 18.54, 18.39, 18.03, 18.33 -->
+              <polyline fill="none" stroke="#1f5c54" stroke-width="2.8"
+                points="48,120 87,130 125,147 164,150 202,160 241,163 279,169 318,164"/>
+              <!-- Dots -->
+              <g fill="#a63d2d">
+                <circle cx="48" cy="125" r="3.2"/><circle cx="87" cy="61" r="3.2"/><circle cx="125" cy="71" r="3.2"/><circle cx="164" cy="74" r="3.2"/>
+                <circle cx="202" cy="72" r="3.2"/><circle cx="241" cy="78" r="3.2"/><circle cx="279" cy="77" r="3.2"/><circle cx="318" cy="79" r="3.2"/>
+              </g>
+              <g fill="#1f5c54">
+                <circle cx="48" cy="120" r="3.5"/><circle cx="87" cy="130" r="3.5"/><circle cx="125" cy="147" r="3.5"/><circle cx="164" cy="150" r="3.5"/>
+                <circle cx="202" cy="160" r="3.5"/><circle cx="241" cy="163" r="3.5"/><circle cx="279" cy="169" r="4.5"/><circle cx="318" cy="164" r="3.5"/>
+              </g>
+              <text x="279" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f5c54">18.03 ★</text>
+
+              <!-- Right chart: Explained Variance -->
+              <text x="520" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">价值解释方差 Explained Var（越高越准）</text>
+              <g stroke="#d8d0c3" stroke-width="1" stroke-dasharray="3 3" opacity="0.7">
+                <line x1="388" y1="36" x2="658" y2="36"/>
+                <line x1="388" y1="86" x2="658" y2="86"/>
+                <line x1="388" y1="136" x2="658" y2="136"/>
+                <line x1="388" y1="186" x2="658" y2="186"/>
+              </g>
+              <g font-size="10.5" fill="#7c756b" text-anchor="end">
+                <text x="382" y="40">1.0</text>
+                <text x="382" y="90">0.7</text>
+                <text x="382" y="140">0.4</text>
+                <text x="382" y="190">0.1</text>
+              </g>
+              <g font-size="10" fill="#7c756b" text-anchor="middle">
+                <text x="388" y="205">50k</text>
+                <text x="478" y="205">150k</text>
+                <text x="568" y="205">250k</text>
+                <text x="658" y="205">400k</text>
+              </g>
+              <!-- y = 36 + (1.0 - ev) * (150/0.9) -->
+              <!-- sparse ev: 0.615, 0.548, 0.265, 0.381, 0.783, 0.716, 0.498, 0.772 -->
+              <polyline fill="none" stroke="#a63d2d" stroke-width="2.5"
+                points="388,100 427,111 465,158 504,139 542,72 581,83 619,120 658,74"/>
+              <!-- hp_penalty ev: 0.762, 0.815, 0.805, 0.848, 0.870, 0.830, 0.873, 0.851 -->
+              <polyline fill="none" stroke="#1f5c54" stroke-width="2.8"
+                points="388,76 427,67 465,68 504,61 542,58 581,64 619,57 658,61"/>
+
+              <!-- Legend -->
+              <g transform="translate(190, 232)" font-size="12">
+                <line x1="0" y1="0" x2="24" y2="0" stroke="#a63d2d" stroke-width="2.8"/>
+                <text x="30" y="4" fill="currentColor">PPO sparse（纯胜负）</text>
+                <line x1="175" y1="0" x2="199" y2="0" stroke="#1f5c54" stroke-width="2.8"/>
+                <text x="205" y="4" fill="currentColor">PPO hp_penalty（α=0.8）</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <h3>500 局盲测与 3 种子配对检验总表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th class="num">test 胜率</th>
+              <th class="num">胜局掉血</th>
+              <th class="num">平均步数</th>
+              <th>vs Heuristic Δ胜率 (95% CI)</th>
+              <th>vs Heuristic 同胜局Δ掉血</th>
+              <th class="num">未见遭遇胜率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Random Legal</td><td class="num">48.0%</td><td class="num">41.83</td><td class="num">22.9</td><td>-22.0% [-26.2%, -17.6%]</td><td>+26.03 [+23.86, +28.19]</td><td class="num">42.3%</td></tr>
+            <tr><td>Heuristic (斩杀+防御)</td><td class="num">70.0%</td><td class="num">25.33</td><td class="num">32.8</td><td>0.0%</td><td>0.00</td><td class="num">62.7%</td></tr>
+            <tr><td>SB3 MaskablePPO (参照)</td><td class="num">99.8%</td><td class="num">28.07</td><td class="num">15.4</td><td>+29.8% [+25.8%, +33.8%]</td><td>-2.31 [-3.84, -0.81]</td><td class="num">100.0%</td></tr>
+            <tr><td>PPO <code>sparse</code> (3 种子均值)</td><td class="num">100.0%</td><td class="num">22.29</td><td class="num">14.8</td><td>+30.0% [+26.2%, +34.0%]</td><td>-5.95 ~ -6.74</td><td class="num">100.0%</td></tr>
+            <tr class="highlight"><td>PPO <code>hp_penalty</code> (3 种子均值)</td><td class="num">100.0%</td><td class="num">19.43</td><td class="num">15.4</td><td>+30.0% [+26.2%, +34.0%]</td><td>-8.35 ~ -9.81</td><td class="num">100.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        在三个随机种子上，<code>hp_penalty</code> 相对同种子 <code>sparse</code> 的 500 局配对检验都表现为<strong>胜率无损（0.0%）、无拖延（仅多 0.4–1.0 步）、显著省血（-2.40 / -2.76 / -3.42 HP）</strong>。
+      </p>
+
+      <h3>遇到「100% 胜率」必做的一步：实盘逐回合体检</h3>
+      <p>
+        凡是 RL 跑出 100% 胜率，第一反应不应该是庆祝，而应该是<strong>抽查真实对局轨迹</strong>确认没有利用模拟器 bug。下面把最难的遭遇之一 <code>OVERGROWTH_CRAWLERS</code>（种子 <code>2009</code>，随机 0% / 启发式 0%）的真实日志做成交互回放器，你可以逐回合对比两个策略的天壤之别：
+      </p>
+
+      <!-- Interactive Combat Replay Viewer -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">交互实验 8.3 · 真实对局逐回合回放（OVERGROWTH_CRAWLERS · seed 2009）</span>
+          <span class="widget-tag">REAL REPLAY</span>
+        </div>
+        <div class="widget-body">
+          <div class="replay-tabs">
+            <div class="seg-group">
+              <button class="seg-btn active teal" id="btn-ppo" type="button">PPO hp_penalty（第 6 回合 58/80 胜）</button>
+              <button class="seg-btn" id="btn-heur" type="button">Heuristic 规则（第 9 回合 0/80 败）</button>
+            </div>
+            <div class="seg-group">
+              <button class="pill-btn" id="replay-prev" type="button">← 上一步</button>
+              <button class="pill-btn" id="replay-next" type="button">下一步 →</button>
+            </div>
+          </div>
+
+          <div class="arena">
+            <div class="combatant">
+              <div class="combatant-head"><span>铁甲战士（Player）</span><span id="rp-player-hp">80 / 80</span></div>
+              <div class="hp-bar"><div class="hp-fill" id="rp-player-bar" style="width:100%"></div></div>
+              <div class="badge-row" id="rp-player-badges"></div>
+            </div>
+            <div class="combatant">
+              <div class="combatant-head"><span>敌方阵营（Enemies）</span><span id="rp-round">Round 1</span></div>
+              <div id="rp-enemies"></div>
+            </div>
+          </div>
+
+          <div class="action-banner" id="rp-action"></div>
+          <div class="replay-controls">
+            <span id="rp-step-label" style="font-family:var(--mono);min-width:84px;">Step 0/6</span>
+            <input id="rp-slider" type="range" min="0" max="6" value="0" />
+          </div>
+          <p class="widget-note" id="rp-commentary"></p>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- CH 9 -->
+      <h2 id="ch9"><span class="ch-num">Chapter 09</span>导出 ONNX 模型包与跨运行时数值对齐</h2>
+      <p>
+        模型训练完绝不能只扔出一个裸 <code>.pt</code> 文件。未来桌面端（Windows x64 / macOS arm64）不需要安装 Python 或 PyTorch，因此我们用 <code>export_onnx.py</code> 导出按 <code>dev</code> 选出的最佳模型（<code>ppo_hp_penalty_seed1</code>），打包成完整的 <code>experiments/model_package/</code>：
+      </p>
+      <ul>
+        <li><code>model.onnx</code>（仅 296 KB）：接收 <code>(state_vec, action_feats, action_mask)</code>，直接输出 <code>(logits, probs, value)</code>；</li>
+        <li><code>manifest.json</code>：协议版本、游戏版本、支持遭遇、完整词表、归一化参数与 SHA-256 校验值；</li>
+        <li><code>test_cases.json</code>：25 份真实快照和预期 Top-3 排序与价值，留给后续 C# 编码器跑单元测试对齐。</li>
+      </ul>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · 导出 ONNX 模型包并预览 Top-3 建议</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>PYTHONPATH=python .venv/bin/python -m sts2_rl.export_onnx experiments/m2_ppo_hp_penalty/seed_1/best.pt --out-dir experiments/model_package
+PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWTH_CRAWLERS --seed 2009 --print-steps 5</code></pre>
+      </div>
+
+      <p>
+        在 <strong>120 个真实快照</strong>上核对 PyTorch 与 ONNX Runtime CPU 推理结果：最大概率误差 <code>5.07e-7</code>、最大价值误差 <code>7.15e-7</code>、Top-1 / Top-3 排序一致率均为 <strong>100.0%</strong>，且单次 CPU 推理延迟 P50 仅 <strong>0.046 ms</strong>、P95 <strong>0.072 ms</strong>（比 M3 的 150 ms 预算快两千倍）。
+      </p>
+
+      <div class="code-wrap">
+        <div class="code-head"><span>Text · ONNX Runtime Top-3 建议输出示例（只标策略偏好，不标胜率）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[snap #4 | R2 | HP 76/80 Blk 0 E 3] Shrinker Beetle#1(HP 22, blk 0), Fuzzy Wurm Crawler#2(HP 55, blk 0)
+  #1 (preference  99.0%): Play [3] Bash (cost 2) -> Shrinker Beetle#1 (HP 22/40)
+  #2 (preference   0.7%): Play [0] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)
+  #3 (preference   0.3%): Play [2] StrikeIronclad (cost 1) -> Shrinker Beetle#1 (HP 22/40)</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- CH 10 -->
+      <h2 id="ch10"><span class="ch-num">Chapter 10</span>目前做到了哪里，下一部分要做什么</h2>
+      <p>
+        至此，我们从零走完了强化学习的完整实战闭环：POMDP 防泄漏建模 → 候选特征工程 → 互斥种子基线与确定性回放 → 候选打分网络 → REINFORCE 梯度体检 → MaskablePPO 参照 → 手写 PyTorch PPO + GAE → 掉血惩罚消融 → ONNX 模型包对齐验证。
+      </p>
+      <p>
+        也要诚实标清当前边界：现有模型仅覆盖<strong>铁甲战士、进阶 0、初始卡组、满血开局、第一幕普通战斗</strong>。在这个子集上胜率已经饱和在 100%，接下来第二部分可以沿两条主线推进：
+      </p>
+      <ul>
+        <li><strong>M3 · 双平台实机建议助手：</strong>用 C# 编写只读游戏状态 Mod + Avalonia 置顶浮窗，用 <code>test_cases.json</code> 验证 C# 与 Python 编码器和 ONNX Top-3 排序 100% 一致。</li>
+        <li><strong>M4 · 扩展难度与整局：</strong>加入随机残血开局、第一幕精英与 Boss、自定义铁甲战士卡池、药水，再逐步开放选牌、路线、休息与商店决策。</li>
+      </ul>
+
+      <div class="cta-card">
+        <h3>复现与继续探索</h3>
+        <p style="margin-bottom:0;">本教程对应的所有脚本、契约与实验报告都在仓库中开源可复现。如果你想直接动手改一行代码（比如试试把 <code>hp_penalty_coef</code> 改成 <code>1.2</code>，或者把第一幕精英放进训练池），下面是最常用的入口文件：</p>
+        <div class="cta-links">
+          <span class="cta-chip">contracts/combat_protocol.json</span>
+          <span class="cta-chip">python/sts2_rl/encoder.py</span>
+          <span class="cta-chip">python/sts2_rl/model.py</span>
+          <span class="cta-chip">python/sts2_rl/train_ppo.py</span>
+          <span class="cta-chip">experiments/m2_summary.md</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    // 1. Reading progress bar & active TOC highlight
+    const progressBar = document.getElementById("progress-bar");
+    const tocLinks = Array.from(document.querySelectorAll("#toc-list a"));
+    const sections = tocLinks.map((a) => document.querySelector(a.getAttribute("href")));
+
+    function updateScrollUI() {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - doc.clientHeight);
+      progressBar.style.width = ((doc.scrollTop / maxScroll) * 100).toFixed(2) + "%";
+
+      let activeIdx = 0;
+      const y = window.scrollY + 120;
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i] && sections[i].offsetTop <= y) activeIdx = i;
+      }
+      tocLinks.forEach((a, i) => a.classList.toggle("active", i === activeIdx));
+    }
+    window.addEventListener("scroll", updateScrollUI, { passive: true });
+    updateScrollUI();
+
+    // 2. Theme toggle
+    const themeBtn = document.getElementById("theme-toggle");
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      themeBtn.textContent = dark ? "切换深色" : "切换浅色";
+    });
+
+    // 3. Copy code buttons
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.closest(".code-wrap").querySelector("pre").innerText;
+        navigator.clipboard?.writeText(code).then(() => {
+          const old = btn.textContent;
+          btn.textContent = "已复制";
+          setTimeout(() => (btn.textContent = old), 1200);
+        });
+      });
+    });
+
+    // 4. Interactive Action-Mask & Softmax Playground
+    const maskItems = [
+      { label: "Bash → 甲虫#1 (2费)", mask: true, logit: 4.2 },
+      { label: "Strike → 甲虫#1 (1费)", mask: true, logit: 1.4 },
+      { label: "Strike → 爬虫#2 (1费)", mask: true, logit: 0.2 },
+      { label: "Defend (1费)", mask: true, logit: -0.6 },
+      { label: "End Turn", mask: true, logit: -2.0 },
+      { label: "[填充槽位 #5 · 无效]", mask: false, logit: 5.0 },
+    ];
+    const maskHost = document.getElementById("mask-playground");
+
+    function renderMaskPlayground() {
+      const maskedLogits = maskItems.map((it) => (it.mask ? it.logit : -1e9));
+      const maxL = Math.max(...maskedLogits);
+      const exps = maskedLogits.map((l) => (l <= -1e8 ? 0 : Math.exp(l - maxL)));
+      const sumExp = exps.reduce((a, b) => a + b, 0) || 1;
+      const probs = exps.map((e) => e / sumExp);
+
+      if (!maskHost.children.length) {
+        maskItems.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "mask-row";
+          row.innerHTML = `
+            <input type="checkbox" ${it.mask ? "checked" : ""} aria-label="合法掩码" />
+            <span style="font-weight:600;">${it.label}</span>
+            <input class="hide-sm" type="range" min="-4" max="5" step="0.1" value="${it.logit}" aria-label="原始 logit" />
+            <span class="hide-sm" style="font-family:var(--mono);font-size:12px;text-align:right;"></span>
+            <div class="prob-track"><div class="prob-fill"></div></div>
+            <span style="font-family:var(--mono);font-size:12.5px;font-weight:700;text-align:right;"></span>
+          `;
+          const cb = row.querySelector('input[type="checkbox"]');
+          const rng = row.querySelector('input[type="range"]');
+          cb.addEventListener("change", () => {
+            // Prevent unchecking all items
+            if (!cb.checked && maskItems.filter((x) => x.mask).length <= 1) {
+              cb.checked = true;
+              return;
+            }
+            maskItems[idx].mask = cb.checked;
+            renderMaskPlayground();
+          });
+          rng.addEventListener("input", () => {
+            maskItems[idx].logit = parseFloat(rng.value);
+            renderMaskPlayground();
+          });
+          maskHost.appendChild(row);
+        });
+      }
+
+      Array.from(maskHost.children).forEach((row, idx) => {
+        const it = maskItems[idx];
+        const p = probs[idx];
+        row.classList.toggle("masked", !it.mask);
+        const spans = row.querySelectorAll("span");
+        spans[1].textContent = it.mask ? it.logit.toFixed(1) : "-1e9";
+        row.querySelector(".prob-fill").style.width = (p * 100).toFixed(1) + "%";
+        spans[2].textContent = (p * 100).toFixed(1) + "%";
+      });
+    }
+    renderMaskPlayground();
+
+    // 5. Interactive Reward Explorer
+    const alphaSlider = document.getElementById("alpha-slider");
+    const hpSlider = document.getElementById("hploss-slider");
+    function updateRewardExplorer() {
+      const a = parseFloat(alphaSlider.value);
+      const loss = parseInt(hpSlider.value, 10);
+      const rWin = 1.0 - a * (loss / 80.0);
+      const r1hp = 1.0 - a * (79 / 80.0);
+      const gap = r1hp - (-1.0);
+
+      document.getElementById("alpha-val").textContent = a.toFixed(2);
+      document.getElementById("hploss-val").textContent = `${loss} HP`;
+      document.getElementById("rw-win").textContent = (rWin >= 0 ? "+" : "") + rWin.toFixed(2);
+      document.getElementById("rw-1hp").textContent = (r1hp >= 0 ? "+" : "") + r1hp.toFixed(2);
+      document.getElementById("rw-gap").textContent = (gap >= 0 ? "+" : "") + gap.toFixed(2);
+
+      const warn = document.getElementById("rw-warning");
+      if (a === 0) {
+        warn.textContent = "α = 0 退化为纯胜负 sparse 奖励：剩 80 血和剩 1 血奖励完全相同，胜率饱和后模型不再优化省血。";
+      } else if (gap <= 0.1) {
+        warn.textContent = "⚠️ 危险区！惩罚系数过高，残血险胜的回报接近甚至低于战败(-1.0)，可能诱发模型「宁可死也不愿拖下去掉血」的奖励黑客行为。";
+      } else {
+        warn.textContent = `安全且有效：当前 α=${a.toFixed(2)} 下，哪怕 1 血险胜也比战败高出 ${gap.toFixed(2)}，且每省下 10 点血可直接多拿 +${(a * 10 / 80).toFixed(3)} 终局奖励。`;
+      }
+    }
+    alphaSlider.addEventListener("input", updateRewardExplorer);
+    hpSlider.addEventListener("input", updateRewardExplorer);
+    updateRewardExplorer();
+
+    // 6. Interactive Combat Replay Viewer (Real logs from OVERGROWTH_CRAWLERS seed=2009)
+    const REPLAYS = {
+      ppo: [
+        {
+          round: "Round 1（开局）", hp: 80, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 40, max: 40, note: "准备施加 Shrink" },
+            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "即将成长/进攻" }
+          ],
+          action: "打出 3× Strike 全砸向 Shrinker Beetle（40 → 22 HP），结束回合",
+          note: "关键决策：本回合仅有 4 点入伤，战后燃烧之血能回 6 血。PPO 拒绝交防御，直接把 3 费全灌在威胁最大的 Shrinker Beetle 身上。"
+        },
+        {
+          round: "Round 2", hp: 76, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 22, max: 40, note: "半血" },
+            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }
+          ],
+          action: "Bash (2费) + Strike (1费) 继续集火 Shrinker Beetle（22 → 11 HP）",
+          note: "即便吃到 Shrink 减伤，依然优先压死甲虫并挂上易伤，为下一回合秒杀铺路。"
+        },
+        {
+          round: "Round 3", hp: 69, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 11, max: 40, note: "濒死" },
+            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "准备攻击" }
+          ],
+          action: "2× Strike 斩杀 Shrinker Beetle！最后 1 费顺手打 Defend (+5 格挡)",
+          note: "第 3 回合就彻底拔掉减伤源！并且因为 hp_penalty 奖励，剩下 1 费顺手出防御稳稳省下 5 点血。"
+        },
+        {
+          round: "Round 4", hp: 63, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
+            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "单挑阶段" }
+          ],
+          action: "Bash (2费) 挂易伤 + Strike (1费)（55 → 38 HP）",
+          note: "进入单挑后立刻打 Bash 挂 2 回合易伤，下一回合打击伤害从 6 飙升到 9。"
+        },
+        {
+          round: "Round 5", hp: 52, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
+            { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "易伤状态" }
+          ],
+          action: "3× 易伤 Strike 连打（每张 9 伤，38 → 11 HP）",
+          note: "吃满易伤窗口单回合打掉 27 血，把对手直接推进斩杀线。"
+        },
+        {
+          round: "Round 6（终局）", hp: 58, blk: 0, energy: 0,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 0, max: 40, note: "已击杀" },
+            { name: "Fuzzy Wurm Crawler", hp: 0, max: 55, note: "已击杀" }
+          ],
+          action: "Bash + Strike 斩杀！燃烧之血回 6 血（52 → 58/80 HP），20 步获胜",
+          note: "整场干净利落仅 6 回合，净掉血 22 点。每一张牌、易伤倍率与回血均经模拟器精确核验。"
+        }
+      ],
+      heur: [
+        {
+          round: "Round 1（开局）", hp: 80, blk: 0, energy: 3,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 40, max: 40, note: "满血" },
+            { name: "Fuzzy Wurm Crawler", hp: 55, max: 55, note: "满血" }
+          ],
+          action: "先打 Defend (+5 格挡)，再打 2× Strike 砸向 Fuzzy Wurm Crawler（55 → 43）",
+          note: "启发式看到有入伤就机械先防，且按「攻击目标优先」把输出分散到了高血量爬虫身上，放任 Shrinker Beetle 满血存活。"
+        },
+        {
+          round: "Round 2–3", hp: 80, blk: 15, energy: 0,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 36, max: 40, note: "已给玩家挂上 Shrink" },
+            { name: "Fuzzy Wurm Crawler", hp: 43, max: 55, note: "持续叠伤" }
+          ],
+          action: "连续两回合打出 5 张 Defend + 1 张 Strike（只打了 4 点伤害！）",
+          note: "被 Shrink 降攻后每张 Strike 仅剩 4 伤，启发式陷入「只防不攻」的慢性死亡循环。"
+        },
+        {
+          round: "Round 4–6", hp: 55, blk: 10, energy: 0,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 28, max: 40, note: "依然健在" },
+            { name: "Fuzzy Wurm Crawler", hp: 38, max: 55, note: "伤害越来越高" }
+          ],
+          action: "继续每回合 2× Defend + 1× 刮痧攻击，两只怪 6 回合一个都没死",
+          note: "此时 PPO 已经赢完收工满载而归了，而启发式面前的两只怪还剩一半以上血量。"
+        },
+        {
+          round: "Round 7–8", hp: 14, blk: 10, energy: 0,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 24, max: 40, note: "依然健在" },
+            { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "高额爆发" }
+          ],
+          action: "防御彻底挡不住高额合击，血量从 55 → 40 → 14 断崖下跌",
+          note: "这就是为什么单纯「见伤就防」的启发式在 Overgrowth 困难双怪战里胜率只有 0%。"
+        },
+        {
+          round: "Round 9（终局）", hp: 0, blk: 15, energy: 0,
+          enemies: [
+            { name: "Shrinker Beetle", hp: 24, max: 40, note: "存活" },
+            { name: "Fuzzy Wurm Crawler", hp: 33, max: 55, note: "存活" }
+          ],
+          action: "打出 3× Defend (+15 格挡) 依然被破防击杀，34 步战败（0/80 HP）",
+          note: "对比之下，RL 通过与模拟器交互自然学会了「卖血换节奏、优先集火威胁源」这一核心爬塔原则。"
+        }
+      ]
+    };
+
+    let curMode = "ppo";
+    let curStep = 0;
+    const btnPpo = document.getElementById("btn-ppo");
+    const btnHeur = document.getElementById("btn-heur");
+    const rpSlider = document.getElementById("rp-slider");
+
+    function renderReplay() {
+      const frames = REPLAYS[curMode];
+      curStep = Math.max(0, Math.min(curStep, frames.length - 1));
+      const f = frames[curStep];
+      rpSlider.max = frames.length - 1;
+      rpSlider.value = curStep;
+
+      document.getElementById("rp-player-hp").textContent = `${f.hp} / 80`;
+      document.getElementById("rp-player-bar").style.width = `${(f.hp / 80) * 100}%`;
+      document.getElementById("rp-player-badges").innerHTML =
+        `<span class="mini-badge">格挡 ${f.blk}</span><span class="mini-badge">能量 ${f.energy}/3</span>`;
+      document.getElementById("rp-round").textContent = f.round;
+
+      document.getElementById("rp-enemies").innerHTML = f.enemies.map((e) => `
+        <div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;">
+            <span>${e.name} <span style="color:var(--text-muted);font-size:11.5px;">(${e.note})</span></span>
+            <span style="font-family:var(--mono);">${e.hp}/${e.max}</span>
+          </div>
+          <div class="hp-bar" style="margin-bottom:0;">
+            <div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const banner = document.getElementById("rp-action");
+      banner.style.borderLeftColor = curMode === "ppo" ? "var(--accent-2)" : "var(--accent)";
+      banner.innerHTML = `<strong>本回合操作：</strong>${f.action}`;
+      document.getElementById("rp-step-label").textContent = `阶段 ${curStep + 1} / ${frames.length}`;
+      document.getElementById("rp-commentary").textContent = f.note;
+    }
+
+    btnPpo.addEventListener("click", () => {
+      curMode = "ppo"; curStep = 0;
+      btnPpo.classList.add("active", "teal"); btnHeur.classList.remove("active");
+      renderReplay();
+    });
+    btnHeur.addEventListener("click", () => {
+      curMode = "heur"; curStep = 0;
+      btnHeur.classList.add("active"); btnPpo.classList.remove("active", "teal");
+      renderReplay();
+    });
+    document.getElementById("replay-prev").addEventListener("click", () => { curStep--; renderReplay(); });
+    document.getElementById("replay-next").addEventListener("click", () => { curStep++; renderReplay(); });
+    rpSlider.addEventListener("input", () => { curStep = parseInt(rpSlider.value, 10); renderReplay(); });
+    renderReplay();
+  </script>
+</body>
+</html>
