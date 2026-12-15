@@ -7,5 +7,7 @@ experiments/**/*.pt
 experiments/**/*.zip
 **/bin/
 **/obj/
+**/.nuget/
+**/.local/
 desktop/publish/
 contracts/stage2_parity_120.json

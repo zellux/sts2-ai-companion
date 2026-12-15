@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "platform": "macOS 27.0.1 (Arm64)",
+  "dotnet_version": "11.0.1",
+  "onnx_sha256": "4ba65992b46482bcf16fafa3b98b9ec7d5efe5349fed7129b4aea3f9e70e8e76",
+  "total_snapshots": 120,
+  "play_snapshots": 105,
+  "decision_snapshots": 15,
+  "tensor_parity": {
+    "max_float_abs_diff": 2.9802322387695312E-08,
+    "max_float_tensor": "pile_counts[189]",
+    "int_id_mismatches": 0,
+    "bool_mask_mismatches": 0
+  },
+  "inference_parity": {
+    "max_valid_logit_abs_diff": 7.152557373046875E-07,
+    "max_valid_prob_abs_diff": 1.1920928955078125E-07,
+    "max_value_abs_diff": 2.980232238769531E-07,
+    "all_top1_match_rate": 1,
+    "all_top3_match_rate": 1,
+    "non_tie_count": 115,
+    "non_tie_top1_match_rate": 1,
+    "non_tie_top3_match_rate": 1,
+    "near_tie_count": 5,
+    "near_tie_audits": [
+      {
+        "case_id": 12,
+        "encounter": "FLYCONID_NORMAL",
+        "status": "play",
+        "py_top3": [
+          4,
+          3,
+          8
+        ],
+        "cs_top3": [
+          4,
+          3,
+          8
+        ],
+        "top1_match": true,
+        "top3_match": true,
+        "top2_prob_gap": 0.00069367886,
+        "labels": [
+          "[2] SetupStrike (1E) [7 dmg] (41.73%)",
+          "[2] SetupStrike (1E) [7 dmg] (41.66%)",
+          "Use Potion: EntropicBrew (7.91%)"
+        ]
+      },
+      {
+        "case_id": 18,
+        "encounter": "INKLETS_NORMAL",
+        "status": "play",
+        "py_top3": [
+          5,
+          4,
+          3
+        ],
+        "cs_top3": [
+          5,
+          4,
+          3
+        ],
+        "top1_match": true,
+        "top3_match": true,
+        "top2_prob_gap": 0.0007955134,
+        "labels": [
+          "[1] SetupStrike\u002B (1E) [9 dmg] (31.97%)",
+          "[1] SetupStrike\u002B (1E) [9 dmg] (31.89%)",
+          "[1] SetupStrike\u002B (1E) [9 dmg] (31.82%)"
+        ]
+      },
+      {
+        "case_id": 30,
+        "encounter": "RUBY_RAIDERS_NORMAL",
+        "status": "play",
+        "py_top3": [
+          7,
+          6,
+          8
+        ],
+        "cs_top3": [
+          7,
+          6,
+          8
+        ],
+        "top1_match": true,
+        "top3_match": true,
+        "top2_prob_gap": 0.0002066195,
+        "labels": [
+          "Use Potion: BeetleJuice (16.92%)",
+          "Use Potion: BeetleJuice (16.90%)",
+          "Use Potion: BeetleJuice (16.34%)"
+        ]
+      },
+      {
+        "case_id": 96,
+        "encounter": "INKLETS_NORMAL",
+        "status": "play",
+        "py_top3": [
+          5,
+          4,
+          8
+        ],
+        "cs_top3": [
+          5,
+          4,
+          8
+        ],
+        "top1_match": true,
+        "top3_match": true,
+        "top2_prob_gap": 0.00071857125,
+        "labels": [
+          "[2] Bash (2E) [8 dmg] (12.18%)",
+          "[2] Bash (2E) [8 dmg] (12.11%)",
+          "[4] StrikeIronclad (1E) [6 dmg] (11.82%)"
+        ]
+      },
+      {
+        "case_id": 115,
+        "encounter": "FLYCONID_NORMAL",
+        "status": "decision",
+        "py_top3": [
+          0,
+          1
+        ],
+        "cs_top3": [
+          0,
+          1
+        ],
+        "top1_match": true,
+        "top3_match": true,
+        "top2_prob_gap": 0,
+        "labels": [
+          "Pick DefendIronclad (50.00%)",
+          "Pick DefendIronclad (50.00%)"
+        ]
+      }
+    ]
+  },
+  "latency_ms": {
+    "runs": 360,
+    "e2e_p50": 0.1965,
+    "e2e_p95": 0.226305,
+    "e2e_p99": 0.23711500000000002,
+    "e2e_max": 0.4399,
+    "encode_p50": 0.0043,
+    "encode_p95": 0.0075,
+    "ort_p50": 0.14,
+    "ort_p95": 0.142,
+    "target_p95_ms": 150
+  },
+  "fail_safe_guards": {
+    "VersionMismatchRefused": true,
+    "CandidateOverflowRefused": true,
+    "UnknownActionRefused": true,
+    "AllPassed": true
+  }
+}
