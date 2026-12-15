@@ -1,0 +1,315 @@
+{
+  "split": "test",
+  "n_seeds": 140,
+  "macro_policy": "HeuristicMacroPolicy (identical across all arms)",
+  "best_combat_policy": "Stage2 PPO hp_penalty (s2) + Potion Conservation",
+  "policies": {
+    "Random Combat": {
+      "name": "Random Combat",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.0,
+      "clears": 0,
+      "avg_total_floor": 5.042857142857143,
+      "boss_reach_rate": 0.0,
+      "boss_conversion_rate": 0.0,
+      "avg_hp_entering_boss": 0.0,
+      "avg_potions_entering_boss": 0.0,
+      "avg_potions_used_monster": 1.1,
+      "avg_potions_used_elite_boss": 0.02857142857142857,
+      "avg_final_hp_on_clear": 0.0,
+      "avg_deck_size": 12.9,
+      "avg_relics": 2.085714285714286,
+      "avg_elites": 0.05,
+      "avg_combat_decisions": 60.34285714285714,
+      "avg_macro_decisions": 15.471428571428572,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 0,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 0,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 0,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        }
+      },
+      "elapsed_s": 0.3724497500807047
+    },
+    "Stage2 Heuristic Combat": {
+      "name": "Stage2 Heuristic Combat",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.07142857142857142,
+      "clears": 10,
+      "avg_total_floor": 12.292857142857143,
+      "boss_reach_rate": 0.4357142857142857,
+      "boss_conversion_rate": 0.16393442622950818,
+      "avg_hp_entering_boss": 61.40983606557377,
+      "avg_potions_entering_boss": 0.8032786885245902,
+      "avg_potions_used_monster": 1.8857142857142857,
+      "avg_potions_used_elite_boss": 1.207142857142857,
+      "avg_final_hp_on_clear": 23.8,
+      "avg_deck_size": 16.571428571428573,
+      "avg_relics": 3.4214285714285713,
+      "avg_elites": 0.7357142857142858,
+      "avg_combat_decisions": 170.27142857142857,
+      "avg_macro_decisions": 43.52857142857143,
+      "truncation_rate": 0.007142857142857143,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 21,
+          "clears": 2,
+          "clear_rate": 0.043478260869565216,
+          "boss_conversion_rate": 0.09523809523809523
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 19,
+          "clears": 5,
+          "clear_rate": 0.10638297872340426,
+          "boss_conversion_rate": 0.2631578947368421
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 21,
+          "clears": 3,
+          "clear_rate": 0.06382978723404255,
+          "boss_conversion_rate": 0.14285714285714285
+        }
+      },
+      "elapsed_s": 1.282878665952012
+    },
+    "Stage2 PPO sparse (ONNX)": {
+      "name": "Stage2 PPO sparse (ONNX)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.19285714285714287,
+      "clears": 27,
+      "avg_total_floor": 13.821428571428571,
+      "boss_reach_rate": 0.5642857142857143,
+      "boss_conversion_rate": 0.34177215189873417,
+      "avg_hp_entering_boss": 58.48101265822785,
+      "avg_potions_entering_boss": 0.620253164556962,
+      "avg_potions_used_monster": 2.657142857142857,
+      "avg_potions_used_elite_boss": 0.8285714285714286,
+      "avg_final_hp_on_clear": 26.666666666666668,
+      "avg_deck_size": 17.35,
+      "avg_relics": 3.835714285714286,
+      "avg_elites": 0.8714285714285714,
+      "avg_combat_decisions": 121.07142857142857,
+      "avg_macro_decisions": 49.378571428571426,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 24,
+          "clears": 10,
+          "clear_rate": 0.21739130434782608,
+          "boss_conversion_rate": 0.4166666666666667
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 29,
+          "clears": 5,
+          "clear_rate": 0.10638297872340426,
+          "boss_conversion_rate": 0.1724137931034483
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 26,
+          "clears": 12,
+          "clear_rate": 0.2553191489361702,
+          "boss_conversion_rate": 0.46153846153846156
+        }
+      },
+      "elapsed_s": 2.1636759580578655
+    },
+    "Stage2 PPO sparse + Potion Conservation": {
+      "name": "Stage2 PPO sparse + Potion Conservation",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.2571428571428571,
+      "clears": 36,
+      "avg_total_floor": 14.42142857142857,
+      "boss_reach_rate": 0.6571428571428571,
+      "boss_conversion_rate": 0.391304347826087,
+      "avg_hp_entering_boss": 60.03260869565217,
+      "avg_potions_entering_boss": 1.0217391304347827,
+      "avg_potions_used_monster": 1.6214285714285714,
+      "avg_potions_used_elite_boss": 2.0142857142857142,
+      "avg_final_hp_on_clear": 30.13888888888889,
+      "avg_deck_size": 17.735714285714284,
+      "avg_relics": 3.992857142857143,
+      "avg_elites": 0.8928571428571429,
+      "avg_combat_decisions": 127.40714285714286,
+      "avg_macro_decisions": 51.92142857142857,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 30,
+          "clears": 13,
+          "clear_rate": 0.2826086956521739,
+          "boss_conversion_rate": 0.43333333333333335
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 30,
+          "clears": 10,
+          "clear_rate": 0.2127659574468085,
+          "boss_conversion_rate": 0.3333333333333333
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 32,
+          "clears": 13,
+          "clear_rate": 0.2765957446808511,
+          "boss_conversion_rate": 0.40625
+        }
+      },
+      "elapsed_s": 2.275878791930154
+    },
+    "Stage2 PPO hp_penalty (s2)": {
+      "name": "Stage2 PPO hp_penalty (s2)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.2571428571428571,
+      "clears": 36,
+      "avg_total_floor": 14.178571428571429,
+      "boss_reach_rate": 0.6214285714285714,
+      "boss_conversion_rate": 0.41379310344827586,
+      "avg_hp_entering_boss": 62.42528735632184,
+      "avg_potions_entering_boss": 0.6666666666666666,
+      "avg_potions_used_monster": 2.8857142857142857,
+      "avg_potions_used_elite_boss": 0.95,
+      "avg_final_hp_on_clear": 22.305555555555557,
+      "avg_deck_size": 17.65,
+      "avg_relics": 3.9285714285714284,
+      "avg_elites": 0.9214285714285714,
+      "avg_combat_decisions": 126.35714285714286,
+      "avg_macro_decisions": 51.19285714285714,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 23,
+          "clears": 13,
+          "clear_rate": 0.2826086956521739,
+          "boss_conversion_rate": 0.5652173913043478
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 31,
+          "clears": 10,
+          "clear_rate": 0.2127659574468085,
+          "boss_conversion_rate": 0.3225806451612903
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 33,
+          "clears": 13,
+          "clear_rate": 0.2765957446808511,
+          "boss_conversion_rate": 0.3939393939393939
+        }
+      },
+      "elapsed_s": 32.390558417188004
+    },
+    "Stage2 PPO hp_penalty (s2) + Potion Conservation": {
+      "name": "Stage2 PPO hp_penalty (s2) + Potion Conservation",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.35714285714285715,
+      "clears": 50,
+      "avg_total_floor": 14.728571428571428,
+      "boss_reach_rate": 0.7071428571428572,
+      "boss_conversion_rate": 0.5050505050505051,
+      "avg_hp_entering_boss": 62.282828282828284,
+      "avg_potions_entering_boss": 1.0808080808080809,
+      "avg_potions_used_monster": 1.5285714285714285,
+      "avg_potions_used_elite_boss": 2.157142857142857,
+      "avg_final_hp_on_clear": 27.14,
+      "avg_deck_size": 18.007142857142856,
+      "avg_relics": 4.035714285714286,
+      "avg_elites": 0.9285714285714286,
+      "avg_combat_decisions": 129.22857142857143,
+      "avg_macro_decisions": 53.31428571428572,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 30,
+          "clears": 16,
+          "clear_rate": 0.34782608695652173,
+          "boss_conversion_rate": 0.5333333333333333
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 33,
+          "clears": 19,
+          "clear_rate": 0.40425531914893614,
+          "boss_conversion_rate": 0.5757575757575758
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 36,
+          "clears": 15,
+          "clear_rate": 0.3191489361702128,
+          "boss_conversion_rate": 0.4166666666666667
+        }
+      },
+      "elapsed_s": 31.432910000206903
+    }
+  },
+  "paired_best_vs_heuristic": {
+    "mean": 0.2857142857142857,
+    "ci95_low": 0.20714285714285716,
+    "ci95_high": 0.35714285714285715,
+    "normal_ci95_low": 0.2106124364042709,
+    "normal_ci95_high": 0.3608161350243005,
+    "se": 0.038317270056130004,
+    "n": 140
+  },
+  "paired_best_vs_naive_sparse": {
+    "mean": 0.16428571428571428,
+    "ci95_low": 0.08571428571428572,
+    "ci95_high": 0.24285714285714285,
+    "normal_ci95_low": 0.08833438568280726,
+    "normal_ci95_high": 0.2402370428886213,
+    "se": 0.038750677858626036,
+    "n": 140
+  },
+  "sample_clear_seed": "S4TST4"
+}

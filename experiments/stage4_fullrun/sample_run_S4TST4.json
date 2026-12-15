@@ -1,0 +1,1397 @@
+{
+  "seed": "S4TST4",
+  "cleared": true,
+  "phase": "map",
+  "act_index": 1,
+  "act_floor": 0,
+  "total_floor": 17,
+  "final_hp": 23,
+  "max_hp": 80,
+  "final_gold": 264,
+  "final_deck_size": 22,
+  "final_relics": 5,
+  "boss_id": "VANTOM_BOSS",
+  "combats_fought": 10,
+  "elites_fought": 2,
+  "boss_reached": true,
+  "hp_entering_boss": 69,
+  "potions_entering_boss": 0,
+  "potions_used_monster": 0,
+  "potions_used_elite_boss": 4,
+  "combat_decisions": 127,
+  "macro_decisions": 69,
+  "truncated": false,
+  "stopped": false,
+  "trace": [
+    {
+      "floor": 1,
+      "phase": "ancient",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 99,
+      "deck_size": 10,
+      "action": {
+        "index": 0,
+        "relic_id": "LEAD_PAPERWEIGHT",
+        "relic_kind": "LeadPaperweight",
+        "type": "ancient_option"
+      }
+    },
+    {
+      "floor": 1,
+      "phase": "card_select",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 99,
+      "deck_size": 10,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 0,
+          "id": "VOLLEY",
+          "is_x_cost": true,
+          "kind": "Volley",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 1,
+        "purpose": "add",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 1,
+      "phase": "map",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 99,
+      "deck_size": 11,
+      "action": {
+        "col": 1,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 2,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 2
+        },
+        "point_type": "Monster",
+        "row": 1,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 2,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "NIBBITS_WEAK",
+      "hp": 80,
+      "max_hp": 80,
+      "potions": [],
+      "deck_size": 11
+    },
+    {
+      "floor": 2,
+      "phase": "rewards",
+      "hp": 73,
+      "max_hp": 80,
+      "gold": 99,
+      "deck_size": 11,
+      "action": {
+        "gold": 19,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 2,
+      "phase": "rewards",
+      "hp": 73,
+      "max_hp": 80,
+      "gold": 118,
+      "deck_size": 11,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 3,
+          "id": "BLUDGEON",
+          "is_x_cost": false,
+          "kind": "Bludgeon",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 2,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 2,
+      "phase": "rewards",
+      "hp": 73,
+      "max_hp": 80,
+      "gold": 118,
+      "deck_size": 12,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 2,
+      "phase": "map",
+      "hp": 73,
+      "max_hp": 80,
+      "gold": 118,
+      "deck_size": 12,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 2,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 2
+        },
+        "point_type": "Monster",
+        "row": 2,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 3,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "SHRINKER_BEETLE_WEAK",
+      "hp": 73,
+      "max_hp": 80,
+      "potions": [],
+      "deck_size": 12
+    },
+    {
+      "floor": 3,
+      "phase": "rewards",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 118,
+      "deck_size": 12,
+      "action": {
+        "gold": 16,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 3,
+      "phase": "rewards",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 12,
+      "action": {
+        "id": "LUCKY_TONIC",
+        "kind": "LuckyTonic",
+        "reward_index": 0,
+        "reward_kind": "potion",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 3,
+      "phase": "rewards",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 12,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "POMMEL_STRIKE",
+          "is_x_cost": false,
+          "kind": "PommelStrike",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 0,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 3,
+      "phase": "rewards",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 13,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 3,
+      "phase": "map",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 13,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 2,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 2
+        },
+        "point_type": "Unknown",
+        "row": 3,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 4,
+      "phase": "event",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 13,
+      "action": {
+        "event_id": "RoomFullOfCheese",
+        "index": 0,
+        "tag": "GORGE",
+        "text_key": "ROOM_FULL_OF_CHEESE.pages.INITIAL.options.GORGE",
+        "type": "event_option"
+      }
+    },
+    {
+      "floor": 4,
+      "phase": "card_select",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 13,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "POMMEL_STRIKE",
+          "is_x_cost": false,
+          "kind": "PommelStrike",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 4,
+        "purpose": "add",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 4,
+      "phase": "card_select",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 13,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 1,
+          "id": "ARMAMENTS",
+          "is_x_cost": false,
+          "kind": "Armaments",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 3,
+        "purpose": "add",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 4,
+      "phase": "map",
+      "hp": 79,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 15,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 3,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 1
+        },
+        "point_type": "Unknown",
+        "row": 4,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 5,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "FUZZY_WURM_CRAWLER_WEAK",
+      "hp": 79,
+      "max_hp": 80,
+      "potions": [
+        "LuckyTonic"
+      ],
+      "deck_size": 15
+    },
+    {
+      "floor": 5,
+      "phase": "rewards",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 134,
+      "deck_size": 15,
+      "action": {
+        "gold": 13,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 5,
+      "phase": "rewards",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 147,
+      "deck_size": 15,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "IRON_WAVE",
+          "is_x_cost": false,
+          "kind": "IronWave",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 2,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 5,
+      "phase": "rewards",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 147,
+      "deck_size": 16,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 5,
+      "phase": "map",
+      "hp": 80,
+      "max_hp": 80,
+      "gold": 147,
+      "deck_size": 16,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 2,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 1,
+          "unknowns_4": 1
+        },
+        "point_type": "Monster",
+        "row": 5,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 6,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "CUBEX_CONSTRUCT_NORMAL",
+      "hp": 80,
+      "max_hp": 80,
+      "potions": [
+        "LuckyTonic"
+      ],
+      "deck_size": 16
+    },
+    {
+      "floor": 6,
+      "phase": "rewards",
+      "hp": 77,
+      "max_hp": 80,
+      "gold": 147,
+      "deck_size": 16,
+      "action": {
+        "gold": 14,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 6,
+      "phase": "rewards",
+      "hp": 77,
+      "max_hp": 80,
+      "gold": 161,
+      "deck_size": 16,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "HEADBUTT",
+          "is_x_cost": false,
+          "kind": "Headbutt",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 2,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 6,
+      "phase": "rewards",
+      "hp": 77,
+      "max_hp": 80,
+      "gold": 161,
+      "deck_size": 17,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 6,
+      "phase": "map",
+      "hp": 77,
+      "max_hp": 80,
+      "gold": 161,
+      "deck_size": 17,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 4,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 2,
+          "rests_4": 1,
+          "shops_4": 0,
+          "treasures_4": 1,
+          "unknowns_4": 1
+        },
+        "point_type": "Monster",
+        "row": 6,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 7,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "SLITHERING_STRANGLER_NORMAL",
+      "hp": 77,
+      "max_hp": 80,
+      "potions": [
+        "LuckyTonic"
+      ],
+      "deck_size": 17
+    },
+    {
+      "floor": 7,
+      "phase": "rewards",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 161,
+      "deck_size": 17,
+      "action": {
+        "gold": 12,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 7,
+      "phase": "rewards",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 173,
+      "deck_size": 17,
+      "action": {
+        "id": "ENERGY_POTION",
+        "kind": "EnergyPotion",
+        "reward_index": 0,
+        "reward_kind": "potion",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 7,
+      "phase": "rewards",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 173,
+      "deck_size": 17,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "HEADBUTT",
+          "is_x_cost": false,
+          "kind": "Headbutt",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 0,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 7,
+      "phase": "rewards",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 173,
+      "deck_size": 18,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 7,
+      "phase": "map",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 173,
+      "deck_size": 18,
+      "action": {
+        "col": 0,
+        "lookahead": {
+          "dist_elite": 4,
+          "dist_rest": 3,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 4,
+          "rests_4": 1,
+          "shops_4": 0,
+          "treasures_4": 1,
+          "unknowns_4": 0
+        },
+        "point_type": "Unknown",
+        "row": 7,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 8,
+      "phase": "event",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 173,
+      "deck_size": 18,
+      "action": {
+        "event_id": "MorphicGrove",
+        "index": 0,
+        "tag": "GROUP",
+        "text_key": "MORPHIC_GROVE.pages.INITIAL.options.GROUP",
+        "type": "event_option"
+      }
+    },
+    {
+      "floor": 8,
+      "phase": "card_select",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 0,
+      "deck_size": 18,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "POMMEL_STRIKE",
+          "is_x_cost": false,
+          "kind": "PommelStrike",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 12,
+        "purpose": "other",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 8,
+      "phase": "card_select",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 0,
+      "deck_size": 18,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 1,
+          "id": "POMMEL_STRIKE",
+          "is_x_cost": false,
+          "kind": "PommelStrike",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 13,
+        "purpose": "other",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 8,
+      "phase": "map",
+      "hp": 65,
+      "max_hp": 80,
+      "gold": 0,
+      "deck_size": 18,
+      "action": {
+        "col": 1,
+        "lookahead": {
+          "dist_elite": 3,
+          "dist_rest": 2,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 3,
+          "rests_4": 2,
+          "shops_4": 0,
+          "treasures_4": 1,
+          "unknowns_4": 1
+        },
+        "point_type": "Monster",
+        "row": 8,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 9,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "VINE_SHAMBLER_NORMAL",
+      "hp": 65,
+      "max_hp": 80,
+      "potions": [
+        "LuckyTonic",
+        "EnergyPotion"
+      ],
+      "deck_size": 18
+    },
+    {
+      "floor": 9,
+      "phase": "rewards",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 0,
+      "deck_size": 18,
+      "action": {
+        "gold": 15,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 9,
+      "phase": "rewards",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 15,
+      "deck_size": 18,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 0,
+          "id": "PRIMAL_FORCE",
+          "is_x_cost": false,
+          "kind": "PrimalForce",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 1,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 9,
+      "phase": "rewards",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 15,
+      "deck_size": 19,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 9,
+      "phase": "map",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 15,
+      "deck_size": 19,
+      "action": {
+        "col": 2,
+        "lookahead": {
+          "dist_elite": 2,
+          "dist_rest": 1,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 3,
+          "rests_4": 2,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 2
+        },
+        "point_type": "Treasure",
+        "row": 9,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 10,
+      "phase": "treasure",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "relic_id": "STURDY_CLAMP",
+        "relic_kind": "SturdyClamp",
+        "type": "take_relic"
+      }
+    },
+    {
+      "floor": 10,
+      "phase": "treasure",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 10,
+      "phase": "map",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 1,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 2,
+          "monsters_4": 2,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 3
+        },
+        "point_type": "RestSite",
+        "row": 10,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 11,
+      "phase": "rest_site",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "heal_amount": 0,
+        "index": 1,
+        "kind": "SMITH",
+        "type": "rest_option"
+      }
+    },
+    {
+      "floor": 11,
+      "phase": "card_select",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 1,
+          "id": "ARMAMENTS",
+          "is_x_cost": false,
+          "kind": "Armaments",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 12,
+        "purpose": "upgrade",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 11,
+      "phase": "map",
+      "hp": 61,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 3,
+          "dist_rest": 4,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 1,
+          "rests_4": 3,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 3
+        },
+        "point_type": "Elite",
+        "row": 11,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "combat_start",
+      "room": "Elite",
+      "encounter": "BYGONE_EFFIGY_ELITE",
+      "hp": 61,
+      "max_hp": 80,
+      "potions": [
+        "LuckyTonic",
+        "EnergyPotion"
+      ],
+      "deck_size": 19
+    },
+    {
+      "floor": 12,
+      "phase": "rewards",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 60,
+      "deck_size": 19,
+      "action": {
+        "gold": 44,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "rewards",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 19,
+      "action": {
+        "id": "JOSS_PAPER",
+        "kind": "JossPaper",
+        "reward_index": 1,
+        "reward_kind": "relic",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "rewards",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 19,
+      "action": {
+        "id": "ASHWATER",
+        "kind": "Ashwater",
+        "reward_index": 0,
+        "reward_kind": "potion",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "rewards",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 19,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 0,
+          "id": "BATTLE_TRANCE",
+          "is_x_cost": false,
+          "kind": "BattleTrance",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 0,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "rewards",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 12,
+      "phase": "map",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 2,
+          "dist_rest": 3,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 1,
+          "rests_4": 3,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 2
+        },
+        "point_type": "Unknown",
+        "row": 12,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 13,
+      "phase": "event",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "event_id": "WoodCarvings",
+        "index": 0,
+        "tag": "BIRD",
+        "text_key": "WOOD_CARVINGS.pages.INITIAL.options.BIRD",
+        "type": "event_option"
+      }
+    },
+    {
+      "floor": 13,
+      "phase": "card_select",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "card": {
+          "card_type": "Attack",
+          "cost": 2,
+          "id": "BASH",
+          "is_x_cost": false,
+          "kind": "Bash",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 9,
+        "purpose": "other",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 13,
+      "phase": "map",
+      "hp": 67,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 1,
+          "dist_rest": 2,
+          "dist_shop": 9,
+          "elites_4": 1,
+          "monsters_4": 1,
+          "rests_4": 3,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 1
+        },
+        "point_type": "Unknown",
+        "row": 13,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 14,
+      "phase": "combat_start",
+      "room": "Monster",
+      "encounter": "NIBBITS_NORMAL",
+      "hp": 67,
+      "max_hp": 80,
+      "potions": [
+        "Ashwater"
+      ],
+      "deck_size": 20
+    },
+    {
+      "floor": 14,
+      "phase": "rewards",
+      "hp": 72,
+      "max_hp": 80,
+      "gold": 104,
+      "deck_size": 20,
+      "action": {
+        "gold": 17,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 14,
+      "phase": "rewards",
+      "hp": 72,
+      "max_hp": 80,
+      "gold": 121,
+      "deck_size": 20,
+      "action": {
+        "id": "HEART_OF_IRON",
+        "kind": "HeartOfIron",
+        "reward_index": 0,
+        "reward_kind": "potion",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 14,
+      "phase": "rewards",
+      "hp": 72,
+      "max_hp": 80,
+      "gold": 121,
+      "deck_size": 20,
+      "action": {
+        "reward_index": 0,
+        "reward_kind": "card",
+        "type": "skip_reward"
+      }
+    },
+    {
+      "floor": 14,
+      "phase": "rewards",
+      "hp": 72,
+      "max_hp": 80,
+      "gold": 121,
+      "deck_size": 20,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 14,
+      "phase": "map",
+      "hp": 72,
+      "max_hp": 80,
+      "gold": 121,
+      "deck_size": 20,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 1,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 0,
+          "rests_4": 1,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 0
+        },
+        "point_type": "Elite",
+        "row": 14,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 15,
+      "phase": "combat_start",
+      "room": "Elite",
+      "encounter": "PHROG_PARASITE_ELITE",
+      "hp": 72,
+      "max_hp": 80,
+      "potions": [
+        "Ashwater",
+        "HeartOfIron"
+      ],
+      "deck_size": 20
+    },
+    {
+      "floor": 15,
+      "phase": "rewards",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 121,
+      "deck_size": 20,
+      "action": {
+        "gold": 43,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 15,
+      "phase": "rewards",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 20,
+      "action": {
+        "id": "ART_OF_WAR",
+        "kind": "ArtOfWar",
+        "reward_index": 0,
+        "reward_kind": "relic",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 15,
+      "phase": "rewards",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 20,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 0,
+          "id": "BATTLE_TRANCE",
+          "is_x_cost": false,
+          "kind": "BattleTrance",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 2,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 15,
+      "phase": "rewards",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "type": "proceed"
+      }
+    },
+    {
+      "floor": 15,
+      "phase": "map",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 0,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 0
+        },
+        "point_type": "RestSite",
+        "row": 15,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 16,
+      "phase": "rest_site",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "heal_amount": 0,
+        "index": 1,
+        "kind": "SMITH",
+        "type": "rest_option"
+      }
+    },
+    {
+      "floor": 16,
+      "phase": "card_select",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "card": {
+          "card_type": "Skill",
+          "cost": 0,
+          "id": "BATTLE_TRANCE",
+          "is_x_cost": false,
+          "kind": "BattleTrance",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "index": 17,
+        "purpose": "upgrade",
+        "type": "select_card"
+      }
+    },
+    {
+      "floor": 16,
+      "phase": "map",
+      "hp": 69,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "col": 3,
+        "lookahead": {
+          "dist_elite": 9,
+          "dist_rest": 9,
+          "dist_shop": 9,
+          "elites_4": 0,
+          "monsters_4": 0,
+          "rests_4": 0,
+          "shops_4": 0,
+          "treasures_4": 0,
+          "unknowns_4": 0
+        },
+        "point_type": "Boss",
+        "row": 16,
+        "type": "choose_node"
+      }
+    },
+    {
+      "floor": 17,
+      "phase": "combat_start",
+      "room": "Boss",
+      "encounter": "VANTOM_BOSS",
+      "hp": 69,
+      "max_hp": 80,
+      "potions": [],
+      "deck_size": 21
+    },
+    {
+      "floor": 17,
+      "phase": "rewards",
+      "hp": 23,
+      "max_hp": 80,
+      "gold": 164,
+      "deck_size": 21,
+      "action": {
+        "gold": 100,
+        "reward_index": 0,
+        "reward_kind": "gold",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 17,
+      "phase": "rewards",
+      "hp": 23,
+      "max_hp": 80,
+      "gold": 264,
+      "deck_size": 21,
+      "action": {
+        "id": "RADIANT_TINCTURE",
+        "kind": "RadiantTincture",
+        "reward_index": 0,
+        "reward_kind": "potion",
+        "type": "claim_reward"
+      }
+    },
+    {
+      "floor": 17,
+      "phase": "rewards",
+      "hp": 23,
+      "max_hp": 80,
+      "gold": 264,
+      "deck_size": 21,
+      "action": {
+        "card": {
+          "card_type": "Power",
+          "cost": 3,
+          "id": "BARRICADE",
+          "is_x_cost": false,
+          "kind": "Barricade",
+          "upgradable": true,
+          "upgraded": 0
+        },
+        "card_index": 1,
+        "reward_index": 0,
+        "type": "pick_card"
+      }
+    },
+    {
+      "floor": 17,
+      "phase": "rewards",
+      "hp": 23,
+      "max_hp": 80,
+      "gold": 264,
+      "deck_size": 22,
+      "action": {
+        "type": "proceed"
+      }
+    }
+  ]
+}
