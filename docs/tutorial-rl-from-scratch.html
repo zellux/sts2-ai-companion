@@ -405,7 +405,14 @@
       font-family: var(--mono);
       font-size: 13.5px;
       line-height: 1.62;
+      background: var(--code-bg);
       color: var(--code-text);
+    }
+    .lang-pane > pre {
+      margin: 1.35rem 0 1.55rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     pre code {
       background: none;
@@ -2979,7 +2986,9 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
         除了静态 120 快照对照，我们还启动 <code>SnapshotPipeServer</code> 并用 <code>stage3_bridge_test.py stream-demo --seed 20365 --test-reconnect</code> 实时回放整场 Act 1 Boss 战 <code>THE_KIN_BOSS</code>（33 步决策，含药水与 <code>Armaments</code> / <code>LiquidMemories</code> 选牌弹窗），在第 3 步强行断开 TCP 套接字模拟 Mod/桌面端掉线后重连：
       </p>
 
-<pre><code><button class="copy-btn" type="button">复制</button>[ConnectedIdle]  Mod connected — awaiting stable decision snapshot
+      <div class="code-wrap">
+        <div class="code-head"><span>Loopback E2E · THE_KIN_BOSS (seed 20365 · disconnect &amp; reconnect)</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[ConnectedIdle]  Mod connected — awaiting stable decision snapshot
 [ActiveAdvice]   Snap #0  · THE_KIN_BOSS (Boss) | Top1=#12 (34.0%) Use Potion: FirePotion
 [ClearedStale]   Advice cleared (player_acted) (0.057 ms)
 [ActiveAdvice]   Snap #2  · Near-tie detected (&lt;0.1%) | Top1=#0 (33.3%) Pick StrikeIronclad
@@ -2993,6 +3002,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 [ActiveAdvice]   Snap #8  · THE_KIN_BOSS (Boss) | Top1=#0 (90.9%) [1] GiantRock+ (0E) [24 dmg]
 ...
 [CombatEnded]    Combat ended (won) — advice cleared (0.601 ms)</code></pre>
+      </div>
 
       <p>
         最后，通过单一脚本 <code>./desktop/publish.sh osx-arm64 win-x64</code> 已成功验证双平台独立打包（自动嵌入 <code>assets/model_package/model.onnx</code>、<code>manifest.json</code> 与 <code>stage2_protocol.json</code>，目标机器无需安装 .NET 或 Python）：
@@ -3162,7 +3172,9 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
         下面是一局真实的 17 层第一幕通关轨迹（保存于 <code>experiments/stage4_fullrun/sample_run_S4TST4.json</code>）：全程连斩 2 个精英、收获 5 件遗物、普通怪房零浪费药水，最终 69/80 血携多瓶药水进 Boss 并以 23/80 血击杀未见 Boss <code>VANTOM_BOSS</code> 跨入第二幕：
       </p>
 
-<pre><code><button class="copy-btn" type="button">复制</button>F01 [Neow 赐福]    80/80 HP → 领取遗物 LeadPaperweight
+      <div class="code-wrap">
+        <div class="code-head"><span>Act 1 Full-Run Clear · Seed S4TST4 (VANTOM_BOSS · 2 Elites · 5 Relics)</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>F01 [Neow 赐福]    80/80 HP → 领取遗物 LeadPaperweight
 F02–F09 [6 场普通] 80→61 HP → 抓取 Bludgeon / PommelStrike / IronWave / Headbutt×2 / PrimalForce
                                囤积 LuckyTonic + EnergyPotion（小怪房安全血线严格留药）
 F10 [宝箱]         61/80 HP → 领取遗物 SturdyClamp
@@ -3172,6 +3184,7 @@ F14 [普通战]       67→72 HP → 击杀 NIBBITS_NORMAL → 获 HeartOfIron �
 F15 [精英战]       72→69 HP → 击杀 PHROG_PARASITE_ELITE（仅掉 3 HP！）→ 获 ArtOfWar + 第 2 张 BattleTrance
 F16 [营火]         69/80 HP → 再次 Smith 锻造升级
 F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barricade，顺利迈入 Act 2！</code></pre>
+      </div>
 
       <p>
         同时我们也清楚看到了天花板所在：本局结束时卡组膨胀到了 <strong>22 张牌</strong>，且规则宏观还不会围绕当前遗物/Boss 精确做选牌与路线取舍——这正是下一阶段 <strong>Stage 5（宏观决策 RL）</strong> 要攻克的真正战场！
