@@ -1,0 +1,531 @@
+{
+  "cases": [
+    {
+      "case_id": 0,
+      "phase": "ancient",
+      "floor": 1,
+      "valid_indices": [
+        0,
+        1,
+        2
+      ],
+      "top3": [
+        {
+          "action_index": 0,
+          "prob": 0.3333333432674408
+        },
+        {
+          "action_index": 1,
+          "prob": 0.3333333432674408
+        },
+        {
+          "action_index": 2,
+          "prob": 0.3333333432674408
+        }
+      ],
+      "value": 0.9533365368843079
+    },
+    {
+      "case_id": 1,
+      "phase": "map",
+      "floor": 1,
+      "valid_indices": [
+        0,
+        1,
+        2
+      ],
+      "top3": [
+        {
+          "action_index": 2,
+          "prob": 0.9703670740127563
+        },
+        {
+          "action_index": 0,
+          "prob": 0.015630103647708893
+        },
+        {
+          "action_index": 1,
+          "prob": 0.014002819545567036
+        }
+      ],
+      "value": 0.9304174780845642
+    },
+    {
+      "case_id": 2,
+      "phase": "rewards",
+      "floor": 2,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "top3": [
+        {
+          "action_index": 3,
+          "prob": 0.9797307848930359
+        },
+        {
+          "action_index": 2,
+          "prob": 0.012207292020320892
+        },
+        {
+          "action_index": 0,
+          "prob": 0.0038438811898231506
+        }
+      ],
+      "value": 0.8847602009773254
+    },
+    {
+      "case_id": 3,
+      "phase": "rewards",
+      "floor": 2,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.981702983379364
+        },
+        {
+          "action_index": 0,
+          "prob": 0.01505088247358799
+        },
+        {
+          "action_index": 4,
+          "prob": 0.0017640941077843308
+        }
+      ],
+      "value": 0.8774653673171997
+    },
+    {
+      "case_id": 4,
+      "phase": "event",
+      "floor": 3,
+      "valid_indices": [
+        0,
+        1
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.5575203895568848
+        },
+        {
+          "action_index": 0,
+          "prob": 0.4424796402454376
+        }
+      ],
+      "value": 0.7797430753707886
+    },
+    {
+      "case_id": 5,
+      "phase": "card_select",
+      "floor": 3,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "top3": [
+        {
+          "action_index": 10,
+          "prob": 0.952189028263092
+        },
+        {
+          "action_index": 5,
+          "prob": 0.008828372694551945
+        },
+        {
+          "action_index": 6,
+          "prob": 0.008828372694551945
+        }
+      ],
+      "value": 0.9371737837791443
+    },
+    {
+      "case_id": 6,
+      "phase": "card_select",
+      "floor": 3,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "top3": [
+        {
+          "action_index": 10,
+          "prob": 0.4961988031864166
+        },
+        {
+          "action_index": 5,
+          "prob": 0.09304673969745636
+        },
+        {
+          "action_index": 6,
+          "prob": 0.09304673969745636
+        }
+      ],
+      "value": 0.9371737837791443
+    },
+    {
+      "case_id": 7,
+      "phase": "rewards",
+      "floor": 4,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "top3": [
+        {
+          "action_index": 3,
+          "prob": 0.39480075240135193
+        },
+        {
+          "action_index": 0,
+          "prob": 0.2262725830078125
+        },
+        {
+          "action_index": 2,
+          "prob": 0.1443343162536621
+        }
+      ],
+      "value": 0.9635902047157288
+    },
+    {
+      "case_id": 8,
+      "phase": "rewards",
+      "floor": 4,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.5572785139083862
+        },
+        {
+          "action_index": 0,
+          "prob": 0.23060306906700134
+        },
+        {
+          "action_index": 4,
+          "prob": 0.14408840239048004
+        }
+      ],
+      "value": 0.9584184288978577
+    },
+    {
+      "case_id": 9,
+      "phase": "rewards",
+      "floor": 5,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "top3": [
+        {
+          "action_index": 6,
+          "prob": 0.47142842411994934
+        },
+        {
+          "action_index": 4,
+          "prob": 0.3790917694568634
+        },
+        {
+          "action_index": 0,
+          "prob": 0.06462421268224716
+        }
+      ],
+      "value": 0.9282980561256409
+    },
+    {
+      "case_id": 10,
+      "phase": "rewards",
+      "floor": 5,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "top3": [
+        {
+          "action_index": 4,
+          "prob": 0.5140151381492615
+        },
+        {
+          "action_index": 2,
+          "prob": 0.4246746003627777
+        },
+        {
+          "action_index": 6,
+          "prob": 0.026874762028455734
+        }
+      ],
+      "value": 0.9217907190322876
+    },
+    {
+      "case_id": 11,
+      "phase": "rewards",
+      "floor": 5,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "top3": [
+        {
+          "action_index": 2,
+          "prob": 0.5184382796287537
+        },
+        {
+          "action_index": 0,
+          "prob": 0.43843433260917664
+        },
+        {
+          "action_index": 4,
+          "prob": 0.027839627116918564
+        }
+      ],
+      "value": 0.9564482569694519
+    },
+    {
+      "case_id": 12,
+      "phase": "map",
+      "floor": 5,
+      "valid_indices": [
+        0,
+        1
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.9972773194313049
+        },
+        {
+          "action_index": 0,
+          "prob": 0.002722683362662792
+        }
+      ],
+      "value": 0.9846829771995544
+    },
+    {
+      "case_id": 13,
+      "phase": "event",
+      "floor": 6,
+      "valid_indices": [
+        0,
+        1
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.5616806745529175
+        },
+        {
+          "action_index": 0,
+          "prob": 0.43831923604011536
+        }
+      ],
+      "value": 0.8935322165489197
+    },
+    {
+      "case_id": 14,
+      "phase": "rewards",
+      "floor": 6,
+      "valid_indices": [
+        0,
+        1,
+        2
+      ],
+      "top3": [
+        {
+          "action_index": 0,
+          "prob": 0.7170416116714478
+        },
+        {
+          "action_index": 2,
+          "prob": 0.24718265235424042
+        },
+        {
+          "action_index": 1,
+          "prob": 0.03577570989727974
+        }
+      ],
+      "value": 0.96829754114151
+    },
+    {
+      "case_id": 15,
+      "phase": "map",
+      "floor": 6,
+      "valid_indices": [
+        0,
+        1
+      ],
+      "top3": [
+        {
+          "action_index": 0,
+          "prob": 0.5003319978713989
+        },
+        {
+          "action_index": 1,
+          "prob": 0.49966806173324585
+        }
+      ],
+      "value": 0.9266342520713806
+    },
+    {
+      "case_id": 16,
+      "phase": "rewards",
+      "floor": 7,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "top3": [
+        {
+          "action_index": 5,
+          "prob": 0.34909936785697937
+        },
+        {
+          "action_index": 6,
+          "prob": 0.3287616968154907
+        },
+        {
+          "action_index": 2,
+          "prob": 0.2570760250091553
+        }
+      ],
+      "value": 0.2488793283700943
+    },
+    {
+      "case_id": 17,
+      "phase": "rewards",
+      "floor": 7,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "top3": [
+        {
+          "action_index": 3,
+          "prob": 0.3511790335178375
+        },
+        {
+          "action_index": 4,
+          "prob": 0.3489539921283722
+        },
+        {
+          "action_index": 0,
+          "prob": 0.26281821727752686
+        }
+      ],
+      "value": 0.23226192593574524
+    },
+    {
+      "case_id": 18,
+      "phase": "rewards",
+      "floor": 7,
+      "valid_indices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "top3": [
+        {
+          "action_index": 2,
+          "prob": 0.4901328980922699
+        },
+        {
+          "action_index": 1,
+          "prob": 0.4578864276409149
+        },
+        {
+          "action_index": 0,
+          "prob": 0.03283127769827843
+        }
+      ],
+      "value": 0.6690893769264221
+    },
+    {
+      "case_id": 19,
+      "phase": "map",
+      "floor": 7,
+      "valid_indices": [
+        0,
+        1
+      ],
+      "top3": [
+        {
+          "action_index": 1,
+          "prob": 0.990155816078186
+        },
+        {
+          "action_index": 0,
+          "prob": 0.009844217449426651
+        }
+      ],
+      "value": 0.4888131022453308
+    }
+  ]
+}

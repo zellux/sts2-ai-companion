@@ -1,0 +1,380 @@
+{
+  "split": "test",
+  "n_seeds": 140,
+  "combat_backbone": "experiments/stage4_combat_package (hp_penalty s2 ONNX + Potion Conservation)",
+  "best_macro_rl": "Tier 3 · Full Macro RL (Scratch PPO)",
+  "best_macro_ckpt": "experiments/stage5_full_macro_scratch_ppo/seed_0/best.pt",
+  "policies": {
+    "Stage 4 Baseline (Heuristic Macro)": {
+      "name": "Stage 4 Baseline (Heuristic Macro)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.35714285714285715,
+      "clears": 50,
+      "avg_total_floor": 14.728571428571428,
+      "boss_reach_rate": 0.7071428571428572,
+      "boss_conversion_rate": 0.5050505050505051,
+      "avg_hp_entering_boss": 62.282828282828284,
+      "avg_potions_entering_boss": 1.0808080808080809,
+      "avg_potions_used_monster": 1.5285714285714285,
+      "avg_potions_used_elite_boss": 2.157142857142857,
+      "avg_final_hp_on_clear": 27.14,
+      "avg_deck_size": 18.007142857142856,
+      "avg_relics": 4.035714285714286,
+      "avg_elites": 0.9285714285714286,
+      "avg_combat_decisions": 129.22857142857143,
+      "avg_macro_decisions": 53.31428571428572,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 30,
+          "clears": 16,
+          "clear_rate": 0.34782608695652173,
+          "boss_conversion_rate": 0.5333333333333333
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 33,
+          "clears": 19,
+          "clear_rate": 0.40425531914893614,
+          "boss_conversion_rate": 0.5757575757575758
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 36,
+          "clears": 15,
+          "clear_rate": 0.3191489361702128,
+          "boss_conversion_rate": 0.4166666666666667
+        }
+      },
+      "elapsed_s": 2.3385106658097357,
+      "behavior": {
+        "card_skip_rate": 0.024553571428571428,
+        "rest_heal_rate": 0.6934306569343066,
+        "avg_shop_removes": 0.7166666666666667,
+        "avg_shop_buys": 1.0
+      }
+    },
+    "Tier 1 · Rewards/Skip RL (BC+PPO)": {
+      "name": "Tier 1 · Rewards/Skip RL (BC+PPO)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.36428571428571427,
+      "clears": 51,
+      "avg_total_floor": 14.65,
+      "boss_reach_rate": 0.6928571428571428,
+      "boss_conversion_rate": 0.5257731958762887,
+      "avg_hp_entering_boss": 62.47422680412371,
+      "avg_potions_entering_boss": 0.9896907216494846,
+      "avg_potions_used_monster": 1.6214285714285714,
+      "avg_potions_used_elite_boss": 2.05,
+      "avg_final_hp_on_clear": 26.862745098039216,
+      "avg_deck_size": 17.914285714285715,
+      "avg_relics": 4.014285714285714,
+      "avg_elites": 0.9571428571428572,
+      "avg_combat_decisions": 128.97857142857143,
+      "avg_macro_decisions": 53.15,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 33,
+          "clears": 16,
+          "clear_rate": 0.34782608695652173,
+          "boss_conversion_rate": 0.48484848484848486
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 31,
+          "clears": 16,
+          "clear_rate": 0.3404255319148936,
+          "boss_conversion_rate": 0.5161290322580645
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 33,
+          "clears": 19,
+          "clear_rate": 0.40425531914893614,
+          "boss_conversion_rate": 0.5757575757575758
+        }
+      },
+      "elapsed_s": 4.457610832992941,
+      "behavior": {
+        "card_skip_rate": 0.05240174672489083,
+        "rest_heal_rate": 0.6940298507462687,
+        "avg_shop_removes": 0.7,
+        "avg_shop_buys": 0.9666666666666667
+      }
+    },
+    "Tier 2 · Rewards+Map+Rest RL (BC+PPO)": {
+      "name": "Tier 2 · Rewards+Map+Rest RL (BC+PPO)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.4142857142857143,
+      "clears": 58,
+      "avg_total_floor": 15.407142857142857,
+      "boss_reach_rate": 0.7714285714285715,
+      "boss_conversion_rate": 0.5370370370370371,
+      "avg_hp_entering_boss": 69.49074074074075,
+      "avg_potions_entering_boss": 1.3518518518518519,
+      "avg_potions_used_monster": 1.1071428571428572,
+      "avg_potions_used_elite_boss": 2.335714285714286,
+      "avg_final_hp_on_clear": 29.5,
+      "avg_deck_size": 17.464285714285715,
+      "avg_relics": 4.0285714285714285,
+      "avg_elites": 0.8285714285714286,
+      "avg_combat_decisions": 127.67142857142858,
+      "avg_macro_decisions": 54.792857142857144,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 33,
+          "clears": 20,
+          "clear_rate": 0.43478260869565216,
+          "boss_conversion_rate": 0.6060606060606061
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 38,
+          "clears": 22,
+          "clear_rate": 0.46808510638297873,
+          "boss_conversion_rate": 0.5789473684210527
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 37,
+          "clears": 16,
+          "clear_rate": 0.3404255319148936,
+          "boss_conversion_rate": 0.43243243243243246
+        }
+      },
+      "elapsed_s": 5.10053183301352,
+      "behavior": {
+        "card_skip_rate": 0.07366071428571429,
+        "rest_heal_rate": 0.782608695652174,
+        "avg_shop_removes": 0.8166666666666667,
+        "avg_shop_buys": 0.9666666666666667
+      }
+    },
+    "Tier 3 · Full Macro RL (BC+PPO s0)": {
+      "name": "Tier 3 · Full Macro RL (BC+PPO s0)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.6357142857142857,
+      "clears": 89,
+      "avg_total_floor": 16.321428571428573,
+      "boss_reach_rate": 0.8714285714285714,
+      "boss_conversion_rate": 0.7295081967213115,
+      "avg_hp_entering_boss": 74.59836065573771,
+      "avg_potions_entering_boss": 1.778688524590164,
+      "avg_potions_used_monster": 0.7571428571428571,
+      "avg_potions_used_elite_boss": 2.692857142857143,
+      "avg_final_hp_on_clear": 35.247191011235955,
+      "avg_deck_size": 19.435714285714287,
+      "avg_relics": 4.442857142857143,
+      "avg_elites": 0.6142857142857143,
+      "avg_combat_decisions": 120.27142857142857,
+      "avg_macro_decisions": 58.364285714285714,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 42,
+          "clears": 33,
+          "clear_rate": 0.717391304347826,
+          "boss_conversion_rate": 0.7857142857142857
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 40,
+          "clears": 28,
+          "clear_rate": 0.5957446808510638,
+          "boss_conversion_rate": 0.7
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 40,
+          "clears": 28,
+          "clear_rate": 0.5957446808510638,
+          "boss_conversion_rate": 0.7
+        }
+      },
+      "elapsed_s": 6.404583249939606,
+      "behavior": {
+        "card_skip_rate": 0.03648068669527897,
+        "rest_heal_rate": 0.7554347826086957,
+        "avg_shop_removes": 0.016666666666666666,
+        "avg_shop_buys": 2.5
+      }
+    },
+    "Tier 3 · Full Macro RL (BC+PPO s1)": {
+      "name": "Tier 3 · Full Macro RL (BC+PPO s1)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.6857142857142857,
+      "clears": 96,
+      "avg_total_floor": 16.15714285714286,
+      "boss_reach_rate": 0.8785714285714286,
+      "boss_conversion_rate": 0.7804878048780488,
+      "avg_hp_entering_boss": 72.8780487804878,
+      "avg_potions_entering_boss": 1.6991869918699187,
+      "avg_potions_used_monster": 0.6428571428571429,
+      "avg_potions_used_elite_boss": 2.5428571428571427,
+      "avg_final_hp_on_clear": 37.84375,
+      "avg_deck_size": 17.178571428571427,
+      "avg_relics": 4.042857142857143,
+      "avg_elites": 0.6214285714285714,
+      "avg_combat_decisions": 106.56428571428572,
+      "avg_macro_decisions": 93.20714285714286,
+      "truncation_rate": 0.014285714285714285,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 40,
+          "clears": 37,
+          "clear_rate": 0.8043478260869565,
+          "boss_conversion_rate": 0.925
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 42,
+          "clears": 32,
+          "clear_rate": 0.6808510638297872,
+          "boss_conversion_rate": 0.7619047619047619
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 41,
+          "clears": 27,
+          "clear_rate": 0.574468085106383,
+          "boss_conversion_rate": 0.6585365853658537
+        }
+      },
+      "elapsed_s": 8.41580504202284,
+      "behavior": {
+        "card_skip_rate": 0.09176470588235294,
+        "rest_heal_rate": 0.048822269807280515,
+        "avg_shop_removes": 1.3,
+        "avg_shop_buys": 1.4166666666666667
+      }
+    },
+    "Tier 3 · Full Macro RL (Scratch PPO)": {
+      "name": "Tier 3 · Full Macro RL (Scratch PPO)",
+      "n_runs": 140,
+      "target_acts": 1,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.7714285714285715,
+      "clears": 108,
+      "avg_total_floor": 16.692857142857143,
+      "boss_reach_rate": 0.9357142857142857,
+      "boss_conversion_rate": 0.8244274809160306,
+      "avg_hp_entering_boss": 75.95419847328245,
+      "avg_potions_entering_boss": 2.114503816793893,
+      "avg_potions_used_monster": 0.5,
+      "avg_potions_used_elite_boss": 3.3642857142857143,
+      "avg_final_hp_on_clear": 38.166666666666664,
+      "avg_deck_size": 19.55,
+      "avg_relics": 4.178571428571429,
+      "avg_elites": 0.5857142857142857,
+      "avg_combat_decisions": 110.89285714285714,
+      "avg_macro_decisions": 58.378571428571426,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 46,
+          "boss_reached": 44,
+          "clears": 35,
+          "clear_rate": 0.7608695652173914,
+          "boss_conversion_rate": 0.7954545454545454
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 44,
+          "clears": 35,
+          "clear_rate": 0.7446808510638298,
+          "boss_conversion_rate": 0.7954545454545454
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 47,
+          "boss_reached": 43,
+          "clears": 38,
+          "clear_rate": 0.8085106382978723,
+          "boss_conversion_rate": 0.8837209302325582
+        }
+      },
+      "elapsed_s": 4.939581457991153,
+      "behavior": {
+        "card_skip_rate": 0.0,
+        "rest_heal_rate": 1.0,
+        "avg_shop_removes": 0.0,
+        "avg_shop_buys": 3.1666666666666665
+      }
+    }
+  },
+  "paired_vs_heuristic": {
+    "Tier 1 · Rewards/Skip RL (BC+PPO)": {
+      "mean": 0.007142857142857143,
+      "ci95_low": -0.05714285714285714,
+      "ci95_high": 0.07142857142857142,
+      "normal_ci95_low": -0.05723261519598413,
+      "normal_ci95_high": 0.07151832948169842,
+      "se": 0.03284462874430678,
+      "n": 140
+    },
+    "Tier 2 · Rewards+Map+Rest RL (BC+PPO)": {
+      "mean": 0.05714285714285714,
+      "ci95_low": -0.02857142857142857,
+      "ci95_high": 0.14285714285714285,
+      "normal_ci95_low": -0.028946271842726183,
+      "normal_ci95_high": 0.14323198612844046,
+      "se": 0.043923024992644555,
+      "n": 140
+    },
+    "Tier 3 · Full Macro RL (BC+PPO s0)": {
+      "mean": 0.2785714285714286,
+      "ci95_low": 0.16428571428571428,
+      "ci95_high": 0.39285714285714285,
+      "normal_ci95_low": 0.16430920333881766,
+      "normal_ci95_high": 0.3928336538040395,
+      "se": 0.05829705369010762,
+      "n": 140
+    },
+    "Tier 3 · Full Macro RL (BC+PPO s1)": {
+      "mean": 0.32857142857142857,
+      "ci95_low": 0.22857142857142856,
+      "ci95_high": 0.42857142857142855,
+      "normal_ci95_low": 0.2244801570557275,
+      "normal_ci95_high": 0.43266270008712965,
+      "se": 0.0531077915896434,
+      "n": 140
+    },
+    "Tier 3 · Full Macro RL (Scratch PPO)": {
+      "mean": 0.4142857142857143,
+      "ci95_low": 0.3142857142857143,
+      "ci95_high": 0.5142857142857142,
+      "normal_ci95_low": 0.314963696035215,
+      "normal_ci95_high": 0.5136077325362136,
+      "se": 0.050674499107397596,
+      "n": 140
+    }
+  }
+}
