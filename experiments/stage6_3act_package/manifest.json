@@ -1,0 +1,52 @@
+{
+  "protocol_version": "run-v1",
+  "stage": "stage6-three-act-baseline",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "acts": [
+    "OVERGROWTH",
+    "HIVE",
+    "GLORY"
+  ],
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "d8c882228e032429a0abb6a8b7f25f2edffc5dc6e1a9575ef697a0a8c08f495f",
+  "tensor_spec": {
+    "state_dim": 147,
+    "num_cards": 103,
+    "num_relics": 128,
+    "num_potions": 50,
+    "max_relics": 24,
+    "max_potions": 3,
+    "max_actions": 48,
+    "action_feat_dim": 80
+  },
+  "input_names": [
+    "state_vec",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_relic_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/stage6_3act_ppo/seed_1/best.pt",
+  "training_config": {
+    "stage": "stage6-three-act-baseline",
+    "seed": 1,
+    "total_timesteps": 240000,
+    "num_envs": 8,
+    "num_steps": 128,
+    "lr": 0.0003,
+    "ent_start": 0.04,
+    "ent_end": 0.005,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip_coef": 0.2,
+    "vf_coef": 0.5,
+    "target_kl": 0.03,
+    "state_hidden": 224,
+    "cand_hidden": 96
+  }
+}

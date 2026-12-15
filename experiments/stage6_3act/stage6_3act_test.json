@@ -1,0 +1,265 @@
+{
+  "n_seeds": 100,
+  "best_3act_model": "Stage 6 · 3-Act Macro RL (s1)",
+  "best_3act_ckpt": "experiments/stage6_3act_ppo/seed_1/best.pt",
+  "sample_victory_seed": null,
+  "policies": {
+    "Zero-Shot · Stage4 Combat + Heuristic Macro": {
+      "name": "Zero-Shot · Stage4 Combat + Heuristic Macro",
+      "n_runs": 100,
+      "target_acts": 3,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.01,
+      "clears": 1,
+      "avg_total_floor": 18.59,
+      "boss_reach_rate": 0.72,
+      "boss_conversion_rate": 0.013888888888888888,
+      "avg_hp_entering_boss": 64.48611111111111,
+      "avg_potions_entering_boss": 1.0555555555555556,
+      "avg_potions_used_monster": 2.29,
+      "avg_potions_used_elite_boss": 2.61,
+      "avg_final_hp_on_clear": 17.0,
+      "avg_deck_size": 20.05,
+      "avg_relics": 4.9,
+      "avg_elites": 1.14,
+      "avg_combat_decisions": 163.09,
+      "avg_macro_decisions": 68.39,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 36,
+          "boss_reached": 25,
+          "clears": 1,
+          "clear_rate": 0.027777777777777776,
+          "boss_conversion_rate": 0.04
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 29,
+          "boss_reached": 23,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 35,
+          "boss_reached": 24,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        }
+      },
+      "elapsed_s": 2.172658749856055,
+      "act1_clear_rate": 0.33,
+      "act2_clear_rate": 0.01,
+      "victory_rate": 0.01,
+      "victories": 1,
+      "death_by_act": {
+        "act_1": 67,
+        "act_2": 32,
+        "act_3": 0
+      }
+    },
+    "Zero-Shot · Stage4 Combat + Stage5 Act1-Macro ONNX": {
+      "name": "Zero-Shot · Stage4 Combat + Stage5 Act1-Macro ONNX",
+      "n_runs": 100,
+      "target_acts": 3,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.0,
+      "clears": 0,
+      "avg_total_floor": 24.79,
+      "boss_reach_rate": 0.92,
+      "boss_conversion_rate": 0.0,
+      "avg_hp_entering_boss": 75.5,
+      "avg_potions_entering_boss": 2.0652173913043477,
+      "avg_potions_used_monster": 2.47,
+      "avg_potions_used_elite_boss": 3.85,
+      "avg_final_hp_on_clear": 0.0,
+      "avg_deck_size": 23.95,
+      "avg_relics": 5.98,
+      "avg_elites": 0.8,
+      "avg_combat_decisions": 172.67,
+      "avg_macro_decisions": 87.96,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 36,
+          "boss_reached": 34,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 29,
+          "boss_reached": 27,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 35,
+          "boss_reached": 31,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        }
+      },
+      "elapsed_s": 2.5228092500474304,
+      "act1_clear_rate": 0.69,
+      "act2_clear_rate": 0.06,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "death_by_act": {
+        "act_1": 31,
+        "act_2": 63,
+        "act_3": 6
+      }
+    },
+    "Stage 6 · 3-Act Macro RL (s0)": {
+      "name": "Stage 6 · 3-Act Macro RL (s0)",
+      "n_runs": 100,
+      "target_acts": 3,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.0,
+      "clears": 0,
+      "avg_total_floor": 24.52,
+      "boss_reach_rate": 0.92,
+      "boss_conversion_rate": 0.0,
+      "avg_hp_entering_boss": 73.92391304347827,
+      "avg_potions_entering_boss": 2.0434782608695654,
+      "avg_potions_used_monster": 2.17,
+      "avg_potions_used_elite_boss": 4.02,
+      "avg_final_hp_on_clear": 0.0,
+      "avg_deck_size": 23.25,
+      "avg_relics": 6.32,
+      "avg_elites": 0.87,
+      "avg_combat_decisions": 171.47,
+      "avg_macro_decisions": 87.32,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 36,
+          "boss_reached": 34,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 29,
+          "boss_reached": 26,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 35,
+          "boss_reached": 32,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        }
+      },
+      "elapsed_s": 5.8134492500685155,
+      "act1_clear_rate": 0.67,
+      "act2_clear_rate": 0.04,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "death_by_act": {
+        "act_1": 33,
+        "act_2": 63,
+        "act_3": 4
+      }
+    },
+    "Stage 6 · 3-Act Macro RL (s1)": {
+      "name": "Stage 6 · 3-Act Macro RL (s1)",
+      "n_runs": 100,
+      "target_acts": 3,
+      "character": "Ironclad",
+      "ascension": 0,
+      "clear_rate": 0.0,
+      "clears": 0,
+      "avg_total_floor": 25.03,
+      "boss_reach_rate": 0.84,
+      "boss_conversion_rate": 0.0,
+      "avg_hp_entering_boss": 73.48809523809524,
+      "avg_potions_entering_boss": 2.261904761904762,
+      "avg_potions_used_monster": 2.28,
+      "avg_potions_used_elite_boss": 4.04,
+      "avg_final_hp_on_clear": 0.0,
+      "avg_deck_size": 25.24,
+      "avg_relics": 5.98,
+      "avg_elites": 0.84,
+      "avg_combat_decisions": 174.17,
+      "avg_macro_decisions": 88.37,
+      "truncation_rate": 0.0,
+      "stopped_rate": 0.0,
+      "by_boss": {
+        "CEREMONIAL_BEAST_BOSS": {
+          "n_runs": 36,
+          "boss_reached": 29,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "THE_KIN_BOSS": {
+          "n_runs": 29,
+          "boss_reached": 26,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        },
+        "VANTOM_BOSS": {
+          "n_runs": 35,
+          "boss_reached": 29,
+          "clears": 0,
+          "clear_rate": 0.0,
+          "boss_conversion_rate": 0.0
+        }
+      },
+      "elapsed_s": 5.375352999893948,
+      "act1_clear_rate": 0.7,
+      "act2_clear_rate": 0.05,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "death_by_act": {
+        "act_1": 30,
+        "act_2": 65,
+        "act_3": 5
+      }
+    }
+  },
+  "paired_vs_zero_shot_heuristic": {
+    "Zero-Shot · Stage4 Combat + Stage5 Act1-Macro ONNX": {
+      "mean": -0.01,
+      "ci95_low": -0.03,
+      "ci95_high": 0.0,
+      "normal_ci95_low": -0.029599999999999994,
+      "normal_ci95_high": 0.009599999999999996,
+      "se": 0.009999999999999998,
+      "n": 100
+    },
+    "Stage 6 · 3-Act Macro RL (s0)": {
+      "mean": -0.01,
+      "ci95_low": -0.03,
+      "ci95_high": 0.0,
+      "normal_ci95_low": -0.029599999999999994,
+      "normal_ci95_high": 0.009599999999999996,
+      "se": 0.009999999999999998,
+      "n": 100
+    },
+    "Stage 6 · 3-Act Macro RL (s1)": {
+      "mean": -0.01,
+      "ci95_low": -0.03,
+      "ci95_high": 0.0,
+      "normal_ci95_low": -0.029599999999999994,
+      "normal_ci95_high": 0.009599999999999996,
+      "se": 0.009999999999999998,
+      "n": 100
+    }
+  }
+}
