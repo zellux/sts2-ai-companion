@@ -731,6 +731,123 @@
     .svg-box { width: 100%; overflow-x: auto; }
     .svg-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 
+    /* Stage roadmap & Stage intro cards */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 1.2rem 0 1.8rem;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .stage-card.done {
+      border-color: var(--accent-2);
+      border-top: 3px solid var(--accent-2);
+    }
+    .stage-card.upcoming {
+      opacity: 0.88;
+    }
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .stage-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .stage-card.done .stage-label { color: var(--accent-2); }
+    .stage-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .stage-pill.done {
+      background: var(--accent-2-soft);
+      color: var(--accent-2);
+      border-color: color-mix(in srgb, var(--accent-2) 35%, transparent);
+    }
+    .stage-pill.next {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: color-mix(in srgb, var(--gold) 35%, transparent);
+    }
+    .stage-card h4 {
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      margin: 0 0 6px;
+      color: var(--text-strong);
+      line-height: 1.35;
+    }
+    .stage-card p {
+      font-size: 13.5px;
+      line-height: 1.58;
+      margin: 0;
+      color: var(--text-muted);
+    }
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 1rem 0 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .intro-card.data { border-left: 4px solid var(--gold); }
+    .intro-card.tech { border-left: 4px solid var(--accent-2); }
+    .intro-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+    .intro-card ul { margin-bottom: 0; }
+    .flow-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 1rem 0 1.2rem;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+    .flow-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+    .flow-arrow { color: var(--accent); font-weight: 700; }
+    .toc-group {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 12px 0 5px;
+      padding-left: 6px;
+    }
+
     /* Responsive */
     @media (max-width: 980px) {
       .page-grid { grid-template-columns: minmax(0, 720px); }
@@ -738,7 +855,7 @@
     }
     @media (max-width: 680px) {
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-      .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
+      .roadmap-grid, .slider-grid, .arena, .reward-readout { grid-template-columns: 1fr; }
       .mask-row { grid-template-columns: 28px 130px 1fr 50px; }
       .mask-row .hide-sm { display: none; }
     }
@@ -754,7 +871,7 @@
         <span>STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span>Part I · M1–M2 + ONNX</span>
+        <span>Wiki · Stage 1–2 已完成 / 共 4 阶段</span>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
     </div>
@@ -767,8 +884,8 @@
       假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
     </p>
     <div class="hero-meta">
-      <span><strong>对象：</strong>铁甲战士 · 进阶 0 · 第一幕 Overgrowth 16 个普通遭遇</span>
-      <span><strong>阅读时间：</strong>约 18 分钟</span>
+      <span><strong>覆盖进度：</strong>Stage 1（初始卡组普通战）+ Stage 2（85 卡 / 126 遗物 / 48 药水 / 精英与 Boss）</span>
+      <span><strong>阅读时间：</strong>约 25 分钟</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
   </section>
@@ -776,27 +893,32 @@
   <section class="kpi-strip" aria-label="核心实验指标">
     <div class="kpi-card">
       <div class="kpi-val teal">100.0%</div>
-      <div class="kpi-label">500 局盲测胜率<br />（随机 48% / 启发式 70%）</div>
+      <div class="kpi-label">Stage 1 盲测胜率<br />500 局（省血 -9.33 HP）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">100.0%</div>
-      <div class="kpi-label">300 局未见遭遇胜率<br />（3 个训练外新怪池）</div>
+      <div class="kpi-val">90.4%</div>
+      <div class="kpi-label">Stage 2 盲测总胜率<br />含精英 92.7% / Boss 76.7%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val teal">-9.33 HP</div>
-      <div class="kpi-label">相对启发式同胜局省血<br />95% CI [-11.01, -7.69]</div>
+      <div class="kpi-val teal">93.7%</div>
+      <div class="kpi-label">Stage 2 未见遭遇胜率<br />未见精英 98% / Boss 75%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.072 ms</div>
-      <div class="kpi-label">ONNX CPU P95 延迟<br />Top-3 对齐率 100%</div>
+      <div class="kpi-val">0.214 ms</div>
+      <div class="kpi-label">Stage 2 ONNX P95 延迟<br />344K 参数 · Top-3 100% 对齐</div>
     </div>
   </section>
 
   <div class="page-grid">
     <aside class="toc" aria-label="文章目录">
-      <p class="toc-title">Contents</p>
+      <p class="toc-title">Wiki Contents</p>
       <ol id="toc-list">
-        <li><a href="#ch0">0. 前提与模拟器接口</a></li>
+        <li class="toc-group">全局路线</li>
+        <li><a href="#roadmap">项目 4 个演进阶段</a></li>
+        <li class="toc-group">Stage 1 · 导读</li>
+        <li><a href="#stage1-overview">训练数据 × 模型技术</a></li>
+        <li class="toc-group">Stage 1 · 技术细节</li>
+        <li><a href="#ch0">0. 模拟器接口与环境</a></li>
         <li><a href="#ch1">1. 战斗建模成 MDP</a></li>
         <li><a href="#ch2">2. JSON 编码成张量</a></li>
         <li><a href="#ch3">3. 评测协议与两条基线</a></li>
@@ -806,17 +928,113 @@
         <li><a href="#ch7">7. 手写 PyTorch PPO+GAE</a></li>
         <li><a href="#ch8">8. 掉血惩罚消融与实盘体检</a></li>
         <li><a href="#ch9">9. ONNX 导出与推理对齐</a></li>
-        <li><a href="#ch10">10. 当前边界与下一部分</a></li>
+        <li class="toc-group">Stage 2 · 导读</li>
+        <li><a href="#stage2-overview">训练数据 × 模型技术</a></li>
+        <li class="toc-group">Stage 2 · 技术细节</li>
+        <li><a href="#s2-ch1">S2.1 药水、选牌与实时数值</a></li>
+        <li><a href="#s2-ch2">S2.2 Embedding+DeepSets+Attn</a></li>
+        <li><a href="#s2-ch3">S2.3 训练全过程与 Loss 拆解</a></li>
+        <li><a href="#s2-ch4">S2.4 精英/Boss 盲测与实盘连招</a></li>
+        <li><a href="#s2-ch5">S2.5 Stage 2 ONNX 模型包</a></li>
+        <li class="toc-group">后续阶段</li>
+        <li><a href="#ch10">Stage 3–4 预告</a></li>
       </ol>
     </aside>
 
     <article>
+      <!-- ROADMAP OVERVIEW -->
+      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Wiki Roadmap</span>整套项目的 4 个演进阶段</h2>
+      <p>
+        我们不追求一口气训练出能打通全游戏的终极 AI，而是把整个 STS2 强化学习项目拆成 <strong>4 个递进阶段</strong>。每完成一个阶段，都在这份 Wiki 里先讲清该阶段的<strong>训练数据来源</strong>与<strong>模型技术栈</strong>，再展开具体工程与算法细节。
+      </p>
+
+      <div class="roadmap-grid">
+        <div class="stage-card done">
+          <div class="stage-head">
+            <span class="stage-label">Stage 1</span>
+            <span class="stage-pill done">已完成 ✓</span>
+          </div>
+          <h4>最小闭环：初始卡组 × 第一幕普通战斗</h4>
+          <p>在极受控的卡池（初始 10 张牌 + 燃烧之血）与 16 个普通怪池里，从零跑通 POMDP 编码、严格动作掩码、评测回放、REINFORCE / MaskablePPO / 手写 PPO+GAE、掉血惩罚消融与 ONNX 导出。</p>
+        </div>
+
+        <div class="stage-card done">
+          <div class="stage-head">
+            <span class="stage-label">Stage 2</span>
+            <span class="stage-pill done">已完成 ✓</span>
+          </div>
+          <h4>复杂战斗：全卡池 / 遗物 / 药水 / 精英与 Boss</h4>
+          <p>放开全部 85 张铁甲战士卡牌（含升级）、126 件遗物、48 种药水、残血开局与战斗内选牌弹窗（Choice），覆盖精英与 Boss；升级为 Embedding + DeepSets + 敌人多头自注意力架构（344K 参数）。</p>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 3</span>
+            <span class="stage-pill next">下一步 · M3</span>
+          </div>
+          <h4>实机落地：只读 Mod + 桌面端 ONNX 建议窗</h4>
+          <p>编写 C# 只读 Mod 实时导出真实游戏快照，通过 Avalonia 跨平台置顶小窗在 CPU 上用 ONNX Runtime 推理并展示 Top-3 建议，完成 100+ 快照的 Python/C# 数值对齐。</p>
+        </div>
+
+        <div class="stage-card upcoming">
+          <div class="stage-head">
+            <span class="stage-label">Stage 4</span>
+            <span class="stage-pill">待做 · M4</span>
+          </div>
+          <h4>整局爬塔：战斗外决策 + 多角色 + 信息集搜索</h4>
+          <p>接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于玩家可见信息的信息集限时搜索。</p>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- STAGE 1 OVERVIEW: TRAINING DATA & MODELING TECH -->
+      <h2 id="stage1-overview"><span class="ch-num">Stage 1 · Overview</span>阶段一导读：本阶段的训练数据与模型技术</h2>
+      <p>
+        在进入代码与公式之前，先回答两个最关键的问题：<strong>Stage 1 训练时的数据究竟是从哪来的？用了哪些模型与强化学习技术？</strong>
+      </p>
+
+      <div class="intro-card data">
+        <h3>① 本阶段用的 Training Data 是什么？（不是离线数据集！）</h3>
+        <ul>
+          <li><strong>在线自博弈生成（On-Policy）：</strong>强化学习没有预先录好的「对局 CSV 数据集」。训练第 0 步时模型权重是随机初始化的，8 个并行进程一边用当前策略在模拟器里打牌，一边实时产生 <code>(state, candidates, action, reward)</code> 轨迹；攒够 2,048 步更新一次网络后，<strong>立刻丢弃旧轨迹</strong>，用更新后的策略去打下一批新战斗。</li>
+          <li><strong>卡牌、遗物与血量从哪来？</strong>全部来自底层 Rust 模拟器 <code>sts2-core</code> 内置的游戏规则（<code>CombatConfig::new(Character::Ironclad, seed, 0)</code>）：默认填入铁甲战士<strong>固定初始 10 张牌</strong>（5× <code>StrikeIronclad</code>、4× <code>DefendIronclad</code>、1× <code>Bash</code>）、<strong>固定初始遗物</strong> <code>BurningBlood</code>（燃烧之血）、<strong>固定满血 80 / 3 费</strong>，以及战斗中被敌人塞进牌堆的 <code>Slimed</code> / <code>Dazed</code> 状态牌。</li>
+          <li><strong>每局什么在变化？</strong>Python 每次 <code>reset()</code> 随机抽取一个 <code>seed</code> 和一个 <code>encounter</code>，由引擎现场生成怪物血量、洗抽牌堆、抽起手 5 张牌并滚动怪物意图。</li>
+          <li><strong>数据切分与诚实边界：</strong>训练集只在第一幕 Overgrowth 的 <strong>13 个普通怪池</strong>（<code>seed ∈ [10000, 1000000)</code>）上交互；另锁死互斥的 <code>dev</code> 200 局、盲测 <code>test</code> 500 局，以及 <strong>3 个训练外未见普通怪池</strong> 300 局。本阶段只学“极有限卡组 × 普通怪池”的出牌节奏，尚不认识其他抓牌、遗物、药水与选牌弹窗（留给 Stage 2）。</li>
+        </ul>
+      </div>
+
+      <div class="flow-strip" aria-label="Stage 1 在线数据流">
+        <span class="flow-node">sts2-core 初始配置<br /><small style="font-weight:400;color:var(--text-muted)">10 初始牌 + 燃烧之血 + 80 HP</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">reset(seed, encounter)<br /><small style="font-weight:400;color:var(--text-muted)">随机抽 13 怪池 + 洗牌</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">JSON 可见快照<br /><small style="font-weight:400;color:var(--text-muted)">隐藏抽牌顺序与 RNG</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">Encoder 张量<br /><small style="font-weight:400;color:var(--text-muted)">248 维局面 + 64×49 候选</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">PPO 在线交互更新<br /><small style="font-weight:400;color:var(--text-muted)">8 并行进程 · 40 万步</small></span>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② 本阶段用了哪些模型与算法技术？</h3>
+        <ul>
+          <li><strong>问题建模（Masked POMDP）：</strong>抽牌堆/弃牌堆只编码为无序计数、故意不输入怪物名称 ID 以逼出泛化；动态合法动作采用 <code>MAX_ACTIONS = 64</code> + 布尔 <code>action_mask</code>，超限直接报错禁止静默截断；严格区分自然终局 <code>terminated</code> 与步数上限 <code>truncated</code>。</li>
+          <li><strong>神经网络架构（<code>CandidateActorCritic</code>）：</strong>约 5 万参数的轻量 MLP——局面编码器提取 128 维表征，<strong>价值头只读局面</strong>输出 <em>V</em>(<em>s</em>)，<strong>打分头共享权重</strong>逐一评估 <code>(state_emb, action_emb[i])</code>，在 softmax 前用 <code>-1e9</code> 屏蔽无效槽位（天然具备候选置换等变性）。</li>
+          <li><strong>三步递进训练栈：</strong>先在单遭遇上手写 <strong>REINFORCE</strong> 做 5 项掩码与梯度体检 → 再接 <strong>SB3 <code>MaskablePPO</code></strong> 建立参照基准 → 最后从零手写 8 进程并行 <strong>PyTorch PPO + GAE</strong>（含截断自举、裁剪策略/价值损失、线性熵退火与 KL 早停）。</li>
+          <li><strong>奖励消融与严谨评测：</strong>对比纯胜负稀疏奖励（<code>+1/-1</code>）与掉血惩罚（<code>1 - 0.8·hp_loss/80</code>）；3 随机种子训练，按 <code>dev</code> 选模，在 500 局盲测上报告配对 Bootstrap 95% 置信区间（胜率差 + 同胜局掉血差），并做逐回合实盘回放防作弊检查。</li>
+          <li><strong>跨语言交付技术：</strong>导出含 <code>model.onnx</code> + <code>manifest.json</code> + <code>test_cases.json</code> + SHA-256 的标准化模型包，完成 120 个真实快照的 PyTorch vs ONNX Runtime 数值对齐验证。</li>
+        </ul>
+      </div>
+
       <blockquote class="teal">
-        <p><strong>怎么读这篇教程？</strong> 文中所有指标、训练曲线与对局日志都来自本仓库的真实实验产出，没有占位数据。文中穿插了 3 个可交互实验区（动作掩码实验室、奖励曲线调参器、真实对局逐步回放器），建议边点边看。</p>
+        <p><strong>接下来怎么读？</strong> 下面的第 0–9 章按实际开发顺序逐一展开 <strong>Stage 1 的技术细节</strong>。文中所有曲线、表格和对局都来自本仓库真实运行产出，穿插了 3 个交互实验区，建议边点边读。</p>
       </blockquote>
 
+      <hr class="ornament" />
+
       <!-- CH 0 -->
-      <h2 id="ch0"><span class="ch-num">Chapter 00</span>前提：现成模拟器长什么样，怎么准备环境</h2>
+      <h2 id="ch0"><span class="ch-num">Stage 1 · Chapter 00</span>前提：现成模拟器接口与本地环境</h2>
       <p>
         我们假设底层战斗引擎已经封装成了一个干净、同步、确定性的 Python 接口 <code>python/combat.py</code>。它只做两件事：用 <code>reset(seed, encounter)</code> 开一局新战斗，用 <code>step(index)</code> 执行当前候选动作列表里的第 <code>index</code> 个动作。
       </p>
@@ -1414,28 +1632,555 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
 
       <hr class="ornament" />
 
-      <!-- CH 10 -->
-      <h2 id="ch10"><span class="ch-num">Chapter 10</span>目前做到了哪里，下一部分要做什么</h2>
+      <!-- ==================== STAGE 2 ==================== -->
+      <h2 id="stage2-overview"><span class="ch-num">Stage 2 · Overview</span>阶段二导读：复杂战斗的训练数据与模型技术</h2>
       <p>
-        至此，我们从零走完了强化学习的完整实战闭环：POMDP 防泄漏建模 → 候选特征工程 → 互斥种子基线与确定性回放 → 候选打分网络 → REINFORCE 梯度体检 → MaskablePPO 参照 → 手写 PyTorch PPO + GAE → 掉血惩罚消融 → ONNX 模型包对齐验证。
+        Stage 1 在初始卡组普通战上已经把胜率拉满到 100%，但离真实对局还差一大截——真实爬塔里手里有几十种功能迥异的抓牌与升级、成堆遗物、随时可喝的药水、出牌触发的选牌弹窗（如武装升级手牌、燃烧契约消耗、药水从弃牌堆捞牌），以及数值残酷的精英怪和第一幕 Boss。<strong>Stage 2 一次性把这些全部打开。</strong>
+      </p>
+
+      <div class="intro-card data">
+        <h3>① Stage 2 的 Training Data 是什么？</h3>
+        <ul>
+          <li><strong>依然是 On-Policy 在线交互，但开局变成了「真实第一幕成长分布」：</strong>我们在 <code>stage2/protocol.py</code> 的 <code>sample_act1_loadout()</code> 里，根据房间难度按真实爬塔节奏现场合成每一局的卡组、遗物、药水与残血开局，让 8 个并行 Rust 进程不断对打生成轨迹。</li>
+          <li><strong>卡池、遗物与药水规模（全量从 <code>sts2-core</code> 目录导出）：</strong>
+            <strong>85 张铁甲战士单人卡牌</strong>（含普通/罕见/稀有/远古与升级，按 60%/30%/10% 稀有度抽样，加上 16 种状态/诅咒牌）、<strong>126 件遗物</strong>、<strong>48 种药水</strong>。
+            <ul>
+              <li><em>普通怪：</em>初始牌删 0–1 张打击 + 加 1–7 张抓牌（15% 升级）+ 0–2 额外遗物 + 0–2 药水 + 40–80 残血开局；</li>
+              <li><em>精英怪：</em>加 4–9 张抓牌（25% 升级）+ 1–3 额外遗物 + 1–2 药水 + 45–80 开局血量；</li>
+              <li><em>第一幕 Boss：</em>删 0–2 打击 + 加 6–12 张抓牌（35% 升级，痛击 50% 升级）+ 2–4 额外遗物 + 1–3 药水 + 50–80 开局血量。</li>
+            </ul>
+          </li>
+          <li><strong>遭遇覆盖与更严苛的未见泛化测试：</strong>覆盖 Overgrowth 全部 <strong>22 个遭遇</strong>：训练集使用 <strong>17 个遭遇</strong>（13 普通 + 2 精英 <code>BYGONE_EFFIGY</code> / <code>PHROG_PARASITE</code> + 2 Boss <code>CEREMONIAL_BEAST</code> / <code>THE_KIN</code>，按 45%/30%/25% 采样）；另锁死互斥的 <code>dev</code> 240 局（普通/精英/Boss 各 80）、盲测 <code>test</code> 500 局（200 普通 + 150 精英 + 150 Boss），以及 300 局 <code>unseen_encounters</code>——其中包含<strong>完全未见过的精英 <code>BYRDONIS_ELITE</code> 和完全未见过的 Boss <code>VANTOM_BOSS</code></strong>！</li>
+        </ul>
+      </div>
+
+      <div class="flow-strip" aria-label="Stage 2 数据与架构流">
+        <span class="flow-node">Act 1 成长采样器<br /><small style="font-weight:400;color:var(--text-muted)">85 卡 / 126 遗物 / 48 药水 / 残血</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">Rust 实时预览桥<br /><small style="font-weight:400;color:var(--text-muted)">card_preview + Potion + Choice</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">13 路结构化张量<br /><small style="font-weight:400;color:var(--text-muted)">ID 序列 + 多重集 + 数值特征</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">SetCandidateActorCritic<br /><small style="font-weight:400;color:var(--text-muted)">Embedding + DeepSets + Attention</small></span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-node">60 万步 PPO+GAE<br /><small style="font-weight:400;color:var(--text-muted)">γ=0.995 · 3 种子 + sparse 消融</small></span>
+      </div>
+
+      <div class="intro-card tech">
+        <h3>② Stage 2 用了哪些升级的模型与算法技术？</h3>
+        <ul>
+          <li><strong>告别手写卡面表：引擎实时 <code>card_preview</code>：</strong>直接调用 <code>sts2-core</code> 的 <code>CombatState::card_preview(card, target)</code>（与真实游戏悬停卡牌时的动态数值计算同源），自动拿到全身撞击、完美打击、纸蛙易伤、力量/虚弱/脆弱结算后的真实伤害、格挡、抽牌、回费与自残数值。</li>
+          <li><strong>统一 5 类候选动作协议：</strong>把出牌（<code>play</code>）、喝药（<code>potion</code>）、结束回合（<code>end</code>）以及战斗内选牌弹窗（<code>choose_pick</code> / <code>choose_done</code>）统一塞进同一个 64 槽候选列表，多选弹窗拆成单步逐张挑选，永不组合爆炸。</li>
+          <li><strong>架构升级——<code>SetCandidateActorCritic</code>（344K 参数）：</strong>
+            <ul>
+              <li><strong>共享离散 Embedding：</strong>为 103 张牌（24 维）、128 件遗物（16 维）、50 种药水（16 维）分别学习稠密向量；</li>
+              <li><strong>DeepSets 变长集合池化：</strong>对手牌、遗物、药水做带掩码的 <code>mean + max</code> 池化（严格置换不变）；对抽/弃/耗三堆做可微分的 Bag-of-Embeddings（不泄露抽牌顺序）；</li>
+              <li><strong>敌人多头自注意力（2-Head Masked Self-Attention）：</strong>让敌方阵营（如 Boss 与小弟、多攻击手）之间交换上下文；</li>
+              <li><strong>跨候选上下文打分（Cross-Candidate Context）：</strong>把所有合法候选的池化上下文拼进打分头，让每个候选在打分时知道“当前还有没有更好的牌/药水可以出”。</li>
+            </ul>
+          </li>
+          <li><strong>长局信用分配与跨运行时导出：</strong>Boss 战长达 25–45 步，折扣因子提高到 <code>γ = 0.995</code>；导出 13 路输入的 ONNX 模型包并在 120 份真实快照上完成数值与 Top-3 排序对齐。</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- S2.1 -->
+      <h2 id="s2-ch1"><span class="ch-num">Stage 2 · Section 01</span>引擎协议升级：药水、选牌弹窗与实时数值预览</h2>
+      <p>
+        在 Stage 1 里，我们在 JSON 里手写了 3 张牌的基础伤害和格挡。面对 85 张机制各异的铁甲战士卡牌（比如靠当前格挡打伤害的 <code>BodySlam</code>、随回合递增的 <code>Rampage</code>、X 费 <code>Whirlwind</code>、以及 <code>PaperPhrog</code>/<code>Akabeko</code> 等遗物加成），继续手写公式不仅维护地狱，还必然出错。
       </p>
       <p>
-        也要诚实标清当前边界：现有模型仅覆盖<strong>铁甲战士、进阶 0、初始卡组、满血开局、第一幕普通战斗</strong>。在这个子集上胜率已经饱和在 100%，接下来第二部分可以沿两条主线推进：
+        我们在 [<code>src/main.rs</code>](../src/main.rs) 中做了三项核心升级，同时保持对 Stage 1 和 <code>check.py</code> 100% 向下兼容：
       </p>
       <ul>
-        <li><strong>M3 · 双平台实机建议助手：</strong>用 C# 编写只读游戏状态 Mod + Avalonia 置顶浮窗，用 <code>test_cases.json</code> 验证 C# 与 Python 编码器和 ONNX Top-3 排序 100% 一致。</li>
-        <li><strong>M4 · 扩展难度与整局：</strong>加入随机残血开局、第一幕精英与 Boss、自定义铁甲战士卡池、药水，再逐步开放选牌、路线、休息与商店决策。</li>
+        <li><strong>实时 <code>card_preview(card, target)</code>：</strong>对每个合法 <code>PlayCard</code> 候选直接询问引擎在瞄准该目标时的实时 <code>damage / block / cards / energy / repeat / hp_loss / vulnerable / weak / strength</code>，和游戏里鼠标悬停卡牌时看到的数字完全一致。</li>
+        <li><strong>支持 <code>Status::Decision</code> 选牌弹窗：</strong>当打出 <code>Armaments</code>（手牌升级）、<code>TrueGrit</code>/<code>BurningPact</code>（消耗手牌）、或喝下 <code>LiquidMemories</code>（从弃牌堆捞一张变 0 费）时，引擎切入 <code>status: "decision"</code>，携带 <code>prompt_text</code>（如 <code>UpgradeFromHand</code>、<code>Exhaust</code>、<code>ChooseACard</code>、<code>Own</code>）和单步 <code>choose_pick</code> / <code>choose_done</code> 候选动作。</li>
+        <li><strong>400 局全卡池压测：</strong>在 85 卡 + 126 遗物 + 48 药水 + 22 遭遇（含精英/Boss）上随机跑 400 局，共产生 7,602 步（含 211 步选牌决策、416 次喝药），<strong>0 报错、0 截断、0 unsupported</strong>。</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <!-- S2.2 -->
+      <h2 id="s2-ch2"><span class="ch-num">Stage 2 · Section 02</span>架构跃迁：Embedding + DeepSets + Attention（<code>SetCandidateActorCritic</code>）</h2>
+      <p>
+        为什么 Stage 1 的纯 one-hot MLP 在 Stage 2 行不通？因为 Stage 2 里有 103 种牌、128 件遗物、50 种药水和最多 10 张动态手牌。如果硬塞进固定维度 one-hot，维度爆炸且无法表达卡牌之间的共性。我们在 <code>python/sts2_rl/stage2/model.py</code> 中实现了 344K 参数的 <code>SetCandidateActorCritic</code>：
+      </p>
+
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">图 S2.1 · SetCandidateActorCritic 结构（13 路结构化张量 → 掩码候选打分）</span>
+          <span class="widget-tag">STAGE 2 ARCHITECTURE</span>
+        </div>
+        <div class="widget-body svg-box">
+          <svg viewBox="0 0 680 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 2 SetCandidateActorCritic 架构图">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.65"/>
+              </marker>
+            </defs>
+            <g font-family="-apple-system, PingFang SC, sans-serif" font-size="11.5" fill="currentColor">
+              <!-- Left set inputs -->
+              <rect x="10" y="14" width="150" height="36" rx="7" fill="#f8f0df" stroke="#a8741a" stroke-width="1.4"/>
+              <text x="85" y="30" text-anchor="middle" font-weight="700" fill="#151412">Relics / Potions</text>
+              <text x="85" y="44" text-anchor="middle" font-size="10" fill="#a8741a">Embedding → DeepSets (88d)</text>
+
+              <rect x="10" y="60" width="150" height="36" rx="7" fill="#e3f0ee" stroke="#1f5c54" stroke-width="1.4"/>
+              <text x="85" y="76" text-anchor="middle" font-weight="700" fill="#151412">Hand (≤10) + 3 Piles</text>
+              <text x="85" y="90" text-anchor="middle" font-size="10" fill="#1f5c54">CardEmb → DeepSets + BoE (200d)</text>
+
+              <rect x="10" y="106" width="150" height="38" rx="7" fill="#f6e7e4" stroke="#a63d2d" stroke-width="1.4"/>
+              <text x="85" y="122" text-anchor="middle" font-weight="700" fill="#151412">Enemies Set (≤5)</text>
+              <text x="85" y="137" text-anchor="middle" font-size="10" fill="#a63d2d">2-Head Masked Self-Attn (128d)</text>
+
+              <rect x="10" y="154" width="150" height="34" rx="7" fill="#ffffff" stroke="#8a8275" stroke-width="1.4"/>
+              <text x="85" y="170" text-anchor="middle" font-weight="700" fill="#151412">Global + Prompt</text>
+              <text x="85" y="183" text-anchor="middle" font-size="10" fill="#6c665d">HP/Energy/40 Powers/Decision (72d)</text>
+
+              <!-- State Fusion -->
+              <rect x="200" y="54" width="142" height="94" rx="9" fill="#ffffff" stroke="#1f5c54" stroke-width="1.6"/>
+              <text x="271" y="84" text-anchor="middle" font-weight="700" font-size="12.5" fill="#151412">StateFusion MLP</text>
+              <text x="271" y="102" text-anchor="middle" font-size="10.5" fill="#6c665d">488 → 256 → 256</text>
+              <text x="271" y="119" text-anchor="middle" font-size="10.5" fill="#1f5c54">LayerNorm + Tanh</text>
+              <text x="271" y="136" text-anchor="middle" font-size="10" fill="#6c665d">输出 state_emb (256d)</text>
+
+              <!-- Value Head -->
+              <rect x="388" y="24" width="130" height="44" rx="8" fill="#e3f0ee" stroke="#1f5c54" stroke-width="1.5"/>
+              <text x="453" y="43" text-anchor="middle" font-weight="700" fill="#151412">ValueHead（仅读局面）</text>
+              <text x="453" y="58" text-anchor="middle" font-size="10" fill="#1f5c54">256 → 128 → V(s)</text>
+
+              <rect x="556" y="24" width="110" height="44" rx="8" fill="#1f5c54"/>
+              <text x="611" y="44" text-anchor="middle" font-weight="700" fill="#ffffff">V(s)</text>
+              <text x="611" y="58" text-anchor="middle" font-size="10" fill="#d7f0ec">状态价值估计</text>
+
+              <!-- Candidate Stream -->
+              <rect x="10" y="212" width="210" height="46" rx="8" fill="#f6e7e4" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="115" y="231" text-anchor="middle" font-weight="700" fill="#151412">Candidates (≤64 · 5 类动作)</text>
+              <text x="115" y="247" text-anchor="middle" font-size="10" fill="#a63d2d">57d preview/目标 + 共享 Card/Potion Emb</text>
+
+              <rect x="256" y="212" width="146" height="46" rx="8" fill="#ffffff" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="329" y="231" text-anchor="middle" font-weight="700" fill="#151412">CandEnc + 跨候选池化</text>
+              <text x="329" y="247" text-anchor="middle" font-size="10" fill="#6c665d">cand(96d) + valid_ctx(192d)</text>
+
+              <rect x="438" y="128" width="102" height="58" rx="8" fill="#ffffff" stroke="#a63d2d" stroke-width="1.5"/>
+              <text x="489" y="152" text-anchor="middle" font-weight="700" fill="#151412">Scorer MLP</text>
+              <text x="489" y="168" text-anchor="middle" font-size="10" fill="#6c665d">544 → 128 → 1</text>
+
+              <rect x="556" y="128" width="110" height="58" rx="8" fill="#a63d2d"/>
+              <text x="611" y="151" text-anchor="middle" font-weight="700" fill="#ffffff">Mask (-1e9)</text>
+              <text x="611" y="167" text-anchor="middle" font-size="10" fill="#f9dcd6">→ Softmax (64)</text>
+
+              <!-- Arrows -->
+              <line x1="160" y1="32" x2="198" y2="72" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr2)"/>
+              <line x1="160" y1="78" x2="198" y2="90" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr2)"/>
+              <line x1="160" y1="125" x2="198" y2="112" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr2)"/>
+              <line x1="160" y1="170" x2="198" y2="132" stroke="currentColor" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+              <path d="M 342 80 L 365 80 L 365 46 L 386 46" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+              <line x1="518" y1="46" x2="554" y2="46" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+              <path d="M 342 118 L 395 118 L 395 148 L 436 148" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+
+              <line x1="220" y1="235" x2="254" y2="235" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+              <path d="M 402 235 L 489 235 L 489 188" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+              <line x1="540" y1="157" x2="554" y2="157" stroke="currentColor" stroke-width="1.4" marker-end="url(#arr2)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <p>
+        在开始训练前，<code>stage2/run_baselines.py</code> 自动对新架构做了 <strong>6 项严格体检</strong>：非法位概率 <code>0.0</code>、篡改填充位对合法 logits 和 value 影响 <code>0.0</code>、<strong>反转手牌与遗物顺序后 value 差值精确为 <code>0.0</code>（证明 DeepSets 置换不变性）</strong>、非法位梯度 <code>0.0</code>、策略损失对价值头梯度 <code>0.0</code>。
+      </p>
+
+      <hr class="ornament" />
+
+      <!-- S2.3: TRAINING DEEP DIVE -->
+      <h2 id="s2-ch3"><span class="ch-num">Stage 2 · Section 03</span>训练全过程拆解：Loss 函数、一次 Update 内部细节与日志排错</h2>
+      <p>
+        很多教程只贴一个最终胜率，跳过“到底是怎么把模型训出来的”。这一节把 <code>python/sts2_rl/stage2/train_ppo.py</code> 里<strong>每一项 Loss、每一次梯度更新的完整循环、超参数为什么这么选、以及怎么读训练日志</strong>全部摊开讲透。
+      </p>
+
+      <h3>1. 总 Loss 函数由哪三项组成？</h3>
+      <div class="formula-box">
+        L<sub>total</sub>(θ) = L<sub>clip</sub>(θ) &nbsp;+&nbsp; c<sub>v</sub> · L<sub>VF</sub>(θ) &nbsp;−&nbsp; c<sub>ent</sub>(t) · H(π<sub>θ</sub>)
+      </div>
+
+      <ul>
+        <li>
+          <strong>① 策略裁剪损失 L<sub>clip</sub>（PPO 的核心）：</strong>
+          先用对数概率差算新旧策略的采样比率 <code>ratio = exp(new_logp - old_logp)</code>（用 <code>exp</code> 减法比直接做除法数值稳定得多），再把当前 minibatch 内的优势 <code>adv</code> 标准化到均值 0、标准差 1：
+          <div class="code-wrap" style="margin:0.8rem 0;">
+            <div class="code-head"><span>Python · train_ppo.py 核心 Loss 实现</span><button class="copy-btn" type="button">复制</button></div>
+            <pre><code>logratio = new_lp - b_logprobs[mb]
+ratio = logratio.exp()
+
+<span class="cm"># 1) 策略裁剪损失：因为我们要最小化负回报，所以取 max（保守悲观下界）</span>
+mb_adv = (b_advantages[mb] - b_advantages[mb].mean()) / (b_advantages[mb].std() + <span class="num">1e-8</span>)
+pg_loss = torch.max(
+    -mb_adv * ratio,
+    -mb_adv * torch.clamp(ratio, <span class="num">1.0</span> - cfg.clip_coef, <span class="num">1.0</span> + cfg.clip_coef),
+).mean()
+
+<span class="cm"># 2) 裁剪价值损失：限制 Critic 单步变化幅度，保护共享 Embedding</span>
+v_clipped = b_values[mb] + torch.clamp(new_val - b_values[mb], -cfg.clip_coef, cfg.clip_coef)
+v_loss = <span class="num">0.5</span> * torch.max((new_val - b_returns[mb]) ** <span class="num">2</span>, (v_clipped - b_returns[mb]) ** <span class="num">2</span>).mean()
+
+<span class="cm"># 3) 线性退火熵正则：前期鼓励试冷门牌/药水，后期收敛到果断斩杀</span>
+ent_loss = entropy.mean()
+loss = pg_loss - ent_coef_now * ent_loss + cfg.vf_coef * v_loss</code></pre>
+          </div>
+          <strong>为什么是 <code>torch.max</code>？</strong> 当某步是好动作（<code>adv &gt; 0</code>）且新策略已经把它的概率拉高超过旧策略的 <code>1.2×</code> 时，<code>-adv * clamp(ratio, 0.8, 1.2)</code> 会比 <code>-adv * ratio</code> 更大（更保守），于是梯度被截断为 0——不再继续硬推，避免“一步迈太大直接把策略训崩”。坏动作（<code>adv &lt; 0</code>）跌破 <code>0.8×</code> 时同理。
+        </li>
+        <li>
+          <strong>② 裁剪价值损失 L<sub>VF</sub>（权重 <code>c_v = 0.5</code>）：</strong>
+          价值头拟合 GAE 算出的真实回报目标 <code>returns = advantages + values</code>。因为 Actor 和 Critic <strong>共享底层的 Card/Relic/Potion Embedding 和 StateFusion MLP</strong>，直接做无裁剪 MSE 时，遇到 Boss 暴毙的大误差容易把共享表征冲散；把 <code>new_val</code> 相对旧估计裁剪在 <code>±0.2</code> 内取较大 MSE，训练稳定性大幅提升。
+        </li>
+        <li>
+          <strong>③ 退火熵正则 −c<sub>ent</sub>(t)·H(π<sub>θ</sub>)：</strong>
+          熵 <code>H = -∑ p(a) log p(a)</code> 衡量当前合法动作分布的不确定度（减号表示最小化总 loss 时要最大化熵）。Stage 2 卡池扩大到 85 张，所以我们把 <code>ent_coef</code> 从 <code>0.020</code> 随更新进度线性退火到 <code>0.004</code>——前 10 万步大胆探索 <code>PrimalForce+</code>、<code>LiquidMemories</code>、<code>Armaments</code> 等冷门连招，后 20 万步稳步收敛。
+        </li>
+      </ul>
+
+      <h3>2. 一次 Update（2,048 步）内部究竟发生了什么？</h3>
+      <p>
+        整个 60 万步训练由 <strong>292 次 Update</strong> 组成。每一次 Update 严格执行以下 4 个阶段：
+      </p>
+      <ol>
+        <li><strong>Rollout 采样（<code>model.eval()</code> + <code>torch.no_grad()</code>）：</strong>8 个常驻 Rust 进程并行跑 256 步，凑满 <code>8 × 256 = 2,048</code> 条转移。采样时用 <code>Categorical(logits).sample()</code> <strong>按概率抽样</strong>（不是 greedy argmax！否则不探索），记录 13 路张量、所选动作、旧 <code>log_prob</code>、旧 <code>value</code>、<code>reward</code>、<code>terminated</code> 与 <code>truncated</code>；遇截断帧立刻用 Critic 算 <code>V(terminal_obs)</code>。</li>
+        <li><strong>倒序算 GAE（<code>γ = 0.995, λ = 0.95</code>）：</strong>从 <code>t = 255</code> 倒推回 <code>0</code>，算出每步优势 <code>advantages[t]</code> 和回报目标 <code>returns[t]</code>。注意 Stage 2 刻意把 <code>γ</code> 从 Stage 1 的 <code>0.99</code> 提高到 <code>0.995</code>——因为 Boss 战常达 35–45 步，<code>0.99^40 = 0.67</code> 而 <code>0.995^40 = 0.82</code>，第 1 回合开的能力牌或药水能更清晰地分到第 6 回合斩杀 Boss 的功劳。</li>
+        <li><strong>多轮 Minibatch 梯度更新（<code>model.train()</code>）：</strong>把 2,048 条转移随机打乱切成 <strong>8 个 Minibatch（每批 256 条）</strong>，重复 <strong>4 个 Epoch</strong>（共 32 次 Adam 步进，<code>lr</code> 从 <code>3e-4</code> 线性退火到 <code>2e-5</code>，<code>eps = 1e-5</code>，梯度范数裁剪 <code>max_grad_norm = 0.5</code>）。每个 Epoch 结束后检查近似 KL 散度 <code>approx_kl = mean((ratio - 1) - logratio)</code>，若超过 <code>1.5 × 0.03 = 0.045</code> 立刻早停本轮 Update。</li>
+        <li><strong>每 25 次 Update 做一次 <code>dev</code> 盲考：</strong>切换到 <code>deterministic=True</code>（greedy argmax）在 240 局固定 <code>dev</code>（普通/精英/Boss 各 80）跑完评估；只有当 <code>dev_score = dev_win - 0.0005 × win_hp_loss</code> 刷新纪录时，才保存 <code>best.pt</code>（连同优化器、三套 RNG 状态、配置和 git commit）。</li>
+      </ol>
+
+      <h3>3. Stage 1 vs Stage 2 关键训练配置对比</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>超参数 / 工程细节</th>
+              <th>Stage 1（初始卡组普通战）</th>
+              <th>Stage 2（全卡池/遗物/药水/Boss）</th>
+              <th>为什么要这么调？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>模型参数量</td><td>~50K（<code>CandidateActorCritic</code>）</td><td><strong>344K</strong>（<code>SetCandidateActorCritic</code>）</td><td>新增 Card/Relic/Potion Emb、DeepSets 与敌人自注意力</td></tr>
+            <tr><td>总交互步数 / Update 数</td><td>400,000（195 updates）</td><td><strong>600,000</strong>（292 updates）</td><td>85 卡 + 精英/Boss 组合空间大，需要更充分覆盖</td></tr>
+            <tr><td>折扣因子 <code>γ</code> / <code>λ</code></td><td><code>0.99</code> / <code>0.95</code></td><td><code><strong>0.995</strong></code> / <code>0.95</code></td><td>Boss 战长达 35–45 步，减少长局远期奖励衰减</td></tr>
+            <tr><td>熵系数 <code>ent_coef</code></td><td><code>0.015 → 0.003</code></td><td><code><strong>0.020 → 0.004</strong></code></td><td>更多卡牌/药水/选牌分支，前期需要更强探索</td></tr>
+            <tr><td>掉血惩罚系数 <code>α</code></td><td><code>0.80</code>（胜率已饱和 100%）</td><td><code><strong>0.35</strong></code>（与 <code>sparse</code> 对照）</td><td>Boss 战胜率未饱和，惩罚太重会为省血牺牲胜率</td></tr>
+            <tr><td>学习率与优化器</td><td>Adam <code>3e-4 → 1e-5</code>, <code>eps=1e-5</code></td><td>Adam <code>3e-4 → 2e-5</code>, <code>eps=1e-5</code></td><td>线性退火让后期策略平稳微调，不震荡</td></tr>
+            <tr><td>单机速度（M4 Max CPU）</td><td>~4,500–5,200 SPS（~1.5 min）</td><td>~1,000–1,600 SPS（~9–12 min）</td><td>8 个 Rust 进程并行 + PyTorch 4 线程，可 2–3 种子并跑</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4. 实操流程：我们是怎么一步步跑出这些模型的？</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · Stage 2 完整训练与验证操作流</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="cm"># 第 1 步：生成协议/固定种子集 + 6 项掩码/置换不变性体检 + 跑通随机与启发式基线</span>
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.run_baselines
+
+<span class="cm"># 第 2 步：先单独跑 1 个种子（hp_penalty seed 0），盯着前 100 次 update 确认 dev 稳步上升、KL/EV 健康</span>
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 0 --timesteps 600000
+
+<span class="cm"># 第 3 步：确认无 bug 后，并行补跑 seed 1 / seed 2 以及纯胜负 sparse seed 0 消融对照</span>
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 1 --timesteps 600000
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 2 --timesteps 600000
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode sparse --seed 0 --timesteps 600000</code></pre>
+      </div>
+
+      <h3>5. 怎么读懂一行真实的训练日志？（附常见排错手册）</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Log · Stage 2 真实训练输出（hp_penalty seed 2, update 250）</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[S2 hp_penalty s=2] upd=250/292 step= 512000 sps= 953 | dev= 91.7% (M=100.0% E=91.2% B=83.8%) hp=19.9 pots=1.43 | ent=0.660 kl=0.0011 ev=0.704 *BEST*</code></pre>
+      </div>
+
+      <ul>
+        <li><strong><code>dev=91.7% (M=100% E=91.2% B=83.8%)</code>：</strong>分房间拆开看极关键！哪怕总胜率卡住了，看 <code>M/E/B</code> 就能立刻知道是普通战没学好还是 Boss 战缺信用分配。</li>
+        <li><strong><code>pots=1.43</code>：</strong>监控模型有没有学会喝药水——如果这个值掉到 <code>0.1</code>，说明药水候选特征或探索出了问题。</li>
+        <li><strong><code>ent=0.660</code>（从初期 <code>~0.96</code> 降到后期 <code>~0.60</code>）：</strong>健康曲线！如果 50k 步就跌到 <code>&lt;0.1</code>，说明策略过早坍缩，需要调大 <code>ent_coef</code> 或调小 <code>lr</code>。</li>
+        <li><strong><code>kl=0.0011</code>：</strong>全程在 <code>0.0006–0.0095</code> 之间，极度平稳。若频繁 <code>&gt;0.05</code> 触发早停，说明学习率过高或 advantage 未标准化。</li>
+        <li><strong><code>ev=0.704</code>（后期 <code>0.66–0.82</code>）：</strong>说明 Critic 准确学会了预测“当前手牌+血量+遗物下到底能不能赢”。若 <code>ev</code> 长期 <code>≤ 0</code>，优先排查 <code>terminated/truncated</code> 自举或特征缩放是否有极大异常值。</li>
+      </ul>
+
+      <!-- Real Stage 2 Training Curve SVG -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">图 S2.2 · Stage 2 实测 60 万步学习曲线（240 局 dev 总胜率与 Boss 胜率）</span>
+          <span class="widget-tag">REAL TRAINING CURVE</span>
+        </div>
+        <div class="widget-body svg-box">
+          <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 2 60万步训练学习曲线">
+            <g font-family="-apple-system, PingFang SC, sans-serif">
+              <!-- Left: dev overall win rate (75%..95%) -->
+              <text x="178" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">dev 总胜率（240 局 · 启发式基线 66.7%）</text>
+              <g stroke="#d8d0c3" stroke-width="1" stroke-dasharray="3 3" opacity="0.7">
+                <line x1="48" y1="36" x2="318" y2="36"/>
+                <line x1="48" y1="86" x2="318" y2="86"/>
+                <line x1="48" y1="136" x2="318" y2="136"/>
+                <line x1="48" y1="186" x2="318" y2="186"/>
+              </g>
+              <g font-size="10.5" fill="#7c756b" text-anchor="end">
+                <text x="42" y="40">95%</text>
+                <text x="42" y="90">88%</text>
+                <text x="42" y="140">81%</text>
+                <text x="42" y="190">74%</text>
+              </g>
+              <g font-size="10" fill="#7c756b" text-anchor="middle">
+                <text x="48" y="205">50k</text>
+                <text x="138" y="205">200k</text>
+                <text x="228" y="205">400k</text>
+                <text x="318" y="205">600k</text>
+              </g>
+              <!-- y = 36 + (95 - val) * (150/21) -->
+              <!-- hp_penalty s2 (12 pts): 83.3, 85.4, 85.0, 86.7, 87.5, 88.3, 89.2, 88.8, 90.0, 91.7, 91.2, 91.7 -->
+              <polyline fill="none" stroke="#1f5c54" stroke-width="2.6"
+                points="48,120 73,105 97,107 122,95 146,90 171,84 195,77 220,80 244,72 269,60 293,63 318,60"/>
+              <!-- sparse s0 (12 pts): 82.9, 82.9, 84.6, 86.2, 87.1, 88.3, 87.5, 89.2, 90.4, 92.9, 90.4, 90.8 -->
+              <polyline fill="none" stroke="#a63d2d" stroke-width="2.4"
+                points="48,122 73,122 97,110 122,99 146,92 171,84 195,90 220,77 244,69 269,51 293,69 318,66"/>
+              <circle cx="269" cy="51" r="4" fill="#a63d2d"/>
+              <text x="269" y="44" text-anchor="middle" font-size="10" font-weight="700" fill="#a63d2d">92.9% ★</text>
+
+              <!-- Right: dev Boss win rate (55%..90%) -->
+              <text x="520" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">dev Boss 胜率（80 局 · 启发式基线 45.0%）</text>
+              <g stroke="#d8d0c3" stroke-width="1" stroke-dasharray="3 3" opacity="0.7">
+                <line x1="388" y1="36" x2="658" y2="36"/>
+                <line x1="388" y1="86" x2="658" y2="86"/>
+                <line x1="388" y1="136" x2="658" y2="136"/>
+                <line x1="388" y1="186" x2="658" y2="186"/>
+              </g>
+              <g font-size="10.5" fill="#7c756b" text-anchor="end">
+                <text x="382" y="40">90%</text>
+                <text x="382" y="90">78%</text>
+                <text x="382" y="140">66%</text>
+                <text x="382" y="190">54%</text>
+              </g>
+              <g font-size="10" fill="#7c756b" text-anchor="middle">
+                <text x="388" y="205">50k</text>
+                <text x="478" y="205">200k</text>
+                <text x="568" y="205">400k</text>
+                <text x="658" y="205">600k</text>
+              </g>
+              <!-- y = 36 + (90 - val) * (150/36) -->
+              <!-- hp_penalty s2 Boss: 65.0, 75.0, 68.8, 77.5, 77.5, 77.5, 83.8, 80.0, 81.2, 83.8, 83.8, 85.0 -->
+              <polyline fill="none" stroke="#1f5c54" stroke-width="2.6"
+                points="388,140 413,99 437,124 462,88 486,88 511,88 535,62 560,78 584,73 609,62 633,62 658,57"/>
+              <!-- sparse s0 Boss: 63.7, 71.2, 70.0, 71.2, 76.2, 76.2, 75.0, 80.0, 85.0, 87.5, 83.8, 85.0 -->
+              <polyline fill="none" stroke="#a63d2d" stroke-width="2.4"
+                points="388,146 413,114 437,119 462,114 486,94 511,94 535,99 560,78 584,57 609,46 633,62 658,57"/>
+              <circle cx="609" cy="46" r="4" fill="#a63d2d"/>
+              <text x="609" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#a63d2d">87.5% ★</text>
+
+              <!-- Legend -->
+              <g transform="translate(172, 232)" font-size="12">
+                <line x1="0" y1="0" x2="24" y2="0" stroke="#1f5c54" stroke-width="2.8"/>
+                <text x="30" y="4" fill="currentColor">Stage2 PPO hp_penalty (s=2)</text>
+                <line x1="210" y1="0" x2="234" y2="0" stroke="#a63d2d" stroke-width="2.8"/>
+                <text x="240" y="4" fill="currentColor">Stage2 PPO sparse (s=0)</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- S2.4 -->
+      <h2 id="s2-ch4"><span class="ch-num">Stage 2 · Section 04</span>500 局盲测、未见精英/Boss 泛化与实盘连招抽检</h2>
+      <p>
+        相比 Stage 1，Stage 2 的基线一点也不弱：<code>stage2_heuristic</code> 读取引擎实时 <code>preview</code> 数值、懂得前期开能力牌、在精英/Boss 战喝药水、也能按规则回答选牌弹窗——即便如此，在 500 局盲测里它也只拿到 <strong>69.2%</strong>（Boss 仅 42.7%）。而我们的 <code>SetCandidateActorCritic</code> 经过 60 万步 PPO + GAE 训练后，在全部维度大幅碾压：
+      </p>
+
+      <!-- Real Stage 2 Grouped Bar Chart SVG -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">图 S2.3 · Stage 2 盲测与未见精英/Boss 胜率对比（实测数据）</span>
+          <span class="widget-tag">REAL DATA SVG</span>
+        </div>
+        <div class="widget-body svg-box">
+          <svg viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stage 2 分房间胜率对比柱状图">
+            <g font-family="-apple-system, PingFang SC, sans-serif">
+              <!-- Horizontal grid (y: 190 = 0%, 30 = 100%, scale 1.6px per %) -->
+              <g stroke="#d8d0c3" stroke-width="1" stroke-dasharray="3 3" opacity="0.7">
+                <line x1="48" y1="30" x2="656" y2="30"/>
+                <line x1="48" y1="70" x2="656" y2="70"/>
+                <line x1="48" y1="110" x2="656" y2="110"/>
+                <line x1="48" y1="150" x2="656" y2="150"/>
+                <line x1="48" y1="190" x2="656" y2="190"/>
+              </g>
+              <g font-size="10.5" fill="#7c756b" text-anchor="end">
+                <text x="42" y="34">100%</text>
+                <text x="42" y="74">75%</text>
+                <text x="42" y="114">50%</text>
+                <text x="42" y="154">25%</text>
+                <text x="42" y="194">0%</text>
+              </g>
+
+              <!-- 5 groups: Monster(test), Elite(test), Boss(test), Unseen Elite(Byrdonis), Unseen Boss(Vantom) -->
+              <!-- Random: 53.5, 8.7, 4.7, 21.7, 1.7 -->
+              <!-- Heuristic: 89.5, 68.7, 42.7, 70.0, 56.7 -->
+              <!-- PPO hp_penalty s2: 99.0, 92.7, 76.7, 98.3, 68.3 -->
+              <!-- PPO sparse s0: 99.0, 91.3, 70.7, 93.3, 75.0 -->
+              <!-- Group 1: Test Monster (x=72) -->
+              <rect x="64" y="104.4" width="20" height="85.6" rx="3" fill="#c7bfb2"/>
+              <rect x="86" y="46.8" width="20" height="143.2" rx="3" fill="#d99b43"/>
+              <rect x="108" y="31.6" width="20" height="158.4" rx="3" fill="#1f5c54"/>
+              <rect x="130" y="31.6" width="20" height="158.4" rx="3" fill="#a63d2d"/>
+              <text x="107" y="208" text-anchor="middle" font-size="11" fill="currentColor">盲测·普通(200)</text>
+
+              <!-- Group 2: Test Elite (x=192) -->
+              <rect x="186" y="176.1" width="20" height="13.9" rx="3" fill="#c7bfb2"/>
+              <rect x="208" y="80.1" width="20" height="109.9" rx="3" fill="#d99b43"/>
+              <rect x="230" y="41.7" width="20" height="148.3" rx="3" fill="#1f5c54"/>
+              <rect x="252" y="43.9" width="20" height="146.1" rx="3" fill="#a63d2d"/>
+              <text x="229" y="208" text-anchor="middle" font-size="11" fill="currentColor">盲测·精英(150)</text>
+
+              <!-- Group 3: Test Boss (x=312) -->
+              <rect x="308" y="182.5" width="20" height="7.5" rx="3" fill="#c7bfb2"/>
+              <rect x="330" y="121.7" width="20" height="68.3" rx="3" fill="#d99b43"/>
+              <rect x="352" y="67.3" width="20" height="122.7" rx="3" fill="#1f5c54"/>
+              <rect x="374" y="76.9" width="20" height="113.1" rx="3" fill="#a63d2d"/>
+              <text x="351" y="208" text-anchor="middle" font-size="11" fill="currentColor">盲测·Boss(150)</text>
+
+              <!-- Group 4: Unseen Elite (x=432) -->
+              <rect x="430" y="155.3" width="20" height="34.7" rx="3" fill="#c7bfb2"/>
+              <rect x="452" y="78.0" width="20" height="112.0" rx="3" fill="#d99b43"/>
+              <rect x="474" y="32.7" width="20" height="157.3" rx="3" fill="#1f5c54"/>
+              <rect x="496" y="40.7" width="20" height="149.3" rx="3" fill="#a63d2d"/>
+              <text x="473" y="208" text-anchor="middle" font-size="11" fill="currentColor">未见精英(Byrdonis)</text>
+
+              <!-- Group 5: Unseen Boss (x=552) -->
+              <rect x="552" y="187.3" width="20" height="2.7" rx="3" fill="#c7bfb2"/>
+              <rect x="574" y="99.3" width="20" height="90.7" rx="3" fill="#d99b43"/>
+              <rect x="596" y="80.7" width="20" height="109.3" rx="3" fill="#1f5c54"/>
+              <rect x="618" y="70.0" width="20" height="120.0" rx="3" fill="#a63d2d"/>
+              <text x="595" y="208" text-anchor="middle" font-size="11" fill="currentColor">未见Boss(Vantom)</text>
+
+              <!-- Legend -->
+              <g transform="translate(86, 232)" font-size="11.5">
+                <rect x="0" y="-9" width="12" height="12" rx="2" fill="#c7bfb2"/><text x="17" y="1" fill="currentColor">Random</text>
+                <rect x="86" y="-9" width="12" height="12" rx="2" fill="#d99b43"/><text x="103" y="1" fill="currentColor">Stage2 Heuristic</text>
+                <rect x="224" y="-9" width="12" height="12" rx="2" fill="#1f5c54"/><text x="241" y="1" fill="currentColor">PPO hp_penalty (s=2)</text>
+                <rect x="386" y="-9" width="12" height="12" rx="2" fill="#a63d2d"/><text x="403" y="1" fill="currentColor">PPO sparse (s=0)</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th class="num">test 总胜率</th>
+              <th class="num">普通</th>
+              <th class="num">精英</th>
+              <th class="num">Boss</th>
+              <th class="num">胜局掉血</th>
+              <th>vs Heuristic Δ胜率 (95% CI)</th>
+              <th class="num">未见总胜率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage2 Random</td><td class="num">25.4%</td><td class="num">53.5%</td><td class="num">8.7%</td><td class="num">4.7%</td><td class="num">27.76</td><td>-43.8% [-48.2%, -39.4%]</td><td class="num">40.3%</td></tr>
+            <tr><td>Stage2 Heuristic</td><td class="num">69.2%</td><td class="num">89.5%</td><td class="num">68.7%</td><td class="num">42.7%</td><td class="num">20.53</td><td>0.0%</td><td class="num">82.3%</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s=0)</td><td class="num">84.8%</td><td class="num">99.5%</td><td class="num">86.7%</td><td class="num">63.3%</td><td class="num">18.96</td><td>+15.6% [+12.2%, +19.2%]</td><td class="num">89.3%</td></tr>
+            <tr><td>Stage2 PPO <code>hp_penalty</code> (s=1)</td><td class="num">89.8%</td><td class="num">98.5%</td><td class="num">92.0%</td><td class="num">76.0%</td><td class="num">19.76</td><td>+20.6% [+16.8%, +24.4%]</td><td class="num">91.3%</td></tr>
+            <tr class="highlight"><td>Stage2 PPO <code>hp_penalty</code> (s=2)</td><td class="num">90.4%</td><td class="num">99.0%</td><td class="num">92.7%</td><td class="num">76.7%</td><td class="num">20.44</td><td>+21.2% [+17.6%, +25.0%]</td><td class="num">93.3%</td></tr>
+            <tr class="highlight"><td>Stage2 PPO <code>sparse</code> (s=0, dev最高)</td><td class="num">88.2%</td><td class="num">99.0%</td><td class="num">91.3%</td><td class="num">70.7%</td><td class="num">20.77</td><td>+19.0% [+15.4%, +22.8%]</td><td class="num">93.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <blockquote class="teal">
+        <p><strong>一个极有价值的 RL 规律（Stage 1 vs Stage 2）：</strong> 在 Stage 1 胜率饱和时，<code>hp_penalty</code> 几乎免费带来 3 血省血优势；而在 Stage 2 困难 Boss 战（胜率未饱和）里，<code>hp_penalty (α=0.35)</code> 与 <code>sparse</code> 在总胜率上旗鼓相当（均 ~88–90%，未见遭遇均 ~91–94%），同时 <code>hp_penalty</code> 稳定少掉约 1–1.5 血（对启发式同胜局少掉 3.7–4.4 血）且未牺牲 Boss 胜率，而 <code>sparse</code> 在全新的未见 Boss <code>VANTOM_BOSS</code> 上更是冲到了 <strong>75.0%</strong>！</p>
+      </blockquote>
+
+      <h3>真实 Boss 战连招抽检：模型真的学懂卡牌/药水/选牌配合了吗？</h3>
+      <p>
+        我们抽检了 <code>test</code> 集里 <code>THE_KIN_BOSS</code>（seed <code>20365</code>，62/80 残血开局，携带遗物 <code>PaperPhrog</code>/<code>HornCleat</code>/<code>LetterOpener</code>、药水 <code>LiquidMemories</code> + <code>FirePotion</code>、20 张牌含 <code>PrimalForce+</code> / <code>Armaments</code> / <code>Inferno+</code> / <code>Taunt+</code> / <code>StoneArmor</code>）。没有任何规则硬编码，Stage 2 PPO 竟然自己打出了教科书级连招——点下面的交互回放器看每一步细节：
+      </p>
+
+      <!-- Interactive Stage 2 Boss Replay Viewer -->
+      <div class="widget">
+        <div class="widget-head">
+          <span class="widget-title">交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）</span>
+          <span class="widget-tag">REAL BOSS REPLAY</span>
+        </div>
+        <div class="widget-body">
+          <div class="replay-tabs">
+            <div class="seg-group">
+              <button class="seg-btn active teal" id="s2-btn-ppo" type="button">Stage2 PPO（6 回合 52/62 胜 · 仅掉 10 血）</button>
+              <button class="seg-btn" id="s2-btn-heur" type="button">Stage2 Heuristic（9 回合 0/62 败）</button>
+            </div>
+            <div class="seg-group">
+              <button class="pill-btn" id="s2-prev" type="button">← 上一步</button>
+              <button class="pill-btn" id="s2-next" type="button">下一步 →</button>
+            </div>
+          </div>
+
+          <div class="arena">
+            <div class="combatant">
+              <div class="combatant-head"><span>铁甲战士（62/80 残血开局）</span><span id="s2-player-hp">62 / 80</span></div>
+              <div class="hp-bar"><div class="hp-fill" id="s2-player-bar" style="width:77.5%"></div></div>
+              <div class="badge-row" id="s2-player-badges"></div>
+            </div>
+            <div class="combatant">
+              <div class="combatant-head"><span>Boss 阵营（The Kin）</span><span id="s2-round">Round 1</span></div>
+              <div id="s2-enemies"></div>
+            </div>
+          </div>
+
+          <div class="action-banner" id="s2-action"></div>
+          <div class="replay-controls">
+            <span id="s2-step-label" style="font-family:var(--mono);min-width:84px;">阶段 1 / 6</span>
+            <input id="s2-slider" type="range" min="0" max="5" value="0" />
+          </div>
+          <p class="widget-note" id="s2-commentary"></p>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <!-- S2.5 -->
+      <h2 id="s2-ch5"><span class="ch-num">Stage 2 · Section 05</span>Stage 2 ONNX 模型包与跨运行时验证</h2>
+      <p>
+        按 <code>dev</code> 选出的最佳 Stage 2 模型（<code>stage2_ppo_sparse_s0</code>，<code>dev=92.9%</code>）已通过 <code>stage2/export_onnx.py</code> 导出至 <code>experiments/stage2_model_package/</code>（包含 <code>model.onnx</code>、<code>manifest.json</code> 和 25 份含药水/选牌弹窗的 <code>test_cases.json</code>）：
+      </p>
+      <div class="code-wrap">
+        <div class="code-head"><span>Shell · 汇总 Stage 2 报告并导出 ONNX 模型包</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.report
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/stage2_ppo_sparse/seed_0/best.pt --out-dir experiments/stage2_model_package</code></pre>
+      </div>
+      <ul>
+        <li><strong>120 个真实 Stage 2 快照对齐结果：</strong>最大概率误差 <code>4.77e-7</code>、最大价值误差 <code>8.94e-7</code>、Top-1 / Top-3 排序一致率 <strong>100.0%（120/120）</strong>；</li>
+        <li><strong>ONNX Runtime CPU 延迟：</strong>尽管架构升级为 Embedding + DeepSets + Multi-Head Attention（344K 参数），单次推理 P50 仅 <strong>0.153 ms</strong>，P95 仅 <strong>0.214 ms</strong>（仍比实机 150 ms 目标快 700 倍！）。</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <!-- CH 10 -->
+      <h2 id="ch10"><span class="ch-num">Next · Stage 3 &amp; Stage 4</span>接下来要做什么</h2>
+      <p>
+        现在我们已经手握两份经过严格验证的 ONNX 模型包（Stage 1 极简基线 + Stage 2 全卡池/精英/Boss 模型）。剩下的两个阶段将把这条路线推向终点：
+      </p>
+      <ul>
+        <li><strong>Stage 3 · 双平台实机建议助手（M3）：</strong>用 C# 编写只读游戏状态 Mod + Avalonia 置顶浮窗，加载 <code>stage2_model_package/model.onnx</code>，用 <code>test_cases.json</code> 验证 C# 与 Python 编码器和 ONNX Top-3 排序 100% 一致，做到 Windows / macOS 双端实机可用。</li>
+        <li><strong>Stage 4 · 整局爬塔（M4）：</strong>从单场战斗迈向整局决策——开放选牌/跳过、地图选路、营火休息/升级、商店与事件，再扩展到二三幕、其他角色、高进阶，以及基于玩家可见信息的信息集限时搜索。</li>
       </ul>
 
       <div class="cta-card">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">本教程对应的所有脚本、契约与实验报告都在仓库中开源可复现。如果你想直接动手改一行代码（比如试试把 <code>hp_penalty_coef</code> 改成 <code>1.2</code>，或者把第一幕精英放进训练池），下面是最常用的入口文件：</p>
+        <p style="margin-bottom:0;">Stage 1 与 Stage 2 的全部契约、源码、评测报告与 ONNX 模型包均已完整保存在本仓库中，最常用的入口文件：</p>
         <div class="cta-links">
-          <span class="cta-chip">contracts/combat_protocol.json</span>
-          <span class="cta-chip">python/sts2_rl/encoder.py</span>
-          <span class="cta-chip">python/sts2_rl/model.py</span>
-          <span class="cta-chip">python/sts2_rl/train_ppo.py</span>
-          <span class="cta-chip">experiments/m2_summary.md</span>
+          <span class="cta-chip">contracts/stage2_protocol.json</span>
+          <span class="cta-chip">python/sts2_rl/stage2/encoder.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/model.py</span>
+          <span class="cta-chip">python/sts2_rl/stage2/train_ppo.py</span>
+          <span class="cta-chip">experiments/stage2_summary.md</span>
         </div>
       </div>
     </article>
@@ -1731,6 +2476,167 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
     document.getElementById("replay-next").addEventListener("click", () => { curStep++; renderReplay(); });
     rpSlider.addEventListener("input", () => { curStep = parseInt(rpSlider.value, 10); renderReplay(); });
     renderReplay();
+
+    // 7. Interactive Stage 2 Boss Replay Viewer (THE_KIN_BOSS seed=20365)
+    const S2_REPLAYS = {
+      ppo: [
+        {
+          round: "Round 1 · 爆发连招", hp: 62, blk: 0, energy: 3, pots: "FirePotion, LiquidMemories",
+          enemies: [
+            { name: "Kin Follower #1", hp: 58, max: 58, note: "满血" },
+            { name: "Kin Follower #2", hp: 59, max: 59, note: "满血" },
+            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }
+          ],
+          action: "PrimalForce+(0费) 把手牌 3 张 Strike 变成 GiantRock+(24伤)，3 连巨石第 1 回合直接秒杀 Follower #2！",
+          note: "高光起手：模型认出 PrimalForce+ 带来的爆发转化，3 费全砸同一目标，开局 1 回合立刻减员 1 个敌人。"
+        },
+        {
+          round: "Round 1 · 0 费双药水+选牌", hp: 62, blk: 0, energy: 0, pots: "已消耗 2 瓶",
+          enemies: [
+            { name: "Kin Follower #1", hp: 14, max: 58, note: "残血" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "满血" }
+          ],
+          action: "0 费时扔 FirePotion 砸 Follower #1 (58→38)，再喝 LiquidMemories 在 CHOOSE(Own) 弹窗精准捞回 GiantRock+ 免费打出 (38→14)！",
+          note: "教科书级药水+选牌配合：先用完能量把 GiantRock+ 送进弃牌堆，再用 LiquidMemories 捞出来白嫖 24 点伤害！"
+        },
+        {
+          round: "Round 2 · 清场+上易伤", hp: 54, blk: 19, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 190, max: 190, note: "已挂易伤(PaperPhrog +75%)" }
+          ],
+          action: "HornCleat 给 14 格挡 → 开 Inferno+ → MoltenFist+ 斩杀 Follower #1 → Taunt+ 给 Boss 挂易伤",
+          note: "第 2 回合就清光全部小弟，只剩单挑 Boss，且遗物 PaperPhrog 让易伤增伤从 50% 飙升到 75%。"
+        },
+        {
+          round: "Round 3–4 · 节奏压血", hp: 48, blk: 5, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 98, max: 190, note: "半血以下" }
+          ],
+          action: "Havoc+(0费) + Anger(0费) + SetupStrike+ + GiantRock+ 配合 Inferno 灼烧，Boss 两回合狂掉 92 血",
+          note: "稳定兼顾格挡与爆发，血量健康维持在 48/80。"
+        },
+        {
+          round: "Round 5 · 武装选牌升级", hp: 47, blk: 12, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 79, max: 190, note: "易伤状态" }
+          ],
+          action: "Taunt+ 续易伤 + Anger + Armaments → 在 CHOOSE(UpgradeFromHand) 精准选中 StoneArmor 升级 → 打出 StoneArmor+！",
+          note: "选牌弹窗零失误：没有乱升 Strike，而是精准升级并立即打出能力牌 StoneArmor+。"
+        },
+        {
+          round: "Round 6 · 斩杀 Boss！", hp: 52, blk: 0, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 0, max: 190, note: "已击杀" }
+          ],
+          action: "GiantRock+ 吃满 PaperPhrog 易伤轰出 42 伤 + 2×Strike + Anger 斩杀！燃烧之血回血至 52/80 HP（仅净掉 10 血）",
+          note: "32 步完胜第一幕 Boss！从 PrimalForce 变巨石、LiquidMemories 捞牌、Armaments 精准升级到 PaperPhrog 斩杀，全程纯靠 RL 学出。"
+        }
+      ],
+      heur: [
+        {
+          round: "Round 1 · 空放药水失误", hp: 62, blk: 5, energy: 0, pots: "2 瓶全浪费",
+          enemies: [
+            { name: "Kin Follower #1", hp: 58, max: 58, note: "满血" },
+            { name: "Kin Follower #2", hp: 44, max: 59, note: "轻伤" },
+            { name: "Kin Priest (Boss)", hp: 170, max: 190, note: "轻伤" }
+          ],
+          action: "先扔 FirePotion 砸 Boss，再在弃牌堆为空时直接喝掉 LiquidMemories（零收益浪费！），没打 PrimalForce+，只用 Armaments 升级了一张 Strike",
+          note: "规则基线的硬伤：它不理解「弃牌堆为空时喝 LiquidMemories 没效果」，也不懂 PrimalForce+ 能把整手打击变 24 伤巨石。"
+        },
+        {
+          round: "Round 2–4 · 三怪夹击", hp: 43, blk: 10, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 33, max: 58, note: "存活" },
+            { name: "Kin Follower #2", hp: 26, max: 59, note: "存活" },
+            { name: "Kin Priest (Boss)", hp: 131, max: 190, note: "存活" }
+          ],
+          action: "三只怪全部存活，每回合被迫连打 2 张 Defend 疲于招架，输出严重不足",
+          note: "因为第 1 回合没秒掉小弟，战斗节奏彻底崩盘。"
+        },
+        {
+          round: "Round 6 · 勉强清完小弟", hp: 30, blk: 3, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 108, max: 190, note: "仍有 108 HP" }
+          ],
+          action: "拖到第 6 回合才杀掉两只小弟，此时 PPO 已经赢完 Boss 了",
+          note: "血量只剩 30，面前 Boss 还有 108 血。"
+        },
+        {
+          round: "Round 9 · 战败（0/80）", hp: 0, blk: 5, energy: 0, pots: "无",
+          enemies: [
+            { name: "Kin Follower #1", hp: 0, max: 58, note: "已击杀" },
+            { name: "Kin Follower #2", hp: 0, max: 59, note: "已击杀" },
+            { name: "Kin Priest (Boss)", hp: 19, max: 190, note: "残血存活" }
+          ],
+          action: "41 步被 Boss 击杀（0/80 HP），Boss 仅剩 19 血",
+          note: "同一手发牌、同一套遗物药水：规则基线倒在 19 血前，Stage 2 PPO 仅掉 10 血轻松过关。"
+        }
+      ]
+    };
+
+    let s2Mode = "ppo";
+    let s2Step = 0;
+    const s2BtnPpo = document.getElementById("s2-btn-ppo");
+    const s2BtnHeur = document.getElementById("s2-btn-heur");
+    const s2Slider = document.getElementById("s2-slider");
+
+    function renderS2Replay() {
+      const frames = S2_REPLAYS[s2Mode];
+      s2Step = Math.max(0, Math.min(s2Step, frames.length - 1));
+      const f = frames[s2Step];
+      s2Slider.max = frames.length - 1;
+      s2Slider.value = s2Step;
+
+      document.getElementById("s2-player-hp").textContent = `${f.hp} / 80`;
+      document.getElementById("s2-player-bar").style.width = `${(f.hp / 80) * 100}%`;
+      document.getElementById("s2-player-badges").innerHTML =
+        `<span class="mini-badge">格挡 ${f.blk}</span><span class="mini-badge">能量 ${f.energy}/3</span><span class="mini-badge">药水: ${f.pots}</span>`;
+      document.getElementById("s2-round").textContent = f.round;
+
+      document.getElementById("s2-enemies").innerHTML = f.enemies.map((e) => `
+        <div style="margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;">
+            <span>${e.name} <span style="color:var(--text-muted);font-size:11px;">(${e.note})</span></span>
+            <span style="font-family:var(--mono);">${e.hp}/${e.max}</span>
+          </div>
+          <div class="hp-bar" style="margin-bottom:0;">
+            <div class="hp-fill ${e.hp <= 0 ? "dead" : "enemy"}" style="width:${(e.hp / e.max) * 100}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const banner = document.getElementById("s2-action");
+      banner.style.borderLeftColor = s2Mode === "ppo" ? "var(--accent-2)" : "var(--accent)";
+      banner.innerHTML = `<strong>本阶段关键操作：</strong>${f.action}`;
+      document.getElementById("s2-step-label").textContent = `阶段 ${s2Step + 1} / ${frames.length}`;
+      document.getElementById("s2-commentary").textContent = f.note;
+    }
+
+    s2BtnPpo.addEventListener("click", () => {
+      s2Mode = "ppo"; s2Step = 0;
+      s2BtnPpo.classList.add("active", "teal"); s2BtnHeur.classList.remove("active");
+      renderS2Replay();
+    });
+    s2BtnHeur.addEventListener("click", () => {
+      s2Mode = "heur"; s2Step = 0;
+      s2BtnHeur.classList.add("active"); s2BtnPpo.classList.remove("active", "teal");
+      renderS2Replay();
+    });
+    document.getElementById("s2-prev").addEventListener("click", () => { s2Step--; renderS2Replay(); });
+    document.getElementById("s2-next").addEventListener("click", () => { s2Step++; renderS2Replay(); });
+    s2Slider.addEventListener("input", () => { s2Step = parseInt(s2Slider.value, 10); renderS2Replay(); });
+    renderS2Replay();
   </script>
 </body>
 </html>

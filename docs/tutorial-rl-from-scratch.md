@@ -1,12 +1,42 @@
-# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（第一部分：从模拟器到 ONNX 模型包）
+# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–2）
 
-> 本文是一份边写代码、边学强化学习（RL）的实战教程。我们**假设底层的 STS2 战斗模拟器已经现成可用**，只聚焦在「如何把单场卡牌战斗建模成强化学习问题、设计观测与动作掩码、搭建可信评估与基线、依次手写 REINFORCE / 参照 MaskablePPO / 手写 PyTorch PPO + GAE、做奖励消融并导出 ONNX 模型包」。
+> 本文是整套 STS2 强化学习项目的演进式实战 Wiki。我们**假设底层的 STS2 战斗模拟器已经现成可用**，把整套工程拆成 4 个阶段，每完成一个阶段，都先讲清该阶段的**训练数据来源**与**模型技术栈**，再展开具体工程、Loss 函数、训练细节与实验结果。
 >
-> 本文覆盖项目当前进度（M1 + M2 + M3 前置导出），所有代码、命令与实验数据均来自本仓库实测结果。
+> 交互式网页版见 [`docs/tutorial-rl-from-scratch.html`](tutorial-rl-from-scratch.html)。
 
 ---
 
-## 目录
+## 全局路线：整套项目的 4 个演进阶段
+
+| 阶段 | 状态 | 核心范围与目标 |
+| --- | --- | --- |
+| **Stage 1 · 最小闭环** | **已完成 ✓** | 铁甲战士初始 10 张牌 + 燃烧之血 + 满血 80 × 第一幕 16 个普通怪池；跑通 POMDP 编码、严格动作掩码、评测回放、REINFORCE / MaskablePPO / 手写 PPO+GAE、掉血惩罚消融与 ONNX 导出。 |
+| **Stage 2 · 复杂战斗** | **已完成 ✓** | 开放全部 85 张铁甲战士单人卡牌（含升级）、126 件遗物、48 种药水、随机残血开局、战斗内选牌弹窗（`Choice`）与第一幕全部 22 个遭遇（含精英与 Boss）；模型升级为 Embedding + DeepSets + 敌人多头自注意力（`SetCandidateActorCritic`，344K 参数）。 |
+| **Stage 3 · 实机落地（M3）** | 下一步（待做） | 编写 C# 只读 Mod 实时采集真实游戏快照，Avalonia 跨平台置顶小窗用 ONNX Runtime 推理并展示 Top-3 建议，完成 100+ 快照的 Python/C# 跨语言数值对齐。 |
+| **Stage 4 · 整局爬塔（M4）** | 待做 | 接通选牌/跳过、路线规划、营火、商店与事件；逐步扩展多幕、其他角色与高进阶，引入课程学习与基于可见信息的信息集限时搜索。 |
+
+---
+
+## Stage 1 导读：本阶段的训练数据与模型技术
+
+在进入代码与公式之前，先回答两个最核心的问题：
+
+### 1. 本阶段用的 Training Data 是什么？（不是离线数据集）
+- **在线交互生成（On-Policy）**：强化学习没有预先录好的对局 CSV。训练第 0 步模型权重是随机初始化的，8 个并行进程一边在模拟器里打牌一边实时生成 `(state, candidates, action, reward)` 轨迹；每攒够 2,048 步更新一次网络后，**立刻丢弃旧轨迹**，用新策略去打下一批新战斗。
+- **卡牌、遗物与血量从哪来？** 全部来自底层 Rust 模拟器 `sts2-core` 内置的游戏规则（`CombatConfig::new(Character::Ironclad, seed, 0)`）：默认填入铁甲战士**固定初始 10 张牌**（5× `StrikeIronclad`、4× `DefendIronclad`、1× `Bash`）、**固定遗物** `BurningBlood`（燃烧之血）、**固定满血 80 / 3 费**，以及敌人战斗中塞进牌堆的 `Slimed` / `Dazed` 状态牌。
+- **每局什么在变？** Python 每次 `reset()` 随机抽取 `(seed, encounter)`，由引擎现场生成怪物血量、洗抽牌堆、抽起手 5 张牌并滚动怪物意图。
+- **数据切分与诚实边界**：训练集覆盖 13 个第一幕普通怪池（`seed ∈ [10000, 1000000)`），另锁死互斥的 `dev` 200 局、盲测 `test` 500 局，以及 3 个训练外未见普通怪池 300 局。本阶段**只学“极有限卡组 × 普通怪池”下的出牌节奏**，尚不认识其他抓牌、遗物、药水与选牌弹窗（留给 Stage 2）。
+
+### 2. 本阶段用了哪些模型与算法技术？
+- **问题建模（Masked POMDP）**：抽牌堆只编码无序计数、故意不编码怪物名称 ID 以逼出泛化；动态合法动作采用 `MAX_ACTIONS = 64` + 严格布尔掩码（超限报错、禁止静默截断）；严格区分自然终局 `terminated` 与步数截断 `truncated`。
+- **网络架构（`CandidateActorCritic`）**：约 5 万参数的轻量 MLP——局面编码器提取 128 维表征，价值头只读局面输出 $V(s)$，打分头共享权重逐一给候选打分并在 softmax 前以 `-1e9` 屏蔽填充位。
+- **三步递进训练栈**：单遭遇手写 **REINFORCE** 做 5 项掩码/梯度数学体检 → 接 **SB3 `MaskablePPO`** 建立参照 → 从零手写 8 进程并行 **PyTorch PPO + GAE**（含截断自举、裁剪价值损失、线性熵退火与 KL 早停）。
+- **奖励消融与严谨评测**：纯胜负稀疏奖励（`+1/-1`）对比掉血惩罚（`1 - 0.8·hp_loss/80`）；3 随机种子训练，按 `dev` 选模，500 局盲测做配对 Bootstrap 95% CI 检验并抽检逐回合实盘日志防作弊。
+- **模型包导出**：导出含 `model.onnx` + `manifest.json` + `test_cases.json` + SHA-256 的标准化模型包，完成 120 个真实快照的 PyTorch vs ONNX Runtime 数值对齐。
+
+---
+
+## Stage 1 技术细节目录
 
 - [0. 前提：现成模拟器长什么样，怎么准备环境](#0-前提现成模拟器长什么样怎么准备环境)
 - [1. 把一场战斗建模成 MDP（并防住信息泄漏）](#1-把一场战斗建模成-mdp并防住信息泄漏)
@@ -504,13 +534,127 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
 
 ---
 
-## 10. 目前做到了哪里，下一部分要做什么
+# Stage 2：复杂战斗（全卡池 / 遗物 / 药水 / 选牌弹窗 / 精英与 Boss）
 
-到这一步，我们已经完成了强化学习从建模到模型包交付的完整闭环：
-- 学会了把动态动作的卡牌游戏建模成带严格掩码的 POMDP；
-- 搭建了互斥种子评测、基线对比、Bootstrap 置信区间和确定性失败回放；
-- 从手写 REINFORCE（验证掩码与梯度）→ SB3 `MaskablePPO` 参照 → 手写向量化 PyTorch PPO + GAE → 掉血惩罚消融 → ONNX 模型包对齐验证。
+## Stage 2 导读：本阶段的训练数据与模型技术
 
-**诚实的边界说明**：目前模型只针对「铁甲战士、进阶 0、初始卡组、满血开局、第一幕普通战斗」。在这个子集上胜率已经饱和在 100%，接下来教程的第二部分可以沿两条线继续推进：
-1. **实机落地（M3）**：写 C# 只读 Mod 采集游戏快照 + Avalonia 置顶建议浮窗，用 `experiments/model_package/test_cases.json` 验证 C# 与 Python 编码器和 ONNX 排序 100% 一致；
-2. **拉高策略上限（M4）**：开放随机低血量开局、第一幕精英与 Boss、更多铁甲战士卡牌与药水、再到变长实体编码与整局选牌/路线决策。
+### 1. 本阶段用的 Training Data 是什么？
+- **依然是 On-Policy 在线交互**，但每局开场由 [`sample_act1_loadout()`](../python/sts2_rl/stage2/protocol.py) 按真实第一幕爬塔进度现场合成卡组、遗物、药水与残血开局：
+  - **全量目录**（直接从 `sts2-core` 导出，见 [`contracts/stage2_protocol.json`](../contracts/stage2_protocol.json)）：**85 张铁甲战士单人卡牌**（含升级 + 16 种状态/诅咒牌）、**126 件遗物**、**48 种药水**。
+  - **分房间成长分布**：普通怪（加 1–7 牌、15% 升级、0–2 额外遗物、0–2 药水、40–80 HP）；精英怪（加 4–9 牌、25% 升级、1–3 遗物、1–2 药水、45–80 HP）；第一幕 Boss（删 0–2 打击、加 6–12 牌、35% 升级、2–4 遗物、1–3 药水、50–80 HP）。
+- **遭遇切分**（见 [`contracts/stage2_seeds.json`](../contracts/stage2_seeds.json)）：覆盖 Overgrowth 全部 **22 个遭遇**。训练集用 **17 个遭遇**（13 普通 + 2 精英 `BYGONE_EFFIGY`/`PHROG_PARASITE` + 2 Boss `CEREMONIAL_BEAST`/`THE_KIN`，按 45%/30%/25% 抽样）；另锁死互斥 `dev` 240 局（普通/精英/Boss 各 80）、`test` 500 局（200 普通 + 150 精英 + 150 Boss），以及 300 局 `unseen_encounters`（含**完全未见精英 `BYRDONIS_ELITE`** 与**完全未见 Boss `VANTOM_BOSS`**）。
+
+### 2. 本阶段用了哪些模型与算法技术？
+- **引擎实时数值预览（`CombatState::card_preview`）**：不再手写卡面表，直接从 Rust 引擎拿到每张牌瞄准目标后的实时伤害/格挡/抽牌/回费/自残/易伤数值（自动覆盖全身撞击、完美打击、纸蛙易伤、力量/虚弱/脆弱等）。
+- **统一 5 类候选动作**：`play` / `potion` / `end` / `choose_pick` / `choose_done` 全部塞进同一个 64 槽掩码候选列表，多选弹窗拆成单步逐张挑选。
+- **架构升级——[`SetCandidateActorCritic`](../python/sts2_rl/stage2/model.py)（344K 参数）**：
+  - 共享离散 Embeddings：Card (103×24)、Relic (128×16)、Potion (50×16)；
+  - DeepSets 变长集合池化（`masked mean + max`）：手牌、遗物、药水严格置换不变；抽/弃/耗三堆用可微分 Bag-of-Embeddings（无抽牌顺序泄漏）；
+  - 敌人 2-Head Masked Self-Attention（让 Boss 与小弟交互上下文）；
+  - 跨候选上下文池化（Cross-Candidate Context）+ `-1e9` 严格掩码。
+- **60 万步 PPO + GAE（`γ = 0.995`）+ 13 路输入 ONNX 导出验证**。
+
+---
+
+## S2.1 引擎升级与新架构不变性体检
+
+- [src/main.rs](../src/main.rs) 新增 `list_catalog`、任意卡牌/升级/遗物/药水开局、实时 `card_preview`、`UsePotion` 与 `Status::Decision`（`ChooseCards`），400 局全卡池压测（7,602 步，含 211 步选牌与 416 次喝药）**0 报错 / 0 截断 / 0 unsupported**，且 Stage 1 的 `python/check.py` 保持 100% 兼容。
+- [`stage2/run_baselines.py`](../python/sts2_rl/stage2/run_baselines.py) 跑完 6 项体检：非法位概率 `0.0`、填充位篡改泄漏 `0.0`、**反转手牌与遗物顺序后 value 差值 `0.0`**（证明 DeepSets 严格置换不变）、非法位梯度 `0.0`、策略损失对价值头梯度 `0.0`。
+
+---
+
+## S2.2 训练全过程拆解：Loss 函数、一次 Update 内部细节与排错
+
+本节完整记录 [`python/sts2_rl/stage2/train_ppo.py`](../python/sts2_rl/stage2/train_ppo.py) 是如何把 344K 参数的 `SetCandidateActorCritic` 训出来的。
+
+### 1. 总 Loss 公式逐项拆解
+
+$$
+\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + c_v \cdot \mathcal{L}_{\text{VF}}(\theta) - c_{\text{ent}}(t) \cdot \mathcal{H}(\pi_\theta)
+$$
+
+```python
+logratio = new_lp - b_logprobs[mb]
+ratio = logratio.exp()
+
+# 1) 策略裁剪损失：因为最小化负目标，取 max 作为保守下界
+mb_adv = (b_advantages[mb] - b_advantages[mb].mean()) / (b_advantages[mb].std() + 1e-8)
+pg_loss = torch.max(
+    -mb_adv * ratio,
+    -mb_adv * torch.clamp(ratio, 1.0 - cfg.clip_coef, 1.0 + cfg.clip_coef),
+).mean()
+
+# 2) 裁剪价值损失（c_v = 0.5）：限制 Critic 单步变化，保护共享 Embedding
+v_clipped = b_values[mb] + torch.clamp(new_val - b_values[mb], -cfg.clip_coef, cfg.clip_coef)
+v_loss = 0.5 * torch.max((new_val - b_returns[mb]) ** 2, (v_clipped - b_returns[mb]) ** 2).mean()
+
+# 3) 线性退火熵正则（c_ent: 0.020 -> 0.004）
+ent_loss = entropy.mean()
+loss = pg_loss - ent_coef_now * ent_loss + cfg.vf_coef * v_loss
+```
+
+- **为什么策略损失用 `torch.max`？** 当好动作（`adv > 0`）概率已被拉高超旧策略 1.2 倍、或坏动作（`adv < 0`）跌破 0.8 倍时，裁剪项比未裁剪项更大，梯度被截断为 0，防止一次更新把策略拉崩。
+- **为什么要裁剪价值损失？** Actor 与 Critic 共享底层的 Card/Relic/Potion Embeddings 和 StateFusion MLP，裁剪价值头步长可防止 Boss 暴毙的大误差把共享表征冲散。
+- **为什么熵系数要线性退火？** Stage 2 有 85 张牌和 48 种药水，前期用较高熵（`0.020`）逼出冷门连招探索，后期降到 `0.004` 收敛到果断斩杀。
+
+### 2. 一次 Update（2,048 步）的 4 个内部阶段
+
+60 万步共执行 **292 次 Update**，每次 Update 严格走完 4 步：
+1. **Rollout 采样（`eval` + `no_grad`）**：8 个 Rust 进程并行跑 256 步 = 2,048 条转移，按策略分布**随机采样**动作（非 argmax），记录 13 路张量、旧 `log_prob`、`value`、`reward`、`terminated`/`truncated`；遇截断帧立刻算 `V(terminal_obs)`。
+2. **倒序算 GAE（`γ = 0.995, λ = 0.95`）**：Boss 战长达 35–45 步，`0.995^40 = 0.82`（相比 `0.99^40 = 0.67`），让前期开能力牌/喝药水能更清晰地分到终局斩杀的功劳。
+3. **4 Epochs × 8 Minibatches 梯度更新**：2,048 条数据打乱切 8 块（每块 256），共 32 次 Adam 步进（`lr: 3e-4 → 2e-5` 线性退火，`eps=1e-5`，全局梯度裁剪 `0.5`）。每轮结束检查 `approx_kl = mean((ratio - 1) - logratio)`，超 `0.045` 早停本轮。
+4. **每 25 次 Update 跑一次 240 局 `dev` 盲考**：切到 greedy argmax 评估，仅当刷新 `dev_score = dev_win - 0.0005 * win_hp_loss` 时覆写 `best.pt`（完整保存优化器、RNG、配置和 commit）。
+
+### 3. 实际训练命令与日志解读
+
+```sh
+# 1) 契约生成 + 模型不变性体检 + 基线评测
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.run_baselines
+
+# 2) 先跑单种子确认曲线与吞吐健康，再并行补跑其余种子及 sparse 消融
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 0 --timesteps 600000
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 1 --timesteps 600000
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode hp_penalty --hp-penalty-coef 0.35 --seed 2 --timesteps 600000
+PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode sparse --seed 0 --timesteps 600000
+```
+
+一行真实训练日志的读法：
+```text
+[S2 hp_penalty s=2] upd=250/292 step= 512000 sps= 953 | dev= 91.7% (M=100.0% E=91.2% B=83.8%) hp=19.9 pots=1.43 | ent=0.660 kl=0.0011 ev=0.704 *BEST*
+```
+- `M / E / B`：分房间看普通/精英/Boss 胜率，能立刻定位短板；
+- `pots=1.43`：确认模型真的在用事件/精英/Boss 药水（而不是忽略药水动作）；
+- `ent=0.660`（初期 `~0.96` → 后期 `~0.60`）：若过早掉破 `0.1` 说明策略坍缩；
+- `kl=0.0011`（健康区间 `0.0005–0.02`）：若频繁超 `0.05` 需调低 `lr`；
+- `ev=0.704`（后期 `0.66–0.82`）：若长期 `≤ 0` 优先查 `terminated/truncated` 自举或异常特征尺度。
+
+---
+
+## S2.3 500 局盲测、未见精英/Boss 泛化与实盘连招抽检
+
+完整报告见 [`experiments/stage2_summary.md`](../experiments/stage2_summary.md)：
+
+| 策略 | test 总胜率 (500) | 普通 (200) | 精英 (150) | Boss (150) | 胜局掉血 | vs Heuristic Δ胜率 (95% CI) | 未见总胜率 (300) | 未见精英 (`BYRDONIS`) | 未见 Boss (`VANTOM`) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| Stage2 Random | 25.4% | 53.5% | 8.7% | 4.7% | 27.76 | -43.8% [-48.2%, -39.4%] | 40.3% | 21.7% | 1.7% |
+| Stage2 Heuristic | 69.2% | 89.5% | 68.7% | 42.7% | 20.53 | 0.0% | 82.3% | 70.0% | 56.7% |
+| Stage2 PPO `hp_penalty` (s=0) | 84.8% | 99.5% | 86.7% | 63.3% | 18.96 | +15.6% [+12.2%, +19.2%] | 89.3% | 93.3% | 53.3% |
+| Stage2 PPO `hp_penalty` (s=1) | 89.8% | 98.5% | 92.0% | 76.0% | 19.76 | +20.6% [+16.8%, +24.4%] | 91.3% | 95.0% | 61.7% |
+| Stage2 PPO `hp_penalty` (s=2) | **90.4%** | 99.0% | **92.7%** | **76.7%** | 20.44 | **+21.2% [+17.6%, +25.0%]** | 93.3% | **98.3%** | 68.3% |
+| Stage2 PPO `sparse` (s=0, dev 最高) | 88.2% | 99.0% | 91.3% | 70.7% | 20.77 | +19.0% [+15.4%, +22.8%] | **93.7%** | 93.3% | **75.0%** |
+
+**真实 Boss 战连招抽检（`THE_KIN_BOSS` seed `20365`，62/80 残血开局）**：
+- **Stage2 Heuristic**：第 1 回合在弃牌堆为空时浪费 `LiquidMemories`、不会用 `PrimalForce+`，拖到第 9 回合 0/80 战败；
+- **Stage2 PPO**：第 1 回合打出 0 费 `PrimalForce+` 将 3 张打击变成 24 伤 `GiantRock+` 直接秒杀小弟 → 扔 `FirePotion` → 0 费时开 `LiquidMemories` 在选牌弹窗精准捞回 `GiantRock+` 免费打出第 4 记巨石 → 第 5 回合 `Armaments` 精准选牌升级 `StoneArmor` → 第 6 回合吃满 `PaperPhrog` 易伤 42 伤收尾，仅净掉 10 血（52/80）拿下 Boss！
+
+---
+
+## S2.4 Stage 2 ONNX 模型包与后续阶段
+
+按 `dev` 选出的最佳模型（`stage2_ppo_sparse_s0`，`dev=92.9%`）已导出至 [`experiments/stage2_model_package/`](../experiments/stage2_model_package/manifest.json)：
+- **120 个真实 Stage 2 快照 PyTorch vs ONNX Runtime 对齐**：最大概率误差 `4.77e-7`，最大价值误差 `8.94e-7`，Top-1 / Top-3 排序一致率 **100.0%**；
+- **CPU 推理延迟**：P50 **0.153 ms**，P95 **0.214 ms**（比实机 150 ms 目标快 700 倍）。
+
+### 接下来（Stage 3 & Stage 4）
+1. **Stage 3 · 实机落地（M3）**：写 C# 只读 Mod + Avalonia 双平台置顶建议窗，加载 `stage2_model_package/model.onnx`，用 `test_cases.json` 验证 Python/C# 编码与 Top-3 排序 100% 一致；
+2. **Stage 4 · 整局爬塔（M4）**：开放选牌/跳过、地图路线、营火、商店与事件，再扩展到二三幕、其他角色、高进阶与信息集限时搜索。
