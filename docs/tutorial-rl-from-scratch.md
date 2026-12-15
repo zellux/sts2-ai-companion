@@ -1,4 +1,4 @@
-# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–5 / 共 7 阶段）
+# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–6 / 共 7 阶段）
 
 > 本文是整套 STS2 强化学习项目的演进式实战 Wiki。我们**假设底层的 STS2 战斗模拟器已经现成可用**，把整套工程拆成 4 个阶段，每完成一个阶段，都先讲清该阶段的**训练数据来源**与**模型技术栈**，再展开具体工程、Loss 函数、训练细节与实验结果。
 >
@@ -15,8 +15,8 @@
 | **Stage 3 · 实机落地（M3）** | **已完成 ✓** | .NET 11 + Avalonia 12 跨平台置顶小窗 + C# 只读 Mod + ONNX Runtime 1.32 CPU 推理；120 快照 Python↔C# 13 张张量与 Top-3 100% 对齐，端到端 P95 `0.226 ms`，完成 `osx-arm64` / `win-x64` 双端打包与断连重连联调。 |
 | **Stage 4 · 第一幕整局桥接** | **已完成 ✓** | 接入真实 `sts2-core::Run` 17 层整局流程（Neow/地图/奖励/营火/宝箱/商店/事件），固定规则宏观，同 140 盲测种子量化战斗策略 + 跨战斗省血与药水保留对第一幕通关率的真实影响（`7.1% → 35.7%`）。 |
 | **Stage 5 · 宏观决策 RL** | **已完成 ✓** | 训练 `MacroCandidateActorCritic`（196K 参数），按「选牌/跳过 → +路线与营火 → 全宏观」三档递增 + BC 预热 vs 纯从零 PPO 消融；第一幕盲测通关率从 `35.7%` 暴涨至 **`77.1%`（+41.4%）**，导出 784 KB Macro ONNX（P95 `0.124 ms`）。 |
-| **Stage 6 · 信息集限时搜索** | 下一步 | 基于 `Combat::determinize()`（仅用玩家可见信息采样可能世界，零作弊）实现限时前瞻搜索，独立报告纯策略 vs 策略+搜索的效果与延迟成本。 |
-| **Stage 7 · 规模化与多角色** | 待做（上体量） | 扩展到第二幕（Hive）与第三幕（Glory）三幕通关、高进阶（A1–A10）课程学习，以及 Silent / Defect / Necrobinder / Regent 全 5 角色大体量训练。 |
+| **Stage 6 · 三幕全流程打通** | **已完成 ✓** | 完整打通 Act 1（Overgrowth）→ Act 2（Hive）→ Act 3（Glory）→ `Victory` 全 51 层流程（0% 崩溃/截断，100 盲测仅 2.6 秒），建立 100 种子三幕基线漏斗并精准定位二幕死因。 |
+| **Stage 7 · 专项优化实验室** | 下一步（7A/7B/7C/7D） | 在同一套 100 三幕盲测种子上按节逐项做 A/B 提分：**7A 多幕战斗 RL（Hive+Glory）** → **7B 公平信息集搜索**（第一幕已验 Boss +11.4% / 整局 77.1%→86.4%）→ **7C `?` 事件语义编码** → **7D 高进阶与全 5 角色**。 |
 
 ---
 
@@ -796,6 +796,19 @@ Stage 3 不再重新训练权重，而是把训练阶段冻结的 `combat-v1` �
   - **已跑通**：铁甲战士 A0 第一幕整局端到端全通（77.1% 盲测通关率）；战斗内全 85 卡/126 遗物/48 药水/动态 `card_preview`/选牌弹窗均已建模；宏观上选牌、地图前瞻、营火、商店价格/打折与 Boss 感知均已编码。
   - **已知盲区**：① **`?` 问号事件尚未编码具体事件 ID 与选项效果**（当前只看选项下标，靠统计规律避开高风险第 0 项）；② 战斗 AI 暂无多步前瞻算棋（→ **Stage 6**）；③ 宏观策略只以打通 Act 1 为目标，二三幕长期发育、高进阶 A1–A10 与其他 4 角色尚未训练（→ **Stage 7**）；④ 实机 Avalonia 窗目前仅接战斗 ONNX，未接宏观 ONNX。
 
-### 接下来（Stages 6–7）
-1. **Stage 6 · 信息集限时搜索**：基于 `Combat::determinize()` 实现严格公平的限时前瞻搜索，独立量化胜率增益与延迟开销；
-2. **Stage 7 · 规模化与多角色（上体量）**：扩展到第二幕（Hive）+ 第三幕（Glory）全流程通关、高进阶（A1–A10）课程学习，以及 Silent / Defect / Necrobinder / Regent 多角色大体量训练。
+---
+
+# Stage 6 · 三幕全流程打通与瓶颈诊断（Act 1 → Act 2 → Act 3）
+
+- **端到端连通性（[`contracts/stage6_3act_seeds.json`](../contracts/stage6_3act_seeds.json) + [`python/sts2_rl/stage6/`](../python/sts2_rl/stage6/)）**：在 `sts2-core::Run` 上跑通完整 3 幕 51 层流程（`OVERGROWTH → HIVE → GLORY → The Architect Victory`），**0.0% 崩溃、0.0% 卡死、0.0% 截断**，100 盲测三幕仅需 2.6 秒，并导出 906 KB 三幕宏观 ONNX（[`experiments/stage6_3act_package/`](../experiments/stage6_3act_package/)）。
+- **100 盲测三幕基线漏斗（[`experiments/stage6_3act/summary.md`](../experiments/stage6_3act/summary.md)）**：
+  - Zero-Shot `Stage4 战斗 + 规则宏观`：Act 1 `33%` → Act 2 `1%` → **三幕 Victory `1%`**（均层 `18.59`，死因 A1/A2/A3 = `67/32/0`）
+  - Zero-Shot `Stage4 战斗 + Stage5 Act1 宏观`：Act 1 `69%` → Act 2 **`6%`** → **三幕 Victory `0%`**（均层 `24.79`，死因 `31/63/6`）
+  - Stage 6 `三幕宏观 RL (s1, 240K)`：Act 1 **`70%`** → Act 2 `5%` → **三幕 Victory `0%`**（均层 **`25.03`**，死因 **`30/65/5`**）
+- **核心死因诊断**：踏入 Act 2 的对局中 **93% 阵亡在第二幕 Hive**，精确锁定两大根因：① **战斗 ONNX 从未训过 Act 2/3 怪物与 Boss**（主要杀手：`THE_INSATIABLE_BOSS`、`BOWLBUGS_NORMAL`、`KAISER_CRAB_BOSS`、`CHOMPERS_NORMAL`、`ENTOMANCER_ELITE`）；② 进二幕时平均 **20.0 张牌里仅有 `0.5` 张升级牌 + `4.3` 张打击**。
+
+### 接下来（Stage 7 · 专项优化实验室：同 100 三幕种子逐项测 Δ 收益）
+- **7A · 多幕战斗 RL 专项微调（Act 1 + Act 2 Hive + Act 3 Glory）**：直接攻克 65% 二幕战死头号瓶颈；
+- **7B · 公平信息集限时搜索（`Combat::determinize`）**：核心引擎已在 [`python/sts2_rl/stage7_opt/infoset_search.py`](../python/sts2_rl/stage7_opt/infoset_search.py) 就绪（第一幕已实测 210 Boss 战 `74.3% → 85.7% [+11.4%]`、140 第一幕整局 `77.1% → 86.4% [+9.3%]`，[`experiments/stage7a_search/summary.md`](../experiments/stage7a_search/summary.md)），随后接入三幕测净增量与延迟成本；
+- **7C · `?` 问号事件语义编码**：补齐事件 ID 与选项效果特征；
+- **7D · 卡组发育精简 + 高进阶（A1–A10）与全 5 角色扩展**。
