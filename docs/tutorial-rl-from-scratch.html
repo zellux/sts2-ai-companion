@@ -1128,7 +1128,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–4 已完成 / 共 7 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–5 已完成 / 共 7 阶段</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1142,6 +1142,7 @@
       <button class="tab-pill" data-tab="stage2" type="button"><span class="tab-dot"></span>Stage 2 · 复杂战斗</button>
       <button class="tab-pill" data-tab="stage3" type="button"><span class="tab-dot"></span>Stage 3 · 实机落地</button>
       <button class="tab-pill" data-tab="stage4" type="button"><span class="tab-dot"></span>Stage 4 · 第一幕整局</button>
+      <button class="tab-pill" data-tab="stage5" type="button"><span class="tab-dot"></span>Stage 5 · 宏观 RL</button>
       <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
       <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
     </div>
@@ -1156,8 +1157,8 @@
       假设底层战斗模拟器已经就绪。这篇文章带你一步步把单场卡牌战斗建模成带严格动作掩码的 POMDP，建立可信基线与确定性回放，依次手写 REINFORCE、参照 MaskablePPO、手写 PyTorch PPO + GAE、做掉血惩罚消融，并最终导出毫秒级 ONNX 模型包。
     </p>
     <div class="hero-meta">
-      <span><strong>覆盖进度：</strong>Stage 1–4（初始战 → 全卡池/Boss → C# Avalonia 助手 → 第一幕整局闭环）</span>
-      <span><strong>阅读时间：</strong>约 40 分钟</span>
+      <span><strong>覆盖进度：</strong>Stage 1–5（战斗闭环 → 实机助手 → 第一幕整局 → 宏观 RL 77.1% 通关）</span>
+      <span><strong>阅读时间：</strong>约 45 分钟</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1175,8 +1176,8 @@
       <div class="kpi-label">Stage 2 盲测总胜率<br />含精英 92.7% / Boss 76.7%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val teal">35.7%</div>
-      <div class="kpi-label">Stage 4 第一幕整局通关率<br />140 盲测种子（5× 规则基线）</div>
+      <div class="kpi-val teal">77.1%</div>
+      <div class="kpi-label">Stage 5 第一幕整局通关率<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">0.226 ms</div>
@@ -1193,8 +1194,8 @@
       Assuming the combat simulator is ready, this hands-on Wiki walks step-by-step from modeling card combat as a masked POMDP to baselines, deterministic replay, REINFORCE gradient checks, MaskablePPO, custom PyTorch PPO + GAE, Embedding + DeepSets + Attention, reward ablations, and sub-millisecond ONNX inference.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–4 (Starter → Full Pool/Boss → C# Avalonia Overlay → Act 1 Full Run)</span>
-      <span><strong>Read time:</strong> ~40 min</span>
+      <span><strong>Progress:</strong> Stages 1–5 (Combat RL → Live Overlay → Act 1 Bridge → Macro RL 77.1% Clear)</span>
+      <span><strong>Read time:</strong> ~45 min</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1212,8 +1213,8 @@
       <div class="kpi-label">Stage 2 Blind Test Win Rate<br />Elites 92.7% · Bosses 76.7%</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val teal">35.7%</div>
-      <div class="kpi-label">Stage 4 Act 1 Clear Rate<br />140 blind runs (5× Heuristic)</div>
+      <div class="kpi-val teal">77.1%</div>
+      <div class="kpi-label">Stage 5 Act 1 Clear Rate<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-val">0.226 ms</div>
@@ -1280,19 +1281,20 @@
           <div class="stage-cta">进入 Stage 4 教程 →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage5">
           <div class="stage-head">
             <span class="stage-label">Stage 5</span>
-            <span class="stage-pill next">下一步</span>
+            <span class="stage-pill done">已完成 ✓</span>
           </div>
           <h4>宏观决策 RL：选牌、路线、营火、商店与事件</h4>
-          <p>训练 <code>MacroCandidateActorCritic</code>（PPO+GAE），按「选牌/跳过 → +路线与营火 → 全宏观」同 140 盲测种子逐项验证宏观 RL 带来的通关率提升，并导出 Macro ONNX 模型包。</p>
+          <p>训练 <code>MacroCandidateActorCritic</code>（196K 参数），按「选牌 → +路线/营火 → 全宏观」三档递增 + BC 预热 vs 纯从零 PPO 消融；第一幕盲测通关率从 35.7% 暴涨至 <strong>77.1%</strong>（+41.4%），并导出 784 KB Macro ONNX（0.12 ms）。</p>
+          <div class="stage-cta">进入 Stage 5 教程 →</div>
         </div>
 
         <div class="stage-card upcoming">
           <div class="stage-head">
             <span class="stage-label">Stage 6</span>
-            <span class="stage-pill">待做</span>
+            <span class="stage-pill next">下一步</span>
           </div>
           <h4>信息集限时搜索（Determinized Infoset Search）</h4>
           <p>基于 <code>Combat::determinize()</code>（仅用玩家可见信息采样可能世界，严格零作弊）实现限时前瞻搜索，独立报告纯策略 vs 策略+搜索的胜率提升与延迟开销。</p>
@@ -1331,20 +1333,20 @@
         </div>
       </div>
 
-      <h2 id="ch10"><span class="ch-num">Next · Stages 5–7</span>当前进度与仓库入口</h2>
+      <h2 id="ch10"><span class="ch-num">Next · Stages 6–7</span>当前进度与仓库入口</h2>
       <p>
-        现在我们已经完成 Stage 1–4（极简闭环 → 全卡池/Boss → C# Avalonia 实机助手 → 第一幕真实整局闭环与跨战斗桥接）。接下来将依次推进 Stage 5（宏观决策 RL）、Stage 6（信息集限时搜索）与 Stage 7（三幕/高进阶/多角色上体量）。
+        现在我们已经完成 Stage 1–5（战斗闭环 → 实机助手 → 第一幕整局 → 全宏观 RL 77.1% 第一幕盲测通关）。接下来是 Stage 6（公平信息集限时搜索）与 Stage 7（三幕通关 / A1–A10 高进阶 / 全 5 角色上体量）。
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1–4 的全部契约、训练代码、C# 桌面端、只读 Mod、整局评测与 ONNX 模型包均保存在本仓库中：</p>
+        <p style="margin-bottom:0;">Stage 1–5 的全部契约、训练代码、C# 桌面端、只读 Mod、宏观 RL 与双 ONNX 模型包均保存在本仓库中：</p>
         <div class="cta-links">
-          <span class="cta-chip">src/main.rs</span>
-          <span class="cta-chip">python/sts2_rl/stage4/eval_run.py</span>
-          <span class="cta-chip">experiments/stage4_fullrun/summary.md</span>
+          <span class="cta-chip">python/sts2_rl/stage5/model.py</span>
+          <span class="cta-chip">python/sts2_rl/stage5/train_macro.py</span>
+          <span class="cta-chip">experiments/stage5_macro/summary.md</span>
+          <span class="cta-chip">experiments/stage5_macro_package/</span>
           <span class="cta-chip">experiments/stage4_combat_package/</span>
           <span class="cta-chip">desktop/STS2Companion.App/</span>
-          <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
         </div>
       </div>
       </div>
@@ -1396,19 +1398,20 @@
           <div class="stage-cta">Open Stage 4 Guide →</div>
         </div>
 
-        <div class="stage-card upcoming">
+        <div class="stage-card done clickable" data-jump="stage5">
           <div class="stage-head">
             <span class="stage-label">Stage 5</span>
-            <span class="stage-pill next">Next</span>
+            <span class="stage-pill done">Completed ✓</span>
           </div>
           <h4>Macro Decision RL: Card Picks, Pathing, Rests, Shops &amp; Events</h4>
-          <p>Train <code>MacroCandidateActorCritic</code> (PPO+GAE) progressively — Card Rewards/Skip → +Map &amp; Rests → Full Macro — with same-seed paired tests on the exact same 140 blind seeds, plus Macro ONNX export.</p>
+          <p>Trained <code>MacroCandidateActorCritic</code> (196K params) across 3 progressive tiers + BC vs Scratch PPO ablation. Blind Act 1 clear rate jumped from 35.7% to <strong>77.1%</strong> (+41.4%), with 784 KB Macro ONNX (0.12 ms P95).</p>
+          <div class="stage-cta">Open Stage 5 Guide →</div>
         </div>
 
         <div class="stage-card upcoming">
           <div class="stage-head">
             <span class="stage-label">Stage 6</span>
-            <span class="stage-pill">Planned</span>
+            <span class="stage-pill next">Next</span>
           </div>
           <h4>Time-Budgeted Information-Set Search (Determinized Lookahead)</h4>
           <p>Use <code>Combat::determinize()</code> to sample possible worlds strictly from visible information (zero cheating), reporting pure-policy vs policy+search win-rate gains and latency costs separately.</p>
@@ -1447,20 +1450,20 @@
         </div>
       </div>
 
-      <h2 id="en-next"><span class="ch-num">Next · Stages 5–7</span>Current Status &amp; Repo Entry Points</h2>
+      <h2 id="en-next"><span class="ch-num">Next · Stages 6–7</span>Current Status &amp; Repo Entry Points</h2>
       <p>
-        Stages 1–4 are complete (Minimal Loop → Full Pool/Boss → C# Avalonia Live Overlay → Act 1 Full-Run Closed Loop). Next up are Stage 5 (Macro Decision RL), Stage 6 (Fair Information-Set Search), and Stage 7 (Multi-Act, Higher Ascensions &amp; Multi-Character Scaling).
+        Stages 1–5 are complete (Combat RL → Live Overlay → Act 1 Bridge → Full Macro RL reaching 77.1% blind Act 1 clear rate). Next up are Stage 6 (Fair Information-Set Search) and Stage 7 (Full 3-Act, A1–A10 Ascensions &amp; All 5 Characters Scaling).
       </p>
       <div class="cta-card" style="margin-top:1.4rem;">
         <h3>Reproduce &amp; Explore</h3>
-        <p style="margin-bottom:0;">All contracts, training code, C# desktop app, read-only Mod, full-run benchmarks, and ONNX packages live in this repository:</p>
+        <p style="margin-bottom:0;">All contracts, training code, C# desktop app, read-only Mod, Macro RL, and ONNX packages live in this repository:</p>
         <div class="cta-links">
-          <span class="cta-chip">src/main.rs</span>
-          <span class="cta-chip">python/sts2_rl/stage4/eval_run.py</span>
-          <span class="cta-chip">experiments/stage4_fullrun/summary.md</span>
+          <span class="cta-chip">python/sts2_rl/stage5/model.py</span>
+          <span class="cta-chip">python/sts2_rl/stage5/train_macro.py</span>
+          <span class="cta-chip">experiments/stage5_macro/summary.md</span>
+          <span class="cta-chip">experiments/stage5_macro_package/</span>
           <span class="cta-chip">experiments/stage4_combat_package/</span>
           <span class="cta-chip">desktop/STS2Companion.App/</span>
-          <span class="cta-chip">mod/STS2ReadOnlyExporter/</span>
         </div>
       </div>
       </div>
@@ -3345,6 +3348,151 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
       </section>
 
+      <!-- ==================== VIEW: STAGE 5 ==================== -->
+      <section class="wiki-view" data-view="stage5">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="stage5-overview"><span class="ch-num">Stage 5 · Overview</span>阶段五导读：把选牌、路线、营火、商店与事件全部交给 RL</h2>
+      <p>
+        Stage 4 用冻结的手工规则宏观跑出了 <strong>35.7%</strong> 的第一幕盲测通关率。在 Stage 5，我们保持底层战斗模型（Stage 4 冠军 ONNX `hp_penalty s2` + 药水保留）一字不变，把战斗外的所有宏观屏幕逐步交回强化学习——最终在完全相同的 <strong>140 个盲测种子</strong>上，把第一幕通关率推上了 <strong>77.1%（+41.4%！）</strong>，并发现了极其反直觉的「人类规则盲区」与「模仿学习过拟合陷阱」。
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Training Data · 宏观在线交互轨迹</div>
+          <h4>8 进程并行整局采样（~550 宏观步/秒 · 约 3,000 局实盘）</h4>
+          <ul>
+            <li><strong>宏观-战斗分层环境（<code>stage5/run_env.py</code>）</strong>：8 个并行线程在真实 <code>sts2-core::Run</code> 中自动用 <code>0.155 ms</code> ONNX 战斗模型打完每场战斗，每遇到目标宏观屏幕（<code>len(actions) &gt; 1</code>）才暂停交由宏观网络决策。</li>
+            <li><strong>三档递进开放（严格同种子对照）</strong>：<strong>Tier 1</strong> 仅开放战后选牌/跳过（<code>rewards</code>）→ <strong>Tier 2</strong> 加开地图路线与营火（<code>+map +rest_site</code>）→ <strong>Tier 3</strong> 开放全部战斗外屏幕（<code>ancient / rewards / map / rest_site / shop / event / card_select / bundles</code>）。</li>
+            <li><strong>奖励设计（防刷分、直指通关）</strong>：每爬升 1 新层给 <code>+0.03</code> 严格单调进度奖；通关第一幕给 <strong><code>+1.50 + 0.25·(hp/max_hp)</code></strong>；战败 <code>-1.00</code>；反复取消选牌给 <code>-0.02</code> 防循环。</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Model &amp; Algorithm · 宏观候选网络 + BC vs 纯从零 PPO 消融</div>
+          <h4>MacroCandidateActorCritic（196K 参数）+ 行为克隆消融</h4>
+          <ul>
+            <li><strong>网络架构（<code>stage5/model.py</code>）</strong>：复用 Stage 2 的卡牌/遗物/药水词表，遗物与药水做置换不变 DeepSets 池化，结合 135 维整局摘要（血量/金币/楼层/Boss 独热/牌库构成）与 <strong>Cross-Candidate Context</strong> 屏幕内横向对比所有合法宏观选项（如三选一卡牌 vs 跳过、不同地图路线前瞻、商店价位比），通过全部 6 项掩码/置换/梯度体检。</li>
+            <li><strong>BC 预热 vs 纯从零 PPO（<code>stage5/train_macro.py</code>）</strong>：同时验证「800 局规则专家轨迹行为克隆（BC）+ 软标签平滑 + PPO 微调」与「<strong>零模仿学习、纯从零 Scratch PPO</strong>」，结果非常震撼：纯从零 PPO 反而大幅超越 BC 预热（<strong>77.1% vs 68.6%</strong>）！</li>
+            <li><strong>Macro ONNX 导出</strong>：<code>experiments/stage5_macro_package/model.onnx</code> 仅 <strong>784 KB</strong>，120 个真实宏观快照 100% Top-3 对齐，CPU P95 仅 <strong><code>0.124 ms</code></strong>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s5-ch1"><span class="ch-num">Stage 5 · Section 01</span>140 盲测种子递进对照：从 35.7% 到 77.1%（+41.4%）</h2>
+      <p>
+        所有 6 组策略均共享完全冻结的 Stage 4 冠军 ONNX 战斗策略与完全相同的 140 个盲测种子（报告见 <code>experiments/stage5_macro/summary.md</code>）：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>宏观策略（同冻结战斗 ONNX · 140 盲测种子）</th><th class="num">Act 1 通关</th><th>Δ vs 规则宏观 (95% CI)</th><th class="num">均层</th><th class="num">进 Boss</th><th class="num">Boss 转化</th><th class="num">均精英</th><th class="num">选牌跳过</th><th class="num">营火回血</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 4 规则宏观基线 (<code>HeuristicMacroPolicy</code>)</td><td class="num">35.7% (50/140)</td><td>Baseline</td><td class="num">14.73</td><td class="num">70.7%</td><td class="num">50.5%</td><td class="num">0.93</td><td class="num">2.5%</td><td class="num">69.3%</td></tr>
+            <tr><td>Tier 1 · 仅开放选牌/跳过 RL (BC+PPO)</td><td class="num">36.4% (51/140)</td><td><code>+0.7%</code> [-5.7%, +7.1%]</td><td class="num">14.65</td><td class="num">69.3%</td><td class="num">52.6%</td><td class="num">0.96</td><td class="num">5.2%</td><td class="num">69.4%</td></tr>
+            <tr><td>Tier 2 · 选牌 + 路线 + 营火 RL (BC+PPO)</td><td class="num">41.4% (58/140)</td><td><code>+5.7%</code> [-2.9%, +14.3%]</td><td class="num">15.41</td><td class="num">77.1%</td><td class="num">53.7%</td><td class="num">0.83</td><td class="num">7.4%</td><td class="num">78.3%</td></tr>
+            <tr><td>Tier 3 · 全宏观 RL (BC+PPO s0)</td><td class="num">63.6% (89/140)</td><td><strong><code>+27.9%</code></strong> [+16.4%, +39.3%]</td><td class="num">16.32</td><td class="num">87.1%</td><td class="num">73.0%</td><td class="num">0.61</td><td class="num">3.6%</td><td class="num">75.5%</td></tr>
+            <tr><td>Tier 3 · 全宏观 RL (BC+PPO s1)</td><td class="num">68.6% (96/140)</td><td><strong><code>+32.9%</code></strong> [+22.9%, +42.9%]</td><td class="num">16.16</td><td class="num">87.9%</td><td class="num">78.0%</td><td class="num">0.62</td><td class="num">9.2%</td><td class="num">4.9%*</td></tr>
+            <tr class="highlight"><td><strong>Tier 3 · 全宏观 RL (纯从零 Scratch PPO)</strong></td><td class="num"><strong>77.1% (108/140)</strong></td><td><strong><code>+41.4%</code> [+31.4%, +51.4%]</strong></td><td class="num"><strong>16.69</strong></td><td class="num"><strong>93.6%</strong></td><td class="num"><strong>82.4%</strong></td><td class="num"><strong>0.59</strong></td><td class="num">0.0%</td><td class="num">100.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        按三大第一幕 Boss 拆解，<code>Scratch PPO</code> 全线大胜：<code>CEREMONIAL_BEAST_BOSS</code> 转化率 <code>53.3% → 79.5%</code>、<code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>，连 Stage 2 训练期从未见过的 <strong><code>VANTOM_BOSS</code> 转化率都从 <code>41.7%</code> 飙升至 <code>88.4%</code>（38/43）</strong>！
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="s5-ch2"><span class="ch-num">Stage 5 · Section 02</span>行为审计：RL 到底学到了什么碾压人类规则？（以及我们抓出的 1 个真实坑）</h2>
+      <p>
+        每当 RL 指标暴涨 +41% 时，第一反应绝不是庆祝，而是<strong>逐屏幕审计行为日志</strong>，确认到底是学出了真战术还是钻了模拟器漏洞。我们在 40 个盲测种子上对比了规则宏观 vs <code>BC+PPO s1</code> vs <code>Scratch PPO</code> 的真实选择分布，结果令人拍案叫绝——<strong>100% 合法硬实力</strong>：
+      </p>
+
+      <ul>
+        <li><strong>杀手锏 1 · 商店狂囤药水喂给 Boss 战（购药数 <code>6 → 68</code>，暴涨 11 倍！）</strong>：规则宏观执着于在商店删打击（<code>remove_card=24</code>），只买了 <code>6</code> 瓶药水，进 Boss 平均仅 <code>1.19</code> 瓶。而 <code>Scratch PPO</code> 发现：我们底层 Stage 2 战斗模型最擅长在 Boss 战里联动多瓶药水打出高爆发！于是 RL 主动多走 <strong>3× 商店（<code>20 → 63</code>）</strong> 并疯狂买便宜药水，带着 <strong><code>2.11</code> 瓶药水 + <code>76.0</code> 血</strong>进 Boss，直接把 Boss 转化率从 50.5% 轰到 <strong>82.4%</strong>！</li>
+        <li><strong>杀手锏 2 · 地图路线求稳控战损</strong>：减少硬刚精英（<code>36 → 25</code>）和无谓普通怪消耗（<code>240 → 208</code>），大幅增走营火（<code>89 → 124</code>）、商店（<code>20 → 63</code>）与 <code>?</code> 事件（<code>96 → 128</code>），把进 Boss 率从 70.7% 拉到 <strong>93.6%</strong>。</li>
+        <li><strong>杀手锏 3 · <code>?</code> 事件避坑与营火满血进 Boss</strong>：规则宏观在 <code>?</code> 事件里盲点第 0 项（<code>opt 0: 79 次</code>，常触发扣血/诅咒），<code>Scratch PPO</code> 彻底改选 <code>opt 1（103 次）</code> 避开战损，并在营火稳定回血保 76 HP 进 Boss。</li>
+        <li><strong>为什么纯从零 PPO（77.1%）反而赢了 BC 预热（63.6%–68.6%）？</strong> 在 Tier 1/2 中，12 轮硬标签 BC 把策略熵压死到 <code>0.05</code>，导致 PPO 被“困在人类规则的局部最优里”。哪怕加了软标签平滑，BC 先验依然拖慢了探索；反而是 <strong>Scratch PPO（初始熵 1.48）</strong> 毫无包袱，一口气发现了“多逛商店买药水 + 控血线”的全局最优解！</li>
+      </ul>
+
+      <div class="callout">
+        <strong>实战排错审计（为什么要看行为日志）：</strong>表中 <code>BC+PPO s1</code> 的营火回血率只有 <code>4.9%*</code>，审计日志一眼抓出它在营火反复点击 <code>SMITH → CancelSelect</code> 触发了防循环兜底退出（因此跳过升级也没回血）。相比之下，<strong><code>Scratch PPO</code> 全程零循环、零异常（124/124 干净回血、67 次商店正常结算）</strong>，因此我们只导出完全干净的 <code>Scratch PPO</code> 作为 Stage 5 正式 ONNX 模型包。
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s5-ch3"><span class="ch-num">Stage 5 · Section 03</span>Macro ONNX 导出验证（784 KB · 0.124 ms）</h2>
+      <p>
+        已通过 <code>python/sts2_rl/stage5/export_macro_onnx.py</code> 将 <code>Scratch PPO</code> 导出至 <code>experiments/stage5_macro_package/</code>（<code>model.onnx</code> 仅 <strong>784 KB</strong>，8 个结构化输入张量）：在 120 个真实宏观快照上，PyTorch vs ONNX Runtime 最大概率误差 <strong><code>3.28e-7</code></strong>、最大价值误差 <strong><code>7.15e-7</code></strong>、<strong>Top-1 / Top-3 100.0% 对齐</strong>，单线程 CPU 延迟 <strong>P50 <code>0.093 ms</code> / P95 <code>0.124 ms</code></strong>。
+      </p>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-stage5-overview"><span class="ch-num">Stage 5 · Overview</span>Handing Card Picks, Pathing, Rests, Shops &amp; Events to Macro RL</h2>
+      <p>
+        Holding the exact same frozen Stage 4 Champion ONNX combat policy (<code>hp_penalty s2</code> + Potion Conservation) constant, Stage 5 progressively hands out-of-combat screens to a learned <strong><code>MacroCandidateActorCritic</code></strong> (196K params). Across the exact same <strong>140 blind Act 1 seeds</strong>, blind clear rate more than doubles from <strong>35.7% → 77.1% (+41.4%)</strong>!
+      </p>
+
+      <div class="stage-brief">
+        <div class="brief-box data">
+          <div class="brief-kicker">Training Data · Vectorized Full-Run Macro Rollouts</div>
+          <h4>8-Worker Parallel Act 1 Runs (~550 macro steps/s)</h4>
+          <ul>
+            <li><strong>Hierarchical Environment (<code>stage5/run_env.py</code>):</strong> Automatically fights every combat using the <code>0.155 ms</code> ONNX combat policy and yields encoded macro states whenever hitting an open RL screen (<code>len(actions) &gt; 1</code>).</li>
+            <li><strong>3 Progressive Tiers (Same-Seed Controlled):</strong> <strong>Tier 1</strong> <code>rewards</code> only → <strong>Tier 2</strong> <code>rewards + map + rest_site</code> → <strong>Tier 3</strong> <code>full_macro</code> (all out-of-combat screens including <code>ancient</code>, <code>shop</code>, <code>event</code>, <code>card_select</code>, <code>bundles</code>).</li>
+            <li><strong>Anti-Exploit Reward:</strong> Strictly monotone <code>+0.03</code> per new floor climbed, <strong><code>+1.50 + 0.25·(hp/max_hp)</code></strong> on Act 1 clear, <code>-1.00</code> on defeat, and <code>-0.02</code> anti-loop penalty on cancel/deselect.</li>
+          </ul>
+        </div>
+
+        <div class="brief-box tech">
+          <div class="brief-kicker">Model &amp; Ablation · MacroCandidateActorCritic + BC vs Scratch PPO</div>
+          <h4>196K-Param Set-Candidate Macro Network + Behavioral Audit</h4>
+          <ul>
+            <li><strong>Architecture (<code>stage5/model.py</code>):</strong> Shared Card/Relic/Potion Embeddings, DeepSets relic/potion pooling, 135-dim run summary (including visible Act Boss one-hot &amp; deck multiset), and <strong>Cross-Candidate Context</strong> comparing all legal options on the screen. Passed all 6 masking/permutation/gradient invariants.</li>
+            <li><strong>BC Warm-Start vs Pure Scratch PPO:</strong> Tested both Behavioral Cloning (800 heuristic runs + masked label smoothing) + PPO and <strong>pure from-scratch PPO (zero imitation)</strong> — Scratch PPO won decisively (<strong>77.1% vs 68.6%</strong>) by escaping heuristic local optima!</li>
+            <li><strong>Macro ONNX Export:</strong> <code>experiments/stage5_macro_package/model.onnx</code> (<strong>784 KB</strong>), 100% Top-3 parity across 120 real macro snapshots, <strong>0.093 ms P50 / 0.124 ms P95</strong> on CPU.</li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s5-ch1"><span class="ch-num">Stage 5 · Section 01</span>140-Seed Blind Progressive Benchmark (35.7% → 77.1%)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Macro Policy (Same Frozen ONNX Combat · 140 Seeds)</th><th class="num">Act 1 Clear</th><th>Δ vs Heuristic (95% CI)</th><th class="num">Avg Flr</th><th class="num">Boss R</th><th class="num">Boss Conv</th><th class="num">Elites</th><th class="num">Skip</th><th class="num">Heal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 4 Baseline (<code>HeuristicMacroPolicy</code>)</td><td class="num">35.7% (50/140)</td><td>Baseline</td><td class="num">14.73</td><td class="num">70.7%</td><td class="num">50.5%</td><td class="num">0.93</td><td class="num">2.5%</td><td class="num">69.3%</td></tr>
+            <tr><td>Tier 1 · Rewards/Skip RL (BC+PPO)</td><td class="num">36.4% (51/140)</td><td><code>+0.7%</code> [-5.7%, +7.1%]</td><td class="num">14.65</td><td class="num">69.3%</td><td class="num">52.6%</td><td class="num">0.96</td><td class="num">5.2%</td><td class="num">69.4%</td></tr>
+            <tr><td>Tier 2 · Rewards+Map+Rest RL (BC+PPO)</td><td class="num">41.4% (58/140)</td><td><code>+5.7%</code> [-2.9%, +14.3%]</td><td class="num">15.41</td><td class="num">77.1%</td><td class="num">53.7%</td><td class="num">0.83</td><td class="num">7.4%</td><td class="num">78.3%</td></tr>
+            <tr><td>Tier 3 · Full Macro RL (BC+PPO s0)</td><td class="num">63.6% (89/140)</td><td><strong><code>+27.9%</code></strong> [+16.4%, +39.3%]</td><td class="num">16.32</td><td class="num">87.1%</td><td class="num">73.0%</td><td class="num">0.61</td><td class="num">3.6%</td><td class="num">75.5%</td></tr>
+            <tr><td>Tier 3 · Full Macro RL (BC+PPO s1)</td><td class="num">68.6% (96/140)</td><td><strong><code>+32.9%</code></strong> [+22.9%, +42.9%]</td><td class="num">16.16</td><td class="num">87.9%</td><td class="num">78.0%</td><td class="num">0.62</td><td class="num">9.2%</td><td class="num">4.9%*</td></tr>
+            <tr class="highlight"><td><strong>Tier 3 · Full Macro RL (Scratch PPO)</strong></td><td class="num"><strong>77.1% (108/140)</strong></td><td><strong><code>+41.4%</code> [+31.4%, +51.4%]</strong></td><td class="num"><strong>16.69</strong></td><td class="num"><strong>93.6%</strong></td><td class="num"><strong>82.4%</strong></td><td class="num"><strong>0.59</strong></td><td class="num">0.0%</td><td class="num">100.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Boss conversion jumped across all three Act 1 Bosses: <code>CEREMONIAL_BEAST_BOSS</code> <code>53.3% → 79.5%</code>, <code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>, and the unseen <strong><code>VANTOM_BOSS</code> <code>41.7% → 88.4%</code> (38/43)</strong>!
+      </p>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s5-ch2"><span class="ch-num">Stage 5 · Section 02</span>Behavioral Audit: What Did Macro RL Discover?</h2>
+      <ul>
+        <li><strong>Shop Potion Economy (<code>buy_potion: 6 → 68</code>, 11× more!):</strong> Rather than spending gold on Strike removals, Scratch PPO visits 3× more Shops (<code>20 → 63</code>) and stocks up on cheap potions — entering the Act 1 Boss at <strong>76.0 HP with 2.11 potions</strong> (vs 62.3 HP &amp; 1.08 potions), unlocking massive synergy with our Stage 2 combat model!</li>
+        <li><strong>Attrition-Aware Routing &amp; Safe Events:</strong> Trades risky Elites (<code>36 → 25</code>) for Rest Sites (<code>89 → 124</code>), Shops, and safer <code>?</code> Event options (<code>opt 1</code> instead of naive <code>opt 0</code>), pushing Boss Reach from 70.7% → <strong>93.6%</strong>.</li>
+        <li><strong>Why Scratch PPO Beat BC+PPO (and Real Bug Caught):</strong> Hard BC crushed policy entropy to <code>0.05</code>, trapping Tier 1/2 near heuristic local optima. Moreover, our behavioral audit caught <code>BC+PPO s1</code> oscillating <code>SMITH ↔ CancelSelect</code> at Rest Sites, whereas <strong>Scratch PPO had zero loops</strong> and was cleanly exported to <code>experiments/stage5_macro_package/</code> (784 KB, 100% Top-3 parity, <strong>0.124 ms P95</strong>).</li>
+      </ul>
+      </div>
+      </section>
+
       <!-- ==================== VIEW: PLAYBOOK ==================== -->
       <section class="wiki-view" data-view="playbook">
       <div class="lang-pane" data-lang="zh">
@@ -3693,7 +3841,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–4 已完成 / 共 7 阶段",
+        topStatus: "Wiki · Stage 1–5 已完成 / 共 7 阶段",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -3707,6 +3855,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           { id: "stage2", label: "Stage 2 · 复杂战斗" },
           { id: "stage3", label: "Stage 3 · 实机落地" },
           { id: "stage4", label: "Stage 4 · 第一幕整局" },
+          { id: "stage5", label: "Stage 5 · 宏观 RL" },
           { id: "playbook", label: "RL 工程实战手册" },
           { id: "glossary", label: "术语速查表" },
         ],
@@ -3759,7 +3908,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–4 Done / 7 Total",
+        topStatus: "Wiki · Stages 1–5 Done / 7 Total",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -3773,6 +3922,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           { id: "stage2", label: "Stage 2 · Complex Combat" },
           { id: "stage3", label: "Stage 3 · Live Companion" },
           { id: "stage4", label: "Stage 4 · Act 1 Full-Run" },
+          { id: "stage5", label: "Stage 5 · Macro RL" },
           { id: "playbook", label: "RL Playbook" },
           { id: "glossary", label: "Glossary" },
         ],
@@ -4385,6 +4535,9 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       "Run::accepts": { type: "rl",
         zh: { cat: "引擎安全过滤", title: "Run::accepts（合法动作预检）", desc: "sts2-core 提供的零副作用动作预检：提前过滤尚未移植的极罕见事件/遗物选项，确保整局模拟 0 崩溃、0 截断。" },
         en: { cat: "Engine Safety Filter", title: "Run::accepts (Action Prefilter)", desc: "Zero-side-effect pre-check in sts2-core that filters unported edge-case options, ensuring 0% stopped and 0% truncated full runs." } },
+      "Behavioral Cloning": { type: "rl",
+        zh: { cat: "模仿学习", title: "Behavioral Cloning（行为克隆 / BC 预热）", desc: "用专家/规则轨迹做监督学习初始化策略网络。能加速起步，但如果交叉熵过拟合把熵压得太低，反而会让 PPO 困在人类规则的局部最优里。" },
+        en: { cat: "Imitation Learning", title: "Behavioral Cloning (BC Warm-Start)", desc: "Supervised pretraining on heuristic/expert trajectories. Speeds up early learning, but over-sharp logits can trap PPO near suboptimal heuristic policies." } },
     };
 
     const tipEl = document.createElement("div");

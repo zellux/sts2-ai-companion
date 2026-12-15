@@ -1,4 +1,4 @@
-# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–4 / 共 7 阶段）
+# 手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI（Wiki · Stage 1–5 / 共 7 阶段）
 
 > 本文是整套 STS2 强化学习项目的演进式实战 Wiki。我们**假设底层的 STS2 战斗模拟器已经现成可用**，把整套工程拆成 4 个阶段，每完成一个阶段，都先讲清该阶段的**训练数据来源**与**模型技术栈**，再展开具体工程、Loss 函数、训练细节与实验结果。
 >
@@ -14,8 +14,8 @@
 | **Stage 2 · 复杂战斗** | **已完成 ✓** | 开放全部 85 张铁甲战士单人卡牌（含升级）、126 件遗物、48 种药水、随机残血开局、战斗内选牌弹窗（`Choice`）与第一幕全部 22 个遭遇（含精英与 Boss）；模型升级为 Embedding + DeepSets + 敌人多头自注意力（`SetCandidateActorCritic`，344K 参数）。 |
 | **Stage 3 · 实机落地（M3）** | **已完成 ✓** | .NET 11 + Avalonia 12 跨平台置顶小窗 + C# 只读 Mod + ONNX Runtime 1.32 CPU 推理；120 快照 Python↔C# 13 张张量与 Top-3 100% 对齐，端到端 P95 `0.226 ms`，完成 `osx-arm64` / `win-x64` 双端打包与断连重连联调。 |
 | **Stage 4 · 第一幕整局桥接** | **已完成 ✓** | 接入真实 `sts2-core::Run` 17 层整局流程（Neow/地图/奖励/营火/宝箱/商店/事件），固定规则宏观，同 140 盲测种子量化战斗策略 + 跨战斗省血与药水保留对第一幕通关率的真实影响（`7.1% → 35.7%`）。 |
-| **Stage 5 · 宏观决策 RL** | 下一步 | 训练 `MacroCandidateActorCritic`（PPO+GAE），按「选牌/跳过 → +路线与营火 → 全宏观」在相同 140 盲测种子上逐项对照，并导出 Macro ONNX 模型包。 |
-| **Stage 6 · 信息集限时搜索** | 待做 | 基于 `Combat::determinize()`（仅用玩家可见信息采样可能世界，零作弊）实现限时前瞻搜索，独立报告纯策略 vs 策略+搜索的效果与延迟成本。 |
+| **Stage 5 · 宏观决策 RL** | **已完成 ✓** | 训练 `MacroCandidateActorCritic`（196K 参数），按「选牌/跳过 → +路线与营火 → 全宏观」三档递增 + BC 预热 vs 纯从零 PPO 消融；第一幕盲测通关率从 `35.7%` 暴涨至 **`77.1%`（+41.4%）**，导出 784 KB Macro ONNX（P95 `0.124 ms`）。 |
+| **Stage 6 · 信息集限时搜索** | 下一步 | 基于 `Combat::determinize()`（仅用玩家可见信息采样可能世界，零作弊）实现限时前瞻搜索，独立报告纯策略 vs 策略+搜索的效果与延迟成本。 |
 | **Stage 7 · 规模化与多角色** | 待做（上体量） | 扩展到第二幕（Hive）与第三幕（Glory）三幕通关、高进阶（A1–A10）课程学习，以及 Silent / Defect / Necrobinder / Regent 全 5 角色大体量训练。 |
 
 ---
@@ -775,7 +775,24 @@ Stage 3 不再重新训练权重，而是把训练阶段冻结的 `combat-v1` �
     - 按 Boss 转化率：`THE_KIN_BOSS` 57.6%、`CEREMONIAL_BEAST_BOSS` 53.3%、未见 Boss `VANTOM_BOSS` 41.7%
 - **整局冠军 ONNX 导出**：已将 `stage2_ppo_hp_penalty/seed_2/best.pt` 导出至 [`experiments/stage4_combat_package/`](../experiments/stage4_combat_package/)（120 快照 Top-3 100% 对齐，CPU P95 `0.210 ms`，跑完 140 整局仅需 2.2 秒）。
 
-### 接下来（Stages 5–7）
-1. **Stage 5 · 宏观决策 RL**：训练 `MacroCandidateActorCritic`（PPO+GAE），按「选牌/跳过 → +路线与营火 → 全宏观」同 140 盲测种子逐项验证宏观 RL 带来的通关率提升，并导出 Macro ONNX 模型包；
-2. **Stage 6 · 信息集限时搜索**：基于 `Combat::determinize()` 实现严格公平的限时前瞻搜索，独立量化胜率增益与延迟开销；
-3. **Stage 7 · 规模化与多角色（上体量）**：扩展到第二幕（Hive）+ 第三幕（Glory）全流程通关、高进阶（A1–A10）课程学习，以及 Silent / Defect / Necrobinder / Regent 多角色大体量训练。
+---
+
+# Stage 5 · 宏观决策 RL：选牌、路线、营火、商店与事件（35.7% → 77.1%）
+
+## Stage 5 导读：数据流与算法架构
+- **分层整局环境（[`python/sts2_rl/stage5/run_env.py`](../python/sts2_rl/stage5/run_env.py)）**：8 进程并行在真实 `sts2-core::Run` 中运行，战斗房全部使用冻结的 Stage 4 冠军 ONNX 策略（`hp_penalty s2` + 药水保留，0.155 ms），吞吐约 **550 宏观决策/秒**。
+- **网络架构（[`python/sts2_rl/stage5/model.py`](../python/sts2_rl/stage5/model.py)）**：`MacroCandidateActorCritic`（195,618 参数）——卡牌/遗物/药水 Embedding + 遗物/药水 DeepSets + 135 维整局摘要（含可见 Boss 独热与牌库构成）+ Cross-Candidate Context 横向对比同屏候选；训练前通过全部 6 项掩码/置换/梯度不变性校验。
+- **三档递进 + BC vs 纯从零 PPO 消融（140 盲测种子，[`experiments/stage5_macro/summary.md`](../experiments/stage5_macro/summary.md)）**：
+  - Stage 4 规则宏观基线：**35.7%**（50/140，进 Boss 70.7%，Boss 转化 50.5%）
+  - Tier 1 仅选牌/跳过 RL（BC+PPO）：**36.4%**（`+0.7%`）
+  - Tier 2 选牌+路线+营火 RL（BC+PPO）：**41.4%**（`+5.7%`，进 Boss 77.1%）
+  - Tier 3 全宏观 RL（BC+PPO s0 / s1）：**63.6% / 68.6%**（`+27.9% / +32.9%`）
+  - **Tier 3 全宏观 RL（纯从零 Scratch PPO）**：**77.1%**（108/140，**`+41.4%` CI `[+31.4%, +51.4%]`**，均层 **16.69**，进 Boss **93.6%**，Boss 转化 **82.4%**，其中未见 Boss `VANTOM_BOSS` 转化率高达 **88.4%**！）
+- **行为审计核心发现**：
+  1. **商店狂囤药水（购药 6 → 68，11×）**：主动多走 3× 商店买药水，带着 **76.0 血 + 2.11 瓶药水**进 Boss 喂给战斗模型；
+  2. **路线控战损 + 安全 `?` 事件**：减少硬刚精英，增走营火/商店，事件改选安全项；
+  3. **真实排错**：纯从零 PPO 避免了 BC 预热把熵压死陷入规则局部最优的问题，且审计发现 `BC+PPO s1` 存在营火 `SMITH ↔ CancelSelect` 取消循环，而 `Scratch PPO` 全程零循环，已干净导出至 [`experiments/stage5_macro_package/`](../experiments/stage5_macro_package/)（784 KB，120 快照 Top-3 100% 对齐，CPU P95 `0.124 ms`）。
+
+### 接下来（Stages 6–7）
+1. **Stage 6 · 信息集限时搜索**：基于 `Combat::determinize()` 实现严格公平的限时前瞻搜索，独立量化胜率增益与延迟开销；
+2. **Stage 7 · 规模化与多角色（上体量）**：扩展到第二幕（Hive）+ 第三幕（Glory）全流程通关、高进阶（A1–A10）课程学习，以及 Silent / Defect / Necrobinder / Regent 多角色大体量训练。
