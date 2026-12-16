@@ -6271,6 +6271,32 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
       <p>这条实验线记录铁甲战士 A0 的整局训练。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
 
+      <h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
+      <h3>同一局面，两种输出</h3>
+      <p>模拟器先列出当前合法动作。战斗里，打哪张牌、选哪个目标都可以是不同候选。到了奖励界面，领取某件遗物才会出现在这一步的候选里。牌的抽取效果由模拟器结算。</p>
+      <p>例如在营火，<strong>策略头</strong>可以给休息 30%、锻造 70%。训练时按这个分布抽一次，执行一个动作后重新观察。与此同时，<strong>价值头</strong>可能输出 <code>V(s)=5%</code>，表示从这个局面继续按当前策略玩，预计整局通关的概率。这个预期已经考虑了策略可能选择休息，也可能选择锻造。执行休息后，下一次推理会根据回血后的新局面重新估值。</p>
+
+      <h3>先算回报，再算这一步比预期好多少</h3>
+      <p>每步都会收到环境奖励。本实验里只有最后三幕胜利才给 <code>1</code>，其他步给 <code>0</code>。因为 <code>γ=1</code>，完整胜局中每一步往后累计的回报 <code>G</code> 都是 <code>1</code>，完整败局中都是 <code>0</code>。如果给过幕或爬层额外奖励，模型就会同时优化这些中间目标。当前用过幕和楼层做诊断，继续用三幕胜利定义训练奖励。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>营火抽到休息后，两种可能的整局结果</caption>
+          <thead><tr><th scope="col">整局结果</th><th scope="col">当时的价值估计</th><th scope="col">回报 G</th><th scope="col">原始优势 G − V(s)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">通关</th><td class="num">0.05</td><td class="num">1</td><td class="num">+0.95</td></tr>
+            <tr><th scope="row">失败</th><td class="num">0.05</td><td class="num">0</td><td class="num">−0.05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>+0.95</code> 表示这条抽到休息的轨迹比预期好很多。要判断休息相对锻造的效果，需要在相似局面里多次尝试并观察长期结果。</p>
+
+      <h3>游戏时间线和神经网络是两条路径</h3>
+      <ol>
+        <li><strong>沿游戏时间线算回报。</strong> 采集时保存每步的局面、动作、旧策略概率、价值估计和环境奖励。等一批整局结束后，算出每一步的回报和优势。到步数上限时，使用最后可见局面的价值估计补上后续回报。</li>
+        <li><strong>沿神经网络传梯度。</strong> 把保存的局面重新送进模型。PPO 比较同一动作的新旧概率，并通过裁剪限制单批样本推动策略的幅度。策略损失和价值预测损失的梯度都能传回共享 Transformer。优势越大，原始样本信号通常越强，最终更新还取决于整批样本、裁剪和学习率。</li>
+      </ol>
+      <p>7E 战斗和 7F 宏观教师也用 PPO。7E 在单场战斗中学习，结算考虑胜负和血量。7F 固定战斗策略，训练跨三幕的宏观决策，并加入过幕和营火等奖励。共享 Transformer 用一次完整局的终局结果训练两类决策。</p>
+
       <h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
       <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
       <p>学生 0/8 通关，采样为每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。CUDA 恢复与连续运行的检查点逐张量一致。另一次教师回放在 <code>S6TR100</code> 通关，前 507 步奖励为 0，最后一步为 1。学生模型的 ONNX 导出与一致性验证待做。 <a href="../experiments/terminal_10m/summary.md">冒烟报告与复现命令</a></p>
@@ -6294,6 +6320,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>扩大到 512 局完整示范，按训练种子生成地图、奖励和遇敌，并把其中 6 局通关示范的动作损失加权到 4 倍。随后三轮 PPO 各采 64 局，分别赢了 4、0、1 局。第一轮检查点按策略采样在开发集赢了 3/60，冻结后在原 Stage 6 盲测打进三幕 36/100，通关 0/100。一次独立的 256 局 PPO 更新在训练时赢了 5 局，更新后在开发集用最高概率动作赢了 1/60，按策略采样为 0/60。</p>
       <p>第一条绝对目标是铁甲战士 A0 从 Overgrowth 打完三幕，在新锁定的 100 局里至少通关 20 局。先在开发集跟踪进度，再冻结检查点、动作选择方式和采样种子。新保留集尚未启用。 <a href="../experiments/terminal_10m/a0_ppo_progress.md">采样方式、逐轮结果与复现命令</a></p>
 
+      <h2 id="transformer-act3-next">下一步实验：三幕 Boss 转化率</h2>
+      <p>用原采集检查点复跑 256 个训练种子，逐局结果与原记录一致。其中 <strong>75 局进三幕、55 局见到三幕 Boss、5 局通关</strong>。70 场三幕失败里，50 场发生在 Boss 战，12 场在普通战斗，8 场在精英战。通关局首见三幕 Boss 时平均带 2.6 瓶药水、25.8 张牌，倒在 Boss 的局为 1.74 瓶、30.3 张。这组差异可以指导排查，样本本身只能说明相关性。 <a href="../experiments/terminal_10m/a0_act3_replay.json">训练轨迹复跑统计</a></p>
+      <p>下一轮先还原同一批训练局的 Boss 进场局面，固定卡组、血量、药水和模拟器状态，只在进场后比较同一检查点的最高概率出牌与按策略采样。用配对结果看临场决策能改善多少，再决定优先加强 Boss 战样本，还是改善进场准备。完整局开发集同时跟踪 Boss 到达率、到达后的通关率和三幕总通关率，训练奖励仍为最终胜利给 1。</p>
+
       <h2 id="transformer-self-pretraining">自主预热研究</h2>
       <p>达到 A0 阶段目标后，再考虑从随机权重出发，用模型自己采集的轨迹做预热，例如预测下一步可见局面。输入保留可见游戏字段和合法动作，移除人工卡组评价特征。整局 PPO 继续只用三幕胜利奖励，并在相同开发集和模拟步数预算下与行为克隆基线比较。</p>
       </div>
@@ -6301,6 +6331,32 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="lang-pane" data-lang="en">
       <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
       <p>This track follows full-run Ironclad A0 training. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
+
+      <h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
+      <h3>One observation, two outputs</h3>
+      <p>The simulator lists the legal actions for the current decision. A card and its target form a combat candidate. Taking a particular relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.</p>
+      <p>At a campfire, the <strong>policy head</strong> might assign 30% to Rest and 70% to Smith. During training, the agent samples one action, executes it and observes again. In the same forward pass, the <strong>value head</strong> might output <code>V(s)=5%</code>, the estimated chance of winning from this state while following the current policy. That estimate already accounts for the chance of choosing either action. After Rest, the next forward pass values the new state with the updated HP.</p>
+
+      <h3>Calculate the return and compare it with the prediction</h3>
+      <p>The simulator emits a reward at every step. In this experiment the final three-act Victory pays <code>1</code>, and every other step pays <code>0</code>. With <code>γ=1</code>, every decision in a completed winning run has return <code>G=1</code> and every decision in a completed loss has <code>G=0</code>. Giving rewards for floors or act clears would also make those outcomes part of the objective. Here we track them for diagnosis and train on the final Victory reward.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Two possible run outcomes after sampling Rest</caption>
+          <thead><tr><th scope="col">Run outcome</th><th scope="col">Original value estimate</th><th scope="col">Return G</th><th scope="col">Raw advantage G − V(s)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Victory</th><td class="num">0.05</td><td class="num">1</td><td class="num">+0.95</td></tr>
+            <tr><th scope="row">Loss</th><td class="num">0.05</td><td class="num">0</td><td class="num">−0.05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>+0.95</code> means the run that sampled Rest turned out much better than expected. Estimating the effect of Rest relative to Smith requires trying both in many similar situations and observing their long-run outcomes.</p>
+
+      <h3>The game timeline and the network are two separate paths</h3>
+      <ol>
+        <li><strong>Calculate returns along the game timeline.</strong> Save each observation, action, old action probability, value estimate and environment reward. After a batch of runs ends, compute per-step returns and advantages. At a live step cap, estimate the remaining return from the final visible observation.</li>
+        <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
+      </ol>
+      <p>Both the 7E combat and 7F macro teachers also used PPO. 7E trained on individual fights with rewards based on the outcome and HP. 7F held the combat policy fixed and trained three-act macro decisions with additional rewards for act clears and choices such as campfire actions. The shared Transformer trains both kinds of decision from the outcome of a full run.</p>
 
       <h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
       <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
@@ -6324,6 +6380,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-transformer-a0-milestone"><span class="ch-num">2026-12-15</span>Terminal PPO and the 20% A0 Victory Line</h2>
       <p>We expanded cloning to 512 full runs with seed-generated maps, rewards and encounters. Decisions in the six winning demonstrations received four times the policy-loss weight. Three 64-run PPO updates collected four, zero and one Victories. The sampled policy after update one won 3/60 on dev. The frozen checkpoint entered Act 3 on 36/100 of the original Stage 6 blind seeds and won 0/100. A separate 256-run PPO update collected five training Victories and then won 1/60 greedy and 0/60 sampled on dev.</p>
       <p>The first absolute target is 20 three-act Victories in 100 newly locked runs on Ironclad A0 starting in Overgrowth. Track progress on dev, then freeze the checkpoint, action rule and sampling seed. The fresh holdout remains unevaluated. <a href="../experiments/terminal_10m/a0_ppo_progress.md">Data collection, trial results and reproduction commands</a></p>
+
+      <h2 id="en-transformer-act3-next">Next Experiment · Converting Act 3 Boss Arrivals</h2>
+      <p>Replaying 256 training seeds from the original collection checkpoint reproduced every episode summary. <strong>75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.</strong> Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. <a href="../experiments/terminal_10m/a0_act3_replay.json">Training rollout replay results</a></p>
+      <p>First, recreate the same Boss entries from training runs, holding the deck, HP, potions and simulator state fixed. From that point, compare greedy actions against sampled actions from the same checkpoint. The paired comparison can show how much action selection at the Boss changes conversion and guide whether to prioritize Boss combat samples or arrival preparation. On full dev runs, track Boss arrival rate, Victory conditional on arrival and overall three-act Victory. The training reward stays at 1 for final Victory.</p>
 
       <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
       <p>After the A0 milestone, a future experiment can start from random weights and pretrain on trajectories generated by the agent, for example by predicting the next visible state. It uses visible game fields and legal actions, excluding handcrafted deck-quality features. Full-run PPO still uses only the Victory reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.</p>

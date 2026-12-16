@@ -940,6 +940,32 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 This track follows a single 10,350,914-parameter Transformer across Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
+## From One Forward Pass to a Full-Run PPO Update
+
+### One observation, two outputs
+
+The simulator lists the legal actions for each decision. A specific card and its target form a combat candidate. Taking a relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.
+
+At a campfire, the **policy head** might assign 30% to Rest and 70% to Smith. During training, the agent samples one action and observes the new state after executing it. In the same forward pass, the **value head** might output `V(s)=5%`, the estimated chance of winning from this state under the current policy. This estimate already accounts for the probability of choosing either action. After Rest, the next forward pass estimates the value of the new state with updated HP.
+
+### Calculate the return and compare it with the prediction
+
+The simulator emits a reward at each step. Here a three-act Victory pays `1`, and the other steps pay `0`. With `gamma=1`, every decision in a completed winning run has return `G=1`, and every decision in a completed loss has `G=0`. Adding rewards for floors or act clears would also put those outcomes into the objective. In this experiment they serve as diagnostic measurements, and the final Victory defines the training reward.
+
+| Run outcome after sampling Rest | Original value estimate | Return G | Raw advantage G − V(s) |
+| --- | ---: | ---: | ---: |
+| Victory | 0.05 | 1 | +0.95 |
+| Loss | 0.05 | 0 | −0.05 |
+
+The positive advantage means the run that sampled Rest turned out much better than expected. Estimating how Rest compares with Smith requires many attempts in similar situations.
+
+### Follow the game timeline and backpropagate through the network
+
+1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
+2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
+
+Both teachers also used PPO. 7E trained individual fights using the outcome and HP to compute rewards. 7F froze the combat policy and trained macro decisions across full runs with additional rewards for act clears and actions such as campfire choices. The shared Transformer trains both decision types from the outcome of the full run.
+
 ## Terminal-reward Transformer v1
 
 On December 15, 2026, the 7E combat and 7F macro teachers supplied 16 runs on Stage 6 training seeds. Behavior cloning preceded two PPO updates on eight student runs. Only explicit Victory pays 1, with `gamma=1` and zero reward on all other steps. Returns carry across fights, and a live step limit bootstraps from the last visible decision. A simulator stop without an actionable observation leaves the unfinished PPO trajectory without a usable target.
@@ -963,6 +989,12 @@ The greedy policy won on `S6DEV48`. The sampled policy used one policy RNG seed 
 A 512-run behavior-cloning continuation used seed-generated maps, rewards and encounters. Its six winning demonstrations received four times the policy-loss weight. Three 64-run PPO updates collected four, zero and one Victories. The first checkpoint won 3/60 when sampled on dev. The frozen checkpoint entered Act 3 on 36/100 of the original Stage 6 blind seeds and won 0/100. A separate 256-run PPO update collected five training Victories and then won 1/60 greedy and 0/60 sampled on dev.
 
 The first absolute milestone is **20 three-act Victories in 100 newly locked runs** on Ironclad A0 starting in Overgrowth. Development runs track progress. The checkpoint, decision rule and sampling seed are frozen before evaluation, and the fresh holdout remains unevaluated. [Trial results and reproduction commands](../experiments/terminal_10m/a0_ppo_progress.md).
+
+## Next Experiment for Act 3 Boss Conversion
+
+A read-only replay of all 256 training runs from the original collection checkpoint reproduced every episode summary. **75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.** Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. [Training rollout replay results](../experiments/terminal_10m/a0_act3_replay.json).
+
+First, recreate the same Boss entries from training runs, holding deck, HP, potions and simulator state fixed. Compare greedy and sampled actions from the same checkpoint after entry. Use the paired results to estimate how much Boss action selection can improve conversion and to choose between collecting more Boss combat samples and improving arrival preparation. On full dev runs, track Boss arrival rate, Victory conditional on arrival and overall Victory. The training reward stays at 1 for final Victory.
 
 ## Pretraining from the Agent's Own Runs
 

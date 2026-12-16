@@ -26,6 +26,12 @@ The sampled checkpoint after PPO update 1 had the most dev Victories. Its weight
 
 The first milestone is **at least 20 three-act Victories in 100 runs** on the fresh [A0 holdout](../../contracts/terminal_10m_a0_milestone.json). It uses the same Ironclad A0 and Overgrowth start. Freeze checkpoint, action rule and sampling seed before opening the holdout. The holdout remains unevaluated after this pilot. The development results show an early baseline and finite PPO trials, with a substantial gap to the milestone.
 
+## Act 3 replay audit
+
+The Act 3 audit reloaded the checkpoint and sampling RNG used to collect the 256-run batch, then replayed `S6TR10000–10255` with 16 bridge workers. Each episode summary matched its original record. The audit counted the first Act 3 Boss entry from the visible combat room and the ending room from the last live observation. The replay kept the original weights fixed.
+
+Of 75 runs entering Act 3, 55 reached a Boss and five won. The other runs ended at a Boss (50), normal enemy (12) or Elite (8). The five winning runs entered their first Act 3 Boss with averages of 2.6 potions and 25.8 cards. The corresponding averages for the 50 Boss losses were 1.74 potions and 30.34 cards. The groups reflect outcomes from the same policy and differ in other features as well. [Replay counts, entry measurements and checkpoint hash](a0_act3_replay.json).
+
 ## Reproduction
 
 Use the 256-run BC initialization from the [previous experiment](summary.md#behavior-cloning-dev-baseline).
