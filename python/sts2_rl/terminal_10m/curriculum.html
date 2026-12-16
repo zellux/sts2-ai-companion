@@ -25,6 +25,12 @@ h2{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;align-items:cente
 article{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:14px 0}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin:14px 0}
 .grid2 article{margin:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc}
+.mini-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
+.mini-title{font-weight:700;font-size:13.5px;color:var(--ink)}
+.mini-meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.mini svg{min-width:260px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -79,21 +85,20 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 </article>
 
 <article>
-  <h2>
-    <span>2. 固定里程碑 · Boss 到达 / 击败率</span>
-    <span id="boss-badges"></span>
-  </h2>
+  <div class="toolbar">
+    <h2 style="margin:0">
+      <span>2. 固定里程碑 · Boss 到达 / 击败与通关率（自适应纵轴看斜率）</span>
+      <span id="boss-badges"></span>
+    </h2>
+    <div>
+      <button id="btn-boss-auto" class="active">自适应纵轴（看斜率）</button>
+      <button id="btn-boss-full">统一 0–100% 纵轴</button>
+    </div>
+  </div>
   <div class="muted" style="font-size:13px;margin-bottom:6px">
-    课程目标会变动，但 Boss 里程碑固定不变，用来跨轮次衡量真实战力是否持续提升（均为更新前的训练局）。
+    6 个固定里程碑拆成独立小图并自动放大纵轴区间，叠加<b>5 轮移动平均（实线）</b>与<b>线性趋势线（虚线）</b>，直接看出每个节点是在上升、横盘还是回落（均为更新前训练局）。
   </div>
-  <div class="legend">
-    <span><i class="dot" style="background:var(--teal)"></i>一幕 Boss 到达率 (%)</span>
-    <span><i class="dot" style="background:var(--orange)"></i>一幕 Boss 击败率 (%)</span>
-    <span><i class="dot" style="background:var(--blue)"></i>二幕 Boss 到达率 (%)</span>
-    <span><i class="dot" style="background:var(--purple)"></i>二幕 Boss 击败率 (%)</span>
-    <span><i class="dash" style="border-color:var(--teal)"></i>粗线为 5 轮移动平均</span>
-  </div>
-  <section class="scroll" id="boss-chart"></section>
+  <div class="grid3" id="boss-grid"></div>
 </article>
 
 <div class="grid2">
@@ -411,32 +416,84 @@ if (curStage) {
   });
 }
 
-// 2. Fixed milestone: Act 1 & Act 2 Boss arrival / pass rates
-if (rows.length) {
-  const a1Arr = rows.map(r => pct(r.boss_arrivals[0], r.size));
-  const a1Pass = rows.map(r => pct(r.boss_passes[0], r.size));
-  const a2Arr = rows.map(r => pct(r.boss_arrivals[1], r.size));
-  const a2Pass = rows.map(r => pct(r.boss_passes[1], r.size));
-  makePlot('boss-chart', rows, {
-    width: 1060, height: 245, minY: 0, maxY: 100, unit: '%',
-    yTicks: [0, 25, 50, 75, 100],
-    hLines: [{ y: 50, color: '#cad5d1', label: '50% Boss 出关线' }],
-    series: [
-      { name: '一幕Boss到达(单轮)', values: a1Arr, color: '#12786a', width: 1.2, opacity: 0.35, r: 2.3,
-        tip: (r, v) => 'R' + r.round + ' · 一幕Boss到达 ' + r.boss_arrivals[0] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
-      { name: '一幕Boss到达(5轮均)', values: movingAvg(a1Arr, 5), color: '#12786a', width: 2.8, dots: false },
-      { name: '一幕Boss击败(单轮)', values: a1Pass, color: '#b8551f', width: 1.2, opacity: 0.35, r: 2.3,
-        tip: (r, v) => 'R' + r.round + ' · 一幕Boss击败 ' + r.boss_passes[0] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
-      { name: '一幕Boss击败(5轮均)', values: movingAvg(a1Pass, 5), color: '#b8551f', width: 2.8, dots: false },
-      { name: '二幕Boss到达(单轮)', values: a2Arr, color: '#285f99', width: 1.1, opacity: 0.35, r: 2.1,
-        tip: (r, v) => 'R' + r.round + ' · 二幕Boss到达 ' + r.boss_arrivals[1] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
-      { name: '二幕Boss到达(5轮均)', values: movingAvg(a2Arr, 5), color: '#285f99', width: 2.4, dots: false },
-      { name: '二幕Boss击败(单轮)', values: a2Pass, color: '#73428f', width: 1.1, opacity: 0.35, r: 2.1,
-        tip: (r, v) => 'R' + r.round + ' · 二幕Boss击败 ' + r.boss_passes[1] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
-      { name: '二幕Boss击败(5轮均)', values: movingAvg(a2Pass, 5), color: '#73428f', width: 2.4, dots: false }
-    ]
-  });
+function linearTrend(vals) {
+  const n = vals.length;
+  if (n < 2) return { slope: 0, line: vals.slice() };
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < n; i++) { sx += i; sy += vals[i]; sxx += i * i; sxy += i * vals[i]; }
+  const denom = n * sxx - sx * sx;
+  const slope = denom ? (n * sxy - sx * sy) / denom : 0;
+  const intercept = (sy - slope * sx) / n;
+  return { slope, line: vals.map((_, i) => intercept + slope * i) };
 }
+
+// 2. Fixed milestones: 6 auto-zoomed small multiples with 5-round MA + linear trendline
+let bossAutoScale = true;
+function renderBossGrid() {
+  const grid = el('boss-grid');
+  if (!rows.length) { grid.innerHTML = '<div class="muted" style="padding:12px 0">暂无数据</div>'; return; }
+  const defs = [
+    { id: 'ms-a1a', title: '一幕 Boss 到达率', color: '#12786a', get: r => pct(r.boss_arrivals[0], r.size), cnt: r => r.boss_arrivals[0] },
+    { id: 'ms-a1p', title: '一幕 Boss 击败率', color: '#b8551f', get: r => pct(r.boss_passes[0], r.size), cnt: r => r.boss_passes[0] },
+    { id: 'ms-a2a', title: '二幕 Boss 到达率', color: '#285f99', get: r => pct(r.boss_arrivals[1], r.size), cnt: r => r.boss_arrivals[1] },
+    { id: 'ms-a2p', title: '二幕 Boss 击败率', color: '#73428f', get: r => pct(r.boss_passes[1], r.size), cnt: r => r.boss_passes[1] },
+    { id: 'ms-a3a', title: '三幕 Boss 到达率', color: '#0d6efd', get: r => pct(r.boss_arrivals[2], r.size), cnt: r => r.boss_arrivals[2] },
+    { id: 'ms-win', title: '三幕通关 Victory 率', color: '#146c43', get: r => pct(r.wins, r.size), cnt: r => r.wins }
+  ];
+  grid.innerHTML = defs.map(d => {
+    const vals = rows.map(d.get);
+    const ma = movingAvg(vals, 5);
+    const tr = linearTrend(vals);
+    const slope10 = tr.slope * 10;
+    const recent = avg(vals.slice(-5));
+    const early = avg(vals.slice(0, Math.min(5, vals.length)));
+    const delta = recent - early;
+    const totalCnt = rows.reduce((s, r) => s + d.cnt(r), 0);
+    const flatEps = Math.max(0.15, (Math.max(...vals) - Math.min(...vals)) * 0.03);
+    const cls = Math.abs(slope10) < flatEps ? '' : (slope10 > 0 ? ' up' : ' down');
+    const arrow = Math.abs(slope10) < flatEps ? '→ ' : (slope10 > 0 ? '↗ ' : '↘ ');
+    const prec = Math.max(...vals) < 5 ? 2 : 1;
+    return '<div class="mini">' +
+      '<div class="mini-head">' +
+        '<span class="mini-title">' + d.title + '</span>' +
+        '<span class="pill' + cls + '">' + arrow + (slope10 >= 0 ? '+' : '') + slope10.toFixed(prec) + 'pp / 10轮</span>' +
+      '</div>' +
+      '<div class="mini-meta">前5轮 ' + early.toFixed(prec) + '% → 近5轮 <b>' + recent.toFixed(prec) + '%</b> (' + (delta >= 0 ? '+' : '') + delta.toFixed(prec) + 'pp) · 累计 ' + totalCnt.toLocaleString() + '</div>' +
+      '<div id="' + d.id + '"></div>' +
+    '</div>';
+  }).join('');
+
+  for (const d of defs) {
+    const vals = rows.map(d.get);
+    const ma = movingAvg(vals, 5);
+    const tr = linearTrend(vals);
+    const vMin = Math.min(...vals, ...tr.line);
+    const vMax = Math.max(...vals, ...tr.line);
+    let minY = 0, maxY = 100;
+    if (bossAutoScale) {
+      const span = Math.max(0.5, vMax - vMin);
+      const pad = span * 0.16;
+      minY = Math.max(0, vMin - pad);
+      maxY = Math.min(100, vMax + pad);
+      if (maxY - minY < 0.5) maxY = Math.min(100, minY + 1);
+    }
+    const prec = (maxY - minY) < 5 ? 2 : (maxY - minY) < 20 ? 1 : 0;
+    makePlot(d.id, rows, {
+      width: 360, height: 155, minY, maxY, unit: '%', maxXTicks: 5,
+      yTicks: [minY, (minY + maxY) / 2, maxY],
+      yFmt: v => v.toFixed(prec) + '%',
+      series: [
+        { name: d.title, values: vals, color: d.color, width: 1.1, opacity: 0.35, r: 2.2,
+          tip: (r, v) => 'R' + r.round + ' · ' + d.title + ' ' + d.cnt(r) + '/' + r.size + ' (' + v.toFixed(2) + '%)' },
+        { name: '趋势线', values: tr.line, color: '#526c67', width: 1.4, dash: '4 3', dots: false },
+        { name: '5轮均', values: ma, color: d.color, width: 2.6, dots: false }
+      ]
+    });
+  }
+}
+el('btn-boss-auto').onclick = () => { bossAutoScale = true; el('btn-boss-auto').classList.add('active'); el('btn-boss-full').classList.remove('active'); renderBossGrid(); };
+el('btn-boss-full').onclick = () => { bossAutoScale = false; el('btn-boss-full').classList.add('active'); el('btn-boss-auto').classList.remove('active'); renderBossGrid(); };
+renderBossGrid();
 
 // 3. All-rounds segmented goal hit rate
 if (rows.length) {
