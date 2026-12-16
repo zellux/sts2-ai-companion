@@ -942,7 +942,7 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
-[Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state)
+[Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state) · [F · Random initialization and adaptive floor goals](#f--learning-from-scratch-with-a-floor-curriculum)
 
 ## From One Forward Pass to a Full-Run PPO Update
 
@@ -1097,6 +1097,22 @@ The simulator verifies each prefix. The current policy plays four fresh continua
 Through round 10, 63 of 117 self-won starts had both outcomes, compared with 2 of 160 ordinary starts and 0 of 43 fallback starts. The pool held 39 winning games and paths could recur. Full development wins were 4/180 at round 10 against 7/180 at baseline. More mixed groups have yet to translate into a clear gain from full starts.
 
 [Experiment and checkpoint log](../experiments/terminal_10m/success_replay.md) · [Local E dashboard](../target/terminal_10m_success_replay/index.html)
+
+E stopped at round 12 with 46 wins in 3,072 full training games. The final development evaluation won 16/540 against 13/540 at baseline. Both fixed panels won 7/180. The small rebound leaves the effect on full-game success uncertain.
+
+## F · Learning From Scratch With a Floor Curriculum
+
+A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.
+
+Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.
+
+Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.
+
+At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.
+
+Before any updates, the random policy won 238/256 first fights and cleared a median of four floors. Round 2 targeted floor 4 and succeeded 206/256 times. Round 6 targeted floor 6 and succeeded 141/256 times. Three games reached the first Boss in round 6 and none passed. Compare floor progress and Boss outcomes across rounds. The target changes, so hit rates alone are hard to compare. These measurements come from training games.
+
+[F experiment and reproduction](../experiments/terminal_10m/floor_curriculum.md) · [Local F dashboard](../target/terminal_10m_curriculum/index.html)
 
 ## Pretraining from the Agent's Own Runs
 

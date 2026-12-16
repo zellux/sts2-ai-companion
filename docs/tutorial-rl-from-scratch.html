@@ -6280,7 +6280,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
       <p>这条日志记录铁甲战士 A0 的<strong>终局奖励</strong>路线。三幕通关给 1，其余步骤给 0。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
 
-      <p><a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a></p>
+      <p><a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a> · <a href="#transformer-curriculum">F 组 · 随机初始化与自动楼层课程 →</a></p>
 
       <h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
       <h3>同一局面，两种输出</h3>
@@ -6386,6 +6386,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>前 10 轮，自赢起点中 63/117 既赢过又输过，普通起点为 2/160，补位起点为 0/43。自赢池有 39 条胜局轨迹，同一条轨迹可以跨轮复用。第 10 轮从头打开发集通关 4/180，起点为 7/180。分叉更常出现不同胜负，整局通关能力暂未显示提升。</p>
       <p><a href="../experiments/terminal_10m/success_replay.md">实验与检查点记录</a> · <a href="../target/terminal_10m_success_replay/index.html">E 组实时看板（本地）</a></p>
 
+      <p>E 组在第 12 轮后暂停，3,072 局整局训练中赢了 46 局。最后的扩展开发集通关 16/540，起点为 13/540，固定集两次都是 7/180。小幅回升还不足以确认整局能力提高。</p>
+
+      <h2 id="transformer-curriculum">F 组 · 从零开始，按通过楼层自动调整训练目标</h2>
+      <p>A 到 E 组的整局 PPO 只为三幕通关给分。F 组改为每轮一个二元目标，把同一个 10,350,914 参数的 Transformer 随机初始化。没有教师、行为克隆、旧权重或分叉。每轮从头打 256 局训练种子，整轮目标固定。</p>
+      <p>第一轮只要求赢下首战。之后把上一轮每局通过的最高楼层从低到高排序，取第 128 个。没赢首战的局按 0 计算，最低目标仍是赢首战。如果至少 90% 的局都通过了中位楼层，下一轮再前进一层。商店、事件等非战斗楼层也算进度。不会为多打战斗或遇到 Boss 额外加分。</p>
+      <p>进房只算到达。赢下本层战斗、回到地图或进入更高楼层，才确认通过。只有 F 自己的训练局真正通关后，才记录终点楼层。课程目标达到这个上限时，必须由模拟器返回 Victory 才算成功。各幕 Boss 的到达、通过和整局通关分别统计。</p>
+      <p>第一次达标时结束训练轨迹，只发一次 1 分，达标前失败得 0 分。γ = 1，所以成功轨迹中每一步的回报都是 1。模拟器随后继续自然对局，只记录进度。例如首局第 31 步赢下首战，第 96 步失败，只有前 31 步进入 PPO 候选池。后续失败不会撤销首战奖励。PPO 仍在策略 KL 达到 0.01 时提前结束本轮更新。</p>
+      <p>随机模型在第一次更新前已赢下 238/256 场首战，通过楼层中位数为 4。第二轮要求通过第 4 层，达标 206/256。第 6 轮要求通过第 6 层，达标 141/256，有 3 局到达第一幕 Boss，尚无通过。目标会变，跨轮比较要看通过楼层及各幕 Boss 表现。这里统计的都是训练局。</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F 组实验与复现</a> · <a href="../target/terminal_10m_curriculum/index.html">F 组实时看板（本地）</a></p>
+
       <h2 id="transformer-self-pretraining">自主预热研究</h2>
       <p>达到 A0 阶段目标后，再考虑从随机权重出发，用模型自己采集的轨迹做预热，例如预测下一步可见局面。输入保留可见游戏字段和合法动作，移除人工卡组评价特征。整局 PPO 继续只用三幕胜利奖励，并在相同开发集和模拟步数预算下与行为克隆基线比较。</p>
       </div>
@@ -6394,7 +6404,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
       <p>The <strong>Terminal Reward</strong> track gives 1 for three-act Victory and 0 for every other step in Ironclad A0 runs. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
 
-      <p><a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a></p>
+      <p><a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a> · <a href="#en-transformer-curriculum">F · Random initialization and adaptive floor goals →</a></p>
 
       <h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
       <h3>One observation, two outputs</h3>
@@ -6499,6 +6509,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>The simulator verifies each prefix. The current policy plays four fresh continuations per start. The original win gives the continuation no credit. The first round produced one winning path, and its four draws split evenly between wins and losses. The other 31 starts all lost four times. Only full development games measure progress toward the 20% target.</p>
       <p>Through round 10, 63 of 117 self-won starts had both outcomes, compared with 2 of 160 ordinary starts and 0 of 43 fallback starts. The pool held 39 winning games and paths could recur. Full development wins were 4/180 at round 10 against 7/180 at baseline. More mixed groups have yet to translate into a clear gain from full starts.</p>
       <p><a href="../experiments/terminal_10m/success_replay.md">Experiment and checkpoint log</a> · <a href="../target/terminal_10m_success_replay/index.html">Local E dashboard</a></p>
+
+      <p>E stopped at round 12 with 46 wins in 3,072 full training games. The final development evaluation won 16/540 against 13/540 at baseline. Both fixed panels won 7/180. The small rebound leaves the effect on full-game success uncertain.</p>
+
+      <h2 id="en-transformer-curriculum">F · Learning From Scratch With a Floor Curriculum</h2>
+      <p>A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.</p>
+      <p>Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.</p>
+      <p>Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.</p>
+      <p>At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.</p>
+      <p>Before any updates, the random policy won 238/256 first fights and cleared a median of four floors. Round 2 targeted floor 4 and succeeded 206/256 times. Round 6 targeted floor 6 and succeeded 141/256 times. Three games reached the first Boss in round 6 and none passed. Compare floor progress and Boss outcomes across rounds. The target changes, so hit rates alone are hard to compare. These measurements come from training games.</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F experiment and reproduction</a> · <a href="../target/terminal_10m_curriculum/index.html">Local F dashboard</a></p>
 
       <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
       <p>After the A0 milestone, a future experiment can start from random weights and pretrain on trajectories generated by the agent, for example by predicting the next visible state. It uses visible game fields and legal actions, excluding handcrafted deck-quality features. Full-run PPO still uses only the Victory reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.</p>
