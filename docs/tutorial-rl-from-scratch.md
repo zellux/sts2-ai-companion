@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–7 · Stage 3 Deferred)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–8 · Stage 3 Deferred)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -19,10 +19,10 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | **Active (Iterations 1–7 ✓)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat (It-05) · Act 1 back to `88%` pure (It-06) · Act 2 Boss win `58%`, 5/100 pure Victories (It-07)** | Numbered **Iterations 1, 2, 3…** (former 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix (often a Net2Wider upgrade), and measures the exact Δ on the same seeds (see table below). |
+| **Optimization · Iterations** | **Active (Iterations 1–8 ✓)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat (It-05) · Act 1 back to `88%` pure (It-06) · Act 2 Boss win `58%`, 5/100 pure Victories (It-07) · 58% Act 2, 8/100 Victories with reproducible search (It-08)** | Numbered **Iterations 1, 2, 3…** (former 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix (often a Net2Wider upgrade), and measures the exact Δ on the same seeds (see table below). |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Optimization Iterations (Iterations 1–7 · Diagnose → Fix → Verify)
+### Optimization Iterations (Iterations 1–8 · Diagnose → Fix → Verify)
 
 **Naming.** The project has two tracks. **Foundation** = Stages 1–6 (each adds a new capability; Stage 3 live copilot is deferred). **Optimization** = numbered Iterations (`Iteration N`, short `It-NN`), each a Diagnose → Fix → Verify loop that never ends. Iterations 1–7 were originally called Stage 7A–7G; code modules and experiment directories keep the old names (`python/sts2_rl/stage7_opt/`, `experiments/stage7g_*`) as history, and new work uses `python/sts2_rl/optim/it08_*` / `experiments/it08_*`.
 
@@ -35,7 +35,8 @@
 | Iteration 5 (It-05) | Stage 7E | 305 Relics & Strike/Defend Precision |
 | Iteration 6 (It-06) | Stage 7F | Loop-Proof Campfire & Max Energy |
 | Iteration 7 (It-07) | Stage 7G | Act 2 Boss Readiness & Look-Once Guard |
-| Iteration 8 (It-08) | — | Kaiser Crab & Reproducible Search (next) |
+| Iteration 8 (It-08) | — | Card Value, Relic Audit & Reproducible Search |
+| Iteration 9 (It-09) | — | Distill search into the policy (next) |
 
 
 | Iteration | Status | Milestone | Diagnosed Bottleneck → Surgical Fix | Measured Result |
@@ -47,7 +48,8 @@
 | **It-05 · Zero-Blindspot Relics & Strike/Defend Precision** | **Done ✓** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (95% CI `[+2%, +11%]`!) · 85.0% Single Combat · 0 Unknown Relics** | `diagnose.py` caught `106` unknown Ancient/Boss relics + `199/205` removals deleting `Defend` (0 Strikes!) → 305-relic full vocab + Strike-vs-Defend precision. | Single Combat Pure **`78.0% (+3.3%)`** / Deep **`85.0%`** (`B23 41.7%`); Full Run **`A2 47%–50% (10×) / Vic 6%`** (`47.4 ms`); unknown relics **`106 → 0`**, removals **`184 Strikes / 0 Defends`**! |
 | **It-06 · Loop-Proof Campfire & Hooked Max Energy** | **Done ✓** | 🏁 **Campfire reward-hacking loop cured: Act 1 `72% → 88%` (pure), `0` timeouts** | `diagnose.py` caught a `SMITH -> cancel_select` reward-hacking loop (`98.5%` Smith, `13/100` timeouts) + bridge reporting base `max_energy` → shaping only on irreversible state deltas (`-0.08` cancel) + hooked `s.max_energy()`. | Full Run Pure **`A1 88% (+16%, CI [+8%, +25%]) / A2 35% / Vic 1%`**; w/ It-02 Act-Adaptive **`A1 92% / A2 49% / Vic 3%`**; Smith **`98.5% → 39.3%`**; Act 3 entries now show 4/5-energy decks. |
 | **It-07 · Act 2 Boss Readiness & Look-Once Guard** | **Done ✓** | 🏁 **Act 2 Boss win `51.5% → 58.3%`, pure Victories `1 → 5`, starter Smiths `29 → 2`** | Act 2 Boss deep-dive: losers enter with less HP / fewer upgrades; starter Smiths always had better options; Boss HP is worthless at A0; greedy `open → cancel` and `select → deselect` loops → win-only Boss reward (Combat v5), Boss-readiness macro shaping, look-once-then-decide mask in training & eval. | Full Run Pure **`A1 86% / A2 42% (+7%) / Vic 5%`** (CI `[0%, +9%]`); It-07 macro on 1000 dev seeds `+1.6%…+5.9%` Act 2 across 3 seeds; rejected: potion rule, cautious-Boss hypothesis. |
-| **It-08 (Next) · Kaiser Crab & Reproducible Search** | In progress | — | 1000-run weakness profile (It-07 pure): Act 2 Boss kills `363/972`; Kaiser Crab lost `70%`. A first read said "spread damage across both claws", but that split leaked the outcome; a causal target-override test showed forcing spread **lowers** the win rate (`30% → 9%`) and focusing matches the model. Crab losers enter with less HP (`80%` vs `91%`), fewer upgrades (`4.6` vs `6.2`) and potions (`1.3` vs `2.2`). Search arms swing ±9% (40 ms wall-clock budget). | Under investigation: Boss readiness (HP / upgrades / potions) rather than targeting; fixed-simulation search; keep 3 seeds + 1000-run dev + fixed-rule checkpoints. |
+| **It-08 · Card Value, Relic Audit & Reproducible Search** | Done ✓ | 🏁 **Blind Act 2 42% → 58%, Victories 5 → 8/100 (reproducible search)** | Causal one-change tests: Kaiser Crab focus is right (forced spread `30% → 9%`); entering the Act 2 Boss, +1 energy is worth `+23%`, +1 potion `+10%`; card value by act × room (Demon Form `+15%` at the Act 2 Boss, `−4…−6%` HP per hallway fight); relic picks are not a bottleneck. Deck-value potential shaping: Act 2 `+4.5%` [+2.1, +7.0] on 2000 fresh runs. Fixed-simulation search: Elite/Boss search Act 2 `+17.2%` on 1000 dev runs. | Learned which cards are worth taking where, and to think a few moves ahead in Elite and Boss fights. |
+| **It-09 (Next) · Distill Search into the Policy** | Planned | — | Search adds +17% Act 2, so the pure policy still makes mistakes lookahead can see. | Use search-chosen actions as training targets (expert iteration), same model size. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -67,7 +69,7 @@ No AI details here, only what happens at the table. All numbers come from the sa
 | **Iteration 5 · Remove Strikes, Not Defends; Know Every Relic** | Removes Strikes first; recognises all 305 relics, including Ancient and Boss relics. | 199 of 205 removals deleted a Defend and none deleted a Strike; 106 relics were unknown to it. | Removals became 184 Strikes and 0 Defends; Act 2 clears 50% and 6 wins in 100 runs (with thinking ahead). |
 | **Iteration 6 · Closing the Campfire Exploit** | Chooses between Rest and Smith based on HP again, and sees its true max energy. | It found that opening Smith and cancelling earned free training reward, so it did that at 98.5% of campfires instead of healing; 13 of 100 runs got stuck. | Act 1 clears 72% → 88%, stuck runs 13 → 0. |
 | **Iteration 7 · Preparing for the Act 2 Boss** | Stops upgrading basic Strikes; may look at a card picker and cancel once but not reopen it; understands that HP left after a Boss does not matter (the next Ancient heals to full). | It upgraded basic Strikes 29 times when better cards were available, and reached the Boss with less HP and fewer upgrades. | Act 2 Boss win rate 51.5% → 58.3%; wins without lookahead 1 → 5 in 100 runs. |
-| **Iteration 8 · What to Save Up Before a Boss (in progress)** | This round is still running experiments. What we have measured for this AI so far: • **Against Kaiser Crab, focusing one claw is right**: forcing it to spread damage drops the win rate from 30% to 9%. • **Before the Act 2 Boss**: one extra energy is worth +23% win rate; one extra potion +10%, about the same as 25% more max HP. • **The Act 3 Boss is a wall**: full HP or an extra potion adds only 2–3%, and losses usually leave the Boss at half HP. The deck itself is too weak. • **Demon Form**: one copy adds +10% at the Act 2 Boss and lifts the Act 3 Boss from 7% to 16%. Yet the AI never takes it (0 of 103 offers); forcing it to take it gives 22% more wins. • Barricade and Feel No Pain actually hurt it for now (it cannot use them yet); its Anger picks are fine, and removing Anger makes it worse. | It skips slow cards that win Boss fights, such as Demon Form. | Next: test every card (about 140) the same way to find all cards it over- or under-values. |
+| **Iteration 8 · What Cards Are Really Worth; Thinking Ahead in Elite and Boss Fights** | • **Against Kaiser Crab, focusing one claw is right** (forcing spread drops wins from 30% to 9%). • **Before the Act 2 Boss**, one extra energy is worth +23% win rate; one extra potion +10%. • **The same card is worth different amounts in hallway and Boss fights**: Demon Form adds +15% at the Act 2 Boss but costs 4–6% HP per hallway fight, so overall it is about neutral; Offering and Bolas help everywhere. Offering is now taken 51% of the time (was 29%). • **Its relic picks were already good**: forcing any other Ancient option or shop relic never beat its own choice. • **In Elite and Boss fights it simulates a few moves ahead**, lifting the Act 2 clear rate by about 17%. | It took good cards too rarely (Offering, Bolas); search results changed from run to run. | 100 blind runs: Act 2 clear 42% → 58%, Victories 5 → 8 (best so far). The Act 3 Boss is still a wall. |
 
 **How the AI plays today**: a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses. Weaknesses: its deck is too weak by Act 3 (under 15% Act 3 Boss wins), it skips slow Boss-winning cards such as Demon Form, and only about 13% of runs reach the Act 2 Boss with 4 energy. About 28 wins in 1000 runs without lookahead.
 
@@ -636,3 +638,71 @@ Fix (rule, not reward): the policy may open the campfire upgrade picker or the s
 - Make search reproducible (fixed simulations instead of a wall-clock budget) so search arms can be compared.
 - Watch the Act 1 dip; Act 2 Boss is still the #1 killer (`30/72` Act 2 Boss fights lost in It-07 pure).
 - Keep the It-07 protocol: 3 seeds, 1000-run dev, fixed-rule checkpoints, test run once.
+
+# Iteration 8 · Card Value, Relic Audit & Reproducible Search
+
+## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
+- **Goal**: turn the It-07 weakness profile (Act 2 Boss `363/972` losses, Act 3 Boss `223`) into causal facts before changing any model, then fix what the facts point to. Model sizes unchanged.
+- **Method**: every claim comes from a one-change intervention on the same real fight starts or the same replayed run, with paired 95% bootstrap CIs. It-07 showed that grouping by outcome leaks the result (the Kaiser Crab "spread damage" read).
+- **Data**: real fight starts harvested from It-07 runs (Act 2/3 normal `4,366`, hard `3,310`, Kaiser Crab `246`, Act 1 `7,424`; [`it08_crab.py`](../python/sts2_rl/optim/it08_crab.py)); a 137-card × 3-act × 3-room value scan ([`it08_card_value_rooms.py`](../python/sts2_rl/optim/it08_card_value_rooms.py)); relic offer traces and counterfactual replays ([`it08_relic_trace.py`](../python/sts2_rl/optim/it08_relic_trace.py), [`it08_relic_force.py`](../python/sts2_rl/optim/it08_relic_force.py), [`it08_relic_shop.py`](../python/sts2_rl/optim/it08_relic_shop.py)).
+- **Models**: It-08 Macro = PPO fine-tune of the It-07 macro with deck-value potential shaping ([`it08_macro_shaping.py`](../python/sts2_rl/optim/it08_macro_shaping.py)); combat stays Combat v5; search uses a fixed simulation count ([`it08_search_run.py`](../python/sts2_rl/optim/it08_search_run.py)).
+
+## 2. Diagnosis (Causal Interventions)
+
+| Question | Intervention | Result |
+| --- | --- | --- |
+| Focus or spread vs Kaiser Crab? | `246` real Crab starts, only the target changed | model `30.3%`, forced focus `32.1%`, forced spread `9.3%` (`−20.9%` [−25.2, −16.9]) |
+| What is worth most entering the Act 2 Boss? | real Boss starts (base `47.3%`), one resource added | +1 energy `+23.2%`, full HP `+12.0%`, +1 potion `+9.7%`, +20% HP `+8.0%`, 2 upgrades `+5.8%`, −2 Strikes `+4.2%` |
+| Why is the Act 3 Boss a wall? | same (base `7.4%`) + loss shape | every resource adds only a few points (energy `+8.3%`); losses leave the Boss above half HP after ~6 rounds: the deck lacks damage |
+| Which cards are under-valued? | 137 cards × 3 acts × Monster/Elite/Boss, 200 real starts per cell, one card added ([`card_value_rooms_v5.json`](../experiments/it08_diag/card_value_rooms_v5.json)) | Boss value vs take rate: rank correlation `0.46`. Demon Form `+15%` at the Act 2 Boss but `−4…−6%` HP per hallway fight; Offering positive everywhere, taken `51/6/0%` by act; Bolas positive everywhere, taken `0%`; Primal Force `+12.8%` at Act 1 Elites, taken `83%` |
+| Are relic picks good? | each Ancient option forced and the run played out (`600` runs); each affordable shop relic forced (`400` runs) | cross-fitted value-table Ancient picker vs model: `−0.011` acts [−0.033, +0.012]; forced shop relic vs model: `−0.023` [−0.054, +0.007]. **Not a bottleneck** |
+| Does lookahead help the Act 3 Boss? | `236` Act 3 Boss starts, fixed-simulation search | `8.5% → 14.6%` (`+6.1%` [+3.8, +8.5]) |
+
+- **Demon Form, whole runs**: forcing the pick over 3000 dev runs added only `+0.6%` Victories [+0.2, +1.0]; the act × room table agrees that its hallway HP cost cancels most of its Boss value.
+- Treasure relics have no choice; Ancient screens appear `2.3` times per run, always 3 options, no skip; shops are mostly spent on card removal (`902` of `1,757` shop actions).
+
+## 3. Fixes, Loss & Debugging Diary
+### 3.1 Deck-value potential shaping ([`it08_macro_shaping.py`](../python/sts2_rl/optim/it08_macro_shaping.py))
+- Card value in act `a`: `V = Σ_room N_room · (Δwin + k_room · ΔHP_end)` with `N = 6 / 2 / 1` (Monster / Elite / Boss) and `k = 0.15` for hallway rooms, `0.4` for the Boss (calibrated by "+20% HP ≈ +8% Act 2 Boss win rate"). Later acts count `0.5`, each estimate is shrunk by its CI (`m · m² / (m² + se²)`), the k-th copy counts `1/k`, `|V| ≤ 0.5`.
+- Potential `Φ(s) = scale · Σ_deck V`, reward `+ γΦ(s′) − Φ(s)` (Ng et al. 1999): it does not change the optimal policy, it only tells the critic immediately what a card is worth.
+- **Diary: scale 1 moved picks, not outcomes.** Offering `34% → 42–55%`, Crimson Mantle `71% → 81–86%`, Bolas `0% → 5–8%`, but Act 2 `−0.3 / +2.8 / +2.0%` on 1000 dev runs, all CIs including 0.
+- **Scale 3**: all 3 seeds positive (Act 2 `+2.8 / +0.7 / +6.2%`, Victories `+1.0 / +0.8 / +1.5%`). Picking the best seed on the same dev set is itself an argmax, so seed 2 was re-tested on **2000 fresh runs** (`S8MCONF*`):
+
+| Macro (Combat v5, pure) | Act 1 | Act 2 | Δ Act 2 (95% CI) | Victories | Δ Victory (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| It-07 macro | 90.8% | 38.0% | — | 2.5% | — |
+| **It-08 macro (scale 3, seed 2, last)** | 91.2% | **42.6%** | **+4.5% [+2.1, +7.0]** | 3.4% | +0.8% [−0.2, +1.8] |
+
+### 3.2 Reproducible search
+- `budget_ms = ∞` (B=3, K=6, depth 18, confidence threshold 0.90); search randomness comes only from the state and the run seed (`PYTHONHASHSEED=0`). Two identical runs match decision for decision.
+- 1000 fresh dev runs (`S8SRCH*`, It-08 macro):
+
+| Arm | Act 1 | Act 2 | Δ Act 2 (95% CI) | Victories | Δ Victory (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pure | 89.7% | 42.3% | — | 3.4% | — |
+| Boss-only search | 94.0% | 56.4% | +14.1% [+11.5, +16.8] | 5.6% | +2.2% [+0.8, +3.6] |
+| **Elite + Boss search** | 94.4% | **59.5%** | **+17.2% [+14.3, +20.0]** | **7.6%** | **+4.2% [+2.5, +5.9]** |
+
+- Elite + Boss was fixed as the search arm before the blind test.
+- **Diary: thread pools were nearly serial.** Search is a Python-heavy loop, so 14 threads queued on the GIL: 42 search runs took `29.9 s` with threads vs `9.9 s` with processes, and the `391 ms` search P95 was contention (`67–85 ms` in a process). Evaluation now uses one process per worker with identical results.
+
+## 4. Benchmarks (100 blind 3-Act test seeds, run once, all arms reproducible)
+
+| Arm | Act 1 | Act 2 | Victories | Avg Floor | Search P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| It-07 Full (Pure) | 86% | 42% | 5 | 35.56 | — |
+| It-08 Full (Combat v5 + It-08 Macro · Pure) | 82% | 44% | 4 | 35.11 | — |
+| **It-08 Full + Elite/Boss Search** | **92%** | **58%** | **8** | 38.78 | 85 ms |
+
+- vs It-07 pure: search arm Act 1 `+6%` [−2, +14], Act 2 **`+16%` [+4, +28]**, Victory `+3%` [−3, +9]. `8/100` is the best blind result so far, and it is reproducible ([`experiments/it08_final/report.json`](../experiments/it08_final/report.json)).
+- **Honest read**: It-08 pure is not distinguishable from It-07 on 100 runs (Act 2 `+2%` [−9, +13]); 100-run CIs are about ±10%, too wide for a 4.5% effect, so the pick improvement rests on the 2000-run re-test. Watch Act 1 (`86% → 82%` here, `90.8% → 91.2%` on 2000 fresh runs).
+- The It-07 pure row matches the numbers recorded in It-07 exactly: evaluation is deterministic.
+
+## 5. ONNX Export Parity
+- It-08 Macro (`experiments/it08_macro_package/model.onnx`): `1.09 MB`, `sha256=396f6629fbd2`, `80/80` Top-1 `100.0%`, CPU P95 **`0.126 ms`**. Same It-07 tensor spec.
+- Combat v5 unchanged (`experiments/stage7g_combat_package`).
+
+## 6. Next Target (Iteration 9)
+- Search adds `+17%` Act 2, so the pure combat policy still makes mistakes that a few steps of lookahead can see. Use search-chosen actions as training targets (expert iteration / distillation) to bring the pure policy toward search strength, without scaling the model.
+- The Act 3 Boss is still a wall (losses leave it above half HP): the deck needs more damage.
+- Keep the protocol: 3 seeds, 1000-run dev, re-test any seed picked on dev on fresh runs, locked test run once, process-parallel evaluation.
