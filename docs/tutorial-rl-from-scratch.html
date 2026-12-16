@@ -1577,7 +1577,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–7 已完成 · 迭代 8 进行中 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–8 已完成 · 迭代 9 规划中 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1604,7 +1604,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「持续优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–7 已完成，迭代 8 进行中</span>
+      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–8 已完成，迭代 9 规划中</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1626,8 +1626,8 @@
       <div class="kpi-label">Stage 5 第一幕整局通关<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">5/100</div>
-      <div class="kpi-label">迭代 7 三幕通关（不靠搜索）<br />二幕过关 42% · 配合搜索 7/100</div>
+      <div class="kpi-val">8/100</div>
+      <div class="kpi-label">迭代 8 三幕通关（可复现搜索）<br />二幕过关 58% · 纯策略 4–5/100</div>
     </div>
   </section>
   </div>
@@ -1640,7 +1640,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Optimization to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–7 Done, Iteration 8 In Progress</span>
+      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–8 Done, Iteration 9 Planned</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1662,8 +1662,8 @@
       <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">5/100</div>
-      <div class="kpi-label">Iteration 7 Full-Run Wins (no search)<br />Act 2 clears 42% · 7/100 with search</div>
+      <div class="kpi-val">8/100</div>
+      <div class="kpi-label">Iteration 8 Full-Run Wins (reproducible search)<br />Act 2 clears 58% · pure 4–5/100</div>
     </div>
   </section>
   </div>
@@ -1927,14 +1927,15 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">迭代 8（下一步）· Kaiser Crab &amp; 可复现搜索</span>
-                <span class="stage-pill">下一步</span>
+                <span class="stage-label">迭代 8 · 卡牌价值与可复现搜索</span>
+                <span class="stage-pill">已完成</span>
               </div>
-              <h4>1000 局短板体检：二幕 Boss 仍是头号死因，Kaiser Crab 输 70%</h4>
+              <h4>盲测二幕过关 42% → 58%，通关 5 → 8/100（可复现搜索）</h4>
+              <p><strong>怎么改：</strong>用“只改一处”的因果实验测出每张牌在各幕、各房间的价值，作为选卡奖励的势函数（2000 局全新种子二幕 +4.5%）；遗物选择测下来已经不错；搜索改为固定模拟次数，结果可复现，精英/Boss 搜索让二幕过关 +17%。</p>
               <p><strong>发现与纠错：</strong>体检初看像是“两只钳子均匀打才能赢”，但那是按战斗结束时的伤害占比分组，混入了胜负结果。只改出牌目标的因果实验显示：强制均匀打胜率从 30% 跌到 9%，集火才是对的。真正拉开胜负的是进场状态：血量 91% vs 80%、升级 6.2 vs 4.6、药水 2.2 vs 1.3。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–7 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–8 完整战报与法医诊断 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2251,14 +2252,15 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">Iteration 8 (Next) · Kaiser Crab &amp; Reproducible Search</span>
-                <span class="stage-pill">Next</span>
+                <span class="stage-label">Iteration 8 · Card Value &amp; Reproducible Search</span>
+                <span class="stage-pill">Done</span>
               </div>
-              <h4>1000-Run Weakness Profile: Act 2 Boss Still #1 Killer, Kaiser Crab Lost 70%</h4>
+              <h4>Blind Act 2 Clear 42% → 58%, Victories 5 → 8/100 (Reproducible Search)</h4>
+              <p><strong>How:</strong> causal one-change tests measured each card's value by act and room; that value became a potential-based card-pick reward (+4.5% Act 2 on 2000 fresh runs). Relic picks tested out fine. Search now uses a fixed simulation count, so results are reproducible; Elite/Boss search adds +17% Act 2.</p>
               <p><strong>Finding and correction:</strong> the profile first suggested spreading damage across both claws, but that split used damage share at the end of the fight and leaked the outcome. A causal target-override test shows forcing spread drops the win rate from 30% to 9%; focusing is correct. What separates wins from losses is the state entering the fight: HP 91% vs 80%, upgrades 6.2 vs 4.6, potions 2.2 vs 1.3.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–7 Results &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–8 Results &amp; Forensic X-Rays →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -4594,7 +4596,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td>迭代 5 (It-05)</td><td>Stage 7E</td><td>305 件遗物 &amp; 删打击保防御</td></tr>
             <tr><td>迭代 6 (It-06)</td><td>Stage 7F</td><td>营火循环修复 &amp; 真实能量上限</td></tr>
             <tr><td>迭代 7 (It-07)</td><td>Stage 7G</td><td>二幕 Boss 备战 &amp; 先看再定</td></tr>
-            <tr><td>迭代 8 (It-08)</td><td>—</td><td>Kaiser Crab &amp; 可复现搜索（下一步）</td></tr>
+            <tr><td>迭代 8 (It-08)</td><td>—</td><td>卡牌价值、遗物体检与可复现搜索</td></tr>
           </tbody>
         </table>
       </div>
@@ -5379,7 +5381,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </table>
       </div>
       <ul>
-        <li>二幕 Boss 胜率 <strong>51.5% → 58.3%</strong>（帝王蟹 8/18 → 10/22，知识恶魔 10/20 → 12/20，贪食者 17/30 → 20/30）。</li>
+        <li>二幕 Boss 胜率 <strong>51.5% → 58.3%</strong>（帝皇蟹 8/18 → 10/22，知识恶魔 10/20 → 12/20，无厌沙虫 17/30 → 20/30）。</li>
         <li><strong>注意：</strong>一幕相对“战斗 v5 + It-06 宏观”从 91% 降到 86%（CI <code>[-13%, +3%]</code>），需要继续观察。</li>
         <li><strong>搜索组不可复现：</strong>搜索按 40 ms 时间预算截断，同样配置两次跑分别得到二幕 59% 和 50%。结论以纯策略组为准。</li>
       </ul>
@@ -5395,12 +5397,72 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>迭代 8（进行中）：Boss 前该攒什么</h2>
+      <h2 id="s8-intro"><span class="ch-num">Iteration 8 · Card Value, Relic Audit &amp; Reproducible Search</span>It-08 · 卡牌价值与可复现搜索（盲测二幕过关 42% → 58%，通关 5 → 8）</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>100 局盲测：It-08 + 精英/Boss 可复现搜索 二幕过关 58%、通关 8 局（It-07 纯策略 42% / 5 局；二幕 +16%，CI <code>[+4%, +28%]</code>），结果可复现。</strong>纯策略选卡改进在 2000 局全新种子上二幕 +4.5%（CI <code>[+2.1%, +7.0%]</code>）。模型大小不变。</span>
+      </div>
+
+      <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
+      <ul>
+        <li><strong>这一轮先做因果诊断，再改模型：</strong>每个结论都来自“只改一处、其余不变”的干预实验（同一批真实开局或同一局回放），并给出配对 95% 置信区间。It-07 的教训是按结果分组会泄漏胜负。</li>
+        <li><strong>数据：</strong>1000 局短板体检；从 It-07 实际对局采集的真实战斗开局（二/三幕普通 4,366、困难 3,310、帝皇蟹 246、一幕 7,424）；全卡池 137 张牌 × 3 幕 × 3 种房间的价值扫描；1000 局遗物出现/拿取记录与 600 + 400 局遗物反事实回放。</li>
+        <li><strong>模型：</strong>It-08 宏观 = It-07 宏观 + 基于“卡组价值”的势函数奖励塑形，PPO 微调；战斗仍是 It-07 的战斗 v5。搜索改为固定模拟次数（不再按时间截断），结果可复现。</li>
+      </ul>
+
+      <h3>2. 体检：因果干预实验</h3>
+      <ul>
+        <li><strong><span class="term" data-term="KAISER_CRAB_BOSS">帝皇蟹</span>该集火还是均匀打？</strong>（246 个真实开局，只改出牌目标）→ 模型 30.3%，强制集火 32.1%，强制均匀 9.3%（CI <code>[−25%, −17%]</code>）：集火正确</li>
+        <li><strong>进二幕 Boss 前什么最值钱？</strong>（真实 Boss 开局（基准胜率 47.3%），每次只加一样资源）→ +1 能量 +23.2%，满血 +12.0%，+1 药水 +9.7%，+20% 血 +8.0%，升级 2 张 +5.8%，删 2 张打击 +4.2%</li>
+        <li><strong>三幕 Boss 为什么打不过？</strong>（同上（基准 7.4%）+ 输局形态）→ 所有资源都只加几个点（能量 +8.3%）；输的时候 Boss 往往 6 回合后还剩一半以上的血：牌组输出不够</li>
+        <li><strong>哪些牌被低估了？</strong>（137 张牌 × 3 幕 × 普通/精英/Boss，每格 200 个真实开局，加一张牌看胜率和剩余血量）→ Boss 价值与 AI 拿取率的秩相关只有 0.46。<span class="term" data-term="DemonForm">恶魔形态</span>：二幕 Boss +15%，但每场小怪战多掉 4–6% 血；祭品（Offering）处处为正，却按幕只拿 51% / 6% / 0%；流星锤（Bolas）处处为正，拿取率 0%</li>
+        <li><strong>遗物选得好吗？</strong>（古神三选一（每局约 2.3 次、不能跳过）三个选项逐一强制并打完整局（600 局）；商店买得起的遗物逐一强制购买（400 局））→ 按价值表挑古神遗物（另一半种子拟合）对比 AI：−0.011 幕（CI <code>[−0.033, +0.012]</code>）；强制买商店遗物：−0.023 幕（CI <code>[−0.054, +0.007]</code>）。<strong>遗物不是瓶颈</strong></li>
+        <li><strong>多算几步能救三幕 Boss 吗？</strong>（236 个三幕 Boss 开局，固定模拟次数的搜索）→ 8.5% → 14.6%（+6.1%，CI <code>[+3.8%, +8.5%]</code>）</li>
+      </ul>
+
+      <h3>3. 修复、训练与调试日记</h3>
+      <ul>
+        <li><strong>卡组价值势函数（<code>it08_macro_shaping.py</code>）：</strong>每张牌在第 a 幕的价值 <code>V = Σ_房间 N × (Δ胜率 + k × Δ剩余血量)</code>，N = 普通 6 / 精英 2 / Boss 1，k = 小怪与精英 0.15、Boss 0.4（由“+20% 血 ≈ 二幕 Boss +8% 胜率”标定）；后续幕按 0.5 计入，估计值按置信区间收缩，同名第 k 张按 1/k 计，单张上限 ±0.5。奖励加 <code>γΦ(s′) − Φ(s)</code>（Ng 1999，不改变最优策略），只是让价值网络立刻感知“这张牌加进来值多少”。</li>
+        <li><strong>日记：强度 1 改变了选牌，没改变胜负。</strong>3 个种子祭品拿取率 34% → 42–55%、绯红披风 71% → 81–86%、流星锤 0% → 5–8%，但 1000 局 dev 二幕 −0.3 / +2.8 / +2.0%，置信区间都跨 0。</li>
+        <li><strong>强度 3：</strong>3 个种子二幕 +2.8 / +0.7 / +6.2%、通关 +1.0 / +0.8 / +1.5%，方向全部为正。在同一批 dev 上挑最好的种子本身就是挑最大值，所以 seed 2 在 <strong>2000 局全新种子</strong>上复验：二幕 38.0% → 42.6%（+4.5%，CI <code>[+2.1%, +7.0%]</code>），通关 2.5% → 3.4%（+0.8%，CI <code>[−0.2%, +1.8%]</code>）。</li>
+        <li><strong>可复现搜索：</strong><code>budget_ms = ∞</code>（B=3、K=6、深度 18），随机数只来自局面和种子（<code>PYTHONHASHSEED=0</code>），同样的局跑两次逐局一致。1000 局全新 dev（都用 It-08 宏观）：纯策略 42.3% / 3.4%；只在 Boss 搜索 56.4% / 5.6%（二幕 +14.1%，CI <code>[+11.5%, +16.8%]</code>）；<strong>精英 + Boss 搜索 59.5% / 7.6%</strong>（二幕 +17.2%，CI <code>[+14.3%, +20.0%]</code>；通关 +4.2%，CI <code>[+2.5%, +5.9%]</code>）。盲测前据此选定“精英 + Boss”。</li>
+        <li><strong>日记：线程并行其实是串行。</strong>评测原来用线程池，搜索是大量 Python 循环，14 个线程在 GIL 上排队：42 局搜索对局用线程 29.9 秒、用进程 9.9 秒；之前测到的搜索 P95 391 ms 也是争抢造成的，独立进程里只有 67–85 ms。评测改为每个 worker 一个进程，结果与线程版逐局一致。</li>
+        <li><strong>日记：恶魔形态为什么还是不拿？</strong>3000 局强制拿取只多了 0.6% 通关（CI <code>[+0.2%, +1.0%]</code>）；按幕 × 房间的价值表也显示它在小怪战掉的血抵消了 Boss 战的好处，算下来接近中性。所以 AI 不拿它不算大错。</li>
+      </ul>
+
+      <h3>4. 完整爬塔（100 局盲测，只跑一次）战报</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>策略组合（所有组都可复现）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">搜索 P95</th></tr></thead>
+          <tbody>
+            <tr><td>It-07 完整体（纯策略）</td><td class="num">86%</td><td class="num">42%</td><td class="num">5</td><td class="num">35.56</td><td class="num">—</td></tr>
+            <tr><td>It-08 完整体（战斗 v5 + It-08 宏观 · 纯策略）</td><td class="num">82%</td><td class="num">44%</td><td class="num">4</td><td class="num">35.11</td><td class="num">—</td></tr>
+            <tr class="highlight"><td><strong>It-08 完整体 + 精英/Boss 可复现搜索</strong></td><td class="num"><strong>92%</strong></td><td class="num"><strong>58%</strong></td><td class="num"><strong>8</strong></td><td class="num">38.78</td><td class="num">85 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>对比 It-07 纯策略：搜索组一幕 +6%（CI <code>[−2%, +14%]</code>），二幕 <strong>+16%（CI <code>[+4%, +28%]</code>）</strong>，通关 +3%（CI <code>[−3%, +9%]</code>）。8 局通关是盲测历史最好，而且这次可复现。</li>
+        <li><strong>如实说明：</strong>It-08 纯策略在 100 局上看不出比 It-07 好（二幕 +2%，CI <code>[−9%, +13%]</code>）。100 局的置信区间约 ±10%，分辨不出 4.5% 的差别；选卡改进的证据是 2000 局全新种子的复验。一幕 86% → 82% 继续观察（2000 局复验中一幕是 90.8% → 91.2%）。</li>
+        <li>It-07 纯策略这一行和 It-07 当时记录的数字完全一致，说明评测是确定性的。</li>
+      </ul>
+
+      <h3>5. ONNX 导出一致性</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Iteration 8 ONNX Package · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[It-08 Macro]  experiments/it08_macro_package/model.onnx  (1.09 MB · state=264d · act=168d · same It-07 spec)
+               sha256=396f6629fbd2 |  80/80  Top-1 = 100.0% | P95 = 0.126 ms
+[Combat v5]    unchanged: experiments/stage7g_combat_package (It-07)</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>迭代 9（下一步）：把搜索学进模型</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">迭代 8 · 进行中</span><span class="stage-pill next">进行中</span></div>
-          <h4>Kaiser Crab：集火是对的，问题在进场状态</h4>
-          <p>1000 局 dev 短板体检（迭代 7 纯策略，972 局失败）：二幕 Boss 杀死 363 局，三幕 Boss 223 局；Kaiser Crab 输 70%。“均匀分摊才能赢”是误读（按战斗结束时的伤害占比分组，混入了胜负结果）；246 个真实开局上只改目标的因果实验：模型 30.3%，强制集火 32.1%，强制均匀 9.3%（CI [−25%, −17%]）。输的局进场血量、升级、药水都更少。同时让搜索组结果可复现，并继续观察一幕 91% → 86% 是否为真实回退。沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
+          <div class="stage-head"><span class="stage-label">迭代 9 · 下一步</span><span class="stage-pill next">下一步</span></div>
+          <h4>搜索带来的提升，能不能不靠搜索拿到？</h4>
+          <p>精英/Boss 搜索让二幕过关 +17%，说明战斗模型自己还有不少“看几步就能发现”的失误。下一步考虑把搜索选出的动作当作训练目标（专家迭代 / 蒸馏），让纯策略接近搜索的水平，同时保持模型大小不变。三幕 Boss 仍是硬墙（输局 Boss 常剩一半血），需要更强的输出构筑；一幕 82% 继续观察。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -5428,7 +5490,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td>Iteration 5 (It-05)</td><td>Stage 7E</td><td>305 Relics &amp; Strike/Defend Precision</td></tr>
             <tr><td>Iteration 6 (It-06)</td><td>Stage 7F</td><td>Loop-Proof Campfire &amp; Max Energy</td></tr>
             <tr><td>Iteration 7 (It-07)</td><td>Stage 7G</td><td>Act 2 Boss Readiness &amp; Look-Once Guard</td></tr>
-            <tr><td>Iteration 8 (It-08)</td><td>—</td><td>Kaiser Crab &amp; Reproducible Search (next)</td></tr>
+            <tr><td>Iteration 8 (It-08)</td><td>—</td><td>Card Value, Relic Audit &amp; Reproducible Search</td></tr>
           </tbody>
         </table>
       </div>
@@ -5860,7 +5922,23 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> It-07 macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
         <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> It-06 Pure <code>88% / 35% / 1</code> → Combat v5 + It-06 Macro <code>91% / 36% / 4</code> → <strong>It-07 Full Pure <code>86% / 42% / 5</code></strong>; with It-02 Act-Adaptive: It-06 <code>93% / 47% / 4</code>, It-07 <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + It-06 Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
         <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); It-07 Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
-        <li id="en-s7-next"><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time. A first read ("spread damage across both claws") leaked the outcome by measuring damage share at fight end; a causal target-override test on 246 real Crab starts gives model 30.3%, forced focus 32.1%, forced spread 9.3% (CI [−25%, −17%]), so focusing is correct. Crab losers enter with less HP (80% vs 91%), fewer upgrades (4.6 vs 6.2) and potions (1.3 vs 2.2). Plan: Boss readiness rather than targeting, fixed-simulation search, keep watching the Act 1 dip.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s8-intro"><span class="ch-num">Iteration 8 · Card Value, Relic Audit &amp; Reproducible Search</span>It-08 · Card Value &amp; Reproducible Search (Blind Act 2 Clear 42% → 58%, Victories 5 → 8)</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>100 blind runs: It-08 + reproducible Elite/Boss search reaches Act 2 in 58% and wins 8 (It-07 pure: 42% / 5; Act 2 +16%, CI <code>[+4%, +28%]</code>), and the result is reproducible.</strong> The pure card-pick improvement is +4.5% Act 2 on 2000 fresh runs (CI <code>[+2.1%, +7.0%]</code>). Same model sizes.</span>
+      </div>
+      <ul>
+        <li><strong>Training data × model:</strong> causal diagnosis first (change one thing on the same real starts or the same replayed run, paired 95% CIs). Data: 1000-run weakness profile; real fight starts harvested from It-07 runs (Act 2/3 normal 4,366, hard 3,310, Kaiser Crab 246, Act 1 7,424); a 137-card × 3-act × 3-room value scan; relic offer traces and 600 + 400 relic counterfactual runs. It-08 Macro = PPO fine-tune of the It-07 macro with deck-value potential shaping; combat stays Combat v5; search uses a fixed simulation count.</li>
+        <li><strong>Diagnosis:</strong> Kaiser Crab focus is right (model 30.3%, forced focus 32.1%, forced spread 9.3%). Entering the Act 2 Boss (base 47.3%): +1 energy +23.2%, full HP +12.0%, +1 potion +9.7%, +20% HP +8.0%. The Act 3 Boss (base 7.4%) barely moves with any resource; losses leave it above half HP. Boss card value vs take rate: rank correlation 0.46. Demon Form +15% at the Act 2 Boss but −4…−6% HP per hallway fight; Offering positive everywhere yet taken 51/6/0% by act; Bolas positive everywhere, taken 0%. <strong>Relics are not a bottleneck:</strong> a cross-fitted value-table Ancient picker is −0.011 acts vs the model (CI [−0.033, +0.012]); forcing affordable shop relics is −0.023 (CI [−0.054, +0.007]). Search on 236 Act 3 Boss starts: 8.5% → 14.6%.</li>
+        <li><strong>Fix 1: deck-value potential.</strong> Card value <code>V = Σ_room N · (Δwin + k · ΔHP_end)</code> (N = 6/2/1 Monster/Elite/Boss, k = 0.15 hallway, 0.4 Boss), later acts weighted 0.5, CI-shrunk, k-th copy 1/k, |V| ≤ 0.5; reward adds <code>γΦ(s′) − Φ(s)</code>. <em>Diary:</em> scale 1 changed picks (Offering 34% → 42–55%) but not outcomes; scale 3 was positive in all 3 seeds; seed 2 (best on dev, so re-tested on 2000 fresh runs): Act 2 38.0% → 42.6% (+4.5% [+2.1, +7.0]), Victories 2.5% → 3.4% (+0.8% [−0.2, +1.8]).</li>
+        <li><strong>Fix 2: reproducible search.</strong> <code>budget_ms = ∞</code> (B=3, K=6, depth 18), seeded only by state and run seed; identical runs match decision for decision. 1000 fresh dev runs: pure 42.3% / 3.4%; Boss-only 56.4% / 5.6%; <strong>Elite + Boss 59.5% / 7.6%</strong> (Act 2 +17.2% [+14.3, +20.0], Victories +4.2% [+2.5, +5.9]), chosen before the blind test. <em>Diary:</em> thread-pool evals serialized on the GIL (42 search runs 29.9 s threads vs 9.9 s processes; the 391 ms search P95 was contention, 67–85 ms per process); evals now use one process per worker with identical results.</li>
+        <li><strong>Benchmarks (100 blind runs, run once, all arms reproducible):</strong> It-07 Pure <code>86% / 42% / 5</code>; It-08 Pure <code>82% / 44% / 4</code>; <strong>It-08 + Elite/Boss Search <code>92% / 58% / 8</code></strong> (P95 85 ms). Honest read: It-08 pure is not distinguishable from It-07 on 100 runs (CI ±10%); the pick improvement rests on the 2000-run re-test. Watch Act 1 (86% → 82% here; 90.8% → 91.2% on 2000 fresh runs).</li>
+        <li><strong>ONNX parity:</strong> It-08 Macro (<code>1.09 MB</code>, <code>sha256=396f6629fbd2</code>, <code>80/80</code> Top-1, <strong><code>0.126 ms</code></strong> P95); Combat v5 unchanged.</li>
+        <li id="en-s7-next"><strong>Next (Iteration 9):</strong> search adds +17% Act 2, so the combat policy still makes mistakes a few steps of lookahead can see. Plan: use search-chosen actions as training targets (expert iteration / distillation) to bring the pure policy toward search strength without scaling the model; the Act 3 Boss still needs stronger damage builds; keep watching Act 1.</li>
       </ul>
       </div>
       </section>
@@ -5957,16 +6035,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>以前的坏习惯：</strong>锻造基础打击 29 次，明明有更好的牌可升；进 Boss 时血少、升级少。</p>
           <p><strong>战绩：</strong>二幕 Boss 胜率 51.5% → 58.3%；不靠算牌的通关 1 → 5（100 局）。</p>
         </div>
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">迭代 8</span><span class="stage-pill next">进行中</span></div>
-          <h4>Boss 前该攒什么？（进行中）</h4>
-          <p><strong>学会了：</strong>这一轮还在做实验，下面是目前对这个 AI 测出来的结论：<br>• <strong>Kaiser Crab 先集火一只钳子是对的</strong>：强制两只均匀打，胜率从 30% 掉到 9%。<br>• <strong>进二幕 Boss 前</strong>：多 1 点能量胜率 +23%；多 1 瓶药水 +10%，大约相当于多 25% 的最大生命。<br>• <strong>三幕 Boss 是硬墙</strong>：满血、多药也只 +2~3%，输的时候 Boss 往往还剩一半血，牌组本身不够强。<br>• <strong>恶魔形态（Demon Form）</strong>：牌组里多一张，二幕 Boss +10%，三幕 Boss 7% → 16%。但 AI 从来不拿（出现 103 次，一次没拿）；强制它拿，整局通关数多了 22%。<br>• 壁垒（Barricade）和 Feel No Pain 对现在的它反而有害（还不会用）；愤怒拿得没错，删掉反而变差。</p>
-          <p><strong>以前的坏习惯：</strong>对 Boss 战真正有用的慢热牌（比如恶魔形态）不会拿。</p>
-          <p><strong>战绩：</strong>下一步：把全部约 140 张牌逐一测一遍，找出所有被低估和被高估的牌。</p>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 8</span><span class="stage-pill">已完成</span></div>
+          <h4>学会看牌的真实价值；遇到精英和 Boss 多想几步</h4>
+          <p><strong>学会了：</strong><br>• <strong>帝皇蟹先集火一只钳子是对的</strong>：强制两只均匀打，胜率从 30% 掉到 9%。<br>• <strong>进二幕 Boss 前</strong>：多 1 点能量胜率 +23%；多 1 瓶药水 +10%，大约相当于多 25% 的最大生命。<br>• <strong>同一张牌，小怪战和 Boss 战价值不同</strong>：恶魔形态在二幕 Boss 战 +15%，但每场小怪战多掉 4–6% 血，算下来接近中性；祭品和流星锤到哪都好用，以前却很少拿。现在祭品拿取率 29% → 51%，绯红披风 72% → 82%。<br>• <strong>遗物其实一直选得不错</strong>：古神三选一和商店遗物逐个强制换掉再打完整局，都没有比它自己的选择更好。它偏爱巨大扭蛋、小型扭蛋、佩尔之肉、玩具盒，避开烘焙手套、大～抱抱、黑星，测出来都是对的。<br>• <strong>精英和 Boss 战先在脑子里模拟几步再出牌</strong>，二幕过关率提高约 17%。</p>
+          <p><strong>以前的坏习惯：</strong>好牌拿得太少（祭品、流星锤）；算牌的结果每次跑都不一样，没法比较。</p>
+          <p><strong>战绩：</strong>100 局盲测二幕过关 42% → 58%，通关 5 → 8 局（历史最好）。三幕 Boss 仍是硬墙：输的时候 Boss 往往还剩一半血。</p>
         </div>
       </div>
       <h2 id="pl-now"><span class="ch-num">玩家日志</span>现在的 AI 是什么牌风？</h2>
-      <ul><li><strong>擅长：</strong>一幕稳（约 90% 过关）；会删打击、会锻造好牌、会为 Boss 留药；多怪时果断集火。</li><li><strong>短板：</strong>进三幕时牌组太弱，三幕 Boss 胜率不到 15%；不拿慢热但能赢 Boss 的牌（如恶魔形态）；只有约 13% 的局能带着 4 点能量进二幕 Boss。</li><li><strong>整体：</strong>1000 局里通关约 28 局（不靠算牌）。</li></ul>
+      <ul><li><strong>擅长：</strong>一幕稳（约 90% 过关）；会删打击、会锻造好牌、会为 Boss 留药；多怪时果断集火；遗物三选一选得准；精英和 Boss 战会先模拟几步再出牌。</li><li><strong>短板：</strong>进三幕时牌组输出不够，三幕 Boss 即使多算几步胜率也只有约 15%；只有约 13% 的局能带着 4 点能量进二幕 Boss。</li><li><strong>整体：</strong>100 局盲测通关 8 局（精英/Boss 多算几步），不算牌时约 3–4%。</li></ul>
       </div>
 
       <div class="lang-pane" data-lang="en">
@@ -6058,16 +6136,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>Bad habit before:</strong> It upgraded basic Strikes 29 times when better cards were available, and reached the Boss with less HP and fewer upgrades.</p>
           <p><strong>Result:</strong> Act 2 Boss win rate 51.5% → 58.3%; wins without lookahead 1 → 5 in 100 runs.</p>
         </div>
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">Iteration 8</span><span class="stage-pill next">In progress</span></div>
-          <h4>What to Save Up Before a Boss (in progress)</h4>
-          <p><strong>Learned:</strong> This round is still running experiments. What we have measured for this AI so far:<br>• <strong>Against Kaiser Crab, focusing one claw is right</strong>: forcing it to spread damage drops the win rate from 30% to 9%.<br>• <strong>Before the Act 2 Boss</strong>: one extra energy is worth +23% win rate; one extra potion +10%, about the same as 25% more max HP.<br>• <strong>The Act 3 Boss is a wall</strong>: full HP or an extra potion adds only 2–3%, and losses usually leave the Boss at half HP. The deck itself is too weak.<br>• <strong>Demon Form</strong>: one copy adds +10% at the Act 2 Boss and lifts the Act 3 Boss from 7% to 16%. Yet the AI never takes it (0 of 103 offers); forcing it to take it gives 22% more wins.<br>• Barricade and Feel No Pain actually hurt it for now (it cannot use them yet); its Anger picks are fine, and removing Anger makes it worse.</p>
-          <p><strong>Bad habit before:</strong> It skips slow cards that win Boss fights, such as Demon Form.</p>
-          <p><strong>Result:</strong> Next: test every card (about 140) the same way to find all cards it over- or under-values.</p>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 8</span><span class="stage-pill">Done</span></div>
+          <h4>Knowing What Cards Are Really Worth; Thinking Ahead in Elite and Boss Fights</h4>
+          <p><strong>Learned:</strong><br>• <strong>Against Kaiser Crab, focusing one claw is right</strong>: forcing it to spread damage drops the win rate from 30% to 9%.<br>• <strong>Before the Act 2 Boss</strong>: one extra energy is worth +23% win rate; one extra potion +10%, about the same as 25% more max HP.<br>• <strong>The same card is worth different amounts in hallway and Boss fights</strong>: Demon Form adds +15% at the Act 2 Boss but costs 4–6% HP per hallway fight, so overall it is about neutral; Offering and Bolas help everywhere but were rarely taken. Offering is now taken 51% of the time (was 29%), Crimson Mantle 82% (was 72%).<br>• <strong>Its relic picks were already good</strong>: forcing each other Ancient option or shop relic and playing the run out never beat its own choice. It favors Large Capsule, Small Capsule, Pael's Flesh and Toy Box and avoids Toasty Mittens, Biiig Hug and Black Star, which all test out right.<br>• <strong>In Elite and Boss fights it simulates a few moves ahead before playing</strong>, which lifts the Act 2 clear rate by about 17%.</p>
+          <p><strong>Bad habit before:</strong> It took good cards too rarely (Offering, Bolas); search results changed from run to run, so they could not be compared.</p>
+          <p><strong>Result:</strong> 100 blind runs: Act 2 clear 42% → 58%, Victories 5 → 8 (best so far). The Act 3 Boss is still a wall: losses usually leave it at half HP.</p>
         </div>
       </div>
       <h2 id="en-pl-now"><span class="ch-num">Player Log</span>How Does the AI Play Today?</h2>
-      <ul><li><strong>Strengths:</strong> a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses; focuses fire in multi-enemy fights.</li><li><strong>Weaknesses:</strong> its deck is too weak by Act 3, so it wins under 15% of Act 3 Boss fights; it skips slow cards that win Boss fights (such as Demon Form); only about 13% of runs reach the Act 2 Boss with 4 energy.</li><li><strong>Overall:</strong> about 28 wins in 1000 runs (without lookahead).</li></ul>
+      <ul><li><strong>Strengths:</strong> a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses; focuses fire in multi-enemy fights; picks Ancient relics well; thinks a few moves ahead in Elite and Boss fights.</li><li><strong>Weaknesses:</strong> its deck lacks damage by Act 3, so even with lookahead it wins only about 15% of Act 3 Boss fights; only about 13% of runs reach the Act 2 Boss with 4 energy.</li><li><strong>Overall:</strong> 8 wins in 100 blind runs (with Elite/Boss lookahead); about 3–4% without lookahead.</li></ul>
       </div>
       </section>
 
@@ -6499,7 +6577,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–7 已完成 · 迭代 8 进行中 · Stage 3 实机暂缓",
+        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–8 已完成 · 迭代 9 规划中 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -6573,7 +6651,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–7 Done · Iteration 8 In Progress · Stage 3 Deferred",
+        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–8 Done · Iteration 9 Planned · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -6703,7 +6781,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         [en ? "en-s7e-intro" : "s7e-intro", en ? "It-05 · 305 relics & Strike removal" : "迭代 5 · 全部遗物与删打击"],
         [en ? "en-s7f-intro" : "s7f-intro", en ? "It-06 · Campfire exploit fix" : "迭代 6 · 营火刷分漏洞"],
         [en ? "en-s7g-intro" : "s7g-intro", en ? "It-07 · Act 2 Boss readiness" : "迭代 7 · 二幕 Boss 备战"],
-        [en ? "en-s7-next" : "s7-next", en ? "It-08 · In progress" : "迭代 8 · 进行中"],
+        [en ? "en-s8-intro" : "s8-intro", en ? "It-08 · Card value & search" : "迭代 8 · 卡牌价值与搜索"],
+        [en ? "en-s7-next" : "s7-next", en ? "It-09 · Next" : "迭代 9 · 下一步"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
