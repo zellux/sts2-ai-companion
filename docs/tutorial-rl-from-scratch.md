@@ -942,6 +942,8 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
+[Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state)
+
 ## From One Forward Pass to a Full-Run PPO Update
 
 ### One observation, two outputs
@@ -1026,9 +1028,61 @@ At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. 
 
 [Experiment and local charts](../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping)
 
-## D · Full Games and Repeated Continuations
+## D · Why Play Four Continuations From the Same State?
 
-D restarts from PPO1. Each round the agent plays 256 fresh games. It samples 32 decision states that it reached itself and plays four continuations per state. From round 2 onward, half the starts come from earlier rounds. We replay old actions to reconstruct each state, verify its fingerprint and train on the new decisions only. The sole reward remains final Victory. We count full games and continuations separately. The baseline won 7/180 on the fixed development panel and 13/540 with extra draws.
+C usually observed one outcome per state in a full game. D asks **whether several attempts from the same state help the agent learn to win more full games.** Four draws are a pilot setting that balances the number of starts against repeated attempts. Both start from PPO1. Teachers contributed only to the earlier warm start. D keeps the shared Transformer, KL early stopping and zero entropy bonus. Only three-act Victory earns 1. Every other step earns 0, with γ = 1.
+
+### One Round Collects 256 Full Games and 128 Continuations
+
+1. **Play 256 full games.** Hold the policy fixed and use fresh training seeds. After the first action, sample one state uniformly per eligible run from decisions with at least two legal actions. Neither outcome, floor nor enemy type affects selection.
+2. **Choose 32 starts.** The first round uses 32 fresh starts. Later rounds draw 16 fresh starts and 16 from earlier full games. Continuations never populate the archive. Each record stores a training seed offset, action prefix, state fingerprint and source round.
+3. **Play four times from each start.** Replay the prefix in the simulator and verify the state fingerprint. The current policy samples legal actions using visible observations. Choices can repeat. The original 2,500-step cap includes replayed actions.
+4. **Run one PPO round.** Shuffle full-game decisions together with newly sampled suffix decisions. Each minibatch of up to 64 decisions gives one optimizer step. Check policy KL every 32 steps and at the end. At 0.01 or above, skip any remaining steps in this round. The next collection uses the updated policy.
+
+### Replay example · Revisiting a Round 1 loss in Round 5
+
+The original run on training seed `S6TR12335` lost at step 598. In round 5, replaying 539 actions restored combat on floor 46 in Act 3 with six legal actions. All four draws began here.
+
+**Draw 1 · Victory** · 61 new steps · G = 1
+
+**Draw 2 · Loss** · 56 new steps · G = 0
+
+**Draw 3 · Victory** · 61 new steps · G = 1
+
+**Draw 4 · Loss** · 53 new steps · G = 0
+
+The four suffixes contributed **231 new decisions**. Each started with the same value estimate V(s). The first decision had raw advantage `1 − V(s)` on winning draws and `0 − V(s)` on losing draws. Replaying 539 actions added no training examples and left the original loss intact.
+
+Two wins in four draws describe this start only. Later choices can also differ, so the outcomes cannot identify the best first action. PPO computes return minus the value estimate at each decision and normalizes advantages across the combined batch. The four draws receive no ranking or extra reward.
+
+### How Many Optimizer Steps Fit in One Round?
+
+Round 5 collected 92,045 decisions from full games and 21,231 from continuations. One pass over all 113,276 decisions would take 1,770 minibatches of up to 64. At step 512, KL reached 0.01036 and triggered early stopping. Only 32,768 decisions contributed to gradient updates. The 231 example decisions entered the pool. The logs do not identify which were used.
+
+### Reading the D Curves
+
+The horizontal axis counts full starts. Each round adds 128 continuations, with longer ones contributing more decisions. **Three-act win rate uses full development games only.** Each of 60 maps receives three draws on the fixed panel and nine on the expanded panel, including the first three. Blind seeds remain sealed.
+
+First 24 rounds of D · Cumulative sampling counts and per-checkpoint dev results
+
+| Round | Full starts | Suffixes | Mixed starts | Fixed wins | Expanded wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | — | 7/180 | 13/540 |
+| 4 | 1,024 | 512 | 2/128 | 4/180 | 11/540 |
+| 8 | 2,048 | 1,024 | 8/256 | 2/180 | 7/540 |
+| 16 | 4,096 | 2,048 | 13/512 | 3/180 | 9/540 |
+| 24 | 6,144 | 3,072 | 21/768 | 3/180 | 10/540 |
+
+Each group contains four draws. Across 24 rounds, 741 groups always lost, six always won and **21 (2.7%) had both outcomes**. Within-state outcome contrasts were scarce. All-win and all-loss groups still participated in PPO. Development wins show no consistent gain yet.
+
+Training work at 6,144 full starts
+
+| Arm | Rounds | New decisions | Replay steps | Optimizer steps | Fixed wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C | 14 | 2,212,801 | 0 | 17,936 | 2/180 |
+| D | 24 | 2,762,889 | 549,136 | 20,211 | 3/180 |
+
+C increases the number of full games per round. D keeps it at 256. D collected 568,134 new suffix decisions and spent another 549,136 simulator steps reconstructing starts. Compute and update frequency differ between arms. One extra fixed-panel win cannot establish a benefit from branching.
 
 [Sampling design and experiment files](../experiments/terminal_10m/branch_sampling.md) · [Local D dashboard](../target/terminal_10m_branches/index.html#loss)
 

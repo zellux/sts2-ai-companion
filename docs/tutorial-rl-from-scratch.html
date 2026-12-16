@@ -479,6 +479,13 @@
       top: -2px;
     }
 
+    .branch-example { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .branch-example summary { cursor: pointer; font-weight: 650; }
+    .branch-example .draws { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .65rem; margin: 1rem 0; }
+    .branch-example .draws div { padding: .75rem; border-top: 3px solid #b17635; background: var(--surface-alt); }
+    .branch-example .draws .won { border-color: #19836c; }
+    .branch-example .draws strong { display: block; }
+
     /* Tables */
     .table-wrap {
       overflow-x: auto;
@@ -6273,6 +6280,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
       <p>这条日志记录铁甲战士 A0 的<strong>终局奖励</strong>路线。三幕通关给 1，其余步骤给 0。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
 
+      <p><a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a></p>
+
       <h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
       <h3>同一局面，两种输出</h3>
       <p>模拟器先列出当前合法动作。战斗里，打哪张牌、选哪个目标都可以是不同候选。到了奖励界面，领取某件遗物才会出现在这一步的候选里。牌的抽取效果由模拟器结算。</p>
@@ -6345,8 +6354,29 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>训练 22,528 局（第 32 轮）后，固定开发集 180 局中，B 组通过第一幕 72 局、第二幕 3 局，C 组分别通过 160 局、60 局。三幕通关分别为 0/180 和 2/180。在同一批 60 张地图上增加采样后，B 组通关 0/540，C 组通关 8/540（1.48%）。C 组前 32 轮有 27 轮触发早停，计划更新 125,307 次，实际更新 25,456 次。这个节点保住了前两幕的表现，三幕通关率离 20% 的目标还很远。C 组训练到 31,744 局后暂停。最后一次评估从 4/540 回升到 7/540，仍在近期波动范围内。 <a href="../target/terminal_10m_kl/index.html#loss">C 组实时看板（本地）</a></p>
       <p><a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">实验设置和本地曲线</a></p>
 
-      <h2 id="transformer-branches">D 组 · 整局训练与分叉采样</h2>
-      <p>D 组从 PPO1 重新出发。每轮从头打 256 局，从模型自己走到的局面中抽取 32 个起点，每个起点续打 4 次。第二轮起，一半起点来自历史对局。旧动作用来还原局面，校验通过后，续局只训练当前模型新做的决策。奖励仍然只看三幕通关。整局与续局分开统计。起点在固定开发集通关 7/180，增加采样后为 13/540。</p>
+      <h2 id="transformer-branches">D 组 · 一轮训练里，同一个局面为什么要打四次？</h2>
+      <p>C 组每次从头打到结局，一个局面通常只看到一种结局。D 组想验证，<strong>给同一个局面多几次机会，能否让模型学到更容易通关的打法？</strong> 四次是这次试验选的采样量，方便在有限算力下兼顾起点数量和重复次数。两组都从 PPO1 出发。教师只参与早期预热，D 组继续用同一个 Transformer，保留 KL 早停，关闭熵奖励。只有三幕通关得 1 分，其余步骤得 0 分，γ = 1。</p>
+      <h3>一轮怎么跑？从头打 256 局，再续打 128 次</h3>
+      <ol><li><strong>从头打 256 局。</strong> 固定本轮模型权重，使用新的训练种子。每局在首个动作之后，从至少有两个合法动作的局面中等概率保留一个候选。抽样不看输赢、楼层或敌人类型。</li><li><strong>选 32 个起点。</strong> 第一轮全部来自本轮。之后从本轮抽 16 个，从历轮整局留下的候选中抽 16 个。续局不再产生新的候选。历史库只保存还原所需的训练种子编号、动作序列、局面指纹和来源轮次。</li><li><strong>每个起点续打 4 次。</strong> 模拟器重放旧动作，核验局面指纹。当前模型只看可见观测，按合法动作概率重新采样。四次可以做出相同选择。原局 2,500 步上限包含重放的步数。</li><li><strong>合并后做一轮 PPO。</strong> 把整局决策和续局新增决策放在一起，打乱后每批最多 64 步。每批可以更新一次权重。每 32 次更新和批次全部处理完时检查策略 KL，达到 0.01 就跳过本轮剩余更新。下一轮用更新后的模型重新采样。</li></ol>
+      <details class="branch-example" open><summary>真实对局 · 第 1 轮的败局，第 5 轮再打四次</summary>
+      <p>第 1 轮使用训练种子 <code>S6TR12335</code> 时，模型在第 598 步失败。第 5 轮重放前 539 步，回到第三幕第 46 层的战斗。此时有 6 个合法动作。四次都从这个局面重新出发。</p>
+      <div class="draws">
+      <div class="won"><strong>续局 1 · 通关</strong>新增 61 步 · G = 1</div>
+      <div class="lost"><strong>续局 2 · 失败</strong>新增 56 步 · G = 0</div>
+      <div class="won"><strong>续局 3 · 通关</strong>新增 61 步 · G = 1</div>
+      <div class="lost"><strong>续局 4 · 失败</strong>新增 53 步 · G = 0</div>
+      </div>
+      <p>这四条轨迹贡献了 <strong>231 个新决策</strong>。模型每次从同一个局面出发，第一步的价值估计 V(s) 相同。两条胜局的第一步原始优势是 <code>1 − V(s)</code>，两条败局的是 <code>0 − V(s)</code>。重放的 539 步没有再次加入训练，原局的失败记录也没有被改写。</p>
+      <p>两胜两负只描述这个起点的四次结果。后面每一步都可能不同，无法据此断定第一步选哪个动作最好。PPO 仍按各步的回报减去当时的价值估计，再在整批决策上标准化优势。四条续局没有互相排名，也没有额外奖励。</p>
+      </details>
+      <h3>一轮里有多少次参数更新？</h3>
+      <p>第 5 轮的整局产生 92,045 个决策，续局新增 21,231 个，合计 113,276 个。每批最多 64 个决策，全部用一遍需要 1,770 次更新。第 512 次测得 KL 为 0.01036，触发早停。这轮实际用于梯度更新的是 32,768 个决策。上例的 231 个新决策都进入了候选池，其中哪些被抽中，日志没有逐条记录。</p>
+      <h3>怎么读 D 组曲线</h3>
+      <p>横轴只计从头开局。每轮另有 128 条续局，续局越长，进入训练池的决策越多。<strong>三幕通关率只看从头开的开发局。</strong> 固定评估用 60 张地图各采样 3 次，扩展评估增加到每张 9 次，包含原来的 180 局。盲测种子继续封存。</p>
+      <div class="table-wrap"><table><caption>D 组前 24 轮 · 分叉起点与续局数按轮累计，开发集成绩为当轮评估</caption><thead><tr><th scope="col">轮次</th><th scope="col">从头开局</th><th scope="col">续局数</th><th scope="col">有胜有负的起点</th><th scope="col">固定通关</th><th scope="col">扩展通关</th></tr></thead><tbody><tr><th scope="row">0</th><td class="num">0</td><td class="num">0</td><td class="num">—</td><td class="num">7/180</td><td class="num">13/540</td></tr><tr><th scope="row">4</th><td class="num">1,024</td><td class="num">512</td><td class="num">2/128</td><td class="num">4/180</td><td class="num">11/540</td></tr><tr><th scope="row">8</th><td class="num">2,048</td><td class="num">1,024</td><td class="num">8/256</td><td class="num">2/180</td><td class="num">7/540</td></tr><tr><th scope="row">16</th><td class="num">4,096</td><td class="num">2,048</td><td class="num">13/512</td><td class="num">3/180</td><td class="num">9/540</td></tr><tr><th scope="row">24</th><td class="num">6,144</td><td class="num">3,072</td><td class="num">21/768</td><td class="num">3/180</td><td class="num">10/540</td></tr></tbody></table></div>
+      <p>每个起点算一组。前 24 轮中，741 组四次全败，6 组四次全胜，只有 <strong>21 组（2.7%）既赢过也输过</strong>。这说明从同一局面观察到不同胜负的机会仍少。全胜或全败的轨迹同样参加 PPO。开发集暂未显示稳定提升。</p>
+      <div class="table-wrap"><table><caption>同样从头打 6,144 局，训练工作量有多大？</caption><thead><tr><th scope="col">组别</th><th scope="col">轮次</th><th scope="col">新决策</th><th scope="col">回放步数</th><th scope="col">实际参数更新</th><th scope="col">固定通关</th></tr></thead><tbody><tr><th scope="row">C</th><td class="num">14</td><td class="num">2,212,801</td><td class="num">0</td><td class="num">17,936</td><td class="num">2/180</td></tr><tr><th scope="row">D</th><td class="num">24</td><td class="num">2,762,889</td><td class="num">549,136</td><td class="num">20,211</td><td class="num">3/180</td></tr></tbody></table></div>
+      <p>C 组会扩大每轮整局数，D 组固定每轮 256 局。D 组的训练池中有 568,134 个决策来自续局，另有 549,136 步仅供模拟器还原局面。两组的计算量和更新频率都不同，固定开发集多赢一局，还不足以判断分叉采样有效。</p>
       <p><a href="../experiments/terminal_10m/branch_sampling.md">采样方法与实验文件</a> · <a href="../target/terminal_10m_branches/index.html#loss">D 组实时看板（本地）</a></p>
 
       <h2 id="transformer-self-pretraining">自主预热研究</h2>
@@ -6356,6 +6386,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="lang-pane" data-lang="en">
       <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
       <p>The <strong>Terminal Reward</strong> track gives 1 for three-act Victory and 0 for every other step in Ironclad A0 runs. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
+
+      <p><a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a></p>
 
       <h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
       <h3>One observation, two outputs</h3>
@@ -6429,8 +6461,29 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. C paused after 31,744 games. Victories rose from 4/540 to 7/540 in the last check, within recent variation. <a href="../target/terminal_10m_kl/index.html#loss">Local C dashboard</a></p>
       <p><a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">Experiment and local charts</a></p>
 
-      <h2 id="en-transformer-branches">D · Full Games and Repeated Continuations</h2>
-      <p>D restarts from PPO1. Each round the agent plays 256 fresh games. It samples 32 decision states that it reached itself and plays four continuations per state. From round 2 onward, half the starts come from earlier rounds. We replay old actions to reconstruct each state, verify its fingerprint and train on the new decisions only. The sole reward remains final Victory. We count full games and continuations separately. The baseline won 7/180 on the fixed development panel and 13/540 with extra draws.</p>
+      <h2 id="en-transformer-branches">D · Why Play Four Continuations From the Same State?</h2>
+      <p>C usually observed one outcome per state in a full game. D asks <strong>whether several attempts from the same state help the agent learn to win more full games.</strong> Four draws are a pilot setting that balances the number of starts against repeated attempts. Both start from PPO1. Teachers contributed only to the earlier warm start. D keeps the shared Transformer, KL early stopping and zero entropy bonus. Only three-act Victory earns 1. Every other step earns 0, with γ = 1.</p>
+      <h3>One Round Collects 256 Full Games and 128 Continuations</h3>
+      <ol><li><strong>Play 256 full games.</strong> Hold the policy fixed and use fresh training seeds. After the first action, sample one state uniformly per eligible run from decisions with at least two legal actions. Neither outcome, floor nor enemy type affects selection.</li><li><strong>Choose 32 starts.</strong> The first round uses 32 fresh starts. Later rounds draw 16 fresh starts and 16 from earlier full games. Continuations never populate the archive. Each record stores a training seed offset, action prefix, state fingerprint and source round.</li><li><strong>Play four times from each start.</strong> Replay the prefix in the simulator and verify the state fingerprint. The current policy samples legal actions using visible observations. Choices can repeat. The original 2,500-step cap includes replayed actions.</li><li><strong>Run one PPO round.</strong> Shuffle full-game decisions together with newly sampled suffix decisions. Each minibatch of up to 64 decisions gives one optimizer step. Check policy KL every 32 steps and at the end. At 0.01 or above, skip any remaining steps in this round. The next collection uses the updated policy.</li></ol>
+      <details class="branch-example" open><summary>Replay example · Revisiting a Round 1 loss in Round 5</summary>
+      <p>The original run on training seed <code>S6TR12335</code> lost at step 598. In round 5, replaying 539 actions restored combat on floor 46 in Act 3 with six legal actions. All four draws began here.</p>
+      <div class="draws">
+      <div class="won"><strong>Draw 1 · Victory</strong>61 new steps · G = 1</div>
+      <div class="lost"><strong>Draw 2 · Loss</strong>56 new steps · G = 0</div>
+      <div class="won"><strong>Draw 3 · Victory</strong>61 new steps · G = 1</div>
+      <div class="lost"><strong>Draw 4 · Loss</strong>53 new steps · G = 0</div>
+      </div>
+      <p>The four suffixes contributed <strong>231 new decisions</strong>. Each started with the same value estimate V(s). The first decision had raw advantage <code>1 − V(s)</code> on winning draws and <code>0 − V(s)</code> on losing draws. Replaying 539 actions added no training examples and left the original loss intact.</p>
+      <p>Two wins in four draws describe this start only. Later choices can also differ, so the outcomes cannot identify the best first action. PPO computes return minus the value estimate at each decision and normalizes advantages across the combined batch. The four draws receive no ranking or extra reward.</p>
+      </details>
+      <h3>How Many Optimizer Steps Fit in One Round?</h3>
+      <p>Round 5 collected 92,045 decisions from full games and 21,231 from continuations. One pass over all 113,276 decisions would take 1,770 minibatches of up to 64. At step 512, KL reached 0.01036 and triggered early stopping. Only 32,768 decisions contributed to gradient updates. The 231 example decisions entered the pool. The logs do not identify which were used.</p>
+      <h3>Reading the D Curves</h3>
+      <p>The horizontal axis counts full starts. Each round adds 128 continuations, with longer ones contributing more decisions. <strong>Three-act win rate uses full development games only.</strong> Each of 60 maps receives three draws on the fixed panel and nine on the expanded panel, including the first three. Blind seeds remain sealed.</p>
+      <div class="table-wrap"><table><caption>First 24 rounds of D · Cumulative sampling counts and per-checkpoint dev results</caption><thead><tr><th scope="col">Round</th><th scope="col">Full starts</th><th scope="col">Suffixes</th><th scope="col">Mixed starts</th><th scope="col">Fixed wins</th><th scope="col">Expanded wins</th></tr></thead><tbody><tr><th scope="row">0</th><td class="num">0</td><td class="num">0</td><td class="num">—</td><td class="num">7/180</td><td class="num">13/540</td></tr><tr><th scope="row">4</th><td class="num">1,024</td><td class="num">512</td><td class="num">2/128</td><td class="num">4/180</td><td class="num">11/540</td></tr><tr><th scope="row">8</th><td class="num">2,048</td><td class="num">1,024</td><td class="num">8/256</td><td class="num">2/180</td><td class="num">7/540</td></tr><tr><th scope="row">16</th><td class="num">4,096</td><td class="num">2,048</td><td class="num">13/512</td><td class="num">3/180</td><td class="num">9/540</td></tr><tr><th scope="row">24</th><td class="num">6,144</td><td class="num">3,072</td><td class="num">21/768</td><td class="num">3/180</td><td class="num">10/540</td></tr></tbody></table></div>
+      <p>Each group contains four draws. Across 24 rounds, 741 groups always lost, six always won and <strong>21 (2.7%) had both outcomes</strong>. Within-state outcome contrasts were scarce. All-win and all-loss groups still participated in PPO. Development wins show no consistent gain yet.</p>
+      <div class="table-wrap"><table><caption>Training work at 6,144 full starts</caption><thead><tr><th scope="col">Arm</th><th scope="col">Rounds</th><th scope="col">New decisions</th><th scope="col">Replay steps</th><th scope="col">Optimizer steps</th><th scope="col">Fixed wins</th></tr></thead><tbody><tr><th scope="row">C</th><td class="num">14</td><td class="num">2,212,801</td><td class="num">0</td><td class="num">17,936</td><td class="num">2/180</td></tr><tr><th scope="row">D</th><td class="num">24</td><td class="num">2,762,889</td><td class="num">549,136</td><td class="num">20,211</td><td class="num">3/180</td></tr></tbody></table></div>
+      <p>C increases the number of full games per round. D keeps it at 256. D collected 568,134 new suffix decisions and spent another 549,136 simulator steps reconstructing starts. Compute and update frequency differ between arms. One extra fixed-panel win cannot establish a benefit from branching.</p>
       <p><a href="../experiments/terminal_10m/branch_sampling.md">Sampling design and experiment files</a> · <a href="../target/terminal_10m_branches/index.html#loss">Local D dashboard</a></p>
 
       <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
