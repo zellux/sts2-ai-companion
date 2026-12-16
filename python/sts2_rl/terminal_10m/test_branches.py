@@ -46,3 +46,23 @@ class BranchTests(unittest.TestCase):
         old = list(self.entries.values())
         self.assertCountEqual(select_entries(fresh, [], 4, rng), fresh)
         self.assertEqual(select_entries(fresh, old, 2, rng)[1], old[0])
+
+    def test_each_draw_learns_only_from_its_new_suffix(self):
+        import torch
+        from .learning import TrainingBatch, policy_episodes
+        from .model import RunTransformer
+        from .observation import RunEncoder
+        from .test_env import combat_state
+
+        encoder = RunEncoder()
+        model = RunTransformer(encoder, width=32, layers=2, heads=4)
+        state = combat_state()
+        self.entries[self.seed] = Entry(12, [1], digest(state), 1)
+        self.engine.run_step.side_effect = [state, run_state("victory"), state, run_state("game_over")]
+        env = BranchEnv(self.engine, 2, self.entries, self.split)
+        forks = policy_episodes([env], encoder, [self.seed] * 2, model, torch.device("cpu"))
+        batch = TrainingBatch.build(forks, ppo=True)
+        self.assertEqual(self.engine.run_step.call_count, 4)
+        self.assertEqual(batch.actions, [0, 0])
+        self.assertEqual(batch.returns, [1.0, 0.0])
+        self.assertEqual(len(batch.old_log_probs), 2)
