@@ -37,4 +37,16 @@ The model resumed from round 2 with its verified archive and checkpoint. D and E
 
 All 39 wins in 2,560 fresh training games were archived. Verification cost 20,027 additional simulator steps. Full and suffix collection yielded 1,165,514 new decisions in 645.5 seconds (1,806/s), with no training truncations. Peak allocated CUDA memory was 2,911 MiB. PPO executed 16,950 of 18,216 optimizer steps. Two rounds stopped early. Training time excluding dev evaluation was 1,017.8 seconds. Recomputing group outcomes from episode records matched all source counters.
 
-The self-won mixed rate was 53.8% versus 1.25% for ordinary starts. Selected paths can recur, and the winning-path distribution favors states from successful runs. These group counts do not represent independent full-game draws. Expanded dev wins were 13/540 at baseline, 15/540 at round 4 and 9/540 at round 8. The round 10 fixed panel won 4/180 against 7/180 at baseline. There is no clear gain in full-game performance yet. The next bounded run resumed with `--rounds 32`.
+The self-won mixed rate was 53.8% versus 1.25% for ordinary starts. Selected paths can recur, and the winning-path distribution favors states from successful runs. These group counts do not represent independent full-game draws. Expanded dev wins were 13/540 at baseline, 15/540 at round 4 and 9/540 at round 8. The round 10 fixed panel won 4/180 against 7/180 at baseline. There is no clear gain in full-game performance yet. The run resumed with `--rounds 32` and stopped at round 12 on user request.
+
+## Final evaluation and handoff to F
+
+E paused after round 12 with 3,072 full starts and 46 self-generated wins. The last round completed before STOP took effect. The subsequent evaluation of the saved weights completed all nine draws per map without truncations. The fixed panel won 7/180 at both baseline and round 12. Expanded wins went from 13/540 to 16/540. The difference was +0.56 percentage points with a paired 95% map bootstrap interval of −1.11 to +2.04 points (10,000 resamples, NumPy seed 42). The rebound provides little evidence of sustained improvement. Training group outcomes changed considerably.
+
+| Source through round 12 | Groups | All lost | Mixed | All won | Replay steps | Suffix decisions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary | 192 | 187 | 5 | 0 | 134,864 | 140,020 |
+| Self-won | 149 | 37 | 79 | 33 | 159,940 | 131,209 |
+| Fallback | 43 | 43 | 0 | 0 | 29,944 | 31,640 |
+
+The local `target/terminal_10m_success_replay/tier-012.pt` checkpoint matches the evaluated SHA-256 `c3306d016ff8d9435a4578bf0cd5a3ec844e400021b1621354e5c6bf3c1800a8`. Model, optimizer, RNG state, next offset 15,328 and archive hashes were checked. Keep `state.json`, the 12 archives and STOP together. [Arm F](floor_curriculum.md) starts independently from random weights.
