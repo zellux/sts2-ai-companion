@@ -6,8 +6,8 @@ deadliest relative to how often they are met, HP economy per act and room type, 
 deck growth, campfire / shop / card-reward behaviour, and Elite pathing.
 
 Usage:
-    PYTHONPATH=python .venv/bin/python -m sts2_rl.stage7_opt.profile_run --n 1000 \
-        --out experiments/stage7h_diag/profile_7g.json
+    PYTHONPATH=python .venv/bin/python -m sts2_rl.optim.it08_profile_run --n 1000 \
+        --out experiments/it08_diag/profile_it07.json
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from combat import Combat
 from ..eval import save_json
 from ..protocol import ROOT
 from ..stage4.combat_policies import Stage2OnnxCombatPolicy
-from .train_7e_macro import Cycle5OnnxMacroPolicy
+from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
 
 ACTS = ("A1", "A2", "A3")
 

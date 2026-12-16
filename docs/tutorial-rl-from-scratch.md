@@ -608,7 +608,7 @@ Fix (rule, not reward): the policy may open the campfire upgrade picker or the s
 - Combat v5 (`experiments/stage7g_combat_package/model.onnx`): `1.50 MB`, `sha256=7d43cb119824`, `120/120` Top-3 `100.0%`, max prob diff `5.1e-7`, CPU P50/P95 **`0.141 / 0.157 ms`**. Same It-05 protocol and tensor spec.
 
 ## 6. Next Target (Iteration 8)
-- 1000-run weakness profile ([`profile_run.py`](../python/sts2_rl/stage7_opt/profile_run.py), It-07 pure, 972 losses): deaths at Act 2 Boss `363`, Act 3 Boss `223`, Act 2 Monster `107`. Kaiser Crab is lost `70%`: focusing one claw wins `0%` (the survivor gains +6 Strength and 99 Block) vs `68%` when damage is spread → more Kaiser Crab fights and a claw-HP-gap feature.
+- 1000-run weakness profile ([`it08_profile_run.py`](../python/sts2_rl/optim/it08_profile_run.py), It-07 pure, 972 losses): deaths at Act 2 Boss `363`, Act 3 Boss `223`, Act 2 Monster `107`. Kaiser Crab is lost `70%`: focusing one claw wins `0%` (the survivor gains +6 Strength and 99 Block) vs `68%` when damage is spread → more Kaiser Crab fights and a claw-HP-gap feature.
 - Make search reproducible (fixed simulations instead of a wall-clock budget) so search arms can be compared.
 - Watch the Act 1 dip; Act 2 Boss is still the #1 killer (`30/72` Act 2 Boss fights lost in It-07 pure).
 - Keep the It-07 protocol: 3 seeds, 1000-run dev, fixed-rule checkpoints, test run once.
