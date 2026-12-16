@@ -1506,7 +1506,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–6 + 7A 已完成 / 共 7 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–6 + 7A/7B 已完成 / 共 7 阶段</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1532,7 +1532,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–6 全通 · Stage 7 优化实验室（7A 已完成，7B–7D 推进中）</span>
+      <span><strong>当前进度：</strong>Stage 1–6 全通 · Stage 7 优化实验室（7A / 7B 已完成，7C–7D 推进中）</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1554,8 +1554,8 @@
       <div class="kpi-label">Stage 5 第一幕整局通关<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">75.0%</div>
-      <div class="kpi-label">Stage 7A 二幕 Hive 战斗<br />+5.0% 独立提升 · 0.205 ms 推理</div>
+      <div class="kpi-val">81.3%</div>
+      <div class="kpi-label">Stage 7B 多幕多步搜索<br />三幕过二幕 3×（5% → 15%）</div>
     </div>
   </section>
   </div>
@@ -1568,7 +1568,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–6 Done · Stage 7 Optimization Lab (7A Done, 7B–7D Next)</span>
+      <span><strong>Progress:</strong> Stages 1–6 Done · Stage 7 Optimization Lab (7A &amp; 7B Done, 7C–7D Next)</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1590,8 +1590,8 @@
       <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">75.0%</div>
-      <div class="kpi-label">Stage 7A Act 2 Hive Combat<br />+5.0% standalone · 0.205 ms P95</div>
+      <div class="kpi-val">81.3%</div>
+      <div class="kpi-label">Stage 7B Multi-Act Search<br />3× Act 2 Clear (5% → 15%)</div>
     </div>
   </section>
   </div>
@@ -1752,7 +1752,7 @@
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
               <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D）</h3>
             </div>
-            <span class="stage-pill next">进行中 · 7A 已完成 ✓</span>
+            <span class="stage-pill next">进行中 · 7A / 7B 已完成 ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             三幕全流程跑通后，我们不再一锅炖大改，而是像职业玩家复盘一样<strong>把每个具体弱点单开一节</strong>，全部在同一套 <strong>100 粒三幕盲测种子</strong> 上做严格 A/B 对照，看每一项能力升级到底带来多少真实通关率提升：
@@ -1769,14 +1769,14 @@
               <p><strong>实际效果：</strong>二幕巢穴独立战斗胜率 <strong>70.0% → 75.0%（+5.0%）</strong>，一幕保持 <strong>89.0%</strong>；但三幕整局过二幕仍停在 <strong>5%–8%</strong>——这用硬数据证明了单练出牌不够，<strong>进二幕卡组太弱 + 看不懂新 Boss 机制</strong>才是更深瓶颈。</p>
             </div>
 
-            <div class="subarea-card">
+            <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label">7B · 关键回合多步前瞻</span>
-                <span class="stage-pill next">引擎就绪 · 下一项</span>
+                <span class="stage-label" style="color:var(--accent-2);">7B · 关键回合多步前瞻</span>
+                <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>难打的战斗不再“一眼拍脑袋”，往后多算 2–3 步</h4>
               <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。7B 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
-              <p><strong>已验证潜力：</strong>已在第一幕提前测通——210 场 Boss 战胜率 <strong>+11.4%</strong>，第一幕整局通关率 <strong>77.1% → 86.4%</strong>；即将放到 100 粒三幕种子实测。</p>
+              <p><strong>实际效果：</strong>多幕 300 场盲测 <strong>74.7% → 81.3%（+6.7%，三幕荣耀 +10.0%）</strong>；锁定 100 粒三幕整局<strong>过二幕翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
             </div>
 
             <div class="subarea-card">
@@ -1985,7 +1985,7 @@
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
               <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D)</h3>
             </div>
-            <span class="stage-pill next">Active · 7A Done ✓</span>
+            <span class="stage-pill next">Active · 7A &amp; 7B Done ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Now that all 3 Acts run end-to-end, we isolate every remaining weakness into its own focused section and benchmark each upgrade apples-to-apples on the locked <strong>100 blind 3-Act seeds</strong>:
@@ -2002,14 +2002,14 @@
               <p><strong>Actual result:</strong> Standalone Act 2 Hive win rate climbed <strong>70.0% → 75.0% (+5.0%)</strong> while Act 1 held <strong>89.0%</strong> — yet full 3-Act Act 2 clear stayed <strong>5%–8%</strong>, proving that <strong>weak Act 2 decks + unreadable Boss powers</strong> are the deeper bottleneck.</p>
             </div>
 
-            <div class="subarea-card">
+            <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label">7B · Multi-Turn Lookahead Search</span>
-                <span class="stage-pill next">Engine Ready · Next</span>
+                <span class="stage-label" style="color:var(--accent-2);">7B · Multi-Turn Lookahead Search</span>
+                <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Stop Playing Purely on Gut Instinct — Think 2–3 Turns Ahead</h4>
-              <p><strong>What it teaches:</strong> Instead of snap-picking a card, let the AI mentally shuffle the unseen draw pile across several possible worlds and simulate 2–3 turns ahead before committing on hard Elite/Boss turns.</p>
-              <p><strong>Proven upside:</strong> Already verified on Act 1 (+<strong>11.4%</strong> on 210 Bosses; Act 1 clear <strong>77.1% → 86.4%</strong>); next up on our locked 100 3-Act seeds.</p>
+              <p><strong>What it teaches:</strong> Instead of snap-picking a card, let the AI mentally shuffle the unseen draw pile across several possible worlds and simulate 2–3 turns ahead before committing on hard turns.</p>
+              <p><strong>Actual result:</strong> 300 Multi-Act combats jumped <strong>74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)</strong>; locked 100 3-Act runs <strong>tripled Act 2 clear (5% → 15%, +10.0% CI [+3%, +17%])</strong> at only <strong>52.7 ms</strong> P95 search latency.</p>
             </div>
 
             <div class="subarea-card">
@@ -4536,17 +4536,93 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Stage 7 · Roadmap</span>下一步实验排队：7B → 7C → 7D</h2>
+      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，三幕过二幕翻 3 倍！）</h2>
+      <p>
+        纯神经网络出牌像“凭直觉一秒落子”（0.2 ms），但面对多回合能力联动或二/三幕复杂 Boss 机制时容易短视。7B 在<strong>完全不偷看抽牌顺序与未来随机数</strong>的前提下，用 Rust 底层 <code>Combat::determinize()</code> 随机重洗抽牌堆生成 $K$ 个平行世界，对 Top-$B$ 个候选动作往后推演 $D$ 步并用价值头 $V(s)$ 打分——并且只在纯策略不够自信（Top-1 概率 &lt; 90%）的关键局面触发。
+      </p>
+
+      <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
+        <div class="pitfall-head">
+          <h3 class="pitfall-title">7B 核心战果总览（纯策略 7A ONNX vs 公平多步搜索 · 同模型零改动）</h3>
+          <span class="delta-pill pos">三幕过二幕 3×（5% → 15%）· 三幕战斗 +10.0%</span>
+        </div>
+        <div class="metric-strip">
+          <div>
+            <span class="m-cell-k">300 场多幕独立盲测</span>
+            <span class="m-cell-v good">74.7% → 81.3%</span>
+            <span class="m-cell-sub">净增 <strong>+6.7%</strong>（CI [+3.3%, +10.0%]）· 均省 3.2 血</span>
+          </div>
+          <div>
+            <span class="m-cell-k">100 粒三幕整局过二幕</span>
+            <span class="m-cell-v good">5% → 15%</span>
+            <span class="m-cell-sub">净增 <strong>+10.0%</strong>（CI [+3%, +17%]）· 均层 24.8 → 28.1</span>
+          </div>
+          <div>
+            <span class="m-cell-k">在线搜索延迟（P95）</span>
+            <span class="m-cell-v delta">52.7 ms</span>
+            <span class="m-cell-sub">远低于 150 ms 实机上限 · 仅 43% 步触发</span>
+          </div>
+        </div>
+        <div class="pitfall-body">
+          <p><strong>为什么 7B 对三幕荣耀涨了足足 +10.0%？</strong>虽然 7A 网络的输入词表还“看不见”二/三幕 Boss 专属机制，但搜索推演调用的是<strong>真实游戏规则引擎</strong>——在脑子里推演 2–4 回合时，AI 亲眼“算”出了 <span class="term" data-term="Sandpit">沙坑</span> 倒计时、<span class="term" data-term="CrabRage">蟹之怒</span> 与能力牌叠伤的真实后果！</p>
+        </div>
+      </div>
+
+      <h3>1. 独立 300 场多幕盲测（纯策略 vs 快速搜索 vs 深度搜索，单独汇报延迟）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略（统一基于 7A 多幕 ONNX）</th><th class="num">总胜率 (300)</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">胜局掉血</th><th class="num">触发率 / 覆写率</th><th class="num">搜索 P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>纯策略（7A ONNX · 0 搜索）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.0% / 0.0%</td><td class="num">0.6 ms</td></tr>
+            <tr><td>7B 快速搜索（B=3, K=4, D=14, ≤25ms）</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
+            <tr class="highlight"><td><strong>7B 深度搜索（B=4, K=6, D=24, ≤55ms）</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. 锁定 100 粒三幕完整对局（同宏观 · 纯策略 vs 精英/Boss 搜索 vs 分幕自适应搜索）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略组合（100 粒三幕盲测种子）</th><th class="num">过一幕</th><th class="num">过二幕</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">触发率 / 搜索 P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>纯 7A 战斗 + Stage 6 宏观（0 搜索）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>纯 7A 战斗 + Stage 5 宏观（0 搜索）</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>7B 仅精英/Boss 搜索 + Stage 6 宏观</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
+            <tr class="highlight"><td><strong>7B 分幕自适应搜索 + Stage 6 宏观</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
+            <tr class="highlight"><td><strong>7B 分幕自适应搜索 + Stage 5 宏观</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. 真实逆转案例：7B 如何用 2% 低先验神手单杀二幕 Boss <span class="term" data-term="THE_INSATIABLE_BOSS">无厌沙虫</span>（seed 72181）</h3>
+      <div class="callout ok">
+        <p style="margin:0 0 8px;">
+          同一局二幕 Boss 战（开局 79/85 血），<strong>纯策略 7A 阵亡</strong>，而 <strong>7B 多步搜索 7 回合 72/85 血稳胜</strong>！关键就在 3 次被搜索强行推翻的“长远决策”：
+        </p>
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>第 1 回合：</strong>纯策略直觉想打 <span class="term" data-term="Bash">痛击</span>（概率 62%，Q=-0.187）；7B 搜索改打 <span class="term" data-term="FlameBarrier">火焰屏障</span>（概率仅 6%，Q=-0.177），既省血又反伤；</li>
+          <li><strong>第 2 回合：</strong>纯策略想急着喝药水（概率 71%，Q=+0.241）；7B 翻出概率仅 <strong>2%</strong> 的核心能力牌 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 暴涨至 <strong>+0.331</strong>）——单步直觉看不懂慢热能力牌的长期收益，多算 3 步立刻看见滚雪球爆发；</li>
+          <li><strong>第 3 回合：</strong>纯策略被 <span class="term" data-term="FranticEscape">仓皇逃窜</span> 吓住想先花能量拖回合（概率 40%，Q=+0.448）；7B 推演发现直接拍下第二张 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 飙升至 <strong>+0.815，净赚 +0.367！</strong>）配合第 6 回合 <span class="term" data-term="Impervious">岿然不动</span>，能在 <span class="term" data-term="Sandpit">沙坑</span> 归零前硬生生融化 Boss 拿下胜利！</li>
+        </ul>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Stage 7 · Roadmap</span>下一步实验排队：7C → 7D</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7B · Next</span><span class="stage-pill next">引擎已就绪</span></div>
-          <h4>公平信息集限时搜索（100 三幕盲测 A/B）</h4>
-          <p>用已在第一幕验证（Boss +11.4%、整局 77.1% → 86.4%）的 <code>infoset_search.py</code> 叠加 7A 战斗模型，实测在关键精英/Boss 回合往后多算 2–3 步能给三幕带来多大收益。</p>
-        </div>
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7C · Planned</span><span class="stage-pill">协议升级</span></div>
+          <div class="stage-head"><span class="stage-label">7C · Next</span><span class="stage-pill next">协议升级</span></div>
           <h4><code>?</code> 事件语义 + 二/三幕 Boss 专属词表</h4>
           <p>把 7A 抓出来的 <span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span> 等 11 个核心机制与 <code>?</code> 事件语义编进特征，彻底摘掉 AI 的“盲人眼罩”。</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-label">7D · Planned</span><span class="stage-pill">后期构筑 &amp; 扩展</span></div>
+          <h4>中后期构筑运营 + 高进阶（A1–A10）与全 5 角色</h4>
+          <p>解决进二幕平均只升级 0.5 张牌、留 4.3 张基础打击的短板，教宏观 AI 主动锻造、删打击与抢 4 费遗物，把三幕通关率从 1% 推向稳定两位数。</p>
         </div>
       </div>
       </div>
@@ -4755,6 +4831,68 @@ top1_match_rate:         100.0%  |  top3_match_rate: 100.0%
 max_valid_logit_diff:    3.34e-6 |  max_prob_diff:   7.15e-7
 ort_cpu_latency_ms_p50:  0.155 ms
 ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Overlay)</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · Multi-Turn Lookahead Search (Zero Weight Changes · 3× Act 2 Clear!)</h2>
+      <p>
+        Pure neural inference acts on single-step intuition (0.2 ms), which struggles with slow scaling Powers and complex Act 2/3 Boss turns. Stage 7B runs strictly fair determinized search via <code>Combat::determinize()</code> (re-shuffling the unseen draw pile and re-seeding hidden RNG across $K$ worlds), expanding Top-$B$ candidates for $D$ plies with Critic $V(s)$ leaf backup — triggered only on uncertain decisions (Top-1 prob &lt; 90%).
+      </p>
+
+      <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
+        <div class="pitfall-head">
+          <h3 class="pitfall-title">7B Headline Gains (Same 7A ONNX Weights · Pure vs Fair Lookahead)</h3>
+          <span class="delta-pill pos">Act 2 Clear 3× (5% → 15%) · Act 3 Combat +10.0%</span>
+        </div>
+        <div class="metric-strip">
+          <div><span class="m-cell-k">300 Multi-Act Combats</span><span class="m-cell-v good">74.7% → 81.3%</span><span class="m-cell-sub"><strong>+6.7%</strong> CI [+3.3%, +10.0%] · -3.2 HP lost</span></div>
+          <div><span class="m-cell-k">100 Blind 3-Act Act 2</span><span class="m-cell-v good">5% → 15%</span><span class="m-cell-sub"><strong>+10.0%</strong> CI [+3%, +17%] · Flr 24.8 → 28.1</span></div>
+          <div><span class="m-cell-k">Search Latency (P95)</span><span class="m-cell-v delta">52.7 ms</span><span class="m-cell-sub">Well under 150 ms live budget (43% trigger)</span></div>
+        </div>
+        <div class="pitfall-body">
+          <p><strong>Why did Act 3 Glory surge +10.0%?</strong> Even though the neural encoder is still blind to the 11 Act 2/3 Boss powers, rollouts execute the <strong>true Rust rules engine</strong> — letting multi-turn search directly discover the consequences of <span class="term" data-term="Sandpit">Sandpit</span>, <span class="term" data-term="CrabRage">Crab Rage</span>, and scaling Powers at test time!</p>
+        </div>
+      </div>
+
+      <h3>1. Standalone 300 Blind Multi-Act Combats (Pure vs Fast vs Deep Search)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy (7A Multi-Act ONNX)</th><th class="num">Overall (300)</th><th class="num">Act 1</th><th class="num">Act 2 Hive</th><th class="num">Act 3 Glory</th><th class="num">Win HP Loss</th><th class="num">Trig / Override</th><th class="num">Search P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pure Policy (0 search)</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.0% / 0.0%</td><td class="num">0.6 ms</td></tr>
+            <tr><td>7B Fast Search (B=3, K=4, D=14, ≤25ms)</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
+            <tr class="highlight"><td><strong>7B Deep Search (B=4, K=6, D=24, ≤55ms)</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. Locked 100 Blind 3-Act Full Runs (Pure vs Elite+Boss vs Act-Adaptive Search)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deaths (A1/A2/A3)</th><th class="num">Trig / Search P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pure 7A Combat + Stage 6 Macro</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>Pure 7A Combat + Stage 5 Macro</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>7B Elite+Boss Search + Stage 6 Macro</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
+            <tr class="highlight"><td><strong>7B Act-Adaptive Search + Stage 6 Macro</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
+            <tr class="highlight"><td><strong>7B Act-Adaptive Search + Stage 5 Macro</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. Real Override Replay: How 7B Turned a Loss into a 72/85 HP Win vs <span class="term" data-term="THE_INSATIABLE_BOSS">The Insatiable</span> (seed 72181)</h3>
+      <div class="callout ok">
+        <p style="margin:0 0 8px;">On the exact same Act 2 Boss fight, <strong>Pure 7A died</strong> while <strong>7B Deep Search won on Turn 7 at 72/85 HP</strong> via three key overrides:</p>
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Turn 1:</strong> Overrode <span class="term" data-term="Bash">Bash</span> (62% prior, Q=-0.187) → <span class="term" data-term="FlameBarrier">Flame Barrier</span> (6% prior, Q=-0.177) to block + deal thorns damage.</li>
+          <li><strong>Turn 2:</strong> Overrode a premature potion (71% prior, Q=+0.241) → <span class="term" data-term="Juggernaut">Juggernaut</span> (<strong>2% prior!</strong> Q=+0.331) once multi-turn rollouts revealed its snowballing damage.</li>
+          <li><strong>Turn 3:</strong> Overrode <span class="term" data-term="FranticEscape">Frantic Escape</span> (40% prior, Q=+0.448) → a second <span class="term" data-term="Juggernaut">Juggernaut</span> (<strong>Q=+0.815, +0.367 jump</strong>), pairing with Turn-6 <span class="term" data-term="Impervious">Impervious</span> to kill the Boss before <span class="term" data-term="Sandpit">Sandpit</span> ever hit 0!</li>
+        </ul>
       </div>
       </div>
       </section>
@@ -5111,7 +5249,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–6 + 7A 已完成 / 共 7 阶段",
+        topStatus: "Wiki · Stage 1–6 + 7A/7B 已完成 / 共 7 阶段",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -5184,7 +5322,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–6 + 7A Done / 7 Total",
+        topStatus: "Wiki · Stages 1–6 + 7A/7B Done / 7 Total",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -5828,6 +5966,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       "PrimalForce": { type: "game",
         zh: { cat: "卡牌", title: "原始力量（Primal Force）", desc: "STS2 铁甲战士稀有技能：将手牌所有攻击牌转化为高伤的巨石。" },
         en: { cat: "Card", title: "Primal Force", desc: "Rare STS2 Ironclad Skill: transforms all Attacks in hand into heavy Giant Rock cards." } },
+      "FlameBarrier": { type: "game",
+        zh: { cat: "卡牌", title: "火焰屏障（Flame Barrier）", desc: "2 费罕见技能牌：获得 12 点格挡（升级后 16），本回合每被敌人攻击一次反弹 4 点伤害（升级后 6）。", tactic: "战术要点：面对多段攻击或高频 Boss（如无厌沙虫）兼具高额格挡与反伤爆发。" },
+        en: { cat: "Card", title: "Flame Barrier", desc: "2-cost Uncommon Skill: gain 12 Block (16 upgraded); deal 4 (6) damage back whenever attacked this turn.", tactic: "Tactic: Huge defensive + counter-damage value against multi-hit enemies and Act 2 Bosses." } },
+      "Juggernaut": { type: "game",
+        zh: { cat: "卡牌", title: "势不可挡（Juggernaut）", desc: "2 费稀有能力牌：每当你获得格挡时，对随机一名敌人造成 5 点伤害（升级后 7 点）。", tactic: "战术要点：单步策略容易低估其慢热价值，但叠加两张后配合格挡牌能几回合融化 300+ 血 Boss！" },
+        en: { cat: "Card", title: "Juggernaut", desc: "2-cost Rare Power: whenever you gain Block, deal 5 (7 upgraded) damage to a random enemy.", tactic: "Tactic: Single-step policies undervalue slow setup turns, while multi-turn search spots double-Juggernaut kills." } },
+      "Impervious": { type: "game",
+        zh: { cat: "卡牌", title: "岿然不动（Impervious）", desc: "2 费稀有技能牌（消耗）：立刻获得 30 点格挡（升级后 40 点）。", tactic: "战术要点：铁甲战士最硬的一次性救命大盾，配合势不可挡还能同步触发高伤。" },
+        en: { cat: "Card", title: "Impervious", desc: "2-cost Rare Skill (Exhaust): gain 30 Block (40 upgraded).", tactic: "Tactic: Ironclad's premier emergency burst-block card." } },
       "Akabeko": { type: "game",
         zh: { cat: "遗物", title: "赤牛（Akabeko）", desc: "普通遗物：每场战斗打出的第一张攻击牌额外造成 8 点伤害。", tactic: "战术要点：配多段攻击（如旋风斩）可将每段都放大 +8 伤！" },
         en: { cat: "Relic", title: "Akabeko", desc: "Common relic: your first Attack each combat deals +8 extra damage.", tactic: "Tactic: Multiplies enormously with multi-hit attacks like Whirlwind." } },

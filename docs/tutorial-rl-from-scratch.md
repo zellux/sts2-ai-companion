@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–6 + 7A / 7 Total)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–6 + 7A/7B / 7 Total)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -20,14 +20,14 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Stage 7 · Optimization Lab** | **Active (7A ✓)** | Split into 4 focused sub-areas (**7A / 7B / 7C / 7D**), each evaluated apples-to-apples on the locked 100 blind 3-Act seeds. | Fix concrete gameplay weaknesses one by one and measure exact Δ gain per optimization (see table below). |
+| **Stage 7 · Optimization Lab** | **Active (7A/7B ✓)** | Split into 4 focused sub-areas (**7A / 7B / 7C / 7D**), each evaluated apples-to-apples on the locked 100 blind 3-Act seeds. | Fix concrete gameplay weaknesses one by one and measure exact Δ gain per optimization (see table below). |
 
 ### Stage 7 Optimization Sub-Areas (7A / 7B / 7C / 7D)
 
 | Sub-Area | Status | Player Lens: What Gap Does It Fix? | Current Measured Result |
 | --- | --- | --- | --- |
-| **7A · Multi-Act Combat RL** | **Done ✓** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Standalone Act 2 Hive win rate **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; 3-Act Act 2 clear stayed **5%–8%**, exposing deeper deck & vocabulary walls (see Stage 7A below). |
-| **7B · Multi-Turn Lookahead Search** | Engine Ready · Next | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard Elite/Boss turns. | Already verified on Act 1: 210 Bosses **+11.4%**, Act 1 runs **77.1% → 86.4%**; next up on the locked 100 3-Act seeds. |
+| **7A · Multi-Act Combat RL** | **Done ✓** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Standalone Act 2 Hive win rate **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; 3-Act Act 2 clear stayed **5%–8%**, exposing deeper deck & vocabulary walls. |
+| **7B · Multi-Turn Lookahead Search** | **Done ✓** | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard turns (`Combat::determinize`). | Standalone 300 Multi-Act combats **74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)**; locked 100 3-Act runs **tripled Act 2 clear (5% → 15%, +10.0%)** at **52.7 ms** P95 search latency. |
 | **7C · `?` Event & Boss Power Semantics** | Planned | Give the AI "glasses" to actually read `?` event options and Act 2/3 Boss mechanics (`Sandpit`, `FranticEscape`, `CrabRage`, `Reattach`, `WitheringPresence`, etc.). | Directly eliminates the 11 `__UNKNOWN__` mechanism blind spots audited in 7A. |
 | **7D · Late-Game Macro Scaling + A1–A10 & All 5 Characters** | Planned | Teach macro RL to actively Smith upgrades, remove Strikes, and draft 4-energy Boss relics + scaling powers, then expand across Ascensions and characters. | Fixes the 0.5-upgrade / 4.3-Strike Act 2 deck weakness. |
 
@@ -314,3 +314,28 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
   - `7A Combat + Stage 5 Macro`: Act 1 `67%` / Act 2 **`8% (+3%)`** / Victory `0%` (avg floor `25.18`)
   - `7A Combat + Heuristic Macro`: Act 1 `37%` / Act 2 `4%` / Victory **`1%`** (avg floor `19.74`)
 - **ONNX Package ([`experiments/stage7a_combat_package/`](../experiments/stage7a_combat_package/))**: `1.3 MB`, `120/120` `Top-1 = 100.0%` / `Top-3 = 100.0%`, CPU P95 **`0.205 ms`**, 100% drop-in compatible with Stage 3 C# Overlay.
+
+---
+
+# Stage 7B · Fair Determinized Information-Set Search (`Combat::determinize`)
+
+## 1. Design & Strict Fairness Guarantee
+- **Engine ([`infoset_search.py`](../python/sts2_rl/stage7_opt/infoset_search.py) + [`eval_7b.py`](../python/sts2_rl/stage7_opt/eval_7b.py))**: Uses `sts2-core`'s `Combat::determinize(seed)` to re-shuffle the unseen draw pile and re-seed hidden RNG across $K$ possible worlds (zero hidden-information leakage). Expands Top-$B$ candidates for up to $D$ plies under a strict wall-clock budget, backing up non-terminal leaves via the frozen Stage 7A Critic $V(s)$. Triggered only when pure policy Top-1 probability falls below `0.90`.
+- **Act-Adaptive Triggering (`search_all_from_act=1`)**: Keeps Act 1 hallway fights instant (pure 0.2 ms policy) while searching Act 1 Elites/Bosses and all Act 2/3 rooms.
+
+## 2. Benchmarks (Pure Policy vs Search & Latency Reported Separately)
+
+### Standalone 300 Blind Multi-Act Combats (`contracts/stage7a_combat_seeds.json`)
+- **Pure Policy (7A ONNX, 0 search)**: `74.7%` (`A1 89.0%` / `A2 75.0%` / `A3 60.0%`, Win HP Loss `22.4`, P95 `0.6 ms`)
+- **7B Fast Search (`B=3, K=4, D=14, <=25ms`)**: **`78.7% (+4.0% CI [+0.7%, +7.3%])`** (`A1 94.0%` / `A2 78.0%` / `A3 64.0%`, Win HP Loss **`18.5`**, trig `63.5%`, override `21.0%`, Search P95 `33.7 ms`)
+- **7B Deep Search (`B=4, K=6, D=24, <=55ms`)**: **`81.3% (+6.7% CI [+3.3%, +10.0%])`** (`A1 94.0%` / **`A2 80.0%`** / **`A3 70.0% (+10.0%)`**, Win HP Loss `19.2`, trig `65.8%`, override `23.7%`, Search P95 `73.7 ms`)
+
+### Locked 100 Blind 3-Act Full Runs (`contracts/stage6_3act_seeds.json`, [`experiments/stage7b_search/summary.md`](../experiments/stage7b_search/summary.md))
+- `Pure 7A Combat + Stage 6 Macro`: Act 1 `71%` / Act 2 `5%` / Victory `0%` (Avg Floor `24.83`, 0 ms search)
+- `7B Elite+Boss Search + Stage 6 Macro`: Act 1 `75% (+4%)` / Act 2 **`10% (+5%)`** / Victory **`1%`** (Avg Floor `25.59`, trig `20.2%`, Search P95 `51.8 ms`)
+- **`7B Act-Adaptive Search + Stage 6 Macro`**: Act 1 **`75% (+4%)`** / Act 2 **`15% (3×, +10.0% CI [+3.0%, +17.0%])`** / Victory `0%` (Avg Floor **`28.11`**, trig `43.1%`, Search P95 **`52.7 ms`**)
+- **`7B Act-Adaptive Search + Stage 5 Macro`**: Act 1 `73% (+6%)` / Act 2 **`15% (+7%)`** / Victory **`1%`** (Avg Floor `26.91`, trig `40.2%`, Search P95 `52.5 ms`)
+
+## 3. Concrete Override Case Study (`THE_INSATIABLE_BOSS`, seed `72181`)
+- Pure 7A died; 7B Deep Search won on Turn 7 at `72/85 HP` by overriding Turn-1 `Bash+` (`62%`) → `FlameBarrier+` (`6%`), Turn-2 premature potion (`71%`) → `Juggernaut+` (**`2%` prior**), and Turn-3 `FranticEscape` (`40%`, `Q=+0.448`) → a second `Juggernaut+` (`22%`, **`Q=+0.815`**), melting the 321-HP Boss before `Sandpit` ever hit 0.
+- **Why Act 3 jumped +10.0%**: Even while the neural encoder remains blind to 11 Act 2/3 powers, lookahead executes the real Rust rules engine during rollouts and discovers their multi-turn consequences directly. Next up: **7C (`?` Event & Boss Power Vocabulary)** so the neural policy sees them natively at `0.2 ms`!
