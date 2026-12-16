@@ -41,11 +41,13 @@ from .protocol_7e import (
 
 
 class CampfireLoopGuard:
-    """Hard guard against the SMITH -> cancel_select loop.
+    """Look once, then decide: hard guard against open -> cancel_select loops.
 
-    After a `cancel_select` at a given (act, floor), the `SMITH` rest option is masked for the rest of
-    that campfire (if any other option exists). A greedy policy in an identical state otherwise repeats
-    the same open -> cancel cycle forever; reward shaping alone does not rule this out.
+    The policy may open a card picker (campfire `SMITH`, shop `remove_card`), look at the options and
+    cancel. After a `cancel_select` at a given (act, floor), both openers are masked for the rest of that
+    room (if any other option exists). A greedy policy in an identical state otherwise repeats the same
+    open -> cancel cycle forever; reward shaping alone does not rule this out. Used in training (7G env)
+    and in every evaluation / live policy.
     """
 
     def __init__(self) -> None:
@@ -55,13 +57,18 @@ class CampfireLoopGuard:
         self.cancelled_at.clear()
 
     def mask(self, run_state: dict[str, Any]) -> np.ndarray | None:
-        if run_state.get("phase") != "rest_site":
+        if run_state.get("phase") not in ("rest_site", "shop"):
             return None
         key = (int(run_state.get("act_index", 0)), int(run_state.get("total_floor", 0)))
         if key not in self.cancelled_at:
             return None
         acts = run_state.get("actions", [])
-        bad = np.array([a.get("type") == "rest_option" and a.get("kind") == "SMITH" for a in acts])
+        bad = np.array(
+            [
+                (a.get("type") == "rest_option" and a.get("kind") == "SMITH") or a.get("type") == "remove_card"
+                for a in acts
+            ]
+        )
         return bad if bad.any() and not bad.all() else None
 
     def observe(self, run_state: dict[str, Any], idx: int) -> None:

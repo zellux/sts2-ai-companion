@@ -8,6 +8,9 @@ Changes vs 7F (`Cycle6MacroEnv`), all from the 7F/7G Act 2 Boss deep-dive (`diag
      (`0.15 * clip((hp/max_hp - 0.6) / 0.4, 0, 1)`). Act 2 Boss win rate was 57% at >= 80% HP vs 11% at
      40-60%. Kept far below the Act clear rewards (+1.2 / +0.5) so it only guides credit assignment.
   3. No HP term on Victory: the base env paid `+0.30 * hp_ratio` after the final Boss, where HP is worthless.
+  4. Look once, then decide: the `CampfireLoopGuard` mask (no re-opening SMITH / shop removal after a
+     cancel in the same room) is applied to the training action mask too, so training matches
+     evaluation. Loops are impossible by rule, so a cancel only costs -0.01 (was -0.08).
 
 Same model size; warm-starts from the 7F macro. Uses the 7G Combat v5 package in every fight.
 """
@@ -20,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from ..protocol import ROOT
+from .train_7e_macro import CampfireLoopGuard
 from .train_7f_macro import Cycle6MacroEnv, export_7f_macro_onnx, train_7f_macro
 
 STARTERS = ("StrikeIronclad", "DefendIronclad")
@@ -59,10 +63,20 @@ class Cycle7GMacroEnv(Cycle6MacroEnv):
     def __init__(self, *, combat_pkg: Path, conserve_potions: bool = True, seed_offset: int = 0):
         super().__init__(combat_pkg=combat_pkg, conserve_potions=conserve_potions, seed_offset=seed_offset)
         self.combat_policy = _BossEntryRecorder(self.combat_policy, self)
+        self.guard = CampfireLoopGuard()
 
     def reset(self, *args, **kwargs):
         self.combat_policy.reset()
+        self.guard.reset()
         return super().reset(*args, **kwargs)
+
+    def _apply_guard(self, obs):
+        bad = self.guard.mask(self.raw_state)
+        if bad is not None:
+            m = obs["action_mask"].copy()
+            m[: len(bad)][bad] = False
+            obs["action_mask"] = m
+        return obs
 
     def _advance(self):
         obs, rew, term, trunc, info = super()._advance()
@@ -72,12 +86,17 @@ class Cycle7GMacroEnv(Cycle6MacroEnv):
         if term and info.get("victory"):
             st = self.raw_state
             rew -= 0.30 * float(st.get("hp", 0)) / max(1.0, float(st.get("max_hp", 80)))
+        if not (term or trunc):
+            obs = self._apply_guard(obs)
         return obs, rew, term, trunc, info
 
     def step(self, action_idx: int):
         acts = self.raw_state.get("actions", [])
         chosen = acts[action_idx]
+        self.guard.observe(self.raw_state, action_idx)
         extra = 0.0
+        if chosen.get("type") in ("cancel_select", "deselect_card"):
+            extra += 0.07  # 7F charges -0.08; looking once then cancelling now costs only -0.01
         if chosen.get("type") == "select_card":
             purpose = str(chosen.get("purpose", "")).lower()
             ck = (chosen.get("card") or {}).get("kind", "")
@@ -88,7 +107,7 @@ class Cycle7GMacroEnv(Cycle6MacroEnv):
                     if a.get("type") == "select_card"
                 ]
                 if any(k and k not in STARTERS for k in offered):
-                    extra = -0.05  # 7F already applies -0.03 -> total -0.08
+                    extra += -0.05  # 7F already applies -0.03 -> total -0.08
         obs, rew, term, trunc, info = super().step(action_idx)
         return obs, rew + extra, term, trunc, info
 
