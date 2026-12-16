@@ -1,0 +1,7 @@
+pure    win=69.9% GLOR/Boss=10.7 GLOR/Elit=73.9 HIVE/Boss=55.6 HIVE/Elit=92.6 OVER/Boss=91.2 t=3.2s
+cur     win=77.3% GLOR/Boss=16.5 GLOR/Elit=79.6 HIVE/Boss=73.4 HIVE/Elit=93.9 OVER/Boss=95.4 t=123.0s
+always  win=78.3% GLOR/Boss=18.8 GLOR/Elit=80.6 HIVE/Boss=74.7 HIVE/Elit=94.9 OVER/Boss=95.6 t=172.6s | vs cur +1.0 [+0.2,+1.8]
+wide    win=78.6% GLOR/Boss=21.8 GLOR/Elit=80.6 HIVE/Boss=73.4 HIVE/Elit=95.7 OVER/Boss=95.8 t=247.7s | vs cur +1.3 [+0.4,+2.3]
+worlds  win=79.5% GLOR/Boss=22.2 GLOR/Elit=80.6 HIVE/Boss=77.0 HIVE/Elit=94.9 OVER/Boss=96.3 t=654.7s | vs cur +2.2 [+1.3,+3.2]
+deep    win=77.5% GLOR/Boss=19.2 GLOR/Elit=80.1 HIVE/Boss=72.4 HIVE/Elit=94.1 OVER/Boss=95.4 t=232.7s | vs cur +0.2 [-0.8,+1.2]
+heavy   win=80.0% GLOR/Boss=24.9 GLOR/Elit=81.0 HIVE/Boss=76.3 HIVE/Elit=95.9 OVER/Boss=96.3 t=1329.4s | vs cur +2.7 [+1.6,+3.7]
