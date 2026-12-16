@@ -1328,6 +1328,59 @@
     }
     .subarea-card p:last-child { margin-bottom: 0; }
 
+    /* Stage Milestone Ribbons */
+    .milestone-ribbon {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0 0 11px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--gold-soft) 72%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--gold) 36%, var(--border));
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--text-strong);
+    }
+    .milestone-ribbon.major {
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--gold-soft) 92%, var(--surface)),
+        color-mix(in srgb, var(--accent-soft) 65%, var(--surface))
+      );
+      border: 1.5px solid color-mix(in srgb, var(--accent) 48%, var(--gold));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+    .milestone-tag {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10.8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #fff;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .milestone-ribbon.major .milestone-tag {
+      background: var(--accent);
+    }
+    .subarea-card .milestone-ribbon {
+      margin: 8px 0 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .stage-milestone-banner {
+      margin: 0.85rem 0 1.25rem;
+      padding: 11px 15px;
+      font-size: 13.8px;
+    }
+
     /* Structured Term Hover Chips & Metric Delta Cards */
     .term-groups {
       display: flex;
@@ -1555,7 +1608,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B 单场对战胜率<br />完整爬塔二幕过关 3×（5% → 15%）</div>
+      <div class="kpi-label">Stage 7B 单场对战胜率<br />首次全 RL 三幕通关 · 二幕 3×</div>
     </div>
   </section>
   </div>
@@ -1591,7 +1644,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B Single Combat Win<br />Full Run Act 2: 3× (5% → 15%)</div>
+      <div class="kpi-label">Stage 7B Single Combat<br />First Full-RL 3-Act Victory · 3× Act 2</div>
     </div>
   </section>
   </div>
@@ -1622,6 +1675,10 @@
             </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——在随机与规则脚本均 0% 的双虫战全胜，且每场平均省血 9.3 HP。</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">游戏里达到的实际效果</span>
@@ -1643,6 +1700,10 @@
               <h3>放开全卡池打硬仗：85 张红卡 + 遗物 + 药水 + 精英与 Boss</h3>
             </div>
             <span class="stage-pill done">已完成 ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首次零样本击败从未见过的精英与 Boss</strong>——训练期零接触，盲测拿下 <span class="term" data-term="BYRDONIS_ELITE">多尼斯异鸟</span> 98.3%、<span class="term" data-term="VANTOM_BOSS">墨影幻灵</span> 75.0%。</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1666,6 +1727,10 @@
             </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首个跨平台毫秒级实机 AI 军师落地</strong>——纯 C# ONNX 离线推理 0.226 ms，双端 Top-3 建议 120/120 完全一致。</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">游戏里达到的实际效果</span>
@@ -1687,6 +1752,10 @@
               <h3>跨战斗算大账：打通整趟第一幕（从 1 层到 Boss）</h3>
             </div>
             <span class="stage-pill done">已完成 ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首次端到端打穿第一幕 17 层整局</strong>——省血 + 留药将单幕挑战通关率推升 5 倍（7.1% → 35.7%），实盘斩杀未见 Boss <span class="term" data-term="VANTOM_BOSS">墨影幻灵</span>。</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1710,6 +1779,10 @@
             </div>
             <span class="stage-pill done">已完成 ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首个纯 RL 宏观大脑冲上 77.1% 第一幕通关</strong>——无需人类构筑规则，自发学会 16 张精简卡组、主动狩猎精英，较规则宏观暴涨 +41.4%。</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">游戏里达到的实际效果</span>
@@ -1731,6 +1804,10 @@
               <h3>跑通完整三幕：第一幕 → 第二幕 → 第三幕端到端基线</h3>
             </div>
             <span class="stage-pill done">已完成 ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 里程碑</span>
+            <span><strong>首次零崩溃跑通完整三幕 51 层全流程闭环</strong>——锁定 100 粒三幕盲测计分板，并产出首局三幕通关样本（规则宏观 1/100，纯 RL 尚为 0/100）。</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1765,6 +1842,10 @@
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>把战斗 AI 丢进二/三幕 38 种新怪里特训</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 里程碑</span>
+                <span><strong>首个覆盖三幕 60 种遭遇的战斗模型</strong>——修复二幕引擎崩溃（1,200 局 0 Panic），二幕单场对战 +5.0% 且一幕零遗忘。</span>
+              </div>
               <p><strong>教它学什么：</strong>适应二幕巢穴和三幕荣耀的高血量怪、多怪围攻与 4 费牌组节奏，同时不能把一幕基本功忘掉。</p>
               <p><strong>实际效果：</strong>单场对战（预设二幕卡组）胜率 <strong>70.0% → 75.0%（+5.0%）</strong>，一幕保持 <strong>89.0%</strong>；但完整爬塔（1 层开打）二幕过关仍停在 <strong>5%–8%</strong>——这用硬数据证明了单练出牌不够，<strong>进二幕卡组太弱 + 看不懂新 Boss 机制</strong>才是更深瓶颈。</p>
             </div>
@@ -1775,6 +1856,10 @@
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>难打的战斗不再“一眼拍脑袋”，往后多算 2–3 步</h4>
+              <div class="milestone-ribbon major">
+                <span class="milestone-tag">🏆 重大里程碑</span>
+                <span><strong>全 RL 系统首次打穿三幕完整通关（1/100）！</strong>此前 Stage 6/7A 所有全 RL 组合通关均为 0/100；7B 不仅首破三幕零蛋，还将完整爬塔二幕过关率直接翻 3 倍（5% → 15%）。</span>
+              </div>
               <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。7B 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
               <p><strong>实际效果：</strong>单场对战（300 场三幕预设卡组）胜率 <strong>74.7% → 81.3%（+6.7%，三幕 +10.0%）</strong>；完整爬塔（100 局 1 层开打）<strong>二幕过关翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
             </div>
@@ -1797,7 +1882,7 @@
               <p><strong>教它学什么：</strong>教 AI 在一二幕积极<strong>锻造核心牌、删基础打击、抢 4 费 Boss 遗物和后期成长牌</strong>（解决目前进二幕平均只升级 0.5 张牌的短板），并把整套体系扩展到进阶 A1–A10 与全部 5 名角色。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A 实测数据与训练排错手记 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A / 7B 实测数据与训练排错手记 →</div>
         </div>
       </div>
 
@@ -1855,6 +1940,10 @@
             </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First 100% Win-Rate Neural Combat Policy</strong> — swept all 500 fights (including the Crawlers duo where Random &amp; Heuristic scored 0%) while saving 9.3 HP/fight.</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">Actual In-Game Result</span>
@@ -1876,6 +1965,10 @@
               <h3>Full Card Pool &amp; Hard Fights: 85 Cards, Relics, Potions, Elites &amp; Bosses</h3>
             </div>
             <span class="stage-pill done">Completed ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First Zero-Shot Wins vs Never-Seen Elite &amp; Boss</strong> — never encountered in training, yet cleared <span class="term" data-term="BYRDONIS_ELITE">Byrdonis</span> at 98.3% and <span class="term" data-term="VANTOM_BOSS">Vantom</span> at 75.0%.</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1899,6 +1992,10 @@
             </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First Live Sub-Millisecond In-Game Overlay</strong> — standalone C# ONNX runtime at 0.226 ms P95 with 120/120 exact Python↔C# Top-3 parity.</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">Actual In-Game Result</span>
@@ -1920,6 +2017,10 @@
               <h3>Thinking Beyond One Fight: Full Act 1 Cross-Combat Loop</h3>
             </div>
             <span class="stage-pill done">Completed ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First End-to-End 17-Floor Act 1 Clear</strong> — HP preservation + potion conservation jumped Single Act clear rate 5× (7.1% → 35.7%), beating unseen Boss <span class="term" data-term="VANTOM_BOSS">Vantom</span>.</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1943,6 +2044,10 @@
             </div>
             <span class="stage-pill done">Completed ✓</span>
           </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First Pure-RL Macro Brain (77.1% Act 1 Clear)</strong> — +41.4% over rule-based macro, spontaneously discovering lean 16-card decks and active Elite hunting.</span>
+          </div>
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">Actual In-Game Result</span>
@@ -1964,6 +2069,10 @@
               <h3>Full 3-Act End-to-End Pipeline (Act 1 → Act 2 → Act 3 Baseline)</h3>
             </div>
             <span class="stage-pill done">Completed ✓</span>
+          </div>
+          <div class="milestone-ribbon">
+            <span class="milestone-tag">🏁 Milestone</span>
+            <span><strong>First Crash-Free 51-Floor Full 3-Act Pipeline</strong> — locked 100 blind 3-Act seeds (0% crashes/truncations) and logged the first 3-Act Victory (1/100 via rule macro; all full-RL combos still 0/100).</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1998,6 +2107,10 @@
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Drilling the Combat AI on All 38 Act 2 Hive &amp; Act 3 Glory Fights</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 Milestone</span>
+                <span><strong>First 3-Act 60-Encounter Combat Model</strong> — fixed Act 2 engine panics (1,200 fights, 0 crashes), lifted Act 2 Single Combat +5.0% with zero Act 1 forgetting.</span>
+              </div>
               <p><strong>What it teaches:</strong> Handle high-HP Act 2/3 elites, multi-enemy scaling, and 4-energy decks without forgetting Act 1 fundamentals.</p>
               <p><strong>Actual result:</strong> Standalone Act 2 Hive win rate climbed <strong>70.0% → 75.0% (+5.0%)</strong> while Act 1 held <strong>89.0%</strong> — yet full 3-Act Act 2 clear stayed <strong>5%–8%</strong>, proving that <strong>weak Act 2 decks + unreadable Boss powers</strong> are the deeper bottleneck.</p>
             </div>
@@ -2008,6 +2121,10 @@
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Stop Playing Purely on Gut Instinct — Think 2–3 Turns Ahead</h4>
+              <div class="milestone-ribbon major">
+                <span class="milestone-tag">🏆 Major Milestone</span>
+                <span><strong>First-Ever Full-RL 3-Act Victory (1/100)!</strong> Every Stage 6/7A full-RL combo scored 0/100; 7B broke the 3-Act Victory barrier across two full-RL configs while tripling Full Run Act 2 clears (5% → 15%).</span>
+              </div>
               <p><strong>What it teaches:</strong> Instead of snap-picking a card, let the AI mentally shuffle the unseen draw pile across several possible worlds and simulate 2–3 turns ahead before committing on hard turns.</p>
               <p><strong>Actual result:</strong> 300 Multi-Act combats jumped <strong>74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)</strong>; locked 100 3-Act runs <strong>tripled Act 2 clear (5% → 15%, +10.0% CI [+3%, +17%])</strong> at only <strong>52.7 ms</strong> P95 search latency.</p>
             </div>
@@ -2030,7 +2147,7 @@
               <p><strong>What it teaches:</strong> Teach the macro AI to actively <strong>Smith key upgrades, remove Strikes, and take 4-energy Boss relics + scaling powers</strong> (fixing the 0.5-upgrade gap), then generalize to Ascensions A1–A10 and all 5 characters.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A Results &amp; Real Training Debug Diary →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A / 7B Results &amp; Training Debug Diary →</div>
         </div>
       </div>
 
@@ -2078,6 +2195,10 @@
       <div class="lang-pane" data-lang="zh">
       <!-- STAGE 1 OVERVIEW: TRAINING DATA & MODELING TECH -->
       <h2 id="stage1-overview"><span class="ch-num">Stage 1 · Overview</span>阶段一导读：本阶段的训练数据与模型技术</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——500 场初始卡组盲测全胜（含随机与规则均为 0% 的双虫战），均省血 9.3 HP。</span>
+      </div>
       <p>
         在进入代码与公式之前，先回答两个最关键的问题：<strong>Stage 1 训练时的数据究竟是从哪来的？用了哪些模型与强化学习技术？</strong>
       </p>
@@ -2727,6 +2848,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.demo_advisor --encounter OVERGROWT
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage1-overview"><span class="ch-num">Stage 1 · Overview</span>Stage 1 Overview: Training Data &amp; Modeling Techniques</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First 100% Win-Rate Neural Combat Policy</strong> — swept all 500 starter-deck blind fights (including the 0%-rule Crawlers duo) while saving 9.3 HP/fight.</span>
+      </div>
       <p>
         Before diving into code and math, let us answer the two most fundamental questions: <strong>Where does Stage 1's training data come from? And what models and RL algorithms are used?</strong>
       </p>
@@ -2886,6 +3011,10 @@ uv pip install --python .venv/bin/python numpy torch gymnasium sb3-contrib stabl
       <section class="wiki-view" data-view="stage2">
       <div class="lang-pane" data-lang="zh">
       <h2 id="stage2-overview"><span class="ch-num">Stage 2 · Overview</span>阶段二导读：复杂战斗的训练数据与模型技术</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首次零样本击败从未见过的精英与 Boss</strong>——训练期完全未见，<span class="term" data-term="BYRDONIS_ELITE">多尼斯异鸟</span> 胜率 98.3%、<span class="term" data-term="VANTOM_BOSS">墨影幻灵</span> 胜率 75.0%。</span>
+      </div>
       <p>
         Stage 1 在初始卡组普通战上已经把胜率拉满到 100%，但离真实对局还差一大截——真实爬塔里手里有几十种功能迥异的抓牌与升级、成堆遗物、随时可喝的药水、出牌触发的选牌弹窗（如武装升级手牌、燃烧契约消耗、药水从弃牌堆捞牌），以及数值残酷的精英怪和第一幕 Boss。<strong>Stage 2 一次性把这些全部打开。</strong>
       </p>
@@ -3417,6 +3546,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage2-overview"><span class="ch-num">Stage 2 · Overview</span>Stage 2 Overview: Complex Combat Training Data &amp; Modeling Tech</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First Zero-Shot Wins vs Never-Seen Elite &amp; Boss</strong> — never seen in training, yet cleared <span class="term" data-term="BYRDONIS_ELITE">Byrdonis</span> at 98.3% and <span class="term" data-term="VANTOM_BOSS">Vantom</span> at 75.0%.</span>
+      </div>
       <p>
         Stage 1 saturated at 100% win rate on starter-deck normal fights, but real Spire runs feature dozens of diverse cards and upgrades, stacking relics, potions, mid-combat Choice screens (Armaments, Burning Pact, Liquid Memories), and punishing Elites and Act 1 Bosses. <strong>Stage 2 unlocks all of them at once.</strong>
       </p>
@@ -3508,6 +3641,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       <section class="wiki-view" data-view="stage3">
       <div class="lang-pane" data-lang="zh">
       <h2 id="stage3-overview"><span class="ch-num">Stage 3 · Overview</span>阶段三导读：从训练模型到实机置顶助手</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首个跨平台毫秒级实机 AI 军师落地</strong>——纯 C# ONNX 离线推理 0.226 ms（零 Python/GPU 依赖），Python↔C# 双端 Top-3 建议 120/120 一致。</span>
+      </div>
       <p>
         训练好的 <code>model.onnx</code> 只有走出 Python 实验室、在真实《杀戮尖塔 2》客户端旁低延迟给出可读建议，才算完成闭环。Stage 3 不再改动模型权重，而是把「<strong>同一份决策协议</strong>」严格落地到 C# / .NET 桌面端与只读 Mod，并用 120 个真实快照验证 Python 与 C# 的逐位数值一致性。
       </p>
@@ -3623,6 +3760,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Overview</span>From Trained ONNX to a Live Always-on-Top Companion</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First Live Sub-Millisecond In-Game Overlay</strong> — standalone C# ONNX runtime at 0.226 ms P95 with 120/120 exact Python↔C# Top-3 parity.</span>
+      </div>
       <p>
         A trained <code>model.onnx</code> only delivers real value once it leaves the Python lab and gives sub-millisecond, human-readable advice beside the live Slay the Spire 2 client. Stage 3 keeps the Stage 2 policy weights fixed and implements the <strong>exact same <code>combat-v1</code> contract</strong> in C#/.NET (read-only Mod + cross-platform Avalonia overlay), verified bit-for-bit across 120 real snapshots.
       </p>
@@ -3714,6 +3855,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       <section class="wiki-view" data-view="stage4">
       <div class="lang-pane" data-lang="zh">
       <h2 id="stage4-overview"><span class="ch-num">Stage 4 · Overview</span>阶段四导读：把单场战斗 AI 放进真实第一幕整局</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首次端到端打穿第一幕 17 层整局</strong>——省血 + 留药将第一幕单幕挑战通关率推升 5 倍（7.1% → 35.7%），实盘击杀未见 Boss <span class="term" data-term="VANTOM_BOSS">墨影幻灵</span>。</span>
+      </div>
       <p>
         单场战斗 90% 胜率，放进真实的 17 层连续爬塔里到底能打通多少？这是从「战斗 AI」迈向「整局 AI」前必须先回答的基准问题。在 Stage 4，我们不急着同时训练宏观决策，而是先把规则宏观固定住，在完全相同的 <strong>140 个盲测整局种子</strong>上，单独测量不同战斗策略以及「跨战斗省血 &amp; 药水保留」对第一幕通关率的真实贡献。
       </p>
@@ -3847,6 +3992,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage4-overview"><span class="ch-num">Stage 4 · Overview</span>Plugging Our Combat AI into Real 17-Floor Act 1 Runs</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First End-to-End 17-Floor Act 1 Clear</strong> — HP preservation + potion conservation jumped Single Act clear rate 5× (7.1% → 35.7%), beating unseen Boss <span class="term" data-term="VANTOM_BOSS">Vantom</span>.</span>
+      </div>
       <p>
         A 90% standalone combat win rate does not automatically translate to 90% full-run clears. Before training a macro RL policy, Stage 4 holds a deterministic out-of-combat macro heuristic constant across <strong>140 identical blind Act 1 seeds</strong> and measures the true full-run impact of each combat policy plus two crucial cross-combat bridges: HP preservation and potion conservation.
       </p>
@@ -3956,6 +4105,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <section class="wiki-view" data-view="stage5">
       <div class="lang-pane" data-lang="zh">
       <h2 id="stage5-overview"><span class="ch-num">Stage 5 · Overview</span>阶段五导读：把选牌、路线、营火、商店与事件全部交给 RL</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首个纯 RL 宏观大脑冲上 77.1% 第一幕通关</strong>——彻底拿掉手写构筑规则，较 Stage 4 规则宏观暴涨 +41.4%，卡组自动瘦身至 ~16 张。</span>
+      </div>
       <p>
         Stage 4 用冻结的手工规则宏观跑出了 <strong>35.7%</strong> 的第一幕盲测通关率。在 Stage 5，我们保持底层战斗模型（Stage 4 冠军 ONNX `hp_penalty s2` + 药水保留）一字不变，把战斗外的所有宏观屏幕逐步交回强化学习——最终在完全相同的 <strong>140 个盲测种子</strong>上，把第一幕通关率推上了 <strong>77.1%（+41.4%！）</strong>，并发现了极其反直觉的「人类规则盲区」与「模仿学习过拟合陷阱」。
       </p>
@@ -4074,6 +4227,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage5-overview"><span class="ch-num">Stage 5 · Overview</span>Handing Card Picks, Pathing, Rests, Shops &amp; Events to Macro RL</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First Pure-RL Macro Brain (77.1% Act 1 Clear)</strong> — +41.4% over rule-based macro, spontaneously learning lean ~16-card decks and active Elite hunting.</span>
+      </div>
       <p>
         Holding the exact same frozen Stage 4 Champion ONNX combat policy (<code>hp_penalty s2</code> + Potion Conservation) constant, Stage 5 progressively hands out-of-combat screens to a learned <strong><code>MacroCandidateActorCritic</code></strong> (196K params). Across the exact same <strong>140 blind Act 1 seeds</strong>, blind clear rate more than doubles from <strong>35.7% → 77.1% (+41.4%)</strong>!
       </p>
@@ -4166,6 +4323,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <section class="wiki-view" data-view="stage6">
       <div class="lang-pane" data-lang="zh">
       <h2 id="stage6-overview"><span class="ch-num">Stage 6 · Overview</span>阶段六导读：先跑通完整三幕（Act 1 → Act 2 → Act 3），再逐项优化</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首次零崩溃跑通完整三幕 51 层全流程闭环</strong>——100 粒锁定三幕盲测 0% 崩溃/0% 截断，产出首局三幕通关样本（规则宏观 1/100，纯 RL 尚为 0/100）。</span>
+      </div>
       <p>
         在急着做各种高级算法优化之前，最务实的工程原则是<strong>先把完整三幕（Overgrowth → Hive → Glory → The Architect <code>Victory</code>）的端到端流水线彻底跑通</strong>，锁死一份 <strong>100 局盲测三幕基准</strong>（<code>contracts/stage6_3act_seeds.json</code>），拿到诚实的初始通关率与逐幕死因漏斗——这样后面 Stage 7 的每一项专项优化（7A / 7B / 7C / 7D）都有了一把绝不飘移的尺子。
       </p>
@@ -4225,6 +4386,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-stage6-overview"><span class="ch-num">Stage 6 · Overview</span>Full 3-Act End-to-End Pipeline First, Then Case-by-Case Optimization</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First Crash-Free 51-Floor Full 3-Act Pipeline</strong> — locked 100 blind 3-Act seeds (0% crashes/truncations) and logged the first 3-Act Victory (1/100 via rule macro; all full-RL combos still 0/100).</span>
+      </div>
       <p>
         Before stacking ad-hoc optimizations, Stage 6 gets the entire <strong>3-Act Spire progression (Act 1 Overgrowth → Act 2 Hive → Act 3 Glory → The Architect <code>Victory</code>)</strong> running cleanly end-to-end on a locked <strong>100-seed blind 3-Act test suite</strong> (<code>contracts/stage6_3act_seeds.json</code>). Every subsequent optimization in the <strong>Stage 7 Optimization Lab (7A / 7B / 7C / 7D)</strong> is then measured apples-to-apples against this exact 3-Act baseline.
       </p>
@@ -4289,6 +4454,10 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
 
       <h2 id="s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · 多幕战斗 RL 微调（一幕密林 + 二幕巢穴 + 三幕荣耀）</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>首个覆盖三幕 60 种遭遇的跨幕战斗模型</strong>——修复二幕引擎崩溃（1,200 局 0 Panic），二幕单场对战 +5.0% 且一幕零遗忘（0.205 ms ONNX 即插即用）。</span>
+      </div>
 
       <div class="intro-card data">
         <h3>① 7A 用的 Training Data 是什么？</h3>
@@ -4544,7 +4713,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，完整爬塔二幕过关翻 3 倍！）</h2>
+      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，首次全 RL 三幕通关 + 二幕过关翻 3 倍！）</h2>
+      <div class="milestone-ribbon major stage-milestone-banner">
+        <span class="milestone-tag">🏆 重大里程碑</span>
+        <span><strong>全 RL 系统（RL 战斗 + RL 宏观 + 搜索）首次实现完整爬塔三幕通关！</strong>在 Stage 6 与 7A 中，所有全 RL 组合的三幕通关数均为 <strong>0/100</strong>（仅固定规则宏观靠运气过过 1 局）；7B 在 <code>仅精英/Boss 搜索 + Stage 6 宏观</code> 与 <code>分幕自适应搜索 + Stage 5 宏观</code> 两组全 RL 配置上双双首次打穿三幕（<code>1/100</code>），同时将完整爬塔二幕过关率直接翻 3 倍（<code>5% → 15%</code>）。</span>
+      </div>
       <p>
         纯神经网络出牌像“凭直觉一秒落子”（0.2 ms），但面对多回合能力联动或二/三幕复杂 Boss 机制时容易短视。7B 在<strong>完全不偷看抽牌顺序与未来随机数</strong>的前提下，用 Rust 底层 <code>Combat::determinize()</code> 随机重洗抽牌堆生成 $K$ 个平行世界，对 Top-$B$ 个候选动作往后推演 $D$ 步并用价值头 $V(s)$ 打分——并且只在纯策略不够自信（Top-1 概率 &lt; 90%）的关键局面触发。
       </p>
@@ -4650,6 +4823,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       </div>
 
       <h2 id="en-s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · Multi-Act Combat RL Fine-Tuning (Overgrowth + Hive + Glory)</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>First 3-Act 60-Encounter Combat Model</strong> — fixed Act 2 engine panics (1,200 fights, 0 crashes), lifted Act 2 Single Combat +5.0% with zero Act 1 forgetting (0.205 ms drop-in ONNX).</span>
+      </div>
 
       <div class="intro-card data">
         <h3>① What Training Data Does 7A Use?</h3>
@@ -4851,7 +5028,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · Multi-Turn Lookahead Search (Zero Weight Changes · 3× Act 2 Clear!)</h2>
+      <h2 id="en-s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · Multi-Turn Lookahead Search (First Full-RL 3-Act Victory · 3× Act 2 Clear!)</h2>
+      <div class="milestone-ribbon major stage-milestone-banner">
+        <span class="milestone-tag">🏆 Major Milestone</span>
+        <span><strong>First-Ever Full-RL 3-Act Victory (RL Combat + RL Macro + Search)!</strong> Across Stage 6 and 7A, every end-to-end RL combination scored <strong>0/100</strong> 3-Act Victories (only the rule-based macro heuristic reached 1/100 once). Stage 7B broke through on two full-RL setups (<code>Elite+Boss Search + S6 Macro</code> and <code>Act-Adaptive Search + S5 Macro</code>, both <code>1/100</code>) while tripling Full Run Act 2 clears (<code>5% → 15%</code>).</span>
+      </div>
       <p>
         Pure neural inference acts on single-step intuition (0.2 ms), which struggles with slow scaling Powers and complex Act 2/3 Boss turns. Stage 7B runs strictly fair determinized search via <code>Combat::determinize()</code> (re-shuffling the unseen draw pile and re-seeding hidden RNG across $K$ worlds), expanding Top-$B$ candidates for $D$ plies with Critic $V(s)$ leaf backup — triggered only on uncertain decisions (Top-1 prob &lt; 90%).
       </p>
