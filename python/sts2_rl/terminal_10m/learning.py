@@ -99,12 +99,13 @@ def play_episode(
 
 @torch.no_grad()
 def policy_episode(
-    env: FullRunEnv, encoder: RunEncoder, seed: str, model: RunTransformer, device: torch.device
+    env: FullRunEnv, encoder: RunEncoder, seed: str, model: RunTransformer, device: torch.device,
+    *, greedy: bool = False,
 ) -> Episode:
     # Collection and optimization use the same forward path with dropout disabled.
     def choose(_: dict, obs: Observation) -> Choice:
         policy, value = model(collate([obs], device))
-        action = policy.sample()
+        action = policy.logits.argmax(dim=-1) if greedy else policy.sample()
         action_idx, log_prob, estimate = torch.stack((action, policy.log_prob(action), value)).flatten().tolist()
         return Choice(int(action_idx), log_prob, estimate)
 
