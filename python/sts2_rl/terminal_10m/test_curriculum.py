@@ -160,6 +160,12 @@ class CurriculumTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_target("-5")
         self.assertEqual(build_config(), CONFIG)
+        scaled = build_config(boss_gate=True, size=512, batch_size=128)
+        self.assertEqual((scaled["arm"], scaled["size"], scaled["batch_size"]), ("F2", 512, 128))
+        with self.assertRaises(ValueError):
+            build_config(size=0)
+        with self.assertRaises(ValueError):
+            build_config(batch_size=0)
 
     def test_median_and_saturation(self):
         def choose(values):

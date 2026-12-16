@@ -192,9 +192,11 @@ function promoteRule(target) {
 }
 
 if (isF2) {
-  document.title = 'F2 组 · Boss 关卡 + 滞后课程实时看板';
-  el('title').textContent = 'F2 组 · Boss 关卡 + 滞后课程实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · PPO + KL · Boss 门槛切入 + 防回退滞后';
+  const sz = cfg.size || 256, mb = cfg.batch_size || 64;
+  const tag = sz === 256 && mb === 64 ? '' : ' (' + sz + ' 局/轮 · MB' + mb + ')';
+  document.title = 'F2 组' + tag + ' · Boss 关卡 + 滞后课程实时看板';
+  el('title').textContent = 'F2 组' + tag + ' · Boss 关卡 + 滞后课程实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + sz + ' 局/轮 · MB' + mb + ' · PPO + KL · Boss 门槛切入 + 防回退滞后';
 } else {
   el('subtitle').textContent = 'IRONCLAD A0 · 随机初始化 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程';
 }

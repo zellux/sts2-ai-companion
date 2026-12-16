@@ -50,10 +50,20 @@ def build_config(
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
+    size: int | None = None,
+    batch_size: int | None = None,
 ) -> dict:
     cfg = dict(CONFIG)
     if first_offset is not None:
         cfg["first_offset"] = first_offset
+    if size is not None:
+        if size < 1:
+            raise ValueError("size must be positive")
+        cfg["size"] = size
+    if batch_size is not None:
+        if batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        cfg["batch_size"] = batch_size
     if boss_gate:
         cfg["arm"] = "F2"
         cfg.update(BOSS_GATE_DEFAULTS)
@@ -73,9 +83,12 @@ def run(
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
+    size: int | None = None,
+    batch_size: int | None = None,
 ):
     cfg = build_config(boss_gate=boss_gate, first_offset=first_offset,
-                       initial=initial, initial_target=initial_target)
+                       initial=initial, initial_target=initial_target,
+                       size=size, batch_size=batch_size)
     torch.set_num_threads(1)
     torch.manual_seed(cfg["init_seed"])
     split = TrainingSeeds()
@@ -188,6 +201,8 @@ def main():
     parser.add_argument("--initial", type=Path, default=None)
     parser.add_argument("--first-offset", type=int, default=None)
     parser.add_argument("--initial-target", type=parse_target, default=FIRST_FIGHT)
+    parser.add_argument("--size", type=int, default=None)
+    parser.add_argument("--batch-size", type=int, default=None)
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
@@ -195,7 +210,8 @@ def main():
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run(args.out, args.rounds, boss_gate=args.boss_gate, first_offset=args.first_offset,
-            initial=args.initial, initial_target=args.initial_target)
+            initial=args.initial, initial_target=args.initial_target,
+            size=args.size, batch_size=args.batch_size)
 
 
 if __name__ == "__main__":
