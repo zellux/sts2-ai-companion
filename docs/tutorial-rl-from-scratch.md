@@ -102,7 +102,7 @@ No AI details here, only what happens at the table. All numbers come from the sa
 
 ### Parallel Research Track
 
-The [Transformer Training Log](#transformer-training-log) follows a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the planned experiment on pretraining from the agent's own runs. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
+The [Transformer Training Log](#transformer-training-log) follows a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the 20% A0 Victory milestone. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
 
 ---
 
@@ -958,6 +958,12 @@ On December 15, 2026, the teachers collected 93,167 decisions on `S6TR0` through
 
 The greedy policy won on `S6DEV48`. The sampled policy used one policy RNG seed and saw zero positive returns in its 60 runs. [Training settings and reproduction commands](../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline) · [Per-seed outcomes](../experiments/terminal_10m/bc256_dev.json).
 
+## Terminal PPO and the 20% A0 Victory Line
+
+A 512-run behavior-cloning continuation used seed-generated maps, rewards and encounters. Its six winning demonstrations received four times the policy-loss weight. Three 64-run PPO updates collected four, zero and one Victories. The first checkpoint won 3/60 when sampled on dev. The frozen checkpoint entered Act 3 on 36/100 of the original Stage 6 blind seeds and won 0/100. A separate 256-run PPO update collected five training Victories and then won 1/60 greedy and 0/60 sampled on dev.
+
+The first absolute milestone is **20 three-act Victories in 100 newly locked runs** on Ironclad A0 starting in Overgrowth. Development runs track progress. The checkpoint, decision rule and sampling seed are frozen before evaluation, and the fresh holdout remains unevaluated. [Trial results and reproduction commands](../experiments/terminal_10m/a0_ppo_progress.md).
+
 ## Pretraining from the Agent's Own Runs
 
-The planned experiment starts from random weights and pretrains on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
+After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
