@@ -111,7 +111,7 @@ def run_stage7f_eval(num_workers: int = 16) -> dict[str, Any]:
         macro_pkg=s7f_macro,
         macro_kind="7e",
         n_seeds=100,
-        out_path=out_dir / "forensic_7f.json",
+        out_json=out_dir / "forensic_7f.json",
     )
 
     report = {
