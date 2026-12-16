@@ -79,6 +79,8 @@ def main() -> None:
     ap.add_argument("--kl-coef", type=float, default=0.5)
     ap.add_argument("--v-coef", type=float, default=0.5)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--v-outcome-coef", type=float, default=0.0,
+                    help="> 0: also regress the value head to the fight outcome (+1 won / -1 lost)")
     ap.add_argument("--min-gap", type=float, default=0.0,
                     help="overrides whose search value gap (chosen - prior top) is below this keep the prior action as target")
     ap.add_argument("--soft-tau", type=float, default=0.0,
@@ -111,6 +113,7 @@ def main() -> None:
         print(f"min_gap={args.min_gap}: kept {int(override.sum())} overrides, reverted {int(weak.sum())}", flush=True)
     w_all = torch.from_numpy(np.where(override, args.override_weight, 1.0).astype(np.float32))
     tgt_all = torch.from_numpy(meta["target"].astype(np.int64))
+    y_out = torch.from_numpy(np.where(meta["won"], 1.0, -1.0).astype(np.float32))
     n_slots = obs["action_mask"].shape[1]
     soft = None
     if args.soft_tau > 0:
@@ -158,6 +161,8 @@ def main() -> None:
             kl = (old_p * (F.log_softmax(old_logits[b], -1) - logp)).sum(-1).mean()
             vl = ((v - old_vals[b]) ** 2).mean()
             loss = ce + args.kl_coef * kl + args.v_coef * vl
+            if args.v_outcome_coef > 0:
+                loss = loss + args.v_outcome_coef * ((v - y_out[b]) ** 2).mean()
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 0.5)
