@@ -8,6 +8,10 @@
 
 ## 全局路线：7 个阶段与玩家视角策略总览
 
+- **能力建设**沿 Stage 1–6 阅读，从[单场战斗](tutorial-rl-from-scratch.html#stage1-overview)到[实机助手](tutorial-rl-from-scratch.html#stage3-overview)，再到[三幕整局](tutorial-rl-from-scratch.html#stage6-overview)。
+- **胜率优化**可直接看 [Stage 5 一幕通关率对照](tutorial-rl-from-scratch.html#s5-ch1)、[Stage 6 三幕基线](tutorial-rl-from-scratch.html#s6-ch1)和 [7A 多幕微调结果](tutorial-rl-from-scratch.html#s7a-results)。单场战斗胜率与三幕通关率分开看。
+- **资料**收录 RL 工程实战手册与术语速查表。
+
 | 阶段 | 状态 | 游戏里达到的实际效果 | 玩家视角：到底教了 AI 什么游戏策略？ |
 | --- | --- | --- | --- |
 | **Stage 1 · 初始卡组练基本功** | **已完成 ✓** | 铁甲战士初始 10 张牌打第一幕 16 种普通怪：**500 场盲测 100.0% 全胜**，平均仅掉 **6.2 血**（比手写规则省 9.3 血）。 | 最核心的单场出牌直觉：先挂痛击易伤再打输出、该叠甲还是抢血斩杀、多怪先集火谁，以及赢的同时尽量少掉血。 |

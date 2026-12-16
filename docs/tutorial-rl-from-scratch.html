@@ -1054,59 +1054,82 @@
       color: var(--accent-2);
     }
 
-    /* Multi-view Tabbed Wiki Navigation & Glossary Page */
+    /* Grouped wiki navigation */
+    .topbar-inner { height: 54px; }
     .stage-tabs-bar {
       position: sticky;
-      top: 46px;
+      top: 54px;
       z-index: 85;
-      background: color-mix(in srgb, var(--bg) 94%, transparent);
-      backdrop-filter: blur(10px);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
     }
     .stage-tabs-inner {
       max-width: 1120px;
-      margin: 0 auto;
-      padding: 8px 24px;
+      margin: auto;
+      padding: 0 24px;
+      display: flex;
+      gap: 26px;
+      position: relative;
+      font-size: 14px;
+    }
+    .stage-tabs-inner details { position: relative; }
+    .stage-tabs-inner summary, .nav-home {
       display: flex;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .stage-tabs-inner::-webkit-scrollbar { display: none; }
-    .tab-pill {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      gap: 8px;
+      height: 46px;
+      list-style: none;
       cursor: pointer;
-      white-space: nowrap;
-      font-family: var(--sans);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
     }
-    .tab-pill:hover {
-      background: var(--surface-alt);
-      color: var(--text-strong);
+    .stage-tabs-inner summary::-webkit-details-marker { display: none; }
+    .stage-tabs-inner summary::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-1px) rotate(45deg);
     }
-    .tab-pill.active {
-      background: var(--surface);
-      border-color: var(--border);
+    .stage-tabs-inner details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .nav-home[aria-current], .stage-tabs-inner .active summary {
       color: var(--accent);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border-color: currentColor;
     }
-    .tab-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-2);
+    .stage-tabs-inner summary:hover, .nav-home:hover { color: var(--text-strong); }
+    .nav-panel {
+      position: absolute;
+      top: 100%;
+      left: -12px;
+      width: 330px;
+      max-height: calc(100dvh - 120px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: var(--shadow);
     }
+    .nav-panel a {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px;
+      color: var(--text-strong);
+      text-decoration: none;
+      border-radius: 6px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .nav-panel small { font: 12px var(--mono); color: var(--accent-2); white-space: nowrap; }
+    .nav-panel a:hover { background: var(--surface-alt); }
+    .nav-panel a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+    #chapter-menu { display: none; }
+    .toc { max-height: calc(100dvh - 136px); overflow-y: auto; }
+    article, .hero { overflow-wrap: anywhere; }
     .hero-wrap { transition: opacity 0.15s ease; }
     .hero-wrap.hidden { display: none; }
     .page-grid { padding-top: 26px; }
@@ -1444,6 +1467,26 @@
     @media (max-width: 980px) {
       .page-grid { grid-template-columns: minmax(0, 720px); }
       .toc { display: none; }
+      #topbar-status { display: none; }
+      #chapter-menu:not([hidden]) { display: block; }
+      .stage-tabs-inner { justify-content: space-between; gap: 0; }
+      .stage-tabs-inner details { position: static; }
+      .nav-panel { left: 10px; width: calc(100% - 20px); }
+      .topbar-inner, .stage-tabs-inner { padding-inline: 12px; }
+      .brand { min-width: 0; }
+      #brand-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .top-actions { flex-shrink: 0; gap: 5px; }
+      .pill-btn { padding-inline: 8px; }
+    }
+    @media (max-width: 540px) {
+      .stage-tabs-inner { font-size: clamp(12px, 3.4vw, 14px); padding-inline: 8px; }
+      .stage-tabs-inner summary { gap: 4px; }
+      .page-grid, .kpi-strip { padding-inline: 14px; }
+      .hero { padding: 28px 14px 20px; }
+      .hero h1 { font-size: clamp(24px, 6.6vw, 32px); }
+      .hero-sub { font-size: 1rem; }
+      .hover-hint { display: none; }
+      .delta-pill { white-space: normal; }
     }
     @media (max-width: 680px) {
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
@@ -1472,16 +1515,11 @@
 
   <nav class="stage-tabs-bar" aria-label="Wiki 章节切换">
     <div class="stage-tabs-inner" id="stage-tabs">
-      <button class="tab-pill active" data-tab="overview" type="button">总览 · 路线图</button>
-      <button class="tab-pill" data-tab="stage1" type="button"><span class="tab-dot"></span>Stage 1 · 最小闭环</button>
-      <button class="tab-pill" data-tab="stage2" type="button"><span class="tab-dot"></span>Stage 2 · 复杂战斗</button>
-      <button class="tab-pill" data-tab="stage3" type="button"><span class="tab-dot"></span>Stage 3 · 实机落地</button>
-      <button class="tab-pill" data-tab="stage4" type="button"><span class="tab-dot"></span>Stage 4 · 第一幕整局</button>
-      <button class="tab-pill" data-tab="stage5" type="button"><span class="tab-dot"></span>Stage 5 · 宏观 RL</button>
-      <button class="tab-pill" data-tab="stage6" type="button"><span class="tab-dot"></span>Stage 6 · 三幕打通</button>
-      <button class="tab-pill" data-tab="stage7" type="button"><span class="tab-dot"></span>Stage 7 · 优化实验室</button>
-      <button class="tab-pill" data-tab="playbook" type="button">RL 工程实战手册</button>
-      <button class="tab-pill" data-tab="glossary" type="button">术语速查表</button>
+      <a class="nav-home" href="#view-overview"></a>
+      <details id="build-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
+      <details id="results-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
+      <details id="reference-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
+      <details id="chapter-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
     </div>
   </nav>
 
@@ -1491,11 +1529,10 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>手把手教一个 AI 学会玩<br />《杀戮尖塔 2》</h1>
     <p class="hero-sub">
-      哪怕你完全没学过强化学习（RL），只要玩过《杀戮尖塔》，就能看懂我们是如何分 <strong>7 个阶段</strong> 把一个“连打击和防御都分不清”的随机模型，一步步训练成能打赢精英 Boss、会运营卡组、能跑在游戏旁给出毫秒级出牌建议、并打通全部三幕的尖塔 AI。
+      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
       <span><strong>当前进度：</strong>Stage 1–6 全通 · Stage 7 优化实验室（7A 已完成，7B–7D 推进中）</span>
-      <span><strong>阅读方式：</strong>首页看懂全局策略，点进各 Stage 看代码、Loss 与排错</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1528,11 +1565,10 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>Teaching an AI to Play<br />Slay the Spire 2 from Scratch</h1>
     <p class="hero-sub">
-      Even if you have never studied reinforcement learning (RL), if you know Slay the Spire, you can follow our <strong>7-stage journey</strong> — turning a random clicker into an AI that beats Elites &amp; Bosses, drafts lean decks, runs live alongside the game in 0.2 ms, and completes full 3-Act runs.
+      Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
       <span><strong>Progress:</strong> Stages 1–6 Done · Stage 7 Optimization Lab (7A Done, 7B–7D Next)</span>
-      <span><strong>How to Read:</strong> Start here for the plain-English game view; click any Stage for code, math &amp; debug logs</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -5085,15 +5121,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         nextDir: "下一篇 →",
         views: [
           { id: "overview", label: "总览 · 路线图" },
-          { id: "stage1", label: "Stage 1 · 最小闭环" },
-          { id: "stage2", label: "Stage 2 · 复杂战斗" },
-          { id: "stage3", label: "Stage 3 · 实机落地" },
-          { id: "stage4", label: "Stage 4 · 第一幕整局" },
-          { id: "stage5", label: "Stage 5 · 宏观 RL" },
-          { id: "stage6", label: "Stage 6 · 三幕打通" },
-          { id: "stage7", label: "Stage 7 · 优化实验室" },
-          { id: "playbook", label: "RL 工程实战手册" },
-          { id: "glossary", label: "术语速查表" },
+          { id: "stage1", group: "build", label: "Stage 1 · 最小闭环" },
+          { id: "stage2", group: "build", label: "Stage 2 · 复杂战斗" },
+          { id: "stage3", group: "build", label: "Stage 3 · 实机落地" },
+          { id: "stage4", group: "build", label: "Stage 4 · 第一幕整局" },
+          { id: "stage5", group: "build", label: "Stage 5 · 宏观 RL" },
+          { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
+          { id: "stage7", group: "results", label: "Stage 7 · 优化实验室" },
+          { id: "playbook", group: "reference", label: "RL 工程实战手册" },
+          { id: "glossary", group: "reference", label: "术语速查表" },
         ],
         maskTitle: "交互实验 4.2 · 动作掩码（Action Mask）与 Softmax 实验室",
         maskNote: '试着勾选/取消左侧复选框（模拟某张牌能量不足或该槽位为填充位），或者拖动任意候选的 <code>raw_logit</code>。你会看到：被屏蔽槽位即使原始分数高达 <code>+5.0</code>，在经由 <code>-1e9</code> 掩码后概率依然精确为 <strong>0.0%</strong>，且不会扰动其他合法动作的相对比例。',
@@ -5158,15 +5194,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         nextDir: "Next →",
         views: [
           { id: "overview", label: "Overview" },
-          { id: "stage1", label: "Stage 1 · Minimal Loop" },
-          { id: "stage2", label: "Stage 2 · Complex Combat" },
-          { id: "stage3", label: "Stage 3 · Live Companion" },
-          { id: "stage4", label: "Stage 4 · Act 1 Full-Run" },
-          { id: "stage5", label: "Stage 5 · Macro RL" },
-          { id: "stage6", label: "Stage 6 · 3-Act E2E" },
-          { id: "stage7", label: "Stage 7 · Opt Lab" },
-          { id: "playbook", label: "RL Playbook" },
-          { id: "glossary", label: "Glossary" },
+          { id: "stage1", group: "build", label: "Stage 1 · Minimal Loop" },
+          { id: "stage2", group: "build", label: "Stage 2 · Complex Combat" },
+          { id: "stage3", group: "build", label: "Stage 3 · Live Companion" },
+          { id: "stage4", group: "build", label: "Stage 4 · Act 1 Full-Run" },
+          { id: "stage5", group: "build", label: "Stage 5 · Macro RL" },
+          { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
+          { id: "stage7", group: "results", label: "Stage 7 · Opt Lab" },
+          { id: "playbook", group: "reference", label: "RL Playbook" },
+          { id: "glossary", group: "reference", label: "Glossary" },
         ],
         maskTitle: "Interactive 4.2 · Action Mask & Softmax Playground",
         maskNote: 'Toggle the checkboxes on the left (simulating unaffordable cards or padded slots) or drag any <code>raw_logit</code>. Notice that masked slots stay at exact <strong>0.0%</strong> probability via <code>-1e9</code> even with a raw logit of <code>+5.0</code>, without distorting valid action probabilities.',
@@ -5236,7 +5272,57 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
     const heroWrap = document.getElementById("hero-wrap");
     const tocList = document.getElementById("toc-list");
     const tocTitle = document.getElementById("toc-title");
-    const tabButtons = Array.from(document.querySelectorAll("#stage-tabs .tab-pill"));
+    const navigation = document.getElementById("stage-tabs");
+    const chapters = document.getElementById("chapter-menu");
+
+    function renderNavigation() {
+      const en = currentLang === "en";
+      navigation.parentElement.setAttribute("aria-label", en ? "Wiki navigation" : "Wiki 导航");
+      navigation.querySelector(".nav-home").textContent = en ? "Home" : "总览";
+      chapters.querySelector("summary").textContent = en ? "Page" : "目录";
+
+      function group(id, title, items) {
+        const menu = document.getElementById(id);
+        menu.querySelector("summary").textContent = title;
+        const panel = menu.querySelector(".nav-panel");
+        panel.replaceChildren();
+        for (const [target, label] of items) {
+          const link = document.createElement("a");
+          link.href = "#" + target;
+          const [first, rest] = label.split(" · ");
+          if (rest) {
+            const number = document.createElement("small");
+            number.textContent = first;
+            link.append(number, rest);
+          } else link.textContent = label;
+          panel.append(link);
+        }
+      }
+
+      const entries = groupId => viewOrder()
+        .filter(v => v.group === groupId)
+        .map(v => ["view-" + v.id, v.label]);
+      group("build-menu", en ? "Build" : "能力建设", entries("build"));
+      group("results-menu", en ? "Results" : "胜率优化", [
+        ...entries("results"),
+        [en ? "en-s5-ch1" : "s5-ch1", en ? "Stage 5 · Act 1 clears, 35.7% → 77.1%" : "Stage 5 · 一幕通关率 35.7% → 77.1%"],
+        [en ? "en-s6-ch1" : "s6-ch1", en ? "Stage 6 · 100-run baseline" : "Stage 6 · 三幕基线与阵亡分布"],
+        [en ? "en-s7a-pitfalls" : "s7a-pitfalls", en ? "7A · Training iterations" : "7A · 训练迭代与排错"],
+        [en ? "en-s7a-results" : "s7a-results", en ? "7A · Combat vs. full runs" : "7A · 单场胜率与整局通关率"],
+      ]);
+      group("reference-menu", en ? "Tools" : "资料", entries("reference"));
+      markNavigation();
+    }
+
+    function markNavigation() {
+      navigation.querySelectorAll('a[href^="#view-"]').forEach(link => {
+        const selected = link.hash === "#view-" + activeView;
+        if (selected) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+        link.closest("details")?.classList.toggle("active", selected);
+      });
+    }
+
     const viewSections = Array.from(document.querySelectorAll(".wiki-view"));
     const pagerPrev = document.getElementById("pager-prev");
     const pagerNext = document.getElementById("pager-next");
@@ -5291,6 +5377,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         tocList.appendChild(li);
         activeTocLinks.push(a);
       });
+      chapters.hidden = !activeTocLinks.length;
+      chapters.querySelector(".nav-panel").replaceChildren(...activeTocLinks.map(a => a.cloneNode(true)));
     }
 
     function updatePager(viewId) {
@@ -5317,7 +5405,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       if (!order.some((v) => v.id === viewId)) viewId = "overview";
       activeView = viewId;
       viewSections.forEach((s) => s.classList.toggle("active", s.dataset.view === viewId));
-      tabButtons.forEach((b) => b.classList.toggle("active", b.dataset.tab === viewId));
+      markNavigation();
       heroWrap.classList.toggle("hidden", viewId !== "overview");
       rebuildToc(viewId);
       updatePager(viewId);
@@ -5352,7 +5440,21 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       activeTocLinks.forEach((a, i) => a.classList.toggle("active", i === activeIdx));
     }
 
-    tabButtons.forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.tab)));
+    function closeMenus() {
+      navigation.querySelectorAll("details[open]").forEach(menu => menu.open = false);
+    }
+    document.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (!navigation.contains(event.target) || link) closeMenus();
+      if (link && navigation.contains(link) && link.hash === location.hash) {
+        routeFromHash();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      navigation.querySelector("details[open] summary")?.focus();
+      closeMenus();
+    });
     document.querySelectorAll("[data-jump]").forEach((el) => {
       el.addEventListener("click", () => switchView(el.getAttribute("data-jump")));
     });
@@ -5365,6 +5467,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       if (raw.startsWith("view-")) { switchView(raw.slice(5), null, false); return; }
       const target = document.getElementById(raw);
       if (target) {
+        const lang = target.closest(".lang-pane")?.dataset.lang;
+        if (lang && lang !== currentLang) setLang(lang);
         const owner = target.closest(".wiki-view");
         if (owner) { switchView(owner.dataset.view, raw, false); return; }
       }
@@ -6141,13 +6245,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       langBtn.textContent = s.langBtn;
       updateThemeLabel();
 
-      // Tabs
-      tabButtons.forEach((b) => {
-        const v = s.views.find((x) => x.id === b.dataset.tab);
-        if (!v) return;
-        const dot = b.querySelector(".tab-dot");
-        b.innerHTML = dot ? `<span class="tab-dot"></span>${v.label}` : v.label;
-      });
+      renderNavigation();
       document.getElementById("pager-prev-dir").textContent = s.prevDir;
       document.getElementById("pager-next-dir").textContent = s.nextDir;
       document.querySelectorAll(".copy-btn").forEach((b) => (b.textContent = s.copy));
@@ -6205,8 +6303,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
     langBtn.addEventListener("click", () => setLang(currentLang === "zh" ? "en" : "zh"));
 
     // Boot
-    routeFromHash();
     setLang(currentLang);
+    routeFromHash();
   </script>
 </body>
 </html>
