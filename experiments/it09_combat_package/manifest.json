@@ -1,0 +1,104 @@
+{
+  "protocol_version": "stage7e-combat-v4",
+  "protocol_file": "contracts/stage7e_protocol.json",
+  "stage": "stage7e-zero-blindspot-combat-v4",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "act": "ALL_3_ACTS",
+  "num_relics": 305,
+  "num_powers": 125,
+  "num_cards": 178,
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "7c9087139a7debea3e206f9c1b1c7cd1dd2d0b22a1f04b21fd45b66df1d699de",
+  "tensor_spec": {
+    "global_dim": 157,
+    "max_enemies": 5,
+    "enemy_dim": 148,
+    "max_hand": 10,
+    "hand_feat_dim": 32,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 8,
+    "max_potions": 3,
+    "max_actions": 64,
+    "action_feat_dim": 57
+  },
+  "input_names": [
+    "global_feats",
+    "enemy_feats",
+    "enemy_mask",
+    "hand_card_ids",
+    "hand_feats",
+    "hand_mask",
+    "pile_counts",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/it09_combat/distill_r2_S2_seed_0/last.pt",
+  "training_config": {
+    "stage": "it09-search-distill",
+    "seed": 0,
+    "init_ckpt": "experiments/stage7e_combat/seed_1/last.pt",
+    "total_timesteps": 280000,
+    "lr": 5e-05,
+    "boss_win_reward": 1.0,
+    "non_boss_hp_penalty_coef": 0.35,
+    "harvest_runs": 240,
+    "state_hidden": 256,
+    "cand_hidden": 96,
+    "distill_args": {
+      "data": "experiments/it09_data/targets_r2_strong",
+      "seed": "0",
+      "epochs": "16",
+      "lr": "0.0003",
+      "batch": "512",
+      "override_weight": "2.0",
+      "kl_coef": "0.0",
+      "v_coef": "0.5",
+      "tag": "_r2_S2",
+      "v_outcome_coef": "0.0",
+      "min_gap": "0.0",
+      "soft_tau": "0.0",
+      "boltzmann_tau": "0.025",
+      "gap_weight": "5.0",
+      "cosine": "True",
+      "init": "experiments/it09_combat/distill_E_seed_0/last.pt"
+    }
+  },
+  "dev_metrics": {
+    "win_rate": 0.7458333333333333,
+    "avg_hp_loss_on_win": 22.335195530726256,
+    "by_act": {
+      "OVERGROWTH": {
+        "n": 60,
+        "win_rate": 0.9166666666666666,
+        "avg_hp_loss_on_win": 21.509090909090908
+      },
+      "HIVE": {
+        "n": 100,
+        "win_rate": 0.76,
+        "avg_hp_loss_on_win": 22.276315789473685
+      },
+      "GLORY": {
+        "n": 80,
+        "win_rate": 0.6,
+        "avg_hp_loss_on_win": 23.375
+      }
+    }
+  },
+  "onnx_parity": {
+    "n_snapshots": 120,
+    "max_prob_abs_diff": 8.791685104370117e-07,
+    "max_value_abs_diff": 4.76837158203125e-07,
+    "top1_match_rate": 1.0,
+    "top3_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.13954145833849907,
+    "ort_cpu_latency_ms_p95": 0.14395134057849646
+  }
+}

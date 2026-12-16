@@ -1,0 +1,45 @@
+{
+ "cases": 19253,
+ "decisions": 448025,
+ "searched": 420315,
+ "overrides": 36366,
+ "combat_pkg": "experiments/it09_combat/pkg_distill_E_seed_0",
+ "teacher_name": "strong",
+ "teacher": {
+  "top_b": 6,
+  "worlds": 24,
+  "rollout_depth": 18,
+  "budget_ms": "inf",
+  "conf_thresh": 1.01,
+  "prior_weight": 0.02,
+  "hp_penalty_coef": 0.0,
+  "search_all_from_act": null
+ },
+ "win_by_group": {
+  "GLORY/Boss": [
+   535,
+   2553,
+   0.21
+  ],
+  "GLORY/Elite": [
+   1680,
+   1990,
+   0.844
+  ],
+  "HIVE/Boss": [
+   3857,
+   4918,
+   0.784
+  ],
+  "HIVE/Elite": [
+   3687,
+   3872,
+   0.952
+  ],
+  "OVERGROWTH/Boss": [
+   5642,
+   5920,
+   0.953
+  ]
+ }
+}
