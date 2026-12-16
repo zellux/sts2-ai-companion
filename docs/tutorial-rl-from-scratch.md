@@ -39,6 +39,26 @@
 | Iteration 9 (It-09) | — | Search Distillation & Act 3 Boss Diagnosis (in progress) |
 
 
+### Key Metrics Across Iterations (same 100 locked blind seeds; pure / with the iteration's search)
+
+The wiki plots these as small-multiple line charts. The first four are "higher is better" and are measured every iteration; deck size and relic count are analysis metrics only.
+
+| Iteration | Act 1 clear | Act 2 clear | Victories | Avg floor | Deck at run end | Relics at run end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stage 6 | 70% / — | 5% / — | 0 / — | 25.0 / — | 25.2 / — | 6.0 / — |
+| It-01 | 71% / — | 5% / — | 0 / — | 25.4 / — | 25.3 / — | 6.0 / — |
+| It-02 | 71% / 75% | 5% / 15% | 0 / 0 | 25.4 / 28.1 | 25.3 / — | 6.0 / — |
+| It-03 | 88% / 93% | 17% / 29% | 0 / 2 | 30.8 / 33.6 | 30.6 / 33.0 | 7.7 / 8.3 |
+| It-04 | 85% / 91% | 23% / 44% | 0 / 1 | 31.2 / 36.1 | 22.6 / 26.6 | 7.4 / 8.6 |
+| It-05 | 72% / 81% | 27% / 47% | 0 / 6 | 29.9 / 35.0 | 22.3 / 23.9 | 7.8 / 9.0 |
+| It-06 | 88% / 92% | 35% / 49% | 1 / 3 | 34.2 / 37.5 | 23.6 / 24.8 | 8.9 / 9.7 |
+| It-07 | 86% / 90% | 42% / 50% | 5 / 7 | 35.6 / 37.7 | 22.9 / — | 9.1 / — |
+| It-08 | 82% / 92% | 44% / 58% | 4 / 8 | 35.1 / 38.8 | 23.7 / 25.7 | 9.3 / 10.3 |
+
+- It-02 only added search, so its pure stack is the It-01 stack. Search arms: time-budgeted act-adaptive search for It-02–It-07, reproducible fixed-simulation Elite/Boss search from It-08.
+- Deck and relic counts are taken at run end (death or victory), so they grow with how far a run gets. The It-07/It-08 values were re-measured with the same code (clear rates reproduce run for run); the It-02 and It-07 search arms were not recorded.
+- 100-run CIs are about ±10%.
+
 | Iteration | Status | Milestone | Diagnosed Bottleneck → Surgical Fix | Measured Result |
 | --- | --- | --- | --- | --- |
 | **It-01 · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Unseen Act 2/3 fights + Ovicopter panic → fixed Rust bridge + Critic Warmup + 356 real harvested Act 2/3 starts. | Single Combat Act 2 **70.0% → 75.0% (+5.0%)**, Act 1 held **89.0%**; exposed deeper power-vocab & deck walls. |

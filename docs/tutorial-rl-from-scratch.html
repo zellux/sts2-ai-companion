@@ -1565,6 +1565,35 @@
       .mask-row { grid-template-columns: 28px 130px 1fr 50px; }
       .mask-row .hide-sm { display: none; }
     }
+
+    /* Optimization key-metric trends (small multiples) */
+    .trend-root {
+      --tr-surface: #ffffff; --tr-s1: #257de0; --tr-s2: #f47230;
+      --tr-grid: #ebe6dc; --tr-axis: #8a8378;
+      margin: 0.6rem 0 1.4rem;
+    }
+    html[data-theme="dark"] .trend-root {
+      --tr-surface: #1d1b18; --tr-s1: #338ced; --tr-s2: #e76624;
+      --tr-grid: #2e2a24; --tr-axis: #8d867b;
+    }
+    .trend-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 0.86rem; color: var(--text); margin: 0.2rem 0 0.7rem; }
+    .trend-legend .key { display: inline-flex; align-items: center; gap: 6px; }
+    .trend-legend svg { width: 30px; height: 12px; }
+    .trend-group-title { font-size: 0.9rem; font-weight: 600; color: var(--text-strong); margin: 0.9rem 0 0.4rem; }
+    .trend-group-title span { font-weight: 400; color: var(--text-muted); font-size: 0.82rem; margin-left: 6px; }
+    .trend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .trend-card { background: var(--tr-surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 10px 4px; position: relative; min-width: 0; }
+    .trend-card h5 { margin: 0 0 2px; font-size: 0.86rem; color: var(--text-strong); font-weight: 600; }
+    .trend-card .sub { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+    .trend-card svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .trend-card svg text { fill: var(--text-muted); font-size: 10px; font-family: var(--sans); }
+    .trend-card .hit { fill: transparent; cursor: default; }
+    .trend-tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 8px; padding: 6px 9px; font-size: 0.78rem; line-height: 1.45; white-space: nowrap; z-index: 5; display: none; }
+    .trend-tip b { color: var(--text-strong); }
+    .trend-tip .sw { display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+    .trend-notes { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.6rem; }
+    .trend-root details { margin-top: 0.7rem; }
+    .trend-root details summary { cursor: pointer; font-size: 0.86rem; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -4600,6 +4629,11 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <section class="wiki-view" data-view="stage7">
       <div class="lang-pane" data-lang="zh">
       <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>持续优化迭代：把短板拆开，逐项 A/B 测真实增益</h2>
+      <div class="trend-root" data-trend-lang="zh">
+        <h3 id="s7-trends">关键指标随迭代的变化（同一组 100 局锁定盲测种子）</h3>
+        <p>每一轮迭代都在同一组 100 个锁定种子上跑完整三幕，下面 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
+        <div class="trend-mount"></div>
+      </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
         <strong>命名说明：</strong>项目分两条线。<strong>基础能力</strong> = Stage 1–6（每个阶段补一项新能力，Stage 3 实机助手暂缓）；<strong>持续优化</strong> = 按编号的迭代（迭代 N，简写 It-NN），每轮“诊断 → 修复 → 验证”，没有终点。迭代 1–7 原名 Stage 7A–7G；已有代码与实验目录保留旧名（<code>python/sts2_rl/stage7_opt/</code>、<code>experiments/stage7g_*</code>）作为历史记录，新一轮起使用 <code>python/sts2_rl/optim/it08_*</code> / <code>experiments/it08_*</code>。
       </div>
@@ -5545,6 +5579,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Case-by-Case Optimization Iterations (Locked 100 Blind 3-Act Seeds)</h2>
+      <div class="trend-root" data-trend-lang="en">
+        <h3 id="en-s7-trends">Key Metrics Across Iterations (Same 100 Locked Blind Seeds)</h3>
+        <p>Every iteration plays full 3-Act runs on the same 100 locked seeds. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
+        <div class="trend-mount"></div>
+      </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
         <strong>Naming:</strong> the project has two tracks. <strong>Foundation</strong> = Stages 1–6 (each adds a new capability; the Stage 3 live copilot is deferred). <strong>Optimization</strong> = numbered Iterations (Iteration N, short It-NN), each a Diagnose → Fix → Verify loop with no end. Iterations 1–7 were originally Stage 7A–7G; existing code and experiment directories keep the old names (<code>python/sts2_rl/stage7_opt/</code>, <code>experiments/stage7g_*</code>) as history, and new rounds use <code>python/sts2_rl/optim/it08_*</code> / <code>experiments/it08_*</code>.
       </div>
@@ -6860,6 +6899,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       group("build-menu", en ? "Build" : "能力建设", entries("build"));
       group("results-menu", en ? "Optimization" : "持续优化", [
         ...entries("results"),
+        [en ? "en-s7-trends" : "s7-trends", en ? "Key metrics across iterations" : "关键指标走势"],
         [en ? "en-s7a-intro" : "s7a-intro", en ? "It-01 · Multi-act combat" : "迭代 1 · 多幕战斗"],
         [en ? "en-s7b-intro" : "s7b-intro", en ? "It-02 · Thinking ahead (search)" : "迭代 2 · 多算几步（搜索）"],
         [en ? "en-s7c-intro" : "s7c-intro", en ? "It-03 · ? events & Boss powers" : "迭代 3 · 问号事件与 Boss 能力"],
@@ -7856,6 +7896,140 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
     // ==================== 9. LANGUAGE SWITCHER ====================
     const langBtn = document.getElementById("lang-toggle");
+
+    // ---- Optimization key-metric trends (data: experiments/*/report.json on the 100 locked test seeds) ----
+    const TREND = {
+      x: ["S6", "1", "2", "3", "4", "5", "6", "7", "8"],
+      xFull: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08"],
+      pure: {
+        a1:     [70, 71, 71, 88, 85, 72, 88, 86, 82],
+        a2:     [5, 5, 5, 17, 23, 27, 35, 42, 44],
+        v:      [0, 0, 0, 0, 0, 0, 1, 5, 4],
+        floor:  [25.03, 25.35, 25.35, 30.75, 31.21, 29.92, 34.17, 35.56, 35.11],
+        deck:   [25.24, 25.33, 25.33, 30.56, 22.63, 22.25, 23.59, 22.87, 23.65],
+        relics: [5.98, 6.03, 6.03, 7.73, 7.40, 7.81, 8.93, 9.13, 9.25],
+      },
+      search: {
+        a1:     [null, null, 75, 93, 91, 81, 92, 90, 92],
+        a2:     [null, null, 15, 29, 44, 47, 49, 50, 58],
+        v:      [null, null, 0, 2, 1, 6, 3, 7, 8],
+        floor:  [null, null, 28.11, 33.58, 36.13, 35.03, 37.54, 37.71, 38.78],
+        deck:   [null, null, null, 32.97, 26.56, 23.85, 24.75, null, 25.68],
+        relics: [null, null, null, 8.29, 8.55, 8.96, 9.73, null, 10.26],
+      },
+    };
+    const TREND_TEXT = {
+      zh: {
+        pure: "纯策略", search: "加搜索", core: "核心指标", coreSub: "越高越好", ana: "分析指标", anaSub: "不分好坏，看走势",
+        m: { a1: ["一幕过关率", "%"], a2: ["二幕过关率", "%"], v: ["三幕通关（/100）", ""], floor: ["平均到达楼层", ""], deck: ["结束时卡组张数", ""], relics: ["结束时遗物数", ""] },
+        table: "查看数据表", iter: "迭代", na: "—",
+        notes: [
+          "迭代 2 只加了搜索，纯策略沿用迭代 1 的组合。迭代 1 和 Stage 6 没有整局搜索。",
+          "虚线是每轮自己采用的搜索：迭代 2–7 是按时间截断的分幕自适应搜索，迭代 8 起是固定模拟次数、可复现的精英/Boss 搜索。",
+          "卡组和遗物数在一局结束时统计（阵亡或通关），走得越远自然越多，所以要和平均楼层一起看。迭代 7、8 的这两项是用同一代码重跑补的（重跑的过关率与当时记录逐局一致）；迭代 2、7 的搜索组没有记录。",
+          "100 局的置信区间约 ±10%，单轮小幅波动（如一幕 88% → 82%）不一定是真实变化。",
+        ],
+      },
+      en: {
+        pure: "Pure policy", search: "With search", core: "Core metrics", coreSub: "higher is better", ana: "Analysis metrics", anaSub: "not good or bad by itself",
+        m: { a1: ["Act 1 clear rate", "%"], a2: ["Act 2 clear rate", "%"], v: ["Victories (/100)", ""], floor: ["Average floor reached", ""], deck: ["Deck size at run end", ""], relics: ["Relics at run end", ""] },
+        table: "Show data table", iter: "Iteration", na: "—",
+        notes: [
+          "Iteration 2 only added search; its pure stack is the Iteration 1 stack. Stage 6 and Iteration 1 have no whole-run search.",
+          "Dashed = the search each iteration shipped: time-budgeted act-adaptive search for Iterations 2–7, reproducible fixed-simulation Elite/Boss search from Iteration 8.",
+          "Deck and relic counts are taken at run end (death or victory), so they grow with how far a run gets; read them next to average floor. Iterations 7–8 were re-measured with the same code (clear rates reproduce the recorded ones run for run); the Iteration 2 and 7 search arms were not recorded.",
+          "100-run CIs are about ±10%, so a single-iteration wobble (e.g. Act 1 88% → 82%) is not necessarily real.",
+        ],
+      },
+    };
+    function renderTrends() {
+      const NS = "http://www.w3.org/2000/svg";
+      const W = 300, H = 150, L = 34, R = 10, T = 10, B = 22;
+      const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+      const fmt = (v, unit) => v == null ? null : (Number.isInteger(v) ? v : v.toFixed(1)) + unit;
+      document.querySelectorAll(".trend-root").forEach((root) => {
+        const t = TREND_TEXT[root.dataset.trendLang] || TREND_TEXT.en;
+        const mount = root.querySelector(".trend-mount");
+        if (!mount || mount.dataset.done) return;
+        mount.dataset.done = "1";
+        const legend = document.createElement("div");
+        legend.className = "trend-legend";
+        [["s1", t.pure, ""], ["s2", t.search, "5 4"]].forEach(([c, label, dash]) => {
+          const k = document.createElement("span"); k.className = "key";
+          const sv = el("svg", { viewBox: "0 0 30 12" });
+          el("line", { x1: 1, y1: 6, x2: 29, y2: 6, stroke: `var(--tr-${c})`, "stroke-width": 2, "stroke-dasharray": dash }, sv);
+          if (c === "s1") el("circle", { cx: 15, cy: 6, r: 4, fill: `var(--tr-${c})`, stroke: "var(--tr-surface)", "stroke-width": 2 }, sv);
+          else el("rect", { x: 11, y: 2, width: 8, height: 8, rx: 1.5, fill: `var(--tr-${c})`, stroke: "var(--tr-surface)", "stroke-width": 2 }, sv);
+          k.appendChild(sv); k.appendChild(document.createTextNode(label)); legend.appendChild(k);
+        });
+        mount.appendChild(legend);
+        const groups = [[t.core, t.coreSub, ["a1", "a2", "v", "floor"]], [t.ana, t.anaSub, ["deck", "relics"]]];
+        groups.forEach(([title, sub, keys]) => {
+          const h = document.createElement("div"); h.className = "trend-group-title"; h.innerHTML = `${title}<span>${sub}</span>`; mount.appendChild(h);
+          const grid = document.createElement("div"); grid.className = "trend-grid"; mount.appendChild(grid);
+          keys.forEach((key) => {
+            const [name, unit] = t.m[key];
+            const card = document.createElement("div"); card.className = "trend-card";
+            card.innerHTML = `<h5>${name}</h5>`;
+            const all = TREND.pure[key].concat(TREND.search[key]).filter((v) => v != null);
+            let lo = key === "a1" || key === "a2" ? 0 : Math.min(...all), hi = key === "a1" || key === "a2" ? 100 : Math.max(...all);
+            if (key === "v") { lo = 0; hi = 10; }
+            if (key === "floor" || key === "deck" || key === "relics") { const pad = (hi - lo) * 0.15; lo = Math.floor(lo - pad); hi = Math.ceil(hi + pad); }
+            const xs = (i) => L + (i * (W - L - R)) / (TREND.x.length - 1);
+            const ys = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+            const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": name });
+            const ticks = 4;
+            for (let k = 0; k <= ticks; k++) {
+              const v = lo + ((hi - lo) * k) / ticks, y = ys(v);
+              el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: k === 0 ? "var(--tr-axis)" : "var(--tr-grid)", "stroke-width": 1 }, svg);
+              el("text", { x: L - 5, y: y + 3.5, "text-anchor": "end" }, svg).textContent = Number.isInteger(v) ? v : v.toFixed(1);
+            }
+            TREND.x.forEach((lab, i) => { el("text", { x: xs(i), y: H - 6, "text-anchor": "middle" }, svg).textContent = lab; });
+            [["pure", "s1", ""], ["search", "s2", "5 4"]].forEach(([arm, c, dash]) => {
+              const vals = TREND[arm][key];
+              let d = "", pen = false;
+              vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1); pen = true; });
+              if (d) el("path", { d, fill: "none", stroke: `var(--tr-${c})`, "stroke-width": 2, "stroke-dasharray": dash, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+              vals.forEach((v, i) => {
+                if (v == null) return;
+                if (arm === "pure") el("circle", { cx: xs(i), cy: ys(v), r: 4, fill: `var(--tr-${c})`, stroke: "var(--tr-surface)", "stroke-width": 2 }, svg);
+                else el("rect", { x: xs(i) - 4, y: ys(v) - 4, width: 8, height: 8, rx: 1.5, fill: `var(--tr-${c})`, stroke: "var(--tr-surface)", "stroke-width": 2 }, svg);
+              });
+            });
+            const tip = document.createElement("div"); tip.className = "trend-tip"; card.appendChild(tip);
+            const colW = (W - L - R) / (TREND.x.length - 1);
+            TREND.x.forEach((_, i) => {
+              const hit = el("rect", { class: "hit", x: xs(i) - colW / 2, y: T, width: colW, height: H - T - B }, svg);
+              const show = () => {
+                const p = fmt(TREND.pure[key][i], unit), q = fmt(TREND.search[key][i], unit);
+                tip.innerHTML = `<b>${TREND.xFull[i]}</b><br><span class="sw" style="background:var(--tr-s1)"></span>${t.pure}: ${p ?? t.na}<br><span class="sw" style="background:var(--tr-s2)"></span>${t.search}: ${q ?? t.na}`;
+                tip.style.display = "block";
+                const box = svg.getBoundingClientRect(), cb = card.getBoundingClientRect();
+                const px = box.left - cb.left + (xs(i) / W) * box.width;
+                tip.style.top = "34px";
+                const tw = tip.offsetWidth;
+                tip.style.left = Math.max(4, Math.min(cb.width - tw - 4, px + (i > 4 ? -tw - 10 : 10))) + "px";
+              };
+              hit.addEventListener("mouseenter", show);
+              hit.addEventListener("click", show);
+              hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+            });
+            card.appendChild(svg); grid.appendChild(card);
+          });
+        });
+        const notes = document.createElement("ul"); notes.className = "trend-notes";
+        notes.innerHTML = t.notes.map((n) => `<li>${n}</li>`).join(""); mount.appendChild(notes);
+        const det = document.createElement("details");
+        const keys = ["a1", "a2", "v", "floor", "deck", "relics"];
+        const head = keys.map((k) => `<th class="num">${t.m[k][0]}</th>`).join("");
+        const rows = TREND.xFull.map((x, i) => `<tr><td>${x}</td>` + keys.map((k) => `<td class="num">${fmt(TREND.pure[k][i], t.m[k][1]) ?? t.na} / ${fmt(TREND.search[k][i], t.m[k][1]) ?? t.na}</td>`).join("") + "</tr>").join("");
+        det.innerHTML = `<summary>${t.table}（${t.pure} / ${t.search}）</summary><div class="table-wrap"><table><thead><tr><th>${t.iter}</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        if (root.dataset.trendLang === "en") det.querySelector("summary").textContent = `${t.table} (${t.pure} / ${t.search})`;
+        mount.appendChild(det);
+      });
+    }
+    renderTrends();
+
     function setLang(lang) {
       currentLang = lang === "en" ? "en" : "zh";
       document.documentElement.setAttribute("data-lang", currentLang);
