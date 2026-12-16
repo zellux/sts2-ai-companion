@@ -477,7 +477,7 @@ fn observe_combat(
         "round": s.round,
         "player": creature(p.creature),
         "energy": p.energy,
-        "max_energy": p.max_energy,
+        "max_energy": s.max_energy(),
         "enemies": enemies,
         "hand": hand,
         "deck": deck,
