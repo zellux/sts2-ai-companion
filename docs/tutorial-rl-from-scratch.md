@@ -1012,6 +1012,8 @@ Six Python processes shared one RTX 4090. Collection took 218 seconds across fiv
 
 Starting from PPO1, full-run terminal PPO samples 256 runs per round. After four comparable checks, it doubles the batch up to 1,024 if the latest two checks together gain at most one win over the preceding two. Every checkpoint evaluation retains 180 fixed dev attempts on 60 maps. Larger batches add policy draws for totals of 360 or 540. The chart marks changes in training volume and map reuse. A flat window triggers measurement changes and still leaves the long-term ceiling uncertain. [Experiment and local dashboard guide](../experiments/terminal_10m/adaptive_curve.md).
 
+Control A stopped after 10,240 training games. On the fixed dev panel, Act 1 clears fell from 147/180 at 4,096 games to 17/180 at 6,144. Arm B restarts at PPO1 and removes the 0.01 entropy bonus while retaining action sampling. It matches the first 20 rounds of training batch sizes and dev checks before returning to adaptive scheduling. Both arms reward only final Victory.
+
 ## Pretraining from the Agent's Own Runs
 
 After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.

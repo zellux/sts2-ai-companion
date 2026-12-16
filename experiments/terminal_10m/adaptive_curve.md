@@ -31,3 +31,17 @@ The first pass visits S6TR12256 through S6TR99999 once. Later passes permute the
 ## Initial observations
 
 PPO1 won 7/180 fixed dev attempts. After 256 and 512 additional runs the counts were 4/180 and 4/180. The first two updates took 78.3 and 73.3 seconds excluding evaluation. These values establish the starting points. The live dashboard contains later results.
+
+## Entropy bonus ablation
+
+Control A used an entropy coefficient of 0.01 and paused after 20 updates and 10,240 additional training runs. On the fixed dev panel, first-act clears fell from 147/180 at 4,096 games to 17/180 at 6,144 and 11/180 at 10,240. At the last checkpoint there were no Victories in 540 sampled dev attempts. On the earlier 8,192-game checkpoint, greedy play cleared Act 1 in 45/60 attempts while sampling cleared it in 43/360. The gap motivates an entropy ablation. These observations alone cannot identify the cause.
+
+Arm B reloads the original PPO1 weights, optimizer and RNG. It removes the entropy term from the PPO objective while keeping masked sampling, entropy logging, the value loss, advantage normalization and terminal returns unchanged. The first 20 updates follow the frozen control schedule with four batches of 256, fourteen of 512 and two of 1,024. Both arms evaluate after rounds 0, 1, 2, 4, 6, 10, 14, 18 and 20. After that the adaptive schedule resumes, outside the matched comparison. The 180 initial dev episode summaries matched exactly.
+
+Run with the frozen A output directory present. The comparison uses A's schedule and dev counts for display. Training receives only the predetermined batch sizes and evaluation cadence from A.
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.overnight --initial target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt --out target/terminal_10m_noentropy --no-entropy --control target/terminal_10m_overnight
+```
+
+Open the [local B dashboard](../../target/terminal_10m_noentropy/index.html) for both curves. The original [control dashboard](../../target/terminal_10m_overnight/index.html) remains frozen. Lower entropy alone does not establish better play. Compare Act 1 and full-run success at matched checkpoints, especially between rounds 10 and 14.
