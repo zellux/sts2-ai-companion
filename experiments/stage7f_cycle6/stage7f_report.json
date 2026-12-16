@@ -1,0 +1,872 @@
+{
+  "stage": "stage7f-cycle6",
+  "full_run": {
+    "Cycle 5 (7E) Full (Pure · 0 Search)": {
+      "act1_clear_rate": 0.72,
+      "act2_clear_rate": 0.27,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "victory_seeds": [],
+      "avg_total_floor": 29.92,
+      "avg_deck_size": 22.25,
+      "avg_relics": 7.81,
+      "death_by_act": {
+        "act_1": 28,
+        "act_2": 45,
+        "act_3": 27
+      },
+      "latency": {
+        "total_decisions": 20217,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.20500000000000002,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 6.523075917037204
+    },
+    "Cycle 6 (7F) Full (Combat v4 + 7F Macro · Pure)": {
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.35,
+      "victory_rate": 0.01,
+      "victories": 1,
+      "victory_seeds": [
+        "S6TST26"
+      ],
+      "avg_total_floor": 34.17,
+      "avg_deck_size": 23.59,
+      "avg_relics": 8.93,
+      "death_by_act": {
+        "act_1": 12,
+        "act_2": 53,
+        "act_3": 34
+      },
+      "latency": {
+        "total_decisions": 24569,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.20500000000000002,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 4.161745166173205
+    },
+    "Stage 7D Combat v3 + Cycle 6 Macro (Pure)": {
+      "act1_clear_rate": 0.92,
+      "act2_clear_rate": 0.39,
+      "victory_rate": 0.02,
+      "victories": 2,
+      "victory_seeds": [
+        "S6TST26",
+        "S6TST76"
+      ],
+      "avg_total_floor": 34.98,
+      "avg_deck_size": 24.1,
+      "avg_relics": 9.01,
+      "death_by_act": {
+        "act_1": 8,
+        "act_2": 53,
+        "act_3": 37
+      },
+      "latency": {
+        "total_decisions": 25152,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.20500000000000002,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 4.084517125040293
+    },
+    "Cycle 6 Full + 7B Elite+Boss Search": {
+      "act1_clear_rate": 0.92,
+      "act2_clear_rate": 0.44,
+      "victory_rate": 0.05,
+      "victories": 5,
+      "victory_seeds": [
+        "S6TST5",
+        "S6TST46",
+        "S6TST52",
+        "S6TST54",
+        "S6TST76"
+      ],
+      "avg_total_floor": 35.92,
+      "avg_deck_size": 23.94,
+      "avg_relics": 9.35,
+      "death_by_act": {
+        "act_1": 8,
+        "act_2": 48,
+        "act_3": 39
+      },
+      "latency": {
+        "total_decisions": 25729,
+        "search_triggered": 5066,
+        "trigger_rate": 0.196898441447394,
+        "override_rate_when_searched": 0.17074615080931702,
+        "all_p50_ms": 1.0477921459823847,
+        "all_p95_ms": 56.15227473899721,
+        "all_mean_ms": 10.501168629412216,
+        "search_p50_ms": 51.57645791769028,
+        "search_p95_ms": 64.46328136371449,
+        "search_mean_ms": 48.953870003405065
+      },
+      "elapsed_s": 27.238103915937245
+    },
+    "Cycle 6 Full + 7B Act-Adaptive Search": {
+      "act1_clear_rate": 0.92,
+      "act2_clear_rate": 0.49,
+      "victory_rate": 0.03,
+      "victories": 3,
+      "victory_seeds": [
+        "S6TST5",
+        "S6TST76",
+        "S6TST90"
+      ],
+      "avg_total_floor": 37.54,
+      "avg_deck_size": 24.75,
+      "avg_relics": 9.73,
+      "death_by_act": {
+        "act_1": 8,
+        "act_2": 43,
+        "act_3": 46
+      },
+      "latency": {
+        "total_decisions": 27002,
+        "search_triggered": 11774,
+        "trigger_rate": 0.4360417746833568,
+        "override_rate_when_searched": 0.16077798539154067,
+        "all_p50_ms": 2.1642710780724883,
+        "all_p95_ms": 62.2937393723987,
+        "all_mean_ms": 21.87420086574112,
+        "search_p50_ms": 51.972521003335714,
+        "search_p95_ms": 67.15930834179744,
+        "search_mean_ms": 48.61829471204484
+      },
+      "elapsed_s": 53.70225275005214
+    },
+    "7C Combat v2 + Cycle 6 Macro + 7B Adaptive": {
+      "act1_clear_rate": 0.94,
+      "act2_clear_rate": 0.45,
+      "victory_rate": 0.03,
+      "victories": 3,
+      "victory_seeds": [
+        "S6TST26",
+        "S6TST52",
+        "S6TST92"
+      ],
+      "avg_total_floor": 37.52,
+      "avg_deck_size": 24.81,
+      "avg_relics": 9.59,
+      "death_by_act": {
+        "act_1": 6,
+        "act_2": 49,
+        "act_3": 42
+      },
+      "latency": {
+        "total_decisions": 26787,
+        "search_triggered": 12214,
+        "trigger_rate": 0.4559674468958823,
+        "override_rate_when_searched": 0.156787293270018,
+        "all_p50_ms": 2.745874924585223,
+        "all_p95_ms": 60.965582937933505,
+        "all_mean_ms": 22.511255614969976,
+        "search_p50_ms": 51.17158289067447,
+        "search_p95_ms": 65.588660875801,
+        "search_mean_ms": 47.77838585520688
+      },
+      "elapsed_s": 52.58525583380833
+    },
+    "7D Combat v3 + Cycle 6 Macro + 7B Adaptive": {
+      "act1_clear_rate": 0.95,
+      "act2_clear_rate": 0.47,
+      "victory_rate": 0.03,
+      "victories": 3,
+      "victory_seeds": [
+        "S6TST14",
+        "S6TST54",
+        "S6TST76"
+      ],
+      "avg_total_floor": 37.94,
+      "avg_deck_size": 24.85,
+      "avg_relics": 9.81,
+      "death_by_act": {
+        "act_1": 5,
+        "act_2": 48,
+        "act_3": 44
+      },
+      "latency": {
+        "total_decisions": 26780,
+        "search_triggered": 11884,
+        "trigger_rate": 0.44376400298730395,
+        "override_rate_when_searched": 0.16669471558397847,
+        "all_p50_ms": 2.5014790007844567,
+        "all_p95_ms": 60.65205472987145,
+        "all_mean_ms": 21.791327928091714,
+        "search_p50_ms": 51.08952079899609,
+        "search_p95_ms": 65.07789185270667,
+        "search_mean_ms": 47.46207942998787
+      },
+      "elapsed_s": 51.88127670902759
+    }
+  },
+  "full_run_cis": {
+    "act1_7f_pure_vs_7e_pure": {
+      "mean": 0.16,
+      "ci95_low": 0.08,
+      "ci95_high": 0.25,
+      "normal_ci95_low": 0.07314664396498283,
+      "normal_ci95_high": 0.24685335603501718,
+      "se": 0.04431293675255978,
+      "n": 100
+    },
+    "act2_7f_pure_vs_7e_pure": {
+      "mean": 0.08,
+      "ci95_low": -0.03,
+      "ci95_high": 0.19,
+      "normal_ci95_low": -0.030312950602851135,
+      "normal_ci95_high": 0.19031295060285114,
+      "se": 0.056282117654515885,
+      "n": 100
+    },
+    "act2_7f_search_vs_7e_pure": {
+      "mean": 0.22,
+      "ci95_low": 0.11,
+      "ci95_high": 0.33,
+      "normal_ci95_low": 0.11003937527506044,
+      "normal_ci95_high": 0.3299606247249396,
+      "se": 0.05610235955354059,
+      "n": 100
+    },
+    "vic_7f_pure_vs_7e_pure": {
+      "mean": 0.01,
+      "ci95_low": 0.0,
+      "ci95_high": 0.03,
+      "normal_ci95_low": -0.009599999999999996,
+      "normal_ci95_high": 0.029599999999999994,
+      "se": 0.009999999999999998,
+      "n": 100
+    },
+    "vic_7f_search_vs_7e_pure": {
+      "mean": 0.03,
+      "ci95_low": 0.0,
+      "ci95_high": 0.07,
+      "normal_ci95_low": -0.003603535167561997,
+      "normal_ci95_high": 0.063603535167562,
+      "se": 0.01714466079977653,
+      "n": 100
+    }
+  },
+  "forensic_7f": {
+    "combat_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7e_combat_package",
+    "macro_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7f_macro_package",
+    "n_seeds": 100,
+    "funnel": {
+      "act1_clear": 0.88,
+      "act2_clear": 0.35,
+      "victory": 0.01,
+      "avg_floor": 34.17
+    },
+    "campfire": {
+      "total": 616,
+      "smith": 242,
+      "smith_rate": 0.39285714285714285,
+      "top_smithed": [
+        [
+          "Anger",
+          43
+        ],
+        [
+          "StrikeIronclad",
+          29
+        ],
+        [
+          "PommelStrike",
+          27
+        ],
+        [
+          "TwinStrike",
+          25
+        ],
+        [
+          "IronWave",
+          17
+        ],
+        [
+          "Thunderclap",
+          16
+        ],
+        [
+          "FightMe",
+          15
+        ],
+        [
+          "PrimalForce",
+          13
+        ],
+        [
+          "Bash",
+          13
+        ],
+        [
+          "Rampage",
+          12
+        ],
+        [
+          "Unrelenting",
+          11
+        ],
+        [
+          "Dominate",
+          10
+        ]
+      ]
+    },
+    "deck_discipline": {
+      "shop_removes": 180,
+      "card_pick_rate": 0.5026246719160105,
+      "top_removed": [
+        [
+          "StrikeIronclad",
+          181
+        ],
+        [
+          "DefendIronclad",
+          3
+        ],
+        [
+          "Clumsy",
+          2
+        ],
+        [
+          "Thrash",
+          1
+        ],
+        [
+          "PerfectedStrike",
+          1
+        ],
+        [
+          "Dominate",
+          1
+        ]
+      ],
+      "act2_entry": {
+        "n": 88,
+        "deck": 17.5,
+        "upg": 2.5795454545454546,
+        "strikes": 3.875,
+        "defends": 4.068181818181818,
+        "powers": 0.6363636363636364,
+        "skills": 5.613636363636363,
+        "attacks": 11.125,
+        "relics": 4.295454545454546,
+        "hp": 39.93181818181818
+      },
+      "act3_entry": {
+        "n": 35,
+        "deck": 22.97142857142857,
+        "upg": 5.2,
+        "strikes": 2.8285714285714287,
+        "defends": 3.8285714285714287,
+        "powers": 0.8857142857142857,
+        "skills": 6.771428571428571,
+        "attacks": 15.057142857142857,
+        "relics": 8.142857142857142,
+        "hp": 31.485714285714284
+      },
+      "act3_entry_energy": {
+        "5": 2,
+        "4": 15,
+        "3": 18
+      }
+    },
+    "boss_readiness": {
+      "act2_boss_deaths": 33,
+      "act2_boss_avg_hp_left_pct": 29.043582580278393,
+      "act3_boss_deaths": 21,
+      "act3_boss_avg_hp_left_pct": 46.9545702410764,
+      "act3_boss_avg_turns": 5.428571428571429,
+      "act3_death_floors": [
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          2
+        ],
+        [
+          15,
+          21
+        ]
+      ],
+      "top_deaths_by_act": {
+        "act_1": [
+          [
+            "VANTOM_BOSS",
+            4
+          ],
+          [
+            "CEREMONIAL_BEAST_BOSS",
+            2
+          ],
+          [
+            "THE_KIN_BOSS",
+            2
+          ],
+          [
+            "DENSE_VEGETATION_EVENT_ENCOUNTER",
+            1
+          ],
+          [
+            "RUBY_RAIDERS_NORMAL",
+            1
+          ],
+          [
+            "OVERGROWTH_CRAWLERS",
+            1
+          ]
+        ],
+        "act_2": [
+          [
+            "THE_INSATIABLE_BOSS",
+            13
+          ],
+          [
+            "KNOWLEDGE_DEMON_BOSS",
+            10
+          ],
+          [
+            "KAISER_CRAB_BOSS",
+            10
+          ],
+          [
+            "DECIMILLIPEDE_ELITE",
+            5
+          ],
+          [
+            "BOWLBUGS_NORMAL",
+            4
+          ],
+          [
+            "SPINY_TOAD_NORMAL",
+            2
+          ]
+        ],
+        "act_3": [
+          [
+            "TEST_SUBJECT_BOSS",
+            8
+          ],
+          [
+            "QUEEN_BOSS",
+            7
+          ],
+          [
+            "AEONGLASS_BOSS",
+            6
+          ],
+          [
+            "MECHA_KNIGHT_ELITE",
+            3
+          ],
+          [
+            "KNIGHTS_ELITE",
+            2
+          ],
+          [
+            "AXEBOTS_NORMAL",
+            2
+          ]
+        ]
+      }
+    },
+    "vocab_blindspots": {
+      "unknown_relics_combat_count": 0,
+      "unknown_relics_macro_count": 0,
+      "unknown_relics_macro_top": [],
+      "unknown_powers_top": [
+        [
+          "Doom",
+          40
+        ],
+        [
+          "Automation",
+          36
+        ],
+        [
+          "RollingBoulder",
+          25
+        ],
+        [
+          "Gigantification",
+          11
+        ],
+        [
+          "OneTwoPunch",
+          6
+        ],
+        [
+          "DarkShackles",
+          2
+        ]
+      ],
+      "unknown_cards_top": [
+        [
+          "Luminesce",
+          225
+        ],
+        [
+          "CurseOfTheBell",
+          70
+        ],
+        [
+          "BadLuck",
+          45
+        ],
+        [
+          "Abundance",
+          42
+        ],
+        [
+          "Poke",
+          41
+        ],
+        [
+          "RightHandHand",
+          36
+        ],
+        [
+          "Whistle",
+          17
+        ],
+        [
+          "BlightStrike",
+          15
+        ],
+        [
+          "SculptingStrike",
+          13
+        ],
+        [
+          "Enthralled",
+          11
+        ],
+        [
+          "GoForTheEyes",
+          8
+        ],
+        [
+          "Fisticuffs",
+          7
+        ],
+        [
+          "Automation",
+          6
+        ],
+        [
+          "Dowsing",
+          5
+        ],
+        [
+          "SeekerStrike",
+          4
+        ],
+        [
+          "Shockwave",
+          4
+        ],
+        [
+          "Production",
+          4
+        ],
+        [
+          "RollingBoulder",
+          3
+        ],
+        [
+          "EternalArmor",
+          2
+        ],
+        [
+          "JackOfAllTrades",
+          2
+        ]
+      ],
+      "ancient_offered_all": [
+        [
+          "ArcaneScroll",
+          15
+        ],
+        [
+          "DowsingRod",
+          15
+        ],
+        [
+          "Kaleidoscope",
+          15
+        ],
+        [
+          "LeafyPoultice",
+          14
+        ],
+        [
+          "ScrollBoxes",
+          14
+        ],
+        [
+          "NeowsTorment",
+          13
+        ],
+        [
+          "NeowsBones",
+          13
+        ],
+        [
+          "PaelsHorn",
+          12
+        ],
+        [
+          "WingedBoots",
+          12
+        ],
+        [
+          "BoomingConch",
+          12
+        ],
+        [
+          "NutritiousSoup",
+          12
+        ],
+        [
+          "ArchaicTooth",
+          12
+        ],
+        [
+          "PreciseScissors",
+          12
+        ],
+        [
+          "NeowsSacrifice",
+          11
+        ],
+        [
+          "FishingRod",
+          11
+        ],
+        [
+          "PhialHolster",
+          11
+        ],
+        [
+          "TouchOfOrobas",
+          11
+        ],
+        [
+          "YummyCookie",
+          11
+        ],
+        [
+          "ToastyMittens",
+          11
+        ],
+        [
+          "SealOfGold",
+          11
+        ],
+        [
+          "LostCoffer",
+          11
+        ],
+        [
+          "PaelsClaw",
+          10
+        ],
+        [
+          "BiiigHug",
+          10
+        ],
+        [
+          "NewLeaf",
+          10
+        ],
+        [
+          "GoldenPearl",
+          10
+        ],
+        [
+          "GoldenCompass",
+          10
+        ],
+        [
+          "NeowsTalisman",
+          9
+        ],
+        [
+          "StoneHumidifier",
+          9
+        ],
+        [
+          "LargeCapsule",
+          9
+        ],
+        [
+          "ElectricShrymp",
+          9
+        ],
+        [
+          "SilkenTress",
+          9
+        ],
+        [
+          "GlassEye",
+          9
+        ],
+        [
+          "Pomander",
+          9
+        ],
+        [
+          "Storybook",
+          9
+        ],
+        [
+          "CursedPearl",
+          9
+        ],
+        [
+          "HeftyTablet",
+          9
+        ],
+        [
+          "LeadPaperweight",
+          9
+        ],
+        [
+          "DustyTome",
+          8
+        ],
+        [
+          "PaelsEye",
+          8
+        ],
+        [
+          "PaelsBlood",
+          8
+        ],
+        [
+          "AlchemicalCoffer",
+          7
+        ],
+        [
+          "SpikedGauntlets",
+          7
+        ],
+        [
+          "VeryHotCocoa",
+          7
+        ],
+        [
+          "LavaRock",
+          6
+        ],
+        [
+          "PhilosophersStone",
+          6
+        ],
+        [
+          "Crossbow",
+          6
+        ],
+        [
+          "SmallCapsule",
+          6
+        ],
+        [
+          "PrecariousShears",
+          6
+        ],
+        [
+          "NutritiousOyster",
+          6
+        ],
+        [
+          "PaelsFlesh",
+          6
+        ],
+        [
+          "PaelsLegion",
+          6
+        ],
+        [
+          "Driftwood",
+          6
+        ],
+        [
+          "BeautifulBracelet",
+          5
+        ],
+        [
+          "MeatCleaver",
+          5
+        ],
+        [
+          "ToyBox",
+          5
+        ],
+        [
+          "Fiddle",
+          5
+        ],
+        [
+          "DistinguishedCape",
+          5
+        ],
+        [
+          "SandCastle",
+          5
+        ],
+        [
+          "RadiantPearl",
+          5
+        ],
+        [
+          "SeaGlass",
+          5
+        ]
+      ]
+    }
+  }
+}
