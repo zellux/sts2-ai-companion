@@ -1,0 +1,86 @@
+{
+  "protocol_version": "stage7e-combat-v4",
+  "protocol_file": "contracts/stage7e_protocol.json",
+  "stage": "stage7g-win-only-boss-combat-v5",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "act": "ALL_3_ACTS",
+  "num_relics": 305,
+  "num_powers": 125,
+  "num_cards": 178,
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "7d43cb119824715ffc50ad1db2da94646cf969450bf3228338795e20f212a162",
+  "tensor_spec": {
+    "global_dim": 157,
+    "max_enemies": 5,
+    "enemy_dim": 148,
+    "max_hand": 10,
+    "hand_feat_dim": 32,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 8,
+    "max_potions": 3,
+    "max_actions": 64,
+    "action_feat_dim": 57
+  },
+  "input_names": [
+    "global_feats",
+    "enemy_feats",
+    "enemy_mask",
+    "hand_card_ids",
+    "hand_feats",
+    "hand_mask",
+    "pile_counts",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/stage7g_combat/seed_0/last.pt",
+  "training_config": {
+    "stage": "stage7g-win-only-boss-combat-v5",
+    "seed": 0,
+    "init_ckpt": "experiments/stage7e_combat/seed_1/last.pt",
+    "total_timesteps": 280000,
+    "lr": 5e-05,
+    "boss_win_reward": 1.0,
+    "non_boss_hp_penalty_coef": 0.35,
+    "harvest_runs": 240,
+    "state_hidden": 256,
+    "cand_hidden": 96
+  },
+  "dev_metrics": {
+    "win_rate": 0.7458333333333333,
+    "avg_hp_loss_on_win": 22.335195530726256,
+    "by_act": {
+      "OVERGROWTH": {
+        "n": 60,
+        "win_rate": 0.9166666666666666,
+        "avg_hp_loss_on_win": 21.509090909090908
+      },
+      "HIVE": {
+        "n": 100,
+        "win_rate": 0.76,
+        "avg_hp_loss_on_win": 22.276315789473685
+      },
+      "GLORY": {
+        "n": 80,
+        "win_rate": 0.6,
+        "avg_hp_loss_on_win": 23.375
+      }
+    }
+  },
+  "onnx_parity": {
+    "n_snapshots": 120,
+    "max_prob_abs_diff": 5.066394805908203e-07,
+    "max_value_abs_diff": 4.76837158203125e-07,
+    "top1_match_rate": 1.0,
+    "top3_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.14104205183684826,
+    "ort_cpu_latency_ms_p95": 0.15690692234784365
+  }
+}

@@ -1,0 +1,33 @@
+=== 7G final: locked 100 blind 3-Act test seeds ===
+  [7F (7E Combat v4 + 7F Macro · Pure)   ] A1= 88% A2= 35% V= 1 flr=34.17 to=0 p95=0.0ms
+  [7G (Combat v5 + 7F Macro · Pure)      ] A1= 91% A2= 36% V= 4 flr=34.80 to=0 p95=0.0ms
+  [7F + 7B Elite+Boss Search             ] A1= 95% A2= 39% V= 2 flr=35.77 to=0 p95=66.2ms
+  [7G + 7B Elite+Boss Search             ] A1= 95% A2= 45% V= 5 flr=36.81 to=0 p95=65.8ms
+  [7F + 7B Act-Adaptive Search           ] A1= 94% A2= 46% V= 2 flr=37.47 to=0 p95=67.8ms
+  [7G + 7B Act-Adaptive Search           ] A1= 94% A2= 47% V= 6 flr=37.64 to=0 p95=68.9ms
+  act1: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure): +3.0% CI [-1.0%, +8.0%]
+  act2: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure): +1.0% CI [-8.0%, +10.0%]
+  victory: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure): +3.0% CI [-1.0%, +8.0%]
+  act1: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search: +0.0% CI [-3.0%, +3.0%]
+  act2: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search: +6.0% CI [-2.0%, +14.0%]
+  victory: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search: +3.0% CI [-2.0%, +8.0%]
+  act1: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search: +0.0% CI [-4.0%, +4.0%]
+  act2: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search: +1.0% CI [-9.0%, +10.0%]
+  victory: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search: +4.0% CI [+0.0%, +9.0%]
+
+=== Act 2 Boss deep-dive (7G pure) ===
+=== ACT 2 BOSS DEEP-DIVE (stage7f_macro_package + stage7g_combat_package, N=100) ===
+  Act 2 entry: {'hp': 39.94505494505494, 'max_hp': 83.83516483516483, 'deck': 17.516483516483518, 'upg': 2.4945054945054945, 'strikes': 3.89010989010989, 'defends': 4.076923076923077, 'powers': 0.6263736263736264}
+  Act 2 hallway HP loss per won fight: 13.9
+  Boss fights=73 win_rate=49.3%
+  [won ] {'n': 36, 'start_hp': 75.55555555555556, 'start_hp_ratio': 0.9007593827020722, 'max_hp': 84.22222222222223, 'potions_start': 2.3333333333333335, 'deck': 22.47222222222222, 'upg': 5.305555555555555, 'strikes': 2.75, 'defends': 3.9444444444444446, 'powers': 1.1111111111111112, 'max_energy': {4: 6, 3: 30}, 'rounds': 6.333333333333333}
+  [lost] {'n': 37, 'start_hp': 68.32432432432432, 'start_hp_ratio': 0.7865772930058835, 'max_hp': 86.75675675675676, 'potions_start': 1.2432432432432432, 'deck': 22.37837837837838, 'upg': 4.108108108108108, 'strikes': 2.5945945945945947, 'defends': 4.054054054054054, 'powers': 0.8648648648648649, 'max_energy': {4: 4, 3: 33}, 'rounds': 6.297297297297297}
+  By boss (won, lost): {'KAISER_CRAB_BOSS': [8, 16], 'KNOWLEDGE_DEMON_BOSS': [11, 8], 'THE_INSATIABLE_BOSS': [17, 13]}
+  Win rate by start HP ratio: {'0.0-0.4': {'n': 0, 'win_rate': None}, '0.4-0.6': {'n': 9, 'win_rate': 0.1111111111111111}, '0.6-0.8': {'n': 15, 'win_rate': 0.4666666666666667}, '0.8-1.0': {'n': 49, 'win_rate': 0.5714285714285714}}
+  Lost with unused potions: 0/37 -> {}
+  Last Act 2 rest choice: {'SMITH_won': 10, 'HEAL_won': 25, 'HEAL_lost': 33, 'SMITH_lost': 4, 'CLONE_won': 1} | SMITH <50% HP before boss: 0
+  Starter smiths: {'n': 32, 'with_non_starter_alternative': 32, 'by_act': {1: 15, 2: 15, 0: 2}, 'top_skipped_alternatives': {'Bash': 21, 'Anger': 18, 'Thunderclap': 18, 'PommelStrike': 14, 'TwinStrike': 14, 'IronWave': 13, 'PerfectedStrike': 13, 'Breakthrough': 13, 'MoltenFist': 10, 'Tremble': 9}}
+  Act 2 potion flow: {'used_by_room': {'Boss': 127, 'Elite': 101, 'Monster': 156}, 'fights_by_room': {'Monster': 440, 'Boss': 73, 'Elite': 54}, 'used_by_room_boss_won': {'Elite': 40, 'Monster': 35}, 'used_by_room_boss_lost': {'Elite': 51, 'Monster': 69}, 'shop_and_rewards': {'reward_claim_reward': 263, 'reward_claim_reward_slots_full': 0, 'shop_visits_with_potion_offer': 168, 'bought': 81, 'shop_visits_no_potion_offer': 185, 'reward_skip_reward': 35, 'reward_skip_reward_slots_full': 35}}
+  Non-terminating runs: []
+
+Saved /Users/zellux/projects/sts2-ai-companion/experiments/stage7g_eval/stage7g_report.json

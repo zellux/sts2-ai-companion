@@ -1,0 +1,332 @@
+{
+  "stage": "stage7g-combat-v5",
+  "full_run": {
+    "7F (7E Combat v4 + 7F Macro · Pure)": {
+      "n": 100,
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.35,
+      "victory_rate": 0.01,
+      "victories": 1,
+      "victory_seeds": [
+        "S6TST26"
+      ],
+      "avg_total_floor": 34.17,
+      "timeouts": 0,
+      "search_p95_ms": 0.0,
+      "elapsed_s": 4.213907917030156
+    },
+    "7G (Combat v5 + 7F Macro · Pure)": {
+      "n": 100,
+      "act1_clear_rate": 0.91,
+      "act2_clear_rate": 0.36,
+      "victory_rate": 0.04,
+      "victories": 4,
+      "victory_seeds": [
+        "S6TST46",
+        "S6TST52",
+        "S6TST61",
+        "S6TST76"
+      ],
+      "avg_total_floor": 34.8,
+      "timeouts": 0,
+      "search_p95_ms": 0.0,
+      "elapsed_s": 4.299091874854639
+    },
+    "7F + 7B Elite+Boss Search": {
+      "n": 100,
+      "act1_clear_rate": 0.95,
+      "act2_clear_rate": 0.39,
+      "victory_rate": 0.02,
+      "victories": 2,
+      "victory_seeds": [
+        "S6TST26",
+        "S6TST92"
+      ],
+      "avg_total_floor": 35.77,
+      "timeouts": 0,
+      "search_p95_ms": 66.16100016981363,
+      "elapsed_s": 26.510494959075004
+    },
+    "7G + 7B Elite+Boss Search": {
+      "n": 100,
+      "act1_clear_rate": 0.95,
+      "act2_clear_rate": 0.45,
+      "victory_rate": 0.05,
+      "victories": 5,
+      "victory_seeds": [
+        "S6TST52",
+        "S6TST73",
+        "S6TST76",
+        "S6TST93",
+        "S6TST95"
+      ],
+      "avg_total_floor": 36.81,
+      "timeouts": 0,
+      "search_p95_ms": 65.84005368640646,
+      "elapsed_s": 27.334886834025383
+    },
+    "7F + 7B Act-Adaptive Search": {
+      "n": 100,
+      "act1_clear_rate": 0.94,
+      "act2_clear_rate": 0.46,
+      "victory_rate": 0.02,
+      "victories": 2,
+      "victory_seeds": [
+        "S6TST76",
+        "S6TST93"
+      ],
+      "avg_total_floor": 37.47,
+      "timeouts": 0,
+      "search_p95_ms": 67.79834371991456,
+      "elapsed_s": 52.94576354091987
+    },
+    "7G + 7B Act-Adaptive Search": {
+      "n": 100,
+      "act1_clear_rate": 0.94,
+      "act2_clear_rate": 0.47,
+      "victory_rate": 0.06,
+      "victories": 6,
+      "victory_seeds": [
+        "S6TST4",
+        "S6TST46",
+        "S6TST49",
+        "S6TST66",
+        "S6TST76",
+        "S6TST92"
+      ],
+      "avg_total_floor": 37.64,
+      "timeouts": 0,
+      "search_p95_ms": 68.85404183994977,
+      "elapsed_s": 51.985499291913584
+    }
+  },
+  "paired_cis": {
+    "act1: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure)": {
+      "mean": 0.03,
+      "ci95_low": -0.01,
+      "ci95_high": 0.08,
+      "normal_ci95_low": -0.013649494657308268,
+      "normal_ci95_high": 0.07364949465730827,
+      "se": 0.022270150335361363,
+      "n": 100
+    },
+    "act2: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure)": {
+      "mean": 0.01,
+      "ci95_low": -0.08,
+      "ci95_high": 0.1,
+      "normal_ci95_low": -0.08024947690046787,
+      "normal_ci95_high": 0.10024947690046786,
+      "se": 0.04604565147983054,
+      "n": 100
+    },
+    "victory: 7G (Combat v5 + 7F Macro · Pure) vs 7F (7E Combat v4 + 7F Macro · Pure)": {
+      "mean": 0.03,
+      "ci95_low": -0.01,
+      "ci95_high": 0.08,
+      "normal_ci95_low": -0.013649494657308262,
+      "normal_ci95_high": 0.07364949465730826,
+      "se": 0.02227015033536136,
+      "n": 100
+    },
+    "act1: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search": {
+      "mean": 0.0,
+      "ci95_low": -0.03,
+      "ci95_high": 0.03,
+      "normal_ci95_low": -0.0278582269371331,
+      "normal_ci95_high": 0.0278582269371331,
+      "se": 0.01421338109037403,
+      "n": 100
+    },
+    "act2: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search": {
+      "mean": 0.06,
+      "ci95_low": -0.02,
+      "ci95_high": 0.14,
+      "normal_ci95_low": -0.02273471295213833,
+      "normal_ci95_high": 0.14273471295213833,
+      "se": 0.0422115882408869,
+      "n": 100
+    },
+    "victory: 7G + 7B Elite+Boss Search vs 7F + 7B Elite+Boss Search": {
+      "mean": 0.03,
+      "ci95_low": -0.02,
+      "ci95_high": 0.08,
+      "normal_ci95_low": -0.02178184229939286,
+      "normal_ci95_high": 0.08178184229939287,
+      "se": 0.026419307295608603,
+      "n": 100
+    },
+    "act1: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search": {
+      "mean": 0.0,
+      "ci95_low": -0.04,
+      "ci95_high": 0.04,
+      "normal_ci95_low": -0.039397482358161116,
+      "normal_ci95_high": 0.039397482358161116,
+      "se": 0.020100756305184243,
+      "n": 100
+    },
+    "act2: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search": {
+      "mean": 0.01,
+      "ci95_low": -0.09,
+      "ci95_high": 0.1,
+      "normal_ci95_low": -0.08445130432603294,
+      "normal_ci95_high": 0.10445130432603293,
+      "se": 0.04818944098266987,
+      "n": 100
+    },
+    "victory: 7G + 7B Act-Adaptive Search vs 7F + 7B Act-Adaptive Search": {
+      "mean": 0.04,
+      "ci95_low": 0.0,
+      "ci95_high": 0.09,
+      "normal_ci95_low": -0.007604159057754183,
+      "normal_ci95_high": 0.08760415905775418,
+      "se": 0.024287836253956217,
+      "n": 100
+    }
+  },
+  "act2_boss_7g": {
+    "combat_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7g_combat_package",
+    "macro_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7f_macro_package",
+    "n_seeds": 100,
+    "act2_entry": {
+      "hp": 39.94505494505494,
+      "max_hp": 83.83516483516483,
+      "deck": 17.516483516483518,
+      "upg": 2.4945054945054945,
+      "strikes": 3.89010989010989,
+      "defends": 4.076923076923077,
+      "powers": 0.6263736263736264
+    },
+    "act2_hallway_avg_hp_loss_per_won_fight": 13.926470588235293,
+    "act2_boss": {
+      "fights": 73,
+      "win_rate": 0.4931506849315068,
+      "won": {
+        "n": 36,
+        "start_hp": 75.55555555555556,
+        "start_hp_ratio": 0.9007593827020722,
+        "max_hp": 84.22222222222223,
+        "potions_start": 2.3333333333333335,
+        "deck": 22.47222222222222,
+        "upg": 5.305555555555555,
+        "strikes": 2.75,
+        "defends": 3.9444444444444446,
+        "powers": 1.1111111111111112,
+        "max_energy": {
+          "4": 6,
+          "3": 30
+        },
+        "rounds": 6.333333333333333
+      },
+      "lost": {
+        "n": 37,
+        "start_hp": 68.32432432432432,
+        "start_hp_ratio": 0.7865772930058835,
+        "max_hp": 86.75675675675676,
+        "potions_start": 1.2432432432432432,
+        "deck": 22.37837837837838,
+        "upg": 4.108108108108108,
+        "strikes": 2.5945945945945947,
+        "defends": 4.054054054054054,
+        "powers": 0.8648648648648649,
+        "max_energy": {
+          "4": 4,
+          "3": 33
+        },
+        "rounds": 6.297297297297297
+      },
+      "by_boss_won_lost": {
+        "KAISER_CRAB_BOSS": [
+          8,
+          16
+        ],
+        "KNOWLEDGE_DEMON_BOSS": [
+          11,
+          8
+        ],
+        "THE_INSATIABLE_BOSS": [
+          17,
+          13
+        ]
+      },
+      "win_rate_by_start_hp_ratio": {
+        "0.0-0.4": {
+          "n": 0,
+          "win_rate": null
+        },
+        "0.4-0.6": {
+          "n": 9,
+          "win_rate": 0.1111111111111111
+        },
+        "0.6-0.8": {
+          "n": 15,
+          "win_rate": 0.4666666666666667
+        },
+        "0.8-1.0": {
+          "n": 49,
+          "win_rate": 0.5714285714285714
+        }
+      },
+      "lost_with_unused_potions": 0,
+      "unused_potions_at_death": {},
+      "last_act2_rest_choice": {
+        "SMITH_won": 10,
+        "HEAL_won": 25,
+        "HEAL_lost": 33,
+        "SMITH_lost": 4,
+        "CLONE_won": 1
+      },
+      "smith_below_50pct_hp_before_boss": 0
+    },
+    "starter_smiths": {
+      "n": 32,
+      "with_non_starter_alternative": 32,
+      "by_act": {
+        "1": 15,
+        "2": 15,
+        "0": 2
+      },
+      "top_skipped_alternatives": {
+        "Bash": 21,
+        "Anger": 18,
+        "Thunderclap": 18,
+        "PommelStrike": 14,
+        "TwinStrike": 14,
+        "IronWave": 13,
+        "PerfectedStrike": 13,
+        "Breakthrough": 13,
+        "MoltenFist": 10,
+        "Tremble": 9
+      }
+    },
+    "act2_potion_flow": {
+      "used_by_room": {
+        "Boss": 127,
+        "Elite": 101,
+        "Monster": 156
+      },
+      "fights_by_room": {
+        "Monster": 440,
+        "Boss": 73,
+        "Elite": 54
+      },
+      "used_by_room_boss_won": {
+        "Elite": 40,
+        "Monster": 35
+      },
+      "used_by_room_boss_lost": {
+        "Elite": 51,
+        "Monster": 69
+      },
+      "shop_and_rewards": {
+        "reward_claim_reward": 263,
+        "reward_claim_reward_slots_full": 0,
+        "shop_visits_with_potion_offer": 168,
+        "bought": 81,
+        "shop_visits_no_potion_offer": 185,
+        "reward_skip_reward": 35,
+        "reward_skip_reward_slots_full": 35
+      }
+    },
+    "non_terminating_runs": []
+  }
+}

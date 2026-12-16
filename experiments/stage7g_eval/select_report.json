@@ -1,0 +1,104 @@
+{
+  "dev_seeds": "S7GDEV0..S7GDEV199",
+  "baseline_7e_v4": {
+    "n": 200,
+    "act1_clear_rate": 0.915,
+    "act2_clear_rate": 0.34,
+    "victory_rate": 0.02,
+    "victories": 4,
+    "victory_seeds": [
+      "S7GDEV160",
+      "S7GDEV3",
+      "S7GDEV30",
+      "S7GDEV36"
+    ],
+    "avg_total_floor": 34.965,
+    "timeouts": 0
+  },
+  "candidates": [
+    {
+      "ckpt": "experiments/stage7g_combat/seed_0/last.pt",
+      "step": 278528,
+      "n": 200,
+      "act1_clear_rate": 0.915,
+      "act2_clear_rate": 0.38,
+      "victory_rate": 0.03,
+      "victories": 6,
+      "victory_seeds": [
+        "S7GDEV118",
+        "S7GDEV138",
+        "S7GDEV160",
+        "S7GDEV26",
+        "S7GDEV3",
+        "S7GDEV36"
+      ],
+      "avg_total_floor": 35.505,
+      "timeouts": 0,
+      "a2_vs_base": {
+        "mean": 0.04,
+        "ci95_low": -0.025,
+        "ci95_high": 0.105,
+        "normal_ci95_low": -0.024931561960986774,
+        "normal_ci95_high": 0.10493156196098677,
+        "se": 0.03312834793927897,
+        "n": 200
+      }
+    },
+    {
+      "ckpt": "experiments/stage7g_combat/seed_1/last.pt",
+      "step": 278528,
+      "n": 200,
+      "act1_clear_rate": 0.915,
+      "act2_clear_rate": 0.375,
+      "victory_rate": 0.03,
+      "victories": 6,
+      "victory_seeds": [
+        "S7GDEV160",
+        "S7GDEV17",
+        "S7GDEV195",
+        "S7GDEV21",
+        "S7GDEV30",
+        "S7GDEV36"
+      ],
+      "avg_total_floor": 35.755,
+      "timeouts": 0,
+      "a2_vs_base": {
+        "mean": 0.035,
+        "ci95_low": -0.025,
+        "ci95_high": 0.095,
+        "normal_ci95_low": -0.027719846105338827,
+        "normal_ci95_high": 0.09771984610533883,
+        "se": 0.03199992148231573,
+        "n": 200
+      }
+    },
+    {
+      "ckpt": "experiments/stage7g_combat/seed_2/last.pt",
+      "step": 278528,
+      "n": 200,
+      "act1_clear_rate": 0.9,
+      "act2_clear_rate": 0.355,
+      "victory_rate": 0.025,
+      "victories": 5,
+      "victory_seeds": [
+        "S7GDEV138",
+        "S7GDEV160",
+        "S7GDEV21",
+        "S7GDEV36",
+        "S7GDEV4"
+      ],
+      "avg_total_floor": 34.81,
+      "timeouts": 0,
+      "a2_vs_base": {
+        "mean": 0.015,
+        "ci95_low": -0.05,
+        "ci95_high": 0.08,
+        "normal_ci95_low": -0.04939044062763591,
+        "normal_ci95_high": 0.07939044062763591,
+        "se": 0.03285226562634485,
+        "n": 200
+      }
+    }
+  ],
+  "selected": "experiments/stage7g_combat/seed_0/last.pt"
+}
