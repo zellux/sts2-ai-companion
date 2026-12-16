@@ -22,7 +22,7 @@ p,footer{color:#526b70;font-size:14px}a{color:#186f67}#latest{font-size:20px;col
 <h2>每轮 PPO 损失与梯度</h2>
 <label>显示范围 <select id="windowSize"><option value="0">全部训练</option><option value="40">前 40 轮</option><option value="-40">最近 40 轮</option></select></label>
 <p id="emptyBatches"></p>
-<output id="inspect"></output>
+<p id="klInfo"></p><output id="inspect"></output>
 <section id="diagnostics"></section>
 <p>横轴为累计训练局数。浅橙底表示该轮训练全部失败且无截断。移动指针或用左右键查看各轮数据。第一幕和三幕的点来自更新后的固定开发集，其余曲线为更新过程中各小批次的均值。价值损失采用对数刻度，梯度范数在裁剪前记录。</p>
 </article>
@@ -34,9 +34,13 @@ p,footer{color:#526b70;font-size:14px}a{color:#186f67}#latest{font-size:20px;col
 <footer>运行时每 60 秒自动刷新　·　<a href="curve.csv">下载开发集 CSV</a>　·　<a href="curve.json">全部统计 JSON</a></footer></main>
 <script>
 const data=__CURVE_DATA__, dev=data.dev, train=data.training, $=id=>document.getElementById(id);
-const ref=data.reference?.points??[];
+const ref=data.reference?.points??[],controlName=data.reference?.label??'A';
+const klRun=controlName==='B'||train[0]?.target_kl!=null;
 $('coef').textContent='熵奖励系数 '+(data.entropy_coef??0.01);
-if(ref.length)$('control').innerHTML='<b style="color:#b15a28">● A 组对照 · 熵奖励系数 0.01</b>';
+if(klRun){
+ $('coef').textContent+='　 /　KL 早停';
+ $('control').innerHTML='<b style="color:#b15a28">● B 组对照 · 无熵奖励，无 KL 早停</b>';
+}else if(ref.length)$('control').innerHTML='<b style="color:#b15a28">● A 组对照 · 熵奖励系数 0.01</b>';
 const pct=x=>(100*x).toFixed(1)+'%', last=dev.at(-1);
 const total=train.at(-1)?.games??train.length*256, pool=87744;
 $('status').textContent=data.status+'　·　累计 '+total.toLocaleString()+' 局　·　第 '+Math.max(1,Math.ceil(total/pool))+' 遍训练集';
@@ -52,7 +56,7 @@ if(recent.length===4){
  $('trend').textContent='当前批量已有 '+recent.length+' / 4 个评估点，满四档后比较前后两档的平均通关率。';
 }
 if(ref.length && train.length<data.reference.sizes.length){
- $('trend').textContent='对照阶段与 A 组使用相同的训练种子、批量和评估轮次。下一轮 '+data.reference.sizes[train.length]+' 局。';
+ $('trend').textContent='对照阶段与 '+controlName+' 组使用相同的训练种子、批量和评估轮次。下一轮 '+data.reference.sizes[train.length]+' 局。';
 }
 const baseline=ref.filter(p=>p.games<=total);
 function plot(id,series,min,goal=false){
@@ -95,7 +99,7 @@ function diagnostics(){
  $('emptyBatches').textContent='共 '+rows.length+' 轮，其中 '+zero.length+' 轮全败且无截断，占参数更新次数的 '+pct(steps(zero)/(steps(rows)||1))+'。';
  const checks=dev.filter(p=>p.games>=start&&p.games<=end);
  const fmt=n=>!Number.isFinite(n)?'—':Math.abs(n)<0.001&&n!==0?n.toExponential(2):Number(n.toPrecision(4)).toString();
- let svg='<svg viewBox="0 0 900 940" tabindex="0" role="img" aria-label="训练损失、梯度和固定开发集通关率">';
+
  const fields=[
   ['第一幕通过率',checks,p=>p.act1/p.attempts,'#137b69',pct],
   ['三幕通关率',checks,p=>p.wins/p.attempts,'#137b69',pct],
@@ -104,12 +108,26 @@ function diagnostics(){
   ['策略熵 · Entropy',rows,r=>r.entropy,'#b15a28',fmt],
   ['梯度范数 · Gradient norm',rows,r=>r.grad_norm,'#32626e',fmt]
  ];
+ if(klRun){
+  const planned=rows.reduce((s,r)=>s+r.planned_steps,0);
+  $('klInfo').textContent='早停 '+rows.filter(r=>r.early_stop).length+' / '+rows.length+' 轮 · 实际更新 '+steps(rows).toLocaleString()+' / 计划 '+planned.toLocaleString()+' 次。橙色虚线为本轮 KL 阈值。PPO1 参考 KL 只记录，不参与优化。回报方差为零时不计算解释方差。';
+  fields.push(
+   ['本轮新旧策略 KL · 更新后',rows,r=>r.policy_kl,'#196e74',fmt],
+   ['相对冻结 PPO1 的 KL · 更新后',rows,r=>r.reference_kl,'#8652a0',fmt],
+   ['近似 KL · 更新期间',rows,r=>r.approx_kl,'#346ab4',fmt],
+   ['超出裁剪范围的动作占比',rows,r=>r.clip_fraction,'#32626e',pct],
+   ['标准化前的优势标准差',rows,r=>r.advantage_std,'#346ab4',fmt],
+   ['采集时的价值解释方差 · 缺失值留空',rows,r=>r.explained_variance,'#8652a0',fmt],
+   ['实际更新次数占计划比例',rows,r=>r.optimizer_steps/r.planned_steps,'#137b69',pct]);
+ }
+ const h=fields.length*150;
+ let svg='<svg viewBox="0 0 900 '+(h+40)+'" tabindex="0" role="img" aria-label="训练损失、梯度和固定开发集通关率">';
  fields.forEach(([label,source,get,color,format],i)=>{
   const top=i*150+30,log=i===3,scale=v=>log?Math.log10(Math.max(v,1e-12)):v;
   const points=source.filter(p=>Number.isFinite(get(p)));
   const values=points.map(p=>scale(get(p)));
   const low=log?Math.floor(Math.min(-1,...values)):Math.min(0,...values);
-  const high=log?Math.ceil(Math.max(low+1,...values)):Math.max(i===0?1:0.0001,...values);
+  const high=log?Math.ceil(Math.max(low+1,...values)):Math.max(i===0||i===12?1:i===6?rows[0].target_kl:0.0001,...values);
   const y=v=>top+106*(high-v)/(high-low);
   svg+='<text x="100" y="'+(top-10)+'" style="font-weight:bold;fill:'+color+'">'+label+'</text>';
   for(const r of zero){
@@ -119,13 +137,14 @@ function diagnostics(){
   for(const v of [low,(low+high)/2,high]){
    svg+='<path d="M100 '+y(v)+'H860" stroke="#dce6e5"/><text x="90" text-anchor="end" y="'+(y(v)+4)+'">'+format(log?10**v:v)+'</text>';
   }
+  if(i===6)svg+='<path d="M100 '+y(rows[0].target_kl)+'H860" stroke="#b15a28" stroke-dasharray="5 4"/>';
   if(low<0&&!log)svg+='<path d="M100 '+y(0)+'H860" stroke="#93aaa6"/>';
-  if(points.length)svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+points.map(p=>x(p.games)+','+y(scale(get(p)))).join(' ')+'"/>';
+  if(points.length&&i!==11)svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+points.map(p=>x(p.games)+','+y(scale(get(p)))).join(' ')+'"/>';
   for(const p of points)svg+='<circle cx="'+x(p.games)+'" cy="'+y(scale(get(p)))+'" r="'+(i<2?3:1.8)+'" fill="'+color+'"><title>'+p.games+' 局 · '+format(get(p))+'</title></circle>';
  });
  for(let i=0;i<=4;i++){
   const n=Math.round(start+(end-start)*i/4);
-  svg+='<text text-anchor="middle" x="'+x(n)+'" y="916">'+n.toLocaleString()+'</text>';
+  svg+='<text text-anchor="middle" x="'+x(n)+'" y="'+(h+16)+'" >'+n.toLocaleString()+'</text>';
  }
  $('diagnostics').innerHTML=svg+'<path class="guide"/></svg>';
  const chart=$('diagnostics').firstElementChild;
@@ -133,9 +152,10 @@ function diagnostics(){
  function show(k){
   index=Math.min(rows.length-1,Math.max(0,k));
   const r=rows[index],p=checks.find(p=>p.games===r.games);
-  chart.querySelector('.guide').setAttribute('d','M'+x(r.games)+' 26V890');
+  chart.querySelector('.guide').setAttribute('d','M'+x(r.games)+' 26V'+(h-10));
   $('inspect').textContent='第 '+r.round+' 轮 · '+r.games.toLocaleString()+' 局　训练赢 '+r.wins+'/'+(r.size??256)+
    (p?'　开发集赢 '+p.wins+'/'+p.attempts:'')+'　策略损失 '+fmt(r.actor_loss)+'　价值损失 '+fmt(r.value_loss)+'　熵 '+fmt(r.entropy)+'　梯度范数 '+fmt(r.grad_norm);
+  if(klRun)$('inspect').textContent+='　KL '+fmt(r.policy_kl)+' / '+r.target_kl+'　更新 '+r.optimizer_steps+'/'+r.planned_steps+(r.early_stop?' · 已早停':' · 完整更新');
  }
  chart.onpointermove=e=>{
   const px=(e.clientX-chart.getBoundingClientRect().left)*900/chart.getBoundingClientRect().width;
