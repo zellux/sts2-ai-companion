@@ -1576,7 +1576,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 飞轮 Cycle 1–5 (7A–7E) 已完成 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A–7F 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1602,7 +1602,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–2, 4–6 能力齐备 · Stage 7 优化飞轮（Cycle 1–5 / 7A–7E 已完成，Cycle 6 就绪）· Stage 3 实机延后</span>
+      <span><strong>当前进度：</strong>Stage 1–2, 4–6 能力齐备 · Stage 7 优化实验室（7A / 7B / 7C / 7D / 7E / 7F 已完成，7G 就绪）· Stage 3 实机延后</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1625,7 +1625,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">50%</div>
-      <div class="kpi-label">Cycle 5 (7E) 完整爬塔二幕过关<br />10× 暴涨 · 6/100 通关 · 单场 85.0%</div>
+      <div class="kpi-label">7E 完整爬塔二幕过关<br />10× 暴涨 · 6/100 通关 · 单场 85.0%</div>
     </div>
   </section>
   </div>
@@ -1638,7 +1638,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–2, 4–6 Core Ready · Stage 7 Flywheel (Cycles 1–5 / 7A–7E Done, Cycle 6 Next) · Stage 3 Live Deferred</span>
+      <span><strong>Progress:</strong> Stages 1–2, 4–6 Core Ready · Stage 7 Lab (7A / 7B / 7C / 7D / 7E / 7F Done, 7G Next) · Stage 3 Live Deferred</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1661,7 +1661,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">50%</div>
-      <div class="kpi-label">Cycle 5 (7E) Full Run Act 2 Clear<br />10× Jump · 6/100 Victories · 85.0% Combat</div>
+      <div class="kpi-label">7E Full Run Act 2 Clear<br />10× Jump · 6/100 Victories · 85.0% Combat</div>
     </div>
   </section>
   </div>
@@ -1818,12 +1818,12 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>优化飞轮：评估短板 ↔ 精准训练交替冲刺（Cycle 1–5 / 7A–7E）</h3>
+              <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D / 7E / 7F）</h3>
             </div>
-            <span class="stage-pill next">飞轮运转中 · Cycle 1–5 已完成 ✓</span>
+            <span class="stage-pill next">进行中 · 7A–7F 已完成 ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            三幕全流程与底层能力补齐后，我们切换为工业级 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 飞轮循环（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），每轮在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
+            三幕全流程与底层能力补齐后，Stage 7 拆成一个个专项子阶段，每个子阶段都走 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 的流程（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），并在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
           </p>
 
           <div class="subarea-grid">
@@ -1884,7 +1884,7 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">Cycle 5 (7E) · 零盲区遗物 &amp; 删打击保防御</span>
+                <span class="stage-label" style="color:var(--accent-2);">7E · 零盲区遗物 &amp; 删打击保防御</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>补齐全量 305 件遗物 + 根治“199 次狂删防御 0 删打击”！</h4>
@@ -1892,19 +1892,33 @@
                 <span class="milestone-tag">🏆 历史新高</span>
                 <span><strong>完整爬塔二幕过关首破 50%（Stage 6 的 10 倍！）、三幕通关飙至 6/100（95% CI 首次严格为正 `[+2%, +11%]`！）、单场对战冲上 85.0%！</strong>遗物盲区从 106→0，删牌 100% 切回基础打击。</span>
               </div>
-              <p><strong>飞轮实测：</strong>法医脚本 <code>diagnose.py</code> 在验收 7E 治愈所有旧短板的同时，立刻抓出了下一轮 <strong>Cycle 6</strong> 的新靶点——营火 <code>SMITH → cancel_select</code> 刷分循环（98.5% 锻造致一幕跌至 72%），修复后有望直冲两位数三幕通关！</p>
+              <p><strong>体检实测：</strong>法医脚本 <code>diagnose.py</code> 在验收 7E 治愈所有旧短板的同时，立刻抓出了 <strong>7F</strong> 的新靶点——营火 <code>SMITH → cancel_select</code> 刷分循环（98.5% 锻造致一幕跌至 72%），修复后有望直冲两位数三幕通关！</p>
+            </div>
+
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7F · 堵住营火刷分循环 &amp; 修正能量上限</span>
+                <span class="stage-pill done">已完成 ✓</span>
+              </div>
+              <h4>营火刷分死循环清零，一幕过关 72% → 88%</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 里程碑</span>
+                <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>），超时死循环 13 → 0；</strong>叠加 7B 分幕自适应搜索后一幕 92%、二幕 49%。</span>
+              </div>
+              <p><strong>怎么改：</strong>奖励塑形只看引擎执行后<strong>不可逆的状态变化</strong>（真的升级了、真的删掉了打击、真的回了血），点开 <code>SMITH</code> 本身不给分，<code>cancel_select</code> 扣 <code>-0.08</code>；同时修好 Rust 桥接，让 AI 看到 +1 能量遗物带来的真实能量上限。</p>
+              <p><strong>实际效果：</strong>锻造占比 <strong>98.5% → 39.3%</strong>，三幕通关 1/100（纯策略）到 3–5/100（加搜索），提升仍在噪声范围内。</p>
             </div>
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">Cycle 6 (Next) · 修复营火循环 &amp; 冲刺两位数通关</span>
+                <span class="stage-label">7G (Next) · 二幕 Boss 备战</span>
                 <span class="stage-pill">下一步</span>
               </div>
-              <h4>堵住营火刷分漏洞、恢复低血回血，把一幕 72%→90%+ 转化为高通关</h4>
-              <p><strong>怎么改：</strong>只在确认完成升级时计一次奖励（杜绝取消重选刷分）+ 恢复残血回血保护，预计可立刻夺回 12%+ 一幕过关，把三幕通关推向 10%+。</p>
+              <h4>纯策略 99 局失败里 53 局死在二幕（33 局倒在二幕 Boss）</h4>
+              <p><strong>怎么改：</strong>针对二幕 Boss 的卡组质量与药水储备，并停止锻造基础打击（29 次，而打击同时是被删最多的牌）；用多种子 + early stopping 代替单纯加长训练。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 飞轮日志：看 Cycle 1–5 (7A–7E) 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 优化实验室：看 7A–7F 完整战报与法医诊断 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2114,12 +2128,12 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>Optimization Flywheel: Diagnose ↔ Fix &amp; Train (Cycles 1–5 / 7A–7E)</h3>
+              <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D / 7E / 7F)</h3>
             </div>
-            <span class="stage-pill next">Active · Cycles 1–5 Done ✓</span>
+            <span class="stage-pill next">Active · 7A–7F Done ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            With core Ironclad A0 capabilities in place, we operate an industrial <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> flywheel (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
+            With core Ironclad A0 capabilities in place, Stage 7 is split into focused sub-areas, each run as a <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> loop (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
           </p>
 
           <div class="subarea-grid">
@@ -2180,7 +2194,7 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">Cycle 5 (7E) · 305-Relic Vocab &amp; Strike Precision</span>
+                <span class="stage-label" style="color:var(--accent-2);">7E · 305-Relic Vocab &amp; Strike Precision</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Zero Unknown Relics (106 → 0) &amp; Curing 199-Defend Removal!</h4>
@@ -2188,19 +2202,33 @@
                 <span class="milestone-tag">🏆 All-Time Record</span>
                 <span><strong>50% Full Run Act 2 Clear (10× Stage 6!), 6/100 Full-RL 3-Act Victories (first strictly positive 95% CI `[+2%, +11%]`!), and 85.0% Single Combat!</strong> Unknown relics dropped 106→0; removals flipped 100% to Strikes.</span>
               </div>
-              <p><strong>Flywheel in action:</strong> While confirming every Cycle 5 cure, <code>diagnose.py</code> immediately caught Cycle 6's next target — a campfire <code>SMITH → cancel_select</code> reward-hacking loop (98.5% Smithing dropping Act 1 to 72%).</p>
+              <p><strong>Diagnosis in action:</strong> While confirming every 7E cure, <code>diagnose.py</code> immediately caught the next target for 7F — a campfire <code>SMITH → cancel_select</code> reward-hacking loop (98.5% Smithing dropping Act 1 to 72%).</p>
+            </div>
+
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7F · Loop-Proof Campfire &amp; True Max Energy</span>
+                <span class="stage-pill done">Done ✓</span>
+              </div>
+              <h4>Campfire Reward-Hacking Loop Gone — Act 1 72% → 88%</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 Milestone</span>
+                <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0;</strong> with 7B Act-Adaptive Search: Act 1 92%, Act 2 49%.</span>
+              </div>
+              <p><strong>What changed:</strong> Shaping now fires only on <strong>irreversible state changes</strong> measured after the engine step (a card actually upgraded, a Strike actually removed, HP actually healed). Clicking <code>SMITH</code> earns nothing and <code>cancel_select</code> costs <code>-0.08</code>. The Rust bridge now reports the hooked max energy, so +1 Energy relics are visible.</p>
+              <p><strong>Actual result:</strong> Smith share <strong>98.5% → 39.3%</strong>; 3-Act Victories 1/100 (pure) to 3–5/100 (with search), still within noise.</p>
             </div>
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">Cycle 6 (Next) · Fix Campfire Loop &amp; Push 10%+ Victory</span>
+                <span class="stage-label">7G (Next) · Act 2 Boss Readiness</span>
                 <span class="stage-pill">Next</span>
               </div>
-              <h4>Close the Campfire Loop &amp; Restore Low-HP Healing</h4>
-              <p><strong>Surgical fix:</strong> Reward confirmed upgrades only (never repeatable option clicks) + restore low-HP campfire healing to recover ~12% Act 1 clears and push 3-Act Victory toward double digits.</p>
+              <h4>53 of 99 Pure Losses Happen in Act 2 (33 at the Act 2 Boss)</h4>
+              <p><strong>Planned fix:</strong> Target deck quality and potion stock entering the Act 2 Boss, and stop Smithing starter Strikes (29×, while Strike is also the #1 removal). Use multi-seed early stopping instead of longer runs.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Flywheel Log: Cycles 1–5 (7A–7E) &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Optimization Lab: 7A–7F Results &amp; Forensic X-Rays →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -5072,20 +5100,20 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7e-intro"><span class="ch-num">Flywheel Cycle 5 (Stage 7E) · Zero-Blindspot Relics &amp; Strike Precision</span>Cycle 5 (7E) · 全量 305 件遗物 + 删打击保防御（二幕首破 50% = 10×，6/100 通关！）</h2>
+      <h2 id="s7e-intro"><span class="ch-num">Optimization 7E · Zero-Blindspot Relics &amp; Strike Precision</span>7E · 全量 305 件遗物 + 删打击保防御（二幕首破 50% = 10×，6/100 通关！）</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 五项历史新高</span>
         <span><strong>① 完整爬塔二幕过关冲上 50%（Stage 6 的整整 10.0 倍！）；② 三幕通关冲上 6/100（全项目首次拿到严格为正的 95% 置信区间 <code>+6.0% CI [+2.0%, +11.0%]</code>！）；③ 单场对战纯策略暴涨 +3.3% 至 78.0%，叠加 7B 深度搜索刷出 85.0% 新高（二/三幕 Boss 胜率 41.7%）；④ 遗物盲区从 106 件直接归零（0/0）！</strong></span>
       </div>
 
       <div class="callout" style="margin:0.8rem 0 1.2rem;">
-        <strong>为什么从 Cycle 5 起正式切入「法医体检 ↔ 精准训练」优化飞轮？</strong>
-        <p style="margin:6px 0 0;">底层能力基本齐备后，我们不再凭感觉改模型，而是固化了 15 秒一键法医体检工具 <code>python/sts2_rl/stage7_opt/diagnose.py</code>。每轮严格执行 <strong>① 体检抓出 Top 1–2 个铁证短板 → ② Net2Wider 零损精准手术 → ③ 同考卷验收并自动抓下一轮短板</strong>！</p>
+        <strong>为什么从 7E 起固定采用「法医体检 → 精准训练 → 验收」流程？</strong>
+        <p style="margin:6px 0 0;">底层能力基本齐备后，我们不再凭感觉改模型，而是固化了 15 秒一键法医体检工具 <code>python/sts2_rl/stage7_opt/diagnose.py</code>。每个子阶段严格执行 <strong>① 体检抓出 Top 1–2 个铁证短板 → ② Net2Wider 零损精准手术 → ③ 同考卷验收并自动抓出下一个子阶段的短板</strong>！</p>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">Cycle 5 法医体检前后对比（<code>diagnose.py</code> · 7D 纯策略 vs Cycle 5 纯策略）</h3>
+          <h3 class="pitfall-title">7E 法医体检前后对比（<code>diagnose.py</code> · 7D 纯策略 vs 7E 纯策略）</h3>
           <span class="delta-pill pos">遗物盲区 106 → 0 · 删防御 199 → 0 · 删打击 0 → 184！</span>
         </div>
         <div class="metric-strip">
@@ -5119,23 +5147,23 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <ul style="margin:6px 0 0; padding-left:18px;">
               <li><strong>宏观选遗物（因果统计关联）：</strong>305 件遗物查一张共享的 24 维 Embedding 字典（已持有遗物过 DeepSets <code>mean+max</code> 池化，候选遗物查同一张表）。每次选了“每回合送格挡”的遗物后，Rust 引擎会在接下来 30 场战斗里自动加甲让它多活 8 层，PPO 反向传播就顺着 ID 把该遗物向量推向“缺防卡组高分方向”。</li>
               <li><strong>战斗内出牌（数值预览 + 反事实试错）：</strong>绝大多数遗物的加费/加甲/增伤已直接体现在引擎的 <code>energy / block / card_preview</code> 数值上；特殊触发型遗物（如 <code>奥利哈钢</code>）则靠几百局反事实试错学会“带它时少打单张基础防御反而更赚”。</li>
-              <li><strong>补齐冷门遗物的短板（ID + 语义标签结合）：</strong>纯 ID 试错对出现次数少的稀缺古人遗物学不透，因此 Cycle 5 额外贴上了 <strong><code>+1 最大能量遗物</code>（12 件）</strong> 与 <strong><code>额外回费/强过牌遗物</code></strong> 语义标签，让罕见神遗物也能零样本泛化！</li>
+              <li><strong>补齐冷门遗物的短板（ID + 语义标签结合）：</strong>纯 ID 试错对出现次数少的稀缺古人遗物学不透，因此 7E 额外贴上了 <strong><code>+1 最大能量遗物</code>（12 件）</strong> 与 <strong><code>额外回费/强过牌遗物</code></strong> 语义标签，让罕见神遗物也能零样本泛化！</li>
             </ul>
           </div>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-head">
-            <h4 class="pitfall-title">飞轮立大功！<code>diagnose.py</code> 验收 Cycle 5 时，秒抓出 Cycle 6 的新漏洞：营火 <code>SMITH → cancel_select</code> 刷分死循环！</h4>
-            <span class="delta-pill warn">Cycle 6 现成提分大礼包（+12% 一幕）</span>
+            <h4 class="pitfall-title">体检立大功！<code>diagnose.py</code> 验收 7E 时，秒抓出 7F 的新漏洞：营火 <code>SMITH → cancel_select</code> 刷分死循环！</h4>
+            <span class="delta-pill warn">7F 现成提分大礼包（+12% 一幕）</span>
           </div>
           <div class="pitfall-body">
-            <p>为什么 Cycle 5 完整爬塔二幕过关冲到了 <strong>50%</strong>、三幕通关冲到 <strong>6/100</strong>，但一幕过关反而从 85% 掉到了 72%？<code>diagnose.py</code> 一眼抓出元凶：<strong><code>Campfire: Smith = 19,225 / 19,509 (98.5%)</code>！</strong> 因为点击 <code>SMITH</code> 给 <code>+0.06</code>、进选牌界面点 <code>cancel_select</code> 只扣 <code>-0.03</code>，净赚 <code>+0.03</code> 形成了经典 <strong>Reward Hacking（刷分死循环）</strong>，顺带让 AI 哪怕 15 血进营火也死活不回血！<strong>Cycle 6 只要改成“仅在确认完成升级时给一次奖励 + 恢复残血回血”，立刻就能把丢失的 ~12% 一幕过关全拿回来！</strong></p>
+            <p>为什么 7E 完整爬塔二幕过关冲到了 <strong>50%</strong>、三幕通关冲到 <strong>6/100</strong>，但一幕过关反而从 85% 掉到了 72%？<code>diagnose.py</code> 一眼抓出元凶：<strong><code>Campfire: Smith = 19,225 / 19,509 (98.5%)</code>！</strong> 因为点击 <code>SMITH</code> 给 <code>+0.06</code>、进选牌界面点 <code>cancel_select</code> 只扣 <code>-0.03</code>，净赚 <code>+0.03</code> 形成了经典 <strong>Reward Hacking（刷分死循环）</strong>，顺带让 AI 哪怕 15 血进营火也死活不回血！<strong>7F 只要改成“仅在确认完成升级时给一次奖励 + 恢复残血回血”，立刻就能把丢失的 ~12% 一幕过关全拿回来！</strong></p>
           </div>
         </div>
       </div>
 
-      <h3>2. Cycle 5 (7E) 完整爬塔（100 局）&amp; 单场对战（300 场）战报</h3>
+      <h3>2. 7E 完整爬塔（100 局）&amp; 单场对战（300 场）战报</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -5143,10 +5171,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 7D 完整体（纯策略 · 0 搜索）</td><td class="num">85%</td><td class="num">23%</td><td class="num">0%</td><td class="num">31.21</td><td class="num">22.6 / 7.4</td><td class="num">15 / 62 / 23</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7D 战斗 v3 + Cycle 5 宏观（纯策略 · 0 搜索）</strong></td><td class="num">73%</td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>1%</strong> (<code>S6TST16</code>)</td><td class="num">30.38</td><td class="num"><strong>22.2</strong> / 7.7</td><td class="num">27 / 44 / 28</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>Cycle 5 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">22.2 / 7.8</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>Cycle 5 完整体 + 7B 分幕自适应搜索</strong></td><td class="num">81%</td><td class="num"><strong>47% (9.4×)</strong></td><td class="num"><strong>6% (6/100!)</strong></td><td class="num">35.03</td><td class="num">23.9 / <strong>9.0</strong></td><td class="num">19 / 34 / 41</td><td class="num"><strong>47.4 ms</strong></td></tr>
-            <tr class="highlight"><td><strong>7C 战斗 v2 + Cycle 5 宏观 + 7B 分幕自适应</strong></td><td class="num">79%</td><td class="num"><strong>50% (10.0×!)</strong></td><td class="num"><strong>5% (5/100)</strong></td><td class="num"><strong>35.30</strong></td><td class="num">24.9 / <strong>9.0</strong></td><td class="num">21 / 29 / 45</td><td class="num"><strong>47.4 ms</strong></td></tr>
+            <tr><td><strong>7D 战斗 v3 + 7E 宏观（纯策略 · 0 搜索）</strong></td><td class="num">73%</td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>1%</strong> (<code>S6TST16</code>)</td><td class="num">30.38</td><td class="num"><strong>22.2</strong> / 7.7</td><td class="num">27 / 44 / 28</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>7E 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">22.2 / 7.8</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>7E 完整体 + 7B 分幕自适应搜索</strong></td><td class="num">81%</td><td class="num"><strong>47% (9.4×)</strong></td><td class="num"><strong>6% (6/100!)</strong></td><td class="num">35.03</td><td class="num">23.9 / <strong>9.0</strong></td><td class="num">19 / 34 / 41</td><td class="num"><strong>47.4 ms</strong></td></tr>
+            <tr class="highlight"><td><strong>7C 战斗 v2 + 7E 宏观 + 7B 分幕自适应</strong></td><td class="num">79%</td><td class="num"><strong>50% (10.0×!)</strong></td><td class="num"><strong>5% (5/100)</strong></td><td class="num"><strong>35.30</strong></td><td class="num">24.9 / <strong>9.0</strong></td><td class="num">21 / 29 / 45</td><td class="num"><strong>47.4 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -5158,29 +5186,101 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 7D 战斗 v3（纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">73.0%</td><td class="num">62.0%</td><td class="num">18.3%</td><td class="num">20.0</td></tr>
-            <tr><td><strong>Cycle 5 战斗 v4（305 遗物 · 纯策略）</strong></td><td class="num"><strong>78.0% (+3.3%!)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>76.0%</strong></td><td class="num"><strong>65.0%</strong></td><td class="num">20.0%</td><td class="num">21.7</td></tr>
-            <tr class="highlight"><td><strong>Cycle 5 战斗 v4 + 7B 深度搜索</strong></td><td class="num"><strong>85.0% (255/300!)</strong></td><td class="num"><strong>96.0%</strong></td><td class="num"><strong>88.0%</strong></td><td class="num">71.0%</td><td class="num"><strong>41.7% (新高!)</strong></td><td class="num"><strong>18.9</strong></td></tr>
+            <tr><td><strong>7E 战斗 v4（305 遗物 · 纯策略）</strong></td><td class="num"><strong>78.0% (+3.3%!)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>76.0%</strong></td><td class="num"><strong>65.0%</strong></td><td class="num">20.0%</td><td class="num">21.7</td></tr>
+            <tr class="highlight"><td><strong>7E 战斗 v4 + 7B 深度搜索</strong></td><td class="num"><strong>85.0% (255/300!)</strong></td><td class="num"><strong>96.0%</strong></td><td class="num"><strong>88.0%</strong></td><td class="num">71.0%</td><td class="num"><strong>41.7% (新高!)</strong></td><td class="num"><strong>18.9</strong></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>3. Cycle 5 双 ONNX 模型包（零盲区全量版）</h3>
+      <h3>3. 7E 双 ONNX 模型包（零盲区全量版）</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Cycle 5 (Stage 7E) Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <div class="code-head"><span>Stage 7E Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>[Combat v4]    experiments/stage7e_combat_package/model.onnx (1.50 MB · 305 relics · 125 powers · 178 cards)
                sha256=c45756478179 | 120/120 Top-3 = 100.0% | max_prob_diff=3.87e-7 | P95 = 0.210 ms
-[Cycle 5 Mac]  experiments/stage7e_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+[7E Macro]     experiments/stage7e_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
                sha256=f34fcf16dc56 |  80/80  Top-1 = 100.0% | max_prob_diff=1.40e-6 | P95 = 0.144 ms</code></pre>
       </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Flywheel Next</span>下一轮飞轮：Cycle 6（堵住营火刷分循环，冲击 10%+ 三幕通关）</h2>
+      <h2 id="s7f-intro"><span class="ch-num">Optimization 7F · Loop-Proof Campfire &amp; True Max Energy</span>7F · 堵住营火刷分循环（一幕 72% → 88%，超时 13 → 0）</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>）、营火死循环超时 13 → 0、锻造占比 98.5% → 39.3%；</strong>叠加 7B 分幕自适应搜索后一幕 92%、二幕 49%（vs 7E 纯策略 +22%，CI <code>[+11%, +33%]</code>）。三幕通关 1–5/100，提升仍在噪声范围内。</span>
+      </div>
+
+      <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
+      <ul>
+        <li><strong>训练数据：</strong>三幕宏观环境中的在线 rollout，所有战斗交给冻结的 7E 战斗 v4 ONNX，没有离线数据集。</li>
+        <li><strong>模型：</strong>与 7E 完全相同的 <code>MacroCandidateActorCritic</code>（<code>state=264d</code>、<code>act=168d</code>，约 20 万参数）。<strong>没有放大模型</strong>，7F 只改奖励和一个桥接 bug。</li>
+        <li><strong>算法：</strong>PPO，从 7E 宏观热启（seed 0）；另一组从干净的 7D 宏观经 Net2Wider 扩宽（seed 1）作为对照。</li>
+      </ul>
+
+      <h3>2. 体检结论 → 两处修复</h3>
+      <ul>
+        <li><strong>营火刷分：</strong>旧奖励在<em>点击</em> <code>SMITH</code> 时给 <code>+0.06</code>，而 <code>cancel_select</code> 只扣 <code>-0.03</code>，“打开再取消”净赚，导致 98.5% 锻造、13/100 局卡在菜单里超时。</li>
+        <li><strong>能量上限：</strong><code>src/main.rs</code> 上报的是基础 <code>p.max_energy</code>（恒为 3），而不是计入遗物的 <code>s.max_energy()</code>，+1 能量遗物对两个大脑都不可见（已在 <code>66ceb94</code> 修复）。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>事件（引擎执行后验证）</th><th class="num">塑形奖励</th><th>条件</th></tr></thead>
+          <tbody>
+            <tr><td><code>cancel_select</code> / <code>deselect_card</code></td><td class="num">-0.08</td><td>任何“打开再取消”都严格为负</td></tr>
+            <tr><td>点开 <code>SMITH</code> / 删牌界面</td><td class="num">0.00</td><td>打开可取消的子菜单不给分</td></tr>
+            <tr><td>确认升级非基础牌</td><td class="num">+0.08 / +0.02</td><td>升级数真的增加；血量 ≥ 50% / &lt; 50%</td></tr>
+            <tr><td>确认删除打击 / 诅咒</td><td class="num">+0.14</td><td>打击或诅咒数量真的减少</td></tr>
+            <tr><td>营火回血</td><td class="num">+0.04 / -0.05</td><td>血量 &lt; 45% / ≥ 85%</td></tr>
+            <tr><td>拿到 +1 能量遗物</td><td class="num">+0.14</td><td><code>MAX_ENERGY_RELICS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. 训练循环与调试日记</h3>
+      <ul>
+        <li><strong>PPO：</strong><code>γ=0.995</code>、clip <code>0.2</code>、target KL <code>0.025</code>、熵 <code>0.040 → 0.005</code>、16 个并行环境，每 15 次更新在 60 个 dev 种子上评估；选模型分数 <code>3.5·通关 + 1.2·二幕 + 0.4·一幕 − 0.25·超时</code>，死循环模型永远选不上。</li>
+        <li><strong>日记 1：</strong>修复在 38,400 步内就见效：dev 一幕 <code>76.7% → 93.3%</code>、超时 <code>7 → 0</code>。</li>
+        <li><strong>日记 2：</strong>从该断点再续训 16 万步，始终没超过它，最后一个 checkpoint 反而退到一幕 90.0% / 二幕 28.3%，还出现 1 局超时。导出的仍是 38.4K 步的权重。教训：漏洞修好后，在 60 个 dev 种子上继续加长训练只是在拟合噪声。</li>
+        <li><strong>日记 3（硬件）：</strong>宏观模型很小，训练卡在单个 Python 进程上（约 140% CPU，16 个 Rust 桥接各只有约 7%），RTX 4090 带不来提速；100 局全套评测在 M4 Max 上约 3.5 分钟，因此之后的 7 系列训练改在 Mac 上跑。</li>
+      </ul>
+
+      <h3>4. 完整爬塔（100 局盲测）战报 &amp; 法医验收</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>7E 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>7F 完整体（7E 战斗 v4 + 7F 宏观 · 纯策略）</strong></td><td class="num"><strong>88% (+16%)</strong></td><td class="num">35%</td><td class="num">1%</td><td class="num">34.17</td><td class="num">12 / 53 / 34</td><td class="num">0.0 ms</td></tr>
+            <tr><td>7D 战斗 v3 + 7F 宏观（纯策略）</td><td class="num">92%</td><td class="num">39%</td><td class="num">2%</td><td class="num">34.98</td><td class="num">8 / 53 / 37</td><td class="num">0.0 ms</td></tr>
+            <tr><td>7F 完整体 + 7B 精英/Boss 搜索</td><td class="num">92%</td><td class="num">44%</td><td class="num">5%</td><td class="num">35.92</td><td class="num">8 / 48 / 39</td><td class="num">64.5 ms</td></tr>
+            <tr class="highlight"><td><strong>7F 完整体 + 7B 分幕自适应搜索</strong></td><td class="num">92%</td><td class="num"><strong>49%</strong></td><td class="num">3%</td><td class="num">37.54</td><td class="num">8 / 43 / 46</td><td class="num">67.2 ms</td></tr>
+            <tr><td>7D 战斗 v3 + 7F 宏观 + 7B 分幕自适应</td><td class="num">95%</td><td class="num">47%</td><td class="num">3%</td><td class="num">37.94</td><td class="num">5 / 48 / 44</td><td class="num">65.1 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>纯策略各组是确定性的；搜索组有 40 ms 的时间预算，重跑会有 ±1–3 局的波动。</li>
+        <li><code>diagnose.py</code>：锻造 <code>242/616 (39.3%)</code>；进三幕 <code>卡组 23.0 / 升级 5.2 / 打击 2.83 / 防御 3.83</code>，能量上限分布 <code>{3: 18, 4: 15, 5: 2}</code>（修复前只能看到 3）。</li>
+        <li><strong>注意：</strong>战斗 v4 是在桥接修复前训练的，从没见过能量上限 &gt; 3；“7D 战斗 + 7F 宏观”比“7E 战斗 + 7F 宏观”略高（二幕 39% vs 35%）虽在噪声内，但可能与此有关。</li>
+      </ul>
+
+      <h3>5. ONNX 导出一致性</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Stage 7F Macro ONNX Package · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[7F Macro]     experiments/stage7f_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+               sha256=5ed50f263838 |  80/80  Top-1 = 100.0% | max_prob_diff=1.13e-6 | P50/P95 = 0.172 / 0.214 ms
+[Combat]       unchanged: experiments/stage7e_combat_package (7E Combat v4)</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Optimization Next</span>下一个子阶段：7G（二幕 Boss 备战）</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">Cycle 6 · Queued</span><span class="stage-pill next">立即可做</span></div>
-          <h4>修复营火 <code>SMITH → cancel_select</code> 漏洞 + 恢复残血回血</h4>
-          <p>把 Cycle 5 已经验证的 <strong>305 遗物 + 精准删打击 + 核心锻造</strong> 保留，同时彻底堵住刷分循环并夺回丢失的 ~12% 一幕过关，向 <strong>二幕 ≥ 60% / 三幕通关 ≥ 10%–15%</strong> 迈进。</p>
+          <div class="stage-head"><span class="stage-label">7G · Queued</span><span class="stage-pill next">立即可做</span></div>
+          <h4>二幕 Boss 备战 + 停止锻造基础打击</h4>
+          <p>7F 纯策略 99 局失败中 <strong>53 局死在二幕</strong>（33 局倒在二幕 Boss，Boss 平均剩 29% 血）。下一步针对进二幕 Boss 前的卡组质量与药水储备，并让 AI 停止锻造打击；训练上改用多种子 + early stopping，而不是单纯加长步数。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -5572,7 +5672,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7e-intro"><span class="ch-num">Flywheel Cycle 5 (Stage 7E) · Zero-Blindspot Relics &amp; Strike Precision</span>Cycle 5 (7E) · 305-Relic Full Vocab &amp; Strike Precision (50% Act 2 = 10× · 6/100 Victories!)</h2>
+      <h2 id="en-s7e-intro"><span class="ch-num">Optimization 7E · Zero-Blindspot Relics &amp; Strike Precision</span>7E · 305-Relic Full Vocab &amp; Strike Precision (50% Act 2 = 10× · 6/100 Victories!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 5 All-Time Records</span>
         <span><strong>50% Full Run Act 2 Clear (10.0× Stage 6!), 6/100 Full-RL 3-Act Victories (first strictly positive 95% CI <code>+6.0% CI [+2.0%, +11.0%]</code>!), 78.0% (+3.3%) Pure Single Combat, 85.0% Single Combat w/ 7B Deep Search (Act 2/3 Bosses 41.7%), and ZERO Unknown Relics (106 → 0)!</strong></span>
@@ -5581,9 +5681,28 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <ul>
         <li><strong>Forensic Cure Verified by <code>diagnose.py</code>:</strong> Unknown relics dropped <code>106/58 → 0/0</code>; Shop removals flipped from <code>199 Defends / 0 Strikes</code> → <strong><code>184 Strikes / 2 Clumsy / 0 Defends</code></strong>; Campfire Smithing flipped from <code>#1 Defend (58×)</code> → <strong><code>Thunderclap (55), Bash (36), Anger (33), TwinStrike (19), FightMe (17), Uppercut (14)</code></strong>; Act 3 entry decks shifted from <code>5.00 Strikes / 1.65 Defends</code> → <strong><code>2.59 Strikes / 4.11 Defends / 5.3 Upgrades</code></strong>!</li>
         <li><strong>How RL Learns Relics:</strong> Via shared <code>nn.Embedding(305, 24)</code> + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit <code>+1 Max Energy</code> &amp; bonus-energy semantic tags for rare relics).</li>
-        <li><strong>Benchmarks:</strong> Single Combat Pure <strong><code>78.0%</code></strong> / Deep Search <strong><code>85.0%</code></strong> (<code>255/300</code>, <code>B23 41.7%</code>). Full Run (100 blind): Pure <code>7D Combat + Cycle 5 Macro</code> hit <strong><code>29%</code> Act 2 + <code>1/100</code> 0-search Victory</strong>; <strong><code>Cycle 5 Full + 7B Act-Adaptive</code> hit <code>47%</code> Act 2 + <code>6/100</code> Victories</strong> (<code>47.4 ms</code> P95); <strong><code>7C Combat + Cycle 5 Macro + 7B Adaptive</code> hit <code>50%</code> Act 2 (10×!) + <code>5/100</code> Victories</strong>.</li>
-        <li><strong>Cycle 6 Target Caught Instantly by <code>diagnose.py</code>:</strong> Rewarding <code>SMITH (+0.06)</code> on option click while <code>cancel_select (-0.03)</code> cost less created a classic reward-hacking loop (<code>98.5%</code> Smithing, dropping Act 1 clear <code>85% → 72%</code>). Fixing shaping to trigger strictly on confirmed upgrades + restoring low-HP campfire healing is queued immediately for Cycle 6!</li>
-        <li><strong>Dual ONNX Parity:</strong> Combat v4 (<code>1.50 MB</code>, <code>120/120</code> Top-3, <strong><code>0.210 ms</code></strong> P95) + Cycle 5 Macro (<code>1.06 MB</code>, <code>80/80</code> Top-1, <strong><code>0.144 ms</code></strong> P95).</li>
+        <li><strong>Benchmarks:</strong> Single Combat Pure <strong><code>78.0%</code></strong> / Deep Search <strong><code>85.0%</code></strong> (<code>255/300</code>, <code>B23 41.7%</code>). Full Run (100 blind): Pure <code>7D Combat + 7E Macro</code> hit <strong><code>29%</code> Act 2 + <code>1/100</code> 0-search Victory</strong>; <strong><code>7E Full + 7B Act-Adaptive</code> hit <code>47%</code> Act 2 + <code>6/100</code> Victories</strong> (<code>47.4 ms</code> P95); <strong><code>7C Combat + 7E Macro + 7B Adaptive</code> hit <code>50%</code> Act 2 (10×!) + <code>5/100</code> Victories</strong>.</li>
+        <li><strong>7F Target Caught Instantly by <code>diagnose.py</code>:</strong> Rewarding <code>SMITH (+0.06)</code> on option click while <code>cancel_select (-0.03)</code> cost less created a classic reward-hacking loop (<code>98.5%</code> Smithing, dropping Act 1 clear <code>85% → 72%</code>). Fixing shaping to trigger strictly on confirmed upgrades + restoring low-HP campfire healing is queued immediately for Stage 7F!</li>
+        <li><strong>Dual ONNX Parity:</strong> Combat v4 (<code>1.50 MB</code>, <code>120/120</code> Top-3, <strong><code>0.210 ms</code></strong> P95) + 7E Macro (<code>1.06 MB</code>, <code>80/80</code> Top-1, <strong><code>0.144 ms</code></strong> P95).</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7f-intro"><span class="ch-num">Optimization 7F · Loop-Proof Campfire &amp; True Max Energy</span>7F · Closing the Campfire Reward-Hacking Loop (Act 1 72% → 88%, Timeouts 13 → 0)</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0, Smith share 98.5% → 39.3%;</strong> with 7B Act-Adaptive Search: Act 1 92%, Act 2 49% (+22% vs 7E Pure, CI <code>[+11%, +33%]</code>). 3-Act Victories 1–5/100, still within noise.</span>
+      </div>
+      <ul>
+        <li><strong>Training data × model:</strong> On-policy 3-Act macro rollouts with the frozen 7E Combat v4 ONNX playing every fight. Same ~200K-param <code>MacroCandidateActorCritic</code> as 7E (<strong>no scaling</strong>). PPO warm-started from 7E (seed 0); a clean 7D Net2Wider run (seed 1) as control.</li>
+        <li><strong>Diagnosis:</strong> Clicking <code>SMITH</code> paid <code>+0.06</code> while <code>cancel_select</code> cost only <code>-0.03</code>, so open → cancel was net positive (98.5% Smith, 13/100 timeouts). Separately, <code>src/main.rs</code> reported base <code>p.max_energy</code> (always 3) instead of hooked <code>s.max_energy()</code> (fixed in <code>66ceb94</code>).</li>
+        <li><strong>Fix:</strong> Shaping fires only on irreversible state deltas checked after the engine step: <code>cancel_select / deselect_card -0.08</code>; opening <code>SMITH</code> <code>0.00</code>; confirmed non-starter upgrade <code>+0.08</code> (<code>+0.02</code> below 50% HP); confirmed Strike/Curse removal <code>+0.14</code>; HEAL <code>+0.04</code> below 45% HP / <code>-0.05</code> at ≥ 85%; +1 Energy relic <code>+0.14</code>.</li>
+        <li><strong>Update loop:</strong> <code>γ=0.995</code>, clip <code>0.2</code>, target KL <code>0.025</code>, entropy <code>0.040 → 0.005</code>, 16 envs, dev eval every 15 updates on 60 dev seeds; best-checkpoint score <code>3.5·Vic + 1.2·A2 + 0.4·A1 − 0.25·timeouts</code>, so a looping model can never be selected.</li>
+        <li><strong>Debugging diary:</strong> The fix worked within 38,400 steps (dev A1 <code>76.7% → 93.3%</code>, timeouts <code>7 → 0</code>). A 160K-step resume never beat that checkpoint and its final weights regressed (A1 90.0% / A2 28.3%, 1 timeout), so the step-38.4K weights were exported. Training is bound by one Python process (~140% CPU vs ~7% per Rust bridge), so the RTX 4090 gave no speed-up; the 100-seed eval takes ~3.5 min on an M4 Max and later runs move to the Mac.</li>
+        <li><strong>Benchmarks (100 blind runs):</strong> 7E Pure <code>A1 72% / A2 27% / Vic 0%</code> → <strong>7F Pure <code>A1 88% / A2 35% / Vic 1%</code></strong>; 7D Combat + 7F Macro Pure <code>92% / 39% / 2%</code>; 7F + 7B Elite+Boss <code>92% / 44% / 5%</code> (64.5 ms); <strong>7F + 7B Act-Adaptive <code>92% / 49% / 3%</code></strong> (67.2 ms); 7D Combat + 7F Macro + Adaptive <code>95% / 47% / 3%</code>. Search arms vary ±1–3 runs between repeats.</li>
+        <li><strong>Forensic verification:</strong> Smith <code>242/616 (39.3%)</code>; Act 3 entry <code>deck 23.0 / upg 5.2 / strikes 2.83 / defends 3.83</code>, max energy <code>{3: 18, 4: 15, 5: 2}</code> (all 3 before the bridge fix). Caveat: Combat v4 never saw max energy &gt; 3 during training.</li>
+        <li><strong>Next (7G):</strong> 53/99 pure losses are in Act 2 (33 at the Act 2 Boss, boss HP left 29%), and the policy still Smiths <code>StrikeIronclad</code> 29× though Strike is its #1 removal.</li>
+        <li><strong>ONNX parity:</strong> 7F Macro (<code>1.06 MB</code>, <code>sha256=5ed50f263838</code>, <code>80/80</code> Top-1, max prob diff <code>1.1e-6</code>, <strong><code>0.214 ms</code></strong> P95). Combat unchanged (7E Combat v4).</li>
       </ul>
       </div>
       </section>
@@ -6017,7 +6136,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–2, 4–6 + 飞轮 Cycle 1–5 (7A–7E) 已完成 · Stage 3 实机暂缓",
+        topStatus: "Wiki · Stage 1–2, 4–6 + 7A–7F 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -6090,7 +6209,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–2, 4–6 + Cycles 1–5 (7A–7E) Done · Stage 3 Deferred",
+        topStatus: "Wiki · Stages 1–2, 4–6 + 7A–7F Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
