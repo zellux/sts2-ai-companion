@@ -1,0 +1,1074 @@
+{
+  "single_combat": {
+    "Stage 7C Combat v2 (Pure)": {
+      "win_rate": 0.7366666666666667,
+      "wins": 221,
+      "n": 300,
+      "avg_hp_loss_on_win": 21.452488687782804,
+      "by_act": {
+        "OVERGROWTH": {
+          "n": 100,
+          "win_rate": 0.88,
+          "avg_hp_loss_on_win": 18.53409090909091,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9333333333333333,
+            "Boss": 0.6666666666666666
+          }
+        },
+        "HIVE": {
+          "n": 100,
+          "win_rate": 0.73,
+          "avg_hp_loss_on_win": 19.424657534246574,
+          "by_room": {
+            "Monster": 0.975,
+            "Elite": 0.8333333333333334,
+            "Boss": 0.3
+          }
+        },
+        "GLORY": {
+          "n": 100,
+          "win_rate": 0.6,
+          "avg_hp_loss_on_win": 28.2,
+          "by_room": {
+            "Monster": 0.925,
+            "Elite": 0.7,
+            "Boss": 0.06666666666666667
+          }
+        }
+      },
+      "latency": {
+        "total_decisions": 8307,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.35162479616701603,
+        "all_p95_ms": 0.5930952494964002,
+        "all_mean_ms": 0.3679369735643958,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "by_elite_boss": {
+        "AEONGLASS_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "BYGONE_EFFIGY_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "BYRDONIS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "DECIMILLIPEDE_ELITE": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "ENTOMANCER_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "INFESTED_PRISMS_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 10,
+          "wins": 3,
+          "win_rate": 0.3
+        },
+        "KNIGHTS_ELITE": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 10,
+          "wins": 5,
+          "win_rate": 0.5
+        },
+        "MECHA_KNIGHT_ELITE": {
+          "n": 10,
+          "wins": 5,
+          "win_rate": 0.5
+        },
+        "PHROG_PARASITE_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "QUEEN_BOSS": {
+          "n": 10,
+          "wins": 0,
+          "win_rate": 0.0
+        },
+        "SOUL_NEXUS_ELITE": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "THE_KIN_BOSS": {
+          "n": 10,
+          "wins": 5,
+          "win_rate": 0.5
+        },
+        "VANTOM_BOSS": {
+          "n": 10,
+          "wins": 6,
+          "win_rate": 0.6
+        }
+      },
+      "elapsed_s": 0.9135573748499155,
+      "act2_3_boss_win_rate": 0.18333333333333332
+    },
+    "Stage 7D Combat v3 (Boss-Focused · Pure)": {
+      "win_rate": 0.7466666666666667,
+      "wins": 224,
+      "n": 300,
+      "avg_hp_loss_on_win": 20.0,
+      "by_act": {
+        "OVERGROWTH": {
+          "n": 100,
+          "win_rate": 0.89,
+          "avg_hp_loss_on_win": 18.247191011235955,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9333333333333333,
+            "Boss": 0.7
+          }
+        },
+        "HIVE": {
+          "n": 100,
+          "win_rate": 0.73,
+          "avg_hp_loss_on_win": 16.904109589041095,
+          "by_room": {
+            "Monster": 0.95,
+            "Elite": 0.8666666666666667,
+            "Boss": 0.3
+          }
+        },
+        "GLORY": {
+          "n": 100,
+          "win_rate": 0.62,
+          "avg_hp_loss_on_win": 26.161290322580644,
+          "by_room": {
+            "Monster": 0.95,
+            "Elite": 0.7333333333333333,
+            "Boss": 0.06666666666666667
+          }
+        }
+      },
+      "latency": {
+        "total_decisions": 8331,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.3486250061541796,
+        "all_p95_ms": 0.5903333658352494,
+        "all_mean_ms": 0.3660945953447347,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "by_elite_boss": {
+        "AEONGLASS_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "BYGONE_EFFIGY_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "BYRDONIS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "DECIMILLIPEDE_ELITE": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "ENTOMANCER_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "INFESTED_PRISMS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 10,
+          "wins": 2,
+          "win_rate": 0.2
+        },
+        "KNIGHTS_ELITE": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 10,
+          "wins": 4,
+          "win_rate": 0.4
+        },
+        "MECHA_KNIGHT_ELITE": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "PHROG_PARASITE_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "QUEEN_BOSS": {
+          "n": 10,
+          "wins": 0,
+          "win_rate": 0.0
+        },
+        "SOUL_NEXUS_ELITE": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 10,
+          "wins": 3,
+          "win_rate": 0.3
+        },
+        "THE_KIN_BOSS": {
+          "n": 10,
+          "wins": 5,
+          "win_rate": 0.5
+        },
+        "VANTOM_BOSS": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        }
+      },
+      "elapsed_s": 0.8917330408003181,
+      "act2_3_boss_win_rate": 0.18333333333333332
+    },
+    "Stage 7D Combat v3 + 7B Fast Search": {
+      "win_rate": 0.81,
+      "wins": 243,
+      "n": 300,
+      "avg_hp_loss_on_win": 19.374485596707817,
+      "by_act": {
+        "OVERGROWTH": {
+          "n": 100,
+          "win_rate": 0.93,
+          "avg_hp_loss_on_win": 17.774193548387096,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9666666666666667,
+            "Boss": 0.8
+          }
+        },
+        "HIVE": {
+          "n": 100,
+          "win_rate": 0.82,
+          "avg_hp_loss_on_win": 18.109756097560975,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9333333333333333,
+            "Boss": 0.4666666666666667
+          }
+        },
+        "GLORY": {
+          "n": 100,
+          "win_rate": 0.68,
+          "avg_hp_loss_on_win": 23.08823529411765,
+          "by_room": {
+            "Monster": 0.95,
+            "Elite": 0.8,
+            "Boss": 0.2
+          }
+        }
+      },
+      "latency": {
+        "total_decisions": 8245,
+        "search_triggered": 4678,
+        "trigger_rate": 0.5673741661613099,
+        "override_rate_when_searched": 0.19623770842240273,
+        "all_p50_ms": 18.18662486039102,
+        "all_p95_ms": 32.7287916559726,
+        "all_mean_ms": 15.78477668215048,
+        "search_p50_ms": 29.202666832134128,
+        "search_p95_ms": 33.7352036149241,
+        "search_mean_ms": 27.26305103548231
+      },
+      "by_elite_boss": {
+        "AEONGLASS_BOSS": {
+          "n": 10,
+          "wins": 3,
+          "win_rate": 0.3
+        },
+        "BYGONE_EFFIGY_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "BYRDONIS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "DECIMILLIPEDE_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "ENTOMANCER_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "INFESTED_PRISMS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 10,
+          "wins": 4,
+          "win_rate": 0.4
+        },
+        "KNIGHTS_ELITE": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 10,
+          "wins": 6,
+          "win_rate": 0.6
+        },
+        "MECHA_KNIGHT_ELITE": {
+          "n": 10,
+          "wins": 6,
+          "win_rate": 0.6
+        },
+        "PHROG_PARASITE_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "QUEEN_BOSS": {
+          "n": 10,
+          "wins": 0,
+          "win_rate": 0.0
+        },
+        "SOUL_NEXUS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 10,
+          "wins": 3,
+          "win_rate": 0.3
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 10,
+          "wins": 4,
+          "win_rate": 0.4
+        },
+        "THE_KIN_BOSS": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "VANTOM_BOSS": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        }
+      },
+      "elapsed_s": 23.973623250145465,
+      "act2_3_boss_win_rate": 0.33333333333333326
+    },
+    "Stage 7D Combat v3 + 7B Deep Search": {
+      "win_rate": 0.84,
+      "wins": 252,
+      "n": 300,
+      "avg_hp_loss_on_win": 20.091269841269842,
+      "by_act": {
+        "OVERGROWTH": {
+          "n": 100,
+          "win_rate": 0.93,
+          "avg_hp_loss_on_win": 16.870967741935484,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9666666666666667,
+            "Boss": 0.8
+          }
+        },
+        "HIVE": {
+          "n": 100,
+          "win_rate": 0.85,
+          "avg_hp_loss_on_win": 19.294117647058822,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9333333333333333,
+            "Boss": 0.5666666666666667
+          }
+        },
+        "GLORY": {
+          "n": 100,
+          "win_rate": 0.74,
+          "avg_hp_loss_on_win": 25.054054054054053,
+          "by_room": {
+            "Monster": 1.0,
+            "Elite": 0.9333333333333333,
+            "Boss": 0.2
+          }
+        }
+      },
+      "latency": {
+        "total_decisions": 8157,
+        "search_triggered": 4665,
+        "trigger_rate": 0.5719014343508643,
+        "override_rate_when_searched": 0.21093247588424438,
+        "all_p50_ms": 36.469792015850544,
+        "all_p95_ms": 70.90909159742296,
+        "all_mean_ms": 33.59839203630469,
+        "search_p50_ms": 62.98708403483033,
+        "search_p95_ms": 73.58459956012666,
+        "search_mean_ms": 58.122061095514916
+      },
+      "by_elite_boss": {
+        "AEONGLASS_BOSS": {
+          "n": 10,
+          "wins": 3,
+          "win_rate": 0.3
+        },
+        "BYGONE_EFFIGY_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "BYRDONIS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "DECIMILLIPEDE_ELITE": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "ENTOMANCER_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "INFESTED_PRISMS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 10,
+          "wins": 5,
+          "win_rate": 0.5
+        },
+        "KNIGHTS_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 10,
+          "wins": 8,
+          "win_rate": 0.8
+        },
+        "MECHA_KNIGHT_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "PHROG_PARASITE_ELITE": {
+          "n": 10,
+          "wins": 9,
+          "win_rate": 0.9
+        },
+        "QUEEN_BOSS": {
+          "n": 10,
+          "wins": 1,
+          "win_rate": 0.1
+        },
+        "SOUL_NEXUS_ELITE": {
+          "n": 10,
+          "wins": 10,
+          "win_rate": 1.0
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 10,
+          "wins": 2,
+          "win_rate": 0.2
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 10,
+          "wins": 4,
+          "win_rate": 0.4
+        },
+        "THE_KIN_BOSS": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        },
+        "VANTOM_BOSS": {
+          "n": 10,
+          "wins": 7,
+          "win_rate": 0.7
+        }
+      },
+      "elapsed_s": 49.65524583403021,
+      "act2_3_boss_win_rate": 0.38333333333333336
+    }
+  },
+  "single_combat_cis": {
+    "7d_pure_vs_7c_pure": {
+      "mean": 0.01,
+      "ci95_low": -0.02,
+      "ci95_high": 0.04,
+      "normal_ci95_low": -0.01996809005266572,
+      "normal_ci95_high": 0.039968090052665724,
+      "se": 0.01528984186360496,
+      "n": 300
+    },
+    "7d_deep_vs_7c_pure": {
+      "mean": 0.10333333333333333,
+      "ci95_low": 0.07,
+      "ci95_high": 0.14,
+      "normal_ci95_low": 0.06883038487601689,
+      "normal_ci95_high": 0.13783628179064977,
+      "se": 0.0176035451312839,
+      "n": 300
+    }
+  },
+  "full_run": {
+    "Stage 7C Full (Pure · 0 Search)": {
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.17,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "victory_seeds": [],
+      "avg_total_floor": 30.75,
+      "avg_deck_size": 30.56,
+      "avg_relics": 7.73,
+      "death_by_act": {
+        "act_1": 12,
+        "act_2": 71,
+        "act_3": 17
+      },
+      "latency": {
+        "total_decisions": 22487,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.205,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 3.5452798751648515
+    },
+    "Stage 7D Combat v3 + 7C Macro (Pure)": {
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.21,
+      "victory_rate": 0.01,
+      "victories": 1,
+      "victory_seeds": [
+        "S6TST70"
+      ],
+      "avg_total_floor": 31.05,
+      "avg_deck_size": 29.41,
+      "avg_relics": 7.81,
+      "death_by_act": {
+        "act_1": 12,
+        "act_2": 67,
+        "act_3": 20
+      },
+      "latency": {
+        "total_decisions": 22947,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.205,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 3.6138466249685735
+    },
+    "Stage 7C Combat v2 + 7D Macro (Pure)": {
+      "act1_clear_rate": 0.87,
+      "act2_clear_rate": 0.24,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "victory_seeds": [],
+      "avg_total_floor": 31.99,
+      "avg_deck_size": 22.92,
+      "avg_relics": 7.54,
+      "death_by_act": {
+        "act_1": 13,
+        "act_2": 63,
+        "act_3": 24
+      },
+      "latency": {
+        "total_decisions": 22906,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.205,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 3.6326547500211746
+    },
+    "Stage 7D Full (Combat v3 + 7D Macro · Pure)": {
+      "act1_clear_rate": 0.85,
+      "act2_clear_rate": 0.23,
+      "victory_rate": 0.0,
+      "victories": 0,
+      "victory_seeds": [],
+      "avg_total_floor": 31.21,
+      "avg_deck_size": 22.63,
+      "avg_relics": 7.4,
+      "death_by_act": {
+        "act_1": 15,
+        "act_2": 62,
+        "act_3": 23
+      },
+      "latency": {
+        "total_decisions": 22107,
+        "search_triggered": 0,
+        "trigger_rate": 0.0,
+        "override_rate_when_searched": 0.0,
+        "all_p50_ms": 0.205,
+        "all_p95_ms": 0.205,
+        "all_mean_ms": 0.205,
+        "search_p50_ms": 0.0,
+        "search_p95_ms": 0.0,
+        "search_mean_ms": 0.0
+      },
+      "elapsed_s": 3.544901374960318
+    },
+    "Stage 7D Full + 7B Elite+Boss Search": {
+      "act1_clear_rate": 0.89,
+      "act2_clear_rate": 0.4,
+      "victory_rate": 0.04,
+      "victories": 4,
+      "victory_seeds": [
+        "S6TST30",
+        "S6TST35",
+        "S6TST80",
+        "S6TST87"
+      ],
+      "avg_total_floor": 34.44,
+      "avg_deck_size": 25.28,
+      "avg_relics": 8.34,
+      "death_by_act": {
+        "act_1": 11,
+        "act_2": 49,
+        "act_3": 36
+      },
+      "latency": {
+        "total_decisions": 25015,
+        "search_triggered": 5059,
+        "trigger_rate": 0.20223865680591646,
+        "override_rate_when_searched": 0.14291361929235027,
+        "all_p50_ms": 0.7802080363035202,
+        "all_p95_ms": 44.98580808285623,
+        "all_mean_ms": 7.887312533215132,
+        "search_p50_ms": 43.10250002890825,
+        "search_p95_ms": 47.70867084152996,
+        "search_mean_ms": 36.24166612509497
+      },
+      "elapsed_s": 42.30780025012791
+    },
+    "Stage 7D Full + 7B Act-Adaptive Search": {
+      "act1_clear_rate": 0.91,
+      "act2_clear_rate": 0.44,
+      "victory_rate": 0.01,
+      "victories": 1,
+      "victory_seeds": [
+        "S6TST88"
+      ],
+      "avg_total_floor": 36.13,
+      "avg_deck_size": 26.56,
+      "avg_relics": 8.55,
+      "death_by_act": {
+        "act_1": 9,
+        "act_2": 47,
+        "act_3": 43
+      },
+      "latency": {
+        "total_decisions": 26321,
+        "search_triggered": 11821,
+        "trigger_rate": 0.44910907640287223,
+        "override_rate_when_searched": 0.12926148380001692,
+        "all_p50_ms": 1.5111251268535852,
+        "all_p95_ms": 46.71899997629225,
+        "all_mean_ms": 15.957425129995631,
+        "search_p50_ms": 42.52449981868267,
+        "search_p95_ms": 48.165957909077406,
+        "search_mean_ms": 34.573102347273405
+      },
+      "elapsed_s": 82.18336620810442
+    },
+    "Stage 7C Combat + 7D Macro + 7B Act-Adaptive": {
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.45,
+      "victory_rate": 0.04,
+      "victories": 4,
+      "victory_seeds": [
+        "S6TST16",
+        "S6TST71",
+        "S6TST80",
+        "S6TST88"
+      ],
+      "avg_total_floor": 35.85,
+      "avg_deck_size": 25.62,
+      "avg_relics": 8.5,
+      "death_by_act": {
+        "act_1": 12,
+        "act_2": 43,
+        "act_3": 41
+      },
+      "latency": {
+        "total_decisions": 25868,
+        "search_triggered": 11723,
+        "trigger_rate": 0.45318540281428793,
+        "override_rate_when_searched": 0.13605732321078223,
+        "all_p50_ms": 1.4699375024065375,
+        "all_p95_ms": 46.679654007311896,
+        "all_mean_ms": 15.82019463286732,
+        "search_p50_ms": 42.27275005541742,
+        "search_p95_ms": 48.05887851398438,
+        "search_mean_ms": 33.994076742481525
+      },
+      "elapsed_s": 82.1624844588805
+    }
+  },
+  "full_run_cis": {
+    "act2_7d_pure_vs_7c_pure": {
+      "mean": 0.06,
+      "ci95_low": -0.04,
+      "ci95_high": 0.16,
+      "normal_ci95_low": -0.039746458381217514,
+      "normal_ci95_high": 0.1597464583812175,
+      "se": 0.05089105019449873,
+      "n": 100
+    },
+    "act2_7d_search_vs_7c_pure": {
+      "mean": 0.27,
+      "ci95_low": 0.17,
+      "ci95_high": 0.37,
+      "normal_ci95_low": 0.16630525762624418,
+      "normal_ci95_high": 0.3736947423737559,
+      "se": 0.05290548080293665,
+      "n": 100
+    },
+    "vic_7d_pure_vs_7c_pure": {
+      "mean": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "normal_ci95_low": 0.0,
+      "normal_ci95_high": 0.0,
+      "se": 0.0,
+      "n": 100
+    },
+    "vic_7d_search_vs_7c_pure": {
+      "mean": 0.01,
+      "ci95_low": 0.0,
+      "ci95_high": 0.03,
+      "normal_ci95_low": -0.009599999999999996,
+      "normal_ci95_high": 0.029599999999999994,
+      "se": 0.009999999999999998,
+      "n": 100
+    }
+  },
+  "deck_xray": {
+    "stage7c_pure": {
+      "label": "7C Pure",
+      "total_campfires": 534,
+      "smith_count": 0,
+      "heal_count": 534,
+      "smith_rate": 0.0,
+      "shop_remove_count": 4,
+      "card_pick_rate": 0.7323044172432145,
+      "card_skip_rate": 0.2676955827567855,
+      "pick_rate_by_act": {
+        "act_1": 0.7430830039525692,
+        "act_2": 0.7144754316069057,
+        "act_3": 0.7543859649122807
+      },
+      "act2_entry": {
+        "n": 88,
+        "deck": 19.477272727272727,
+        "upg": 0.6477272727272727,
+        "strikes": 4.875,
+        "defends": 4.0,
+        "powers": 0.7954545454545454,
+        "relics": 4.170454545454546,
+        "hp": 42.09090909090909
+      },
+      "act3_entry": {
+        "n": 17,
+        "deck": 30.11764705882353,
+        "upg": 2.823529411764706,
+        "strikes": 4.529411764705882,
+        "defends": 4.0,
+        "powers": 2.2941176470588234,
+        "relics": 9.117647058823529,
+        "hp": 35.64705882352941
+      },
+      "top_deaths_by_act": {
+        "act_1": [
+          [
+            "CEREMONIAL_BEAST_BOSS",
+            6
+          ],
+          [
+            "THE_KIN_BOSS",
+            4
+          ],
+          [
+            "VANTOM_BOSS",
+            1
+          ],
+          [
+            "FOGMOG_NORMAL",
+            1
+          ]
+        ],
+        "act_2": [
+          [
+            "THE_INSATIABLE_BOSS",
+            19
+          ],
+          [
+            "KAISER_CRAB_BOSS",
+            11
+          ],
+          [
+            "SPINY_TOAD_NORMAL",
+            6
+          ],
+          [
+            "KNOWLEDGE_DEMON_BOSS",
+            6
+          ],
+          [
+            "SLUMBERING_BEETLE_NORMAL",
+            5
+          ],
+          [
+            "HUNTER_KILLER_NORMAL",
+            5
+          ]
+        ],
+        "act_3": [
+          [
+            "AEONGLASS_BOSS",
+            5
+          ],
+          [
+            "TEST_SUBJECT_BOSS",
+            3
+          ],
+          [
+            "SOUL_NEXUS_ELITE",
+            2
+          ],
+          [
+            "QUEEN_BOSS",
+            1
+          ],
+          [
+            "FABRICATOR_NORMAL",
+            1
+          ],
+          [
+            "KNIGHTS_ELITE",
+            1
+          ]
+        ]
+      }
+    },
+    "stage7d_pure": {
+      "label": "7D Pure",
+      "total_campfires": 568,
+      "smith_count": 214,
+      "heal_count": 352,
+      "smith_rate": 0.3767605633802817,
+      "shop_remove_count": 197,
+      "card_pick_rate": 0.5901309164149043,
+      "card_skip_rate": 0.40986908358509566,
+      "pick_rate_by_act": {
+        "act_1": 0.7528556593977155,
+        "act_2": 0.4542168674698795,
+        "act_3": 0.3626943005181347
+      },
+      "act2_entry": {
+        "n": 85,
+        "deck": 17.58823529411765,
+        "upg": 2.1176470588235294,
+        "strikes": 5.0,
+        "defends": 2.6470588235294117,
+        "powers": 0.611764705882353,
+        "relics": 3.929411764705882,
+        "hp": 43.28235294117647
+      },
+      "act3_entry": {
+        "n": 23,
+        "deck": 23.304347826086957,
+        "upg": 4.782608695652174,
+        "strikes": 5.0,
+        "defends": 1.6521739130434783,
+        "powers": 1.2608695652173914,
+        "relics": 7.6521739130434785,
+        "hp": 31.17391304347826
+      },
+      "top_deaths_by_act": {
+        "act_1": [
+          [
+            "CEREMONIAL_BEAST_BOSS",
+            5
+          ],
+          [
+            "FOGMOG_NORMAL",
+            2
+          ],
+          [
+            "THE_KIN_BOSS",
+            2
+          ],
+          [
+            "PHROG_PARASITE_ELITE",
+            2
+          ],
+          [
+            "BYGONE_EFFIGY_ELITE",
+            2
+          ],
+          [
+            "VINE_SHAMBLER_NORMAL",
+            1
+          ]
+        ],
+        "act_2": [
+          [
+            "THE_INSATIABLE_BOSS",
+            17
+          ],
+          [
+            "KNOWLEDGE_DEMON_BOSS",
+            10
+          ],
+          [
+            "KAISER_CRAB_BOSS",
+            8
+          ],
+          [
+            "SLUMBERING_BEETLE_NORMAL",
+            6
+          ],
+          [
+            "SPINY_TOAD_NORMAL",
+            5
+          ],
+          [
+            "DECIMILLIPEDE_ELITE",
+            3
+          ]
+        ],
+        "act_3": [
+          [
+            "TEST_SUBJECT_BOSS",
+            7
+          ],
+          [
+            "QUEEN_BOSS",
+            5
+          ],
+          [
+            "AEONGLASS_BOSS",
+            3
+          ],
+          [
+            "MECHA_KNIGHT_ELITE",
+            2
+          ],
+          [
+            "AXEBOTS_NORMAL",
+            2
+          ],
+          [
+            "SOUL_NEXUS_ELITE",
+            1
+          ]
+        ]
+      }
+    }
+  }
+}

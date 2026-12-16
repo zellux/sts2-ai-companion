@@ -1,0 +1,94 @@
+{
+  "protocol_version": "stage7c-combat-v2",
+  "protocol_file": "contracts/stage7c_combat_protocol.json",
+  "stage": "stage7c-combat-vocab-v2",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "act": "ALL_3_ACTS",
+  "num_powers": 103,
+  "num_cards": 137,
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "ebaf8a9142dbd9dff73a2fdf9fe42f03c14e7965e41bc9bdb6e3e9f44907a7d4",
+  "tensor_spec": {
+    "global_dim": 135,
+    "max_enemies": 5,
+    "enemy_dim": 126,
+    "max_hand": 10,
+    "hand_feat_dim": 32,
+    "num_cards": 137,
+    "num_relics": 128,
+    "num_potions": 50,
+    "max_relics": 8,
+    "max_potions": 3,
+    "max_actions": 64,
+    "action_feat_dim": 57
+  },
+  "input_names": [
+    "global_feats",
+    "enemy_feats",
+    "enemy_mask",
+    "hand_card_ids",
+    "hand_feats",
+    "hand_mask",
+    "pile_counts",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/stage7d_combat/seed_1/best.pt",
+  "training_config": {
+    "stage": "stage7d-boss-specialized-combat-v3",
+    "seed": 1,
+    "init_ckpt": "experiments/stage7c_combat/seed_0/best.pt",
+    "harvested_normal": 625,
+    "harvested_hard": 243,
+    "total_timesteps": 360000,
+    "num_envs": 8,
+    "num_steps": 256,
+    "lr": 5.5e-05,
+    "ent_start": 0.005,
+    "ent_end": 0.0012,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip_coef": 0.15,
+    "vf_coef": 0.5,
+    "target_kl": 0.012,
+    "state_hidden": 256,
+    "cand_hidden": 96
+  },
+  "dev_metrics": {
+    "win_rate": 0.7625,
+    "avg_hp_loss_on_win": 24.43169398907104,
+    "by_act": {
+      "OVERGROWTH": {
+        "n": 60,
+        "win_rate": 0.9166666666666666,
+        "avg_hp_loss_on_win": 20.254545454545454
+      },
+      "HIVE": {
+        "n": 100,
+        "win_rate": 0.76,
+        "avg_hp_loss_on_win": 25.092105263157894
+      },
+      "GLORY": {
+        "n": 80,
+        "win_rate": 0.65,
+        "avg_hp_loss_on_win": 27.884615384615383
+      }
+    }
+  },
+  "onnx_parity": {
+    "n_snapshots": 120,
+    "max_valid_logit_abs_diff": 5.7220458984375e-06,
+    "max_prob_abs_diff": 4.470348358154297e-07,
+    "max_value_abs_diff": 5.960464477539062e-07,
+    "top1_match_rate": 1.0,
+    "top3_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.15283352695405483,
+    "ort_cpu_latency_ms_p95": 0.21183554781600833
+  }
+}
