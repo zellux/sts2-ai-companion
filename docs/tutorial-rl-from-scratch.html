@@ -1576,7 +1576,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A–7F 已完成 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A–7G 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1602,7 +1602,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–2, 4–6 能力齐备 · Stage 7 优化实验室（7A / 7B / 7C / 7D / 7E / 7F 已完成，7G 就绪）· Stage 3 实机延后</span>
+      <span><strong>当前进度：</strong>Stage 1–2, 4–6 能力齐备 · Stage 7 优化实验室（7A / 7B / 7C / 7D / 7E / 7F / 7G 已完成，7H 就绪）· Stage 3 实机延后</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1638,7 +1638,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–2, 4–6 Core Ready · Stage 7 Lab (7A / 7B / 7C / 7D / 7E / 7F Done, 7G Next) · Stage 3 Live Deferred</span>
+      <span><strong>Progress:</strong> Stages 1–2, 4–6 Core Ready · Stage 7 Lab (7A / 7B / 7C / 7D / 7E / 7F / 7G Done, 7H Next) · Stage 3 Live Deferred</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1818,9 +1818,9 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D / 7E / 7F）</h3>
+              <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D / 7E / 7F / 7G）</h3>
             </div>
-            <span class="stage-pill next">进行中 · 7A–7F 已完成 ✓</span>
+            <span class="stage-pill next">进行中 · 7A–7G 已完成 ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             三幕全流程与底层能力补齐后，Stage 7 拆成一个个专项子阶段，每个子阶段都走 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 的流程（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），并在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
@@ -1909,16 +1909,30 @@
               <p><strong>实际效果：</strong>锻造占比 <strong>98.5% → 39.3%</strong>，三幕通关 1/100（纯策略）到 3–5/100（加搜索），提升仍在噪声范围内。</p>
             </div>
 
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7G · 二幕 Boss 备战 &amp; 先看再定</span>
+                <span class="stage-pill done">已完成 ✓</span>
+              </div>
+              <h4>二幕 Boss 胜率 51.5% → 58.3%，纯策略通关 1 → 5/100</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 里程碑</span>
+                <span><strong>纯策略二幕过关 35% → 42%（+7%），三幕通关 1 → 5（CI <code>[0%, +9%]</code>），锻造基础打击 29 → 2 次，死循环 0。</strong></span>
+              </div>
+              <p><strong>怎么改：</strong>逐场拆解二幕 Boss 战后发现：输的局进 Boss 时血更少、升级更少；A0 下 Boss 战后血量毫无价值。于是 ① 战斗 v5 的 Boss 战只看输赢；② 宏观对“进 Boss 时的血量”给小额塑形、锻造打击惩罚改为对称；③ 规则层面“先看再定”：营火 / 商店的选牌界面可以看一眼再取消，但取消后不能再开，多选界面选定即不可撤销。</p>
+              <p><strong>被否定的假设：</strong>只改喝药规则无效（药水少是结果不是原因）；单改 Boss 奖励对 Boss 胜率几乎无影响。</p>
+            </div>
+
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">7G (Next) · 二幕 Boss 备战</span>
+                <span class="stage-label">7H (Next) · 可复现的搜索 &amp; 一幕观察</span>
                 <span class="stage-pill">下一步</span>
               </div>
-              <h4>纯策略 99 局失败里 53 局死在二幕（33 局倒在二幕 Boss）</h4>
-              <p><strong>怎么改：</strong>针对二幕 Boss 的卡组质量与药水储备，并停止锻造基础打击（29 次，而打击同时是被删最多的牌）；用多种子 + early stopping 代替单纯加长训练。</p>
+              <h4>搜索按 40 ms 时间预算截断，同样配置两次跑结果差 9%</h4>
+              <p><strong>怎么改：</strong>把搜索改成固定模拟次数，让搜索组结果可复现、可比较；同时观察一幕从 91% 掉到 86% 是否为真实回退。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 优化实验室：看 7A–7F 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 优化实验室：看 7A–7G 完整战报与法医诊断 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2128,9 +2142,9 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D / 7E / 7F)</h3>
+              <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D / 7E / 7F / 7G)</h3>
             </div>
-            <span class="stage-pill next">Active · 7A–7F Done ✓</span>
+            <span class="stage-pill next">Active · 7A–7G Done ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             With core Ironclad A0 capabilities in place, Stage 7 is split into focused sub-areas, each run as a <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> loop (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
@@ -2219,16 +2233,30 @@
               <p><strong>Actual result:</strong> Smith share <strong>98.5% → 39.3%</strong>; 3-Act Victories 1/100 (pure) to 3–5/100 (with search), still within noise.</p>
             </div>
 
+            <div class="subarea-card done">
+              <div class="stage-head">
+                <span class="stage-label" style="color:var(--accent-2);">7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>
+                <span class="stage-pill done">Done ✓</span>
+              </div>
+              <h4>Act 2 Boss Win Rate 51.5% → 58.3%, Pure Victories 1 → 5/100</h4>
+              <div class="milestone-ribbon">
+                <span class="milestone-tag">🏁 Milestone</span>
+                <span><strong>Pure Act 2 clear 35% → 42% (+7%), Victories 1 → 5 (CI <code>[0%, +9%]</code>), starter Smiths 29 → 2, 0 loops.</strong></span>
+              </div>
+              <p><strong>What changed:</strong> A per-fight Act 2 Boss deep-dive showed losers enter with less HP and fewer upgrades, and that HP after a Boss is worthless at A0. So: (1) Combat v5 pays a flat win in Boss fights; (2) the macro gets a small reward for HP entering the Boss and a symmetric penalty for Smithing starters; (3) a rule, not a reward: the campfire / shop card pickers may be opened, looked at and cancelled once, but not reopened, and multi-select picks are final.</p>
+              <p><strong>Rejected hypotheses:</strong> changing the potion rule did nothing (low potions are a symptom); the Boss reward change alone barely moved the Boss win rate.</p>
+            </div>
+
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">7G (Next) · Act 2 Boss Readiness</span>
+                <span class="stage-label">7H (Next) · Reproducible Search &amp; Act 1 Watch</span>
                 <span class="stage-pill">Next</span>
               </div>
-              <h4>53 of 99 Pure Losses Happen in Act 2 (33 at the Act 2 Boss)</h4>
-              <p><strong>Planned fix:</strong> Target deck quality and potion stock entering the Act 2 Boss, and stop Smithing starter Strikes (29×, while Strike is also the #1 removal). Use multi-seed early stopping instead of longer runs.</p>
+              <h4>Search Uses a 40 ms Wall-Clock Budget: Identical Runs Differ by 9%</h4>
+              <p><strong>Planned fix:</strong> Fixed simulation counts so search arms are reproducible and comparable; check whether the Act 1 dip (91% → 86%) is real.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Optimization Lab: 7A–7F Results &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Optimization Lab: 7A–7G Results &amp; Forensic X-Rays →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -5275,12 +5303,82 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Optimization Next</span>下一个子阶段：7G（二幕 Boss 备战）</h2>
+      <h2 id="s7g-intro"><span class="ch-num">Optimization 7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>7G · 二幕 Boss 备战（Boss 胜率 51.5% → 58.3%，纯策略通关 1 → 5）</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 里程碑</span>
+        <span><strong>纯策略二幕过关 35% → 42%（+7%，CI <code>[-2%, +16%]</code>）、三幕通关 1 → 5（CI <code>[0%, +9%]</code>）、二幕 Boss 胜率 51.5% → 58.3%、锻造基础打击 29 → 2、死循环 0。</strong>模型大小不变。</span>
+      </div>
+
+      <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
+      <ul>
+        <li><strong>战斗 v5：</strong>在 7E 战斗 v4 上用 PPO 微调；训练开局来自 7F 实际对局（修好能量桥接后），共 1,842 个，其中 215 场 Boss、463 个 4 费以上。</li>
+        <li><strong>7G 宏观：</strong>在 7F 宏观上用 PPO 微调，所有战斗交给战斗 v5。</li>
+        <li><strong>实验规范（7F 的教训）：</strong>每个实验 3 个训练种子；训练曲线写入 <code>train_log.jsonl</code>；checkpoint 按固定规则取（seed 0 的最后一个），不在噪声上挑最高分；dev 用全新的 1000 局；100 局 test 只在最后跑一次。</li>
+      </ul>
+
+      <h3>2. 体检：逐场拆解二幕 Boss 战（<code>diagnose_act2_boss.py</code>）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>进入二幕 Boss 时（7F 纯策略，68 场）</th><th class="num">赢（35）</th><th class="num">输（33）</th></tr></thead>
+          <tbody>
+            <tr><td>血量比例</td><td class="num">89%</td><td class="num">81%</td></tr>
+            <tr><td>药水</td><td class="num">2.43</td><td class="num">1.36</td></tr>
+            <tr><td>升级牌</td><td class="num">5.2</td><td class="num">4.6</td></tr>
+            <tr><td>4 费</td><td class="num">7/35</td><td class="num">2/33</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>进 Boss 时血量 ≥ 80% 胜率 60%，60–80% 只有 29%。</li>
+        <li>29 次锻造基础打击，<strong>每次都有更好的选择</strong>（痛击、雷霆一击、双重打击……）。</li>
+        <li>引擎事实：A0 下一幕的古神会回满血，三幕 Boss 后游戏结束，<strong>所以 Boss 战剩多少血毫无价值</strong>。</li>
+        <li><strong>被否定的假设：</strong>输的局在小怪房多喝了 3 倍药水，但只改喝药规则时，进 Boss 的药水数几乎不变（2.14 → 2.21），二幕变化都在噪声内。药水少是卡组弱、频繁遇险的<strong>结果</strong>，不是原因。</li>
+      </ul>
+
+      <h3>3. 修复、训练与调试日记</h3>
+      <ul>
+        <li><strong>战斗 v5（Boss 战只看输赢）：</strong>原来所有胜利都按 <code>max(0.20, 1 − 0.35 × 掉血比例)</code> 计分，Boss 战也不例外；现在 Boss 胜利固定 <code>+1.0</code>，普通怪 / 精英仍惩罚掉血。<em>日记：</em>单场 dev 几乎不动（73–76%），KL 极小；21 个 checkpoint 的扫描全在噪声内，于是停止扫描、按固定规则取模型。</li>
+        <li><strong>先看再定（规则而非奖励）：</strong>第一次训练的 7G 宏观在满血营火里重新学会了“锻造 → 取消”死循环（锻造打击 −0.08 正好等于取消 −0.08）。现在允许打开营火升级 / 商店删牌的选牌界面看一眼并取消一次，但同一房间不能再打开；多选界面（如二幕古神）选定即不可撤销（曾出现 150 次“选 → 撤销”循环）。训练和评测用同一套屏蔽。曾考虑彻底禁止取消，但“先看看有哪些牌可升级再决定”是合理打法，所以保留一次。</li>
+        <li><strong>7G 宏观塑形：</strong>有更好选择时锻造基础牌 −0.08（与升级好牌 +0.08 对称）；进入二/三幕 Boss 时按血量给最多 +0.15；通关不再按剩余血量加分。</li>
+        <li><strong>1000 局 dev（置信区间约 ±3.3%）：</strong>3 个种子二幕分别 +2.9% / +1.6% / +5.9%（最后一个显著），方向一致；按固定规则取 seed 0。</li>
+      </ul>
+
+      <h3>4. 完整爬塔（100 局盲测）战报</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>策略组合（纯策略组结果可复现）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th></tr></thead>
+          <tbody>
+            <tr><td>7F 完整体（纯策略）</td><td class="num">88%</td><td class="num">35%</td><td class="num">1</td><td class="num">34.17</td></tr>
+            <tr><td>战斗 v5 + 7F 宏观（纯策略）</td><td class="num">91%</td><td class="num">36%</td><td class="num">4</td><td class="num">34.80</td></tr>
+            <tr class="highlight"><td><strong>7G 完整体（战斗 v5 + 7G 宏观 · 纯策略）</strong></td><td class="num">86%</td><td class="num"><strong>42%</strong></td><td class="num"><strong>5</strong></td><td class="num">35.56</td></tr>
+            <tr><td>7F 完整体 + 7B 分幕自适应搜索</td><td class="num">93%</td><td class="num">47%</td><td class="num">4</td><td class="num">37.38</td></tr>
+            <tr><td>7G 完整体 + 7B 分幕自适应搜索</td><td class="num">90%</td><td class="num">50%</td><td class="num">7</td><td class="num">37.71</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>二幕 Boss 胜率 <strong>51.5% → 58.3%</strong>（帝王蟹 8/18 → 10/22，知识恶魔 10/20 → 12/20，贪食者 17/30 → 20/30）。</li>
+        <li><strong>注意：</strong>一幕相对“战斗 v5 + 7F 宏观”从 91% 降到 86%（CI <code>[-13%, +3%]</code>），需要继续观察。</li>
+        <li><strong>搜索组不可复现：</strong>搜索按 40 ms 时间预算截断，同样配置两次跑分别得到二幕 59% 和 50%。结论以纯策略组为准。</li>
+      </ul>
+
+      <h3>5. ONNX 导出一致性</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Stage 7G ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[Combat v5]    experiments/stage7g_combat_package/model.onnx (1.50 MB · same 7E protocol)
+               sha256=7d43cb119824 | 120/120 Top-3 = 100.0% | max_prob_diff=5.07e-7 | P50/P95 = 0.141 / 0.157 ms
+[7G Macro]     experiments/stage7g_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+               sha256=73e956d5eb46 |  80/80  Top-1 = 100.0% | P95 = 0.105 ms</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Optimization Next</span>下一个子阶段：7H（可复现的搜索 &amp; 一幕观察）</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7G · Queued</span><span class="stage-pill next">立即可做</span></div>
-          <h4>二幕 Boss 备战 + 停止锻造基础打击</h4>
-          <p>7F 纯策略 99 局失败中 <strong>53 局死在二幕</strong>（33 局倒在二幕 Boss，Boss 平均剩 29% 血）。下一步针对进二幕 Boss 前的卡组质量与药水储备，并让 AI 停止锻造打击；训练上改用多种子 + early stopping，而不是单纯加长步数。</p>
+          <div class="stage-head"><span class="stage-label">7H · Queued</span><span class="stage-pill next">立即可做</span></div>
+          <h4>搜索改为固定模拟次数 + 观察一幕回退</h4>
+          <p>让搜索组结果可复现、可比较；确认一幕 91% → 86% 是否为真实回退。二幕 Boss 仍是头号杀手（7G 纯策略 72 场中输 30 场）。继续沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -5701,8 +5799,26 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Debugging diary:</strong> The fix worked within 38,400 steps (dev A1 <code>76.7% → 93.3%</code>, timeouts <code>7 → 0</code>). A 160K-step resume never beat that checkpoint and its final weights regressed (A1 90.0% / A2 28.3%, 1 timeout), so the step-38.4K weights were exported. Training is bound by one Python process (~140% CPU vs ~7% per Rust bridge), so the RTX 4090 gave no speed-up; the 100-seed eval takes ~3.5 min on an M4 Max and later runs move to the Mac.</li>
         <li><strong>Benchmarks (100 blind runs):</strong> 7E Pure <code>A1 72% / A2 27% / Vic 0%</code> → <strong>7F Pure <code>A1 88% / A2 35% / Vic 1%</code></strong>; 7D Combat + 7F Macro Pure <code>92% / 39% / 2%</code>; 7F + 7B Elite+Boss <code>92% / 44% / 5%</code> (64.5 ms); <strong>7F + 7B Act-Adaptive <code>92% / 49% / 3%</code></strong> (67.2 ms); 7D Combat + 7F Macro + Adaptive <code>95% / 47% / 3%</code>. Search arms vary ±1–3 runs between repeats.</li>
         <li><strong>Forensic verification:</strong> Smith <code>242/616 (39.3%)</code>; Act 3 entry <code>deck 23.0 / upg 5.2 / strikes 2.83 / defends 3.83</code>, max energy <code>{3: 18, 4: 15, 5: 2}</code> (all 3 before the bridge fix). Caveat: Combat v4 never saw max energy &gt; 3 during training.</li>
-        <li><strong>Next (7G):</strong> 53/99 pure losses are in Act 2 (33 at the Act 2 Boss, boss HP left 29%), and the policy still Smiths <code>StrikeIronclad</code> 29× though Strike is its #1 removal.</li>
+        <li><strong>Next (7G):</strong> 53/99 pure losses were in Act 2 (33 at the Act 2 Boss, boss HP left 29%), and the policy still Smithed <code>StrikeIronclad</code> 29× though Strike is its #1 removal.</li>
         <li><strong>ONNX parity:</strong> 7F Macro (<code>1.06 MB</code>, <code>sha256=5ed50f263838</code>, <code>80/80</code> Top-1, max prob diff <code>1.1e-6</code>, <strong><code>0.214 ms</code></strong> P95). Combat unchanged (7E Combat v4).</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7g-intro"><span class="ch-num">Optimization 7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>7G · Act 2 Boss Readiness (Boss Win 51.5% → 58.3%, Pure Victories 1 → 5)</h2>
+      <div class="milestone-ribbon stage-milestone-banner">
+        <span class="milestone-tag">🏁 Milestone</span>
+        <span><strong>Pure Act 2 clear 35% → 42% (+7%, CI <code>[-2%, +16%]</code>), Victories 1 → 5 (CI <code>[0%, +9%]</code>), Act 2 Boss win rate 51.5% → 58.3%, starter Smiths 29 → 2, 0 loops.</strong> Same model sizes.</span>
+      </div>
+      <ul>
+        <li><strong>Training data × model:</strong> Combat v5 = PPO fine-tune of 7E Combat v4 on 1,842 real Act 2/3 starts from 7F runs on the fixed energy bridge (215 Boss, 463 with ≥ 4 energy). 7G Macro = PPO fine-tune of the 7F macro playing every fight with Combat v5. Protocol: 3 training seeds, <code>train_log.jsonl</code> curves, fixed-rule checkpoints (seed 0, last), 1000 fresh dev runs, test run once.</li>
+        <li><strong>Diagnosis (<code>diagnose_act2_boss.py</code>, 68 Act 2 Boss fights):</strong> winners enter with 89% HP / 2.43 potions / 5.2 upgrades vs 81% / 1.36 / 4.6 for losers; ≥ 80% HP wins 60% vs 29% at 60–80%; all 29 starter Smiths had a better option; at A0 HP after any Boss is worthless (Ancient full heal / run ends).</li>
+        <li><strong>Rejected:</strong> potion rules (potions entering the Boss barely changed, 2.14 → 2.21: low potions are a symptom); the Boss-only combat reward change (Boss win rate 51.5% → 49.3% on its own; 21-checkpoint sweep all within noise).</li>
+        <li><strong>Fixes:</strong> (1) Combat v5 pays a flat <code>+1.0</code> for Boss wins, non-Boss wins keep <code>max(0.20, 1 − 0.35 · hp_loss / max_hp)</code>. (2) Macro: starter Smith with a better option <code>−0.08</code> (symmetric), up to <code>+0.15</code> for HP entering the Act 2/3 Boss, no HP term on Victory. (3) <strong>Look once, then decide</strong> (rule, not reward, in training and evaluation): the campfire upgrade / shop removal pickers may be opened, inspected and cancelled once but not reopened in the same room; multi-select picks are final. This removed a re-learned <code>SMITH → cancel</code> loop (5/200 dev runs) and a 150× <code>select → deselect</code> loop on <code>S6TST43</code>.</li>
+        <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> 7G macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
+        <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> 7F Pure <code>88% / 35% / 1</code> → Combat v5 + 7F Macro <code>91% / 36% / 4</code> → <strong>7G Full Pure <code>86% / 42% / 5</code></strong>; with 7B Act-Adaptive: 7F <code>93% / 47% / 4</code>, 7G <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + 7F Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
+        <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); 7G Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
+        <li><strong>Next (7H):</strong> fixed-simulation search so search arms are comparable; check the Act 1 dip; Act 2 Boss is still the #1 killer (30/72 lost).</li>
       </ul>
       </div>
       </section>
@@ -6136,7 +6252,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–2, 4–6 + 7A–7F 已完成 · Stage 3 实机暂缓",
+        topStatus: "Wiki · Stage 1–2, 4–6 + 7A–7G 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -6209,7 +6325,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–2, 4–6 + 7A–7F Done · Stage 3 Deferred",
+        topStatus: "Wiki · Stages 1–2, 4–6 + 7A–7G Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
