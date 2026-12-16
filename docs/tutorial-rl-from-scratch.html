@@ -1555,7 +1555,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B 多幕多步搜索<br />三幕过二幕 3×（5% → 15%）</div>
+      <div class="kpi-label">Stage 7B 单场对战胜率<br />完整爬塔二幕过关 3×（5% → 15%）</div>
     </div>
   </section>
   </div>
@@ -1591,7 +1591,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B Multi-Act Search<br />3× Act 2 Clear (5% → 15%)</div>
+      <div class="kpi-label">Stage 7B Single Combat Win<br />Full Run Act 2: 3× (5% → 15%)</div>
     </div>
   </section>
   </div>
@@ -1735,7 +1735,7 @@
           <div class="journey-cols">
             <div class="journey-box result">
               <span class="jbox-kicker">游戏里达到的实际效果</span>
-              完整跑通三幕（密林 → 巢穴 → 荣耀 → 建筑师终局），<strong>0% 崩溃、0% 卡死</strong>，100 局盲测全流程仅需 2.6 秒。锁定 100 粒三幕盲测种子作为统一考场，测出初始三幕基线：<strong>过一幕 70%、过二幕 5%–6%、三幕全通 0%–1%</strong>。
+              完整跑通三幕（密林 → 巢穴 → 荣耀 → 建筑师终局），<strong>0% 崩溃、0% 卡死</strong>，100 局盲测全流程仅需 2.6 秒。锁定 100 粒完整爬塔盲测种子，测出初始基线：<strong>一幕过关 70%、二幕过关 5%–6%、三幕通关 0%–1%</strong>。
             </div>
             <div class="journey-box strategy">
               <span class="jbox-kicker">玩家视角：这一步在游戏里学/查出了什么？</span>
@@ -1766,7 +1766,7 @@
               </div>
               <h4>把战斗 AI 丢进二/三幕 38 种新怪里特训</h4>
               <p><strong>教它学什么：</strong>适应二幕巢穴和三幕荣耀的高血量怪、多怪围攻与 4 费牌组节奏，同时不能把一幕基本功忘掉。</p>
-              <p><strong>实际效果：</strong>二幕巢穴独立战斗胜率 <strong>70.0% → 75.0%（+5.0%）</strong>，一幕保持 <strong>89.0%</strong>；但三幕整局过二幕仍停在 <strong>5%–8%</strong>——这用硬数据证明了单练出牌不够，<strong>进二幕卡组太弱 + 看不懂新 Boss 机制</strong>才是更深瓶颈。</p>
+              <p><strong>实际效果：</strong>单场对战（预设二幕卡组）胜率 <strong>70.0% → 75.0%（+5.0%）</strong>，一幕保持 <strong>89.0%</strong>；但完整爬塔（1 层开打）二幕过关仍停在 <strong>5%–8%</strong>——这用硬数据证明了单练出牌不够，<strong>进二幕卡组太弱 + 看不懂新 Boss 机制</strong>才是更深瓶颈。</p>
             </div>
 
             <div class="subarea-card done">
@@ -1776,7 +1776,7 @@
               </div>
               <h4>难打的战斗不再“一眼拍脑袋”，往后多算 2–3 步</h4>
               <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。7B 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
-              <p><strong>实际效果：</strong>多幕 300 场盲测 <strong>74.7% → 81.3%（+6.7%，三幕荣耀 +10.0%）</strong>；锁定 100 粒三幕整局<strong>过二幕翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
+              <p><strong>实际效果：</strong>单场对战（300 场三幕预设卡组）胜率 <strong>74.7% → 81.3%（+6.7%，三幕 +10.0%）</strong>；完整爬塔（100 局 1 层开打）<strong>二幕过关翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
             </div>
 
             <div class="subarea-card">
@@ -4277,8 +4277,16 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <div class="lang-pane" data-lang="zh">
       <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>专项优化实验室：把短板拆开，逐项 A/B 测真实增益</h2>
       <p>
-        Stage 6 跑通三幕全流程后，我们把 Stage 7 拆成 <strong>4 个独立的专项子方向（7A / 7B / 7C / 7D）</strong>，全部锁在同一套 <strong>100 粒盲测三幕种子</strong>（<code>contracts/stage6_3act_seeds.json</code>）上做严格对照——每项优化不仅报出实测涨跌，更把训练中踩过的真实工程坑全部记下来当学习材料。
+        Stage 6 跑通三幕全流程后，我们把 Stage 7 拆成 <strong>4 个独立的专项子方向（7A / 7B / 7C / 7D）</strong>，全部用同一套清晰的双轨指标衡量收益：
       </p>
+      <div class="callout" style="margin:0.8rem 0 1.4rem;">
+        <strong>全站三层统一评测口径（绝不混淆）：</strong>
+        <ul style="margin:6px 0 0; padding-left:18px;">
+          <li><strong>① 单场对战（Single Combat · 300 场）：</strong>预设一套对应幕数的合理卡组、遗物、药水与血量，只考<strong>赢下这一场战斗</strong>（一/二/三幕各 100 场，锁死在 <code>contracts/stage7a_combat_seeds.json</code>）。</li>
+          <li><strong>② 单幕挑战（Single Act）：</strong>从某一幕第 1 层开打，目标击败该幕 Boss（如 Stage 4 / Stage 5 的第一幕 140 局盲测）。</li>
+          <li><strong>③ 完整爬塔（Full Run · 100 局）：</strong>从第一幕第 1 层初始 10 张牌一路打到底，选牌、路线、营火、商店全由 AI 自主决策，统一汇报三个进度里程碑：<strong>一幕过关</strong> / <strong>二幕过关</strong> / <strong>三幕通关</strong>（锁死在 <code>contracts/stage6_3act_seeds.json</code>）。</li>
+        </ul>
+      </div>
 
       <h2 id="s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · 多幕战斗 RL 微调（一幕密林 + 二幕巢穴 + 三幕荣耀）</h2>
 
@@ -4287,7 +4295,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         <ul>
           <li><strong>全 60 个三幕遭遇战全面开放：</strong>先扩展 <code>src/main.rs</code> 独立战斗桥，接通 <code>sts2-core::run::rooms::ALL_ACTS</code> 中全部 4 幕 80 个遭遇战；7A 训练聚焦完整三幕路线上的 <strong>60 个遭遇战</strong>：第一幕 <code>OVERGROWTH</code>（密林，22 个）+ 第二幕 <code>HIVE</code>（巢穴，20 个）+ 第三幕 <code>GLORY</code>（荣耀，18 个）。</li>
           <li><strong>真实对局开局采集 + 4 套铁甲战士成长构筑：</strong>从互不重叠的训练种子（<code>S7AHARV_0..79</code>）里采集了 <strong>356 个真实进入二/三幕战斗的开局状态</strong>（真实卡组、遗物、药水、残血、费用），按 20% 比例混入训练；其余 80%（28% 一幕锚定防遗忘 + 42% 二幕巢穴 + 30% 三幕荣耀）由 4 套贴合实战的铁甲战士构筑（力量流 / 格挡壁垒流 / 消耗过牌流 / 高节奏易伤流）生成。</li>
-          <li><strong>双锁死盲测集：</strong>独立多幕战斗测试集 <code>contracts/stage7a_combat_seeds.json</code>（<code>dev=240</code>，盲测 <code>test=300</code> = 一/二/三幕各 100 场）；外加完整三幕测试集 <code>contracts/stage6_3act_seeds.json</code>（100 粒三幕盲测种子）。</li>
+          <li><strong>双锁死盲测集：</strong>单场对战 <code>contracts/stage7a_combat_seeds.json</code>（开发集 240 场，盲测 300 场 = 一/二/三幕各 100 场预设卡组）；外加完整爬塔 <code>contracts/stage6_3act_seeds.json</code>（100 局从第 1 层打起）。</li>
         </ul>
       </div>
 
@@ -4303,7 +4311,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <h2 id="s7a-pitfalls"><span class="ch-num">7A · 迭代数据与排错手记</span>7A 迭代总览：每修一个坑，指标到底涨了多少？</h2>
       <p>
-        下面先把 7A 从“第 17 秒就崩溃”到“二幕独立胜率 +5.0%”的<strong>全部 4 步排错与实测增幅</strong>压成一张总表，让你一眼看清每一步改动带来了什么收益；再展开每一步的根因与可悬停查看的游戏机制卡片。
+        下面先把 7A 从“第 17 秒就崩溃”到“单场对战二幕 +5.0%”的<strong>全部 4 步排错与实测增幅</strong>压成一张总表，让你一眼看清每一步改动带来了什么收益；再展开每一步的根因与可悬停查看的游戏机制卡片。
       </p>
 
       <div class="table-wrap">
@@ -4334,11 +4342,11 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
               <td class="num"><strong style="color:var(--accent-2);">可用率 0% → 100%</strong></td>
             </tr>
             <tr class="highlight">
-              <td><strong>第 4 步 · 7A 最终盲测</strong><br /><span style="font-size:12px;color:var(--text-muted);">独立 300 场 vs 锁定 100 场三幕</span></td>
-              <td>二幕独立胜率 / 三幕整局过二幕</td>
-              <td class="num">独立 70.0% / 整局 5%</td>
-              <td class="num"><strong>独立 75.0% / 整局 5%–8%</strong></td>
-              <td class="num"><strong style="color:var(--accent-2);">独立 +5.0%</strong> · <strong style="color:var(--gold);">整局 +0%~3%</strong></td>
+              <td><strong>第 4 步 · 7A 最终盲测</strong><br /><span style="font-size:12px;color:var(--text-muted);">单场对战 300 场 vs 完整爬塔 100 局</span></td>
+              <td>单场二幕胜率 / 完整爬塔二幕过关</td>
+              <td class="num">单场 70.0% / 爬塔 5%</td>
+              <td class="num"><strong>单场 75.0% / 爬塔 5%–8%</strong></td>
+              <td class="num"><strong style="color:var(--accent-2);">单场 +5.0%</strong> · <strong style="color:var(--gold);">爬塔 +0%~3%</strong></td>
             </tr>
           </tbody>
         </table>
@@ -4434,17 +4442,17 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         <!-- Pitfall 4 -->
         <div class="pitfall-card insight">
           <div class="pitfall-head">
-            <h3 class="pitfall-title">坑 #4（关键发现）· 独立二幕赢到 75%，为何三幕整局过二幕仍只有 5%–8%？</h3>
-            <span class="delta-pill warn">整局仅 +0%~3% · 揪出两大真凶</span>
+            <h3 class="pitfall-title">坑 #4（关键发现）· 单场对战二幕赢到 75%，为何完整爬塔二幕过关仍只有 5%–8%？</h3>
+            <span class="delta-pill warn">爬塔仅 +0%~3% · 揪出两大真凶</span>
           </div>
           <div class="metric-strip">
             <div>
-              <span class="m-cell-k">独立二幕盲测</span>
+              <span class="m-cell-k">单场对战 · 二幕（预设卡组）</span>
               <span class="m-cell-v good">70.0% → 75.0%</span>
               <span class="m-cell-sub">给成型卡组：小怪 87.5% · 精英 80.0%</span>
             </div>
             <div>
-              <span class="m-cell-k">100 粒三幕整局过二幕</span>
+              <span class="m-cell-k">完整爬塔 · 二幕过关（100 局）</span>
               <span class="m-cell-v bad">5% → 5%–8%</span>
               <span class="m-cell-sub">进二幕仅 0.5 张升级牌 + 4.3 张打击</span>
             </div>
@@ -4495,7 +4503,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <h2 id="s7a-results"><span class="ch-num">7A · Benchmarks &amp; ONNX</span>实测数据：300 场多幕盲测 + 100 粒锁定三幕全流程 + ONNX 验证</h2>
 
-      <h3>1. 独立 300 场多幕盲测（<code>contracts/stage7a_combat_seeds.json</code>，一/二/三幕各 100 场）</h3>
+      <h3>1. 单场对战 · 300 场三幕预设卡组盲测（<code>contracts/stage7a_combat_seeds.json</code>，一/二/三幕各 100 场）</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -4508,11 +4516,11 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         </table>
       </div>
 
-      <h3>2. 锁定 100 粒盲测三幕完整对局（<code>contracts/stage6_3act_seeds.json</code> · 同宏观只换战斗模型）</h3>
+      <h3>2. 完整爬塔 · 100 局 1 层开打三幕盲测（<code>contracts/stage6_3act_seeds.json</code> · 同宏观只换战斗模型）</h3>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>策略组合（100 粒三幕盲测种子）</th><th class="num">过第一幕</th><th class="num">过第二幕</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡分布 (A1/A2/A3)</th></tr>
+            <tr><th>策略组合（完整爬塔 · 100 局）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡分布 (A1/A2/A3)</th></tr>
           </thead>
           <tbody>
             <tr><td>Stage 6 基线（Stage4 战斗 + Stage6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
@@ -4536,7 +4544,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，三幕过二幕翻 3 倍！）</h2>
+      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，完整爬塔二幕过关翻 3 倍！）</h2>
       <p>
         纯神经网络出牌像“凭直觉一秒落子”（0.2 ms），但面对多回合能力联动或二/三幕复杂 Boss 机制时容易短视。7B 在<strong>完全不偷看抽牌顺序与未来随机数</strong>的前提下，用 Rust 底层 <code>Combat::determinize()</code> 随机重洗抽牌堆生成 $K$ 个平行世界，对 Top-$B$ 个候选动作往后推演 $D$ 步并用价值头 $V(s)$ 打分——并且只在纯策略不够自信（Top-1 概率 &lt; 90%）的关键局面触发。
       </p>
@@ -4544,16 +4552,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
           <h3 class="pitfall-title">7B 核心战果总览（纯策略 7A ONNX vs 公平多步搜索 · 同模型零改动）</h3>
-          <span class="delta-pill pos">三幕过二幕 3×（5% → 15%）· 三幕战斗 +10.0%</span>
+          <span class="delta-pill pos">完整爬塔二幕过关 3×（5% → 15%）· 三幕单场 +10.0%</span>
         </div>
         <div class="metric-strip">
           <div>
-            <span class="m-cell-k">300 场多幕独立盲测</span>
+            <span class="m-cell-k">单场对战 · 300 场预设卡组</span>
             <span class="m-cell-v good">74.7% → 81.3%</span>
             <span class="m-cell-sub">净增 <strong>+6.7%</strong>（CI [+3.3%, +10.0%]）· 均省 3.2 血</span>
           </div>
           <div>
-            <span class="m-cell-k">100 粒三幕整局过二幕</span>
+            <span class="m-cell-k">完整爬塔 · 二幕过关（100 局）</span>
             <span class="m-cell-v good">5% → 15%</span>
             <span class="m-cell-sub">净增 <strong>+10.0%</strong>（CI [+3%, +17%]）· 均层 24.8 → 28.1</span>
           </div>
@@ -4568,7 +4576,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </div>
       </div>
 
-      <h3>1. 独立 300 场多幕盲测（纯策略 vs 快速搜索 vs 深度搜索，单独汇报延迟）</h3>
+      <h3>1. 单场对战 · 300 场预设卡组盲测（纯策略 vs 快速搜索 vs 深度搜索，单独汇报延迟）</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -4582,11 +4590,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </table>
       </div>
 
-      <h3>2. 锁定 100 粒三幕完整对局（同宏观 · 纯策略 vs 精英/Boss 搜索 vs 分幕自适应搜索）</h3>
+      <h3>2. 完整爬塔 · 100 局 1 层开打三幕盲测（同宏观 · 纯策略 vs 精英/Boss 搜索 vs 分幕自适应搜索）</h3>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>策略组合（100 粒三幕盲测种子）</th><th class="num">过一幕</th><th class="num">过二幕</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">触发率 / 搜索 P95</th></tr>
+            <tr><th>策略组合（完整爬塔 · 100 局）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">触发率 / 搜索 P95</th></tr>
           </thead>
           <tbody>
             <tr><td>纯 7A 战斗 + Stage 6 宏观（0 搜索）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
@@ -4630,8 +4638,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="lang-pane" data-lang="en">
       <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>Case-by-Case Optimization Lab (Locked 100 Blind 3-Act Seeds)</h2>
       <p>
-        With the full 3-Act pipeline verified in Stage 6, Stage 7 isolates each concrete upgrade into its own sub-section (<strong>7A / 7B / 7C / 7D</strong>), evaluated apples-to-apples on the locked <strong>100 blind 3-Act seeds</strong> (<code>contracts/stage6_3act_seeds.json</code>) — documenting both exact benchmark gains and every real training pitfall we hit along the way.
+        With the full 3-Act pipeline verified in Stage 6, Stage 7 isolates each concrete upgrade into its own sub-section (<strong>7A / 7B / 7C / 7D</strong>), evaluated consistently on two distinct test suites:
       </p>
+      <div class="callout" style="margin:0.8rem 0 1.4rem;">
+        <strong>Three Unified Evaluation Granularities:</strong>
+        <ul style="margin:6px 0 0; padding-left:18px;">
+          <li><strong>① Single Combat (300 fights):</strong> Preset Act-appropriate deck, relics, potions, and HP; goal is winning that single fight (100 fights each for Act 1/2/3, <code>contracts/stage7a_combat_seeds.json</code>).</li>
+          <li><strong>② Single Act:</strong> Start from an Act's Floor 1 and beat that Act's Boss (e.g. Stage 4 &amp; Stage 5 Act 1 140-seed runs).</li>
+          <li><strong>③ Full Run (100 runs):</strong> Start from Act 1 Floor 1 with Ironclad's 10 starter cards through Act 3 Victory, reporting <strong>Act 1</strong> / <strong>Act 2</strong> / <strong>Victory</strong> milestones (<code>contracts/stage6_3act_seeds.json</code>).</li>
+        </ul>
+      </div>
 
       <h2 id="en-s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · Multi-Act Combat RL Fine-Tuning (Overgrowth + Hive + Glory)</h2>
 

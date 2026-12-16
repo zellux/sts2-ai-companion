@@ -26,8 +26,8 @@
 
 | Sub-Area | Status | Player Lens: What Gap Does It Fix? | Current Measured Result |
 | --- | --- | --- | --- |
-| **7A · Multi-Act Combat RL** | **Done ✓** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Standalone Act 2 Hive win rate **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; 3-Act Act 2 clear stayed **5%–8%**, exposing deeper deck & vocabulary walls. |
-| **7B · Multi-Turn Lookahead Search** | **Done ✓** | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard turns (`Combat::determinize`). | Standalone 300 Multi-Act combats **74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)**; locked 100 3-Act runs **tripled Act 2 clear (5% → 15%, +10.0%)** at **52.7 ms** P95 search latency. |
+| **7A · Multi-Act Combat RL** | **Done ✓** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Single Combat (Act 2 preset deck) **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; Full Run Act 2 stayed **5%–8%**, exposing deeper deck & vocabulary walls. |
+| **7B · Multi-Turn Lookahead Search** | **Done ✓** | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard turns (`Combat::determinize`). | Single Combat (300 fights) **74.7% → 81.3% (+6.7%; Act 3 +10.0%)**; Full Run (100 runs) **tripled Act 2 clear (5% → 15%, +10.0%)** at **52.7 ms** P95 search latency. |
 | **7C · `?` Event & Boss Power Semantics** | Planned | Give the AI "glasses" to actually read `?` event options and Act 2/3 Boss mechanics (`Sandpit`, `FranticEscape`, `CrabRage`, `Reattach`, `WitheringPresence`, etc.). | Directly eliminates the 11 `__UNKNOWN__` mechanism blind spots audited in 7A. |
 | **7D · Late-Game Macro Scaling + A1–A10 & All 5 Characters** | Planned | Teach macro RL to actively Smith upgrades, remove Strikes, and draft 4-energy Boss relics + scaling powers, then expand across Ascensions and characters. | Fixes the 0.5-upgrade / 4.3-Strike Act 2 deck weakness. |
 
@@ -325,12 +325,12 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 
 ## 2. Benchmarks (Pure Policy vs Search & Latency Reported Separately)
 
-### Standalone 300 Blind Multi-Act Combats (`contracts/stage7a_combat_seeds.json`)
+### Single Combat · 300 Preset-Deck Fights (`contracts/stage7a_combat_seeds.json`)
 - **Pure Policy (7A ONNX, 0 search)**: `74.7%` (`A1 89.0%` / `A2 75.0%` / `A3 60.0%`, Win HP Loss `22.4`, P95 `0.6 ms`)
 - **7B Fast Search (`B=3, K=4, D=14, <=25ms`)**: **`78.7% (+4.0% CI [+0.7%, +7.3%])`** (`A1 94.0%` / `A2 78.0%` / `A3 64.0%`, Win HP Loss **`18.5`**, trig `63.5%`, override `21.0%`, Search P95 `33.7 ms`)
 - **7B Deep Search (`B=4, K=6, D=24, <=55ms`)**: **`81.3% (+6.7% CI [+3.3%, +10.0%])`** (`A1 94.0%` / **`A2 80.0%`** / **`A3 70.0% (+10.0%)`**, Win HP Loss `19.2`, trig `65.8%`, override `23.7%`, Search P95 `73.7 ms`)
 
-### Locked 100 Blind 3-Act Full Runs (`contracts/stage6_3act_seeds.json`, [`experiments/stage7b_search/summary.md`](../experiments/stage7b_search/summary.md))
+### Full Run · 100 Locked Blind Runs (`contracts/stage6_3act_seeds.json`, [`experiments/stage7b_search/summary.md`](../experiments/stage7b_search/summary.md))
 - `Pure 7A Combat + Stage 6 Macro`: Act 1 `71%` / Act 2 `5%` / Victory `0%` (Avg Floor `24.83`, 0 ms search)
 - `7B Elite+Boss Search + Stage 6 Macro`: Act 1 `75% (+4%)` / Act 2 **`10% (+5%)`** / Victory **`1%`** (Avg Floor `25.59`, trig `20.2%`, Search P95 `51.8 ms`)
 - **`7B Act-Adaptive Search + Stage 6 Macro`**: Act 1 **`75% (+4%)`** / Act 2 **`15% (3×, +10.0% CI [+3.0%, +17.0%])`** / Victory `0%` (Avg Floor **`28.11`**, trig `43.1%`, Search P95 **`52.7 ms`**)
