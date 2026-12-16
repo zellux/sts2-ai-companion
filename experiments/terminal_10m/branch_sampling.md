@@ -45,3 +45,14 @@ The first 256 full-game summaries matched C exactly. Across two rounds, all 256 
 | 2 | 2/256 | 4/128 | 0/32 | 1,790/1,790 | 1,781 | 2,918 | 5/180 |
 
 Each round had one start with four winning suffixes. The eight winning suffixes came from only two starts. Suffix lengths varied even among wins, but none of the 64 groups showed both outcomes. This limits the evidence for within-state credit assignment. The planned 16-round pilot tracks this quantity separately from full-game success.
+
+## Matched comparison at 8,192 full games
+
+The same command resumed D with `--rounds 32` and then `--rounds 64`. At D round 32 and C round 18, use the first six policy draws on the same 60 development maps. D's standard dashboard shows 2/180 on the first three draws and 9/540 across all nine. The matched comparison below uses 360 attempts for each arm.
+
+| Arm | Act 1 | Act 2 | Victory | New decisions | Replay steps | Optimizer steps | Training seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C | 315/360 | 107/360 | 5/360 | 2,946,042 | 0 | 18,416 | 1,936 |
+| D | 317/360 | 85/360 | 6/360 | 3,680,365 | 733,416 | 27,458 | 2,660 |
+
+D spent 37% more time in the training loop, excluding development evaluations. Its 4,096 suffixes yielded 68 wins. Only 26 of 1,024 groups had both outcomes. The observed Victory difference was +0.28 percentage points with a paired 95% bootstrap interval of −1.67 to +2.22 points across maps (10,000 resamples, NumPy seed 42). Differences in batch size, update frequency and simulation work limit attribution to sampling.
