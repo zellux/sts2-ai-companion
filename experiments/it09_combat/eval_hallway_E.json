@@ -1,0 +1,45 @@
+{
+ "cases": "experiments/it08_combat/harvest_dev_all.json",
+ "key": "normal",
+ "n": 2000,
+ "rows": {
+  "pure | experiments/stage7g_combat_package": {
+   "win": 0.966,
+   "groups": {
+    "HIVE/Monster": [
+     1932,
+     2000
+    ]
+   }
+  },
+  "pure | experiments/it09_combat/pkg_distill_E_seed_0": {
+   "win": 0.972,
+   "groups": {
+    "HIVE/Monster": [
+     1944,
+     2000
+    ]
+   },
+   "vs_first": {
+    "mean": 0.006,
+    "ci95_low": 0.002,
+    "ci95_high": 0.01,
+    "normal_ci95_low": 0.001849498279452696,
+    "normal_ci95_high": 0.010150501720547305,
+    "se": 0.002117602918646584,
+    "n": 2000
+   },
+   "groups_vs_first": {
+    "HIVE/Monster": {
+     "mean": 0.006,
+     "ci95_low": 0.002,
+     "ci95_high": 0.01,
+     "normal_ci95_low": 0.001849498279452696,
+     "normal_ci95_high": 0.010150501720547305,
+     "se": 0.002117602918646584,
+     "n": 2000
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "cases": "/tmp/it08doc/hallway.json",
+ "key": "act1_mon",
+ "n": 1453,
+ "rows": {
+  "pure | experiments/stage7g_combat_package": {
+   "win": 1.0,
+   "groups": {
+    "OVERGROWTH/Monster": [
+     1453,
+     1453
+    ]
+   }
+  },
+  "pure | experiments/it09_combat/pkg_distill_E_seed_0": {
+   "win": 1.0,
+   "groups": {
+    "OVERGROWTH/Monster": [
+     1453,
+     1453
+    ]
+   },
+   "vs_first": {
+    "mean": 0.0,
+    "ci95_low": 0.0,
+    "ci95_high": 0.0,
+    "normal_ci95_low": 0.0,
+    "normal_ci95_high": 0.0,
+    "se": 0.0,
+    "n": 1453
+   },
+   "groups_vs_first": {
+    "OVERGROWTH/Monster": {
+     "mean": 0.0,
+     "ci95_low": 0.0,
+     "ci95_high": 0.0,
+     "normal_ci95_low": 0.0,
+     "normal_ci95_high": 0.0,
+     "se": 0.0,
+     "n": 1453
+    }
+   }
+  }
+ }
+}

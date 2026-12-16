@@ -1,0 +1,32 @@
+{
+ "cases": "experiments/it09_data/harvest_dev.json",
+ "key": null,
+ "n": 1940,
+ "rows": {
+  "search | experiments/stage7g_combat_package": {
+   "win": 0.7731958762886598,
+   "groups": {
+    "GLORY/Boss": [
+     43,
+     261
+    ],
+    "GLORY/Elite": [
+     168,
+     211
+    ],
+    "HIVE/Boss": [
+     354,
+     482
+    ],
+    "HIVE/Elite": [
+     369,
+     393
+    ],
+    "OVERGROWTH/Boss": [
+     566,
+     593
+    ]
+   }
+  }
+ }
+}

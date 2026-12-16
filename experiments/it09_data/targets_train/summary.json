@@ -1,0 +1,44 @@
+{
+ "cases": 9634,
+ "decisions": 179136,
+ "searched": 152066,
+ "overrides": 16597,
+ "combat_pkg": "experiments/stage7g_combat_package",
+ "teacher": {
+  "top_b": 3,
+  "worlds": 6,
+  "rollout_depth": 18,
+  "budget_ms": "inf",
+  "conf_thresh": 0.9,
+  "prior_weight": 0.02,
+  "hp_penalty_coef": 0.0,
+  "search_all_from_act": null
+ },
+ "win_by_group": {
+  "GLORY/Boss": [
+   231,
+   1281,
+   0.18
+  ],
+  "GLORY/Elite": [
+   818,
+   998,
+   0.82
+  ],
+  "HIVE/Boss": [
+   1821,
+   2459,
+   0.741
+  ],
+  "HIVE/Elite": [
+   1805,
+   1936,
+   0.932
+  ],
+  "OVERGROWTH/Boss": [
+   2833,
+   2960,
+   0.957
+  ]
+ }
+}

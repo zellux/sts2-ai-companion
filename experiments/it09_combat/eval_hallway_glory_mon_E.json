@@ -1,0 +1,45 @@
+{
+ "cases": "/tmp/it08doc/hallway.json",
+ "key": "glory_mon",
+ "n": 1537,
+ "rows": {
+  "pure | experiments/stage7g_combat_package": {
+   "win": 0.9564085881587508,
+   "groups": {
+    "GLORY/Monster": [
+     1470,
+     1537
+    ]
+   }
+  },
+  "pure | experiments/it09_combat/pkg_distill_E_seed_0": {
+   "win": 0.9570592062459337,
+   "groups": {
+    "GLORY/Monster": [
+     1471,
+     1537
+    ]
+   },
+   "vs_first": {
+    "mean": 0.0006506180871828237,
+    "ci95_low": -0.0032530904359141183,
+    "ci95_high": 0.004554326610279766,
+    "normal_ci95_low": -0.0035800312360018925,
+    "normal_ci95_high": 0.00488126741036754,
+    "se": 0.0021584945526452637,
+    "n": 1537
+   },
+   "groups_vs_first": {
+    "GLORY/Monster": {
+     "mean": 0.0006506180871828237,
+     "ci95_low": -0.0032530904359141183,
+     "ci95_high": 0.004554326610279766,
+     "normal_ci95_low": -0.0035800312360018925,
+     "normal_ci95_high": 0.00488126741036754,
+     "se": 0.0021584945526452637,
+     "n": 1537
+    }
+   }
+  }
+ }
+}
