@@ -1,4 +1,4 @@
-"""Arm F measures full games while PPO sees only the prefix up to a frozen goal."""
+"""Arm F and F2 measure full games while PPO sees only the prefix up to a frozen goal."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
@@ -9,6 +9,39 @@ from .learning import Episode
 
 FIRST_FIGHT = 0
 VICTORY = -1
+BOSS_ACT1 = -101
+BOSS_ACT2 = -102
+
+
+def boss_goal(act: int) -> int:
+    if act == 1:
+        return BOSS_ACT1
+    if act == 2:
+        return BOSS_ACT2
+    if act == 3:
+        return VICTORY
+    raise ValueError(f"unsupported boss act: {act}")
+
+
+def boss_act(target: int) -> int | None:
+    if target == BOSS_ACT1:
+        return 1
+    if target == BOSS_ACT2:
+        return 2
+    if target == VICTORY:
+        return 3
+    return None
+
+
+def parse_target(spec: str) -> int:
+    key = spec.strip().lower()
+    named = {"first": FIRST_FIGHT, "boss1": BOSS_ACT1, "boss2": BOSS_ACT2, "victory": VICTORY}
+    if key in named:
+        return named[key]
+    value = int(key)
+    if value < 0 and value not in (VICTORY, BOSS_ACT1, BOSS_ACT2):
+        raise ValueError(f"invalid target code: {spec}")
+    return value
 
 
 @dataclass
@@ -40,10 +73,18 @@ class Progress:
             self.first_win = self.first_win or step
             self.cleared = max(self.cleared, before["total_floor"])
             if before["combat"]["room"] == "Boss":
-                self.passes.append(before["act_index"] + 1)
+                act = before["act_index"] + 1
+                if act not in self.passes:
+                    self.passes.append(act)
         if phase == "victory":
             self.victory_floor = floor
-        passed = target != VICTORY and self.first_win is not None and self.cleared >= target
+        act_goal = boss_act(target)
+        if target == VICTORY:
+            passed = False
+        elif act_goal is not None:
+            passed = act_goal in self.passes
+        else:
+            passed = self.first_win is not None and self.cleared >= target
         if self.hit is None and (passed or phase == "victory"):
             self.hit = step
 
@@ -67,6 +108,13 @@ class CurriculumEnv(FullRunEnv):
         return result
 
 
+def _victory_ceiling(records: list[Progress], victory_floor: int | None) -> int | None:
+    ceilings = [p.victory_floor for p in records if p.victory_floor is not None]
+    if victory_floor is not None:
+        ceilings.append(victory_floor)
+    return min(ceilings) if ceilings else None
+
+
 def next_target(records: list[Progress], victory_floor: int | None = None) -> int:
     # Lower median of floors actually passed. Move one floor beyond a saturated median.
     floors = [p.cleared if p.first_win is not None else 0 for p in records]
@@ -76,10 +124,92 @@ def next_target(records: list[Progress], victory_floor: int | None = None) -> in
     if sum(n >= floor for n in floors) * 10 >= 9 * len(floors):
         floor += 1
     # Only actual training victories establish a ceiling, never a nominal map length.
-    ceilings = [p.victory_floor for p in records if p.victory_floor is not None]
-    if victory_floor is not None:
-        ceilings.append(victory_floor)
-    return VICTORY if ceilings and floor >= min(ceilings) else floor
+    ceiling = _victory_ceiling(records, victory_floor)
+    return VICTORY if ceiling is not None and floor >= ceiling else floor
+
+
+def next_target_boss_gate(
+    records: list[Progress],
+    current_target: int,
+    victory_floor: int | None = None,
+    *,
+    boss_arrive_promote: float = 0.70,
+    boss_pass_promote: float = 0.20,
+    boss_exit: float = 0.50,
+    floor_promote: float = 0.75,
+    demote_below: float = 0.10,
+) -> int:
+    """Stateful floor curriculum with explicit Boss-kill gates and anti-rollback hysteresis."""
+    total = len(records)
+    if total == 0:
+        return current_target
+    floors = [p.cleared if p.first_win is not None else 0 for p in records]
+    med_floor = median_low(floors)
+    hit_rate = sum(p.hit is not None for p in records) / total
+    ceiling = _victory_ceiling(records, victory_floor)
+    arrive_rate = {act: sum(act in p.arrivals for p in records) / total for act in (1, 2, 3)}
+    pass_rate = {act: sum(act in p.passes for p in records) / total for act in (1, 2, 3)}
+
+    def cap_floor(floor: int) -> int:
+        if floor <= 0:
+            return FIRST_FIGHT
+        return VICTORY if ceiling is not None and floor >= ceiling else floor
+
+    def floor_from_median() -> int:
+        floor = med_floor
+        if not floor:
+            return FIRST_FIGHT
+        if sum(n >= floor for n in floors) / total >= floor_promote:
+            floor += 1
+        return cap_floor(floor)
+
+    def boss_ahead(act: int, target_floor: int) -> bool:
+        if target_floor <= 0:
+            return True
+        qualifying = [p for p in records if p.first_win is not None and p.cleared >= target_floor]
+        if not qualifying:
+            return pass_rate[act] < boss_exit
+        return any(act not in p.passes for p in qualifying)
+
+    cur_boss = boss_act(current_target)
+    if cur_boss is not None:
+        if current_target == VICTORY:
+            if hit_rate >= demote_below or arrive_rate[3] >= boss_exit:
+                return VICTORY
+            return floor_from_median()
+        # Explicit Act 1 or Act 2 Boss-kill gate.
+        if pass_rate[cur_boss] >= boss_exit:
+            for next_act in range(cur_boss + 1, 4):
+                if pass_rate[next_act] >= boss_exit:
+                    if next_act == 3:
+                        return VICTORY
+                    continue
+                if arrive_rate[next_act] >= boss_arrive_promote or pass_rate[next_act] >= boss_pass_promote:
+                    return boss_goal(next_act)
+                break
+            return floor_from_median()
+        if pass_rate[cur_boss] >= demote_below or arrive_rate[cur_boss] >= boss_exit:
+            return current_target
+        return floor_from_median()
+
+    # Ordinary floor (or first fight): check if the next unpassed Boss gate is ready.
+    allow_hysteresis = hit_rate >= demote_below
+    for act in (1, 2, 3):
+        if allow_hysteresis and not boss_ahead(act, current_target):
+            continue
+        if pass_rate[act] >= boss_exit:
+            continue
+        if arrive_rate[act] >= boss_arrive_promote or pass_rate[act] >= boss_pass_promote:
+            return boss_goal(act)
+        break
+
+    candidate = floor_from_median()
+    if current_target > 0 and candidate != VICTORY:
+        if hit_rate >= floor_promote:
+            candidate = cap_floor(max(candidate, current_target + 1))
+        elif allow_hysteresis:
+            candidate = cap_floor(max(candidate, current_target))
+    return candidate
 
 
 def training_prefix(run: Episode, progress: Progress) -> Episode:

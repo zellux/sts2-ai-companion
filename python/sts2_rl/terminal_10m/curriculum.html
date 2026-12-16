@@ -51,8 +51,8 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 </style>
 <div class="top">
   <div>
-    <small>IRONCLAD A0 · 随机初始化 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程</small>
-    <h1>F 组 · 自动楼层课程实时看板</h1>
+    <small id="subtitle">IRONCLAD A0 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程</small>
+    <h1 id="title">F 组 · 自动楼层课程实时看板</h1>
   </div>
   <div id="status"></div>
 </div>
@@ -64,14 +64,14 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     <span>1. 当前卡点进度放大</span>
     <span id="stage-badge"></span>
   </h2>
-  <div class="muted" style="font-size:13px;margin-bottom:6px">
-    只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。
+  <div class="muted" id="stage-desc" style="font-size:13px;margin-bottom:6px">
+    只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。
   </div>
   <div class="stats-strip" id="stage-stats"></div>
   <div class="legend">
     <span><i class="dot" style="background:var(--orange)"></i>单轮目标达成率</span>
     <span><i class="dot" style="background:var(--teal)"></i>5 轮移动平均</span>
-    <span><i class="dash" style="border-color:var(--red)"></i>90% 自动升级线</span>
+    <span><i class="dash" style="border-color:var(--red)"></i><span id="promote-legend">升级线</span></span>
     <span><i class="dash" style="border-color:#93a6a1"></i>50% 参考线</span>
   </div>
   <section class="scroll" id="bottleneck"></section>
@@ -80,7 +80,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 <article>
   <h2>
-    <span>2. 固定里程碑 · 一幕 Boss 到达 / 击败率</span>
+    <span>2. 固定里程碑 · Boss 到达 / 击败率</span>
     <span id="boss-badges"></span>
   </h2>
   <div class="muted" style="font-size:13px;margin-bottom:6px">
@@ -89,7 +89,8 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
   <div class="legend">
     <span><i class="dot" style="background:var(--teal)"></i>一幕 Boss 到达率 (%)</span>
     <span><i class="dot" style="background:var(--orange)"></i>一幕 Boss 击败率 (%)</span>
-    <span><i class="dot" style="background:var(--blue)"></i>见一幕 Boss 后胜率 (击败/到达 %)</span>
+    <span><i class="dot" style="background:var(--blue)"></i>二幕 Boss 到达率 (%)</span>
+    <span><i class="dot" style="background:var(--purple)"></i>二幕 Boss 击败率 (%)</span>
     <span><i class="dash" style="border-color:var(--teal)"></i>粗线为 5 轮移动平均</span>
   </div>
   <section class="scroll" id="boss-chart"></section>
@@ -170,13 +171,33 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 <script>
 const data = __DATA__;
+const cfg = data.config || {};
+const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 const el = id => document.getElementById(id);
-const label = t => t === 0 ? '赢首战' : t === -1 ? '三幕通关' : '通过第 ' + t + ' 层';
-const shortLabel = t => t === 0 ? '首战' : t === -1 ? '通关' : 'F' + t;
+const label = t => t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关' : '通过第 ' + t + ' 层';
+const shortLabel = t => t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
 const pct = (a, b) => b ? (100 * a / b) : 0;
 const fmtPct = v => v.toFixed(1) + '%';
 const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
+
+function promoteRule(target) {
+  if (target === -1) return { pct: null, text: '最终目标（三幕通关）' };
+  if (target === -101 || target === -102) {
+    const p = Math.round(100 * (cfg.boss_exit ?? 0.50));
+    return { pct: p, text: p + '% Boss 出关线' };
+  }
+  const p = Math.round(100 * (isF2 ? (cfg.floor_promote ?? 0.75) : 0.90));
+  return { pct: p, text: p + '% 自动升级线' };
+}
+
+if (isF2) {
+  document.title = 'F2 组 · Boss 关卡 + 滞后课程实时看板';
+  el('title').textContent = 'F2 组 · Boss 关卡 + 滞后课程实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · PPO + KL · Boss 门槛切入 + 防回退滞后';
+} else {
+  el('subtitle').textContent = 'IRONCLAD A0 · 随机初始化 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程';
+}
 
 function movingAvg(series, win) {
   return series.map((pt, idx) => {
@@ -214,7 +235,8 @@ if (last && first && curStage) {
   const recent5 = avg(curRates.slice(-5));
   const early5 = avg(curRates.slice(0, Math.min(5, curRates.length)));
   const trendDelta = recent5 - early5;
-  const gap90 = Math.max(0, 90 - recent5);
+  const rule = promoteRule(curStage.target);
+  const gapPromote = rule.pct === null ? 0 : Math.max(0, rule.pct - recent5);
   const floorDelta = last.mean_cleared - first.mean_cleared;
   const totA1P = rows.reduce((s, r) => s + r.boss_passes[0], 0);
   const totA2A = rows.reduce((s, r) => s + r.boss_arrivals[1], 0);
@@ -222,20 +244,26 @@ if (last && first && curStage) {
   const totA3A = rows.reduce((s, r) => s + r.boss_arrivals[2], 0);
   const totWin = rows.reduce((s, r) => s + r.wins, 0);
 
+  el('promote-legend').textContent = rule.text;
+  el('stage-desc').innerHTML = isF2
+    ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
+    : '只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。';
+
   el('kpis').innerHTML = [
     '<div class="kpi"><div class="label">当前卡点课程目标</div>' +
       '<div class="val">' + label(data.target) + '</div>' +
       '<div class="sub">当前阶段已连续 <b>' + curStage.rows.length + ' 轮</b>（R' + curStage.rows[0].round + '→R' + last.round + '）</div>' +
-      '<div class="bar"><i style="width:' + Math.min(100, recent5).toFixed(1) + '%"></i><span class="mark" style="left:90%" title="90% 自动升级线"></span></div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, recent5).toFixed(1) + '%"></i>' +
+      (rule.pct !== null ? '<span class="mark" style="left:' + rule.pct + '%" title="' + rule.text + '"></span>' : '') + '</div>' +
     '</div>',
     '<div class="kpi"><div class="label">当前目标达成率（最新 / 近5轮均）</div>' +
       '<div class="val">' + fmtPct(curLast) + ' <span style="font-size:15px;color:var(--muted)">/ ' + fmtPct(recent5) + '</span></div>' +
       '<div class="sub">本阶段首轮 ' + fmtPct(curFirst) + ' · 峰值 ' + fmtPct(curMax) + ' · ' +
-        (gap90 > 0 ? '近5轮距 90% 升级线差 <b>' + gap90.toFixed(1) + 'pp</b>' : '<b style="color:var(--teal)">已达 90% 升级线</b>') + '</div>' +
+        (rule.pct === null ? '终局通关冲刺中' : (gapPromote > 0 ? '近5轮距 ' + rule.pct + '% 升级线差 <b>' + gapPromote.toFixed(1) + 'pp</b>' : '<b style="color:var(--teal)">已达 ' + rule.pct + '% 升级线</b>')) + '</div>' +
     '</div>',
-    '<div class="kpi"><div class="label">平均通过楼层（对比第 1 轮未训练）</div>' +
-      '<div class="val">' + last.mean_cleared.toFixed(2) + ' 层 <span class="pill up">+' + floorDelta.toFixed(2) + '</span></div>' +
-      '<div class="sub">最新中位到达/通过 <b>' + last.median_reached + ' / ' + last.median_cleared + '</b> · 第1轮基线 ' + first.mean_cleared.toFixed(2) + ' (' + first.median_reached + '/' + first.median_cleared + ')</div>' +
+    '<div class="kpi"><div class="label">平均通过楼层（对比第 1 轮起点）</div>' +
+      '<div class="val">' + last.mean_cleared.toFixed(2) + ' 层 <span class="pill ' + (floorDelta >= 0 ? 'up' : 'down') + '">' + (floorDelta >= 0 ? '+' : '') + floorDelta.toFixed(2) + '</span></div>' +
+      '<div class="sub">最新中位到达/通过 <b>' + last.median_reached + ' / ' + last.median_cleared + '</b> · 第1轮起点 ' + first.mean_cleared.toFixed(2) + ' (' + first.median_reached + '/' + first.median_cleared + ')</div>' +
     '</div>',
     '<div class="kpi"><div class="label">固定里程碑 · Boss 进度</div>' +
       '<div class="val">一幕 ' + last.boss_arrivals[0] + ' 到 / ' + last.boss_passes[0] + ' 过</div>' +
@@ -252,12 +280,12 @@ if (last && first && curStage) {
     '<span>最新一轮 R' + last.round + '：<b>' + last.hits + '/' + last.size + ' (' + fmtPct(curLast) + ')</b></span>' +
     '<span>近 5 轮均值：<b>' + fmtPct(recent5) + '</b></span>' +
     '<span>本阶段最高：<b>' + fmtPct(curMax) + '</b></span>' +
-    '<span>90% 升级门槛：<b>' + Math.ceil(0.9 * last.size) + '/' + last.size + '</b></span>';
+    (rule.pct !== null ? '<span>升级门槛 (' + rule.pct + '%)：<b>' + Math.ceil(rule.pct / 100 * last.size) + '/' + last.size + '</b></span>' : '');
 
   el('boss-badges').innerHTML =
-    '<span class="pill">R' + last.round + ' 一幕到达 ' + fmtPct(pct(last.boss_arrivals[0], last.size)) + '</span>' +
-    '<span class="pill warn">一幕击败 ' + fmtPct(pct(last.boss_passes[0], last.size)) + '</span>' +
-    '<span class="pill shift">见Boss胜率 ' + (last.boss_arrivals[0] ? fmtPct(pct(last.boss_passes[0], last.boss_arrivals[0])) : '—') + '</span>';
+    '<span class="pill">R' + last.round + ' 一幕过 ' + fmtPct(pct(last.boss_passes[0], last.size)) + ' (' + last.boss_passes[0] + '/' + last.boss_arrivals[0] + ')</span>' +
+    '<span class="pill shift">二幕 ' + last.boss_arrivals[1] + '到/' + last.boss_passes[1] + '过</span>' +
+    '<span class="pill warn">三幕到 ' + last.boss_arrivals[2] + ' · Win ' + last.wins + '</span>';
 
   // Stage history pills
   el('stages').innerHTML = stages.map((st, idx) => {
@@ -363,32 +391,34 @@ if (curStage) {
   const bRows = curStage.rows;
   const raw = bRows.map(r => pct(r.hits, r.size));
   const ma5 = movingAvg(raw, 5);
-  const lo = Math.max(0, Math.floor((Math.min(...raw, 50) - 8) / 10) * 10);
-  const hi = 100;
+  const rule = promoteRule(curStage.target);
+  const lo = Math.max(0, Math.floor((Math.min(...raw, rule.pct ?? 50) - 10) / 10) * 10);
+  const hi = Math.min(100, Math.max(rule.pct ? rule.pct + 10 : 100, Math.ceil((Math.max(...raw) + 8) / 10) * 10));
+  const hLines = [{ y: 50, color: '#93a6a1', label: '50%' }];
+  if (rule.pct !== null && rule.pct !== 50) hLines.unshift({ y: rule.pct, color: '#b43636', label: rule.text });
+  else if (rule.pct === 50) hLines[0] = { y: 50, color: '#b43636', label: rule.text };
   makePlot('bottleneck', bRows, {
     width: 1060, height: 245, minY: lo, maxY: hi, unit: '%',
-    yTicks: [lo, Math.round((lo + hi) / 2), 90, 100].filter((v, i, a) => v >= lo && a.indexOf(v) === i).sort((a, b) => a - b),
-    hLines: [
-      { y: 90, color: '#b43636', label: '90% 饱和自动升级线' },
-      { y: 50, color: '#93a6a1', label: '50%' }
-    ],
+    yTicks: [lo, Math.round((lo + hi) / 2), ...(rule.pct ? [rule.pct] : []), hi].filter((v, i, a) => v >= lo && v <= hi && a.indexOf(v) === i).sort((a, b) => a - b),
+    hLines,
     series: [
       { name: '单轮达成率', values: raw, color: '#b8551f', width: 1.7, opacity: 0.72, r: 3.5,
-        tip: (r, v) => 'R' + r.round + ' (' + label(r.target) + ') · 达成 ' + r.hits + '/' + r.size + ' (' + v.toFixed(1) + '%) · 一幕Boss过 ' + r.boss_passes[0] },
+        tip: (r, v) => 'R' + r.round + ' (' + label(r.target) + ') · 达成 ' + r.hits + '/' + r.size + ' (' + v.toFixed(1) + '%) · 一幕过 ' + r.boss_passes[0] + ' · 二幕过 ' + r.boss_passes[1] },
       { name: '5轮移动平均', values: ma5, color: '#12786a', width: 3, dots: false }
     ]
   });
 }
 
-// 2. Fixed milestone: Act 1 Boss arrival / pass / conditional win rate
+// 2. Fixed milestone: Act 1 & Act 2 Boss arrival / pass rates
 if (rows.length) {
   const a1Arr = rows.map(r => pct(r.boss_arrivals[0], r.size));
   const a1Pass = rows.map(r => pct(r.boss_passes[0], r.size));
-  const a1Cond = rows.map(r => r.boss_arrivals[0] >= 5 ? pct(r.boss_passes[0], r.boss_arrivals[0]) : null);
+  const a2Arr = rows.map(r => pct(r.boss_arrivals[1], r.size));
+  const a2Pass = rows.map(r => pct(r.boss_passes[1], r.size));
   makePlot('boss-chart', rows, {
     width: 1060, height: 245, minY: 0, maxY: 100, unit: '%',
     yTicks: [0, 25, 50, 75, 100],
-    hLines: [{ y: 50, color: '#cad5d1', label: '50%' }],
+    hLines: [{ y: 50, color: '#cad5d1', label: '50% Boss 出关线' }],
     series: [
       { name: '一幕Boss到达(单轮)', values: a1Arr, color: '#12786a', width: 1.2, opacity: 0.35, r: 2.3,
         tip: (r, v) => 'R' + r.round + ' · 一幕Boss到达 ' + r.boss_arrivals[0] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
@@ -396,9 +426,12 @@ if (rows.length) {
       { name: '一幕Boss击败(单轮)', values: a1Pass, color: '#b8551f', width: 1.2, opacity: 0.35, r: 2.3,
         tip: (r, v) => 'R' + r.round + ' · 一幕Boss击败 ' + r.boss_passes[0] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
       { name: '一幕Boss击败(5轮均)', values: movingAvg(a1Pass, 5), color: '#b8551f', width: 2.8, dots: false },
-      { name: '见一幕Boss后胜率(5轮均)', values: movingAvg(a1Cond, 5), color: '#285f99', width: 2.2, dash: '5 3', dots: false },
-      { name: '见一幕Boss后胜率', values: a1Cond, color: '#285f99', width: 0, opacity: 0.55, r: 2.4,
-        tip: (r, v) => 'R' + r.round + ' · 见一幕Boss胜率 ' + r.boss_passes[0] + '/' + r.boss_arrivals[0] + ' (' + v.toFixed(1) + '%)' }
+      { name: '二幕Boss到达(单轮)', values: a2Arr, color: '#285f99', width: 1.1, opacity: 0.35, r: 2.1,
+        tip: (r, v) => 'R' + r.round + ' · 二幕Boss到达 ' + r.boss_arrivals[1] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
+      { name: '二幕Boss到达(5轮均)', values: movingAvg(a2Arr, 5), color: '#285f99', width: 2.4, dots: false },
+      { name: '二幕Boss击败(单轮)', values: a2Pass, color: '#73428f', width: 1.1, opacity: 0.35, r: 2.1,
+        tip: (r, v) => 'R' + r.round + ' · 二幕Boss击败 ' + r.boss_passes[1] + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
+      { name: '二幕Boss击败(5轮均)', values: movingAvg(a2Pass, 5), color: '#73428f', width: 2.4, dots: false }
     ]
   });
 }
@@ -409,10 +442,11 @@ if (rows.length) {
   rows.forEach((r, i) => {
     if (i === 0 || r.target !== rows[i - 1].target) switches.push({ i, label: shortLabel(r.target) });
   });
+  const flProm = Math.round(100 * (isF2 ? (cfg.floor_promote ?? 0.75) : 0.90));
   makePlot('rates', rows, {
     width: 540, height: 225, minY: 0, maxY: 100, unit: '%', maxXTicks: 8,
-    yTicks: [0, 25, 50, 75, 90, 100],
-    hLines: [{ y: 90, color: '#b43636', label: '90%' }],
+    yTicks: [0, 25, 50, flProm, 100].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b),
+    hLines: [{ y: flProm, color: '#b43636', label: flProm + '%' }],
     vLines: switches,
     series: [
       { name: '首战胜率', values: rows.map(r => pct(r.first_wins, r.size)), color: '#88b8af', width: 1.5, r: 2,
@@ -492,8 +526,8 @@ function renderTable() {
     if (r.round === 1) tr.className = 'baseline';
     else if (shifted) tr.className = 'shifted';
     const cells = [
-      'R' + r.round + (r.round === 1 ? ' (基线)' : ''),
-      label(r.target) + (shifted && r.round > 1 ? ((r.target === -1 || (prev && prev.target !== -1 && r.target > prev.target)) ? ' ↑' : ' ↓') : ''),
+      'R' + r.round + (r.round === 1 ? ' (起点)' : ''),
+      label(r.target) + (shifted && r.round > 1 ? ' •' : ''),
       r.hits + '/' + r.size + ' (' + pct(r.hits, r.size).toFixed(1) + '%)',
       r.first_wins,
       r.median_reached + ' / ' + r.median_cleared,

@@ -1,7 +1,17 @@
 from collections import Counter
 import unittest
 
-from .curriculum import Progress, next_target, training_prefix
+from .curriculum import (
+    BOSS_ACT1,
+    BOSS_ACT2,
+    FIRST_FIGHT,
+    VICTORY,
+    Progress,
+    next_target,
+    next_target_boss_gate,
+    parse_target,
+    training_prefix,
+)
 from .env import Transition
 from .learning import Episode, Choice, TrainingBatch, episode_returns
 
@@ -64,6 +74,92 @@ class CurriculumTests(unittest.TestCase):
         q = Progress(first_win=1)
         q.observe(state("combat", 48, "Boss", 2), event("victory", 48), 5, 51)
         self.assertEqual((q.hit, q.passes), (5, [3]))
+
+    def test_boss_kill_goal_requires_actual_defeat(self):
+        p = Progress(first_win=1, cleared=15)
+        p.observe(state("map", 16), event("combat", 17, "Boss", 0), 2, BOSS_ACT1)
+        self.assertEqual((p.arrivals, p.cleared, p.hit), ([1], 16, None))
+        p.observe(state("combat", 17, "Boss", 0), event("game_over", 17, "Boss", 0), 3, BOSS_ACT1)
+        self.assertIsNone(p.hit)
+        self.assertEqual(p.passes, [])
+
+        w = Progress(first_win=1, cleared=15)
+        w.observe(state("map", 16), event("combat", 17, "Boss", 0), 2, BOSS_ACT1)
+        self.assertIsNone(w.hit)
+        w.observe(state("combat", 17, "Boss", 0), event("rewards", 17), 3, BOSS_ACT1)
+        self.assertEqual((w.passes, w.hit), ([1], 3))
+        # Later loss in Act 2 never cancels the recorded Boss kill hit.
+        w.observe(state("combat", 21, "Monster", 1), event("game_over", 21, "Monster", 1), 5, BOSS_ACT1)
+        self.assertEqual(w.hit, 3)
+
+        b2 = Progress(first_win=1, cleared=31, arrivals=[1], passes=[1])
+        b2.observe(state("map", 32, act=1), event("combat", 33, "Boss", 1), 2, BOSS_ACT2)
+        self.assertIsNone(b2.hit)
+        b2.observe(state("combat", 33, "Boss", 1), event("rewards", 33, "Monster", 1), 4, BOSS_ACT2)
+        self.assertEqual((b2.passes, b2.hit), ([1, 2], 4))
+
+    def test_boss_gate_promotion_hysteresis_and_graduation(self):
+        def make(cleared, arrivals=(), passes=(), hit=1):
+            return Progress(
+                first_win=1 if cleared >= 1 else None,
+                cleared=cleared,
+                arrivals=list(arrivals),
+                passes=list(passes),
+                hit=hit,
+            )
+
+        # Arm F Round 95 shape: 82% arrive at A1 Boss, 30% beat it, median is 16 -> promote to BOSS_ACT1.
+        r95 = ([make(12, hit=None)] * 18 + [make(16, [1], [], hit=1)] * 52 +
+               [make(22, [1], [1], hit=1)] * 30)
+        self.assertEqual(next_target_boss_gate(r95, 16), BOSS_ACT1)
+
+        # Stay on BOSS_ACT1 while kill rate is 30% (do NOT fall back to median 16).
+        boss_mid = ([make(12, hit=None)] * 18 + [make(16, [1], [], hit=None)] * 52 +
+                    [make(22, [1], [1], hit=1)] * 30)
+        self.assertEqual(next_target_boss_gate(boss_mid, BOSS_ACT1), BOSS_ACT1)
+
+        # Stay on BOSS_ACT1 even if kill rate is 5% as long as arrival >= 50%.
+        boss_early = ([make(12, hit=None)] * 40 + [make(16, [1], [], hit=None)] * 55 +
+                      [make(22, [1], [1], hit=1)] * 5)
+        self.assertEqual(next_target_boss_gate(boss_early, BOSS_ACT1), BOSS_ACT1)
+
+        # Demote from BOSS_ACT1 only when both kill < 10% and arrival < 50%.
+        boss_collapsed = ([make(8, hit=None)] * 40 + [make(10, hit=None)] * 20 +
+                          [make(16, [1], [], hit=None)] * 35 + [make(21, [1], [1], hit=1)] * 5)
+        self.assertEqual(next_target_boss_gate(boss_collapsed, BOSS_ACT1), 10)
+
+        # Graduate BOSS_ACT1 once >= 50% beat Act 1 Boss -> move to Act 2 median floor.
+        grad_a1 = ([make(16, [1], [], hit=None)] * 48 + [make(22, [1], [1], hit=1)] * 52)
+        self.assertEqual(next_target_boss_gate(grad_a1, BOSS_ACT1), 22)
+
+        # Anti-regression in Act 2: A1 pass dips to 45%, hit_rate on floor 22 is 35% (>=10%) -> stay at 22.
+        a2_dip = ([make(16, [1], [], hit=None)] * 55 + [make(20, [1], [1], hit=None)] * 10 +
+                  [make(24, [1], [1], hit=1)] * 35)
+        self.assertEqual(next_target_boss_gate(a2_dip, 22), 22)
+
+        # Act 2 Boss gate triggers at >= 70% arrival or >= 20% pass, then graduates to Act 3 / VICTORY.
+        a2_gate = ([make(25, [1], [1], hit=None)] * 25 + [make(32, [1, 2], [1], hit=1)] * 55 +
+                   [make(38, [1, 2], [1, 2], hit=1)] * 20)
+        self.assertEqual(next_target_boss_gate(a2_gate, 32), BOSS_ACT2)
+        a3_gate = ([make(40, [1, 2], [1, 2], hit=None)] * 28 + [make(47, [1, 2, 3], [1, 2], hit=1)] * 72)
+        self.assertEqual(next_target_boss_gate(a3_gate, 45), VICTORY)
+
+        # Ordinary floor promotes at 75% and holds via hysteresis when 10% <= hit_rate < 75%.
+        fl_hold = [make(6, hit=None)] * 60 + [make(8, hit=1)] * 40
+        self.assertEqual(next_target_boss_gate(fl_hold, 8), 8)
+        fl_up = [make(6, hit=None)] * 25 + [make(8, hit=1)] * 75
+        self.assertEqual(next_target_boss_gate(fl_up, 8), 9)
+
+    def test_parse_target_and_arm_f_config_compat(self):
+        from .train_curriculum import CONFIG, build_config
+        self.assertEqual(parse_target("first"), FIRST_FIGHT)
+        self.assertEqual(parse_target("boss1"), BOSS_ACT1)
+        self.assertEqual(parse_target("boss2"), BOSS_ACT2)
+        self.assertEqual(parse_target("victory"), VICTORY)
+        self.assertEqual(parse_target("16"), 16)
+        with self.assertRaises(ValueError):
+            parse_target("-5")
+        self.assertEqual(build_config(), CONFIG)
 
     def test_median_and_saturation(self):
         def choose(values):
