@@ -257,7 +257,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 - **140-Seed 6-Arm Ablation ([`experiments/stage4_fullrun/summary.md`](../experiments/stage4_fullrun/summary.md))**:
   - `Random Combat`: `0.0%` | `Heuristic Combat`: `7.1%` | `Stage2 PPO sparse`: `19.3%`
   - `Stage2 PPO sparse + Potion Conservation`: `25.7%` | `Stage2 PPO hp_penalty (s2)`: `25.7%`
-  - **`Stage2 PPO hp_penalty (s2) + Potion Conservation`**: **`35.7%`** (`50/140`, `+28.6%` vs Heuristic, `+16.4%` vs naive `sparse` PPO, Boss reach `70.7%`, Boss conversion `50.5%`, exported to [`experiments/stage4_combat_package/`](../experiments/stage4_combat_package/) at `0.210 ms` P95).
+  - **`Stage2 PPO hp_penalty (s2) + Potion Conservation`**: **`35.7%`** (`50/140`, `+28.6%` vs Heuristic, `+16.4%` vs naive `sparse` PPO, Boss reach `70.7%`, Boss win rate `50.5%`, exported to [`experiments/stage4_combat_package/`](../experiments/stage4_combat_package/) at `0.210 ms` P95).
 
 ---
 
@@ -267,7 +267,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 - **Network ([`python/sts2_rl/stage5/model.py`](../python/sts2_rl/stage5/model.py))**: `MacroCandidateActorCritic` (`195,618` params) — Card/Relic/Potion embeddings, DeepSets relic/potion pooling, 135-dim run summary (including visible Act Boss one-hot & deck composition), and Cross-Candidate Context; passed all 6 invariance checks.
 - **Progressive Tiers + BC vs Scratch PPO Ablation (140 blind seeds, [`experiments/stage5_macro/summary.md`](../experiments/stage5_macro/summary.md))**:
   - Stage 4 Heuristic Macro: `35.7%` → Tier 1 (`rewards` BC+PPO): `36.4%` → Tier 2 (`+map/rest` BC+PPO): `41.4%` → Tier 3 Full Macro (`BC+PPO s0/s1`): `63.6% / 68.6%`
-  - **Tier 3 Full Macro (`Scratch PPO`)**: **`77.1%`** (`108/140`, **`+41.4%` CI `[+31.4%, +51.4%]`**, avg floor `16.69`, Boss reach `93.6%`, Boss conversion `82.4%`, unseen `VANTOM_BOSS` conversion **`88.4%`**).
+  - **Tier 3 Full Macro (`Scratch PPO`)**: **`77.1%`** (`108/140`, **`+41.4%` CI `[+31.4%, +51.4%]`**, avg floor `16.69`, Boss reach `93.6%`, Boss win rate `82.4%`, unseen `VANTOM_BOSS` win rate **`88.4%`**).
 - **Behavioral Audit & BC Warm-Start Lesson**: Pure Scratch PPO beat BC+PPO (and avoided a `SMITH ↔ CancelSelect` loop seen in BC+PPO s1) because smooth floor-progress shaping let Scratch PPO discover aggressive shop potion stocking (`6 → 68`, `11×`, entering Boss at `76.0 HP + 2.11` potions) and lean ~16-card decks without heuristic bias. Exported to [`experiments/stage5_macro_package/`](../experiments/stage5_macro_package/) (`784 KB`, `120/120` Top-3 parity, `0.124 ms` P95).
 - **Honest Capability Boundaries**: `?` Events are not yet semantically encoded (index-only statistical avoidance); no multi-turn combat lookahead yet; macro trained only for Act 1; live Avalonia overlay currently serves combat ONNX only.
 

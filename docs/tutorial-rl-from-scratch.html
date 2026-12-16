@@ -3734,7 +3734,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
           <h4>为什么单场 90% 胜率的模型直接进整局只有 19.3%？</h4>
           <ul>
             <li><strong>差距 1 · 血量会跨战斗继承（<code>hp_penalty</code> 反超 <code>sparse</code>）</strong>：单场评测里 <code>sparse</code> 略赢 <code>dev</code>，但它每局掉 21 血；放进 17 层连战后，<strong>掉血惩罚训练出的 <code>hp_penalty</code> 策略</strong>直接让整局通关率从 <code>19.3% → 25.7%</code>（<strong>+6.4%</strong>），进 Boss 血量多出近 4 点！</li>
-            <li><strong>差距 2 · 单场 AI 以为每场都是最后一战（<code>Potion Conservation</code>）</strong>：单场策略一拿到药水就在普通小怪房喝光（进 Boss 仅剩 <code>0.62</code> 瓶）。仅在安全普通房（HP &gt; 35 且无致死风险）屏蔽药水动作、把药水留给精英和 Boss，通关率立刻再暴涨 <strong>+10.0%</strong>（<code>25.7% → 35.7%</code>），Boss 转化率突破 <strong>50.5%</strong>！</li>
+            <li><strong>差距 2 · 单场 AI 以为每场都是最后一战（<code>Potion Conservation</code>）</strong>：单场策略一拿到药水就在普通小怪房喝光（进 Boss 仅剩 <code>0.62</code> 瓶）。仅在安全普通房（HP &gt; 35 且无致死风险）屏蔽药水动作、把药水留给精英和 Boss，通关率立刻再暴涨 <strong>+10.0%</strong>（<code>25.7% → 35.7%</code>），Boss 胜率达到 <strong>50.5%</strong>！</li>
             <li><strong>ONNX 极速化（14× 加速）</strong>：把整局冠军模型 <code>stage2_ppo_hp_penalty/seed_2/best.pt</code> 导出至 <code>experiments/stage4_combat_package/</code>（Top-3 100% 对齐，P95 <code>0.210 ms</code>），跑完 140 整局仅需 <strong>2.2 秒</strong>，为 Stage 5 宏观 RL 铺平极速采样通道。</li>
           </ul>
         </div>
@@ -3797,7 +3797,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>战斗策略（同规则宏观 · 140 盲测种子）</th><th class="num">Act 1 通关率</th><th class="num">均层</th><th class="num">进 Boss 率</th><th class="num">Boss 转化率</th><th class="num">进 Boss 血量</th><th class="num">进 Boss 药水</th><th class="num">耗药（小怪/精+B）</th></tr>
+            <tr><th>战斗策略（同规则宏观 · 140 盲测种子）</th><th class="num">Act 1 通关率</th><th class="num">均层</th><th class="num">进 Boss 率</th><th class="num">Boss 胜率</th><th class="num">进 Boss 血量</th><th class="num">进 Boss 药水</th><th class="num">耗药（小怪/精+B）</th></tr>
           </thead>
           <tbody>
             <tr><td>Random Combat</td><td class="num">0.0% (0/140)</td><td class="num">5.04</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0</td><td class="num">0.00</td><td class="num">1.10 / 0.03</td></tr>
@@ -3815,7 +3815,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
         <ul>
           <li><strong>vs Stage2 规则战斗基线</strong>：第一幕通关率从 <code>7.1% → 35.7%</code>（<strong>5× 提升</strong>），配对差值 <strong><code>+28.6%</code></strong>，95% CI <code>[+20.7%, +35.7%]</code>。</li>
           <li><strong>vs 朴素单场 <code>sparse</code> PPO</strong>：仅靠「省血奖励选择 + 跨战斗药水保留」两项跨战斗桥接，通关率几乎翻倍（<code>19.3% → 35.7%</code>），配对差值 <strong><code>+16.4%</code></strong>，95% CI <code>[+8.6%, +24.3%]</code>。</li>
-          <li><strong>三大第一幕 Boss 转化率</strong>：<code>THE_KIN_BOSS</code> <strong>57.6%</strong>（19/33）、<code>CEREMONIAL_BEAST_BOSS</code> <strong>53.3%</strong>（16/30）、连训练期从未见过的 <code>VANTOM_BOSS</code> 也达到 <strong>41.7%</strong>（15/36）！</li>
+          <li><strong>三大第一幕 Boss 胜率</strong>：<code>THE_KIN_BOSS</code> <strong>57.6%</strong>（19/33）、<code>CEREMONIAL_BEAST_BOSS</code> <strong>53.3%</strong>（16/30）、连训练期从未见过的 <code>VANTOM_BOSS</code> 也达到 <strong>41.7%</strong>（15/36）！</li>
         </ul>
       </div>
 
@@ -3867,7 +3867,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           <h4>Two Orthogonal Fixes Double Act 1 Clear Rate (19.3% → 35.7%)</h4>
           <ul>
             <li><strong>Insight 1 — HP Carries Across Fights (<code>hp_penalty</code> beats <code>sparse</code> by +6.4%):</strong> While <code>sparse</code> slightly edged <code>dev</code> in single fights, it bled ~21 HP/fight. Across 17 consecutive floors, <code>hp_penalty</code> lifts Act 1 clears from <code>19.3% → 25.7%</code> and enters the Boss with +3.9 more HP.</li>
-            <li><strong>Insight 2 — Cross-Combat <code>Potion Conservation</code> (+10.0% more!):</strong> Single-fight agents assume every fight is their last and burn potions on Floor 3 Monsters (entering Boss with <code>0.62</code> potions). Masking potions in safe normal rooms (HP &gt; 35 &amp; non-lethal incoming) jumps potions at Boss to <code>1.08</code> and lifts Act 1 clear rate from <code>25.7% → 35.7%</code> (Boss conversion <strong>50.5%</strong>)!</li>
+            <li><strong>Insight 2 — Cross-Combat <code>Potion Conservation</code> (+10.0% more!):</strong> Single-fight agents assume every fight is their last and burn potions on Floor 3 Monsters (entering Boss with <code>0.62</code> potions). Masking potions in safe normal rooms (HP &gt; 35 &amp; non-lethal incoming) jumps potions at Boss to <code>1.08</code> and lifts Act 1 clear rate from <code>25.7% → 35.7%</code> (Boss win rate <strong>50.5%</strong>)!</li>
             <li><strong>14× Faster ONNX Package:</strong> Exported <code>stage2_ppo_hp_penalty/seed_2/best.pt</code> to <code>experiments/stage4_combat_package/</code> (100% Top-3 parity, P95 <code>0.210 ms</code>) — 140 full runs now finish in <strong>2.2 seconds</strong>, unlocking fast Stage 5 Macro RL training.</li>
           </ul>
         </div>
@@ -3926,7 +3926,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Combat Policy (Same Macro Heuristic · 140 Seeds)</th><th class="num">Act 1 Clear</th><th class="num">Avg Flr</th><th class="num">Boss Reach</th><th class="num">Boss Conv</th><th class="num">HP @ Boss</th><th class="num">Pot @ Boss</th><th class="num">Pot (Mon/E+B)</th></tr>
+            <tr><th>Combat Policy (Same Macro Heuristic · 140 Seeds)</th><th class="num">Act 1 Clear</th><th class="num">Avg Flr</th><th class="num">Boss Reach</th><th class="num">Boss Win Rate</th><th class="num">HP @ Boss</th><th class="num">Pot @ Boss</th><th class="num">Pot (Mon/E+B)</th></tr>
           </thead>
           <tbody>
             <tr><td>Random Combat</td><td class="num">0.0% (0/140)</td><td class="num">5.04</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num">0.0</td><td class="num">0.00</td><td class="num">1.10 / 0.03</td></tr>
@@ -3992,7 +3992,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>宏观策略（同冻结战斗 ONNX · 140 盲测种子）</th><th class="num">Act 1 通关</th><th>Δ vs 规则宏观 (95% CI)</th><th class="num">均层</th><th class="num">进 Boss</th><th class="num">Boss 转化</th><th class="num">均精英</th><th class="num">选牌跳过</th><th class="num">营火回血</th></tr>
+            <tr><th>宏观策略（同冻结战斗 ONNX · 140 盲测种子）</th><th class="num">Act 1 通关</th><th>Δ vs 规则宏观 (95% CI)</th><th class="num">均层</th><th class="num">进 Boss</th><th class="num">Boss 胜率</th><th class="num">均精英</th><th class="num">选牌跳过</th><th class="num">营火回血</th></tr>
           </thead>
           <tbody>
             <tr><td>Stage 4 规则宏观基线 (<code>HeuristicMacroPolicy</code>)</td><td class="num">35.7% (50/140)</td><td>Baseline</td><td class="num">14.73</td><td class="num">70.7%</td><td class="num">50.5%</td><td class="num">0.93</td><td class="num">2.5%</td><td class="num">69.3%</td></tr>
@@ -4006,7 +4006,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
 
       <p>
-        按三大第一幕 Boss 拆解，<code>Scratch PPO</code> 全线大胜：<code>CEREMONIAL_BEAST_BOSS</code> 转化率 <code>53.3% → 79.5%</code>、<code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>，连 Stage 2 训练期从未见过的 <strong><code>VANTOM_BOSS</code> 转化率都从 <code>41.7%</code> 飙升至 <code>88.4%</code>（38/43）</strong>！
+        按三大第一幕 Boss 拆解，<code>Scratch PPO</code> 全线大胜：<code>CEREMONIAL_BEAST_BOSS</code> 胜率 <code>53.3% → 79.5%</code>、<code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>，连 Stage 2 训练期从未见过的 <strong><code>VANTOM_BOSS</code> 胜率都从 <code>41.7%</code> 飙升至 <code>88.4%</code>（38/43）</strong>！
       </p>
 
       <hr class="ornament" />
@@ -4017,7 +4017,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </p>
 
       <ul>
-        <li><strong>杀手锏 1 · 商店狂囤药水喂给 Boss 战（购药数 <code>6 → 68</code>，暴涨 11 倍！）</strong>：规则宏观执着于在商店删打击（<code>remove_card=24</code>），只买了 <code>6</code> 瓶药水，进 Boss 平均仅 <code>1.19</code> 瓶。而 <code>Scratch PPO</code> 发现：我们底层 Stage 2 战斗模型最擅长在 Boss 战里联动多瓶药水打出高爆发！于是 RL 主动多走 <strong>3× 商店（<code>20 → 63</code>）</strong> 并疯狂买便宜药水，带着 <strong><code>2.11</code> 瓶药水 + <code>76.0</code> 血</strong>进 Boss，直接把 Boss 转化率从 50.5% 轰到 <strong>82.4%</strong>！</li>
+        <li><strong>杀手锏 1 · 商店狂囤药水喂给 Boss 战（购药数 <code>6 → 68</code>，暴涨 11 倍！）</strong>：规则宏观执着于在商店删打击（<code>remove_card=24</code>），只买了 <code>6</code> 瓶药水，进 Boss 平均仅 <code>1.19</code> 瓶。而 <code>Scratch PPO</code> 发现：我们底层 Stage 2 战斗模型最擅长在 Boss 战里联动多瓶药水打出高爆发！于是 RL 主动多走 <strong>3× 商店（<code>20 → 63</code>）</strong> 并疯狂买便宜药水，带着 <strong><code>2.11</code> 瓶药水 + <code>76.0</code> 血</strong>进 Boss，直接把 Boss 胜率从 50.5% 轰到 <strong>82.4%</strong>！</li>
         <li><strong>杀手锏 2 · 地图路线求稳控战损</strong>：减少硬刚精英（<code>36 → 25</code>）和无谓普通怪消耗（<code>240 → 208</code>），大幅增走营火（<code>89 → 124</code>）、商店（<code>20 → 63</code>）与 <code>?</code> 事件（<code>96 → 128</code>），把进 Boss 率从 70.7% 拉到 <strong>93.6%</strong>。</li>
         <li><strong>杀手锏 3 · <code>?</code> 事件避坑与营火满血进 Boss</strong>：规则宏观在 <code>?</code> 事件里盲点第 0 项（<code>opt 0: 79 次</code>，常触发扣血/诅咒），<code>Scratch PPO</code> 彻底改选 <code>opt 1（103 次）</code> 避开战损，并在营火稳定回血保 76 HP 进 Boss。</li>
         <li><strong>为什么纯从零 PPO（77.1%）反而赢了 BC 预热（63.6%–68.6%）？</strong> 在 Tier 1/2 中，12 轮硬标签 BC 把策略熵压死到 <code>0.05</code>，导致 PPO 被“困在人类规则的局部最优里”。哪怕加了软标签平滑，BC 先验依然拖慢了探索；反而是 <strong>Scratch PPO（初始熵 1.48）</strong> 毫无包袱，一口气发现了“多逛商店买药水 + 控血线”的全局最优解！</li>
@@ -4106,7 +4106,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Macro Policy (Same Frozen ONNX Combat · 140 Seeds)</th><th class="num">Act 1 Clear</th><th>Δ vs Heuristic (95% CI)</th><th class="num">Avg Flr</th><th class="num">Boss R</th><th class="num">Boss Conv</th><th class="num">Elites</th><th class="num">Skip</th><th class="num">Heal</th></tr>
+            <tr><th>Macro Policy (Same Frozen ONNX Combat · 140 Seeds)</th><th class="num">Act 1 Clear</th><th>Δ vs Heuristic (95% CI)</th><th class="num">Avg Flr</th><th class="num">Boss R</th><th class="num">Boss Win Rate</th><th class="num">Elites</th><th class="num">Skip</th><th class="num">Heal</th></tr>
           </thead>
           <tbody>
             <tr><td>Stage 4 Baseline (<code>HeuristicMacroPolicy</code>)</td><td class="num">35.7% (50/140)</td><td>Baseline</td><td class="num">14.73</td><td class="num">70.7%</td><td class="num">50.5%</td><td class="num">0.93</td><td class="num">2.5%</td><td class="num">69.3%</td></tr>
@@ -4120,7 +4120,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
 
       <p>
-        Boss conversion jumped across all three Act 1 Bosses: <code>CEREMONIAL_BEAST_BOSS</code> <code>53.3% → 79.5%</code>, <code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>, and the unseen <strong><code>VANTOM_BOSS</code> <code>41.7% → 88.4%</code> (38/43)</strong>!
+        Boss win rate jumped across all three Act 1 Bosses: <code>CEREMONIAL_BEAST_BOSS</code> <code>53.3% → 79.5%</code>, <code>THE_KIN_BOSS</code> <code>57.6% → 79.5%</code>, and the unseen <strong><code>VANTOM_BOSS</code> <code>41.7% → 88.4%</code> (38/43)</strong>!
       </p>
 
       <hr class="ornament" />
