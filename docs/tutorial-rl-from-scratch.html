@@ -1073,6 +1073,7 @@
       font-size: 14px;
     }
     .stage-tabs-inner details { position: relative; }
+    .hero-sub a { color: var(--accent); text-underline-offset: 3px; }
     .stage-tabs-inner summary, .nav-home {
       display: flex;
       align-items: center;
@@ -1586,6 +1587,7 @@
   <nav class="stage-tabs-bar" aria-label="Wiki 章节切换">
     <div class="stage-tabs-inner" id="stage-tabs">
       <a class="nav-home" href="#view-overview"></a>
+      <a class="nav-home nav-player" href="#view-playerlog"></a>
       <details id="build-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
       <details id="results-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
       <details id="reference-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
@@ -1599,7 +1601,7 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>手把手教一个 AI 学会玩<br />《杀戮尖塔 2》</h1>
     <p class="hero-sub">
-      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
+      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「持续优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
     </p>
     <div class="hero-meta">
       <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–7 已完成，迭代 8 进行中</span>
@@ -1624,8 +1626,8 @@
       <div class="kpi-label">Stage 5 第一幕整局通关<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">50%</div>
-      <div class="kpi-label">It-05 完整爬塔二幕过关<br />10× 暴涨 · 6/100 通关 · 单场 85.0%</div>
+      <div class="kpi-val">5/100</div>
+      <div class="kpi-label">迭代 7 三幕通关（不靠搜索）<br />二幕过关 42% · 配合搜索 7/100</div>
     </div>
   </section>
   </div>
@@ -1635,7 +1637,7 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>Teaching an AI to Play<br />Slay the Spire 2 from Scratch</h1>
     <p class="hero-sub">
-      Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
+      Follow Build from starter-deck combat to three-act decisions. Open Optimization to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
     </p>
     <div class="hero-meta">
       <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–7 Done, Iteration 8 In Progress</span>
@@ -1660,8 +1662,8 @@
       <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">50%</div>
-      <div class="kpi-label">It-05 Full Run Act 2 Clear<br />10× Jump · 6/100 Victories · 85.0% Combat</div>
+      <div class="kpi-val">5/100</div>
+      <div class="kpi-label">Iteration 7 Full-Run Wins (no search)<br />Act 2 clears 42% · 7/100 with search</div>
     </div>
   </section>
   </div>
@@ -1677,9 +1679,9 @@
       <!-- ==================== VIEW: OVERVIEW ==================== -->
       <section class="wiki-view active" data-view="overview">
       <div class="lang-pane" data-lang="zh">
-      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>7 个阶段：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
+      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>基础 6 个阶段 + 持续优化：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
       <p>
-        这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，再按一个个具体短板（Stage 迭代 1–4）逐项开刀提分。
+        这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，之后进入持续优化，按一轮轮迭代（迭代 1、2、3…）逐个找短板、逐个修。
       </p>
 
       <div class="journey-list">
@@ -2001,9 +2003,9 @@
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · Player-First Map</span>7 Stages: How We Taught an AI to Play Slay the Spire 2</h2>
+      <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · Player-First Map</span>6 Foundation Stages + Optimization: How We Taught an AI to Play Slay the Spire 2</h2>
       <p>
-        You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and finally fix specific weaknesses one by one in our <strong>Optimization Iterations (Iterations 1–4)</strong>.
+        You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and then keep fixing specific weaknesses one at a time in numbered <strong>Optimization Iterations</strong> (Iteration 1, 2, 3…).
       </p>
 
       <div class="journey-list">
@@ -4597,7 +4599,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         </table>
       </div>
       <p>
-        Stage 6 跑通三幕全流程后，我们进入持续优化，前 <strong>4 轮迭代（迭代 1–4）</strong>各自独立，全部用同一套清晰的双轨指标衡量收益：
+        Stage 6 跑通三幕全流程后，我们进入持续优化：<strong>每轮迭代</strong>找出一个最大短板、做针对性修复，再用同一套固定考卷衡量收益：
       </p>
       <div class="callout" style="margin:0.8rem 0 1.4rem;">
         <strong>全站三层统一评测口径（绝不混淆）：</strong>
@@ -5393,10 +5395,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一轮：迭代 8（Kaiser Crab &amp; 可复现搜索）</h2>
+      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>迭代 8（进行中）：Boss 前该攒什么</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">迭代 8 · 排队中</span><span class="stage-pill next">立即可做</span></div>
+          <div class="stage-head"><span class="stage-label">迭代 8 · 进行中</span><span class="stage-pill next">进行中</span></div>
           <h4>Kaiser Crab：集火是对的，问题在进场状态</h4>
           <p>1000 局 dev 短板体检（迭代 7 纯策略，972 局失败）：二幕 Boss 杀死 363 局，三幕 Boss 223 局；Kaiser Crab 输 70%。“均匀分摊才能赢”是误读（按战斗结束时的伤害占比分组，混入了胜负结果）；246 个真实开局上只改目标的因果实验：模型 30.3%，强制集火 32.1%，强制均匀 9.3%（CI [−25%, −17%]）。输的局进场血量、升级、药水都更少。同时让搜索组结果可复现，并继续观察一幕 91% → 86% 是否为真实回退。沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
         </div>
@@ -5431,7 +5433,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </table>
       </div>
       <p>
-        With the full 3-Act pipeline verified in Stage 6, the Optimization track isolates each concrete upgrade into its own Iteration (<strong>Iterations 1–4</strong> first), evaluated consistently on two distinct test suites:
+        With the full 3-Act pipeline verified in Stage 6, the Optimization track runs one <strong>Iteration</strong> per diagnosed weakness, each measured on the same fixed test suites:
       </p>
       <div class="callout" style="margin:0.8rem 0 1.4rem;">
         <strong>Three Unified Evaluation Granularities:</strong>
@@ -5858,7 +5860,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> It-07 macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
         <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> It-06 Pure <code>88% / 35% / 1</code> → Combat v5 + It-06 Macro <code>91% / 36% / 4</code> → <strong>It-07 Full Pure <code>86% / 42% / 5</code></strong>; with It-02 Act-Adaptive: It-06 <code>93% / 47% / 4</code>, It-07 <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + It-06 Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
         <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); It-07 Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
-        <li><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time. A first read ("spread damage across both claws") leaked the outcome by measuring damage share at fight end; a causal target-override test on 246 real Crab starts gives model 30.3%, forced focus 32.1%, forced spread 9.3% (CI [−25%, −17%]), so focusing is correct. Crab losers enter with less HP (80% vs 91%), fewer upgrades (4.6 vs 6.2) and potions (1.3 vs 2.2). Plan: Boss readiness rather than targeting, fixed-simulation search, keep watching the Act 1 dip.</li>
+        <li id="en-s7-next"><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time. A first read ("spread damage across both claws") leaked the outcome by measuring damage share at fight end; a causal target-override test on 246 real Crab starts gives model 30.3%, forced focus 32.1%, forced spread 9.3% (CI [−25%, −17%]), so focusing is correct. Crab losers enter with less HP (80% vs 91%), fewer upgrades (4.6 vs 6.2) and potions (1.3 vs 2.2). Plan: Boss readiness rather than targeting, fixed-simulation search, keep watching the Act 1 dip.</li>
       </ul>
       </div>
       </section>
@@ -5963,7 +5965,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>战绩：</strong>下一步：把全部约 140 张牌逐一测一遍，找出所有被低估和被高估的牌。</p>
         </div>
       </div>
-      <h3 id="pl-now">现在的 AI 是什么牌风？</h3>
+      <h2 id="pl-now"><span class="ch-num">玩家日志</span>现在的 AI 是什么牌风？</h2>
       <ul><li><strong>擅长：</strong>一幕稳（约 90% 过关）；会删打击、会锻造好牌、会为 Boss 留药；多怪时果断集火。</li><li><strong>短板：</strong>进三幕时牌组太弱，三幕 Boss 胜率不到 15%；不拿慢热但能赢 Boss 的牌（如恶魔形态）；只有约 13% 的局能带着 4 点能量进二幕 Boss。</li><li><strong>整体：</strong>1000 局里通关约 28 局（不靠算牌）。</li></ul>
       </div>
 
@@ -6064,7 +6066,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>Result:</strong> Next: test every card (about 140) the same way to find all cards it over- or under-values.</p>
         </div>
       </div>
-      <h3 id="en-pl-now">How Does the AI Play Today?</h3>
+      <h2 id="en-pl-now"><span class="ch-num">Player Log</span>How Does the AI Play Today?</h2>
       <ul><li><strong>Strengths:</strong> a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses; focuses fire in multi-enemy fights.</li><li><strong>Weaknesses:</strong> its deck is too weak by Act 3, so it wins under 15% of Act 3 Boss fights; it skips slow cards that win Boss fights (such as Demon Form); only about 13% of runs reach the Act 2 Boss with 4 energy.</li><li><strong>Overall:</strong> about 28 wins in 1000 runs (without lookahead).</li></ul>
       </div>
       </section>
@@ -6514,7 +6516,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
           { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
           { id: "stage7", group: "results", label: "持续优化 · 迭代" },
-          { id: "playerlog", group: "reference", label: "玩家日志 · AI 学会了什么" },
+          { id: "playerlog", group: "player", label: "玩家日志 · AI 学会了什么" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
         ],
@@ -6588,7 +6590,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
           { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
           { id: "stage7", group: "results", label: "Optimization · Iterations" },
-          { id: "playerlog", group: "reference", label: "Player Log · What the AI Learned" },
+          { id: "playerlog", group: "player", label: "Player Log · What the AI Learned" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
         ],
@@ -6667,6 +6669,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       const en = currentLang === "en";
       navigation.parentElement.setAttribute("aria-label", en ? "Wiki navigation" : "Wiki 导航");
       navigation.querySelector(".nav-home").textContent = en ? "Home" : "总览";
+      navigation.querySelector(".nav-player").textContent = en ? "Player Log" : "玩家日志";
       chapters.querySelector("summary").textContent = en ? "Page" : "目录";
 
       function group(id, title, items) {
@@ -6691,12 +6694,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         .filter(v => v.group === groupId)
         .map(v => ["view-" + v.id, v.label]);
       group("build-menu", en ? "Build" : "能力建设", entries("build"));
-      group("results-menu", en ? "Results" : "胜率优化", [
+      group("results-menu", en ? "Optimization" : "持续优化", [
         ...entries("results"),
-        [en ? "en-s5-ch1" : "s5-ch1", en ? "Stage 5 · Act 1 clears, 35.7% → 77.1%" : "Stage 5 · 一幕通关率 35.7% → 77.1%"],
-        [en ? "en-s6-ch1" : "s6-ch1", en ? "Stage 6 · 100-run baseline" : "Stage 6 · 三幕基线与阵亡分布"],
-        [en ? "en-s7a-pitfalls" : "s7a-pitfalls", en ? "It-01 · Training iterations" : "It-01 · 训练迭代与排错"],
-        [en ? "en-s7a-results" : "s7a-results", en ? "It-01 · Combat vs. full runs" : "It-01 · 单场胜率与整局通关率"],
+        [en ? "en-s7a-intro" : "s7a-intro", en ? "It-01 · Multi-act combat" : "迭代 1 · 多幕战斗"],
+        [en ? "en-s7b-intro" : "s7b-intro", en ? "It-02 · Thinking ahead (search)" : "迭代 2 · 多算几步（搜索）"],
+        [en ? "en-s7c-intro" : "s7c-intro", en ? "It-03 · ? events & Boss powers" : "迭代 3 · 问号事件与 Boss 能力"],
+        [en ? "en-s7d-intro" : "s7d-intro", en ? "It-04 · Deck discipline" : "迭代 4 · 管住牌组"],
+        [en ? "en-s7e-intro" : "s7e-intro", en ? "It-05 · 305 relics & Strike removal" : "迭代 5 · 全部遗物与删打击"],
+        [en ? "en-s7f-intro" : "s7f-intro", en ? "It-06 · Campfire exploit fix" : "迭代 6 · 营火刷分漏洞"],
+        [en ? "en-s7g-intro" : "s7g-intro", en ? "It-07 · Act 2 Boss readiness" : "迭代 7 · 二幕 Boss 备战"],
+        [en ? "en-s7-next" : "s7-next", en ? "It-08 · In progress" : "迭代 8 · 进行中"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
