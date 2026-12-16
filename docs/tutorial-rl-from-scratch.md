@@ -372,7 +372,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 ## 3. Benchmarks & ONNX Export
 - **Standalone 300 Multi-Act Blind Combats ([`contracts/stage7a_combat_seeds.json`](../contracts/stage7a_combat_seeds.json))**: Stage 4 ONNX `73.0%` (`A1 88.0%` / `A2 70.0%` / `A3 61.0%`) → **Iteration 1 ONNX `74.7% (+1.7%)`** (`A1 89.0%`, **`A2 Hive 75.0% (+5.0%)`**, `A3 60.0%`).
 - **Locked 100 Blind 3-Act Full Runs ([`experiments/stage7a_multiact_eval/summary.md`](../experiments/stage7a_multiact_eval/summary.md))**:
-  - `Stage 6 Baseline (S4 Combat + S6 Macro)`: Act 1 `70%` / Act 2 `5%` / Victory `0%` (avg floor `25.03`)
+  - `Stage 6 Baseline (Stage 4 Combat + Stage 6 Macro)`: Act 1 `70%` / Act 2 `5%` / Victory `0%` (avg floor `25.03`)
   - `It-01 Combat + Stage 6 Macro`: Act 1 **`71%`** / Act 2 `5%` / Victory `0%` (avg floor **`25.35`**)
   - `It-01 Combat + Stage 5 Macro`: Act 1 `67%` / Act 2 **`8% (+3%)`** / Victory `0%` (avg floor `25.18`)
   - `It-01 Combat + Heuristic Macro`: Act 1 `37%` / Act 2 `4%` / Victory **`1%`** (avg floor `19.74`)
@@ -422,9 +422,9 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
   - `It-03 + It-02 Fast Search (33.5 ms P95)`: **`81.3%`** (`A2 Hive 83.0%`, `+2.6%` over `It-01 + Fast Search`!)
   - `It-03 + It-02 Deep Search (73.4 ms P95)`: **`81.7% (+7.0% CI [+3.3%, +10.7%])`** (`A1 95.0% / A2 82.0% / A3 68.0%`, HP loss **`18.5`**)
 - **Full Run (100 locked blind 3-Act seeds — exact step-by-step isolation)**:
-  - `Stage 6 Baseline (S4 Combat + S6 Macro)`: `A1 70% / A2 5% / Vic 0% / Flr 24.52`
-  - `Iteration 1 Combat + S6 Macro (Pure)`: `A1 71% / A2 5% / Vic 0% / Flr 24.83`
-  - **`Iteration 3 Combat v2 + S6 Macro (Pure)`** *(isolates 103-power vocab!)*: `A1 70% /` **`A2 11% (2.2×!)`** `/ Vic 0% / Flr 25.35`
+  - `Stage 6 Baseline (Stage 4 Combat + Stage 6 Macro)`: `A1 70% / A2 5% / Vic 0% / Flr 24.52`
+  - `Iteration 1 Combat + Stage 6 Macro (Pure)`: `A1 71% / A2 5% / Vic 0% / Flr 24.83`
+  - **`Iteration 3 Combat v2 + Stage 6 Macro (Pure)`** *(isolates 103-power vocab!)*: `A1 70% /` **`A2 11% (2.2×!)`** `/ Vic 0% / Flr 25.35`
   - **`Iteration 3 Combat v2 + It-03 Semantic Macro (Pure, 0 ms search!)`**: **`A1 88% (+17%) / A2 17% (3.4×, +12.0% CI [+4%, +21%])`** `/ Vic 0% / Flr 30.75 / Relics 7.7`
   - **`Iteration 3 Full + It-02 Elite+Boss Search (47.8 ms P95)`**: **`A1 91% / A2 24% (4.8×) / Vic 1%`** (`S6TST70`) `/ Flr 31.77`
   - **`Iteration 3 Full + It-02 Act-Adaptive Search (48.2 ms P95)`**: **`A1 93% / A2 29% (5.8×, +24.0% CI [+15%, +34%]) / Vic 2%`** (`S6TST14`, `S6TST87`) `/ Flr 33.58 / Relics 8.3`

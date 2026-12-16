@@ -3278,7 +3278,7 @@ uv pip install --python .venv/bin/python numpy torch gymnasium sb3-contrib stabl
 
       <div class="widget">
         <div class="widget-head">
-          <span class="widget-title">图 S2.1 · SetCandidateActorCritic 结构（13 路结构化张量 → 掩码候选打分）</span>
+          <span class="widget-title">Stage 2 · 图 1 · SetCandidateActorCritic 结构（13 路结构化张量 → 掩码候选打分）</span>
           <span class="widget-tag">STAGE 2 ARCHITECTURE</span>
         </div>
         <div class="widget-body svg-box">
@@ -3476,7 +3476,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
       <!-- Real Stage 2 Training Curve SVG -->
       <div class="widget">
         <div class="widget-head">
-          <span class="widget-title">图 S2.2 · Stage 2 实测 60 万步学习曲线（240 局 dev 总胜率与 Boss 胜率）</span>
+          <span class="widget-title">Stage 2 · 图 2 · Stage 2 实测 60 万步学习曲线（240 局 dev 总胜率与 Boss 胜率）</span>
           <span class="widget-tag">REAL TRAINING CURVE</span>
         </div>
         <div class="widget-body svg-box">
@@ -3565,7 +3565,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
       <!-- Real Stage 2 Grouped Bar Chart SVG -->
       <div class="widget">
         <div class="widget-head">
-          <span class="widget-title">图 S2.3 · Stage 2 盲测与未见精英/Boss 胜率对比（实测数据）</span>
+          <span class="widget-title">Stage 2 · 图 3 · Stage 2 盲测与未见精英/Boss 胜率对比（实测数据）</span>
           <span class="widget-tag">REAL DATA SVG</span>
         </div>
         <div class="widget-body svg-box">
@@ -3677,7 +3677,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.train_ppo --reward-mode spa
       <div class="widget-slot" data-slot="s2-replay">
       <div class="widget" id="widget-s2-replay">
         <div class="widget-head">
-          <span class="widget-title" id="w-s2-title">交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）</span>
+          <span class="widget-title" id="w-s2-title">Stage 2 · 交互实验 4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）</span>
           <span class="widget-tag">REAL BOSS REPLAY</span>
         </div>
         <div class="widget-body">
@@ -5053,9 +5053,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">均卡组 / 遗物</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 6 基线（S4 战斗 + S6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td>Iteration 1 战斗 + S6 宏观（纯策略）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>It-03 战斗 v2 + S6 宏观（纯策略 · 仅换词表）</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Stage 6 基线（Stage 4 战斗 + Stage 6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Iteration 1 战斗 + Stage 6 宏观（纯策略）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-03 战斗 v2 + Stage 6 宏观（纯策略 · 仅换词表）</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
             <tr class="highlight"><td><strong>It-03 战斗 v2 + It-03 语义宏观（纯策略 · 0 搜索）</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
             <tr><td>It-03 完整体 + It-02 仅精英/Boss 搜索</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
             <tr class="highlight"><td><strong>It-03 完整体 + It-02 分幕自适应搜索</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
@@ -5709,7 +5709,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <div class="metric-strip">
             <div><span class="m-cell-k">v1 Baseline (256K)</span><span class="m-cell-v bad">A1 75.0% · Boss 0.0%</span><span class="m-cell-sub">Act 1 regressed -13.3%, entropy 0.65</span></div>
             <div><span class="m-cell-k">v2 Anti-Forgetting</span><span class="m-cell-v good">A1 89.0% · A2 75.0%</span><span class="m-cell-sub">300-fight blind test: 73.0% → 74.7%</span></div>
-            <div><span class="m-cell-k">Delta Δ</span><span class="m-cell-v delta">A2 Hive +5.0%</span><span class="m-cell-sub">Zero Act 1 forgetting (+1.0% vs S4)</span></div>
+            <div><span class="m-cell-k">Delta Δ</span><span class="m-cell-v delta">A2 Hive +5.0%</span><span class="m-cell-sub">Zero Act 1 forgetting (+1.0% vs Stage 4)</span></div>
           </div>
           <div class="pitfall-body">
             <p><strong>Fix:</strong> Replaced random junk decks with 4 coherent Ironclad archetypes + harvested real states (putting Hive Bosses at a learnable <code>26.7%</code>), added 12-update Critic-Only Warmup, low LR/entropy, and bounded damage shaping.</p>
@@ -5802,7 +5802,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deaths (A1/A2/A3)</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
+            <tr><td>Stage 6 Baseline (Stage 4 Combat + Stage 6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
             <tr class="highlight"><td><strong>It-01 Combat + Stage 6 3-Act Macro</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
             <tr class="highlight"><td><strong>It-01 Combat + Stage 5 Act-1 Macro</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
             <tr><td>It-01 Combat + Heuristic Macro</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
@@ -5826,7 +5826,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-s7b-intro"><span class="ch-num">Iteration 2 · Fair Information-Set Search</span>It-02 · Multi-Turn Lookahead Search (First Full-RL 3-Act Victory · 3× Act 2 Clear!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 Major Milestone</span>
-        <span><strong>First-Ever Full-RL 3-Act Victory (RL Combat + RL Macro + Search)!</strong> Across Stage 6 and It-01, every end-to-end RL combination scored <strong>0/100</strong> 3-Act Victories (only the rule-based macro heuristic reached 1/100 once). Iteration 2 broke through on two full-RL setups (<code>Elite+Boss Search + S6 Macro</code> and <code>Act-Adaptive Search + S5 Macro</code>, both <code>1/100</code>) while tripling Full Run Act 2 clears (<code>5% → 15%</code>).</span>
+        <span><strong>First-Ever Full-RL 3-Act Victory (RL Combat + RL Macro + Search)!</strong> Across Stage 6 and It-01, every end-to-end RL combination scored <strong>0/100</strong> 3-Act Victories (only the rule-based macro heuristic reached 1/100 once). Iteration 2 broke through on two full-RL setups (<code>Elite+Boss Search + Stage 6 Macro</code> and <code>Act-Adaptive Search + Stage 5 Macro</code>, both <code>1/100</code>) while tripling Full Run Act 2 clears (<code>5% → 15%</code>).</span>
       </div>
       <p>
         Pure neural inference acts on single-step intuition (0.2 ms), which struggles with slow scaling Powers and complex Act 2/3 Boss turns. Iteration 2 runs strictly fair determinized search via <code>Combat::determinize()</code> (re-shuffling the unseen draw pile and re-seeding hidden RNG across $K$ worlds), expanding Top-$B$ candidates for $D$ plies with Critic $V(s)$ leaf backup — triggered only on uncertain decisions (Top-1 prob &lt; 90%).
@@ -5901,7 +5901,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <span class="delta-pill pos">Act 2 Clear: 5% → 11% → 17% → 29% (5.8×)</span>
         </div>
         <div class="metric-strip">
-          <div><span class="m-cell-k">Combat Vocab Only (39→103)</span><span class="m-cell-v good">Act 2: 5% → 11%</span><span class="m-cell-sub">Same S6 Macro · <strong>2.2×</strong> real-run Act 2 clear</span></div>
+          <div><span class="m-cell-k">Combat Vocab Only (39→103)</span><span class="m-cell-v good">Act 2: 5% → 11%</span><span class="m-cell-sub">Same Stage 6 Macro · <strong>2.2×</strong> real-run Act 2 clear</span></div>
           <div><span class="m-cell-k">+ Semantic ? Event Macro (Pure)</span><span class="m-cell-v good">A1 88% · A2 17%</span><span class="m-cell-sub"><strong>+12.0%</strong> CI [+4%, +21%] vs It-01 · Flr 30.8</span></div>
           <div><span class="m-cell-k">+ It-02 Act-Adaptive Search</span><span class="m-cell-v delta">A1 93% · A2 29% · Vic 2%</span><span class="m-cell-sub"><strong>+24.0%</strong> CI [+15%, +34%] · 48.2 ms P95</span></div>
         </div>
@@ -5917,9 +5917,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deck / Relics</th><th class="num">Deaths (A1/A2/A3)</th><th class="num">Search P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td>Iteration 1 Combat + S6 Macro (Pure)</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>It-03 Combat v2 + S6 Macro (Pure · Vocab Only)</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Stage 6 Baseline (Stage 4 Combat + Stage 6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Iteration 1 Combat + Stage 6 Macro (Pure)</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-03 Combat v2 + Stage 6 Macro (Pure · Vocab Only)</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
             <tr class="highlight"><td><strong>It-03 Combat v2 + It-03 Semantic Macro (Pure · 0 Search)</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
             <tr><td>It-03 Full + It-02 Elite+Boss Search</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
             <tr class="highlight"><td><strong>It-03 Full + It-02 Act-Adaptive Search</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
@@ -5951,7 +5951,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <div class="metric-strip">
           <div><span class="m-cell-k">Campfire Smith Rate</span><span class="m-cell-v good">0.0% → 37.7%</span><span class="m-cell-sub"><code>0/534</code> → <strong><code>214/568</code></strong> · Shop Removals <code>4 → 197</code> (<strong>49×</strong>)</span></div>
           <div><span class="m-cell-k">Act 3 Entry Deck / Upgrades</span><span class="m-cell-v good">30.1 → 23.3</span><span class="m-cell-sub"><strong>-6.8</strong> cards slimmer · Upgrades <strong>2.8 → 4.8 (+71%)</strong></span></div>
-          <div><span class="m-cell-k">Peak Full Run (100 Blind)</span><span class="m-cell-v delta">A2 45% · Vic 4%</span><span class="m-cell-sub">Avg Flr <strong>36.13</strong> (+11.6 vs S6) · 48.1 ms P95</span></div>
+          <div><span class="m-cell-k">Peak Full Run (100 Blind)</span><span class="m-cell-v delta">A2 45% · Vic 4%</span><span class="m-cell-sub">Avg Flr <strong>36.13</strong> (+11.6 vs Stage 6) · 48.1 ms P95</span></div>
         </div>
       </div>
 
@@ -6324,13 +6324,13 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             </tr>
             <tr>
               <td><code>ent_coef</code> (熵系数)</td>
-              <td>S1: <code>0.015 → 0.003</code><br />S2: <code>0.020 → 0.004</code></td>
+              <td>Stage 1: <code>0.015 → 0.003</code><br />Stage 2: <code>0.020 → 0.004</code></td>
               <td>卡池越大（85 张牌 + 48 种药水），前期越需要鼓励随机试错，否则模型很容易一辈子只敢打熟悉的 Strike/Defend；后期退火让策略果断斩杀。</td>
               <td>熵很快掉到 &lt; 0.1 → 调大初值；后期一直犹豫不决 → 调小终值。</td>
             </tr>
             <tr>
               <td><code>hp_penalty_coef</code> (α)</td>
-              <td>S1: <code>0.80</code><br />S2: <code>0.35</code></td>
+              <td>Stage 1: <code>0.80</code><br />Stage 2: <code>0.35</code></td>
               <td><strong>核心原则：</strong>永远让“1 血险胜”的奖励远高于“战败(-1)”。Stage 1 胜率已 100%，可以重罚掉血；Stage 2 Boss 胜率未饱和，必须把 α 降到 <code>0.35</code>，确保模型先把赢 Boss 放第一位。</td>
               <td>掉血降了但胜率反而跌了 → 立刻调小 α。</td>
             </tr>
@@ -6583,10 +6583,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <tbody>
             <tr><td><code>batch_size</code></td><td><code>8 × 256 = 2,048</code><br /><small><code>minibatch = 256</code></small></td><td>A combat lasts 15–35 steps, so 2,048 steps covers ~60–120 full fights — low enough variance without going stale for On-Policy updates.</td><td>Noisy returns → 4,096; slow iterations → keep 2,048.</td></tr>
             <tr><td><code>lr</code> &amp; Adam</td><td><code>3e-4 → 2e-5</code>, <code>eps=1e-5</code></td><td>Classic PPO sweet spot for small MLPs/Attention; linear annealing prevents late-stage oscillation.</td><td><code>approx_kl &gt; 0.04</code> → halve lr.</td></tr>
-            <tr><td><code>gamma</code></td><td>S1: <code>0.99</code> · S2: <code>0.995</code></td><td>In a 40-step Boss fight, <code>0.99^40 = 0.67</code> vs <code>0.995^40 = 0.82</code> — Turn-1 setup cards keep strong credit.</td><td>Longer fights → <code>0.995–0.999</code>.</td></tr>
+            <tr><td><code>gamma</code></td><td>Stage 1: <code>0.99</code> · Stage 2: <code>0.995</code></td><td>In a 40-step Boss fight, <code>0.99^40 = 0.67</code> vs <code>0.995^40 = 0.82</code> — Turn-1 setup cards keep strong credit.</td><td>Longer fights → <code>0.995–0.999</code>.</td></tr>
             <tr><td><code>clip_coef</code> / <code>vf_coef</code></td><td><code>0.2</code> / <code>0.5</code></td><td>Caps per-update policy ratio to <code>[0.8×, 1.2×]</code>; <code>0.5</code> keeps Critic gradients from overwhelming shared embeddings.</td><td><code>clipfrac &gt; 30%</code> → lower lr.</td></tr>
-            <tr><td><code>ent_coef</code></td><td>S1: <code>0.015→0.003</code><br />S2: <code>0.020→0.004</code></td><td>Larger card/potion pools need stronger early exploration, then decay into sharp lethal execution.</td><td>Entropy &lt; 0.1 early → raise initial coef.</td></tr>
-            <tr><td><code>hp_penalty_coef</code> (α)</td><td>S1: <code>0.80</code> · S2: <code>0.35</code></td><td>Always keep 1-HP survival far above defeat (<code>-1.0</code>). Lower α in Stage 2 so Boss win rate always comes first.</td><td>HP drops but win rate dips → lower α.</td></tr>
+            <tr><td><code>ent_coef</code></td><td>Stage 1: <code>0.015→0.003</code><br />Stage 2: <code>0.020→0.004</code></td><td>Larger card/potion pools need stronger early exploration, then decay into sharp lethal execution.</td><td>Entropy &lt; 0.1 early → raise initial coef.</td></tr>
+            <tr><td><code>hp_penalty_coef</code> (α)</td><td>Stage 1: <code>0.80</code> · Stage 2: <code>0.35</code></td><td>Always keep 1-HP survival far above defeat (<code>-1.0</code>). Lower α in Stage 2 so Boss win rate always comes first.</td><td>HP drops but win rate dips → lower α.</td></tr>
           </tbody>
         </table>
       </div>
@@ -6755,7 +6755,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         actPrefix: "本回合操作：",
         s2ActPrefix: "本阶段关键操作：",
         stageFmt: (i, n) => `阶段 ${i} / ${n}`,
-        s2Title: "交互实验 S2.4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）",
+        s2Title: "Stage 2 · 交互实验 4 · 真实 Boss 战逐步回放（THE_KIN_BOSS · seed 20365）",
         s2BtnPpo: "Stage2 PPO（6 回合 52/62 胜 · 仅掉 10 血）",
         s2BtnHeur: "Stage2 Heuristic（9 回合 0/62 败）",
         s2PlayerLbl: "铁甲战士（62/80 残血开局）",
@@ -6829,7 +6829,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         actPrefix: "Turn Play: ",
         s2ActPrefix: "Key Play: ",
         stageFmt: (i, n) => `Step ${i} / ${n}`,
-        s2Title: "Interactive S2.4 · Real Boss Fight Replay (THE_KIN_BOSS · seed 20365)",
+        s2Title: "Stage 2 · Interactive 4 · Real Boss Fight Replay (THE_KIN_BOSS · seed 20365)",
         s2BtnPpo: "Stage2 PPO (Turn 6 Win · 52/62 HP)",
         s2BtnHeur: "Stage2 Heuristic (Turn 9 Loss · 0/62 HP)",
         s2PlayerLbl: "Ironclad (62/80 chipped start)",
@@ -7899,7 +7899,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
     // ---- Optimization key-metric trends (data: experiments/*/report.json on the 100 locked test seeds) ----
     const TREND = {
-      x: ["S6", "1", "2", "3", "4", "5", "6", "7", "8"],
+      x: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08"],
       xFull: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08"],
       pure: {
         a1:     [70, 71, 71, 88, 85, 72, 88, 86, 82],
