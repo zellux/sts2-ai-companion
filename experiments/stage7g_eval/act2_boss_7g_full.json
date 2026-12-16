@@ -1,0 +1,2213 @@
+{
+  "combat_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7g_combat_package",
+  "macro_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7g_macro_package",
+  "n_seeds": 100,
+  "act2_entry": {
+    "hp": 43.325581395348834,
+    "max_hp": 83.73255813953489,
+    "deck": 17.232558139534884,
+    "upg": 3.1511627906976742,
+    "strikes": 3.86046511627907,
+    "defends": 4.058139534883721,
+    "powers": 0.627906976744186
+  },
+  "act2_hallway_avg_hp_loss_per_won_fight": 12.84796573875803,
+  "act2_boss": {
+    "fights": 72,
+    "win_rate": 0.5833333333333334,
+    "won": {
+      "n": 42,
+      "start_hp": 75.23809523809524,
+      "start_hp_ratio": 0.8773496357812679,
+      "max_hp": 85.69047619047619,
+      "potions_start": 2.261904761904762,
+      "deck": 20.88095238095238,
+      "upg": 5.5476190476190474,
+      "strikes": 2.5476190476190474,
+      "defends": 3.9047619047619047,
+      "powers": 0.9523809523809523,
+      "max_energy": {
+        "4": 6,
+        "3": 36
+      },
+      "rounds": 6.809523809523809
+    },
+    "lost": {
+      "n": 30,
+      "start_hp": 67.66666666666667,
+      "start_hp_ratio": 0.7877696781755558,
+      "max_hp": 86.03333333333333,
+      "potions_start": 1.5333333333333334,
+      "deck": 21.433333333333334,
+      "upg": 5.233333333333333,
+      "strikes": 2.8666666666666667,
+      "defends": 4.066666666666666,
+      "powers": 0.8666666666666667,
+      "max_energy": {
+        "3": 27,
+        "4": 3
+      },
+      "rounds": 6.133333333333334
+    },
+    "by_boss_won_lost": {
+      "KAISER_CRAB_BOSS": [
+        10,
+        12
+      ],
+      "KNOWLEDGE_DEMON_BOSS": [
+        12,
+        8
+      ],
+      "THE_INSATIABLE_BOSS": [
+        20,
+        10
+      ]
+    },
+    "win_rate_by_start_hp_ratio": {
+      "0.0-0.4": {
+        "n": 0,
+        "win_rate": null
+      },
+      "0.4-0.6": {
+        "n": 9,
+        "win_rate": 0.2222222222222222
+      },
+      "0.6-0.8": {
+        "n": 14,
+        "win_rate": 0.7857142857142857
+      },
+      "0.8-1.0": {
+        "n": 49,
+        "win_rate": 0.5918367346938775
+      }
+    },
+    "lost_with_unused_potions": 0,
+    "unused_potions_at_death": {},
+    "last_act2_rest_choice": {
+      "HEAL_lost": 24,
+      "SMITH_lost": 6,
+      "HEAL_won": 32,
+      "SMITH_won": 10
+    },
+    "smith_below_50pct_hp_before_boss": 0
+  },
+  "starter_smiths": {
+    "n": 2,
+    "with_non_starter_alternative": 0,
+    "by_act": {
+      "0": 2
+    },
+    "top_skipped_alternatives": {}
+  },
+  "act2_potion_flow": {
+    "used_by_room": {
+      "Monster": 128,
+      "Elite": 104,
+      "Boss": 139
+    },
+    "fights_by_room": {
+      "Monster": 426,
+      "Elite": 55,
+      "Boss": 72
+    },
+    "used_by_room_boss_won": {
+      "Elite": 58,
+      "Monster": 48
+    },
+    "used_by_room_boss_lost": {
+      "Monster": 46,
+      "Elite": 41
+    },
+    "shop_and_rewards": {
+      "reward_claim_reward": 258,
+      "reward_claim_reward_slots_full": 0,
+      "shop_visits_with_potion_offer": 167,
+      "bought": 75,
+      "shop_visits_no_potion_offer": 167,
+      "reward_skip_reward": 30,
+      "reward_skip_reward_slots_full": 30
+    }
+  },
+  "non_terminating_runs": [],
+  "fights": [
+    {
+      "seed": "S6TST0",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 33,
+      "max_hp": 79,
+      "potions_start": [
+        "SneckoOil",
+        "PotionShapedRock"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 7.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.12658227848101267,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 50.65963060686016,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST1",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "ColorlessPotion",
+        "FirePotion",
+        "SkillPotion"
+      ],
+      "max_energy": 4,
+      "deck": 22.0,
+      "upg": 5.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 1.0,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 74.87437185929649,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST2",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 103,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "WeakPotion"
+      ],
+      "max_energy": 4,
+      "deck": 22.0,
+      "upg": 3.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.46938775510204084,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 42,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST3",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 38,
+      "max_hp": 94,
+      "potions_start": [
+        "WeakPotion",
+        "PowerPotion",
+        "SkillPotion"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 2.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.10638297872340426,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 47.0404984423676,
+      "rounds": 3
+    },
+    {
+      "seed": "S6TST4",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 65,
+      "max_hp": 80,
+      "potions_start": [
+        "FirePotion"
+      ],
+      "max_energy": 4,
+      "deck": 20.0,
+      "upg": 5.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 100.0,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST6",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "ColorlessPotion",
+        "LuckyTonic"
+      ],
+      "max_energy": 4,
+      "deck": 19.0,
+      "upg": 3.0,
+      "strikes": 3.0,
+      "defends": 3.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5875,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 27,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST11",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "Fortifier",
+        "FirePotion",
+        "HeartOfIron"
+      ],
+      "max_energy": 3,
+      "deck": 15.0,
+      "upg": 4.0,
+      "strikes": 0.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 12,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST12",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 76,
+      "max_hp": 87,
+      "potions_start": [
+        "PowerPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.8735632183908046,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 53,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST13",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 85,
+      "max_hp": 87,
+      "potions_start": [
+        "EnergyPotion"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6551724137931034,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 20,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST14",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "PotionOfBinding",
+        "DexterityPotion",
+        "FirePotion"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 8.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 9.657320872274143,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST16",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 87,
+      "max_hp": 97,
+      "potions_start": [
+        "GamblersBrew",
+        "Ashwater",
+        "FirePotion"
+      ],
+      "max_energy": 3,
+      "deck": 25.0,
+      "upg": 9.0,
+      "strikes": 3.0,
+      "defends": 3.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.8969072164948454,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.6230529595015576,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST17",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 68,
+      "max_hp": 87,
+      "potions_start": [
+        "DistilledChaos"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.4827586206896552,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 11,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST18",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 77,
+      "max_hp": 80,
+      "potions_start": [
+        "BeetleJuice",
+        "ShacklingPotion",
+        "SpeedPotion"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 7.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.9625,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 27,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST19",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "ColorlessPotion",
+        "ExplosiveAmpoule",
+        "VulnerablePotion",
+        "DistilledChaos"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 4.0,
+      "strikes": 4.0,
+      "defends": 3.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.725,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 41,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST21",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 76,
+      "max_hp": 80,
+      "potions_start": [
+        "PotionShapedRock",
+        "PotionShapedRock",
+        "RadiantTincture"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 4.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.65,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 15,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST22",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 86,
+      "max_hp": 92,
+      "potions_start": [
+        "GamblersBrew"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 9.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6413043478260869,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 67.46411483253588,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST23",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 75,
+      "max_hp": 80,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "RegenPotion"
+      ],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 2.0,
+      "strikes": 5.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6375,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 49.50980392156863,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST25",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 56,
+      "max_hp": 87,
+      "potions_start": [
+        "PowerPotion"
+      ],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 3.0,
+      "strikes": 2.0,
+      "defends": 5.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.3448275862068966,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 55.63725490196079,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST26",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 68,
+      "max_hp": 97,
+      "potions_start": [
+        "EnergyPotion"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 3.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.4020618556701031,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 35,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 9
+    },
+    {
+      "seed": "S6TST27",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 94,
+      "max_hp": 94,
+      "potions_start": [
+        "LiquidBronze",
+        "RadiantTincture"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 4.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7021276595744681,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 14.572864321608039,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST28",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 37,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 3.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 3.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.1625,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 55.140186915887845,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST29",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 100,
+      "max_hp": 100,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "Ashwater",
+        "StrengthPotion"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 4.0,
+      "strikes": 0.0,
+      "defends": 0.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7157894736842105,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 51,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST30",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 85,
+      "max_hp": 85,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "FirePotion",
+        "DexterityPotion"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 7.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7058823529411765,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 37,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST32",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 85,
+      "max_hp": 85,
+      "potions_start": [
+        "TouchOfInsanity",
+        "OrobicAcid",
+        "ExplosiveAmpoule",
+        "HeartOfIron",
+        "BlockPotion"
+      ],
+      "max_energy": 4,
+      "deck": 21.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7764705882352941,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 58,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST34",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 79,
+      "max_hp": 85,
+      "potions_start": [
+        "RegenPotion",
+        "TouchOfInsanity"
+      ],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 4.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6352941176470588,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 16,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST36",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 52,
+      "max_hp": 87,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 1.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.2988505747126437,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 56.127450980392155,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST37",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 64,
+      "max_hp": 87,
+      "potions_start": [
+        "ColorlessPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 5.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.4367816091954023,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 23,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 9
+    },
+    {
+      "seed": "S6TST38",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 85,
+      "max_hp": 91,
+      "potions_start": [
+        "AttackPotion",
+        "PotionShapedRock"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 3.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6373626373626373,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 12,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 12
+    },
+    {
+      "seed": "S6TST40",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 62,
+      "max_hp": 80,
+      "potions_start": [
+        "SwiftPotion",
+        "PotionShapedRock"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 3.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.475,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 10,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST41",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 62,
+      "max_hp": 80,
+      "potions_start": [
+        "VulnerablePotion",
+        "FairyInABottle"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 9.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.775,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 13,
+      "potions_end": [
+        "FairyInABottle"
+      ],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST43",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 104,
+      "max_hp": 104,
+      "potions_start": [
+        "TouchOfInsanity",
+        "OrobicAcid",
+        "PowerPotion",
+        "FirePotion"
+      ],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 8.0,
+      "strikes": 2.0,
+      "defends": 5.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 1.0,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 52,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST44",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 87,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "RegenPotion",
+        "FirePotion"
+      ],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 8.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.9195402298850575,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 69,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST45",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 87,
+      "max_hp": 87,
+      "potions_start": [
+        "WeakPotion",
+        "AttackPotion",
+        "WeakPotion"
+      ],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 10.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7126436781609196,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 21.806853582554517,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST46",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 44,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 5.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 3.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.2375,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 30,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 10
+    },
+    {
+      "seed": "S6TST47",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 87,
+      "max_hp": 87,
+      "potions_start": [
+        "FyshOil",
+        "PowerPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 1.0,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 40,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 10
+    },
+    {
+      "seed": "S6TST48",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 91,
+      "max_hp": 91,
+      "potions_start": [
+        "PowerPotion",
+        "BlockPotion",
+        "StrengthPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.8021978021978022,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 41,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST49",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 59,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 4,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.4375,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 14,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST50",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 82,
+      "max_hp": 87,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 3.0,
+      "strikes": 1.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.632183908045977,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 40.19138755980861,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST51",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 79,
+      "max_hp": 80,
+      "potions_start": [
+        "RegenPotion",
+        "LiquidMemories",
+        "LiquidBronze"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6875,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 48,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST52",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 67,
+      "max_hp": 80,
+      "potions_start": [
+        "CureAll",
+        "BlessingOfTheForge",
+        "CureAll"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 5.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5375,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 42,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST54",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 76,
+      "max_hp": 95,
+      "potions_start": [
+        "FirePotion"
+      ],
+      "max_energy": 3,
+      "deck": 24.0,
+      "upg": 3.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.4888888888888889,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 39.71291866028708,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST56",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 36,
+      "max_hp": 80,
+      "potions_start": [
+        "RadiantTincture"
+      ],
+      "max_energy": 3,
+      "deck": 29.0,
+      "upg": 6.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.15,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 41.43302180685358,
+      "rounds": 3
+    },
+    {
+      "seed": "S6TST57",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 74,
+      "max_hp": 80,
+      "potions_start": [
+        "WeakPotion",
+        "LiquidBronze",
+        "SneckoOil"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 7.0,
+      "strikes": 0.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.925,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 51,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 10
+    },
+    {
+      "seed": "S6TST58",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "PowerPotion",
+        "ExplosiveAmpoule",
+        "TouchOfInsanity"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 6.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.8125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 53,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST59",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 91,
+      "potions_start": [
+        "SpeedPotion",
+        "DropletOfPrecognition",
+        "HeartOfIron"
+      ],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 2.0,
+      "strikes": 1.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5824175824175825,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 8.970976253298153,
+      "rounds": 10
+    },
+    {
+      "seed": "S6TST60",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 77,
+      "max_hp": 80,
+      "potions_start": [
+        "ExplosiveAmpoule"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.6625,
+        "act_floor": 17
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 44,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST61",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 44,
+      "max_hp": 97,
+      "potions_start": [
+        "TouchOfInsanity"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 3.0,
+      "strikes": 3.0,
+      "defends": 5.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.15463917525773196,
+        "act_floor": 17
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 52.770448548812666,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST62",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 58,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 2.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.425,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 46,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST63",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 78,
+      "max_hp": 94,
+      "potions_start": [
+        "StableSerum",
+        "FirePotion",
+        "StrengthPotion"
+      ],
+      "max_energy": 3,
+      "deck": 26.0,
+      "upg": 6.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5319148936170213,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 34.57943925233645,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST65",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 52,
+      "max_hp": 85,
+      "potions_start": [
+        "PowerPotion"
+      ],
+      "max_energy": 4,
+      "deck": 23.0,
+      "upg": 4.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.3176470588235294,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 48,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST67",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 87,
+      "max_hp": 87,
+      "potions_start": [
+        "PowerPotion",
+        "DexterityPotion"
+      ],
+      "max_energy": 3,
+      "deck": 24.0,
+      "upg": 8.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.8620689655172413,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 9.498680738786279,
+      "rounds": 10
+    },
+    {
+      "seed": "S6TST69",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 48,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 4.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 4.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.1,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 42.480211081794195,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST70",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "FirePotion"
+      ],
+      "max_energy": 4,
+      "deck": 23.0,
+      "upg": 13.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 9.762532981530343,
+      "rounds": 11
+    },
+    {
+      "seed": "S6TST71",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 85,
+      "max_hp": 85,
+      "potions_start": [
+        "DropletOfPrecognition"
+      ],
+      "max_energy": 4,
+      "deck": 21.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 1.0,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 63,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST73",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 46,
+      "max_hp": 80,
+      "potions_start": [
+        "SkillPotion"
+      ],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.275,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 15,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST76",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 62,
+      "max_hp": 87,
+      "potions_start": [
+        "FairyInABottle",
+        "PowerPotion",
+        "SkillPotion"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 6.0,
+      "strikes": 1.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.12643678160919541,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 30,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST77",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 73,
+      "max_hp": 80,
+      "potions_start": [
+        "PowerPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 4.0,
+      "strikes": 2.0,
+      "defends": 5.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.9125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 11.214953271028037,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST78",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 83,
+      "max_hp": 87,
+      "potions_start": [
+        "GamblersBrew",
+        "BlessingOfTheForge"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 6.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 2.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.9540229885057471,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 71.35678391959799,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST81",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 68,
+      "max_hp": 80,
+      "potions_start": [
+        "PowerPotion",
+        "BlessingOfTheForge"
+      ],
+      "max_energy": 3,
+      "deck": 25.0,
+      "upg": 2.0,
+      "strikes": 4.0,
+      "defends": 5.0,
+      "powers": 4.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.85,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 39,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST82",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 70,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 4.0,
+      "strikes": 4.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.3875,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 1.3192612137203166,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST83",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "CureAll",
+        "GamblersBrew"
+      ],
+      "max_energy": 3,
+      "deck": 17.0,
+      "upg": 6.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.55,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 48.90965732087228,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST84",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 49,
+      "max_hp": 80,
+      "potions_start": [
+        "ExplosiveAmpoule"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 5.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.3125,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 23.98753894080997,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST85",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 68,
+      "max_hp": 80,
+      "potions_start": [
+        "FairyInABottle",
+        "Ashwater",
+        "FlexPotion"
+      ],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 6.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.85,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 10,
+      "potions_end": [
+        "FairyInABottle"
+      ],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST88",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 80,
+      "max_hp": 80,
+      "potions_start": [
+        "AttackPotion",
+        "PotionOfBinding"
+      ],
+      "max_energy": 3,
+      "deck": 22.0,
+      "upg": 7.0,
+      "strikes": 1.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.75,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 34,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST90",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 69,
+      "max_hp": 95,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 23.0,
+      "upg": 6.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.43157894736842106,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 9,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 6
+    },
+    {
+      "seed": "S6TST91",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 71,
+      "max_hp": 80,
+      "potions_start": [],
+      "max_energy": 3,
+      "deck": 21.0,
+      "upg": 6.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "SMITH",
+        "hp_ratio": 0.8875,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 14.24802110817942,
+      "rounds": 8
+    },
+    {
+      "seed": "S6TST92",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 75,
+      "max_hp": 90,
+      "potions_start": [
+        "VulnerablePotion",
+        "AttackPotion",
+        "RadiantTincture"
+      ],
+      "max_energy": 3,
+      "deck": 20.0,
+      "upg": 4.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5333333333333333,
+        "act_floor": 17
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 48,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST93",
+      "act": 1,
+      "encounter": "THE_INSATIABLE_BOSS",
+      "room": "Boss",
+      "start_hp": 87,
+      "max_hp": 87,
+      "potions_start": [
+        "Duplicator",
+        "ExplosiveAmpoule",
+        "VulnerablePotion"
+      ],
+      "max_energy": 3,
+      "deck": 25.0,
+      "upg": 7.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7126436781609196,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 60,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST94",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 76,
+      "max_hp": 87,
+      "potions_start": [
+        "ExplosiveAmpoule",
+        "AttackPotion",
+        "SoldiersStew",
+        "SpeedPotion",
+        "DistilledChaos",
+        "RegenPotion",
+        "SwiftPotion"
+      ],
+      "max_energy": 3,
+      "deck": 25.0,
+      "upg": 11.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5747126436781609,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 87,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 5
+    },
+    {
+      "seed": "S6TST97",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 49,
+      "max_hp": 95,
+      "potions_start": [
+        "EnergyPotion"
+      ],
+      "max_energy": 3,
+      "deck": 19.0,
+      "upg": 6.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.22105263157894736,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 52.450980392156865,
+      "rounds": 4
+    },
+    {
+      "seed": "S6TST98",
+      "act": 1,
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "room": "Boss",
+      "start_hp": 100,
+      "max_hp": 100,
+      "potions_start": [
+        "SwiftPotion",
+        "SwiftPotion",
+        "ExplosiveAmpoule"
+      ],
+      "max_energy": 3,
+      "deck": 25.0,
+      "upg": 3.0,
+      "strikes": 3.0,
+      "defends": 4.0,
+      "powers": 1.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.7578947368421053,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": true,
+      "end_hp": 66,
+      "potions_end": [],
+      "enemy_hp_left_pct": 0.0,
+      "rounds": 7
+    },
+    {
+      "seed": "S6TST99",
+      "act": 1,
+      "encounter": "KAISER_CRAB_BOSS",
+      "room": "Boss",
+      "start_hp": 74,
+      "max_hp": 91,
+      "potions_start": [
+        "FirePotion",
+        "DistilledChaos",
+        "FyshOil"
+      ],
+      "max_energy": 3,
+      "deck": 18.0,
+      "upg": 4.0,
+      "strikes": 2.0,
+      "defends": 4.0,
+      "powers": 0.0,
+      "last_rest_a2": {
+        "choice": "HEAL",
+        "hp_ratio": 0.5164835164835165,
+        "act_floor": 15
+      },
+      "done": true,
+      "won": false,
+      "end_hp": 0,
+      "potions_end": [],
+      "enemy_hp_left_pct": 46.889952153110045,
+      "rounds": 8
+    }
+  ]
+}

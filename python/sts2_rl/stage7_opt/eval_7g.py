@@ -260,13 +260,58 @@ def run_final_full(workers: int = 14) -> dict[str, Any]:
     return report
 
 
+def run_dev_macro(workers: int = 14, n_dev: int = 1000) -> dict[str, Any]:
+    """7G macro seeds (last checkpoint each) vs the 7F macro start, Combat v5, on n_dev fresh dev seeds."""
+    from ..stage5.model import MacroCandidateActorCritic
+    from .train_7e_macro import Cycle5RLMacroPolicy
+
+    torch.set_num_threads(1)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    seeds = [f"S7GDEV{i}" for i in range(n_dev)]
+    cands = {"7F macro (start)": ROOT / "experiments" / "stage7f_macro" / "from_7e_seed_0" / "best.pt"}
+    for s_ in (0, 1, 2):
+        cands[f"7G macro seed {s_} (last)"] = ROOT / "experiments" / "stage7g_macro" / f"from_7f_seed_{s_}" / "last.pt"
+    print(f"=== 7G macro dev: {n_dev} fresh dev seeds, Combat v5, pure ===", flush=True)
+    rows, base = {}, None
+    for name, path in cands.items():
+        ck = torch.load(path, map_location="cpu", weights_only=False)
+        model = MacroCandidateActorCritic(ck["spec"], state_hidden=224, cand_hidden=96)
+        model.load_state_dict(ck["model_state_dict"])
+        model.eval()
+        rep = evaluate_run_policy(
+            seeds,
+            lambda: Stage2OnnxCombatPolicy(package_dir=S7G_COMBAT, conserve_potions=True),
+            lambda: Cycle5RLMacroPolicy(model, greedy=True),
+            name=name, target_acts=3, num_workers=workers,
+        )
+        m = _run_metrics(rep["episodes"])
+        if base is None:
+            base = m
+        ci2 = paired_bootstrap_ci(m["_a2"] - base["_a2"])
+        civ = paired_bootstrap_ci(m["_v"] - base["_v"])
+        rows[name] = {**_public(m), "a2_vs_start": ci2, "victory_vs_start": civ}
+        print(
+            f"  [{name:26s}] A1={m['act1_clear_rate']*100:5.1f}% A2={m['act2_clear_rate']*100:5.1f}% "
+            f"V={m['victories']:3d} ({m['victory_rate']*100:.1f}%) flr={m['avg_total_floor']:.2f} to={m['timeouts']} "
+            f"| dA2={ci2['mean']*100:+.1f}% [{ci2['ci95_low']*100:+.1f}, {ci2['ci95_high']*100:+.1f}] "
+            f"dV={civ['mean']*100:+.1f}% [{civ['ci95_low']*100:+.1f}, {civ['ci95_high']*100:+.1f}]",
+            flush=True,
+        )
+    for r in rows.values():
+        r.pop("victory_seeds", None)
+    save_json({"n_dev": n_dev, "combat": str(S7G_COMBAT.relative_to(ROOT)), "rows": rows}, OUT_DIR / "macro_dev1000_report.json")
+    return rows
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["select", "final", "final_full"])
+    ap.add_argument("mode", choices=["select", "final", "final_full", "dev_macro"])
     ap.add_argument("--workers", type=int, default=14)
     args = ap.parse_args()
     if args.mode == "select":
         run_select(args.workers)
+    elif args.mode == "dev_macro":
+        run_dev_macro(args.workers)
     elif args.mode == "final":
         run_final(args.workers)
     else:
