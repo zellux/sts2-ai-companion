@@ -1,0 +1,49 @@
+{
+  "scope": "Read-only replay of the original 256-run PPO collection, before update",
+  "checkpoint_sha256": "e9078f3f75e61a8e230a81c56f0b75413a5f507aeb1726f6803a721519a64338",
+  "training_seed_range": [
+    "S6TR10000",
+    "S6TR10255"
+  ],
+  "rollout_workers": 16,
+  "runs": 256,
+  "matching_original_episode_summaries": 256,
+  "act3_entries": 75,
+  "act3_boss_entries": 55,
+  "victories": 5,
+  "act3_losses_by_last_room": {
+    "Boss": 50,
+    "Elite": 8,
+    "Monster": 12
+  },
+  "act3_boss_entries_by_first_encounter": {
+    "AEONGLASS_BOSS": {
+      "entries": 18,
+      "victories": 1
+    },
+    "QUEEN_BOSS": {
+      "entries": 21,
+      "victories": 3
+    },
+    "TEST_SUBJECT_BOSS": {
+      "entries": 16,
+      "victories": 1
+    }
+  },
+  "first_act3_boss_entry_means": {
+    "victories": {
+      "hp": 89.4,
+      "max_hp": 97.8,
+      "potions": 2.6,
+      "cards": 25.8,
+      "upgrades": 7.4
+    },
+    "losses_at_act3_boss": {
+      "hp": 79.58,
+      "max_hp": 93.84,
+      "potions": 1.74,
+      "cards": 30.34,
+      "upgrades": 8.32
+    }
+  }
+}
