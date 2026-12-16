@@ -1,0 +1,1206 @@
+{
+  "standalone_300": {
+    "arms": {
+      "Pure Policy (7A ONNX, 0 search)": {
+        "win_rate": 0.7466666666666667,
+        "wins": 224,
+        "n": 300,
+        "avg_hp_loss_on_win": 22.410714285714285,
+        "by_act": {
+          "OVERGROWTH": {
+            "n": 100,
+            "win_rate": 0.89,
+            "avg_hp_loss_on_win": 18.640449438202246,
+            "by_room": {
+              "Monster": 1.0,
+              "Elite": 0.9333333333333333,
+              "Boss": 0.7
+            }
+          },
+          "HIVE": {
+            "n": 100,
+            "win_rate": 0.75,
+            "avg_hp_loss_on_win": 21.426666666666666,
+            "by_room": {
+              "Monster": 0.95,
+              "Elite": 0.9,
+              "Boss": 0.3333333333333333
+            }
+          },
+          "GLORY": {
+            "n": 100,
+            "win_rate": 0.6,
+            "avg_hp_loss_on_win": 29.233333333333334,
+            "by_room": {
+              "Monster": 0.9,
+              "Elite": 0.7333333333333333,
+              "Boss": 0.06666666666666667
+            }
+          }
+        },
+        "latency": {
+          "total_decisions": 8499,
+          "search_triggered": 0,
+          "trigger_rate": 0.0,
+          "override_rate_when_searched": 0.0,
+          "all_p50_ms": 0.34024985507130623,
+          "all_p95_ms": 0.5756088066846131,
+          "all_mean_ms": 0.35880637184313174,
+          "search_p50_ms": 0.0,
+          "search_p95_ms": 0.0,
+          "search_mean_ms": 0.0
+        }
+      },
+      "7B Fast Search (B=3, K=4, D=14, <=25ms)": {
+        "win_rate": 0.7866666666666666,
+        "wins": 236,
+        "n": 300,
+        "avg_hp_loss_on_win": 18.54237288135593,
+        "by_act": {
+          "OVERGROWTH": {
+            "n": 100,
+            "win_rate": 0.94,
+            "avg_hp_loss_on_win": 15.797872340425531,
+            "by_room": {
+              "Monster": 1.0,
+              "Elite": 0.9333333333333333,
+              "Boss": 0.8666666666666667
+            }
+          },
+          "HIVE": {
+            "n": 100,
+            "win_rate": 0.78,
+            "avg_hp_loss_on_win": 17.26923076923077,
+            "by_room": {
+              "Monster": 1.0,
+              "Elite": 0.9,
+              "Boss": 0.36666666666666664
+            }
+          },
+          "GLORY": {
+            "n": 100,
+            "win_rate": 0.64,
+            "avg_hp_loss_on_win": 24.125,
+            "by_room": {
+              "Monster": 0.95,
+              "Elite": 0.7666666666666667,
+              "Boss": 0.1
+            }
+          }
+        },
+        "latency": {
+          "total_decisions": 8331,
+          "search_triggered": 5290,
+          "trigger_rate": 0.634977793782259,
+          "override_rate_when_searched": 0.20982986767485823,
+          "all_p50_ms": 26.8545001745224,
+          "all_p95_ms": 32.805770984850824,
+          "all_mean_ms": 17.636777315656126,
+          "search_p50_ms": 29.065291513688862,
+          "search_p95_ms": 33.65625267615542,
+          "search_mean_ms": 27.355287983636803
+        }
+      },
+      "7B Deep Search (B=4, K=6, D=24, <=55ms)": {
+        "win_rate": 0.8133333333333334,
+        "wins": 244,
+        "n": 300,
+        "avg_hp_loss_on_win": 19.200819672131146,
+        "by_act": {
+          "OVERGROWTH": {
+            "n": 100,
+            "win_rate": 0.94,
+            "avg_hp_loss_on_win": 16.361702127659573,
+            "by_room": {
+              "Monster": 1.0,
+              "Elite": 0.9666666666666667,
+              "Boss": 0.8333333333333334
+            }
+          },
+          "HIVE": {
+            "n": 100,
+            "win_rate": 0.8,
+            "avg_hp_loss_on_win": 16.55,
+            "by_room": {
+              "Monster": 1.0,
+              "Elite": 0.9333333333333333,
+              "Boss": 0.4
+            }
+          },
+          "GLORY": {
+            "n": 100,
+            "win_rate": 0.7,
+            "avg_hp_loss_on_win": 26.042857142857144,
+            "by_room": {
+              "Monster": 0.975,
+              "Elite": 0.8666666666666667,
+              "Boss": 0.16666666666666666
+            }
+          }
+        },
+        "latency": {
+          "total_decisions": 8340,
+          "search_triggered": 5490,
+          "trigger_rate": 0.658273381294964,
+          "override_rate_when_searched": 0.23697632058287796,
+          "all_p50_ms": 58.34962450899184,
+          "all_p95_ms": 71.10256252344693,
+          "all_mean_ms": 38.430682143918965,
+          "search_p50_ms": 62.6926040276885,
+          "search_p95_ms": 73.72662503039464,
+          "search_mean_ms": 57.926089240438245
+        }
+      }
+    },
+    "paired_cis": {
+      "7B Fast Search (B=3, K=4, D=14, <=25ms)": {
+        "all": {
+          "mean": 0.04,
+          "ci95_low": 0.006666666666666667,
+          "ci95_high": 0.07333333333333333,
+          "normal_ci95_low": 0.006940202820939385,
+          "normal_ci95_high": 0.07305979717906061,
+          "se": 0.016867243458704394,
+          "n": 300
+        },
+        "by_act": {
+          "OVERGROWTH": {
+            "mean": 0.05,
+            "ci95_low": 0.0,
+            "ci95_high": 0.1,
+            "normal_ci95_low": -0.001178830850975164,
+            "normal_ci95_high": 0.10117883085097518,
+            "se": 0.026111648393354676,
+            "n": 100
+          },
+          "HIVE": {
+            "mean": 0.03,
+            "ci95_low": -0.03,
+            "ci95_high": 0.09,
+            "normal_ci95_low": -0.035065511663866955,
+            "normal_ci95_high": 0.09506551166386695,
+            "se": 0.03319668962442192,
+            "n": 100
+          },
+          "GLORY": {
+            "mean": 0.04,
+            "ci95_low": -0.01,
+            "ci95_high": 0.1,
+            "normal_ci95_low": -0.015156475301425568,
+            "normal_ci95_high": 0.09515647530142557,
+            "se": 0.028141058827257943,
+            "n": 100
+          }
+        }
+      },
+      "7B Deep Search (B=4, K=6, D=24, <=55ms)": {
+        "all": {
+          "mean": 0.06666666666666667,
+          "ci95_low": 0.03333333333333333,
+          "ci95_high": 0.1,
+          "normal_ci95_low": 0.032872307459357715,
+          "normal_ci95_high": 0.10046102587397562,
+          "se": 0.017242020003729056,
+          "n": 300
+        },
+        "by_act": {
+          "OVERGROWTH": {
+            "mean": 0.05,
+            "ci95_low": 0.01,
+            "ci95_high": 0.1,
+            "normal_ci95_low": 0.007067588942712297,
+            "normal_ci95_high": 0.09293241105728771,
+            "se": 0.021904291355759033,
+            "n": 100
+          },
+          "HIVE": {
+            "mean": 0.05,
+            "ci95_low": -0.01,
+            "ci95_high": 0.12,
+            "normal_ci95_low": -0.01458664214397852,
+            "normal_ci95_high": 0.11458664214397853,
+            "se": 0.03295236844080537,
+            "n": 100
+          },
+          "GLORY": {
+            "mean": 0.1,
+            "ci95_low": 0.04,
+            "ci95_high": 0.17,
+            "normal_ci95_low": 0.03466666666666668,
+            "normal_ci95_high": 0.16533333333333333,
+            "se": 0.03333333333333333,
+            "n": 100
+          }
+        }
+      }
+    },
+    "override_case_studies": [
+      {
+        "seed": 72109,
+        "act": "HIVE",
+        "room": "Monster",
+        "encounter": "SLUMBERING_BEETLE_NORMAL",
+        "hp_loss": 21,
+        "overrides": [
+          {
+            "round": 1,
+            "encounter": "SLUMBERING_BEETLE_NORMAL",
+            "room": "Monster",
+            "hp": 63,
+            "prior_action": {
+              "card_id": 17,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 1,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.4312954545021057,
+            "prior_q": 0.3060461087785765,
+            "chosen_action": {
+              "card_id": 11,
+              "preview": {
+                "block": 22,
+                "cards": 1,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 0,
+              "target": null,
+              "type": "play"
+            },
+            "chosen_prob": 0.29489994049072266,
+            "chosen_q": 0.4089441426191314
+          },
+          {
+            "round": 1,
+            "encounter": "SLUMBERING_BEETLE_NORMAL",
+            "room": "Monster",
+            "hp": 63,
+            "prior_action": {
+              "card_id": 16,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 3,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.29372110962867737,
+            "prior_q": 0.3734770562088689,
+            "chosen_action": {
+              "card_id": 1,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 6,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 0,
+              "target": 2,
+              "type": "play"
+            },
+            "chosen_prob": 0.1982228308916092,
+            "chosen_q": 0.3830234654203967
+          },
+          {
+            "round": 1,
+            "encounter": "SLUMBERING_BEETLE_NORMAL",
+            "room": "Monster",
+            "hp": 63,
+            "prior_action": {
+              "card_id": 16,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.5696390867233276,
+            "prior_q": 0.29071563455701677,
+            "chosen_action": {
+              "type": "end"
+            },
+            "chosen_prob": 0.0012996281730011106,
+            "chosen_q": 0.33824920234254835
+          }
+        ]
+      },
+      {
+        "seed": 72137,
+        "act": "HIVE",
+        "room": "Monster",
+        "encounter": "SLUMBERING_BEETLE_NORMAL",
+        "hp_loss": 6,
+        "overrides": [
+          {
+            "round": 1,
+            "encounter": "SLUMBERING_BEETLE_NORMAL",
+            "room": "Monster",
+            "hp": 60,
+            "prior_action": {
+              "card": {
+                "card_type": "Skill",
+                "cost": 0,
+                "gains_block": false,
+                "id": 15,
+                "is_x_cost": false,
+                "keywords": [
+                  "Exhaust"
+                ],
+                "kind": "JackOfAllTrades",
+                "preview": {
+                  "block": 0,
+                  "cards": 1,
+                  "damage": 0,
+                  "energy": 0,
+                  "hp_loss": 0,
+                  "repeat": 1,
+                  "strength": 0,
+                  "vulnerable": 0,
+                  "weak": 0
+                },
+                "target_type": "Myself",
+                "upgraded": 0
+              },
+              "card_id": 15,
+              "type": "choose_pick"
+            },
+            "prior_prob": 0.37996479868888855,
+            "prior_q": 0.5111165399114773,
+            "chosen_action": {
+              "card": {
+                "card_type": "Skill",
+                "cost": 2,
+                "gains_block": true,
+                "id": 16,
+                "is_x_cost": false,
+                "keywords": [],
+                "kind": "Equilibrium",
+                "preview": {
+                  "block": 13,
+                  "cards": 0,
+                  "damage": 0,
+                  "energy": 0,
+                  "hp_loss": 0,
+                  "repeat": 1,
+                  "strength": 0,
+                  "vulnerable": 0,
+                  "weak": 0
+                },
+                "target_type": "Myself",
+                "upgraded": 0
+              },
+              "card_id": 16,
+              "type": "choose_pick"
+            },
+            "chosen_prob": 0.36877870559692383,
+            "chosen_q": 0.8289368690155011
+          },
+          {
+            "round": 1,
+            "encounter": "SLUMBERING_BEETLE_NORMAL",
+            "room": "Monster",
+            "hp": 60,
+            "prior_action": {
+              "card_id": 11,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 5,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 1,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.7842544913291931,
+            "prior_q": 0.7120157647477343,
+            "chosen_action": {
+              "potion_kind": "BeetleJuice",
+              "slot": 2,
+              "target": 1,
+              "type": "potion"
+            },
+            "chosen_prob": 0.009007816202938557,
+            "chosen_q": 0.8142808454182163
+          }
+        ]
+      },
+      {
+        "seed": 72167,
+        "act": "HIVE",
+        "room": "Elite",
+        "encounter": "DECIMILLIPEDE_ELITE",
+        "hp_loss": 26,
+        "overrides": [
+          {
+            "round": 1,
+            "encounter": "DECIMILLIPEDE_ELITE",
+            "room": "Elite",
+            "hp": 62,
+            "prior_action": {
+              "card_id": 12,
+              "preview": {
+                "block": 5,
+                "cards": 0,
+                "damage": 5,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 6,
+              "target": 1,
+              "type": "play"
+            },
+            "prior_prob": 0.24300965666770935,
+            "prior_q": 0.6198791475872694,
+            "chosen_action": {
+              "card_id": 12,
+              "preview": {
+                "block": 5,
+                "cards": 0,
+                "damage": 5,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 6,
+              "target": 3,
+              "type": "play"
+            },
+            "chosen_prob": 0.23653148114681244,
+            "chosen_q": 0.6199997557601319
+          },
+          {
+            "round": 1,
+            "encounter": "DECIMILLIPEDE_ELITE",
+            "room": "Elite",
+            "hp": 62,
+            "prior_action": {
+              "card_id": 15,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 6,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": 3,
+              "type": "play"
+            },
+            "prior_prob": 0.1284427046775818,
+            "prior_q": 0.5647802304725665,
+            "chosen_action": {
+              "card_id": 15,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 6,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": 1,
+              "type": "play"
+            },
+            "chosen_prob": 0.1135292649269104,
+            "chosen_q": 0.5955285642541802
+          },
+          {
+            "round": 2,
+            "encounter": "DECIMILLIPEDE_ELITE",
+            "room": "Elite",
+            "hp": 55,
+            "prior_action": {
+              "card_id": 9,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 9,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": 2,
+              "type": "play"
+            },
+            "prior_prob": 0.28344205021858215,
+            "prior_q": 0.4772161578454423,
+            "chosen_action": {
+              "card_id": 9,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 9,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": 1,
+              "type": "play"
+            },
+            "chosen_prob": 0.22895511984825134,
+            "chosen_q": 0.5825326337086916
+          }
+        ]
+      },
+      {
+        "seed": 72174,
+        "act": "HIVE",
+        "room": "Boss",
+        "encounter": "KNOWLEDGE_DEMON_BOSS",
+        "hp_loss": 38,
+        "overrides": [
+          {
+            "round": 1,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 67,
+            "prior_action": {
+              "potion_kind": "SneckoOil",
+              "slot": 0,
+              "target": 0,
+              "type": "potion"
+            },
+            "prior_prob": 0.21741677820682526,
+            "prior_q": -0.5250378822053359,
+            "chosen_action": {
+              "potion_kind": "StableSerum",
+              "slot": 2,
+              "target": 0,
+              "type": "potion"
+            },
+            "chosen_prob": 0.1794244945049286,
+            "chosen_q": -0.5127660827553621
+          },
+          {
+            "round": 1,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 67,
+            "prior_action": {
+              "card_id": 16,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 24,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 3,
+              "target": 1,
+              "type": "play"
+            },
+            "prior_prob": 0.2528991103172302,
+            "prior_q": -0.4821373552505885,
+            "chosen_action": {
+              "potion_kind": "SneckoOil",
+              "slot": 0,
+              "target": 0,
+              "type": "potion"
+            },
+            "chosen_prob": 0.2520371377468109,
+            "chosen_q": -0.45740554204329037
+          },
+          {
+            "round": 1,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 67,
+            "prior_action": {
+              "card_id": 16,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 24,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 3,
+              "target": 1,
+              "type": "play"
+            },
+            "prior_prob": 0.21414434909820557,
+            "prior_q": -0.2889402406996592,
+            "chosen_action": {
+              "card_id": 6,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 8,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 2,
+                "weak": 0
+              },
+              "slot": 5,
+              "target": 1,
+              "type": "play"
+            },
+            "chosen_prob": 0.12067673355340958,
+            "chosen_q": -0.18468466657698016
+          }
+        ]
+      },
+      {
+        "seed": 72181,
+        "act": "HIVE",
+        "room": "Boss",
+        "encounter": "THE_INSATIABLE_BOSS",
+        "hp_loss": 9,
+        "overrides": [
+          {
+            "round": 2,
+            "encounter": "THE_INSATIABLE_BOSS",
+            "room": "Boss",
+            "hp": 85,
+            "prior_action": {
+              "card_id": 16,
+              "preview": {
+                "block": 9,
+                "cards": 1,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 4,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.7100266218185425,
+            "prior_q": -0.201981589991821,
+            "chosen_action": {
+              "card_id": 14,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 0,
+              "target": null,
+              "type": "play"
+            },
+            "chosen_prob": 0.0363326333463192,
+            "chosen_q": 0.02165439066406548
+          },
+          {
+            "round": 3,
+            "encounter": "THE_INSATIABLE_BOSS",
+            "room": "Boss",
+            "hp": 85,
+            "prior_action": {
+              "card_id": 21,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 2,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.4101332426071167,
+            "prior_q": 0.06405331130763922,
+            "chosen_action": {
+              "card_id": 8,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 0,
+              "target": null,
+              "type": "play"
+            },
+            "chosen_prob": 0.23258976638317108,
+            "chosen_q": 0.17130619645896838
+          },
+          {
+            "round": 3,
+            "encounter": "THE_INSATIABLE_BOSS",
+            "room": "Boss",
+            "hp": 85,
+            "prior_action": {
+              "card_id": 21,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 1,
+              "target": null,
+              "type": "play"
+            },
+            "prior_prob": 0.5325838327407837,
+            "prior_q": 0.23839002325234562,
+            "chosen_action": {
+              "card_id": 0,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 15,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 0,
+              "target": 1,
+              "type": "play"
+            },
+            "chosen_prob": 0.3201177716255188,
+            "chosen_q": 0.27824623493613304
+          }
+        ]
+      },
+      {
+        "seed": 72183,
+        "act": "HIVE",
+        "room": "Boss",
+        "encounter": "KNOWLEDGE_DEMON_BOSS",
+        "hp_loss": 44,
+        "overrides": [
+          {
+            "round": 1,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 71,
+            "prior_action": {
+              "potion_kind": "ColorlessPotion",
+              "slot": 0,
+              "target": 0,
+              "type": "potion"
+            },
+            "prior_prob": 0.8993352651596069,
+            "prior_q": -0.31093928239310437,
+            "chosen_action": {
+              "card_id": 10,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 13,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 4,
+              "target": 1,
+              "type": "play"
+            },
+            "chosen_prob": 0.021759821102023125,
+            "chosen_q": -0.17860034239075384
+          },
+          {
+            "round": 1,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 71,
+            "prior_action": {
+              "card": {
+                "card_type": "Status",
+                "cost": -1,
+                "gains_block": false,
+                "id": 22,
+                "is_x_cost": false,
+                "keywords": [],
+                "kind": "Disintegration",
+                "preview": {
+                  "block": 0,
+                  "cards": 0,
+                  "damage": 0,
+                  "energy": 0,
+                  "hp_loss": 0,
+                  "repeat": 1,
+                  "strength": 0,
+                  "vulnerable": 0,
+                  "weak": 0
+                },
+                "target_type": "None",
+                "upgraded": 0
+              },
+              "card_id": 22,
+              "type": "choose_pick"
+            },
+            "prior_prob": 0.4884054660797119,
+            "prior_q": 0.20892624882618951,
+            "chosen_action": {
+              "type": "choose_done"
+            },
+            "chosen_prob": 0.02318904921412468,
+            "chosen_q": 0.3140539211404151
+          },
+          {
+            "round": 3,
+            "encounter": "KNOWLEDGE_DEMON_BOSS",
+            "room": "Boss",
+            "hp": 69,
+            "prior_action": {
+              "card_id": 12,
+              "preview": {
+                "block": 0,
+                "cards": 0,
+                "damage": 19,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 3,
+              "target": 1,
+              "type": "play"
+            },
+            "prior_prob": 0.31091049313545227,
+            "prior_q": 0.0840918711111327,
+            "chosen_action": {
+              "card_id": 13,
+              "preview": {
+                "block": 30,
+                "cards": 0,
+                "damage": 0,
+                "energy": 0,
+                "hp_loss": 0,
+                "repeat": 1,
+                "strength": 0,
+                "vulnerable": 0,
+                "weak": 0
+              },
+              "slot": 4,
+              "target": null,
+              "type": "play"
+            },
+            "chosen_prob": 0.21825170516967773,
+            "chosen_q": 0.1845077934833918
+          }
+        ]
+      }
+    ]
+  },
+  "full_3act_100": {
+    "arms": {
+      "Pure 7A Combat + Stage 6 Macro (0 search)": {
+        "n": 100,
+        "act1_clear_rate": 0.71,
+        "act2_clear_rate": 0.05,
+        "victory_rate": 0.0,
+        "victories": 0,
+        "avg_total_floor": 24.83,
+        "death_by_act": {
+          "act_1": 29,
+          "act_2": 66,
+          "act_3": 5
+        },
+        "latency": {
+          "total_decisions": 17335,
+          "search_triggered": 0,
+          "trigger_rate": 0.0,
+          "override_rate_when_searched": 0.0,
+          "all_p50_ms": 0.205,
+          "all_p95_ms": 0.205,
+          "all_mean_ms": 0.205,
+          "search_p50_ms": 0.0,
+          "search_p95_ms": 0.0,
+          "search_mean_ms": 0.0
+        }
+      },
+      "Pure 7A Combat + Stage 5 Macro (0 search)": {
+        "n": 100,
+        "act1_clear_rate": 0.67,
+        "act2_clear_rate": 0.08,
+        "victory_rate": 0.0,
+        "victories": 0,
+        "avg_total_floor": 24.64,
+        "death_by_act": {
+          "act_1": 33,
+          "act_2": 59,
+          "act_3": 8
+        },
+        "latency": {
+          "total_decisions": 17142,
+          "search_triggered": 0,
+          "trigger_rate": 0.0,
+          "override_rate_when_searched": 0.0,
+          "all_p50_ms": 0.205,
+          "all_p95_ms": 0.205,
+          "all_mean_ms": 0.205,
+          "search_p50_ms": 0.0,
+          "search_p95_ms": 0.0,
+          "search_mean_ms": 0.0
+        }
+      },
+      "7B Search (Elite+Boss) + Stage 6 Macro": {
+        "n": 100,
+        "act1_clear_rate": 0.75,
+        "act2_clear_rate": 0.1,
+        "victory_rate": 0.01,
+        "victories": 1,
+        "avg_total_floor": 25.59,
+        "death_by_act": {
+          "act_1": 25,
+          "act_2": 65,
+          "act_3": 9
+        },
+        "latency": {
+          "total_decisions": 17806,
+          "search_triggered": 3591,
+          "trigger_rate": 0.2016735931708413,
+          "override_rate_when_searched": 0.17293233082706766,
+          "all_p50_ms": 0.8253955747932196,
+          "all_p95_ms": 47.70883300807327,
+          "all_mean_ms": 8.833247301437373,
+          "search_p50_ms": 45.244666980579495,
+          "search_p95_ms": 51.75631237216294,
+          "search_mean_ms": 40.896507792342874
+        }
+      },
+      "7B Search (Act-Adaptive) + Stage 6 Macro": {
+        "n": 100,
+        "act1_clear_rate": 0.75,
+        "act2_clear_rate": 0.15,
+        "victory_rate": 0.0,
+        "victories": 0,
+        "avg_total_floor": 28.11,
+        "death_by_act": {
+          "act_1": 25,
+          "act_2": 60,
+          "act_3": 15
+        },
+        "latency": {
+          "total_decisions": 19778,
+          "search_triggered": 8528,
+          "trigger_rate": 0.431186166447568,
+          "override_rate_when_searched": 0.16439962476547842,
+          "all_p50_ms": 1.4901254326105118,
+          "all_p95_ms": 50.018735707271844,
+          "all_mean_ms": 17.362177427025586,
+          "search_p50_ms": 44.86437456216663,
+          "search_p95_ms": 52.71003593225032,
+          "search_mean_ms": 39.230533408252896
+        }
+      },
+      "7B Search (Act-Adaptive) + Stage 5 Macro": {
+        "n": 100,
+        "act1_clear_rate": 0.73,
+        "act2_clear_rate": 0.15,
+        "victory_rate": 0.01,
+        "victories": 1,
+        "avg_total_floor": 26.91,
+        "death_by_act": {
+          "act_1": 27,
+          "act_2": 58,
+          "act_3": 14
+        },
+        "latency": {
+          "total_decisions": 19016,
+          "search_triggered": 7649,
+          "trigger_rate": 0.4022402187631468,
+          "override_rate_when_searched": 0.17910838018041575,
+          "all_p50_ms": 1.3362080790102482,
+          "all_p95_ms": 49.854176642838866,
+          "all_mean_ms": 16.19002981061256,
+          "search_p50_ms": 44.9236249551177,
+          "search_p95_ms": 52.480891766026616,
+          "search_mean_ms": 39.0878989417722
+        }
+      }
+    },
+    "paired_cis": {
+      "7B Search (Elite+Boss) + Stage 6 Macro": {
+        "act1": {
+          "mean": 0.04,
+          "ci95_low": 0.01,
+          "ci95_high": 0.08,
+          "normal_ci95_low": 0.0013985084288812566,
+          "normal_ci95_high": 0.07860149157111875,
+          "se": 0.019694638556693237,
+          "n": 100
+        },
+        "act2": {
+          "mean": 0.05,
+          "ci95_low": 0.01,
+          "ci95_high": 0.1,
+          "normal_ci95_low": 0.007067588942712297,
+          "normal_ci95_high": 0.09293241105728771,
+          "se": 0.021904291355759033,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.01,
+          "ci95_low": 0.0,
+          "ci95_high": 0.03,
+          "normal_ci95_low": -0.009599999999999996,
+          "normal_ci95_high": 0.029599999999999994,
+          "se": 0.009999999999999998,
+          "n": 100
+        }
+      },
+      "7B Search (Act-Adaptive) + Stage 6 Macro": {
+        "act1": {
+          "mean": 0.04,
+          "ci95_low": 0.01,
+          "ci95_high": 0.08,
+          "normal_ci95_low": 0.0013985084288812566,
+          "normal_ci95_high": 0.07860149157111875,
+          "se": 0.019694638556693237,
+          "n": 100
+        },
+        "act2": {
+          "mean": 0.1,
+          "ci95_low": 0.03,
+          "ci95_high": 0.17,
+          "normal_ci95_low": 0.028975178616731087,
+          "normal_ci95_high": 0.1710248213832689,
+          "se": 0.03623715376697394,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        }
+      },
+      "7B Search (Act-Adaptive) + Stage 5 Macro": {
+        "act1": {
+          "mean": 0.06,
+          "ci95_low": 0.01,
+          "ci95_high": 0.12,
+          "normal_ci95_low": 0.005551596103570811,
+          "normal_ci95_high": 0.11444840389642918,
+          "se": 0.027779797906341424,
+          "n": 100
+        },
+        "act2": {
+          "mean": 0.07,
+          "ci95_low": 0.0,
+          "ci95_high": 0.14,
+          "normal_ci95_low": 0.000326579999647969,
+          "normal_ci95_high": 0.13967342000035204,
+          "se": 0.03554766326548573,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.01,
+          "ci95_low": 0.0,
+          "ci95_high": 0.03,
+          "normal_ci95_low": -0.0096,
+          "normal_ci95_high": 0.0296,
+          "se": 0.01,
+          "n": 100
+        }
+      }
+    }
+  }
+}
