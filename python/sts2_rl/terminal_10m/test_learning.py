@@ -104,6 +104,21 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(batch.returns, [1.0, 0.0])
         self.assertEqual(len(batch.old_log_probs), 2)
 
+    def test_zero_entropy_removes_exploration_gradient_only(self):
+        # Zero both advantage and value error so only the bonus can move the policy.
+        with torch.no_grad():
+            policy, value = self.model(collate([self.macro], self.device))
+            data = TrainingBatch(observations=[self.macro], actions=[0],
+                                 returns=value.tolist(), old_values=value.tolist(),
+                                 old_log_probs=policy.logits[:, 0].tolist(), value_known=[True])
+        optimizer = torch.optim.SGD(self.model.parameters(), lr=0.01)
+        off = update(self.model, optimizer, data, self.device,
+                     batch_size=1, epochs=1, ppo=True, entropy_coef=0.0)
+        self.assertGreater(off["entropy"], 0)
+        self.assertEqual(off["grad_norm"], 0)
+        on = update(self.model, optimizer, data, self.device, batch_size=1, epochs=1, ppo=True)
+        self.assertGreater(on["grad_norm"], 0)
+
     def test_bc_victory_weight_applies_to_actor_loss_only(self):
         data = TrainingBatch(
             observations=[self.macro, self.macro],

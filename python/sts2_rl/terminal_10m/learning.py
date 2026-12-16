@@ -237,6 +237,7 @@ def update(
     epochs: int,
     ppo: bool,
     bc_victory_weight: float = 1.0,
+    entropy_coef: float = 0.01,
 ) -> dict[str, float | int]:
     mode = "PPO" if ppo else "BC"
     size = len(data.actions)
@@ -276,7 +277,9 @@ def update(
                 advantage = advantages[indices]
                 actor_loss = -torch.minimum(ratio * advantage, ratio.clamp(0.8, 1.2) * advantage).mean()
                 value_loss = value_error.mean()
-                loss = actor_loss + 0.5 * value_loss - 0.01 * entropy
+                loss = actor_loss + 0.5 * value_loss
+                if entropy_coef:
+                    loss = loss - entropy_coef * entropy
             else:
                 known = value_known[indices]
                 if bc_weights is None:
