@@ -992,11 +992,11 @@ A 512-run behavior-cloning continuation used seed-generated maps, rewards and en
 
 The first absolute milestone is **20 three-act Victories in 100 newly locked runs** on Ironclad A0 starting in Overgrowth. Development runs track progress. The checkpoint, decision rule and sampling seed are frozen before evaluation, and the fresh holdout remains unevaluated. [Trial results and reproduction commands](../experiments/terminal_10m/a0_ppo_progress.md).
 
-## Next Experiment for Act 3 Boss Conversion
+## Matched Act 3 Boss Entries
 
 A read-only replay of all 256 training runs from the original collection checkpoint reproduced every episode summary. **75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.** Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. [Training rollout replay results](../experiments/terminal_10m/a0_act3_replay.json).
 
-First, recreate the same Boss entries from training runs, holding deck, HP, potions and simulator state fixed. Compare greedy and sampled actions from the same checkpoint after entry. Use the paired results to estimate how much Boss action selection can improve conversion and to choose between collecting more Boss combat samples and improving arrival preparation. On full dev runs, track Boss arrival rate, Victory conditional on arrival and overall Victory. The training reward stays at 1 for final Victory.
+At each of the 55 training entries we fixed the deck, HP, potions and simulator state. Frozen PPO1 won 2/55 with greedy actions (3.6%) and 20/440 with sampling (4.5%). The gain was 0.9 percentage points, with a paired 95% bootstrap interval of −2.0 to +4.1 points across entries. Six entries yielded at least one win in eight samples. That measures coverage across retries. The single-attempt advantage remains uncertain. Track Boss arrivals, conditional wins and overall Victory on full dev runs. [Paired results](../experiments/terminal_10m/a0_act3_matched.json).
 
 ## Pretraining from the Agent's Own Runs
 
