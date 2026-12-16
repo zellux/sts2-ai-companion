@@ -2,14 +2,14 @@
 
 An end-to-end reinforcement learning project and live desktop advisor for **Slay the Spire 2** (Windows & macOS, single-player Ironclad).
 
-**Stages 1–6 and Stage 7A (Multi-Act Combat RL) are complete, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
+**Foundation Stages 1–6 are complete (Stage 3 live client test deferred), and Optimization Iterations 1–7 are done, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
 
 ## Current Capabilities
 
 - **Stage 1–2 (Combat RL)**: Ironclad A0 across starter decks and the full 85-card pool (with upgrades), 126 relics, 48 potions, mid-combat `Status::Decision` prompts, and Act 1 Elites & Bosses (`90.4%` blind win rate; `92.7%` Elites, `76.7%` Bosses).
 - **Stage 3 (Live Companion)**: Read-only C# Mod + cross-platform `.NET 11` / `Avalonia 12` always-on-top overlay running ONNX Runtime on CPU (`0.226 ms` E2E P95, `120/120` exact Python↔C# Top-3 parity, standalone `osx-arm64` & `win-x64` bundles). The advisor never auto-clicks or modifies saves.
 - **Stage 4–6 (Full-Run Macro RL & 3-Act Pipeline)**: Connected `sts2-core::Run` end-to-end across all 3 Acts (`Overgrowth → Hive → Glory → Victory`, `0%` crash/truncation). Blind Act 1 clear rate jumped from `7.1%` (rule combat) → `35.7%` (Stage 4 combat) → **`77.1%`** (Stage 5 Macro RL).
-- **Stage 7 (Optimization Lab — 7A Done, 7B–7D Active)**: Case-by-case optimization on 100 locked blind 3-Act seeds (`contracts/stage6_3act_seeds.json`). Stage 7A lifted standalone Act 2 Hive combat win rate `70.0% → 75.0% (+5.0%)` at `0.205 ms` P95 ONNX latency while pinpointing Act 2/3 Boss power vocabulary gaps and late-game deck scaling as the next bottlenecks.
+- **Optimization Iterations (1–7 Done, 8 Next)**: Case-by-case Diagnose → Fix → Verify rounds on 100 locked blind 3-Act seeds (`contracts/stage6_3act_seeds.json`). Iterations 1–7 were originally named Stage 7A–7G. Latest (Iteration 7): pure-policy Act 2 clear `42%`, `5/100` Victories; with search `50%` Act 2, `7/100` Victories. See the handbook for the full table.
 
 ## Technical Architecture
 

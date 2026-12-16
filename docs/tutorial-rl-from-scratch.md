@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–2, 4–6 + 7A–7G · Stage 3 Deferred)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–7 · Stage 3 Deferred)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -9,7 +9,7 @@
 ## Global Roadmap: 7 Stages & Player-First Strategy Overview
 
 - **Capability progression**: Follow Stages 1–6 from [single-combat basics](tutorial-rl-from-scratch.html#stage1-overview) to the [live desktop advisor](tutorial-rl-from-scratch.html#stage3-overview) to [full 3-Act runs](tutorial-rl-from-scratch.html#stage6-overview).
-- **Win-rate progression**: Jump directly to [Stage 5 Act 1 clear ablations](tutorial-rl-from-scratch.html#s5-ch1), [Stage 6 3-Act baseline](tutorial-rl-from-scratch.html#s6-ch1), and [Stage 7A Multi-Act fine-tuning](tutorial-rl-from-scratch.html#s7a-results). Standalone combat win rates and full 3-Act clear rates are always reported separately.
+- **Win-rate progression**: Jump directly to [Stage 5 Act 1 clear ablations](tutorial-rl-from-scratch.html#s5-ch1), [Stage 6 3-Act baseline](tutorial-rl-from-scratch.html#s6-ch1), and [Iteration 1 Multi-Act fine-tuning](tutorial-rl-from-scratch.html#s7a-results). Standalone combat win rates and full 3-Act clear rates are always reported separately.
 - **Reference**: Includes the RL Engineering Playbook and STS2/RL Glossary.
 
 | Stage | Status | Key Milestone | Actual In-Game Result | Player Lens: What Strategy Did the AI Actually Learn? |
@@ -19,21 +19,35 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Stage 7 · Optimization Lab** | **Active (7A–7G ✓)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat (7E) · Act 1 back to `88%` pure (7F) · Act 2 Boss win `58%`, 5/100 pure Victories (7G)** | Split into focused sub-areas (**7A–7G**), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each sub-area targets the #1 diagnosed bottleneck, applies a surgical fix (often a Net2Wider upgrade), and measures the exact Δ on the same seeds (see table below). |
-| **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
+| **Optimization · Iterations** | **Active (Iterations 1–7 ✓)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat (It-05) · Act 1 back to `88%` pure (It-06) · Act 2 Boss win `58%`, 5/100 pure Victories (It-07)** | Numbered **Iterations 1, 2, 3…** (former 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix (often a Net2Wider upgrade), and measures the exact Δ on the same seeds (see table below). |
+| **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Stage 7 Optimization Sub-Areas (7A–7G · Diagnose → Fix → Verify)
+### Optimization Iterations (Iterations 1–7 · Diagnose → Fix → Verify)
 
-| Sub-Area | Status | Milestone | Diagnosed Bottleneck → Surgical Fix | Measured Result |
+**Naming.** The project has two tracks. **Foundation** = Stages 1–6 (each adds a new capability; Stage 3 live copilot is deferred). **Optimization** = numbered Iterations (`Iteration N`, short `It-NN`), each a Diagnose → Fix → Verify loop that never ends. Iterations 1–7 were originally called Stage 7A–7G; code modules and experiment directories keep the old names (`python/sts2_rl/stage7_opt/`, `experiments/stage7g_*`) as history, and new work uses `python/sts2_rl/optim/it08_*` / `experiments/it08_*`.
+
+| Iteration | Former name | Theme |
+| --- | --- | --- |
+| Iteration 1 (It-01) | Stage 7A | Multi-Act Combat RL |
+| Iteration 2 (It-02) | Stage 7B | Multi-Turn Lookahead Search |
+| Iteration 3 (It-03) | Stage 7C | `?` Events & Boss Powers |
+| Iteration 4 (It-04) | Stage 7D | Deck Discipline & Boss Mastery |
+| Iteration 5 (It-05) | Stage 7E | 305 Relics & Strike/Defend Precision |
+| Iteration 6 (It-06) | Stage 7F | Loop-Proof Campfire & Max Energy |
+| Iteration 7 (It-07) | Stage 7G | Act 2 Boss Readiness & Look-Once Guard |
+| Iteration 8 (It-08) | — | Kaiser Crab & Reproducible Search (next) |
+
+
+| Iteration | Status | Milestone | Diagnosed Bottleneck → Surgical Fix | Measured Result |
 | --- | --- | --- | --- | --- |
-| **7A · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Unseen Act 2/3 fights + Ovicopter panic → fixed Rust bridge + Critic Warmup + 356 real harvested Act 2/3 starts. | Single Combat Act 2 **70.0% → 75.0% (+5.0%)**, Act 1 held **89.0%**; exposed deeper power-vocab & deck walls. |
-| **7B · Multi-Turn Lookahead Search** | **Done ✓** | 🏆 **First full-RL 3-Act Victory (`1/100`) & 3× Act 2 clear** | Single-step intuition misjudged slow Powers & Boss turns → fair `Combat::determinize()` Act-Adaptive search (`52.7 ms` P95). | Single Combat **74.7% → 81.3%** (`Act 3 +10%`); Full Run **tripled Act 2 (5% → 15%)** + first full-RL Victory (`1/100`). |
-| **7C · `?` Events & Boss Powers** | **Done ✓** | 🏆 **Pure-RL Act 2 `3.4×` (`5%→17%`), w/ 7B `29%` (`5.8×`) & `2/100` Victories** | 502/502 blind Button-0 `?` event collapse + 64 invisible Boss powers → 103-power Combat v2 + `SemanticThreeActMacroEncoder`. | Full Run Pure **`A1 88% / A2 17%`**; w/ 7B **`A1 93% / A2 29% / Vic 2%`** (`48.2 ms` P95); cured 100% Button-0 event collapse. |
-| **7D · Deck Discipline & Boss Mastery** | **Done ✓** | 🏆 **First pure-neural (0-search) 3-Act Victory + `45%` Act 2 (`9×`) & `4/100` Victories** | `0/534` campfire Smiths, `4/100` Shop Removals, `33`-card bloat → `DeckQualityMacroEncoder` (`effective_heal/wasted_heal`) + Boss-focused Combat v3. | Smith **`0% → 37.7%`**, ShopRemove **`4 → 197 (49×)`**, Single Combat **`84.0%`**, Full Run **`A2 45% (9×) / Vic 4%`**. |
-| **7E · Zero-Blindspot Relics & Strike/Defend Precision** | **Done ✓** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (95% CI `[+2%, +11%]`!) · 85.0% Single Combat · 0 Unknown Relics** | `diagnose.py` caught `106` unknown Ancient/Boss relics + `199/205` removals deleting `Defend` (0 Strikes!) → 305-relic full vocab + Strike-vs-Defend precision. | Single Combat Pure **`78.0% (+3.3%)`** / Deep **`85.0%`** (`B23 41.7%`); Full Run **`A2 47%–50% (10×) / Vic 6%`** (`47.4 ms`); unknown relics **`106 → 0`**, removals **`184 Strikes / 0 Defends`**! |
-| **7F · Loop-Proof Campfire & Hooked Max Energy** | **Done ✓** | 🏁 **Campfire reward-hacking loop cured: Act 1 `72% → 88%` (pure), `0` timeouts** | `diagnose.py` caught a `SMITH -> cancel_select` reward-hacking loop (`98.5%` Smith, `13/100` timeouts) + bridge reporting base `max_energy` → shaping only on irreversible state deltas (`-0.08` cancel) + hooked `s.max_energy()`. | Full Run Pure **`A1 88% (+16%, CI [+8%, +25%]) / A2 35% / Vic 1%`**; w/ 7B Act-Adaptive **`A1 92% / A2 49% / Vic 3%`**; Smith **`98.5% → 39.3%`**; Act 3 entries now show 4/5-energy decks. |
-| **7G · Act 2 Boss Readiness & Look-Once Guard** | **Done ✓** | 🏁 **Act 2 Boss win `51.5% → 58.3%`, pure Victories `1 → 5`, starter Smiths `29 → 2`** | Act 2 Boss deep-dive: losers enter with less HP / fewer upgrades; starter Smiths always had better options; Boss HP is worthless at A0; greedy `open → cancel` and `select → deselect` loops → win-only Boss reward (Combat v5), Boss-readiness macro shaping, look-once-then-decide mask in training & eval. | Full Run Pure **`A1 86% / A2 42% (+7%) / Vic 5%`** (CI `[0%, +9%]`); 7G macro on 1000 dev seeds `+1.6%…+5.9%` Act 2 across 3 seeds; rejected: potion rule, cautious-Boss hypothesis. |
-| **7H (Next) · Reproducible Search & Act 1 Watch** | Queued | — | Search arms swing ±9% between identical runs (40 ms wall-clock budget); Act 1 dipped `91% → 86%`. | Fixed-simulation search; keep 3 seeds + 1000-run dev + fixed-rule checkpoints. |
+| **It-01 · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Unseen Act 2/3 fights + Ovicopter panic → fixed Rust bridge + Critic Warmup + 356 real harvested Act 2/3 starts. | Single Combat Act 2 **70.0% → 75.0% (+5.0%)**, Act 1 held **89.0%**; exposed deeper power-vocab & deck walls. |
+| **It-02 · Multi-Turn Lookahead Search** | **Done ✓** | 🏆 **First full-RL 3-Act Victory (`1/100`) & 3× Act 2 clear** | Single-step intuition misjudged slow Powers & Boss turns → fair `Combat::determinize()` Act-Adaptive search (`52.7 ms` P95). | Single Combat **74.7% → 81.3%** (`Act 3 +10%`); Full Run **tripled Act 2 (5% → 15%)** + first full-RL Victory (`1/100`). |
+| **It-03 · `?` Events & Boss Powers** | **Done ✓** | 🏆 **Pure-RL Act 2 `3.4×` (`5%→17%`), w/ It-02 `29%` (`5.8×`) & `2/100` Victories** | 502/502 blind Button-0 `?` event collapse + 64 invisible Boss powers → 103-power Combat v2 + `SemanticThreeActMacroEncoder`. | Full Run Pure **`A1 88% / A2 17%`**; w/ It-02 **`A1 93% / A2 29% / Vic 2%`** (`48.2 ms` P95); cured 100% Button-0 event collapse. |
+| **It-04 · Deck Discipline & Boss Mastery** | **Done ✓** | 🏆 **First pure-neural (0-search) 3-Act Victory + `45%` Act 2 (`9×`) & `4/100` Victories** | `0/534` campfire Smiths, `4/100` Shop Removals, `33`-card bloat → `DeckQualityMacroEncoder` (`effective_heal/wasted_heal`) + Boss-focused Combat v3. | Smith **`0% → 37.7%`**, ShopRemove **`4 → 197 (49×)`**, Single Combat **`84.0%`**, Full Run **`A2 45% (9×) / Vic 4%`**. |
+| **It-05 · Zero-Blindspot Relics & Strike/Defend Precision** | **Done ✓** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (95% CI `[+2%, +11%]`!) · 85.0% Single Combat · 0 Unknown Relics** | `diagnose.py` caught `106` unknown Ancient/Boss relics + `199/205` removals deleting `Defend` (0 Strikes!) → 305-relic full vocab + Strike-vs-Defend precision. | Single Combat Pure **`78.0% (+3.3%)`** / Deep **`85.0%`** (`B23 41.7%`); Full Run **`A2 47%–50% (10×) / Vic 6%`** (`47.4 ms`); unknown relics **`106 → 0`**, removals **`184 Strikes / 0 Defends`**! |
+| **It-06 · Loop-Proof Campfire & Hooked Max Energy** | **Done ✓** | 🏁 **Campfire reward-hacking loop cured: Act 1 `72% → 88%` (pure), `0` timeouts** | `diagnose.py` caught a `SMITH -> cancel_select` reward-hacking loop (`98.5%` Smith, `13/100` timeouts) + bridge reporting base `max_energy` → shaping only on irreversible state deltas (`-0.08` cancel) + hooked `s.max_energy()`. | Full Run Pure **`A1 88% (+16%, CI [+8%, +25%]) / A2 35% / Vic 1%`**; w/ It-02 Act-Adaptive **`A1 92% / A2 49% / Vic 3%`**; Smith **`98.5% → 39.3%`**; Act 3 entries now show 4/5-energy decks. |
+| **It-07 · Act 2 Boss Readiness & Look-Once Guard** | **Done ✓** | 🏁 **Act 2 Boss win `51.5% → 58.3%`, pure Victories `1 → 5`, starter Smiths `29 → 2`** | Act 2 Boss deep-dive: losers enter with less HP / fewer upgrades; starter Smiths always had better options; Boss HP is worthless at A0; greedy `open → cancel` and `select → deselect` loops → win-only Boss reward (Combat v5), Boss-readiness macro shaping, look-once-then-decide mask in training & eval. | Full Run Pure **`A1 86% / A2 42% (+7%) / Vic 5%`** (CI `[0%, +9%]`); It-07 macro on 1000 dev seeds `+1.6%…+5.9%` Act 2 across 3 seeds; rejected: potion rule, cautious-Boss hypothesis. |
+| **It-08 (Next) · Kaiser Crab & Reproducible Search** | Queued | — | 1000-run weakness profile (It-07 pure): Act 2 Boss kills `363/972`; Kaiser Crab lost `70%` — focusing one claw wins `0%` (survivor gets +6 Strength, 99 Block) vs `68%` when spread; search arms swing ±9% (40 ms wall-clock budget). | More Kaiser Crab fights + claw-HP-gap feature; fixed-simulation search; keep 3 seeds + 1000-run dev + fixed-rule checkpoints. |
 
 ---
 
@@ -239,10 +253,10 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 # RL Engineering Playbook: Hyperparams, Debugging, Splits & Online Inference
 
 1. **Hyperparameter Defaults**: `batch_size = 8 × 256 = 2,048` (`minibatch = 256`), Adam `lr = 3e-4 → 2e-5` (`eps = 1e-5`), `gamma = 0.99` (short) / `0.995` (Boss/full-run), `gae_lambda = 0.95`, `clip_coef = 0.2`, `vf_coef = 0.5`, `ent_coef = 0.02 → 0.004`, `hp_penalty_coef = 0.35–0.80`. Priority order: masks/gradients → reward sanity → truncation bootstrapping → LR/entropy → architecture.
-2. **Debugging Checklist**: Ignore raw `pg_loss` magnitude; watch `dev` win rate, `explained_var`, `approx_kl` (`0.0005–0.02`), and `entropy`. Real bugs solved include Stage 1 `ev` drop at 100% win saturation, SB3 `predict` thread-safety crash, and Stage 7A's `Ovicopter` terminal intent panic & v1 catastrophic forgetting.
+2. **Debugging Checklist**: Ignore raw `pg_loss` magnitude; watch `dev` win rate, `explained_var`, `approx_kl` (`0.0005–0.02`), and `entropy`. Real bugs solved include Stage 1 `ev` drop at 100% win saturation, SB3 `predict` thread-safety crash, and Iteration 1's `Ovicopter` terminal intent panic & v1 catastrophic forgetting.
 3. **Seed Hygiene**: Disjoint `train` / `dev` / `test` / `unseen_encounters` splits with frozen loadouts on `test` for paired bootstrap CIs.
 4. **Online Inference Optimization**: Strip PyTorch/GPU via ONNX, pin single-threaded CPU ORT (`intra_op=1, inter_op=1`), run 10 warmup passes, enforce `snapshot_id` staleness clearing & fail-safe pauses on overflow/unknown versions, and gate every release with 120-snapshot parity checks.
-5. **Dual-Brain Architecture, Relic Learning & Explainable Coaching**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Relics are learned via shared `nn.Embedding(305, 24)` + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit semantic tags like `+1 Max Energy` for rare relics). For future in-game coaching explainability, pair grounded evidence from 7B counterfactual rollouts + 0.15 ms leave-one-out macro feature attribution with an LLM narrator (never letting the LLM compute plays itself).
+5. **Dual-Brain Architecture, Relic Learning & Explainable Coaching**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Relics are learned via shared `nn.Embedding(305, 24)` + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit semantic tags like `+1 Max Energy` for rare relics). For future in-game coaching explainability, pair grounded evidence from It-02 counterfactual rollouts + 0.15 ms leave-one-out macro feature attribution with an LLM narrator (never letting the LLM compute plays itself).
 
 ---
 
@@ -289,10 +303,10 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 
 ---
 
-# Stage 7A · Multi-Act Combat RL Fine-Tuning & Debugging Diary
+# Iteration 1 · Multi-Act Combat RL Fine-Tuning & Debugging Diary
 
 ## 1. Data & Anti-Forgetting Recipe
-- **Data ([`train_7a_combat.py`](../python/sts2_rl/stage7_opt/train_7a_combat.py))**: Extended `src/main.rs` to expose all 80 encounters in `ALL_ACTS`; 7A trains across all 60 encounters on the 3-Act path (Overgrowth 22 + Hive 20 + Glory 18), mixing **356 real Act 2/3 combat starts harvested from disjoint 3-Act runs** (20%) with 4 coherent Ironclad scaling archetypes (80%, including a 28% Act 1 anchor).
+- **Data ([`train_7a_combat.py`](../python/sts2_rl/stage7_opt/train_7a_combat.py))**: Extended `src/main.rs` to expose all 80 encounters in `ALL_ACTS`; It-01 trains across all 60 encounters on the 3-Act path (Overgrowth 22 + Hive 20 + Glory 18), mixing **356 real Act 2/3 combat starts harvested from disjoint 3-Act runs** (20%) with 4 coherent Ironclad scaling archetypes (80%, including a 28% Act 1 anchor).
 - **Anti-Forgetting Fine-Tuning**: Zero-change warm-start from `stage2_ppo_hp_penalty/seed_2/best.pt` (344K params, 100% drop-in compatible with Stage 3 C# Overlay) + **12-update Critic-Only Warmup** + low LR (`7e-5 → 1e-5`) & low entropy (`0.005 → 0.001`) + tight KL (`0.015`) + **bounded loss damage-progress shaping** (`-1.0 + 0.30 × enemy_hp_dealt_frac ∈ [-1.0, -0.70]`, strictly below win rewards `[+0.65, +1.0]`).
 
 ## 2. Step-by-Step Metrics Waterfall (4 Real Training Pitfalls Solved)
@@ -302,7 +316,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 | **Step 1 · Pitfall #1**: Rust terminal `Ovicopter` intent panic | 60-encounter stress test / throughput | Crash at 17s (0 steps) | **1,200 fights · 0 panics** | **Unblocked (~780 sps)** |
 | **Step 2 · Pitfall #2**: 0% Boss dead-zone + forgetting → v2 | 240-fight Dev (Act 1 / Act 2 Hive) | A1 75.0% · A2 49.0% | **A1 91.7% · A2 71.0%** | **A1 +16.7% · A2 +22.0%** |
 | **Step 3 · Pitfall #3**: Filter event-only monster crash | Real Act 2/3 combat harvest pool | Crash at 31s | **356 clean states** | **Usability 0% → 100%** |
-| **Step 4 · Final 7A Eval**: 300 blind fights vs 100 3-Act runs | Standalone Hive / 3-Act Act 2 clear | 70.0% / 5% | **75.0% / 5%–8%** | **Combat +5.0% · Run +0%~3%** |
+| **Step 4 · Final It-01 Eval**: 300 blind fights vs 100 3-Act runs | Standalone Hive / 3-Act Act 2 clear | 70.0% / 5% | **75.0% / 5%–8%** | **Combat +5.0% · Run +0%~3%** |
 
 1. **Rust Terminal Intent Panic (`a creature is added outside of combat`)**: After player death set `s.in_progress = false`, `observe_combat()` still called `s.intents(id)` on surviving `OVICOPTER_NORMAL`, dry-running `add_created_enemy()`. Guarded `intents()` and `card_preview()` on `s.in_progress` (`5cbdcae`); 1,200-fight stress test passed with `0` panics.
 2. **v1 Catastrophic Forgetting**: Unsynergized random Act 2/3 decks went `0/55 (0.0%)` on Hive/Glory Bosses, while un-warmed critic TD shocks (`-1.7`) + high entropy (`0.015`) crashed Act 1 from `88.3%` to `75.0%`. Fixed with realistic archetype loadouts + 12-update Critic Warmup + bounded damage shaping (Act 1 held at `89.0%` blind).
@@ -312,103 +326,103 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
    - **Weak Decks Entering Act 2**: Current macro arrives in Act 2 with only `0.5` upgraded cards and `4.3` Strikes.
 
 ## 3. Benchmarks & ONNX Export
-- **Standalone 300 Multi-Act Blind Combats ([`contracts/stage7a_combat_seeds.json`](../contracts/stage7a_combat_seeds.json))**: Stage 4 ONNX `73.0%` (`A1 88.0%` / `A2 70.0%` / `A3 61.0%`) → **Stage 7A ONNX `74.7% (+1.7%)`** (`A1 89.0%`, **`A2 Hive 75.0% (+5.0%)`**, `A3 60.0%`).
+- **Standalone 300 Multi-Act Blind Combats ([`contracts/stage7a_combat_seeds.json`](../contracts/stage7a_combat_seeds.json))**: Stage 4 ONNX `73.0%` (`A1 88.0%` / `A2 70.0%` / `A3 61.0%`) → **Iteration 1 ONNX `74.7% (+1.7%)`** (`A1 89.0%`, **`A2 Hive 75.0% (+5.0%)`**, `A3 60.0%`).
 - **Locked 100 Blind 3-Act Full Runs ([`experiments/stage7a_multiact_eval/summary.md`](../experiments/stage7a_multiact_eval/summary.md))**:
   - `Stage 6 Baseline (S4 Combat + S6 Macro)`: Act 1 `70%` / Act 2 `5%` / Victory `0%` (avg floor `25.03`)
-  - `7A Combat + Stage 6 Macro`: Act 1 **`71%`** / Act 2 `5%` / Victory `0%` (avg floor **`25.35`**)
-  - `7A Combat + Stage 5 Macro`: Act 1 `67%` / Act 2 **`8% (+3%)`** / Victory `0%` (avg floor `25.18`)
-  - `7A Combat + Heuristic Macro`: Act 1 `37%` / Act 2 `4%` / Victory **`1%`** (avg floor `19.74`)
+  - `It-01 Combat + Stage 6 Macro`: Act 1 **`71%`** / Act 2 `5%` / Victory `0%` (avg floor **`25.35`**)
+  - `It-01 Combat + Stage 5 Macro`: Act 1 `67%` / Act 2 **`8% (+3%)`** / Victory `0%` (avg floor `25.18`)
+  - `It-01 Combat + Heuristic Macro`: Act 1 `37%` / Act 2 `4%` / Victory **`1%`** (avg floor `19.74`)
 - **ONNX Package ([`experiments/stage7a_combat_package/`](../experiments/stage7a_combat_package/))**: `1.3 MB`, `120/120` `Top-1 = 100.0%` / `Top-3 = 100.0%`, CPU P95 **`0.205 ms`**, 100% drop-in compatible with Stage 3 C# Overlay.
 
 ---
 
-# Stage 7B · Fair Determinized Information-Set Search (`Combat::determinize`)
+# Iteration 2 · Fair Determinized Information-Set Search (`Combat::determinize`)
 
 ## 1. Design & Strict Fairness Guarantee
-- **Engine ([`infoset_search.py`](../python/sts2_rl/stage7_opt/infoset_search.py) + [`eval_7b.py`](../python/sts2_rl/stage7_opt/eval_7b.py))**: Uses `sts2-core`'s `Combat::determinize(seed)` to re-shuffle the unseen draw pile and re-seed hidden RNG across $K$ possible worlds (zero hidden-information leakage). Expands Top-$B$ candidates for up to $D$ plies under a strict wall-clock budget, backing up non-terminal leaves via the frozen Stage 7A Critic $V(s)$. Triggered only when pure policy Top-1 probability falls below `0.90`.
+- **Engine ([`infoset_search.py`](../python/sts2_rl/stage7_opt/infoset_search.py) + [`eval_7b.py`](../python/sts2_rl/stage7_opt/eval_7b.py))**: Uses `sts2-core`'s `Combat::determinize(seed)` to re-shuffle the unseen draw pile and re-seed hidden RNG across $K$ possible worlds (zero hidden-information leakage). Expands Top-$B$ candidates for up to $D$ plies under a strict wall-clock budget, backing up non-terminal leaves via the frozen Iteration 1 Critic $V(s)$. Triggered only when pure policy Top-1 probability falls below `0.90`.
 - **Act-Adaptive Triggering (`search_all_from_act=1`)**: Keeps Act 1 hallway fights instant (pure 0.2 ms policy) while searching Act 1 Elites/Bosses and all Act 2/3 rooms.
 
 ## 2. Benchmarks (Pure Policy vs Search & Latency Reported Separately)
 
 ### Single Combat · 300 Preset-Deck Fights (`contracts/stage7a_combat_seeds.json`)
-- **Pure Policy (7A ONNX, 0 search)**: `74.7%` (`A1 89.0%` / `A2 75.0%` / `A3 60.0%`, Win HP Loss `22.4`, P95 `0.6 ms`)
-- **7B Fast Search (`B=3, K=4, D=14, <=25ms`)**: **`78.7% (+4.0% CI [+0.7%, +7.3%])`** (`A1 94.0%` / `A2 78.0%` / `A3 64.0%`, Win HP Loss **`18.5`**, trig `63.5%`, override `21.0%`, Search P95 `33.7 ms`)
-- **7B Deep Search (`B=4, K=6, D=24, <=55ms`)**: **`81.3% (+6.7% CI [+3.3%, +10.0%])`** (`A1 94.0%` / **`A2 80.0%`** / **`A3 70.0% (+10.0%)`**, Win HP Loss `19.2`, trig `65.8%`, override `23.7%`, Search P95 `73.7 ms`)
+- **Pure Policy (It-01 ONNX, 0 search)**: `74.7%` (`A1 89.0%` / `A2 75.0%` / `A3 60.0%`, Win HP Loss `22.4`, P95 `0.6 ms`)
+- **It-02 Fast Search (`B=3, K=4, D=14, <=25ms`)**: **`78.7% (+4.0% CI [+0.7%, +7.3%])`** (`A1 94.0%` / `A2 78.0%` / `A3 64.0%`, Win HP Loss **`18.5`**, trig `63.5%`, override `21.0%`, Search P95 `33.7 ms`)
+- **It-02 Deep Search (`B=4, K=6, D=24, <=55ms`)**: **`81.3% (+6.7% CI [+3.3%, +10.0%])`** (`A1 94.0%` / **`A2 80.0%`** / **`A3 70.0% (+10.0%)`**, Win HP Loss `19.2`, trig `65.8%`, override `23.7%`, Search P95 `73.7 ms`)
 
 ### Full Run · 100 Locked Blind Runs (`contracts/stage6_3act_seeds.json`, [`experiments/stage7b_search/summary.md`](../experiments/stage7b_search/summary.md))
-- `Pure 7A Combat + Stage 6 Macro`: Act 1 `71%` / Act 2 `5%` / Victory `0%` (Avg Floor `24.83`, 0 ms search)
-- `7B Elite+Boss Search + Stage 6 Macro`: Act 1 `75% (+4%)` / Act 2 **`10% (+5%)`** / Victory **`1%`** (Avg Floor `25.59`, trig `20.2%`, Search P95 `51.8 ms`)
-- **`7B Act-Adaptive Search + Stage 6 Macro`**: Act 1 **`75% (+4%)`** / Act 2 **`15% (3×, +10.0% CI [+3.0%, +17.0%])`** / Victory `0%` (Avg Floor **`28.11`**, trig `43.1%`, Search P95 **`52.7 ms`**)
-- **`7B Act-Adaptive Search + Stage 5 Macro`**: Act 1 `73% (+6%)` / Act 2 **`15% (+7%)`** / Victory **`1%`** (Avg Floor `26.91`, trig `40.2%`, Search P95 `52.5 ms`)
+- `Pure It-01 Combat + Stage 6 Macro`: Act 1 `71%` / Act 2 `5%` / Victory `0%` (Avg Floor `24.83`, 0 ms search)
+- `It-02 Elite+Boss Search + Stage 6 Macro`: Act 1 `75% (+4%)` / Act 2 **`10% (+5%)`** / Victory **`1%`** (Avg Floor `25.59`, trig `20.2%`, Search P95 `51.8 ms`)
+- **`It-02 Act-Adaptive Search + Stage 6 Macro`**: Act 1 **`75% (+4%)`** / Act 2 **`15% (3×, +10.0% CI [+3.0%, +17.0%])`** / Victory `0%` (Avg Floor **`28.11`**, trig `43.1%`, Search P95 **`52.7 ms`**)
+- **`It-02 Act-Adaptive Search + Stage 5 Macro`**: Act 1 `73% (+6%)` / Act 2 **`15% (+7%)`** / Victory **`1%`** (Avg Floor `26.91`, trig `40.2%`, Search P95 `52.5 ms`)
 
 ## 3. Concrete Override Case Study (`THE_INSATIABLE_BOSS`, seed `72181`)
-- Pure 7A died; 7B Deep Search won on Turn 7 at `72/85 HP` by overriding Turn-1 `Bash+` (`62%`) → `FlameBarrier+` (`6%`), Turn-2 premature potion (`71%`) → `Juggernaut+` (**`2%` prior**), and Turn-3 `FranticEscape` (`40%`, `Q=+0.448`) → a second `Juggernaut+` (`22%`, **`Q=+0.815`**), melting the 321-HP Boss before `Sandpit` ever hit 0.
-- **Why Act 3 jumped +10.0%**: Even while the neural encoder remains blind to 11 Act 2/3 powers, lookahead executes the real Rust rules engine during rollouts and discovers their multi-turn consequences directly. Next up: **7C (`?` Event & Boss Power Vocabulary)** so the neural policy sees them natively at `0.2 ms`!
+- Pure It-01 died; It-02 Deep Search won on Turn 7 at `72/85 HP` by overriding Turn-1 `Bash+` (`62%`) → `FlameBarrier+` (`6%`), Turn-2 premature potion (`71%`) → `Juggernaut+` (**`2%` prior**), and Turn-3 `FranticEscape` (`40%`, `Q=+0.448`) → a second `Juggernaut+` (`22%`, **`Q=+0.815`**), melting the 321-HP Boss before `Sandpit` ever hit 0.
+- **Why Act 3 jumped +10.0%**: Even while the neural encoder remains blind to 11 Act 2/3 powers, lookahead executes the real Rust rules engine during rollouts and discovers their multi-turn consequences directly. Next up: **It-03 (`?` Event & Boss Power Vocabulary)** so the neural policy sees them natively at `0.2 ms`!
 
 ---
 
-# Stage 7C · `?` Event Semantics + Act 2/3 Boss & Late-Game Power Vocabulary
+# Iteration 3 · `?` Event Semantics + Act 2/3 Boss & Late-Game Power Vocabulary
 
 ## 1. Architecture & Exact Zero-Loss Net2Wider Transfer (Zero Rust Changes Needed!)
 - **Combat Protocol v2 ([`contracts/stage7c_combat_protocol.json`](../contracts/stage7c_combat_protocol.json) & [`protocol_7c.py`](../python/sts2_rl/stage7_opt/protocol_7c.py))**: Expanded power vocabulary from `39 → 103` (+64 Act 2/3 Boss & Ironclad late-game powers: `Sandpit`, `CrabRage`, `BackAttackLeft/Right`, `Surrounded`, `Reattach`, `WitheringPresence`, `Adaptable`, `Nemesis`, `Plating`, `Inferno`, `CrimsonMantle`, `Cruelty`, etc.) and card vocabulary from `103 → 137` (+34 Boss/token/colorless cards: `FranticEscape`, `GiantRock`, `Wither`, `Toxic`, `Infection`, etc.).
-  - Exact Net2Wider transfer from Stage 7A (`state_mlp.0.weight`, `enemy_in.0.weight`, `card_emb.weight` copying `__UNKNOWN__` row for new cards) achieved step-0 **`max_logit_diff = 9.54e-7, max_val_diff = 0.00`**.
+  - Exact Net2Wider transfer from Iteration 1 (`state_mlp.0.weight`, `enemy_in.0.weight`, `card_emb.weight` copying `__UNKNOWN__` row for new cards) achieved step-0 **`max_logit_diff = 9.54e-7, max_val_diff = 0.00`**.
   - Fine-tuned 2 seeds (`380K` steps, `dev` winner `seed 0`: `70.0% → 75.0%` multi-act dev with Act 1 held at `88.3%` and Act 3 `+8.7%`).
-- **Semantic `?` Event Macro Encoder (`SemanticThreeActMacroEncoder`)**: Rust `src/main.rs` already emitted `event_id`, `tag`, and `text_key` on every `event_option` — Stage 6 was discarding them and encoding only `index / 4.0`. Stage 7C appends a 32d signed `event_id` hash to `state_vec` (`147 → 179`) and appends `event_id` hash (32d) + `(event_id, tag, text_key)` hash (32d) + 12 explicit semantic flags (`LEAVE/HEAL/BUY/UPGRADE/REMOVE/RELIC/CARD/POTION/FIGHT/CURSE/BIG/SMALL`) to `action_feats` (`80 → 156`).
+- **Semantic `?` Event Macro Encoder (`SemanticThreeActMacroEncoder`)**: Rust `src/main.rs` already emitted `event_id`, `tag`, and `text_key` on every `event_option` — Stage 6 was discarding them and encoding only `index / 4.0`. Iteration 3 appends a 32d signed `event_id` hash to `state_vec` (`147 → 179`) and appends `event_id` hash (32d) + `(event_id, tag, text_key)` hash (32d) + 12 explicit semantic flags (`LEAVE/HEAL/BUY/UPGRADE/REMOVE/RELIC/CARD/POTION/FIGHT/CURSE/BIG/SMALL`) to `action_feats` (`80 → 156`).
   - Exact Net2Wider transfer from Stage 6 Macro achieved step-0 **`max_logit_diff = 0.00, max_val_diff = 5.96e-8`**.
-  - Co-trained with `7C Combat v2 ONNX` (`warmstart s=0` beat `scratch s=1` on dev: `A1 91.7% / A2 18.3% / V 1.7% / Flr 32.43` pure neural, peaking at `A1 96.7% / A2 30.0%`!).
+  - Co-trained with `It-03 Combat v2 ONNX` (`warmstart s=0` beat `scratch s=1` on dev: `A1 91.7% / A2 18.3% / V 1.7% / Flr 32.43` pure neural, peaking at `A1 96.7% / A2 30.0%`!).
 
 ## 2. Benchmarks & Clean Ablation Waterfall ([`experiments/stage7c_semantics/summary.md`](../experiments/stage7c_semantics/summary.md))
 - **Single Combat (300 locked fights)**:
-  - `7A Pure`: `74.7%` (`A1 89% / A2 75% / A3 60%`, HP loss `22.4`)
-  - `7C Pure (103 powers)`: `73.7%` (`-1.0%` within noise, cleaner HP loss `21.5`; `KNOWLEDGE_DEMON_BOSS` jumped `30% → 50%`)
-  - `7C + 7B Fast Search (33.5 ms P95)`: **`81.3%`** (`A2 Hive 83.0%`, `+2.6%` over `7A + Fast Search`!)
-  - `7C + 7B Deep Search (73.4 ms P95)`: **`81.7% (+7.0% CI [+3.3%, +10.7%])`** (`A1 95.0% / A2 82.0% / A3 68.0%`, HP loss **`18.5`**)
+  - `It-01 Pure`: `74.7%` (`A1 89% / A2 75% / A3 60%`, HP loss `22.4`)
+  - `It-03 Pure (103 powers)`: `73.7%` (`-1.0%` within noise, cleaner HP loss `21.5`; `KNOWLEDGE_DEMON_BOSS` jumped `30% → 50%`)
+  - `It-03 + It-02 Fast Search (33.5 ms P95)`: **`81.3%`** (`A2 Hive 83.0%`, `+2.6%` over `It-01 + Fast Search`!)
+  - `It-03 + It-02 Deep Search (73.4 ms P95)`: **`81.7% (+7.0% CI [+3.3%, +10.7%])`** (`A1 95.0% / A2 82.0% / A3 68.0%`, HP loss **`18.5`**)
 - **Full Run (100 locked blind 3-Act seeds — exact step-by-step isolation)**:
   - `Stage 6 Baseline (S4 Combat + S6 Macro)`: `A1 70% / A2 5% / Vic 0% / Flr 24.52`
-  - `Stage 7A Combat + S6 Macro (Pure)`: `A1 71% / A2 5% / Vic 0% / Flr 24.83`
-  - **`Stage 7C Combat v2 + S6 Macro (Pure)`** *(isolates 103-power vocab!)*: `A1 70% /` **`A2 11% (2.2×!)`** `/ Vic 0% / Flr 25.35`
-  - **`Stage 7C Combat v2 + 7C Semantic Macro (Pure, 0 ms search!)`**: **`A1 88% (+17%) / A2 17% (3.4×, +12.0% CI [+4%, +21%])`** `/ Vic 0% / Flr 30.75 / Relics 7.7`
-  - **`Stage 7C Full + 7B Elite+Boss Search (47.8 ms P95)`**: **`A1 91% / A2 24% (4.8×) / Vic 1%`** (`S6TST70`) `/ Flr 31.77`
-  - **`Stage 7C Full + 7B Act-Adaptive Search (48.2 ms P95)`**: **`A1 93% / A2 29% (5.8×, +24.0% CI [+15%, +34%]) / Vic 2%`** (`S6TST14`, `S6TST87`) `/ Flr 33.58 / Relics 8.3`
+  - `Iteration 1 Combat + S6 Macro (Pure)`: `A1 71% / A2 5% / Vic 0% / Flr 24.83`
+  - **`Iteration 3 Combat v2 + S6 Macro (Pure)`** *(isolates 103-power vocab!)*: `A1 70% /` **`A2 11% (2.2×!)`** `/ Vic 0% / Flr 25.35`
+  - **`Iteration 3 Combat v2 + It-03 Semantic Macro (Pure, 0 ms search!)`**: **`A1 88% (+17%) / A2 17% (3.4×, +12.0% CI [+4%, +21%])`** `/ Vic 0% / Flr 30.75 / Relics 7.7`
+  - **`Iteration 3 Full + It-02 Elite+Boss Search (47.8 ms P95)`**: **`A1 91% / A2 24% (4.8×) / Vic 1%`** (`S6TST70`) `/ Flr 31.77`
+  - **`Iteration 3 Full + It-02 Act-Adaptive Search (48.2 ms P95)`**: **`A1 93% / A2 29% (5.8×, +24.0% CI [+15%, +34%]) / Vic 2%`** (`S6TST14`, `S6TST87`) `/ Flr 33.58 / Relics 8.3`
 
-## 3. `?` Event Behavioral Audit & Exposed Stage 7D Bottleneck
-- **Blind Button-0 Collapse Completely Cured**: Across 100 blind runs, Stage 6 clicked Button `[0]` **`502/502` times (`100.0%`)** across all 46 events (including clicking `[0] DECIPHER` 70 times on `TabletOfTruth`). Stage 7C broke the collapse completely (`[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3`), smashing `TabletOfTruth` (`100%`) and making dynamic state-dependent choices in `ColossalFlower`, `SelfHelpBook`, `Trial`, `WelcomeToWongos`, and `FakeMerchant`.
+## 3. `?` Event Behavioral Audit & Exposed Iteration 4 Bottleneck
+- **Blind Button-0 Collapse Completely Cured**: Across 100 blind runs, Stage 6 clicked Button `[0]` **`502/502` times (`100.0%`)** across all 46 events (including clicking `[0] DECIPHER` 70 times on `TabletOfTruth`). Iteration 3 broke the collapse completely (`[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3`), smashing `TabletOfTruth` (`100%`) and making dynamic state-dependent choices in `ColossalFlower`, `SelfHelpBook`, `Trial`, `WelcomeToWongos`, and `FakeMerchant`.
 - **Dual ONNX Export Parity**:
   - Combat v2 (`experiments/stage7c_combat_package/model.onnx`): `1.46 MB`, `120/120` Top-3 `100.0%`, **`0.206 ms`** CPU P95.
   - Semantic Macro (`experiments/stage7c_macro_package/model.onnx`): `962 KB`, `80/80` Top-1 `100.0%`, **`0.155 ms`** CPU P95.
-- **Next Bottleneck Exposed for 7D**: With `93%` Act 1 clears and `29%` Act 2 clears, **27 of 29 Act-3 entrants die in Act 3** carrying bloated **`33.0`-card decks**! Stage 7D will directly target late-game deck slimming, Strike removal, Smith upgrades, and Act 3 Boss scaling.
+- **Next Bottleneck Exposed for It-04**: With `93%` Act 1 clears and `29%` Act 2 clears, **27 of 29 Act-3 entrants die in Act 3** carrying bloated **`33.0`-card decks**! Iteration 4 will directly target late-game deck slimming, Strike removal, Smith upgrades, and Act 3 Boss scaling.
 
 ---
 
-# Stage 7D · Late-Game Deck Discipline, Campfire Smithing & Act 2/3 Boss Mastery
+# Iteration 4 · Late-Game Deck Discipline, Campfire Smithing & Act 2/3 Boss Mastery
 
-## 1. X-Ray Diagnosis & Why 7C Collapsed to 100% Campfire `HEAL`
-Auditing Stage 7C Pure across the 100 blind 3-Act runs revealed three massive pathologies:
+## 1. X-Ray Diagnosis & Why It-03 Collapsed to 100% Campfire `HEAL`
+Auditing Iteration 3 Pure across the 100 blind 3-Act runs revealed three massive pathologies:
 1. **`0 / 534 (0.0%)` Campfires Smithed** — the AI clicked `HEAL` 100% of the time even at `66/80` or `80/80` HP.
 2. **Extreme Deck Bloat & Zero Shop Removals** — `73.2%` card pick rate even in Act 3 (`30.1` cards entering Act 3; one harvested run exceeded 50 cards!) and only `4` Shop card removals across 100 runs.
 3. **Half of All Deaths at the Act Boss** — `51%` of Act 2 deaths (`36/71`) happened at the Act 2 Boss and `53%` of Act 3 deaths (`9/17`) happened at the Act 3 Final Boss.
 
-### Key RL Learning: Why Didn't 7C Learn That `SMITH` Beats a Wasted 30% `HEAL`?
+### Key RL Learning: Why Didn't It-03 Learn That `SMITH` Beats a Wasted 30% `HEAL`?
 Even though `SMITH` is *theoretically* learnable from long-horizon returns, three compounding On-Policy RL dynamics locked the policy into `100% HEAL`:
 1. **Short-Term SNR vs Delayed Variance**: `HEAL` gives immediate `+24 HP` survival over the next 2 floors (high SNR), while `SMITH` gives `0` immediate HP, requires a secondary `card_select` screen (where early random picks upgrade junk cards), and spreads its benefit over 15–30 noisy future combats.
 2. **On-Policy Exploration Lock-In**: Early PPO pushed `P(HEAL) -> 99.9%`; once entropy annealed, On-Policy rollouts stopped sampling `SMITH` completely, so the network never saw counterexamples even at full HP.
 3. **Feature Aliasing**: Encoding raw `heal_amount / max_hp = 0.30` even at `80/80` HP hid the fact that effective healing was `0.0`, forcing the network to discover a nonlinear interaction `min(0.30, 1 - hp_ratio)` without exploration data.
 
 ## 2. Architecture & Strict Separation of Concerns
-- **Combat v3 ([`train_7d_combat.py`](../python/sts2_rl/stage7_opt/train_7d_combat.py))**: Keeps zero macro/map leakage (exact `stage7c_combat_protocol.json`). Harvested **868 real Act 2/3 starts** from 7C runs (`243` Boss/Elite/Act 3) + 50% Act 2/3 Boss curriculum; `seed 1` reached a new multi-act `dev` peak of **`76.2%`** (`A1 91.7% / A2 76.0% / A3 65.0%`).
+- **Combat v3 ([`train_7d_combat.py`](../python/sts2_rl/stage7_opt/train_7d_combat.py))**: Keeps zero macro/map leakage (exact `stage7c_combat_protocol.json`). Harvested **868 real Act 2/3 starts** from It-03 runs (`243` Boss/Elite/Act 3) + 50% Act 2/3 Boss curriculum; `seed 1` reached a new multi-act `dev` peak of **`76.2%`** (`A1 91.7% / A2 76.0% / A3 65.0%`).
 - **Deck-Discipline Macro ([`protocol_7d.py`](../python/sts2_rl/stage7_opt/protocol_7d.py) + [`train_7d_macro.py`](../python/sts2_rl/stage7_opt/train_7d_macro.py))**: `DeckQualityMacroEncoder` (`state 179->189`, `act 156->162`, Net2Wider zero-loss transfer verified at `ldiff=2.98e-7`) exposes `effective_heal`, `wasted_heal`, `upgraded_frac`, `upgradable_frac`, `starter_strike/defend_frac`, and `deck_bloat_over_18`, paired with tiny anti-collapse exploration nudges (`+0.07` Smith / `+0.08` Remove / `-0.05` wasted Heal / `-0.025` bloat pick — 50×–100× smaller than Act clears & Victory). *Debugging Diary*: `scratch s=1` collapsed (`A1=0%`) under shaping without pre-trained survival skills, whereas `warmstart s=0` vaulted pure-neural `dev` Act 2 clear from `20.0% -> 33.3%` while trimming decks `30.4 -> 25.9`!
 
 ## 3. Benchmarks & Before->After X-Ray ([`experiments/stage7d_scaling/summary.md`](../experiments/stage7d_scaling/summary.md))
 - **Single Combat (300 fights)**:
-  - `7D Combat v3 Pure`: `74.7%` (`+1.0%` vs 7C, Win HP Loss dropped `21.5 -> 20.0`).
-  - **`7D Combat v3 + 7B Deep Search`**: **`84.0%` (252/300, `+10.3% CI [+7.0%, +14.0%]` vs 7C Pure — ALL-TIME RECORD!)** (`A1 93.0% / A2 85.0% / A3 74.0%`, Act 2/3 Bosses doubled **`18.3% -> 38.3%`**!).
+  - `It-04 Combat v3 Pure`: `74.7%` (`+1.0%` vs It-03, Win HP Loss dropped `21.5 -> 20.0`).
+  - **`It-04 Combat v3 + It-02 Deep Search`**: **`84.0%` (252/300, `+10.3% CI [+7.0%, +14.0%]` vs It-03 Pure — ALL-TIME RECORD!)** (`A1 93.0% / A2 85.0% / A3 74.0%`, Act 2/3 Bosses doubled **`18.3% -> 38.3%`**!).
 - **Full Run (100 blind 3-Act seeds)**:
-  - `7C Full (Pure, 0 search)`: `A1 88% / A2 17% / Vic 0% / Flr 30.75 / Deck 30.6`
-  - **`7D Combat v3 + 7C Macro (Pure, 0 search!)`**: `A1 88% /` **`A2 21%`** `/` **`Vic 1%`** (`S6TST70` — **first-ever pure-neural 0-search Full-RL 3-Act Victory!**)
-  - **`7C Combat v2 + 7D Macro (Pure, 0 search)`**: `A1 87% /` **`A2 24% (4.8× Stage 6)`** `/ Flr 31.99 / Deck 22.9`
-  - **`7D Full + 7B Elite+Boss Search (47.7 ms P95)`**: `A1 89% /` **`A2 40% (8.0×)`** `/` **`Vic 4% (4/100)`** (`S6TST30, 35, 80, 87`) `/ Flr 34.44`
-  - **`7D Full + 7B Act-Adaptive Search (48.2 ms P95)`**: **`A1 91% / A2 44% (8.8×, +27% CI [+17%, +37%])`** `/ Vic 1% /` **`Flr 36.13`**
-  - **`7C Combat v2 + 7D Macro + 7B Act-Adaptive (48.1 ms P95)`**: `A1 88% /` **`A2 45% (9.0× Stage 6!)`** `/` **`Vic 4% (4/100)`** (`S6TST16, 71, 80, 88`) `/ Flr 35.85 / Deck 25.6`
+  - `It-03 Full (Pure, 0 search)`: `A1 88% / A2 17% / Vic 0% / Flr 30.75 / Deck 30.6`
+  - **`It-04 Combat v3 + It-03 Macro (Pure, 0 search!)`**: `A1 88% /` **`A2 21%`** `/` **`Vic 1%`** (`S6TST70` — **first-ever pure-neural 0-search Full-RL 3-Act Victory!**)
+  - **`It-03 Combat v2 + It-04 Macro (Pure, 0 search)`**: `A1 87% /` **`A2 24% (4.8× Stage 6)`** `/ Flr 31.99 / Deck 22.9`
+  - **`It-04 Full + It-02 Elite+Boss Search (47.7 ms P95)`**: `A1 89% /` **`A2 40% (8.0×)`** `/` **`Vic 4% (4/100)`** (`S6TST30, 35, 80, 87`) `/ Flr 34.44`
+  - **`It-04 Full + It-02 Act-Adaptive Search (48.2 ms P95)`**: **`A1 91% / A2 44% (8.8×, +27% CI [+17%, +37%])`** `/ Vic 1% /` **`Flr 36.13`**
+  - **`It-03 Combat v2 + It-04 Macro + It-02 Act-Adaptive (48.1 ms P95)`**: `A1 88% /` **`A2 45% (9.0× Stage 6!)`** `/` **`Vic 4% (4/100)`** (`S6TST16, 71, 80, 88`) `/ Flr 35.85 / Deck 25.6`
 - **Before -> After X-Ray (100 blind runs, Pure)**:
   - Campfire Smithing: **`0/534 (0.0%) -> 214/568 (37.7%)`**
   - Shop Card Removals: **`4 -> 197 (49×!)`**
@@ -420,12 +434,12 @@ Even though `SMITH` is *theoretically* learnable from long-horizon returns, thre
 
 ---
 
-# Stage 7E · Zero-Blindspot 305-Relic Vocab & Strike-vs-Defend Precision
+# Iteration 5 · Zero-Blindspot 305-Relic Vocab & Strike-vs-Defend Precision
 
 ## 1. Automated Forensic Diagnosis (`diagnose.py`) → Two Surgical Fixes
-Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](../python/sts2_rl/stage7_opt/diagnose.py) on Stage 7D exposed two striking hidden bugs:
+Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](../python/sts2_rl/stage7_opt/diagnose.py) on Iteration 4 exposed two striking hidden bugs:
 1. **106 Unknown Relics (Macro) & 58 Unknown Relics (Combat)**: 17 of 18 common Ancient/Energy Boss relics (`PhilosophersStone`, `PaelsFlesh`, `PumpkinCandle`, `WhisperingEarring`, `RunicPyramid`, `SneckoEye`, etc.) mapped to `__UNKNOWN__`.
-2. **97.1% Wrong-Card Removal & Smithing**: Because `DefendIronclad` sorted alphabetically ahead of `StrikeIronclad`, 7D deleted **`199/205` `DefendIronclad` and `0` `StrikeIronclad`** — and Smithed `DefendIronclad` #1 (`58×`), leaving Act 3 decks with `5.00` Strikes and only `1.65` Defends!
+2. **97.1% Wrong-Card Removal & Smithing**: Because `DefendIronclad` sorted alphabetically ahead of `StrikeIronclad`, It-04 deleted **`199/205` `DefendIronclad` and `0` `StrikeIronclad`** — and Smithed `DefendIronclad` #1 (`58×`), leaving Act 3 decks with `5.00` Strikes and only `1.65` Defends!
 
 ### Surgical Upgrades (`protocol_7e.py`, `train_7e_combat.py`, `train_7e_macro.py`)
 - Expanded vocabulary to **ALL `305` STS2 Relics + `125` Powers + `178` Cards** (`contracts/stage7e_protocol.json`), transferring both Combat (`max_diff = 2.38e-7`) and Macro (`max_diff = 1.43e-6`) via exact zero-loss Net2Wider.
@@ -433,31 +447,31 @@ Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](
 
 ## 2. Benchmarks & Forensic Verification ([`experiments/stage7e_eval/summary.md`](../experiments/stage7e_eval/summary.md))
 - **Single Combat (300 fights)**:
-  - **7E Combat v4 Pure (0 search)**: **`78.0% (+3.3% vs 7D!)`** (`A1 93.0% / A2 76.0% / A3 65.0%`).
-  - **7E Combat v4 + 7B Deep Search**: **`85.0%` (`255/300` — ALL-TIME RECORD!)** (`A1 96.0% / A2 88.0% / A3 71.0%`, **Act 2/3 Bosses `41.7%`**, HP loss **`18.9`**).
+  - **It-05 Combat v4 Pure (0 search)**: **`78.0% (+3.3% vs It-04!)`** (`A1 93.0% / A2 76.0% / A3 65.0%`).
+  - **It-05 Combat v4 + It-02 Deep Search**: **`85.0%` (`255/300` — ALL-TIME RECORD!)** (`A1 96.0% / A2 88.0% / A3 71.0%`, **Act 2/3 Bosses `41.7%`**, HP loss **`18.9`**).
 - **Full Run (100 blind 3-Act seeds)**:
-  - `7D Combat v3 + 7E Macro (Pure, 0 search)`: `A2 29% (5.8×)` + **`1/100` pure-neural Victory** (`S6TST16`).
-  - **`7E Full + 7B Act-Adaptive (47.4 ms P95)`**: **`A2 47% (9.4×)`** · **`3-Act Victory 6% (6/100, +6.0% CI [+2.0%, +11.0%])`** (`S6TST2, 16, 21, 39, 92, 93`) · Avg Relics **`9.0`**.
-  - **`7C Combat v2 + 7E Macro + 7B Act-Adaptive (47.4 ms P95)`**: **`A2 50% (10.0× Stage 6!)`** · **`3-Act Victory 5% (5/100)`**.
+  - `It-04 Combat v3 + It-05 Macro (Pure, 0 search)`: `A2 29% (5.8×)` + **`1/100` pure-neural Victory** (`S6TST16`).
+  - **`It-05 Full + It-02 Act-Adaptive (47.4 ms P95)`**: **`A2 47% (9.4×)`** · **`3-Act Victory 6% (6/100, +6.0% CI [+2.0%, +11.0%])`** (`S6TST2, 16, 21, 39, 92, 93`) · Avg Relics **`9.0`**.
+  - **`It-03 Combat v2 + It-05 Macro + It-02 Act-Adaptive (47.4 ms P95)`**: **`A2 50% (10.0× Stage 6!)`** · **`3-Act Victory 5% (5/100)`**.
 - **Forensic Verification (`diagnose.py`)**:
   - Unknown Relics: `106 / 58` → **`0 / 0`**!
   - Top Removed: `199 Defend / 0 Strike` → **`184 StrikeIronclad / 2 Clumsy / 0 Defend`**!
   - Top Smithed: `#1 Defend (58×)` → **`Thunderclap (55), Bash (36), Anger (33), TwinStrike (19), FightMe (17), Uppercut (14)`**!
   - Act 3 Entry: `strikes 5.00 → 2.59`, `defends 1.65 → 4.11`, `upg 4.8 → 5.3`!
-- **Next Target (Stage 7F) Caught Immediately by `diagnose.py`**: `SMITH` (`+0.06`) + `cancel_select` (`-0.03`) created a positive-sum reward-hacking loop (`19,225` Smith clicks = `98.5%` Smith, refusing to heal at low HP and dropping Act 1 clear `85% → 72%`). Fixing that loophole to reward confirmed upgrades only + restoring low-HP campfire healing is queued immediately for **Stage 7F**!
-- **Dual ONNX Parity**: Combat v4 (`1.50 MB`, `120/120` Top-3, **`0.210 ms`** P95) + 7E Macro (`1.06 MB`, `80/80` Top-1, **`0.144 ms`** P95).
+- **Next Target (Iteration 6) Caught Immediately by `diagnose.py`**: `SMITH` (`+0.06`) + `cancel_select` (`-0.03`) created a positive-sum reward-hacking loop (`19,225` Smith clicks = `98.5%` Smith, refusing to heal at low HP and dropping Act 1 clear `85% → 72%`). Fixing that loophole to reward confirmed upgrades only + restoring low-HP campfire healing is queued immediately for **Iteration 6**!
+- **Dual ONNX Parity**: Combat v4 (`1.50 MB`, `120/120` Top-3, **`0.210 ms`** P95) + It-05 Macro (`1.06 MB`, `80/80` Top-1, **`0.144 ms`** P95).
 
 ---
 
-# Stage 7F · Loop-Proof Campfire Shaping & Hooked Max Energy
+# Iteration 6 · Loop-Proof Campfire Shaping & Hooked Max Energy
 
 ## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
-- **Training data**: On-policy rollouts on the 3-Act macro environment (`Neow → Map → Rewards → Campfires → Shops → Boss`, Acts 1–3), with the frozen 7E Combat v4 ONNX package playing every fight. No offline dataset.
-- **Model**: Same `MacroCandidateActorCritic` as 7E (`state=264d`, `act=168d`, `state_hidden=224`, `cand_hidden=96`, ~200K params). **No scaling**: 7F changes only the reward and one bridge bug.
-- **Algorithm**: PPO warm-started from the 7E macro (`from_7e`, seed 0). A second seed started from a clean 7D macro via Net2Wider (`from_7d`, seed 1).
+- **Training data**: On-policy rollouts on the 3-Act macro environment (`Neow → Map → Rewards → Campfires → Shops → Boss`, Acts 1–3), with the frozen It-05 Combat v4 ONNX package playing every fight. No offline dataset.
+- **Model**: Same `MacroCandidateActorCritic` as It-05 (`state=264d`, `act=168d`, `state_hidden=224`, `cand_hidden=96`, ~200K params). **No scaling**: It-06 changes only the reward and one bridge bug.
+- **Algorithm**: PPO warm-started from the It-05 macro (`from_7e`, seed 0). A second seed started from a clean It-04 macro via Net2Wider (`from_7d`, seed 1).
 
 ## 2. Diagnosis → Fixes (Architecture & Engineering Details)
-`diagnose.py` on 7E found two issues:
+`diagnose.py` on It-05 found two issues:
 1. **Campfire reward hacking**: `SMITH` paid `+0.06` when the rest option was *clicked*, while `cancel_select` cost only `-0.03`. Opening Smith and cancelling was net positive, so the policy farmed it: `19,225` Smith clicks (`98.5%`), `13/100` runs timed out in menu loops, and Act 1 clear fell `85% → 72%`.
 2. **Bridge energy bug**: [`src/main.rs`](../src/main.rs) reported base `p.max_energy` (`3`) instead of the hooked `s.max_energy()`, so `+1 Energy` relics were invisible to both brains. Fixed in `66ceb94`.
 
@@ -486,36 +500,36 @@ Fix in [`train_7f_macro.py`](../python/sts2_rl/stage7_opt/train_7f_macro.py) (`C
 
 ## 4. Benchmarks & Forensic Verification ([`experiments/stage7f_eval/summary.md`](../experiments/stage7f_eval/summary.md))
 - **Full Run (100 blind 3-Act seeds)**:
-  - `7E Full (Pure, 0 search)`: `A1 72% / A2 27% / Vic 0% / Flr 29.92`
-  - **`7F Full (7E Combat v4 + 7F Macro, Pure)`**: **`A1 88% (+16%, CI [+8%, +25%])`** `/ A2 35% (+8%, CI [-3%, +19%]) / Vic 1%` (`S6TST26`) `/ Flr 34.17`
-  - `7D Combat v3 + 7F Macro (Pure)`: `A1 92% / A2 39% / Vic 2%` (`S6TST26, 76`)
-  - `7F Full + 7B Elite+Boss Search (64.5 ms P95)`: `A1 92% / A2 44% / Vic 5%` (`S6TST5, 46, 52, 54, 76`)
-  - **`7F Full + 7B Act-Adaptive Search (67.2 ms P95)`**: **`A1 92% / A2 49% (+22% vs 7E Pure, CI [+11%, +33%]) / Vic 3%`** `/ Flr 37.54`
-  - `7D Combat v3 + 7F Macro + 7B Act-Adaptive`: `A1 95% / A2 47% / Vic 3%`
+  - `It-05 Full (Pure, 0 search)`: `A1 72% / A2 27% / Vic 0% / Flr 29.92`
+  - **`It-06 Full (It-05 Combat v4 + It-06 Macro, Pure)`**: **`A1 88% (+16%, CI [+8%, +25%])`** `/ A2 35% (+8%, CI [-3%, +19%]) / Vic 1%` (`S6TST26`) `/ Flr 34.17`
+  - `It-04 Combat v3 + It-06 Macro (Pure)`: `A1 92% / A2 39% / Vic 2%` (`S6TST26, 76`)
+  - `It-06 Full + It-02 Elite+Boss Search (64.5 ms P95)`: `A1 92% / A2 44% / Vic 5%` (`S6TST5, 46, 52, 54, 76`)
+  - **`It-06 Full + It-02 Act-Adaptive Search (67.2 ms P95)`**: **`A1 92% / A2 49% (+22% vs It-05 Pure, CI [+11%, +33%]) / Vic 3%`** `/ Flr 37.54`
+  - `It-04 Combat v3 + It-06 Macro + It-02 Act-Adaptive`: `A1 95% / A2 47% / Vic 3%`
   - Search arms use a 40 ms wall-clock budget, so they move ±1–3 runs between repeats. Pure arms are deterministic.
-- **Forensic verification (`diagnose.py`, 7F Pure)**:
+- **Forensic verification (`diagnose.py`, It-06 Pure)**:
   - Smith share **`98.5% → 39.3%`** (`242/616`), timeouts **`13 → 0`**.
   - Act 3 entry: `deck 23.0 / upg 5.2 / strikes 2.83 / defends 3.83`, `max_energy {3: 18, 4: 15, 5: 2}`. Before the bridge fix, every run showed `{3: …}` only.
   - Top Removed: `StrikeIronclad 181 / Defend 3 / Clumsy 2`. Top Smithed: `Anger 43, StrikeIronclad 29, PommelStrike 27, TwinStrike 25`.
-- **Caveat**: Combat v4 was trained before the bridge fix and never saw `max_energy > 3`. The pure `7D Combat + 7F Macro` arm scoring higher than `7E Combat + 7F Macro` (A2 `39%` vs `35%`) is within noise but may hint at that distribution shift.
-- **Next target (Stage 7G)**: `53/99` pure losses happen in Act 2 (`33` at the Act 2 Boss, boss HP left `29%`), and the policy still Smiths `StrikeIronclad` (`29×`) even though Strike is its #1 removal.
+- **Caveat**: Combat v4 was trained before the bridge fix and never saw `max_energy > 3`. The pure `It-04 Combat + It-06 Macro` arm scoring higher than `It-05 Combat + It-06 Macro` (A2 `39%` vs `35%`) is within noise but may hint at that distribution shift.
+- **Next target (Iteration 7)**: `53/99` pure losses happen in Act 2 (`33` at the Act 2 Boss, boss HP left `29%`), and the policy still Smiths `StrikeIronclad` (`29×`) even though Strike is its #1 removal.
 
 ## 5. ONNX Export Parity
-- 7F Macro (`experiments/stage7f_macro_package/model.onnx`): `1.06 MB`, `sha256=5ed50f263838`, `80/80` Top-1 `100.0%`, max prob diff `1.1e-6`, CPU P50/P95 **`0.172 / 0.214 ms`**.
-- Combat is unchanged: 7E Combat v4 (`experiments/stage7e_combat_package`).
+- It-06 Macro (`experiments/stage7f_macro_package/model.onnx`): `1.06 MB`, `sha256=5ed50f263838`, `80/80` Top-1 `100.0%`, max prob diff `1.1e-6`, CPU P50/P95 **`0.172 / 0.214 ms`**.
+- Combat is unchanged: It-05 Combat v4 (`experiments/stage7e_combat_package`).
 
 ---
 
-# Stage 7G · Act 2 Boss Deep-Dive, Boss-Readiness Macro & Look-Once-Then-Decide Guard
+# Iteration 7 · Act 2 Boss Deep-Dive, Boss-Readiness Macro & Look-Once-Then-Decide Guard
 
 ## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
-- **Goal**: 7F left `53/99` pure losses in Act 2 (`33` at the Act 2 Boss). 7G diagnoses why, fixes the observed causes, and **does not scale the model** (combat ~360K, macro ~200K params).
-- **Combat v5**: PPO fine-tune of 7E Combat v4 on `1,842` real Act 2/3 starts harvested from 7F runs on the fixed max-energy bridge (`215` Boss fights, `463` starts with max energy ≥ 4), plus the 7D synthetic Boss-heavy curriculum.
-- **7G Macro**: PPO fine-tune of the 7F macro, playing every fight with Combat v5.
-- **Protocol changes** (learned from 7F): 3 training seeds per experiment; curves written to `train_log.jsonl`; checkpoints chosen by a fixed rule (last checkpoint of seed 0) instead of argmax over noisy dev scores; fresh `S7GDEV*` full-run dev seeds; the locked 100 test seeds are run once at the end.
+- **Goal**: It-06 left `53/99` pure losses in Act 2 (`33` at the Act 2 Boss). It-07 diagnoses why, fixes the observed causes, and **does not scale the model** (combat ~360K, macro ~200K params).
+- **Combat v5**: PPO fine-tune of It-05 Combat v4 on `1,842` real Act 2/3 starts harvested from It-06 runs on the fixed max-energy bridge (`215` Boss fights, `463` starts with max energy ≥ 4), plus the It-04 synthetic Boss-heavy curriculum.
+- **It-07 Macro**: PPO fine-tune of the It-06 macro, playing every fight with Combat v5.
+- **Protocol changes** (learned from It-06): 3 training seeds per experiment; curves written to `train_log.jsonl`; checkpoints chosen by a fixed rule (last checkpoint of seed 0) instead of argmax over noisy dev scores; fresh `S7GDEV*` full-run dev seeds; the locked 100 test seeds are run once at the end.
 
 ## 2. Diagnosis: Act 2 Boss Deep-Dive ([`diagnose_act2_boss.py`](../python/sts2_rl/stage7_opt/diagnose_act2_boss.py))
-Per-fight replay of all 68 Act 2 Boss fights in the 7F pure test runs (won 35 / lost 33):
+Per-fight replay of all 68 Act 2 Boss fights in the It-06 pure test runs (won 35 / lost 33):
 
 | Entering the Act 2 Boss | Won | Lost |
 | --- | ---: | ---: |
@@ -534,66 +548,67 @@ Per-fight replay of all 68 Act 2 Boss fights in the 7F pure test runs (won 35 / 
 
 ## 3. Fixes, Loss & Debugging Diary
 ### 3.1 Combat v5: win-only Boss reward ([`train_7g_combat.py`](../python/sts2_rl/stage7_opt/train_7g_combat.py))
-The 7D/7E boss-focused env paid `max(0.20, 1 − 0.35 · hp_loss / max_hp)` on **every** win, Boss fights included. 7G pays a flat `+1.0` for Boss wins; Monster/Elite wins keep the HP penalty (HP carries over); losses keep `−1.0 + 0.30 · damage_dealt_fraction`.
+The It-04/It-05 boss-focused env paid `max(0.20, 1 − 0.35 · hp_loss / max_hp)` on **every** win, Boss fights included. It-07 pays a flat `+1.0` for Boss wins; Monster/Elite wins keep the HP penalty (HP carries over); losses keep `−1.0 + 0.30 · damage_dealt_fraction`.
 
-- **Diary: single-combat dev barely moved** (all seeds `73–76%`, Boss `24–31%` on 55 Boss cases) and PPO KL stayed tiny (`0.0003–0.002`): with 7E's learning rate the policy changed very little.
+- **Diary: single-combat dev barely moved** (all seeds `73–76%`, Boss `24–31%` on 55 Boss cases) and PPO KL stayed tiny (`0.0003–0.002`): with It-05's learning rate the policy changed very little.
 - **Diary: checkpoint sweep was noise.** 16 checkpoints on 200 dev runs all landed within `−1.5%…+4.5%` Act 2 of baseline, no CI excluding 0. The final checkpoints of all 3 seeds were consistently small-positive (`+1.5%`, `+3.5%`, `+4.0%`). We stopped the sweep and took seed 0 / last by fixed rule.
 
 ### 3.2 Look once, then decide: `CampfireLoopGuard`
-7G macro seed 2 (first try) re-learned the 7E `SMITH → cancel_select` loop on `5/200` dev runs at near-full HP: Smithing a starter (`−0.08`) cost exactly as much as cancelling (`−0.08`), and healing at full HP cost `−0.05`, so a greedy policy in an identical state cycled forever. Reward shaping alone cannot rule this out.
+It-07 macro seed 2 (first try) re-learned the It-05 `SMITH → cancel_select` loop on `5/200` dev runs at near-full HP: Smithing a starter (`−0.08`) cost exactly as much as cancelling (`−0.08`), and healing at full HP cost `−0.05`, so a greedy policy in an identical state cycled forever. Reward shaping alone cannot rule this out.
 
-Fix (rule, not reward): the policy may open the campfire upgrade picker or the shop removal picker, look, and cancel **once**; reopening it in the same room is masked. In multi-select card screens (e.g. the Act 2 Ancient), `deselect_card` is masked outright: every card is already visible, so a pick is final (the retrained macro looped `select → deselect` 150 times on `S6TST43` before this). Applied identically in training (7G env action mask) and in every evaluation / live policy. Removing cancel entirely was considered and rejected: looking at the offered upgrades before committing is legitimate play. Survey of 200 runs: cancel only appears in those two pickers (`537` / `400`) and is never the only legal option. With loops impossible by rule, cancel costs only `−0.01`.
+Fix (rule, not reward): the policy may open the campfire upgrade picker or the shop removal picker, look, and cancel **once**; reopening it in the same room is masked. In multi-select card screens (e.g. the Act 2 Ancient), `deselect_card` is masked outright: every card is already visible, so a pick is final (the retrained macro looped `select → deselect` 150 times on `S6TST43` before this). Applied identically in training (It-07 env action mask) and in every evaluation / live policy. Removing cancel entirely was considered and rejected: looking at the offered upgrades before committing is legitimate play. Survey of 200 runs: cancel only appears in those two pickers (`537` / `400`) and is never the only legal option. With loops impossible by rule, cancel costs only `−0.01`.
 
-### 3.3 7G Macro: Boss readiness ([`train_7g_macro.py`](../python/sts2_rl/stage7_opt/train_7g_macro.py))
+### 3.3 It-07 Macro: Boss readiness ([`train_7g_macro.py`](../python/sts2_rl/stage7_opt/train_7g_macro.py))
 - Starter Smith when a better card is offered: `−0.08` (symmetric with `+0.08` for a good upgrade; was `−0.03`).
 - Entering the Act 2/3 Boss: `+0.15 · clip((hp_ratio − 0.6) / 0.4, 0, 1)`.
 - Victory no longer pays `+0.30 · hp_ratio`.
 - **Diary: first try failed (old rules).** Seeds landed at `−4.5% / +5.5% / +4.5%` Act 2 on 200 dev runs (inconsistent sign) and seed 2 looped. After the look-once guard went into the training mask, the retrain was consistent.
 - **1000 fresh dev seeds** (`S7GDEV0–999`, Combat v5, pure; CI width ≈ ±3.3% vs ±7% at 200 runs):
 
-| Macro | Act 2 | Δ vs 7F macro (95% CI) | Victories |
+| Macro | Act 2 | Δ vs It-06 macro (95% CI) | Victories |
 | --- | ---: | ---: | ---: |
-| 7F macro (start) | 34.2% | — | 20 |
-| 7G seed 0 (last, **selected by fixed rule**) | 37.1% | +2.9% [−0.4, +6.2] | 28 |
-| 7G seed 1 (last) | 35.8% | +1.6% [−1.7, +4.9] | 25 |
-| 7G seed 2 (last) | 40.1% | **+5.9% [+2.5, +9.3]** | 28 |
+| It-06 macro (start) | 34.2% | — | 20 |
+| It-07 seed 0 (last, **selected by fixed rule**) | 37.1% | +2.9% [−0.4, +6.2] | 28 |
+| It-07 seed 1 (last) | 35.8% | +1.6% [−1.7, +4.9] | 25 |
+| It-07 seed 2 (last) | 40.1% | **+5.9% [+2.5, +9.3]** | 28 |
 
-## 4. Benchmarks (100 blind 3-Act test seeds, paired vs 7F)
+## 4. Benchmarks (100 blind 3-Act test seeds, paired vs It-06)
 
-### 4.1 Full 7G stack (Combat v5 + 7G Macro), pure arms are deterministic
+### 4.1 Full It-07 stack (Combat v5 + It-07 Macro), pure arms are deterministic
 
 | Arm | Act 1 | Act 2 | Victories | Avg Floor |
 | --- | ---: | ---: | ---: | ---: |
-| 7F Full (Pure) | 88% | 35% | 1 | 34.17 |
-| Combat v5 + 7F Macro (Pure) | 91% | 36% | 4 | 34.80 |
-| **7G Full (Combat v5 + 7G Macro · Pure)** | 86% | **42%** | **5** | 35.56 |
-| 7F Full + 7B Act-Adaptive Search | 93% | 47% | 4 | 37.38 |
-| 7G Full + 7B Act-Adaptive Search | 90% | 50% | 7 | 37.71 |
+| It-06 Full (Pure) | 88% | 35% | 1 | 34.17 |
+| Combat v5 + It-06 Macro (Pure) | 91% | 36% | 4 | 34.80 |
+| **It-07 Full (Combat v5 + It-07 Macro · Pure)** | 86% | **42%** | **5** | 35.56 |
+| It-06 Full + It-02 Act-Adaptive Search | 93% | 47% | 4 | 37.38 |
+| It-07 Full + It-02 Act-Adaptive Search | 90% | 50% | 7 | 37.71 |
 
-- **7G Full vs 7F Full (pure)**: Act 2 **+7%** [−2, +16], Victory **+4%** [0, +9], Act 1 −2% [−10, +6].
+- **It-07 Full vs It-06 Full (pure)**: Act 2 **+7%** [−2, +16], Victory **+4%** [0, +9], Act 1 −2% [−10, +6].
 - **Act 2 Boss win rate `51.5% → 58.3%`** (Kaiser Crab 8/18 → 10/22, Knowledge Demon 10/20 → 12/20, The Insatiable 17/30 → 20/30). Starter Smiths `29 → 2` (neither had a better option). `0` timeouts.
-- **Watch item**: Act 1 dipped vs Combat v5 + 7F Macro (`91% → 86%`, CI [−13, +3]).
-- **Search arms are not reproducible**: the 40 ms wall-clock budget makes results swing between identical runs (7G + Adaptive: `59%` then `50%` Act 2). Conclusions use the pure arms; search needs a fixed simulation count before its numbers can be compared.
+- **Watch item**: Act 1 dipped vs Combat v5 + It-06 Macro (`91% → 86%`, CI [−13, +3]).
+- **Search arms are not reproducible**: the 40 ms wall-clock budget makes results swing between identical runs (It-07 + Adaptive: `59%` then `50%` Act 2). Conclusions use the pure arms; search needs a fixed simulation count before its numbers can be compared.
 
-### 4.2 Combat v5 alone (with the 7F macro)
+### 4.2 Combat v5 alone (with the It-06 macro)
 
 | Arm | Act 1 | Act 2 | Victories | Avg Floor | Search P95 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 7F (7E Combat v4 + 7F Macro · Pure) | 88% | 35% | 1 | 34.17 | 0.0 ms |
-| **7G Combat v5 + 7F Macro (Pure)** | 91% | 36% | **4** | 34.80 | 0.0 ms |
-| 7F + 7B Elite+Boss Search | 95% | 39% | 2 | 35.77 | 66.2 ms |
-| **7G Combat v5 + 7B Elite+Boss Search** | 95% | 45% | **5** | 36.81 | 65.8 ms |
-| 7F + 7B Act-Adaptive Search | 94% | 46% | 2 | 37.47 | 67.8 ms |
-| **7G Combat v5 + 7B Act-Adaptive Search** | 94% | 47% | **6** | 37.64 | 68.9 ms |
+| It-06 (It-05 Combat v4 + It-06 Macro · Pure) | 88% | 35% | 1 | 34.17 | 0.0 ms |
+| **It-07 Combat v5 + It-06 Macro (Pure)** | 91% | 36% | **4** | 34.80 | 0.0 ms |
+| It-06 + It-02 Elite+Boss Search | 95% | 39% | 2 | 35.77 | 66.2 ms |
+| **It-07 Combat v5 + It-02 Elite+Boss Search** | 95% | 45% | **5** | 36.81 | 65.8 ms |
+| It-06 + It-02 Act-Adaptive Search | 94% | 46% | 2 | 37.47 | 67.8 ms |
+| **It-07 Combat v5 + It-02 Act-Adaptive Search** | 94% | 47% | **6** | 37.64 | 68.9 ms |
 
 - Paired 95% CIs: Act 2 `+1%` [−8, +10] (pure), `+6%` [−2, +14] (Elite+Boss), `+1%` [−9, +10] (Adaptive); Victory `+3%` [−1, +8], `+3%` [−2, +8], **`+4%` [0, +9]**.
 - **Honest read**: small, consistent gains (3–4 more Victories in every arm), but the **Act 2 Boss win rate itself did not improve** (`51.5% → 49.3%`; Kaiser Crab `8/18 → 8/24`). The gains come from reaching the Boss more often (`68 → 73` fights) and more Act 3 clears. The "HP penalty makes Boss play too cautious" hypothesis is not supported.
 
 ## 5. ONNX Export Parity
-- 7G Macro (`experiments/stage7g_macro_package/model.onnx`): `1.06 MB`, `sha256=73e956d5eb46`, `80/80` Top-1 `100.0%`, CPU P95 **`0.105 ms`**.
-- Combat v5 (`experiments/stage7g_combat_package/model.onnx`): `1.50 MB`, `sha256=7d43cb119824`, `120/120` Top-3 `100.0%`, max prob diff `5.1e-7`, CPU P50/P95 **`0.141 / 0.157 ms`**. Same 7E protocol and tensor spec.
+- It-07 Macro (`experiments/stage7g_macro_package/model.onnx`): `1.06 MB`, `sha256=73e956d5eb46`, `80/80` Top-1 `100.0%`, CPU P95 **`0.105 ms`**.
+- Combat v5 (`experiments/stage7g_combat_package/model.onnx`): `1.50 MB`, `sha256=7d43cb119824`, `120/120` Top-3 `100.0%`, max prob diff `5.1e-7`, CPU P50/P95 **`0.141 / 0.157 ms`**. Same It-05 protocol and tensor spec.
 
-## 6. Next Target (Stage 7H)
+## 6. Next Target (Iteration 8)
+- 1000-run weakness profile ([`profile_run.py`](../python/sts2_rl/stage7_opt/profile_run.py), It-07 pure, 972 losses): deaths at Act 2 Boss `363`, Act 3 Boss `223`, Act 2 Monster `107`. Kaiser Crab is lost `70%`: focusing one claw wins `0%` (the survivor gains +6 Strength and 99 Block) vs `68%` when damage is spread → more Kaiser Crab fights and a claw-HP-gap feature.
 - Make search reproducible (fixed simulations instead of a wall-clock budget) so search arms can be compared.
-- Watch the Act 1 dip; Act 2 Boss is still the #1 killer (`30/72` Act 2 Boss fights lost in 7G pure).
-- Keep the 7G protocol: 3 seeds, 1000-run dev, fixed-rule checkpoints, test run once.
+- Watch the Act 1 dip; Act 2 Boss is still the #1 killer (`30/72` Act 2 Boss fights lost in It-07 pure).
+- Keep the It-07 protocol: 3 seeds, 1000-run dev, fixed-rule checkpoints, test run once.

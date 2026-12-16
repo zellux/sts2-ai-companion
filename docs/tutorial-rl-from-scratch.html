@@ -1221,7 +1221,7 @@
     .gloss-card.rl { border-top-color: var(--accent-2); }
     .gloss-card .tip-tactic { margin-top: 8px; }
 
-    /* Player-friendly Homepage Journey & Stage 7 Sub-areas */
+    /* Player-friendly Homepage Journey & Optimization Iterations */
     .journey-list {
       display: flex;
       flex-direction: column;
@@ -1576,7 +1576,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A–7G 已完成 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–7 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1602,7 +1602,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–2, 4–6 能力齐备 · Stage 7 优化实验室（7A / 7B / 7C / 7D / 7E / 7F / 7G 已完成，7H 就绪）· Stage 3 实机延后</span>
+      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–7 已完成，迭代 8 就绪</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1625,7 +1625,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">50%</div>
-      <div class="kpi-label">7E 完整爬塔二幕过关<br />10× 暴涨 · 6/100 通关 · 单场 85.0%</div>
+      <div class="kpi-label">It-05 完整爬塔二幕过关<br />10× 暴涨 · 6/100 通关 · 单场 85.0%</div>
     </div>
   </section>
   </div>
@@ -1638,7 +1638,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–2, 4–6 Core Ready · Stage 7 Lab (7A / 7B / 7C / 7D / 7E / 7F / 7G Done, 7H Next) · Stage 3 Live Deferred</span>
+      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–7 Done, Iteration 8 Next</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1661,7 +1661,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">50%</div>
-      <div class="kpi-label">7E Full Run Act 2 Clear<br />10× Jump · 6/100 Victories · 85.0% Combat</div>
+      <div class="kpi-label">It-05 Full Run Act 2 Clear<br />10× Jump · 6/100 Victories · 85.0% Combat</div>
     </div>
   </section>
   </div>
@@ -1679,7 +1679,7 @@
       <div class="lang-pane" data-lang="zh">
       <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>7 个阶段：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
       <p>
-        这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，再按一个个具体短板（Stage 7A / 7B / 7C / 7D）逐项开刀提分。
+        这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，再按一个个具体短板（Stage 迭代 1–4）逐项开刀提分。
       </p>
 
       <div class="journey-list">
@@ -1813,23 +1813,23 @@
           <div class="stage-cta">查看 Stage 6 三幕通关漏斗与死因解剖 →</div>
         </div>
 
-        <!-- Stage 7 with explicit Sub-areas -->
+        <!-- Optimization track with Iterations -->
         <div class="journey-card lab clickable" data-jump="stage7">
           <div class="journey-top">
             <div class="journey-title-wrap">
-              <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D / 7E / 7F / 7G）</h3>
+              <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
+              <h3>持续优化迭代：把短板拆开逐项攻克（迭代 1–7）</h3>
             </div>
-            <span class="stage-pill next">进行中 · 7A–7G 已完成 ✓</span>
+            <span class="stage-pill next">进行中 · 迭代 1–7 已完成 ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            三幕全流程与底层能力补齐后，Stage 7 拆成一个个专项子阶段，每个子阶段都走 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 的流程（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），并在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
+            基础能力（Stage 1–6）补齐后，进入持续优化：按编号一轮轮迭代（迭代 1、2、3…，原 7A–7G 对应迭代 1–7），每轮都走 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 的流程（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），并在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
           </p>
 
           <div class="subarea-grid">
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7A · 多幕战斗加练</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-01 · 多幕战斗加练</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>把战斗 AI 丢进二/三幕 38 种新怪里特训</h4>
@@ -1843,48 +1843,48 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7B · 关键回合多步前瞻</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-02 · 关键回合多步前瞻</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>难打的战斗不再“一眼拍脑袋”，往后多算 2–3 步</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 重大里程碑</span>
-                <span><strong>全 RL 系统首次打穿三幕完整通关（1/100）！</strong>此前 Stage 6/7A 所有全 RL 组合通关均为 0/100；7B 不仅首破三幕零蛋，还将完整爬塔二幕过关率直接翻 3 倍（5% → 15%）。</span>
+                <span><strong>全 RL 系统首次打穿三幕完整通关（1/100）！</strong>此前 Stage 6/It-01 所有全 RL 组合通关均为 0/100；It-02 不仅首破三幕零蛋，还将完整爬塔二幕过关率直接翻 3 倍（5% → 15%）。</span>
               </div>
-              <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。7B 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
+              <p><strong>教它学什么：</strong>以前出牌全凭直觉，算不清“现在卖血开形态，两回合后会不会暴毙”。It-02 允许 AI 在脑子里假设抽牌堆随机洗牌，模拟几条不同出牌路线再挑最稳的。</p>
               <p><strong>实际效果：</strong>单场对战（300 场三幕预设卡组）胜率 <strong>74.7% → 81.3%（+6.7%，三幕 +10.0%）</strong>；完整爬塔（100 局 1 层开打）<strong>二幕过关翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7C · 给 AI “配眼镜”看懂机制</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-03 · 给 AI “配眼镜”看懂机制</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>真正读懂 <code>?</code> 问号事件 &amp; 二/三幕 Boss 专属状态</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 重大里程碑</span>
-                <span><strong>纯策略完整爬塔二幕过关 3.4×（5% → 17%），叠加 7B 搜索飙至 29%（5.8×）+ 2/100 三幕通关！</strong>彻底根治了 Stage 6 进问号房 502/502 次 100% 盲点按钮 0 的坍缩病。</span>
+                <span><strong>纯策略完整爬塔二幕过关 3.4×（5% → 17%），叠加 It-02 搜索飙至 29%（5.8×）+ 2/100 三幕通关！</strong>彻底根治了 Stage 6 进问号房 502/502 次 100% 盲点按钮 0 的坍缩病。</span>
               </div>
               <p><strong>教它学什么：</strong>战斗词表经 Net2Wider 零损扩充至 <strong>103 种能力 + 137 张卡</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>等全可见）；宏观编码器补齐 <code>?</code> 事件 ID 与选项语义。</p>
-              <p><strong>实际效果：</strong>纯策略一幕 <strong>71% → 88%</strong>、二幕 <strong>5% → 17%（+12%）</strong>；叠加 7B 搜索一幕 <strong>93%</strong>、二幕 <strong>29%（+24%）</strong>、三幕通关翻倍至 <strong>2/100</strong>（均层 33.6，单场对战 <strong>81.7%</strong>）。</p>
+              <p><strong>实际效果：</strong>纯策略一幕 <strong>71% → 88%</strong>、二幕 <strong>5% → 17%（+12%）</strong>；叠加 It-02 搜索一幕 <strong>93%</strong>、二幕 <strong>29%（+24%）</strong>、三幕通关翻倍至 <strong>2/100</strong>（均层 33.6，单场对战 <strong>81.7%</strong>）。</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7D · 中后期构筑纪律 &amp; Boss 专训</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-04 · 中后期构筑纪律 &amp; Boss 专训</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>治好 0% 锻造与 33 张卡组膨胀，三幕通关翻倍至 4/100！</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 双重里程碑</span>
-                <span><strong>首次实现纯策略（0 搜索、0.2ms）完整三幕通关（1/100）！</strong>叠加 7B 搜索后完整爬塔二幕过关飙升至 <strong>45%（Stage 6 的 9 倍！）</strong>、三幕通关再翻倍至 <strong>4/100</strong>，单场对战刷出 <strong>84.0%</strong> 历史新高！</span>
+                <span><strong>首次实现纯策略（0 搜索、0.2ms）完整三幕通关（1/100）！</strong>叠加 It-02 搜索后完整爬塔二幕过关飙升至 <strong>45%（Stage 6 的 9 倍！）</strong>、三幕通关再翻倍至 <strong>4/100</strong>，单场对战刷出 <strong>84.0%</strong> 历史新高！</span>
               </div>
-              <p><strong>教它学什么：</strong>① 给宏观显式喂入 <code>effective_heal / wasted_heal</code> 与牌库厚度特征，彻底打破“534/534 次营火全回血”坍缩（锻造率 <strong>0% → 37.7%</strong>、商店删牌 <strong>4 → 197 次（49×）</strong>、进三幕卡组从 30.1 张瘦身到 <strong>23.3 张</strong>）；② 用 868 场真实 7C 二/三幕开局专训 Boss 战斗 v3。</p>
+              <p><strong>教它学什么：</strong>① 给宏观显式喂入 <code>effective_heal / wasted_heal</code> 与牌库厚度特征，彻底打破“534/534 次营火全回血”坍缩（锻造率 <strong>0% → 37.7%</strong>、商店删牌 <strong>4 → 197 次（49×）</strong>、进三幕卡组从 30.1 张瘦身到 <strong>23.3 张</strong>）；② 用 868 场真实 It-03 二/三幕开局专训 Boss 战斗 v3。</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7E · 零盲区遗物 &amp; 删打击保防御</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-05 · 零盲区遗物 &amp; 删打击保防御</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>补齐全量 305 件遗物 + 根治“199 次狂删防御 0 删打击”！</h4>
@@ -1892,18 +1892,18 @@
                 <span class="milestone-tag">🏆 历史新高</span>
                 <span><strong>完整爬塔二幕过关首破 50%（Stage 6 的 10 倍！）、三幕通关飙至 6/100（95% CI 首次严格为正 `[+2%, +11%]`！）、单场对战冲上 85.0%！</strong>遗物盲区从 106→0，删牌 100% 切回基础打击。</span>
               </div>
-              <p><strong>体检实测：</strong>法医脚本 <code>diagnose.py</code> 在验收 7E 治愈所有旧短板的同时，立刻抓出了 <strong>7F</strong> 的新靶点——营火 <code>SMITH → cancel_select</code> 刷分循环（98.5% 锻造致一幕跌至 72%），修复后有望直冲两位数三幕通关！</p>
+              <p><strong>体检实测：</strong>法医脚本 <code>diagnose.py</code> 在验收 It-05 治愈所有旧短板的同时，立刻抓出了 <strong>It-06</strong> 的新靶点——营火 <code>SMITH → cancel_select</code> 刷分循环（98.5% 锻造致一幕跌至 72%），修复后有望直冲两位数三幕通关！</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7F · 堵住营火刷分循环 &amp; 修正能量上限</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-06 · 堵住营火刷分循环 &amp; 修正能量上限</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>营火刷分死循环清零，一幕过关 72% → 88%</h4>
               <div class="milestone-ribbon">
                 <span class="milestone-tag">🏁 里程碑</span>
-                <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>），超时死循环 13 → 0；</strong>叠加 7B 分幕自适应搜索后一幕 92%、二幕 49%。</span>
+                <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>），超时死循环 13 → 0；</strong>叠加 It-02 分幕自适应搜索后一幕 92%、二幕 49%。</span>
               </div>
               <p><strong>怎么改：</strong>奖励塑形只看引擎执行后<strong>不可逆的状态变化</strong>（真的升级了、真的删掉了打击、真的回了血），点开 <code>SMITH</code> 本身不给分，<code>cancel_select</code> 扣 <code>-0.08</code>；同时修好 Rust 桥接，让 AI 看到 +1 能量遗物带来的真实能量上限。</p>
               <p><strong>实际效果：</strong>锻造占比 <strong>98.5% → 39.3%</strong>，三幕通关 1/100（纯策略）到 3–5/100（加搜索），提升仍在噪声范围内。</p>
@@ -1911,7 +1911,7 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7G · 二幕 Boss 备战 &amp; 先看再定</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-07 · 二幕 Boss 备战 &amp; 先看再定</span>
                 <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>二幕 Boss 胜率 51.5% → 58.3%，纯策略通关 1 → 5/100</h4>
@@ -1925,14 +1925,14 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">7H (Next) · 可复现的搜索 &amp; 一幕观察</span>
+                <span class="stage-label">迭代 8（下一步）· Kaiser Crab &amp; 可复现搜索</span>
                 <span class="stage-pill">下一步</span>
               </div>
-              <h4>搜索按 40 ms 时间预算截断，同样配置两次跑结果差 9%</h4>
-              <p><strong>怎么改：</strong>把搜索改成固定模拟次数，让搜索组结果可复现、可比较；同时观察一幕从 91% 掉到 86% 是否为真实回退。</p>
+              <h4>1000 局短板体检：二幕 Boss 仍是头号死因，Kaiser Crab 输 70%</h4>
+              <p><strong>发现：</strong>集火一只钳子的局 0% 胜（另一只立刻 +6 力量、99 格挡），两只均匀打的局胜 68%。<strong>怎么改：</strong>战斗训练加大 Kaiser Crab 比重并补上“两钳血量差”特征；搜索改为固定模拟次数，结果可复现。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 优化实验室：看 7A–7G 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–7 完整战报与法医诊断 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -1946,7 +1946,7 @@
           </div>
           <div class="milestone-ribbon deferred">
             <span class="milestone-tag">⏸ 延后收官</span>
-            <span><strong>当前仅完成离线代码原型与回环验收，尚未在真实《杀戮尖塔 2》客户端内实机联调</strong>——待 Stage 7 把三幕战斗 + 宏观 + 搜索真正练强后，再一次性收尾接入游戏。</span>
+            <span><strong>当前仅完成离线代码原型与回环验收，尚未在真实《杀戮尖塔 2》客户端内实机联调</strong>——待持续优化把三幕战斗 + 宏观 + 搜索真正练强后，再一次性收尾接入游戏。</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1955,7 +1955,7 @@
             </div>
             <div class="journey-box strategy">
               <span class="jbox-kicker">为什么往后拖？</span>
-              实机 Mod 联调非常耗时，而战斗/宏观模型还在快速迭代（词表刚在 7C 扩容）。先把 AI 真正练到能稳定打穿三幕，最后再集中做一次干净的实机联调与 UI 打磨，避免反复返工。
+              实机 Mod 联调非常耗时，而战斗/宏观模型还在快速迭代（词表刚在 It-03 扩容）。先把 AI 真正练到能稳定打穿三幕，最后再集中做一次干净的实机联调与 UI 打磨，避免反复返工。
             </div>
           </div>
           <div class="stage-cta">查看已留档的 Stage 3 离线架构与对齐记录 →</div>
@@ -1988,7 +1988,7 @@
       <h2 id="ch10"><span class="ch-num">Repo Entry Points</span>核心代码与实验产物入口</h2>
       <div class="cta-card" style="margin-top:0.8rem;">
         <h3>复现与继续探索</h3>
-        <p style="margin-bottom:0;">Stage 1–6、Stage 7A 源码、报告、锁定盲测种子与 ONNX 模型包均保存在本仓库中：</p>
+        <p style="margin-bottom:0;">Stage 1–6、Iteration 1 源码、报告、锁定盲测种子与 ONNX 模型包均保存在本仓库中：</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage6_3act_seeds.json</span>
           <span class="cta-chip">contracts/stage7a_combat_seeds.json</span>
@@ -2003,7 +2003,7 @@
       <div class="lang-pane" data-lang="en">
       <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · Player-First Map</span>7 Stages: How We Taught an AI to Play Slay the Spire 2</h2>
       <p>
-        You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and finally fix specific weaknesses one by one in our <strong>Stage 7 Optimization Lab (7A / 7B / 7C / 7D)</strong>.
+        You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and finally fix specific weaknesses one by one in our <strong>Optimization Iterations (Iterations 1–4)</strong>.
       </p>
 
       <div class="journey-list">
@@ -2137,23 +2137,23 @@
           <div class="stage-cta">Open Stage 6 3-Act Funnel &amp; Death Audit →</div>
         </div>
 
-        <!-- Stage 7 with explicit Sub-areas -->
+        <!-- Optimization track with Iterations -->
         <div class="journey-card lab clickable" data-jump="stage7">
           <div class="journey-top">
             <div class="journey-title-wrap">
-              <span class="stage-label" style="color:var(--accent);">Stage 7</span>
-              <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D / 7E / 7F / 7G)</h3>
+              <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
+              <h3>Optimization Iterations: Fixing Weaknesses Case by Case (Iterations 1–7)</h3>
             </div>
-            <span class="stage-pill next">Active · 7A–7G Done ✓</span>
+            <span class="stage-pill next">Active · Iterations 1–7 Done ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            With core Ironclad A0 capabilities in place, Stage 7 is split into focused sub-areas, each run as a <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> loop (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
+            With the Foundation (Stages 1–6) in place, the Optimization track runs as numbered Iterations (Iteration 1, 2, 3…; the former 7A–7G are Iterations 1–7), each a <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> loop (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
           </p>
 
           <div class="subarea-grid">
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7A · Multi-Act Combat Training</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-01 · Multi-Act Combat Training</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Drilling the Combat AI on All 38 Act 2 Hive &amp; Act 3 Glory Fights</h4>
@@ -2167,13 +2167,13 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7B · Multi-Turn Lookahead Search</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-02 · Multi-Turn Lookahead Search</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Stop Playing Purely on Gut Instinct — Think 2–3 Turns Ahead</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 Major Milestone</span>
-                <span><strong>First-Ever Full-RL 3-Act Victory (1/100)!</strong> Every Stage 6/7A full-RL combo scored 0/100; 7B broke the 3-Act Victory barrier across two full-RL configs while tripling Full Run Act 2 clears (5% → 15%).</span>
+                <span><strong>First-Ever Full-RL 3-Act Victory (1/100)!</strong> Every Stage 6/It-01 full-RL combo scored 0/100; It-02 broke the 3-Act Victory barrier across two full-RL configs while tripling Full Run Act 2 clears (5% → 15%).</span>
               </div>
               <p><strong>What it teaches:</strong> Instead of snap-picking a card, let the AI mentally shuffle the unseen draw pile across several possible worlds and simulate 2–3 turns ahead before committing on hard turns.</p>
               <p><strong>Actual result:</strong> 300 Multi-Act combats jumped <strong>74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)</strong>; locked 100 3-Act runs <strong>tripled Act 2 clear (5% → 15%, +10.0% CI [+3%, +17%])</strong> at only <strong>52.7 ms</strong> P95 search latency.</p>
@@ -2181,34 +2181,34 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7C · Reading <code>?</code> Events &amp; Boss Gimmicks</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-03 · Reading <code>?</code> Events &amp; Boss Gimmicks</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Give the AI "Glasses" to Read Events &amp; Act 2/3 Boss Mechanics</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 Major Milestone</span>
-                <span><strong>Pure-RL Full Run Act 2 Clear 3.4× (5% → 17%), Stacked w/ 7B Search 29% (5.8×) &amp; 2/100 Victories!</strong> Completely cured Stage 6's 502/502 (100%) blind Button-0 event collapse.</span>
+                <span><strong>Pure-RL Full Run Act 2 Clear 3.4× (5% → 17%), Stacked w/ It-02 Search 29% (5.8×) &amp; 2/100 Victories!</strong> Completely cured Stage 6's 502/502 (100%) blind Button-0 event collapse.</span>
               </div>
               <p><strong>What it teaches:</strong> Expanded combat vocabulary via zero-loss Net2Wider to <strong>103 powers + 137 cards</strong> (<span class="term" data-term="Sandpit">Sandpit</span>, <span class="term" data-term="FranticEscape">Frantic Escape</span>, <span class="term" data-term="CrabRage">Crab Rage</span>, <span class="term" data-term="Reattach">Reattach</span>, etc.) and added full <code>?</code> event + option semantic encoding to Macro RL.</p>
-              <p><strong>Actual result:</strong> Pure 7C jumped Act 1 <strong>71% → 88%</strong> &amp; Act 2 <strong>5% → 17% (+12%)</strong>; stacked with 7B Search reached <strong>93% Act 1, 29% Act 2 (+24%), 2/100 Victories</strong> (Avg Flr 33.6, Single Combat <strong>81.7%</strong>).</p>
+              <p><strong>Actual result:</strong> Pure It-03 jumped Act 1 <strong>71% → 88%</strong> &amp; Act 2 <strong>5% → 17% (+12%)</strong>; stacked with It-02 Search reached <strong>93% Act 1, 29% Act 2 (+24%), 2/100 Victories</strong> (Avg Flr 33.6, Single Combat <strong>81.7%</strong>).</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7D · Deck Discipline &amp; Boss Mastery</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-04 · Deck Discipline &amp; Boss Mastery</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Curing 0% Campfire Smithing &amp; 33-Card Bloat — 45% Act 2 &amp; 4/100 Victories!</h4>
               <div class="milestone-ribbon major">
                 <span class="milestone-tag">🏆 Dual Milestone</span>
-                <span><strong>First-Ever Pure-Neural (0 ms Search) Full-RL 3-Act Victory (1/100)!</strong> Stacked with 7B Search vaulted Act 2 clear to <strong>45% (9× Stage 6!)</strong>, doubled 3-Act Victories to <strong>4/100</strong>, and set an <strong>84.0%</strong> Single Combat record!</span>
+                <span><strong>First-Ever Pure-Neural (0 ms Search) Full-RL 3-Act Victory (1/100)!</strong> Stacked with It-02 Search vaulted Act 2 clear to <strong>45% (9× Stage 6!)</strong>, doubled 3-Act Victories to <strong>4/100</strong>, and set an <strong>84.0%</strong> Single Combat record!</span>
               </div>
-              <p><strong>What it teaches:</strong> Exposed <code>effective_heal / wasted_heal</code> + deck-bloat features to cure 0/534 campfire Smithing (<strong>0% → 37.7%</strong> Smith, <strong>4 → 197 (49×)</strong> Shop Removals, Act 3 deck trimmed <strong>30.1 → 23.3</strong> cards), paired with Boss-focused Combat v3 trained on 868 real 7C Act 2/3 starts.</p>
+              <p><strong>What it teaches:</strong> Exposed <code>effective_heal / wasted_heal</code> + deck-bloat features to cure 0/534 campfire Smithing (<strong>0% → 37.7%</strong> Smith, <strong>4 → 197 (49×)</strong> Shop Removals, Act 3 deck trimmed <strong>30.1 → 23.3</strong> cards), paired with Boss-focused Combat v3 trained on 868 real It-03 Act 2/3 starts.</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7E · 305-Relic Vocab &amp; Strike Precision</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-05 · 305-Relic Vocab &amp; Strike Precision</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Zero Unknown Relics (106 → 0) &amp; Curing 199-Defend Removal!</h4>
@@ -2216,18 +2216,18 @@
                 <span class="milestone-tag">🏆 All-Time Record</span>
                 <span><strong>50% Full Run Act 2 Clear (10× Stage 6!), 6/100 Full-RL 3-Act Victories (first strictly positive 95% CI `[+2%, +11%]`!), and 85.0% Single Combat!</strong> Unknown relics dropped 106→0; removals flipped 100% to Strikes.</span>
               </div>
-              <p><strong>Diagnosis in action:</strong> While confirming every 7E cure, <code>diagnose.py</code> immediately caught the next target for 7F — a campfire <code>SMITH → cancel_select</code> reward-hacking loop (98.5% Smithing dropping Act 1 to 72%).</p>
+              <p><strong>Diagnosis in action:</strong> While confirming every It-05 cure, <code>diagnose.py</code> immediately caught the next target for It-06 — a campfire <code>SMITH → cancel_select</code> reward-hacking loop (98.5% Smithing dropping Act 1 to 72%).</p>
             </div>
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7F · Loop-Proof Campfire &amp; True Max Energy</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-06 · Loop-Proof Campfire &amp; True Max Energy</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Campfire Reward-Hacking Loop Gone — Act 1 72% → 88%</h4>
               <div class="milestone-ribbon">
                 <span class="milestone-tag">🏁 Milestone</span>
-                <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0;</strong> with 7B Act-Adaptive Search: Act 1 92%, Act 2 49%.</span>
+                <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0;</strong> with It-02 Act-Adaptive Search: Act 1 92%, Act 2 49%.</span>
               </div>
               <p><strong>What changed:</strong> Shaping now fires only on <strong>irreversible state changes</strong> measured after the engine step (a card actually upgraded, a Strike actually removed, HP actually healed). Clicking <code>SMITH</code> earns nothing and <code>cancel_select</code> costs <code>-0.08</code>. The Rust bridge now reports the hooked max energy, so +1 Energy relics are visible.</p>
               <p><strong>Actual result:</strong> Smith share <strong>98.5% → 39.3%</strong>; 3-Act Victories 1/100 (pure) to 3–5/100 (with search), still within noise.</p>
@@ -2235,7 +2235,7 @@
 
             <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label" style="color:var(--accent-2);">7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>
+                <span class="stage-label" style="color:var(--accent-2);">It-07 · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>
                 <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Act 2 Boss Win Rate 51.5% → 58.3%, Pure Victories 1 → 5/100</h4>
@@ -2249,14 +2249,14 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">7H (Next) · Reproducible Search &amp; Act 1 Watch</span>
+                <span class="stage-label">Iteration 8 (Next) · Kaiser Crab &amp; Reproducible Search</span>
                 <span class="stage-pill">Next</span>
               </div>
-              <h4>Search Uses a 40 ms Wall-Clock Budget: Identical Runs Differ by 9%</h4>
-              <p><strong>Planned fix:</strong> Fixed simulation counts so search arms are reproducible and comparable; check whether the Act 1 dip (91% → 86%) is real.</p>
+              <h4>1000-Run Weakness Profile: Act 2 Boss Still #1 Killer, Kaiser Crab Lost 70%</h4>
+              <p><strong>Finding:</strong> focusing one claw wins 0% (the survivor gains +6 Strength and 99 Block); spreading damage across both wins 68%. <strong>Planned fix:</strong> more Kaiser Crab fights in combat training plus a claw-HP-gap feature; fixed-simulation search so search arms are reproducible.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Optimization Lab: 7A–7G Results &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–7 Results &amp; Forensic X-Rays →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2270,7 +2270,7 @@
           </div>
           <div class="milestone-ribbon deferred">
             <span class="milestone-tag">⏸ Deferred</span>
-            <span><strong>Offline prototype &amp; loopback parity archived — not yet tested inside the live STS2 client.</strong> Intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search stack stabilizes.</span>
+            <span><strong>Offline prototype &amp; loopback parity archived — not yet tested inside the live STS2 client.</strong> Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes.</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -2279,7 +2279,7 @@
             </div>
             <div class="journey-box strategy">
               <span class="jbox-kicker">Why Defer It?</span>
-              Wiring a live game Mod while protocols and vocabularies are still evolving (e.g., 7C's 103-power expansion) creates rework. We focus on making the RL brain genuinely strong across all 3 Acts first, then do one clean live-client integration pass at the end.
+              Wiring a live game Mod while protocols and vocabularies are still evolving (e.g., It-03's 103-power expansion) creates rework. We focus on making the RL brain genuinely strong across all 3 Acts first, then do one clean live-client integration pass at the end.
             </div>
           </div>
           <div class="stage-cta">View Archived Stage 3 Offline Scaffold &amp; Parity Logs →</div>
@@ -2312,7 +2312,7 @@
       <h2 id="en-next"><span class="ch-num">Repo Entry Points</span>Code, Locked Seeds &amp; ONNX Packages</h2>
       <div class="cta-card" style="margin-top:0.8rem;">
         <h3>Reproduce &amp; Explore</h3>
-        <p style="margin-bottom:0;">All Stage 1–6 and Stage 7A code, locked benchmarks, reports, and ONNX packages live in this repository:</p>
+        <p style="margin-bottom:0;">All Stage 1–6 and Iteration 1 code, locked benchmarks, reports, and ONNX packages live in this repository:</p>
         <div class="cta-links">
           <span class="cta-chip">contracts/stage6_3act_seeds.json</span>
           <span class="cta-chip">contracts/stage7a_combat_seeds.json</span>
@@ -3778,7 +3778,7 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       <h2 id="stage3-overview"><span class="ch-num">Stage 3 · Deferred (Offline Prototype)</span>阶段三导读：实机置顶助手（已延后至后期收官）</h2>
       <div class="milestone-ribbon deferred stage-milestone-banner">
         <span class="milestone-tag">⏸ 暂缓实机</span>
-        <span><strong>诚实进度说明：本阶段目前仅完成了 C# 代码框架、离线回环联调与 120 快照双端对齐，尚未接入真实《杀戮尖塔 2》客户端实测。</strong>由于后续 Stage 5–7 仍在快速迭代宏观决策、搜索与 7C 词表，实机联调已正式延后到模型彻底成熟后一次性收官。</span>
+        <span><strong>诚实进度说明：本阶段目前仅完成了 C# 代码框架、离线回环联调与 120 快照双端对齐，尚未接入真实《杀戮尖塔 2》客户端实测。</strong>由于后续 Stage 5–7 仍在快速迭代宏观决策、搜索与 It-03 词表，实机联调已正式延后到模型彻底成熟后一次性收官。</span>
       </div>
       <p>
         训练好的 <code>model.onnx</code> 只有走出 Python 实验室、在真实《杀戮尖塔 2》客户端旁低延迟给出可读建议，才算完成闭环。Stage 3 不再改动模型权重，而是把「<strong>同一份决策协议</strong>」严格落地到 C# / .NET 桌面端与只读 Mod，并用 120 个真实快照验证 Python 与 C# 的逐位数值一致性。
@@ -3894,10 +3894,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Deferred (Offline Prototype)</span>Live Always-on-Top Companion (Deferred to Post-Stage 7)</h2>
+      <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Deferred (Offline Prototype)</span>Live Always-on-Top Companion (Deferred to Post-Optimization)</h2>
       <div class="milestone-ribbon deferred stage-milestone-banner">
         <span class="milestone-tag">⏸ Deferred</span>
-        <span><strong>Honest Status:</strong> Only the C# Mod + Avalonia scaffold, offline loopback replay, and 120-snapshot parity checks are built so far — <strong>not yet tested inside the live Slay the Spire 2 client</strong>. Live integration is intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search models stabilize.</span>
+        <span><strong>Honest Status:</strong> Only the C# Mod + Avalonia scaffold, offline loopback replay, and 120-snapshot parity checks are built so far — <strong>not yet tested inside the live Slay the Spire 2 client</strong>. Live integration is intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search models stabilize.</span>
       </div>
       <p>
         A trained <code>model.onnx</code> only delivers real value once it leaves the Python lab and gives sub-millisecond, human-readable advice beside the live Slay the Spire 2 client. Stage 3 keeps the Stage 2 policy weights fixed and implements the <strong>exact same <code>combat-v1</code> contract</strong> in C#/.NET (read-only Mod + cross-platform Avalonia overlay), verified bit-for-bit across 120 real snapshots.
@@ -4338,12 +4338,12 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr>
               <td><strong>战斗内 AI</strong><br /><small>Stage 2 / 4 ONNX</small></td>
               <td>全部 85 张铁甲战士卡牌（含动态 <code>card_preview</code> 伤害/格挡/斩杀）、126 遗物、48 药水、40 种核心状态、多段意图、战斗内选牌弹窗；无序牌堆计数（零作弊）。单场普通 99%、精英 93%、Boss 77%。</td>
-              <td><strong>无多步前瞻算棋</strong>（纯 0.15 ms 单步直觉，复杂连锁抽牌/斩杀算术仍有失误 → <strong>Stage 6</strong>）；尚未训练二三幕新怪与其他 4 角色专属机制（→ <strong>Stage 7</strong>）。</td>
+              <td><strong>无多步前瞻算棋</strong>（纯 0.15 ms 单步直觉，复杂连锁抽牌/斩杀算术仍有失误 → <strong>Stage 6</strong>）；尚未训练二三幕新怪与其他 4 角色专属机制（→ <strong>持续优化</strong>）。</td>
             </tr>
             <tr>
               <td><strong>战斗外宏观 AI</strong><br /><small>Stage 5 ONNX</small></td>
               <td>看得见候选卡牌/遗物/药水 ID 与费用/价格/打折/牌库重复数、可见地图未来 4 层统计、营火回血/锻造选项、以及本幕最终 Boss；A0 第一幕盲测通关率 <strong>77.1%</strong>。</td>
-              <td><strong><code>?</code> 问号事件目前看不懂具体内容</strong>（<code>MacroEncoder</code> 仅编入选项下标 <code>index</code>，未编入事件 ID 或扣血/给遗物效果，目前只学出了“第 2 项通常更安全”的统计规律）；且只针对 Act 1 通关优化，二三幕长期发育未训（→ <strong>Stage 7</strong>）。</td>
+              <td><strong><code>?</code> 问号事件目前看不懂具体内容</strong>（<code>MacroEncoder</code> 仅编入选项下标 <code>index</code>，未编入事件 ID 或扣血/给遗物效果，目前只学出了“第 2 项通常更安全”的统计规律）；且只针对 Act 1 通关优化，二三幕长期发育未训（→ <strong>持续优化</strong>）。</td>
             </tr>
             <tr>
               <td><strong>实机桌面助手</strong><br /><small>Stage 3 C# Avalonia</small></td>
@@ -4436,12 +4436,12 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr>
               <td><strong>Combat AI</strong><br /><small>Stage 2 / 4 ONNX</small></td>
               <td>All 85 Ironclad cards with live engine <code>card_preview</code>, 126 relics, 48 potions, 40 powers, multi-hit intents, in-combat Choice prompts, leak-free unordered pile counts. Standalone: 99% Monster / 93% Elite / 77% Boss.</td>
-              <td><strong>No multi-step lookahead calculation</strong> (fixed 0.15 ms single-pass intuition → <strong>Stage 6</strong>); Acts 2–3 enemies and other 4 characters not trained yet (→ <strong>Stage 7</strong>).</td>
+              <td><strong>No multi-step lookahead calculation</strong> (fixed 0.15 ms single-pass intuition → <strong>Stage 6</strong>); Acts 2–3 enemies and other 4 characters not trained yet (→ <strong>the Optimization track</strong>).</td>
             </tr>
             <tr>
               <td><strong>Macro AI</strong><br /><small>Stage 5 ONNX</small></td>
               <td>Sees card/relic/potion IDs, prices, discounts, deck duplicates, 4-floor visible map lookahead, Rest Heal/Smith options, and visible Act Boss. Achieves <strong>77.1%</strong> blind Act 1 clear rate.</td>
-              <td><strong><code>?</code> Events are still blind to event semantics</strong> (<code>MacroEncoder</code> only encodes option index, not event ID or option outcomes — it learned statistically that option 1 is usually safer than option 0); optimized strictly for Act 1 clears rather than 3-Act scaling (→ <strong>Stage 7</strong>).</td>
+              <td><strong><code>?</code> Events are still blind to event semantics</strong> (<code>MacroEncoder</code> only encodes option index, not event ID or option outcomes — it learned statistically that option 1 is usually safer than option 0); optimized strictly for Act 1 clears rather than 3-Act scaling (→ <strong>the Optimization track</strong>).</td>
             </tr>
             <tr>
               <td><strong>Live Desktop Overlay</strong><br /><small>Stage 3 Avalonia</small></td>
@@ -4463,7 +4463,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         <span><strong>首次零崩溃跑通完整三幕 51 层全流程闭环</strong>——100 粒锁定三幕盲测 0% 崩溃/0% 截断，产出首局三幕通关样本（规则宏观 1/100，纯 RL 尚为 0/100）。</span>
       </div>
       <p>
-        在急着做各种高级算法优化之前，最务实的工程原则是<strong>先把完整三幕（Overgrowth → Hive → Glory → The Architect <code>Victory</code>）的端到端流水线彻底跑通</strong>，锁死一份 <strong>100 局盲测三幕基准</strong>（<code>contracts/stage6_3act_seeds.json</code>），拿到诚实的初始通关率与逐幕死因漏斗——这样后面 Stage 7 的每一项专项优化（7A / 7B / 7C / 7D）都有了一把绝不飘移的尺子。
+        在急着做各种高级算法优化之前，最务实的工程原则是<strong>先把完整三幕（Overgrowth → Hive → Glory → The Architect <code>Victory</code>）的端到端流水线彻底跑通</strong>，锁死一份 <strong>100 局盲测三幕基准</strong>（<code>contracts/stage6_3act_seeds.json</code>），拿到诚实的初始通关率与逐幕死因漏斗——这样后面持续优化的每一项专项优化（迭代 1–4）都有了一把绝不飘移的尺子。
       </p>
 
       <div class="stage-brief">
@@ -4483,7 +4483,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           <ul>
             <li><strong>三幕宏观 RL 已经拉高均层 +6.4 层</strong>（18.59 → <strong>25.03</strong>，Act 1 盲测通关 70%，<code>dev</code> Act 2 通关一度达 16.7% 并出现完整 <code>Victory</code>），并导出 <strong>906 KB</strong> 三幕宏观 ONNX（<code>experiments/stage6_3act_package/</code>）。</li>
             <li><strong>头号死因 #1 · 战斗模型没见过二/三幕怪物</strong>：现有战斗 ONNX 只在 Act 1 训过，进入 Act 2 面对 <code>THE_INSATIABLE_BOSS</code>、<code>KAISER_CRAB_BOSS</code>、<code>KNOWLEDGE_DEMON_BOSS</code>、<code>BOWLBUGS_NORMAL</code>、<code>ENTOMANCER_ELITE</code> 等高数值多怪机制时掉血极快。</li>
-            <li><strong>头号死因 #2 · 进二幕卡组发育太薄</strong>：实测进 Act 2 时平均 <strong>20.0 张牌里仅有 <code>0.5</code> 张升级牌，还留着 <code>4.3</code> 张初始打击</strong>，后期战力严重脱节——完美指明了 Stage 7 的优化优先级！</li>
+            <li><strong>头号死因 #2 · 进二幕卡组发育太薄</strong>：实测进 Act 2 时平均 <strong>20.0 张牌里仅有 <code>0.5</code> 张升级牌，还留着 <code>4.3</code> 张初始打击</strong>，后期战力严重脱节——完美指明了持续优化的优化优先级！</li>
           </ul>
         </div>
       </div>
@@ -4507,15 +4507,15 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <hr class="ornament" />
 
-      <h2 id="s6-ch2"><span class="ch-num">Stage 6 · Section 02</span>死因诊断与 Stage 7 专项优化路线（7A / 7B / 7C / 7D）</h2>
+      <h2 id="s6-ch2"><span class="ch-num">Stage 6 · Section 02</span>死因诊断与持续优化路线（迭代 1–4）</h2>
       <p>
-        40 局盲测抽样显示，所有踏入 Act 2（Hive）的对局里 <strong>93% 阵亡于第二幕</strong>，主要杀手集中在未训练过的 Act 2 怪物与 Boss（<code>THE_INSATIABLE_BOSS</code>、<code>BOWLBUGS_NORMAL</code>、<code>KAISER_CRAB_BOSS</code>、<code>CHOMPERS_NORMAL</code>、<code>ENTOMANCER_ELITE</code>、<code>KNOWLEDGE_DEMON_BOSS</code>），叠加进二幕仅 <strong>0.5 张升级牌 + 4.3 张基础打击</strong> 的卡组短板。据此，<strong>Stage 7 专项优化实验室</strong>将按 ROI 从高到低逐项开节攻克：
+        40 局盲测抽样显示，所有踏入 Act 2（Hive）的对局里 <strong>93% 阵亡于第二幕</strong>，主要杀手集中在未训练过的 Act 2 怪物与 Boss（<code>THE_INSATIABLE_BOSS</code>、<code>BOWLBUGS_NORMAL</code>、<code>KAISER_CRAB_BOSS</code>、<code>CHOMPERS_NORMAL</code>、<code>ENTOMANCER_ELITE</code>、<code>KNOWLEDGE_DEMON_BOSS</code>），叠加进二幕仅 <strong>0.5 张升级牌 + 4.3 张基础打击</strong> 的卡组短板。据此，<strong>持续优化迭代</strong>将按 ROI 从高到低逐项开节攻克：
       </p>
       <ul>
-        <li><strong>7A · 多幕战斗 RL 专项微调（Act 1 + Act 2 Hive + Act 3 Glory 联合训练）</strong>：直接把战斗网络放进三幕真实怪物/Boss 池继续训练，解决头号死因；</li>
-        <li><strong>7B · 公平信息集限时搜索（<code>Combat::determinize</code> 前瞻算棋）</strong>：我们已提前完成引擎并在第一幕验证了惊人收益（<strong>210 场高难 Boss 战 74.3% → 85.7% [+11.4%]，140 场第一幕整局 77.1% → 86.4% [+9.3%]</strong>，报告见 <code>experiments/stage7a_search/summary.md</code>），接入三幕后量化对二/三幕 Boss 的提分与延迟代价；</li>
-        <li><strong>7C · <code>?</code> 问号事件语义编码</strong>：把事件 ID 与选项效果喂进宏观编码器，彻底消除事件盲区；</li>
-        <li><strong>7D · 卡组精简/锻造激励 + 高进阶（A1–A10）与全 5 角色扩展</strong>。</li>
+        <li><strong>It-01 · 多幕战斗 RL 专项微调（Act 1 + Act 2 Hive + Act 3 Glory 联合训练）</strong>：直接把战斗网络放进三幕真实怪物/Boss 池继续训练，解决头号死因；</li>
+        <li><strong>It-02 · 公平信息集限时搜索（<code>Combat::determinize</code> 前瞻算棋）</strong>：我们已提前完成引擎并在第一幕验证了惊人收益（<strong>210 场高难 Boss 战 74.3% → 85.7% [+11.4%]，140 场第一幕整局 77.1% → 86.4% [+9.3%]</strong>，报告见 <code>experiments/stage7a_search/summary.md</code>），接入三幕后量化对二/三幕 Boss 的提分与延迟代价；</li>
+        <li><strong>It-03 · <code>?</code> 问号事件语义编码</strong>：把事件 ID 与选项效果喂进宏观编码器，彻底消除事件盲区；</li>
+        <li><strong>It-04 · 卡组精简/锻造激励 + 高进阶（A1–A10）与全 5 角色扩展</strong>。</li>
       </ul>
       </div>
 
@@ -4526,7 +4526,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         <span><strong>First Crash-Free 51-Floor Full 3-Act Pipeline</strong> — locked 100 blind 3-Act seeds (0% crashes/truncations) and logged the first 3-Act Victory (1/100 via rule macro; all full-RL combos still 0/100).</span>
       </div>
       <p>
-        Before stacking ad-hoc optimizations, Stage 6 gets the entire <strong>3-Act Spire progression (Act 1 Overgrowth → Act 2 Hive → Act 3 Glory → The Architect <code>Victory</code>)</strong> running cleanly end-to-end on a locked <strong>100-seed blind 3-Act test suite</strong> (<code>contracts/stage6_3act_seeds.json</code>). Every subsequent optimization in the <strong>Stage 7 Optimization Lab (7A / 7B / 7C / 7D)</strong> is then measured apples-to-apples against this exact 3-Act baseline.
+        Before stacking ad-hoc optimizations, Stage 6 gets the entire <strong>3-Act Spire progression (Act 1 Overgrowth → Act 2 Hive → Act 3 Glory → The Architect <code>Victory</code>)</strong> running cleanly end-to-end on a locked <strong>100-seed blind 3-Act test suite</strong> (<code>contracts/stage6_3act_seeds.json</code>). Every subsequent optimization in the <strong>Optimization Iterations (Iterations 1–4)</strong> is then measured apples-to-apples against this exact 3-Act baseline.
       </p>
 
       <div class="stage-brief">
@@ -4567,7 +4567,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       </div>
 
       <p>
-        This clean baseline sets up the <strong>Stage 7 Case-by-Case Optimization Lab</strong>: <strong>7A · Multi-Act Combat RL (Hive + Glory)</strong> → <strong>7B · Fair Infoset Search</strong> (already verified at <strong>+11.4%</strong> on 210 Boss fights &amp; <strong>77.1% → 86.4%</strong> on Act 1 runs in <code>experiments/stage7a_search/summary.md</code>) → <strong>7C · <code>?</code> Event Semantics</strong> → <strong>7D · Higher Ascensions &amp; All 5 Characters</strong>.
+        This clean baseline sets up the <strong>Case-by-Case Optimization Iterations</strong>: <strong>It-01 · Multi-Act Combat RL (Hive + Glory)</strong> → <strong>It-02 · Fair Infoset Search</strong> (already verified at <strong>+11.4%</strong> on 210 Boss fights &amp; <strong>77.1% → 86.4%</strong> on Act 1 runs in <code>experiments/stage7a_search/summary.md</code>) → <strong>It-03 · <code>?</code> Event Semantics</strong> → <strong>It-04 · Higher Ascensions &amp; All 5 Characters</strong>.
       </p>
       </div>
       </section>
@@ -4575,9 +4575,29 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <!-- ==================== VIEW: STAGE 7 ==================== -->
       <section class="wiki-view" data-view="stage7">
       <div class="lang-pane" data-lang="zh">
-      <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>专项优化实验室：把短板拆开，逐项 A/B 测真实增益</h2>
+      <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>持续优化迭代：把短板拆开，逐项 A/B 测真实增益</h2>
+      <div class="callout" style="margin:0.8rem 0 1rem;">
+        <strong>命名说明：</strong>项目分两条线。<strong>基础能力</strong> = Stage 1–6（每个阶段补一项新能力，Stage 3 实机助手暂缓）；<strong>持续优化</strong> = 按编号的迭代（迭代 N，简写 It-NN），每轮“诊断 → 修复 → 验证”，没有终点。迭代 1–7 原名 Stage 7A–7G；已有代码与实验目录保留旧名（<code>python/sts2_rl/stage7_opt/</code>、<code>experiments/stage7g_*</code>）作为历史记录，新一轮起使用 <code>python/sts2_rl/optim/it08_*</code> / <code>experiments/it08_*</code>。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>迭代</th><th>原名</th><th>主题</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>迭代 1 (It-01)</td><td>Stage 7A</td><td>多幕战斗 RL</td></tr>
+            <tr><td>迭代 2 (It-02)</td><td>Stage 7B</td><td>多步前瞻搜索</td></tr>
+            <tr><td>迭代 3 (It-03)</td><td>Stage 7C</td><td>问号事件 &amp; Boss 能力词表</td></tr>
+            <tr><td>迭代 4 (It-04)</td><td>Stage 7D</td><td>卡组纪律 &amp; Boss 专训</td></tr>
+            <tr><td>迭代 5 (It-05)</td><td>Stage 7E</td><td>305 件遗物 &amp; 删打击保防御</td></tr>
+            <tr><td>迭代 6 (It-06)</td><td>Stage 7F</td><td>营火循环修复 &amp; 真实能量上限</td></tr>
+            <tr><td>迭代 7 (It-07)</td><td>Stage 7G</td><td>二幕 Boss 备战 &amp; 先看再定</td></tr>
+            <tr><td>迭代 8 (It-08)</td><td>—</td><td>Kaiser Crab &amp; 可复现搜索（下一步）</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        Stage 6 跑通三幕全流程后，我们把 Stage 7 拆成 <strong>4 个独立的专项子方向（7A / 7B / 7C / 7D）</strong>，全部用同一套清晰的双轨指标衡量收益：
+        Stage 6 跑通三幕全流程后，我们进入持续优化，前 <strong>4 轮迭代（迭代 1–4）</strong>各自独立，全部用同一套清晰的双轨指标衡量收益：
       </p>
       <div class="callout" style="margin:0.8rem 0 1.4rem;">
         <strong>全站三层统一评测口径（绝不混淆）：</strong>
@@ -4588,23 +4608,23 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
         </ul>
       </div>
 
-      <h2 id="s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · 多幕战斗 RL 微调（一幕密林 + 二幕巢穴 + 三幕荣耀）</h2>
+      <h2 id="s7a-intro"><span class="ch-num">Iteration 1 · Multi-Act Combat RL</span>It-01 · 多幕战斗 RL 微调（一幕密林 + 二幕巢穴 + 三幕荣耀）</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 里程碑</span>
         <span><strong>首个覆盖三幕 60 种遭遇的跨幕战斗模型</strong>——修复二幕引擎崩溃（1,200 局 0 Panic），二幕单场对战 +5.0% 且一幕零遗忘（0.205 ms ONNX 即插即用）。</span>
       </div>
 
       <div class="intro-card data">
-        <h3>① 7A 用的 Training Data 是什么？</h3>
+        <h3>① It-01 用的 Training Data 是什么？</h3>
         <ul>
-          <li><strong>全 60 个三幕遭遇战全面开放：</strong>先扩展 <code>src/main.rs</code> 独立战斗桥，接通 <code>sts2-core::run::rooms::ALL_ACTS</code> 中全部 4 幕 80 个遭遇战；7A 训练聚焦完整三幕路线上的 <strong>60 个遭遇战</strong>：第一幕 <code>OVERGROWTH</code>（密林，22 个）+ 第二幕 <code>HIVE</code>（巢穴，20 个）+ 第三幕 <code>GLORY</code>（荣耀，18 个）。</li>
+          <li><strong>全 60 个三幕遭遇战全面开放：</strong>先扩展 <code>src/main.rs</code> 独立战斗桥，接通 <code>sts2-core::run::rooms::ALL_ACTS</code> 中全部 4 幕 80 个遭遇战；It-01 训练聚焦完整三幕路线上的 <strong>60 个遭遇战</strong>：第一幕 <code>OVERGROWTH</code>（密林，22 个）+ 第二幕 <code>HIVE</code>（巢穴，20 个）+ 第三幕 <code>GLORY</code>（荣耀，18 个）。</li>
           <li><strong>真实对局开局采集 + 4 套铁甲战士成长构筑：</strong>从互不重叠的训练种子（<code>S7AHARV_0..79</code>）里采集了 <strong>356 个真实进入二/三幕战斗的开局状态</strong>（真实卡组、遗物、药水、残血、费用），按 20% 比例混入训练；其余 80%（28% 一幕锚定防遗忘 + 42% 二幕巢穴 + 30% 三幕荣耀）由 4 套贴合实战的铁甲战士构筑（力量流 / 格挡壁垒流 / 消耗过牌流 / 高节奏易伤流）生成。</li>
           <li><strong>双锁死盲测集：</strong>单场对战 <code>contracts/stage7a_combat_seeds.json</code>（开发集 240 场，盲测 300 场 = 一/二/三幕各 100 场预设卡组）；外加完整爬塔 <code>contracts/stage6_3act_seeds.json</code>（100 局从第 1 层打起）。</li>
         </ul>
       </div>
 
       <div class="intro-card tech">
-        <h3>② 7A 用的模型与防遗忘微调技术是什么？</h3>
+        <h3>② It-01 用的模型与防遗忘微调技术是什么？</h3>
         <ul>
           <li><strong>零改动热启动（100% 兼容 Stage 3 实机小窗）：</strong>直接加载 Stage 4 冠军权重 <code>stage2_ppo_hp_penalty/seed_2/best.pt</code>（同 344K 参数 <code>SetCandidateActorCritic</code> + 同 13 张输入张量协议），导出后的 ONNX 可以直接无缝替换桌面悬浮窗模型。</li>
           <li><strong>防遗忘微调四件套：</strong>① <strong>前 12 轮 Critic-Only Warmup</strong>（先冻结出牌网络，只让价值头适应二/三幕更高的血量与胜率分布）；② 低学习率（<code>7e-5 → 1e-5</code>）+ 低熵系数（<code>0.005 → 0.001</code>）+ 紧 KL 早停（<code>target_kl=0.015</code>）；③ 28% 第一幕锚定回放；④ <strong>有界战败伤害进度塑形</strong>：战败奖励为 <code>-1.0 + 0.30 × (打掉敌人总血量比例) ∈ [-1.0, -0.70]</code>，严格低于获胜区间 <code>[+0.65, +1.0]</code>，让 AI 打 400 HP Boss 哪怕没打死也能区分“打掉 80% 血”比“打掉 10% 血”好得多。</li>
@@ -4613,9 +4633,9 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <hr class="ornament" />
 
-      <h2 id="s7a-pitfalls"><span class="ch-num">7A · 迭代数据与排错手记</span>7A 迭代总览：每修一个坑，指标到底涨了多少？</h2>
+      <h2 id="s7a-pitfalls"><span class="ch-num">It-01 · 迭代数据与排错手记</span>It-01 迭代总览：每修一个坑，指标到底涨了多少？</h2>
       <p>
-        下面先把 7A 从“第 17 秒就崩溃”到“单场对战二幕 +5.0%”的<strong>全部 4 步排错与实测增幅</strong>压成一张总表，让你一眼看清每一步改动带来了什么收益；再展开每一步的根因与可悬停查看的游戏机制卡片。
+        下面先把 It-01 从“第 17 秒就崩溃”到“单场对战二幕 +5.0%”的<strong>全部 4 步排错与实测增幅</strong>压成一张总表，让你一眼看清每一步改动带来了什么收益；再展开每一步的根因与可悬停查看的游戏机制卡片。
       </p>
 
       <div class="table-wrap">
@@ -4646,7 +4666,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
               <td class="num"><strong style="color:var(--accent-2);">可用率 0% → 100%</strong></td>
             </tr>
             <tr class="highlight">
-              <td><strong>第 4 步 · 7A 最终盲测</strong><br /><span style="font-size:12px;color:var(--text-muted);">单场对战 300 场 vs 完整爬塔 100 局</span></td>
+              <td><strong>第 4 步 · It-01 最终盲测</strong><br /><span style="font-size:12px;color:var(--text-muted);">单场对战 300 场 vs 完整爬塔 100 局</span></td>
               <td>单场二幕胜率 / 完整爬塔二幕过关</td>
               <td class="num">单场 70.0% / 爬塔 5%</td>
               <td class="num"><strong>单场 75.0% / 爬塔 5%–8%</strong></td>
@@ -4763,7 +4783,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <div>
               <span class="m-cell-k">诊断结论</span>
               <span class="m-cell-v delta warn">卡组弱 + 11 个机制盲区</span>
-              <span class="m-cell-sub">直接锁定 7B / 7C / 7D 发力点</span>
+              <span class="m-cell-sub">直接锁定迭代 2–4 发力点</span>
             </div>
           </div>
           <div class="pitfall-body">
@@ -4805,7 +4825,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
 
       <hr class="ornament" />
 
-      <h2 id="s7a-results"><span class="ch-num">7A · Benchmarks &amp; ONNX</span>实测数据：300 场多幕盲测 + 100 粒锁定三幕全流程 + ONNX 验证</h2>
+      <h2 id="s7a-results"><span class="ch-num">It-01 · Benchmarks &amp; ONNX</span>实测数据：300 场多幕盲测 + 100 粒锁定三幕全流程 + ONNX 验证</h2>
 
       <h3>1. 单场对战 · 300 场三幕预设卡组盲测（<code>contracts/stage7a_combat_seeds.json</code>，一/二/三幕各 100 场）</h3>
       <div class="table-wrap">
@@ -4815,7 +4835,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           </thead>
           <tbody>
             <tr><td>Stage 4 第一幕冠军 ONNX</td><td class="num">73.0%</td><td class="num">88.0%</td><td class="num">70.0%</td><td class="num">61.0%</td><td class="num">22.2</td></tr>
-            <tr class="highlight"><td><strong>Stage 7A 多幕微调 ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
+            <tr class="highlight"><td><strong>Iteration 1 多幕微调 ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
           </tbody>
         </table>
       </div>
@@ -4828,9 +4848,9 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
           </thead>
           <tbody>
             <tr><td>Stage 6 基线（Stage4 战斗 + Stage6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
-            <tr class="highlight"><td><strong>7A 多幕战斗 + Stage6 三幕宏观</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
-            <tr class="highlight"><td><strong>7A 多幕战斗 + Stage5 一幕宏观</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
-            <tr><td>7A 多幕战斗 + 规则宏观</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
+            <tr class="highlight"><td><strong>It-01 多幕战斗 + Stage6 三幕宏观</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
+            <tr class="highlight"><td><strong>It-01 多幕战斗 + Stage5 一幕宏观</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
+            <tr><td>It-01 多幕战斗 + 规则宏观</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
           </tbody>
         </table>
       </div>
@@ -4848,18 +4868,18 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · 公平信息集多步前瞻搜索（不动权重，首次全 RL 三幕通关 + 二幕过关翻 3 倍！）</h2>
+      <h2 id="s7b-intro"><span class="ch-num">Iteration 2 · Fair Information-Set Search</span>It-02 · 公平信息集多步前瞻搜索（不动权重，首次全 RL 三幕通关 + 二幕过关翻 3 倍！）</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 重大里程碑</span>
-        <span><strong>全 RL 系统（RL 战斗 + RL 宏观 + 搜索）首次实现完整爬塔三幕通关！</strong>在 Stage 6 与 7A 中，所有全 RL 组合的三幕通关数均为 <strong>0/100</strong>（仅固定规则宏观靠运气过过 1 局）；7B 在 <code>仅精英/Boss 搜索 + Stage 6 宏观</code> 与 <code>分幕自适应搜索 + Stage 5 宏观</code> 两组全 RL 配置上双双首次打穿三幕（<code>1/100</code>），同时将完整爬塔二幕过关率直接翻 3 倍（<code>5% → 15%</code>）。</span>
+        <span><strong>全 RL 系统（RL 战斗 + RL 宏观 + 搜索）首次实现完整爬塔三幕通关！</strong>在 Stage 6 与 It-01 中，所有全 RL 组合的三幕通关数均为 <strong>0/100</strong>（仅固定规则宏观靠运气过过 1 局）；It-02 在 <code>仅精英/Boss 搜索 + Stage 6 宏观</code> 与 <code>分幕自适应搜索 + Stage 5 宏观</code> 两组全 RL 配置上双双首次打穿三幕（<code>1/100</code>），同时将完整爬塔二幕过关率直接翻 3 倍（<code>5% → 15%</code>）。</span>
       </div>
       <p>
-        纯神经网络出牌像“凭直觉一秒落子”（0.2 ms），但面对多回合能力联动或二/三幕复杂 Boss 机制时容易短视。7B 在<strong>完全不偷看抽牌顺序与未来随机数</strong>的前提下，用 Rust 底层 <code>Combat::determinize()</code> 随机重洗抽牌堆生成 $K$ 个平行世界，对 Top-$B$ 个候选动作往后推演 $D$ 步并用价值头 $V(s)$ 打分——并且只在纯策略不够自信（Top-1 概率 &lt; 90%）的关键局面触发。
+        纯神经网络出牌像“凭直觉一秒落子”（0.2 ms），但面对多回合能力联动或二/三幕复杂 Boss 机制时容易短视。It-02 在<strong>完全不偷看抽牌顺序与未来随机数</strong>的前提下，用 Rust 底层 <code>Combat::determinize()</code> 随机重洗抽牌堆生成 $K$ 个平行世界，对 Top-$B$ 个候选动作往后推演 $D$ 步并用价值头 $V(s)$ 打分——并且只在纯策略不够自信（Top-1 概率 &lt; 90%）的关键局面触发。
       </p>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7B 核心战果总览（纯策略 7A ONNX vs 公平多步搜索 · 同模型零改动）</h3>
+          <h3 class="pitfall-title">It-02 核心战果总览（纯策略 It-01 ONNX vs 公平多步搜索 · 同模型零改动）</h3>
           <span class="delta-pill pos">完整爬塔二幕过关 3×（5% → 15%）· 三幕单场 +10.0%</span>
         </div>
         <div class="metric-strip">
@@ -4880,7 +4900,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </div>
         </div>
         <div class="pitfall-body">
-          <p><strong>为什么 7B 对三幕荣耀涨了足足 +10.0%？</strong>虽然 7A 网络的输入词表还“看不见”二/三幕 Boss 专属机制，但搜索推演调用的是<strong>真实游戏规则引擎</strong>——在脑子里推演 2–4 回合时，AI 亲眼“算”出了 <span class="term" data-term="Sandpit">沙坑</span> 倒计时、<span class="term" data-term="CrabRage">蟹之怒</span> 与能力牌叠伤的真实后果！</p>
+          <p><strong>为什么 It-02 对三幕荣耀涨了足足 +10.0%？</strong>虽然 It-01 网络的输入词表还“看不见”二/三幕 Boss 专属机制，但搜索推演调用的是<strong>真实游戏规则引擎</strong>——在脑子里推演 2–4 回合时，AI 亲眼“算”出了 <span class="term" data-term="Sandpit">沙坑</span> 倒计时、<span class="term" data-term="CrabRage">蟹之怒</span> 与能力牌叠伤的真实后果！</p>
         </div>
       </div>
 
@@ -4888,12 +4908,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>策略（统一基于 7A 多幕 ONNX）</th><th class="num">总胜率 (300)</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">胜局掉血</th><th class="num">触发率 / 覆写率</th><th class="num">搜索 P95</th></tr>
+            <tr><th>策略（统一基于 It-01 多幕 ONNX）</th><th class="num">总胜率 (300)</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">胜局掉血</th><th class="num">触发率 / 覆写率</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>纯策略（7A ONNX · 0 搜索）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.0% / 0.0%</td><td class="num">0.6 ms</td></tr>
-            <tr><td>7B 快速搜索（B=3, K=4, D=14, ≤25ms）</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
-            <tr class="highlight"><td><strong>7B 深度搜索（B=4, K=6, D=24, ≤55ms）</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
+            <tr><td>纯策略（It-01 ONNX · 0 搜索）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.0% / 0.0%</td><td class="num">0.6 ms</td></tr>
+            <tr><td>It-02 快速搜索（B=3, K=4, D=14, ≤25ms）</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 深度搜索（B=4, K=6, D=24, ≤55ms）</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
           </tbody>
         </table>
       </div>
@@ -4905,38 +4925,38 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>策略组合（完整爬塔 · 100 局）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">触发率 / 搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>纯 7A 战斗 + Stage 6 宏观（0 搜索）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
-            <tr><td>纯 7A 战斗 + Stage 5 宏观（0 搜索）</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
-            <tr><td>7B 仅精英/Boss 搜索 + Stage 6 宏观</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
-            <tr class="highlight"><td><strong>7B 分幕自适应搜索 + Stage 6 宏观</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
-            <tr class="highlight"><td><strong>7B 分幕自适应搜索 + Stage 5 宏观</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
+            <tr><td>纯 It-01 战斗 + Stage 6 宏观（0 搜索）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>纯 It-01 战斗 + Stage 5 宏观（0 搜索）</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>It-02 仅精英/Boss 搜索 + Stage 6 宏观</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 分幕自适应搜索 + Stage 6 宏观</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 分幕自适应搜索 + Stage 5 宏观</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>3. 真实逆转案例：7B 如何用 2% 低先验神手单杀二幕 Boss <span class="term" data-term="THE_INSATIABLE_BOSS">无厌沙虫</span>（seed 72181）</h3>
+      <h3>3. 真实逆转案例：It-02 如何用 2% 低先验神手单杀二幕 Boss <span class="term" data-term="THE_INSATIABLE_BOSS">无厌沙虫</span>（seed 72181）</h3>
       <div class="callout ok">
         <p style="margin:0 0 8px;">
-          同一局二幕 Boss 战（开局 79/85 血），<strong>纯策略 7A 阵亡</strong>，而 <strong>7B 多步搜索 7 回合 72/85 血稳胜</strong>！关键就在 3 次被搜索强行推翻的“长远决策”：
+          同一局二幕 Boss 战（开局 79/85 血），<strong>纯策略 It-01 阵亡</strong>，而 <strong>It-02 多步搜索 7 回合 72/85 血稳胜</strong>！关键就在 3 次被搜索强行推翻的“长远决策”：
         </p>
         <ul style="margin:0; padding-left:18px;">
-          <li><strong>第 1 回合：</strong>纯策略直觉想打 <span class="term" data-term="Bash">痛击</span>（概率 62%，Q=-0.187）；7B 搜索改打 <span class="term" data-term="FlameBarrier">火焰屏障</span>（概率仅 6%，Q=-0.177），既省血又反伤；</li>
-          <li><strong>第 2 回合：</strong>纯策略想急着喝药水（概率 71%，Q=+0.241）；7B 翻出概率仅 <strong>2%</strong> 的核心能力牌 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 暴涨至 <strong>+0.331</strong>）——单步直觉看不懂慢热能力牌的长期收益，多算 3 步立刻看见滚雪球爆发；</li>
-          <li><strong>第 3 回合：</strong>纯策略被 <span class="term" data-term="FranticEscape">仓皇逃窜</span> 吓住想先花能量拖回合（概率 40%，Q=+0.448）；7B 推演发现直接拍下第二张 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 飙升至 <strong>+0.815，净赚 +0.367！</strong>）配合第 6 回合 <span class="term" data-term="Impervious">岿然不动</span>，能在 <span class="term" data-term="Sandpit">沙坑</span> 归零前硬生生融化 Boss 拿下胜利！</li>
+          <li><strong>第 1 回合：</strong>纯策略直觉想打 <span class="term" data-term="Bash">痛击</span>（概率 62%，Q=-0.187）；It-02 搜索改打 <span class="term" data-term="FlameBarrier">火焰屏障</span>（概率仅 6%，Q=-0.177），既省血又反伤；</li>
+          <li><strong>第 2 回合：</strong>纯策略想急着喝药水（概率 71%，Q=+0.241）；It-02 翻出概率仅 <strong>2%</strong> 的核心能力牌 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 暴涨至 <strong>+0.331</strong>）——单步直觉看不懂慢热能力牌的长期收益，多算 3 步立刻看见滚雪球爆发；</li>
+          <li><strong>第 3 回合：</strong>纯策略被 <span class="term" data-term="FranticEscape">仓皇逃窜</span> 吓住想先花能量拖回合（概率 40%，Q=+0.448）；It-02 推演发现直接拍下第二张 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 飙升至 <strong>+0.815，净赚 +0.367！</strong>）配合第 6 回合 <span class="term" data-term="Impervious">岿然不动</span>，能在 <span class="term" data-term="Sandpit">沙坑</span> 归零前硬生生融化 Boss 拿下胜利！</li>
         </ul>
       </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7c-intro"><span class="ch-num">Optimization 7C · ? Event Semantics &amp; Boss Power Vocab</span>7C · 给 AI “配眼镜”：103 种能力词表 + 问号事件语义（二幕过关 5.8× 飙至 29%！）</h2>
+      <h2 id="s7c-intro"><span class="ch-num">Iteration 3 · ? Event Semantics &amp; Boss Power Vocab</span>It-03 · 给 AI “配眼镜”：103 种能力词表 + 问号事件语义（二幕过关 5.8× 飙至 29%！）</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 重大里程碑</span>
-        <span><strong>完整爬塔实现阶梯式暴涨：纯策略（0 搜索）一幕 88% / 二幕 17%（3.4×），叠加 7B 搜索一幕 93% / 二幕 29%（5.8×）并翻倍至 2/100 三幕通关！</strong>同时在 100 局盲测审计中，彻底根治了 Stage 6 进 <code>?</code> 房 <strong>502/502 次 100% 盲点按钮 0</strong> 的策略坍缩。</span>
+        <span><strong>完整爬塔实现阶梯式暴涨：纯策略（0 搜索）一幕 88% / 二幕 17%（3.4×），叠加 It-02 搜索一幕 93% / 二幕 29%（5.8×）并翻倍至 2/100 三幕通关！</strong>同时在 100 局盲测审计中，彻底根治了 Stage 6 进 <code>?</code> 房 <strong>502/502 次 100% 盲点按钮 0</strong> 的策略坍缩。</span>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7C 核心战果瀑布（同 100 粒锁定三幕盲测 · 每一步改动独立归因）</h3>
+          <h3 class="pitfall-title">It-03 核心战果瀑布（同 100 粒锁定三幕盲测 · 每一步改动独立归因）</h3>
           <span class="delta-pill pos">二幕过关 5% → 11% → 17% → 29%（5.8×）</span>
         </div>
         <div class="metric-strip">
@@ -4948,23 +4968,23 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <div>
             <span class="m-cell-k">+ 问号事件语义宏观（纯策略 0 搜索）</span>
             <span class="m-cell-v good">一幕 88% · 二幕 17%</span>
-            <span class="m-cell-sub">较 7A 净增 <strong>+12.0%</strong>（CI [+4%, +21%]）· 均层 30.8</span>
+            <span class="m-cell-sub">较 It-01 净增 <strong>+12.0%</strong>（CI [+4%, +21%]）· 均层 30.8</span>
           </div>
           <div>
-            <span class="m-cell-k">+ 7B 分幕搜索（48.2 ms P95）</span>
+            <span class="m-cell-k">+ It-02 分幕搜索（48.2 ms P95）</span>
             <span class="m-cell-v delta">一幕 93% · 二幕 29% · 通关 2%</span>
-            <span class="m-cell-sub">较 7A 净增 <strong>+24.0%</strong>（CI [+15%, +34%]）· 均层 33.6</span>
+            <span class="m-cell-sub">较 It-01 净增 <strong>+24.0%</strong>（CI [+15%, +34%]）· 均层 33.6</span>
           </div>
         </div>
         <div class="pitfall-body">
-          <p><strong>零 Rust 引擎改动 + 严格零损 Net2Wider 迁移：</strong>Rust 底层 <code>src/main.rs</code> 原本就已透传每个事件选项的 <code>event_id / tag / text_key</code>，只是 Stage 6 编码器把它们全丢了（只塞了一个 <code>index/4</code>）！7C 对战斗网络（<code>39→103</code> 能力、<code>103→137</code> 卡牌）与宏观网络（<code>state_dim 147→179</code>、<code>act_dim 80→156</code>）均做了严格 <strong>Net2Wider 零损扩维迁移</strong>（Step 0 对齐误差：战斗 <code>9.54e-7</code>、宏观 <code>0.00</code>），一丁点旧能力都没丢。</p>
+          <p><strong>零 Rust 引擎改动 + 严格零损 Net2Wider 迁移：</strong>Rust 底层 <code>src/main.rs</code> 原本就已透传每个事件选项的 <code>event_id / tag / text_key</code>，只是 Stage 6 编码器把它们全丢了（只塞了一个 <code>index/4</code>）！It-03 对战斗网络（<code>39→103</code> 能力、<code>103→137</code> 卡牌）与宏观网络（<code>state_dim 147→179</code>、<code>act_dim 80→156</code>）均做了严格 <strong>Net2Wider 零损扩维迁移</strong>（Step 0 对齐误差：战斗 <code>9.54e-7</code>、宏观 <code>0.00</code>），一丁点旧能力都没丢。</p>
         </div>
       </div>
 
       <h3>1. 架构升级细节：我们给模型装上了哪两副“眼镜”？</h3>
       <ul>
         <li><strong>战斗协议 v2（<code>contracts/stage7c_combat_protocol.json</code>）：</strong>在保留 Stage 2 原有索引 1:1 不变的前提下，向后追加 <strong>64 种二/三幕 Boss 与红卡后期核心状态</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="BackAttack">后方攻击</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>、<span class="term" data-term="Adaptable">适者生存</span>、<span class="term" data-term="Plating">覆甲</span>、<span class="term" data-term="Inferno">狱火</span>、<span class="term" data-term="CrimsonMantle">绯红披风</span>、<span class="term" data-term="Cruelty">残酷</span>等）及 <strong>34 张 Boss/状态/无色牌</strong>（<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<code>GiantRock</code>、<code>Wither</code>、<code>Toxic</code>、<code>Infection</code> 等）。新卡牌的 Embedding 行直接初始化为旧模型学好的 <code>__UNKNOWN__</code> 向量，新增能力列初始化为 <code>0</code>，实现精确零损热启动；双种子微调后 <code>seed 0</code> 在 240 局多幕 <code>dev</code> 上从 <code>70.0%</code> 飙至 <strong><code>75.0%</code></strong>（一幕 88.3% 零遗忘，三幕 +8.7%）。</li>
-        <li><strong>问号事件语义宏观编码器（<code>SemanticThreeActMacroEncoder</code>）：</strong>在宏观 <code>state_vec</code> 尾部追加 32 维有符号 <code>event_id</code> 哈希；在每个 <code>event_option</code> 候选特征尾部追加 32 维事件哈希 + 32 维 <code>(event_id, tag, text_key)</code> 选项哈希 + <strong>12 维可解释语义开关</strong>（<code>离开 / 回血 / 购买 / 升级 / 删牌 / 遗物 / 卡牌 / 药水 / 战斗 / 诅咒献祭 / 大 / 小</code>）。用 Net2Wider 从 Stage 6 宏观热启动并与 7C 战斗 ONNX 联合训练（完胜从零训练），60 局 3-Act <code>dev</code> 纯策略即达 <code>一幕 91.7% / 二幕 18.3% / 通关 1.7% / 均层 32.43</code>（单轮峰值甚至触及一幕 96.7% / 二幕 30.0%）。</li>
+        <li><strong>问号事件语义宏观编码器（<code>SemanticThreeActMacroEncoder</code>）：</strong>在宏观 <code>state_vec</code> 尾部追加 32 维有符号 <code>event_id</code> 哈希；在每个 <code>event_option</code> 候选特征尾部追加 32 维事件哈希 + 32 维 <code>(event_id, tag, text_key)</code> 选项哈希 + <strong>12 维可解释语义开关</strong>（<code>离开 / 回血 / 购买 / 升级 / 删牌 / 遗物 / 卡牌 / 药水 / 战斗 / 诅咒献祭 / 大 / 小</code>）。用 Net2Wider 从 Stage 6 宏观热启动并与 It-03 战斗 ONNX 联合训练（完胜从零训练），60 局 3-Act <code>dev</code> 纯策略即达 <code>一幕 91.7% / 二幕 18.3% / 通关 1.7% / 均层 32.43</code>（单轮峰值甚至触及一幕 96.7% / 二幕 30.0%）。</li>
       </ul>
 
       <h3>2. 完整爬塔 · 100 局锁定三幕盲测瀑布（拆开看每一项升级的真实净增益）</h3>
@@ -4975,11 +4995,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 6 基线（S4 战斗 + S6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td>Stage 7A 战斗 + S6 宏观（纯策略）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7C 战斗 v2 + S6 宏观（纯策略 · 仅换词表）</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7C 战斗 v2 + 7C 语义宏观（纯策略 · 0 搜索）</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>7C 完整体 + 7B 仅精英/Boss 搜索</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
-            <tr class="highlight"><td><strong>7C 完整体 + 7B 分幕自适应搜索</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
+            <tr><td>Iteration 1 战斗 + S6 宏观（纯策略）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-03 战斗 v2 + S6 宏观（纯策略 · 仅换词表）</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 战斗 v2 + It-03 语义宏观（纯策略 · 0 搜索）</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>It-03 完整体 + It-02 仅精英/Boss 搜索</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 完整体 + It-02 分幕自适应搜索</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -4991,15 +5011,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>策略（300 场多幕单场对战）</th><th class="num">总胜率</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">胜局掉血</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7A 战斗（39 能力 · 纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.6 ms</td></tr>
-            <tr><td>Stage 7C 战斗 v2（103 能力 · 纯策略）</td><td class="num">73.7% (-1.0%)</td><td class="num">88.0%</td><td class="num">73.0%</td><td class="num">60.0%</td><td class="num"><strong>21.5</strong></td><td class="num">0.6 ms</td></tr>
-            <tr><td>7C 战斗 v2 + 7B 快速搜索（≤25ms）</td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num">93.0%</td><td class="num"><strong>83.0%</strong></td><td class="num">68.0%</td><td class="num">20.2</td><td class="num">33.5 ms</td></tr>
-            <tr class="highlight"><td><strong>7C 战斗 v2 + 7B 深度搜索（≤55ms）</strong></td><td class="num"><strong>81.7% (+7.0%)</strong></td><td class="num"><strong>95.0%</strong></td><td class="num">82.0%</td><td class="num">68.0%</td><td class="num"><strong>18.5</strong></td><td class="num">73.4 ms</td></tr>
+            <tr><td>Iteration 1 战斗（39 能力 · 纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.6 ms</td></tr>
+            <tr><td>Iteration 3 战斗 v2（103 能力 · 纯策略）</td><td class="num">73.7% (-1.0%)</td><td class="num">88.0%</td><td class="num">73.0%</td><td class="num">60.0%</td><td class="num"><strong>21.5</strong></td><td class="num">0.6 ms</td></tr>
+            <tr><td>It-03 战斗 v2 + It-02 快速搜索（≤25ms）</td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num">93.0%</td><td class="num"><strong>83.0%</strong></td><td class="num">68.0%</td><td class="num">20.2</td><td class="num">33.5 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 战斗 v2 + It-02 深度搜索（≤55ms）</strong></td><td class="num"><strong>81.7% (+7.0%)</strong></td><td class="num"><strong>95.0%</strong></td><td class="num">82.0%</td><td class="num">68.0%</td><td class="num"><strong>18.5</strong></td><td class="num">73.4 ms</td></tr>
           </tbody>
         </table>
       </div>
       <div class="callout">
-        <p style="margin:0;"><strong>非常有意思的诚实洞察：</strong>在预设成型卡组的 300 场单场对战里，纯策略 <code>7C</code>（73.7%）比 <code>7A</code>（74.7%）微低 <code>-1.0%</code>（置信区间跨零 <code>[-4.3%, +2.0%]</code>），但胜局少掉 0.9 血、且与 <strong>7B 快速搜索叠加直接反超 7A+快速搜索 +2.6%</strong>（<code>78.7% → 81.3%</code>，二幕冲到 83.0%，深度搜索刷新全项目最高记录 <strong>81.7%</strong>）！而在真正残酷的<strong>完整爬塔实盘</strong>里，仅换 <code>7C 战斗 v2</code>（宏观不动）就让二幕过关率从 <code>5% → 11%（2.2×）</code>——因为合成题库给的卡组偏宽裕，而真实爬塔进二幕时卡组紧张、容错极低，此时能否读懂 Boss 状态和省下那几滴血直接决定生死！</p>
+        <p style="margin:0;"><strong>非常有意思的诚实洞察：</strong>在预设成型卡组的 300 场单场对战里，纯策略 <code>It-03</code>（73.7%）比 <code>It-01</code>（74.7%）微低 <code>-1.0%</code>（置信区间跨零 <code>[-4.3%, +2.0%]</code>），但胜局少掉 0.9 血、且与 <strong>It-02 快速搜索叠加直接反超 It-01+快速搜索 +2.6%</strong>（<code>78.7% → 81.3%</code>，二幕冲到 83.0%，深度搜索刷新全项目最高记录 <strong>81.7%</strong>）！而在真正残酷的<strong>完整爬塔实盘</strong>里，仅换 <code>It-03 战斗 v2</code>（宏观不动）就让二幕过关率从 <code>5% → 11%（2.2×）</code>——因为合成题库给的卡组偏宽裕，而真实爬塔进二幕时卡组紧张、容错极低，此时能否读懂 Boss 状态和省下那几滴血直接决定生死！</p>
       </div>
 
       <h3>4. <code>?</code> 问号事件行为审计：彻底治好“502 次全盲点按钮 0”的坍缩病！</h3>
@@ -5007,13 +5027,13 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <p style="margin:0 0 8px;">我们把 100 局盲测里 AI 碰到的全部 <strong>46 种 <code>?</code> 问号事件</strong> 逐一拉出来做前后对照，看到了堪称教科书级的对比证据：</p>
         <ul style="margin:0; padding-left:18px;">
           <li><strong>Stage 6 盲人宏观（只看按钮序号）：</strong>在 <strong>502 次</strong> 问号事件决策里，AI 竟然 <strong>502/502 次（100.0%！）全点了 <code>[0]</code> 号按钮</strong>（<code>[1]/[2]/[3]</code> 全部为 0 次！）。因为看不见选项语义，按钮位置等价于噪声，PPO 干脆退化成了“无脑点第一个按钮”——比如遇到可重复触发的 <code>TabletOfTruth</code>，它一口气连点了 <strong>70 次</strong> <code>[0] DECIPHER</code> 疯狂掉血！</li>
-          <li><strong>Stage 7C 语义宏观（戴上眼镜后）：</strong>在 551 次事件决策里彻底打破坍缩——<strong><code>[0]</code> 221 次（40.1%）· <code>[1]</code> 292 次（53.0%）· <code>[2]</code> 35 次（6.4%）· <code>[3]</code> 3 次（0.5%）</strong>，不仅学会针对 <code>TabletOfTruth</code> 100% 果断 <code>[1] SMASH</code> 砸碑止损，还在同一个事件里学会<strong>看当前血量/局势动态变通</strong>：<code>ColossalFlower</code>（50% 深入 / 50% 见好就收）、<code>SelfHelpBook</code>（<code>[0]</code> 19 次 / <code>[2]</code> 12 次）、<code>Trial</code>（接受 3 次 / 拒绝 3 次）、<code>FakeMerchant</code>（4 个商品槽位全部会挑）！</li>
+          <li><strong>Iteration 3 语义宏观（戴上眼镜后）：</strong>在 551 次事件决策里彻底打破坍缩——<strong><code>[0]</code> 221 次（40.1%）· <code>[1]</code> 292 次（53.0%）· <code>[2]</code> 35 次（6.4%）· <code>[3]</code> 3 次（0.5%）</strong>，不仅学会针对 <code>TabletOfTruth</code> 100% 果断 <code>[1] SMASH</code> 砸碑止损，还在同一个事件里学会<strong>看当前血量/局势动态变通</strong>：<code>ColossalFlower</code>（50% 深入 / 50% 见好就收）、<code>SelfHelpBook</code>（<code>[0]</code> 19 次 / <code>[2]</code> 12 次）、<code>Trial</code>（接受 3 次 / 拒绝 3 次）、<code>FakeMerchant</code>（4 个商品槽位全部会挑）！</li>
         </ul>
       </div>
 
       <h3>5. 双 ONNX 模型包导出与对齐验证（战斗 v2 + 语义宏观）</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Stage 7C Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <div class="code-head"><span>Iteration 3 Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>[Combat v2]      experiments/stage7c_combat_package/model.onnx (1.46 MB · 103 powers · 137 cards)
                  sha256=e3cb8d32366a | 120/120 Top-3 = 100.0% | max_prob_diff=4.47e-7 | P95 = 0.206 ms
 [Semantic Macro] experiments/stage7c_macro_package/model.onnx  (962 KB  · state=179d · act=156d)
@@ -5022,15 +5042,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7d-intro"><span class="ch-num">Optimization 7D · Late-Game Deck Discipline &amp; Boss Mastery</span>7D · 治好 0% 锻造与 33 张卡组膨胀（二幕过关 9× 飙至 45%，4/100 三幕通关！）</h2>
+      <h2 id="s7d-intro"><span class="ch-num">Iteration 4 · Late-Game Deck Discipline &amp; Boss Mastery</span>It-04 · 治好 0% 锻造与 33 张卡组膨胀（二幕过关 9× 飙至 45%，4/100 三幕通关！）</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 双重重大里程碑</span>
-        <span><strong>① 全项目首次纯神经网络（0 搜索、0.2ms）完整三幕通关</strong>（<code>7D Combat v3 + 7C Macro</code> 在种子 <code>S6TST70</code> 零搜索打穿三幕！）；<strong>② 完整爬塔二幕过关冲上 45%（Stage 6 的 9.0 倍！）、三幕通关翻倍至 4/100、单场对战刷出 84.0% 历史最高记录！</strong></span>
+        <span><strong>① 全项目首次纯神经网络（0 搜索、0.2ms）完整三幕通关</strong>（<code>It-04 Combat v3 + It-03 Macro</code> 在种子 <code>S6TST70</code> 零搜索打穿三幕！）；<strong>② 完整爬塔二幕过关冲上 45%（Stage 6 的 9.0 倍！）、三幕通关翻倍至 4/100、单场对战刷出 84.0% 历史最高记录！</strong></span>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7D X 光前后对比：从“534 次营火零锻造”到真正懂构筑运营</h3>
+          <h3 class="pitfall-title">It-04 X 光前后对比：从“534 次营火零锻造”到真正懂构筑运营</h3>
           <span class="delta-pill pos">二幕过关 5% → 45%（9×）· 商店删牌 49× · 单场 84.0%</span>
         </div>
         <div class="metric-strip">
@@ -5051,7 +5071,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </div>
         </div>
         <div class="pitfall-body">
-          <p><strong>坚持严格分权（不往战斗渗入地图特征）：</strong>战斗端（<code>train_7d_combat.py</code>）只吃战斗内状态，用 7C 实盘采集的 <strong>868 场真实二/三幕开局</strong> + 50% 二/三幕 Boss 课程微调至 <code>dev 76.2%</code>；宏观端（<code>DeckQualityMacroEncoder</code>，`state 179→189 / act 156→162`，Net2Wider 零损迁移误差 <code>2.98e-7</code>）显式暴露 <code>effective_heal / wasted_heal</code> 与牌库膨胀特征，彻底治好营火坍缩与盲目抓牌。</p>
+          <p><strong>坚持严格分权（不往战斗渗入地图特征）：</strong>战斗端（<code>train_7d_combat.py</code>）只吃战斗内状态，用 It-03 实盘采集的 <strong>868 场真实二/三幕开局</strong> + 50% 二/三幕 Boss 课程微调至 <code>dev 76.2%</code>；宏观端（<code>DeckQualityMacroEncoder</code>，`state 179→189 / act 156→162`，Net2Wider 零损迁移误差 <code>2.98e-7</code>）显式暴露 <code>effective_heal / wasted_heal</code> 与牌库膨胀特征，彻底治好营火坍缩与盲目抓牌。</p>
         </div>
       </div>
 
@@ -5069,7 +5089,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
               <li><strong>On-Policy 探索锁死（Exploration Lock-In）：</strong>训练前 2 万步 <code>HEAL</code> 凭短期高信噪比迅速把选择概率推到 <strong>99.9%</strong>；等策略熵衰减下来之后，On-Policy 采样<strong>再也采不到 <code>SMITH</code> 轨迹</strong>——哪怕后期卡组很强、满血进营火，AI 也永远没有机会看到“锻造比满血回血更好”的反例！</li>
               <li><strong>特征混淆压垮最后一根稻草：</strong>旧编码器在满血 <code>80/80</code> 时依然给 <code>HEAL</code> 喂 <code>heal_amount = 0.30</code>（和 <code>20/80</code> 残血一模一样），模型必须靠隐藏层自学非线性减法 <code>min(0.30, 1 - hp_ratio)</code> 才能发现“现在回血其实是 0”。在缺乏 <code>SMITH</code> 反例的前提下，网络直接学成了粗暴捷径：<strong>“看见 <code>HEAL</code> 就打最高分！”</strong></li>
             </ol>
-            <p style="margin-top:8px;"><strong>7D 验证结果：</strong>只要显式算出 <code>effective_heal</code> 与 <code>wasted_heal</code> + 加上比通关大奖小 50–100 倍的温和探索激励打破 0% 死锁，营火锻造立刻从 <code>0.0% → 37.7%</code>，并且真正转化为实盘胜率暴涨！</p>
+            <p style="margin-top:8px;"><strong>It-04 验证结果：</strong>只要显式算出 <code>effective_heal</code> 与 <code>wasted_heal</code> + 加上比通关大奖小 50–100 倍的温和探索激励打破 0% 死锁，营火锻造立刻从 <code>0.0% → 37.7%</code>，并且真正转化为实盘胜率暴涨！</p>
           </div>
         </div>
 
@@ -5079,47 +5099,47 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <span class="delta-pill pos">验证渐进迁移的威力</span>
           </div>
           <div class="pitfall-body">
-            <p>我们在 7D 宏观同时跑了 <code>warmstart s=0</code>（从 7C 零损扩维热启动）与 <code>scratch s=1</code>（从零随机初始化）。结果 <code>scratch</code> 在前 45 轮直接坍缩到 <code>A1=0.0% / 均层 6.83</code>——因为随机初始策略还完全不懂怎么活过第一幕，任何细小的奖励塑形都容易被随机策略钻空子（Reward Hacking）；而 <code>warmstart</code> 已经带着一二幕过关本领起步，塑形只负责帮它跨过探索死锁，纯策略 <code>dev</code> 二幕过关直接从 <code>20.0% → 33.3%</code>！</p>
+            <p>我们在 It-04 宏观同时跑了 <code>warmstart s=0</code>（从 It-03 零损扩维热启动）与 <code>scratch s=1</code>（从零随机初始化）。结果 <code>scratch</code> 在前 45 轮直接坍缩到 <code>A1=0.0% / 均层 6.83</code>——因为随机初始策略还完全不懂怎么活过第一幕，任何细小的奖励塑形都容易被随机策略钻空子（Reward Hacking）；而 <code>warmstart</code> 已经带着一二幕过关本领起步，塑形只负责帮它跨过探索死锁，纯策略 <code>dev</code> 二幕过关直接从 <code>20.0% → 33.3%</code>！</p>
           </div>
         </div>
       </div>
 
-      <h3>2. 完整爬塔 · 100 局锁定三幕盲测全消融（7C → 7D 独立归因）</h3>
+      <h3>2. 完整爬塔 · 100 局锁定三幕盲测全消融（It-03 → It-04 独立归因）</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">均卡组 / 遗物</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7C 完整体（纯策略 · 0 搜索）</td><td class="num">88%</td><td class="num">17%</td><td class="num">0%</td><td class="num">30.75</td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7D 战斗 v3 + 7C 宏观（纯策略 · 0 搜索）</strong></td><td class="num">88%</td><td class="num"><strong>21% (+4%)</strong></td><td class="num"><strong>1%（首破零搜索通关！）</strong></td><td class="num">31.05</td><td class="num">29.4 / 7.8</td><td class="num">12 / 67 / 20</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>7C 战斗 v2 + 7D 纪律宏观（纯策略 · 0 搜索）</td><td class="num">87%</td><td class="num"><strong>24% (+7%)</strong></td><td class="num">0%</td><td class="num">31.99</td><td class="num"><strong>22.9</strong> / 7.5</td><td class="num">13 / 63 / 24</td><td class="num">0.0 ms</td></tr>
-            <tr><td>7D 完整体（7D 战斗 + 7D 宏观 · 纯策略）</td><td class="num">85%</td><td class="num">23% (+6%)</td><td class="num">0%</td><td class="num">31.21</td><td class="num"><strong>22.6</strong> / 7.4</td><td class="num">15 / 62 / 23</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7D 完整体 + 7B 仅精英/Boss 搜索</strong></td><td class="num">89%</td><td class="num"><strong>40% (8.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">34.44</td><td class="num">25.3 / 8.3</td><td class="num">11 / 49 / 36</td><td class="num">47.7 ms</td></tr>
-            <tr><td>7D 完整体 + 7B 分幕自适应搜索</td><td class="num"><strong>91%</strong></td><td class="num"><strong>44% (8.8×)</strong></td><td class="num">1%</td><td class="num"><strong>36.13</strong></td><td class="num">26.6 / 8.6</td><td class="num">9 / 47 / 43</td><td class="num">48.2 ms</td></tr>
-            <tr class="highlight"><td><strong>7C 战斗 v2 + 7D 纪律宏观 + 7B 分幕自适应</strong></td><td class="num">88%</td><td class="num"><strong>45% (9.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">35.85</td><td class="num">25.6 / 8.5</td><td class="num">12 / 43 / 41</td><td class="num"><strong>48.1 ms</strong></td></tr>
+            <tr><td>Iteration 3 完整体（纯策略 · 0 搜索）</td><td class="num">88%</td><td class="num">17%</td><td class="num">0%</td><td class="num">30.75</td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-04 战斗 v3 + It-03 宏观（纯策略 · 0 搜索）</strong></td><td class="num">88%</td><td class="num"><strong>21% (+4%)</strong></td><td class="num"><strong>1%（首破零搜索通关！）</strong></td><td class="num">31.05</td><td class="num">29.4 / 7.8</td><td class="num">12 / 67 / 20</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>It-03 战斗 v2 + It-04 纪律宏观（纯策略 · 0 搜索）</td><td class="num">87%</td><td class="num"><strong>24% (+7%)</strong></td><td class="num">0%</td><td class="num">31.99</td><td class="num"><strong>22.9</strong> / 7.5</td><td class="num">13 / 63 / 24</td><td class="num">0.0 ms</td></tr>
+            <tr><td>It-04 完整体（It-04 战斗 + It-04 宏观 · 纯策略）</td><td class="num">85%</td><td class="num">23% (+6%)</td><td class="num">0%</td><td class="num">31.21</td><td class="num"><strong>22.6</strong> / 7.4</td><td class="num">15 / 62 / 23</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-04 完整体 + It-02 仅精英/Boss 搜索</strong></td><td class="num">89%</td><td class="num"><strong>40% (8.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">34.44</td><td class="num">25.3 / 8.3</td><td class="num">11 / 49 / 36</td><td class="num">47.7 ms</td></tr>
+            <tr><td>It-04 完整体 + It-02 分幕自适应搜索</td><td class="num"><strong>91%</strong></td><td class="num"><strong>44% (8.8×)</strong></td><td class="num">1%</td><td class="num"><strong>36.13</strong></td><td class="num">26.6 / 8.6</td><td class="num">9 / 47 / 43</td><td class="num">48.2 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 战斗 v2 + It-04 纪律宏观 + It-02 分幕自适应</strong></td><td class="num">88%</td><td class="num"><strong>45% (9.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">35.85</td><td class="num">25.6 / 8.5</td><td class="num">12 / 43 / 41</td><td class="num"><strong>48.1 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>3. 单场对战 · 300 场多幕盲测（7D 战斗 v3 叠加 7B 深度搜索冲上 84.0% 新高！）</h3>
+      <h3>3. 单场对战 · 300 场多幕盲测（It-04 战斗 v3 叠加 It-02 深度搜索冲上 84.0% 新高！）</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr><th>策略（300 场多幕单场对战）</th><th class="num">总胜率</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">二/三幕 Boss 胜率</th><th class="num">胜局掉血</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7C 战斗 v2（纯策略）</td><td class="num">73.7%</td><td class="num">88.0%</td><td class="num">73.0%</td><td class="num">60.0%</td><td class="num">18.3%</td><td class="num">21.5</td></tr>
-            <tr><td>Stage 7D 战斗 v3（Boss 专训 · 纯策略）</td><td class="num"><strong>74.7% (+1.0%)</strong></td><td class="num">89.0%</td><td class="num">73.0%</td><td class="num">62.0%</td><td class="num">18.3%</td><td class="num"><strong>20.0</strong></td></tr>
-            <tr><td>7D 战斗 v3 + 7B 快速搜索（≤25ms）</td><td class="num">81.0% (+7.3%)</td><td class="num">93.0%</td><td class="num">82.0%</td><td class="num">68.0%</td><td class="num">33.3%</td><td class="num"><strong>19.4</strong></td></tr>
-            <tr class="highlight"><td><strong>7D 战斗 v3 + 7B 深度搜索（≤55ms）</strong></td><td class="num"><strong>84.0% (+10.3%)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>85.0%</strong></td><td class="num"><strong>74.0%</strong></td><td class="num"><strong>38.3% (2.1×!)</strong></td><td class="num">20.1</td></tr>
+            <tr><td>Iteration 3 战斗 v2（纯策略）</td><td class="num">73.7%</td><td class="num">88.0%</td><td class="num">73.0%</td><td class="num">60.0%</td><td class="num">18.3%</td><td class="num">21.5</td></tr>
+            <tr><td>Iteration 4 战斗 v3（Boss 专训 · 纯策略）</td><td class="num"><strong>74.7% (+1.0%)</strong></td><td class="num">89.0%</td><td class="num">73.0%</td><td class="num">62.0%</td><td class="num">18.3%</td><td class="num"><strong>20.0</strong></td></tr>
+            <tr><td>It-04 战斗 v3 + It-02 快速搜索（≤25ms）</td><td class="num">81.0% (+7.3%)</td><td class="num">93.0%</td><td class="num">82.0%</td><td class="num">68.0%</td><td class="num">33.3%</td><td class="num"><strong>19.4</strong></td></tr>
+            <tr class="highlight"><td><strong>It-04 战斗 v3 + It-02 深度搜索（≤55ms）</strong></td><td class="num"><strong>84.0% (+10.3%)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>85.0%</strong></td><td class="num"><strong>74.0%</strong></td><td class="num"><strong>38.3% (2.1×!)</strong></td><td class="num">20.1</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>4. 双 ONNX 模型包导出与对齐验证（Stage 7D）</h3>
+      <h3>4. 双 ONNX 模型包导出与对齐验证（Iteration 4）</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Stage 7D Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <div class="code-head"><span>Iteration 4 Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>[Combat v3]           experiments/stage7d_combat_package/model.onnx (1.46 MB · 103 powers · 137 cards)
                       sha256=ebaf8a9142db | 120/120 Top-3 = 100.0% | max_prob_diff=4.47e-7 | P95 = 0.212 ms
 [Deck-Discipline Mac] experiments/stage7d_macro_package/model.onnx  (973 KB  · state=189d · act=162d)
@@ -5128,20 +5148,20 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7e-intro"><span class="ch-num">Optimization 7E · Zero-Blindspot Relics &amp; Strike Precision</span>7E · 全量 305 件遗物 + 删打击保防御（二幕首破 50% = 10×，6/100 通关！）</h2>
+      <h2 id="s7e-intro"><span class="ch-num">Iteration 5 · Zero-Blindspot Relics &amp; Strike Precision</span>It-05 · 全量 305 件遗物 + 删打击保防御（二幕首破 50% = 10×，6/100 通关！）</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 五项历史新高</span>
-        <span><strong>① 完整爬塔二幕过关冲上 50%（Stage 6 的整整 10.0 倍！）；② 三幕通关冲上 6/100（全项目首次拿到严格为正的 95% 置信区间 <code>+6.0% CI [+2.0%, +11.0%]</code>！）；③ 单场对战纯策略暴涨 +3.3% 至 78.0%，叠加 7B 深度搜索刷出 85.0% 新高（二/三幕 Boss 胜率 41.7%）；④ 遗物盲区从 106 件直接归零（0/0）！</strong></span>
+        <span><strong>① 完整爬塔二幕过关冲上 50%（Stage 6 的整整 10.0 倍！）；② 三幕通关冲上 6/100（全项目首次拿到严格为正的 95% 置信区间 <code>+6.0% CI [+2.0%, +11.0%]</code>！）；③ 单场对战纯策略暴涨 +3.3% 至 78.0%，叠加 It-02 深度搜索刷出 85.0% 新高（二/三幕 Boss 胜率 41.7%）；④ 遗物盲区从 106 件直接归零（0/0）！</strong></span>
       </div>
 
       <div class="callout" style="margin:0.8rem 0 1.2rem;">
-        <strong>为什么从 7E 起固定采用「法医体检 → 精准训练 → 验收」流程？</strong>
-        <p style="margin:6px 0 0;">底层能力基本齐备后，我们不再凭感觉改模型，而是固化了 15 秒一键法医体检工具 <code>python/sts2_rl/stage7_opt/diagnose.py</code>。每个子阶段严格执行 <strong>① 体检抓出 Top 1–2 个铁证短板 → ② Net2Wider 零损精准手术 → ③ 同考卷验收并自动抓出下一个子阶段的短板</strong>！</p>
+        <strong>为什么从 It-05 起固定采用「法医体检 → 精准训练 → 验收」流程？</strong>
+        <p style="margin:6px 0 0;">底层能力基本齐备后，我们不再凭感觉改模型，而是固化了 15 秒一键法医体检工具 <code>python/sts2_rl/stage7_opt/diagnose.py</code>。每轮迭代严格执行 <strong>① 体检抓出 Top 1–2 个铁证短板 → ② Net2Wider 零损精准手术 → ③ 同考卷验收并自动抓出下一轮迭代的短板</strong>！</p>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7E 法医体检前后对比（<code>diagnose.py</code> · 7D 纯策略 vs 7E 纯策略）</h3>
+          <h3 class="pitfall-title">It-05 法医体检前后对比（<code>diagnose.py</code> · It-04 纯策略 vs It-05 纯策略）</h3>
           <span class="delta-pill pos">遗物盲区 106 → 0 · 删防御 199 → 0 · 删打击 0 → 184！</span>
         </div>
         <div class="metric-strip">
@@ -5158,7 +5178,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <div>
             <span class="m-cell-k">营火锻造 Top 牌（告别升防御！）</span>
             <span class="m-cell-v delta">惊雷 / 痛击 / 愤怒</span>
-            <span class="m-cell-sub">7D #1 是 <code>Defend(58次)</code> → 7E <strong>0 次基础防御</strong></span>
+            <span class="m-cell-sub">It-04 #1 是 <code>Defend(58次)</code> → It-05 <strong>0 次基础防御</strong></span>
           </div>
         </div>
       </div>
@@ -5175,34 +5195,34 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <ul style="margin:6px 0 0; padding-left:18px;">
               <li><strong>宏观选遗物（因果统计关联）：</strong>305 件遗物查一张共享的 24 维 Embedding 字典（已持有遗物过 DeepSets <code>mean+max</code> 池化，候选遗物查同一张表）。每次选了“每回合送格挡”的遗物后，Rust 引擎会在接下来 30 场战斗里自动加甲让它多活 8 层，PPO 反向传播就顺着 ID 把该遗物向量推向“缺防卡组高分方向”。</li>
               <li><strong>战斗内出牌（数值预览 + 反事实试错）：</strong>绝大多数遗物的加费/加甲/增伤已直接体现在引擎的 <code>energy / block / card_preview</code> 数值上；特殊触发型遗物（如 <code>奥利哈钢</code>）则靠几百局反事实试错学会“带它时少打单张基础防御反而更赚”。</li>
-              <li><strong>补齐冷门遗物的短板（ID + 语义标签结合）：</strong>纯 ID 试错对出现次数少的稀缺古人遗物学不透，因此 7E 额外贴上了 <strong><code>+1 最大能量遗物</code>（12 件）</strong> 与 <strong><code>额外回费/强过牌遗物</code></strong> 语义标签，让罕见神遗物也能零样本泛化！</li>
+              <li><strong>补齐冷门遗物的短板（ID + 语义标签结合）：</strong>纯 ID 试错对出现次数少的稀缺古人遗物学不透，因此 It-05 额外贴上了 <strong><code>+1 最大能量遗物</code>（12 件）</strong> 与 <strong><code>额外回费/强过牌遗物</code></strong> 语义标签，让罕见神遗物也能零样本泛化！</li>
             </ul>
           </div>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-head">
-            <h4 class="pitfall-title">体检立大功！<code>diagnose.py</code> 验收 7E 时，秒抓出 7F 的新漏洞：营火 <code>SMITH → cancel_select</code> 刷分死循环！</h4>
-            <span class="delta-pill warn">7F 现成提分大礼包（+12% 一幕）</span>
+            <h4 class="pitfall-title">体检立大功！<code>diagnose.py</code> 验收 It-05 时，秒抓出 It-06 的新漏洞：营火 <code>SMITH → cancel_select</code> 刷分死循环！</h4>
+            <span class="delta-pill warn">It-06 现成提分大礼包（+12% 一幕）</span>
           </div>
           <div class="pitfall-body">
-            <p>为什么 7E 完整爬塔二幕过关冲到了 <strong>50%</strong>、三幕通关冲到 <strong>6/100</strong>，但一幕过关反而从 85% 掉到了 72%？<code>diagnose.py</code> 一眼抓出元凶：<strong><code>Campfire: Smith = 19,225 / 19,509 (98.5%)</code>！</strong> 因为点击 <code>SMITH</code> 给 <code>+0.06</code>、进选牌界面点 <code>cancel_select</code> 只扣 <code>-0.03</code>，净赚 <code>+0.03</code> 形成了经典 <strong>Reward Hacking（刷分死循环）</strong>，顺带让 AI 哪怕 15 血进营火也死活不回血！<strong>7F 只要改成“仅在确认完成升级时给一次奖励 + 恢复残血回血”，立刻就能把丢失的 ~12% 一幕过关全拿回来！</strong></p>
+            <p>为什么 It-05 完整爬塔二幕过关冲到了 <strong>50%</strong>、三幕通关冲到 <strong>6/100</strong>，但一幕过关反而从 85% 掉到了 72%？<code>diagnose.py</code> 一眼抓出元凶：<strong><code>Campfire: Smith = 19,225 / 19,509 (98.5%)</code>！</strong> 因为点击 <code>SMITH</code> 给 <code>+0.06</code>、进选牌界面点 <code>cancel_select</code> 只扣 <code>-0.03</code>，净赚 <code>+0.03</code> 形成了经典 <strong>Reward Hacking（刷分死循环）</strong>，顺带让 AI 哪怕 15 血进营火也死活不回血！<strong>It-06 只要改成“仅在确认完成升级时给一次奖励 + 恢复残血回血”，立刻就能把丢失的 ~12% 一幕过关全拿回来！</strong></p>
           </div>
         </div>
       </div>
 
-      <h3>2. 7E 完整爬塔（100 局）&amp; 单场对战（300 场）战报</h3>
+      <h3>2. It-05 完整爬塔（100 局）&amp; 单场对战（300 场）战报</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">均卡组 / 遗物</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7D 完整体（纯策略 · 0 搜索）</td><td class="num">85%</td><td class="num">23%</td><td class="num">0%</td><td class="num">31.21</td><td class="num">22.6 / 7.4</td><td class="num">15 / 62 / 23</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7D 战斗 v3 + 7E 宏观（纯策略 · 0 搜索）</strong></td><td class="num">73%</td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>1%</strong> (<code>S6TST16</code>)</td><td class="num">30.38</td><td class="num"><strong>22.2</strong> / 7.7</td><td class="num">27 / 44 / 28</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>7E 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">22.2 / 7.8</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7E 完整体 + 7B 分幕自适应搜索</strong></td><td class="num">81%</td><td class="num"><strong>47% (9.4×)</strong></td><td class="num"><strong>6% (6/100!)</strong></td><td class="num">35.03</td><td class="num">23.9 / <strong>9.0</strong></td><td class="num">19 / 34 / 41</td><td class="num"><strong>47.4 ms</strong></td></tr>
-            <tr class="highlight"><td><strong>7C 战斗 v2 + 7E 宏观 + 7B 分幕自适应</strong></td><td class="num">79%</td><td class="num"><strong>50% (10.0×!)</strong></td><td class="num"><strong>5% (5/100)</strong></td><td class="num"><strong>35.30</strong></td><td class="num">24.9 / <strong>9.0</strong></td><td class="num">21 / 29 / 45</td><td class="num"><strong>47.4 ms</strong></td></tr>
+            <tr><td>Iteration 4 完整体（纯策略 · 0 搜索）</td><td class="num">85%</td><td class="num">23%</td><td class="num">0%</td><td class="num">31.21</td><td class="num">22.6 / 7.4</td><td class="num">15 / 62 / 23</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-04 战斗 v3 + It-05 宏观（纯策略 · 0 搜索）</strong></td><td class="num">73%</td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>1%</strong> (<code>S6TST16</code>)</td><td class="num">30.38</td><td class="num"><strong>22.2</strong> / 7.7</td><td class="num">27 / 44 / 28</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>It-05 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">22.2 / 7.8</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-05 完整体 + It-02 分幕自适应搜索</strong></td><td class="num">81%</td><td class="num"><strong>47% (9.4×)</strong></td><td class="num"><strong>6% (6/100!)</strong></td><td class="num">35.03</td><td class="num">23.9 / <strong>9.0</strong></td><td class="num">19 / 34 / 41</td><td class="num"><strong>47.4 ms</strong></td></tr>
+            <tr class="highlight"><td><strong>It-03 战斗 v2 + It-05 宏观 + It-02 分幕自适应</strong></td><td class="num">79%</td><td class="num"><strong>50% (10.0×!)</strong></td><td class="num"><strong>5% (5/100)</strong></td><td class="num"><strong>35.30</strong></td><td class="num">24.9 / <strong>9.0</strong></td><td class="num">21 / 29 / 45</td><td class="num"><strong>47.4 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -5213,35 +5233,35 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>策略（300 场多幕单场对战）</th><th class="num">总胜率</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">二/三幕 Boss 胜率</th><th class="num">胜局掉血</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7D 战斗 v3（纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">73.0%</td><td class="num">62.0%</td><td class="num">18.3%</td><td class="num">20.0</td></tr>
-            <tr><td><strong>7E 战斗 v4（305 遗物 · 纯策略）</strong></td><td class="num"><strong>78.0% (+3.3%!)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>76.0%</strong></td><td class="num"><strong>65.0%</strong></td><td class="num">20.0%</td><td class="num">21.7</td></tr>
-            <tr class="highlight"><td><strong>7E 战斗 v4 + 7B 深度搜索</strong></td><td class="num"><strong>85.0% (255/300!)</strong></td><td class="num"><strong>96.0%</strong></td><td class="num"><strong>88.0%</strong></td><td class="num">71.0%</td><td class="num"><strong>41.7% (新高!)</strong></td><td class="num"><strong>18.9</strong></td></tr>
+            <tr><td>Iteration 4 战斗 v3（纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">73.0%</td><td class="num">62.0%</td><td class="num">18.3%</td><td class="num">20.0</td></tr>
+            <tr><td><strong>It-05 战斗 v4（305 遗物 · 纯策略）</strong></td><td class="num"><strong>78.0% (+3.3%!)</strong></td><td class="num"><strong>93.0%</strong></td><td class="num"><strong>76.0%</strong></td><td class="num"><strong>65.0%</strong></td><td class="num">20.0%</td><td class="num">21.7</td></tr>
+            <tr class="highlight"><td><strong>It-05 战斗 v4 + It-02 深度搜索</strong></td><td class="num"><strong>85.0% (255/300!)</strong></td><td class="num"><strong>96.0%</strong></td><td class="num"><strong>88.0%</strong></td><td class="num">71.0%</td><td class="num"><strong>41.7% (新高!)</strong></td><td class="num"><strong>18.9</strong></td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>3. 7E 双 ONNX 模型包（零盲区全量版）</h3>
+      <h3>3. It-05 双 ONNX 模型包（零盲区全量版）</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Stage 7E Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <div class="code-head"><span>Iteration 5 Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>[Combat v4]    experiments/stage7e_combat_package/model.onnx (1.50 MB · 305 relics · 125 powers · 178 cards)
                sha256=c45756478179 | 120/120 Top-3 = 100.0% | max_prob_diff=3.87e-7 | P95 = 0.210 ms
-[7E Macro]     experiments/stage7e_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+[It-05 Macro]     experiments/stage7e_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
                sha256=f34fcf16dc56 |  80/80  Top-1 = 100.0% | max_prob_diff=1.40e-6 | P95 = 0.144 ms</code></pre>
       </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7f-intro"><span class="ch-num">Optimization 7F · Loop-Proof Campfire &amp; True Max Energy</span>7F · 堵住营火刷分循环（一幕 72% → 88%，超时 13 → 0）</h2>
+      <h2 id="s7f-intro"><span class="ch-num">Iteration 6 · Loop-Proof Campfire &amp; True Max Energy</span>It-06 · 堵住营火刷分循环（一幕 72% → 88%，超时 13 → 0）</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 里程碑</span>
-        <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>）、营火死循环超时 13 → 0、锻造占比 98.5% → 39.3%；</strong>叠加 7B 分幕自适应搜索后一幕 92%、二幕 49%（vs 7E 纯策略 +22%，CI <code>[+11%, +33%]</code>）。三幕通关 1–5/100，提升仍在噪声范围内。</span>
+        <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>）、营火死循环超时 13 → 0、锻造占比 98.5% → 39.3%；</strong>叠加 It-02 分幕自适应搜索后一幕 92%、二幕 49%（vs It-05 纯策略 +22%，CI <code>[+11%, +33%]</code>）。三幕通关 1–5/100，提升仍在噪声范围内。</span>
       </div>
 
       <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
       <ul>
-        <li><strong>训练数据：</strong>三幕宏观环境中的在线 rollout，所有战斗交给冻结的 7E 战斗 v4 ONNX，没有离线数据集。</li>
-        <li><strong>模型：</strong>与 7E 完全相同的 <code>MacroCandidateActorCritic</code>（<code>state=264d</code>、<code>act=168d</code>，约 20 万参数）。<strong>没有放大模型</strong>，7F 只改奖励和一个桥接 bug。</li>
-        <li><strong>算法：</strong>PPO，从 7E 宏观热启（seed 0）；另一组从干净的 7D 宏观经 Net2Wider 扩宽（seed 1）作为对照。</li>
+        <li><strong>训练数据：</strong>三幕宏观环境中的在线 rollout，所有战斗交给冻结的 It-05 战斗 v4 ONNX，没有离线数据集。</li>
+        <li><strong>模型：</strong>与 It-05 完全相同的 <code>MacroCandidateActorCritic</code>（<code>state=264d</code>、<code>act=168d</code>，约 20 万参数）。<strong>没有放大模型</strong>，It-06 只改奖励和一个桥接 bug。</li>
+        <li><strong>算法：</strong>PPO，从 It-05 宏观热启（seed 0）；另一组从干净的 It-04 宏观经 Net2Wider 扩宽（seed 1）作为对照。</li>
       </ul>
 
       <h3>2. 体检结论 → 两处修复</h3>
@@ -5278,32 +5298,32 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>7E 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7F 完整体（7E 战斗 v4 + 7F 宏观 · 纯策略）</strong></td><td class="num"><strong>88% (+16%)</strong></td><td class="num">35%</td><td class="num">1%</td><td class="num">34.17</td><td class="num">12 / 53 / 34</td><td class="num">0.0 ms</td></tr>
-            <tr><td>7D 战斗 v3 + 7F 宏观（纯策略）</td><td class="num">92%</td><td class="num">39%</td><td class="num">2%</td><td class="num">34.98</td><td class="num">8 / 53 / 37</td><td class="num">0.0 ms</td></tr>
-            <tr><td>7F 完整体 + 7B 精英/Boss 搜索</td><td class="num">92%</td><td class="num">44%</td><td class="num">5%</td><td class="num">35.92</td><td class="num">8 / 48 / 39</td><td class="num">64.5 ms</td></tr>
-            <tr class="highlight"><td><strong>7F 完整体 + 7B 分幕自适应搜索</strong></td><td class="num">92%</td><td class="num"><strong>49%</strong></td><td class="num">3%</td><td class="num">37.54</td><td class="num">8 / 43 / 46</td><td class="num">67.2 ms</td></tr>
-            <tr><td>7D 战斗 v3 + 7F 宏观 + 7B 分幕自适应</td><td class="num">95%</td><td class="num">47%</td><td class="num">3%</td><td class="num">37.94</td><td class="num">5 / 48 / 44</td><td class="num">65.1 ms</td></tr>
+            <tr><td>It-05 完整体（纯策略 · 0 搜索）</td><td class="num">72%</td><td class="num">27%</td><td class="num">0%</td><td class="num">29.92</td><td class="num">28 / 45 / 27</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-06 完整体（It-05 战斗 v4 + It-06 宏观 · 纯策略）</strong></td><td class="num"><strong>88% (+16%)</strong></td><td class="num">35%</td><td class="num">1%</td><td class="num">34.17</td><td class="num">12 / 53 / 34</td><td class="num">0.0 ms</td></tr>
+            <tr><td>It-04 战斗 v3 + It-06 宏观（纯策略）</td><td class="num">92%</td><td class="num">39%</td><td class="num">2%</td><td class="num">34.98</td><td class="num">8 / 53 / 37</td><td class="num">0.0 ms</td></tr>
+            <tr><td>It-06 完整体 + It-02 精英/Boss 搜索</td><td class="num">92%</td><td class="num">44%</td><td class="num">5%</td><td class="num">35.92</td><td class="num">8 / 48 / 39</td><td class="num">64.5 ms</td></tr>
+            <tr class="highlight"><td><strong>It-06 完整体 + It-02 分幕自适应搜索</strong></td><td class="num">92%</td><td class="num"><strong>49%</strong></td><td class="num">3%</td><td class="num">37.54</td><td class="num">8 / 43 / 46</td><td class="num">67.2 ms</td></tr>
+            <tr><td>It-04 战斗 v3 + It-06 宏观 + It-02 分幕自适应</td><td class="num">95%</td><td class="num">47%</td><td class="num">3%</td><td class="num">37.94</td><td class="num">5 / 48 / 44</td><td class="num">65.1 ms</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li>纯策略各组是确定性的；搜索组有 40 ms 的时间预算，重跑会有 ±1–3 局的波动。</li>
         <li><code>diagnose.py</code>：锻造 <code>242/616 (39.3%)</code>；进三幕 <code>卡组 23.0 / 升级 5.2 / 打击 2.83 / 防御 3.83</code>，能量上限分布 <code>{3: 18, 4: 15, 5: 2}</code>（修复前只能看到 3）。</li>
-        <li><strong>注意：</strong>战斗 v4 是在桥接修复前训练的，从没见过能量上限 &gt; 3；“7D 战斗 + 7F 宏观”比“7E 战斗 + 7F 宏观”略高（二幕 39% vs 35%）虽在噪声内，但可能与此有关。</li>
+        <li><strong>注意：</strong>战斗 v4 是在桥接修复前训练的，从没见过能量上限 &gt; 3；“It-04 战斗 + It-06 宏观”比“It-05 战斗 + It-06 宏观”略高（二幕 39% vs 35%）虽在噪声内，但可能与此有关。</li>
       </ul>
 
       <h3>5. ONNX 导出一致性</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Stage 7F Macro ONNX Package · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
-        <pre><code>[7F Macro]     experiments/stage7f_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+        <div class="code-head"><span>Iteration 6 Macro ONNX Package · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[It-06 Macro]     experiments/stage7f_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
                sha256=5ed50f263838 |  80/80  Top-1 = 100.0% | max_prob_diff=1.13e-6 | P50/P95 = 0.172 / 0.214 ms
-[Combat]       unchanged: experiments/stage7e_combat_package (7E Combat v4)</code></pre>
+[Combat]       unchanged: experiments/stage7e_combat_package (It-05 Combat v4)</code></pre>
       </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7g-intro"><span class="ch-num">Optimization 7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>7G · 二幕 Boss 备战（Boss 胜率 51.5% → 58.3%，纯策略通关 1 → 5）</h2>
+      <h2 id="s7g-intro"><span class="ch-num">Iteration 7 · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>It-07 · 二幕 Boss 备战（Boss 胜率 51.5% → 58.3%，纯策略通关 1 → 5）</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 里程碑</span>
         <span><strong>纯策略二幕过关 35% → 42%（+7%，CI <code>[-2%, +16%]</code>）、三幕通关 1 → 5（CI <code>[0%, +9%]</code>）、二幕 Boss 胜率 51.5% → 58.3%、锻造基础打击 29 → 2、死循环 0。</strong>模型大小不变。</span>
@@ -5311,15 +5331,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
       <ul>
-        <li><strong>战斗 v5：</strong>在 7E 战斗 v4 上用 PPO 微调；训练开局来自 7F 实际对局（修好能量桥接后），共 1,842 个，其中 215 场 Boss、463 个 4 费以上。</li>
-        <li><strong>7G 宏观：</strong>在 7F 宏观上用 PPO 微调，所有战斗交给战斗 v5。</li>
-        <li><strong>实验规范（7F 的教训）：</strong>每个实验 3 个训练种子；训练曲线写入 <code>train_log.jsonl</code>；checkpoint 按固定规则取（seed 0 的最后一个），不在噪声上挑最高分；dev 用全新的 1000 局；100 局 test 只在最后跑一次。</li>
+        <li><strong>战斗 v5：</strong>在 It-05 战斗 v4 上用 PPO 微调；训练开局来自 It-06 实际对局（修好能量桥接后），共 1,842 个，其中 215 场 Boss、463 个 4 费以上。</li>
+        <li><strong>It-07 宏观：</strong>在 It-06 宏观上用 PPO 微调，所有战斗交给战斗 v5。</li>
+        <li><strong>实验规范（It-06 的教训）：</strong>每个实验 3 个训练种子；训练曲线写入 <code>train_log.jsonl</code>；checkpoint 按固定规则取（seed 0 的最后一个），不在噪声上挑最高分；dev 用全新的 1000 局；100 局 test 只在最后跑一次。</li>
       </ul>
 
       <h3>2. 体检：逐场拆解二幕 Boss 战（<code>diagnose_act2_boss.py</code>）</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>进入二幕 Boss 时（7F 纯策略，68 场）</th><th class="num">赢（35）</th><th class="num">输（33）</th></tr></thead>
+          <thead><tr><th>进入二幕 Boss 时（It-06 纯策略，68 场）</th><th class="num">赢（35）</th><th class="num">输（33）</th></tr></thead>
           <tbody>
             <tr><td>血量比例</td><td class="num">89%</td><td class="num">81%</td></tr>
             <tr><td>药水</td><td class="num">2.43</td><td class="num">1.36</td></tr>
@@ -5338,8 +5358,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h3>3. 修复、训练与调试日记</h3>
       <ul>
         <li><strong>战斗 v5（Boss 战只看输赢）：</strong>原来所有胜利都按 <code>max(0.20, 1 − 0.35 × 掉血比例)</code> 计分，Boss 战也不例外；现在 Boss 胜利固定 <code>+1.0</code>，普通怪 / 精英仍惩罚掉血。<em>日记：</em>单场 dev 几乎不动（73–76%），KL 极小；21 个 checkpoint 的扫描全在噪声内，于是停止扫描、按固定规则取模型。</li>
-        <li><strong>先看再定（规则而非奖励）：</strong>第一次训练的 7G 宏观在满血营火里重新学会了“锻造 → 取消”死循环（锻造打击 −0.08 正好等于取消 −0.08）。现在允许打开营火升级 / 商店删牌的选牌界面看一眼并取消一次，但同一房间不能再打开；多选界面（如二幕古神）选定即不可撤销（曾出现 150 次“选 → 撤销”循环）。训练和评测用同一套屏蔽。曾考虑彻底禁止取消，但“先看看有哪些牌可升级再决定”是合理打法，所以保留一次。</li>
-        <li><strong>7G 宏观塑形：</strong>有更好选择时锻造基础牌 −0.08（与升级好牌 +0.08 对称）；进入二/三幕 Boss 时按血量给最多 +0.15；通关不再按剩余血量加分。</li>
+        <li><strong>先看再定（规则而非奖励）：</strong>第一次训练的 It-07 宏观在满血营火里重新学会了“锻造 → 取消”死循环（锻造打击 −0.08 正好等于取消 −0.08）。现在允许打开营火升级 / 商店删牌的选牌界面看一眼并取消一次，但同一房间不能再打开；多选界面（如二幕古神）选定即不可撤销（曾出现 150 次“选 → 撤销”循环）。训练和评测用同一套屏蔽。曾考虑彻底禁止取消，但“先看看有哪些牌可升级再决定”是合理打法，所以保留一次。</li>
+        <li><strong>It-07 宏观塑形：</strong>有更好选择时锻造基础牌 −0.08（与升级好牌 +0.08 对称）；进入二/三幕 Boss 时按血量给最多 +0.15；通关不再按剩余血量加分。</li>
         <li><strong>1000 局 dev（置信区间约 ±3.3%）：</strong>3 个种子二幕分别 +2.9% / +1.6% / +5.9%（最后一个显著），方向一致；按固定规则取 seed 0。</li>
       </ul>
 
@@ -5348,50 +5368,70 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <table>
           <thead><tr><th>策略组合（纯策略组结果可复现）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th></tr></thead>
           <tbody>
-            <tr><td>7F 完整体（纯策略）</td><td class="num">88%</td><td class="num">35%</td><td class="num">1</td><td class="num">34.17</td></tr>
-            <tr><td>战斗 v5 + 7F 宏观（纯策略）</td><td class="num">91%</td><td class="num">36%</td><td class="num">4</td><td class="num">34.80</td></tr>
-            <tr class="highlight"><td><strong>7G 完整体（战斗 v5 + 7G 宏观 · 纯策略）</strong></td><td class="num">86%</td><td class="num"><strong>42%</strong></td><td class="num"><strong>5</strong></td><td class="num">35.56</td></tr>
-            <tr><td>7F 完整体 + 7B 分幕自适应搜索</td><td class="num">93%</td><td class="num">47%</td><td class="num">4</td><td class="num">37.38</td></tr>
-            <tr><td>7G 完整体 + 7B 分幕自适应搜索</td><td class="num">90%</td><td class="num">50%</td><td class="num">7</td><td class="num">37.71</td></tr>
+            <tr><td>It-06 完整体（纯策略）</td><td class="num">88%</td><td class="num">35%</td><td class="num">1</td><td class="num">34.17</td></tr>
+            <tr><td>战斗 v5 + It-06 宏观（纯策略）</td><td class="num">91%</td><td class="num">36%</td><td class="num">4</td><td class="num">34.80</td></tr>
+            <tr class="highlight"><td><strong>It-07 完整体（战斗 v5 + It-07 宏观 · 纯策略）</strong></td><td class="num">86%</td><td class="num"><strong>42%</strong></td><td class="num"><strong>5</strong></td><td class="num">35.56</td></tr>
+            <tr><td>It-06 完整体 + It-02 分幕自适应搜索</td><td class="num">93%</td><td class="num">47%</td><td class="num">4</td><td class="num">37.38</td></tr>
+            <tr><td>It-07 完整体 + It-02 分幕自适应搜索</td><td class="num">90%</td><td class="num">50%</td><td class="num">7</td><td class="num">37.71</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li>二幕 Boss 胜率 <strong>51.5% → 58.3%</strong>（帝王蟹 8/18 → 10/22，知识恶魔 10/20 → 12/20，贪食者 17/30 → 20/30）。</li>
-        <li><strong>注意：</strong>一幕相对“战斗 v5 + 7F 宏观”从 91% 降到 86%（CI <code>[-13%, +3%]</code>），需要继续观察。</li>
+        <li><strong>注意：</strong>一幕相对“战斗 v5 + It-06 宏观”从 91% 降到 86%（CI <code>[-13%, +3%]</code>），需要继续观察。</li>
         <li><strong>搜索组不可复现：</strong>搜索按 40 ms 时间预算截断，同样配置两次跑分别得到二幕 59% 和 50%。结论以纯策略组为准。</li>
       </ul>
 
       <h3>5. ONNX 导出一致性</h3>
       <div class="code-wrap">
-        <div class="code-head"><span>Stage 7G ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
-        <pre><code>[Combat v5]    experiments/stage7g_combat_package/model.onnx (1.50 MB · same 7E protocol)
+        <div class="code-head"><span>Iteration 7 ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[Combat v5]    experiments/stage7g_combat_package/model.onnx (1.50 MB · same It-05 protocol)
                sha256=7d43cb119824 | 120/120 Top-3 = 100.0% | max_prob_diff=5.07e-7 | P50/P95 = 0.141 / 0.157 ms
-[7G Macro]     experiments/stage7g_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
+[It-07 Macro]     experiments/stage7g_macro_package/model.onnx  (1.06 MB · state=264d · act=168d)
                sha256=73e956d5eb46 |  80/80  Top-1 = 100.0% | P95 = 0.105 ms</code></pre>
       </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Optimization Next</span>下一个子阶段：7H（可复现的搜索 &amp; 一幕观察）</h2>
+      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一轮：迭代 8（Kaiser Crab &amp; 可复现搜索）</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7H · Queued</span><span class="stage-pill next">立即可做</span></div>
-          <h4>搜索改为固定模拟次数 + 观察一幕回退</h4>
-          <p>让搜索组结果可复现、可比较；确认一幕 91% → 86% 是否为真实回退。二幕 Boss 仍是头号杀手（7G 纯策略 72 场中输 30 场）。继续沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
+          <div class="stage-head"><span class="stage-label">迭代 8 · 排队中</span><span class="stage-pill next">立即可做</span></div>
+          <h4>先治 Kaiser Crab，再把搜索改为固定模拟次数</h4>
+          <p>1000 局 dev 短板体检（迭代 7 纯策略，972 局失败）：二幕 Boss 杀死 363 局，三幕 Boss 223 局；Kaiser Crab 输 70%（集火一只钳子 0% 胜 vs 均匀分摊 68% 胜）。同时让搜索组结果可复现，并继续观察一幕 91% → 86% 是否为真实回退。沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
           <h4>接入真实客户端 + 3 层可解释 AI 教学模式</h4>
-          <p>等 A0 胜率达标后，一次性把最终双 ONNX + 7B 搜索 + 可解释私教层接入 C# 只读 Mod 与置顶悬浮窗。</p>
+          <p>等 A0 胜率达标后，一次性把最终双 ONNX + It-02 搜索 + 可解释私教层接入 C# 只读 Mod 与置顶悬浮窗。</p>
         </div>
       </div>
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Stage 7 · Optimization Lab</span>Case-by-Case Optimization Lab (Locked 100 Blind 3-Act Seeds)</h2>
+      <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Case-by-Case Optimization Iterations (Locked 100 Blind 3-Act Seeds)</h2>
+      <div class="callout" style="margin:0.8rem 0 1rem;">
+        <strong>Naming:</strong> the project has two tracks. <strong>Foundation</strong> = Stages 1–6 (each adds a new capability; the Stage 3 live copilot is deferred). <strong>Optimization</strong> = numbered Iterations (Iteration N, short It-NN), each a Diagnose → Fix → Verify loop with no end. Iterations 1–7 were originally Stage 7A–7G; existing code and experiment directories keep the old names (<code>python/sts2_rl/stage7_opt/</code>, <code>experiments/stage7g_*</code>) as history, and new rounds use <code>python/sts2_rl/optim/it08_*</code> / <code>experiments/it08_*</code>.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Iteration</th><th>Former name</th><th>Theme</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Iteration 1 (It-01)</td><td>Stage 7A</td><td>Multi-Act Combat RL</td></tr>
+            <tr><td>Iteration 2 (It-02)</td><td>Stage 7B</td><td>Multi-Turn Lookahead Search</td></tr>
+            <tr><td>Iteration 3 (It-03)</td><td>Stage 7C</td><td>? Events &amp; Boss Powers</td></tr>
+            <tr><td>Iteration 4 (It-04)</td><td>Stage 7D</td><td>Deck Discipline &amp; Boss Mastery</td></tr>
+            <tr><td>Iteration 5 (It-05)</td><td>Stage 7E</td><td>305 Relics &amp; Strike/Defend Precision</td></tr>
+            <tr><td>Iteration 6 (It-06)</td><td>Stage 7F</td><td>Loop-Proof Campfire &amp; Max Energy</td></tr>
+            <tr><td>Iteration 7 (It-07)</td><td>Stage 7G</td><td>Act 2 Boss Readiness &amp; Look-Once Guard</td></tr>
+            <tr><td>Iteration 8 (It-08)</td><td>—</td><td>Kaiser Crab &amp; Reproducible Search (next)</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>
-        With the full 3-Act pipeline verified in Stage 6, Stage 7 isolates each concrete upgrade into its own sub-section (<strong>7A / 7B / 7C / 7D</strong>), evaluated consistently on two distinct test suites:
+        With the full 3-Act pipeline verified in Stage 6, the Optimization track isolates each concrete upgrade into its own Iteration (<strong>Iterations 1–4</strong> first), evaluated consistently on two distinct test suites:
       </p>
       <div class="callout" style="margin:0.8rem 0 1.4rem;">
         <strong>Three Unified Evaluation Granularities:</strong>
@@ -5402,16 +5442,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </ul>
       </div>
 
-      <h2 id="en-s7a-intro"><span class="ch-num">Optimization 7A · Multi-Act Combat RL</span>7A · Multi-Act Combat RL Fine-Tuning (Overgrowth + Hive + Glory)</h2>
+      <h2 id="en-s7a-intro"><span class="ch-num">Iteration 1 · Multi-Act Combat RL</span>It-01 · Multi-Act Combat RL Fine-Tuning (Overgrowth + Hive + Glory)</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 Milestone</span>
         <span><strong>First 3-Act 60-Encounter Combat Model</strong> — fixed Act 2 engine panics (1,200 fights, 0 crashes), lifted Act 2 Single Combat +5.0% with zero Act 1 forgetting (0.205 ms drop-in ONNX).</span>
       </div>
 
       <div class="intro-card data">
-        <h3>① What Training Data Does 7A Use?</h3>
+        <h3>① What Training Data Does It-01 Use?</h3>
         <ul>
-          <li><strong>All 60 3-Act Encounters Unlocked:</strong> Extended <code>src/main.rs</code> to expose all 80 encounters across <code>ALL_ACTS</code>; 7A trains across the <strong>60 encounters</strong> on the 3-Act path: Act 1 <code>OVERGROWTH</code> (22), Act 2 <code>HIVE</code> (20), and Act 3 <code>GLORY</code> (18).</li>
+          <li><strong>All 60 3-Act Encounters Unlocked:</strong> Extended <code>src/main.rs</code> to expose all 80 encounters across <code>ALL_ACTS</code>; It-01 trains across the <strong>60 encounters</strong> on the 3-Act path: Act 1 <code>OVERGROWTH</code> (22), Act 2 <code>HIVE</code> (20), and Act 3 <code>GLORY</code> (18).</li>
           <li><strong>Real-Run Harvested Combats + 4 Ironclad Scaling Archetypes:</strong> Harvested <strong>356 real Act 2/3 combat start states</strong> from disjoint runs (<code>S7AHARV_0..79</code>) mixed at 20%, plus 80% realistic synthetic matchups (28% Act 1 anti-forgetting anchor, 42% Act 2 Hive, 30% Act 3 Glory) built from 4 coherent Ironclad archetypes (Strength, Barricade/Block, Exhaust/Draw, Tempo/Vulnerable).</li>
           <li><strong>Dual Locked Test Suites:</strong> 300 blind Multi-Act standalone combats (<code>contracts/stage7a_combat_seeds.json</code>, 100 per Act) + 100 blind 3-Act full runs (<code>contracts/stage6_3act_seeds.json</code>).</li>
         </ul>
@@ -5427,9 +5467,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7a-pitfalls"><span class="ch-num">7A · Metrics Waterfall &amp; Debug Diary</span>Step-by-Step Metric Gains Across Every Fix</h2>
+      <h2 id="en-s7a-pitfalls"><span class="ch-num">It-01 · Metrics Waterfall &amp; Debug Diary</span>Step-by-Step Metric Gains Across Every Fix</h2>
       <p>
-        Below is the complete <strong>Before → After → Δ waterfall</strong> for every bug we fixed in 7A so you can scan exact quantitative progress at a glance, followed by compact cards with hoverable STS2 mechanic tooltips.
+        Below is the complete <strong>Before → After → Δ waterfall</strong> for every bug we fixed in It-01 so you can scan exact quantitative progress at a glance, followed by compact cards with hoverable STS2 mechanic tooltips.
       </p>
 
       <div class="table-wrap">
@@ -5460,7 +5500,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
               <td class="num"><strong style="color:var(--accent-2);">Usability 0% → 100%</strong></td>
             </tr>
             <tr class="highlight">
-              <td><strong>Step 4 · Final 7A Eval</strong><br /><span style="font-size:12px;color:var(--text-muted);">300 blind fights vs 100 3-Act runs</span></td>
+              <td><strong>Step 4 · Final It-01 Eval</strong><br /><span style="font-size:12px;color:var(--text-muted);">300 blind fights vs 100 3-Act runs</span></td>
               <td>Act 2 standalone / 3-Act Act 2 clear</td>
               <td class="num">70.0% / 5%</td>
               <td class="num"><strong>75.0% / 5%–8%</strong></td>
@@ -5524,7 +5564,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <div class="metric-strip">
             <div><span class="m-cell-k">Standalone Hive (100)</span><span class="m-cell-v good">70.0% → 75.0%</span><span class="m-cell-sub">87.5% Normals · 80.0% Elites</span></div>
             <div><span class="m-cell-k">3-Act Run Act 2 Clear</span><span class="m-cell-v bad">5% → 5%–8%</span><span class="m-cell-sub">Avg 0.5 upgrades &amp; 4.3 Strikes</span></div>
-            <div><span class="m-cell-k">Root Diagnosis</span><span class="m-cell-v delta warn">Weak Deck + 11 Blind Powers</span><span class="m-cell-sub">Directly motivates 7B / 7C / 7D</span></div>
+            <div><span class="m-cell-k">Root Diagnosis</span><span class="m-cell-v delta warn">Weak Deck + 11 Blind Powers</span><span class="m-cell-sub">Directly motivates Iterations 2–4</span></div>
           </div>
           <div class="pitfall-body">
             <p>
@@ -5565,7 +5605,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7a-results"><span class="ch-num">7A · Benchmarks &amp; ONNX</span>300 Multi-Act Combats + 100 Blind 3-Act Full Runs + ONNX Parity</h2>
+      <h2 id="en-s7a-results"><span class="ch-num">It-01 · Benchmarks &amp; ONNX</span>300 Multi-Act Combats + 100 Blind 3-Act Full Runs + ONNX Parity</h2>
 
       <h3>1. Standalone 300 Blind Multi-Act Combats (<code>contracts/stage7a_combat_seeds.json</code>)</h3>
       <div class="table-wrap">
@@ -5575,7 +5615,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 4 Act-1 Combat ONNX</td><td class="num">73.0%</td><td class="num">88.0%</td><td class="num">70.0%</td><td class="num">61.0%</td><td class="num">22.2</td></tr>
-            <tr class="highlight"><td><strong>Stage 7A Multi-Act Combat ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
+            <tr class="highlight"><td><strong>Iteration 1 Multi-Act Combat ONNX (<code>seed_1</code>)</strong></td><td class="num"><strong>74.7% (+1.7%)</strong></td><td class="num"><strong>89.0% (+1.0%)</strong></td><td class="num"><strong>75.0% (+5.0%)</strong></td><td class="num">60.0%</td><td class="num">22.4</td></tr>
           </tbody>
         </table>
       </div>
@@ -5588,9 +5628,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num">25.03</td><td class="num">30 / 65 / 5</td></tr>
-            <tr class="highlight"><td><strong>7A Combat + Stage 6 3-Act Macro</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
-            <tr class="highlight"><td><strong>7A Combat + Stage 5 Act-1 Macro</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
-            <tr><td>7A Combat + Heuristic Macro</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
+            <tr class="highlight"><td><strong>It-01 Combat + Stage 6 3-Act Macro</strong></td><td class="num"><strong>71% (+1%)</strong></td><td class="num">5%</td><td class="num">0% (0/100)</td><td class="num"><strong>25.35</strong></td><td class="num">29 / 66 / 5</td></tr>
+            <tr class="highlight"><td><strong>It-01 Combat + Stage 5 Act-1 Macro</strong></td><td class="num">67%</td><td class="num"><strong>8% (+3%)</strong></td><td class="num">0% (0/100)</td><td class="num">25.18</td><td class="num">33 / 59 / 8</td></tr>
+            <tr><td>It-01 Combat + Heuristic Macro</td><td class="num">37%</td><td class="num">4%</td><td class="num"><strong>1% (1/100)</strong></td><td class="num">19.74</td><td class="num">63 / 33 / 3</td></tr>
           </tbody>
         </table>
       </div>
@@ -5608,18 +5648,18 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7b-intro"><span class="ch-num">Optimization 7B · Fair Information-Set Search</span>7B · Multi-Turn Lookahead Search (First Full-RL 3-Act Victory · 3× Act 2 Clear!)</h2>
+      <h2 id="en-s7b-intro"><span class="ch-num">Iteration 2 · Fair Information-Set Search</span>It-02 · Multi-Turn Lookahead Search (First Full-RL 3-Act Victory · 3× Act 2 Clear!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 Major Milestone</span>
-        <span><strong>First-Ever Full-RL 3-Act Victory (RL Combat + RL Macro + Search)!</strong> Across Stage 6 and 7A, every end-to-end RL combination scored <strong>0/100</strong> 3-Act Victories (only the rule-based macro heuristic reached 1/100 once). Stage 7B broke through on two full-RL setups (<code>Elite+Boss Search + S6 Macro</code> and <code>Act-Adaptive Search + S5 Macro</code>, both <code>1/100</code>) while tripling Full Run Act 2 clears (<code>5% → 15%</code>).</span>
+        <span><strong>First-Ever Full-RL 3-Act Victory (RL Combat + RL Macro + Search)!</strong> Across Stage 6 and It-01, every end-to-end RL combination scored <strong>0/100</strong> 3-Act Victories (only the rule-based macro heuristic reached 1/100 once). Iteration 2 broke through on two full-RL setups (<code>Elite+Boss Search + S6 Macro</code> and <code>Act-Adaptive Search + S5 Macro</code>, both <code>1/100</code>) while tripling Full Run Act 2 clears (<code>5% → 15%</code>).</span>
       </div>
       <p>
-        Pure neural inference acts on single-step intuition (0.2 ms), which struggles with slow scaling Powers and complex Act 2/3 Boss turns. Stage 7B runs strictly fair determinized search via <code>Combat::determinize()</code> (re-shuffling the unseen draw pile and re-seeding hidden RNG across $K$ worlds), expanding Top-$B$ candidates for $D$ plies with Critic $V(s)$ leaf backup — triggered only on uncertain decisions (Top-1 prob &lt; 90%).
+        Pure neural inference acts on single-step intuition (0.2 ms), which struggles with slow scaling Powers and complex Act 2/3 Boss turns. Iteration 2 runs strictly fair determinized search via <code>Combat::determinize()</code> (re-shuffling the unseen draw pile and re-seeding hidden RNG across $K$ worlds), expanding Top-$B$ candidates for $D$ plies with Critic $V(s)$ leaf backup — triggered only on uncertain decisions (Top-1 prob &lt; 90%).
       </p>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7B Headline Gains (Same 7A ONNX Weights · Pure vs Fair Lookahead)</h3>
+          <h3 class="pitfall-title">It-02 Headline Gains (Same It-01 ONNX Weights · Pure vs Fair Lookahead)</h3>
           <span class="delta-pill pos">Act 2 Clear 3× (5% → 15%) · Act 3 Combat +10.0%</span>
         </div>
         <div class="metric-strip">
@@ -5636,12 +5676,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Policy (7A Multi-Act ONNX)</th><th class="num">Overall (300)</th><th class="num">Act 1</th><th class="num">Act 2 Hive</th><th class="num">Act 3 Glory</th><th class="num">Win HP Loss</th><th class="num">Trig / Override</th><th class="num">Search P95</th></tr>
+            <tr><th>Policy (It-01 Multi-Act ONNX)</th><th class="num">Overall (300)</th><th class="num">Act 1</th><th class="num">Act 2 Hive</th><th class="num">Act 3 Glory</th><th class="num">Win HP Loss</th><th class="num">Trig / Override</th><th class="num">Search P95</th></tr>
           </thead>
           <tbody>
             <tr><td>Pure Policy (0 search)</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.0% / 0.0%</td><td class="num">0.6 ms</td></tr>
-            <tr><td>7B Fast Search (B=3, K=4, D=14, ≤25ms)</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
-            <tr class="highlight"><td><strong>7B Deep Search (B=4, K=6, D=24, ≤55ms)</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
+            <tr><td>It-02 Fast Search (B=3, K=4, D=14, ≤25ms)</td><td class="num"><strong>78.7% (+4.0%)</strong></td><td class="num">94.0%</td><td class="num">78.0%</td><td class="num">64.0%</td><td class="num"><strong>18.5</strong></td><td class="num">63.5% / 21.0%</td><td class="num">33.7 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 Deep Search (B=4, K=6, D=24, ≤55ms)</strong></td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>70.0% (+10%)</strong></td><td class="num">19.2</td><td class="num">65.8% / 23.7%</td><td class="num">73.7 ms</td></tr>
           </tbody>
         </table>
       </div>
@@ -5653,18 +5693,18 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deaths (A1/A2/A3)</th><th class="num">Trig / Search P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Pure 7A Combat + Stage 6 Macro</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
-            <tr><td>Pure 7A Combat + Stage 5 Macro</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
-            <tr><td>7B Elite+Boss Search + Stage 6 Macro</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
-            <tr class="highlight"><td><strong>7B Act-Adaptive Search + Stage 6 Macro</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
-            <tr class="highlight"><td><strong>7B Act-Adaptive Search + Stage 5 Macro</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
+            <tr><td>Pure It-01 Combat + Stage 6 Macro</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">29 / 66 / 5</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>Pure It-01 Combat + Stage 5 Macro</td><td class="num">67%</td><td class="num">8%</td><td class="num">0%</td><td class="num">24.64</td><td class="num">33 / 59 / 8</td><td class="num">0.0% / 0.0 ms</td></tr>
+            <tr><td>It-02 Elite+Boss Search + Stage 6 Macro</td><td class="num">75% (+4%)</td><td class="num">10% (+5%)</td><td class="num"><strong>1%</strong></td><td class="num">25.59</td><td class="num">25 / 65 / 9</td><td class="num">20.2% / 51.8 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 Act-Adaptive Search + Stage 6 Macro</strong></td><td class="num"><strong>75% (+4%)</strong></td><td class="num"><strong>15% (+10%)</strong></td><td class="num">0%</td><td class="num"><strong>28.11</strong></td><td class="num">25 / 60 / 15</td><td class="num">43.1% / 52.7 ms</td></tr>
+            <tr class="highlight"><td><strong>It-02 Act-Adaptive Search + Stage 5 Macro</strong></td><td class="num">73% (+6%)</td><td class="num"><strong>15% (+7%)</strong></td><td class="num"><strong>1%</strong></td><td class="num">26.91</td><td class="num">27 / 58 / 14</td><td class="num">40.2% / 52.5 ms</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h3>3. Real Override Replay: How 7B Turned a Loss into a 72/85 HP Win vs <span class="term" data-term="THE_INSATIABLE_BOSS">The Insatiable</span> (seed 72181)</h3>
+      <h3>3. Real Override Replay: How It-02 Turned a Loss into a 72/85 HP Win vs <span class="term" data-term="THE_INSATIABLE_BOSS">The Insatiable</span> (seed 72181)</h3>
       <div class="callout ok">
-        <p style="margin:0 0 8px;">On the exact same Act 2 Boss fight, <strong>Pure 7A died</strong> while <strong>7B Deep Search won on Turn 7 at 72/85 HP</strong> via three key overrides:</p>
+        <p style="margin:0 0 8px;">On the exact same Act 2 Boss fight, <strong>Pure It-01 died</strong> while <strong>It-02 Deep Search won on Turn 7 at 72/85 HP</strong> via three key overrides:</p>
         <ul style="margin:0; padding-left:18px;">
           <li><strong>Turn 1:</strong> Overrode <span class="term" data-term="Bash">Bash</span> (62% prior, Q=-0.187) → <span class="term" data-term="FlameBarrier">Flame Barrier</span> (6% prior, Q=-0.177) to block + deal thorns damage.</li>
           <li><strong>Turn 2:</strong> Overrode a premature potion (71% prior, Q=+0.241) → <span class="term" data-term="Juggernaut">Juggernaut</span> (<strong>2% prior!</strong> Q=+0.331) once multi-turn rollouts revealed its snowballing damage.</li>
@@ -5674,21 +5714,21 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s7c-intro"><span class="ch-num">Optimization 7C · ? Event Semantics &amp; Boss Power Vocab</span>7C · Giving the AI "Glasses": 103 Powers + <code>?</code> Event Semantics (Act 2 Clear 5.8× to 29%!)</h2>
+      <h2 id="en-s7c-intro"><span class="ch-num">Iteration 3 · ? Event Semantics &amp; Boss Power Vocab</span>It-03 · Giving the AI "Glasses": 103 Powers + <code>?</code> Event Semantics (Act 2 Clear 5.8× to 29%!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 Major Milestone</span>
-        <span><strong>Massive Step-Function Breakthrough on Full Runs: Pure 7C (0 search) reached 88% Act 1 / 17% Act 2 (3.4×), and stacked with 7B Search vaulted to 93% Act 1 / 29% Act 2 (5.8×) + 2/100 Full-RL 3-Act Victories!</strong> Simultaneously cured Stage 6's <strong>502/502 (100%) blind Button-0 collapse</strong> across all 46 <code>?</code> events.</span>
+        <span><strong>Massive Step-Function Breakthrough on Full Runs: Pure It-03 (0 search) reached 88% Act 1 / 17% Act 2 (3.4×), and stacked with It-02 Search vaulted to 93% Act 1 / 29% Act 2 (5.8×) + 2/100 Full-RL 3-Act Victories!</strong> Simultaneously cured Stage 6's <strong>502/502 (100%) blind Button-0 collapse</strong> across all 46 <code>?</code> events.</span>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7C Attribution Waterfall (Exact Same 100 Locked Blind 3-Act Seeds)</h3>
+          <h3 class="pitfall-title">It-03 Attribution Waterfall (Exact Same 100 Locked Blind 3-Act Seeds)</h3>
           <span class="delta-pill pos">Act 2 Clear: 5% → 11% → 17% → 29% (5.8×)</span>
         </div>
         <div class="metric-strip">
           <div><span class="m-cell-k">Combat Vocab Only (39→103)</span><span class="m-cell-v good">Act 2: 5% → 11%</span><span class="m-cell-sub">Same S6 Macro · <strong>2.2×</strong> real-run Act 2 clear</span></div>
-          <div><span class="m-cell-k">+ Semantic ? Event Macro (Pure)</span><span class="m-cell-v good">A1 88% · A2 17%</span><span class="m-cell-sub"><strong>+12.0%</strong> CI [+4%, +21%] vs 7A · Flr 30.8</span></div>
-          <div><span class="m-cell-k">+ 7B Act-Adaptive Search</span><span class="m-cell-v delta">A1 93% · A2 29% · Vic 2%</span><span class="m-cell-sub"><strong>+24.0%</strong> CI [+15%, +34%] · 48.2 ms P95</span></div>
+          <div><span class="m-cell-k">+ Semantic ? Event Macro (Pure)</span><span class="m-cell-v good">A1 88% · A2 17%</span><span class="m-cell-sub"><strong>+12.0%</strong> CI [+4%, +21%] vs It-01 · Flr 30.8</span></div>
+          <div><span class="m-cell-k">+ It-02 Act-Adaptive Search</span><span class="m-cell-v delta">A1 93% · A2 29% · Vic 2%</span><span class="m-cell-sub"><strong>+24.0%</strong> CI [+15%, +34%] · 48.2 ms P95</span></div>
         </div>
         <div class="pitfall-body">
           <p><strong>Zero Rust Changes + Exact Zero-Loss Net2Wider Transfer:</strong> <code>src/main.rs</code> already emitted <code>event_id / tag / text_key</code> on every event option, which Stage 6 had discarded. Using exact Net2Wider expansion on both Combat (<code>39→103</code> powers, <code>103→137</code> cards, step-0 diff <code>9.54e-7</code>) and Macro (<code>state 147→179</code>, <code>act 80→156</code>, step-0 diff <code>0.00</code>), we preserved 100% of prior skill while unlocking full Act 2/3 &amp; event visibility.</p>
@@ -5703,34 +5743,34 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </thead>
           <tbody>
             <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td>Stage 7A Combat + S6 Macro (Pure)</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7C Combat v2 + S6 Macro (Pure · Vocab Only)</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7C Combat v2 + 7C Semantic Macro (Pure · 0 Search)</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>7C Full + 7B Elite+Boss Search</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
-            <tr class="highlight"><td><strong>7C Full + 7B Act-Adaptive Search</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
+            <tr><td>Iteration 1 Combat + S6 Macro (Pure)</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-03 Combat v2 + S6 Macro (Pure · Vocab Only)</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 Combat v2 + It-03 Semantic Macro (Pure · 0 Search)</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>It-03 Full + It-02 Elite+Boss Search</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 Full + It-02 Act-Adaptive Search</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
 
       <h3>2. Single Combat (300 Fights) &amp; <code>?</code> Event Behavioral Audit</h3>
       <ul>
-        <li><strong>Single Combat (300 fights):</strong> Pure 7C scored <code>73.7%</code> vs 7A's <code>74.7%</code> (<code>-1.0%</code> within noise, cleaner HP loss <code>21.5</code>), yet paired with <strong>7B Fast Search</strong> jumped to <strong><code>81.3%</code></strong> (Act 2 Hive <code>83.0%</code>, +2.6% over 7A+Fast) and with <strong>7B Deep Search</strong> hit a new project record <strong><code>81.7% (+7.0% CI [+3.3%, +10.7%])</code></strong> (Act 1 <code>95.0%</code>, Win HP Loss <code>18.5</code>).</li>
-        <li><strong><code>?</code> Event Behavioral Audit (46 Events):</strong> Stage 6's blind index encoder clicked Button <code>[0]</code> <strong>502/502 times (100.0%)</strong> — e.g., draining HP by clicking <code>[0] DECIPHER</code> 70 times on <code>TabletOfTruth</code>. Stage 7C broke the collapse completely (<code>[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3</code>), smashing <code>TabletOfTruth</code> 100% and making dynamic state-dependent picks in <code>ColossalFlower</code>, <code>SelfHelpBook</code>, <code>Trial</code>, and <code>FakeMerchant</code>.</li>
+        <li><strong>Single Combat (300 fights):</strong> Pure It-03 scored <code>73.7%</code> vs It-01's <code>74.7%</code> (<code>-1.0%</code> within noise, cleaner HP loss <code>21.5</code>), yet paired with <strong>It-02 Fast Search</strong> jumped to <strong><code>81.3%</code></strong> (Act 2 Hive <code>83.0%</code>, +2.6% over It-01+Fast) and with <strong>It-02 Deep Search</strong> hit a new project record <strong><code>81.7% (+7.0% CI [+3.3%, +10.7%])</code></strong> (Act 1 <code>95.0%</code>, Win HP Loss <code>18.5</code>).</li>
+        <li><strong><code>?</code> Event Behavioral Audit (46 Events):</strong> Stage 6's blind index encoder clicked Button <code>[0]</code> <strong>502/502 times (100.0%)</strong> — e.g., draining HP by clicking <code>[0] DECIPHER</code> 70 times on <code>TabletOfTruth</code>. Iteration 3 broke the collapse completely (<code>[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3</code>), smashing <code>TabletOfTruth</code> 100% and making dynamic state-dependent picks in <code>ColossalFlower</code>, <code>SelfHelpBook</code>, <code>Trial</code>, and <code>FakeMerchant</code>.</li>
         <li><strong>Dual ONNX Parity:</strong> Combat v2 (<code>1.46 MB</code>, <code>120/120</code> Top-3 match, <strong><code>0.206 ms</code></strong> P95) + Semantic Macro (<code>962 KB</code>, <code>80/80</code> Top-1 match, <strong><code>0.155 ms</code></strong> P95).</li>
-        <li><strong>Next Bottleneck for 7D:</strong> 27 of 29 Act-3 entrants still die in Act 3 with bloated <strong>33.0-card decks</strong> — 7D will directly attack late-game deck slimming, Strike removal, and Smith upgrades!</li>
+        <li><strong>Next Bottleneck for It-04:</strong> 27 of 29 Act-3 entrants still die in Act 3 with bloated <strong>33.0-card decks</strong> — It-04 will directly attack late-game deck slimming, Strike removal, and Smith upgrades!</li>
       </ul>
 
       <hr class="ornament" />
 
-      <h2 id="en-s7d-intro"><span class="ch-num">Optimization 7D · Late-Game Deck Discipline &amp; Boss Mastery</span>7D · Curing 0% Smithing &amp; 33-Card Bloat (45% Act 2 Clear = 9× · 4/100 Victories!)</h2>
+      <h2 id="en-s7d-intro"><span class="ch-num">Iteration 4 · Late-Game Deck Discipline &amp; Boss Mastery</span>It-04 · Curing 0% Smithing &amp; 33-Card Bloat (45% Act 2 Clear = 9× · 4/100 Victories!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 Dual Major Milestone</span>
-        <span><strong>① First-Ever Pure-Neural (0 ms Search) Full-RL 3-Act Victory</strong> (<code>7D Combat v3 + 7C Macro</code> cleared seed <code>S6TST70</code> with zero search!); <strong>② Stacked with 7B Search vaulted Act 2 clear to 45% (9.0× Stage 6!), doubled 3-Act Victories to 4/100, and set an all-time Single Combat record of 84.0%!</strong></span>
+        <span><strong>① First-Ever Pure-Neural (0 ms Search) Full-RL 3-Act Victory</strong> (<code>It-04 Combat v3 + It-03 Macro</code> cleared seed <code>S6TST70</code> with zero search!); <strong>② Stacked with It-02 Search vaulted Act 2 clear to 45% (9.0× Stage 6!), doubled 3-Act Victories to 4/100, and set an all-time Single Combat record of 84.0%!</strong></span>
       </div>
 
       <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
         <div class="pitfall-head">
-          <h3 class="pitfall-title">7D Before → After X-Ray (100 Locked Blind 3-Act Runs)</h3>
+          <h3 class="pitfall-title">It-04 Before → After X-Ray (100 Locked Blind 3-Act Runs)</h3>
           <span class="delta-pill pos">Act 2 Clear 5% → 45% (9×) · Shop Removals 49× · Single Combat 84.0%</span>
         </div>
         <div class="metric-strip">
@@ -5740,7 +5780,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </div>
       </div>
 
-      <h3>1. Key RL Learning: Why Did 7C Collapse to 100% <code>HEAL</code> Even When <code>SMITH</code> Was Theoretically Learnable?</h3>
+      <h3>1. Key RL Learning: Why Did It-03 Collapse to 100% <code>HEAL</code> Even When <code>SMITH</code> Was Theoretically Learnable?</h3>
       <div class="pitfall-card insight" style="margin-bottom:1.2rem;">
         <div class="pitfall-body">
           <p>Three compounding On-Policy RL effects created a self-reinforcing trap: ① <strong>Short-Term SNR vs Delayed Variance</strong> (<code>HEAL</code> yields immediate +24 HP survival over the next 2 floors, while <code>SMITH</code> gives 0 immediate HP, requires a secondary card-select screen, and spreads payoff across 15–30 noisy fights); ② <strong>On-Policy Exploration Lock-In</strong> (once early PPO drove <code>P(HEAL) → 99.9%</code> and entropy annealed, rollouts stopped sampling <code>SMITH</code> completely so the policy never saw counterexamples at full HP); ③ <strong>Feature Aliasing</strong> (raw <code>heal_amount = 0.30</code> stayed identical at 80/80 HP vs 20/80 HP). Exposing <code>effective_heal / wasted_heal</code> + gentle exploration nudges via Net2Wider warm-start immediately broke the collapse (whereas <code>scratch s=1</code> collapsed to <code>A1=0%</code> without pre-trained survival skills).</p>
@@ -5754,71 +5794,71 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deck / Relics</th><th class="num">Deaths (A1/A2/A3)</th><th class="num">Search P95</th></tr>
           </thead>
           <tbody>
-            <tr><td>Stage 7C Full (Pure · 0 Search)</td><td class="num">88%</td><td class="num">17%</td><td class="num">0%</td><td class="num">30.75</td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num">0.0 ms</td></tr>
-            <tr><td><strong>7D Combat v3 + 7C Macro (Pure · 0 Search)</strong></td><td class="num">88%</td><td class="num"><strong>21%</strong></td><td class="num"><strong>1% (1st 0-Search Vic!)</strong></td><td class="num">31.05</td><td class="num">29.4 / 7.8</td><td class="num">12 / 67 / 20</td><td class="num"><strong>0.0 ms</strong></td></tr>
-            <tr><td>7C Combat v2 + 7D Macro (Pure · 0 Search)</td><td class="num">87%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num">0%</td><td class="num">31.99</td><td class="num"><strong>22.9</strong> / 7.5</td><td class="num">13 / 63 / 24</td><td class="num">0.0 ms</td></tr>
-            <tr class="highlight"><td><strong>7D Full + 7B Elite+Boss Search</strong></td><td class="num">89%</td><td class="num"><strong>40% (8.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">34.44</td><td class="num">25.3 / 8.3</td><td class="num">11 / 49 / 36</td><td class="num">47.7 ms</td></tr>
-            <tr><td>7D Full + 7B Act-Adaptive Search</td><td class="num"><strong>91%</strong></td><td class="num"><strong>44% (8.8×)</strong></td><td class="num">1%</td><td class="num"><strong>36.13</strong></td><td class="num">26.6 / 8.6</td><td class="num">9 / 47 / 43</td><td class="num">48.2 ms</td></tr>
-            <tr class="highlight"><td><strong>7C Combat v2 + 7D Macro + 7B Act-Adaptive</strong></td><td class="num">88%</td><td class="num"><strong>45% (9.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">35.85</td><td class="num">25.6 / 8.5</td><td class="num">12 / 43 / 41</td><td class="num"><strong>48.1 ms</strong></td></tr>
+            <tr><td>Iteration 3 Full (Pure · 0 Search)</td><td class="num">88%</td><td class="num">17%</td><td class="num">0%</td><td class="num">30.75</td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>It-04 Combat v3 + It-03 Macro (Pure · 0 Search)</strong></td><td class="num">88%</td><td class="num"><strong>21%</strong></td><td class="num"><strong>1% (1st 0-Search Vic!)</strong></td><td class="num">31.05</td><td class="num">29.4 / 7.8</td><td class="num">12 / 67 / 20</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>It-03 Combat v2 + It-04 Macro (Pure · 0 Search)</td><td class="num">87%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num">0%</td><td class="num">31.99</td><td class="num"><strong>22.9</strong> / 7.5</td><td class="num">13 / 63 / 24</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>It-04 Full + It-02 Elite+Boss Search</strong></td><td class="num">89%</td><td class="num"><strong>40% (8.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">34.44</td><td class="num">25.3 / 8.3</td><td class="num">11 / 49 / 36</td><td class="num">47.7 ms</td></tr>
+            <tr><td>It-04 Full + It-02 Act-Adaptive Search</td><td class="num"><strong>91%</strong></td><td class="num"><strong>44% (8.8×)</strong></td><td class="num">1%</td><td class="num"><strong>36.13</strong></td><td class="num">26.6 / 8.6</td><td class="num">9 / 47 / 43</td><td class="num">48.2 ms</td></tr>
+            <tr class="highlight"><td><strong>It-03 Combat v2 + It-04 Macro + It-02 Act-Adaptive</strong></td><td class="num">88%</td><td class="num"><strong>45% (9.0×)</strong></td><td class="num"><strong>4% (4/100)</strong></td><td class="num">35.85</td><td class="num">25.6 / 8.5</td><td class="num">12 / 43 / 41</td><td class="num"><strong>48.1 ms</strong></td></tr>
           </tbody>
         </table>
       </div>
       <ul>
-        <li><strong>Single Combat (300 fights):</strong> 7D Combat v3 Pure hit <code>74.7%</code> (<code>-1.5</code> less HP lost); paired with <strong>7B Deep Search</strong> reached an all-time record <strong><code>84.0% (+10.3% CI [+7.0%, +14.0%])</code></strong> (Act 2 <code>85.0%</code>, Act 3 <code>74.0%</code>, Act 2/3 Bosses doubled <strong><code>18.3% → 38.3%</code></strong>).</li>
+        <li><strong>Single Combat (300 fights):</strong> It-04 Combat v3 Pure hit <code>74.7%</code> (<code>-1.5</code> less HP lost); paired with <strong>It-02 Deep Search</strong> reached an all-time record <strong><code>84.0% (+10.3% CI [+7.0%, +14.0%])</code></strong> (Act 2 <code>85.0%</code>, Act 3 <code>74.0%</code>, Act 2/3 Bosses doubled <strong><code>18.3% → 38.3%</code></strong>).</li>
         <li><strong>Dual ONNX Parity:</strong> Combat v3 (<code>1.46 MB</code>, <code>120/120</code> Top-3, <strong><code>0.212 ms</code></strong> P95) + Deck-Discipline Macro (<code>973 KB</code>, <code>80/80</code> Top-1, <strong><code>0.154 ms</code></strong> P95).</li>
       </ul>
 
       <hr class="ornament" />
 
-      <h2 id="en-s7e-intro"><span class="ch-num">Optimization 7E · Zero-Blindspot Relics &amp; Strike Precision</span>7E · 305-Relic Full Vocab &amp; Strike Precision (50% Act 2 = 10× · 6/100 Victories!)</h2>
+      <h2 id="en-s7e-intro"><span class="ch-num">Iteration 5 · Zero-Blindspot Relics &amp; Strike Precision</span>It-05 · 305-Relic Full Vocab &amp; Strike Precision (50% Act 2 = 10× · 6/100 Victories!)</h2>
       <div class="milestone-ribbon major stage-milestone-banner">
         <span class="milestone-tag">🏆 5 All-Time Records</span>
-        <span><strong>50% Full Run Act 2 Clear (10.0× Stage 6!), 6/100 Full-RL 3-Act Victories (first strictly positive 95% CI <code>+6.0% CI [+2.0%, +11.0%]</code>!), 78.0% (+3.3%) Pure Single Combat, 85.0% Single Combat w/ 7B Deep Search (Act 2/3 Bosses 41.7%), and ZERO Unknown Relics (106 → 0)!</strong></span>
+        <span><strong>50% Full Run Act 2 Clear (10.0× Stage 6!), 6/100 Full-RL 3-Act Victories (first strictly positive 95% CI <code>+6.0% CI [+2.0%, +11.0%]</code>!), 78.0% (+3.3%) Pure Single Combat, 85.0% Single Combat w/ It-02 Deep Search (Act 2/3 Bosses 41.7%), and ZERO Unknown Relics (106 → 0)!</strong></span>
       </div>
 
       <ul>
         <li><strong>Forensic Cure Verified by <code>diagnose.py</code>:</strong> Unknown relics dropped <code>106/58 → 0/0</code>; Shop removals flipped from <code>199 Defends / 0 Strikes</code> → <strong><code>184 Strikes / 2 Clumsy / 0 Defends</code></strong>; Campfire Smithing flipped from <code>#1 Defend (58×)</code> → <strong><code>Thunderclap (55), Bash (36), Anger (33), TwinStrike (19), FightMe (17), Uppercut (14)</code></strong>; Act 3 entry decks shifted from <code>5.00 Strikes / 1.65 Defends</code> → <strong><code>2.59 Strikes / 4.11 Defends / 5.3 Upgrades</code></strong>!</li>
         <li><strong>How RL Learns Relics:</strong> Via shared <code>nn.Embedding(305, 24)</code> + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit <code>+1 Max Energy</code> &amp; bonus-energy semantic tags for rare relics).</li>
-        <li><strong>Benchmarks:</strong> Single Combat Pure <strong><code>78.0%</code></strong> / Deep Search <strong><code>85.0%</code></strong> (<code>255/300</code>, <code>B23 41.7%</code>). Full Run (100 blind): Pure <code>7D Combat + 7E Macro</code> hit <strong><code>29%</code> Act 2 + <code>1/100</code> 0-search Victory</strong>; <strong><code>7E Full + 7B Act-Adaptive</code> hit <code>47%</code> Act 2 + <code>6/100</code> Victories</strong> (<code>47.4 ms</code> P95); <strong><code>7C Combat + 7E Macro + 7B Adaptive</code> hit <code>50%</code> Act 2 (10×!) + <code>5/100</code> Victories</strong>.</li>
-        <li><strong>7F Target Caught Instantly by <code>diagnose.py</code>:</strong> Rewarding <code>SMITH (+0.06)</code> on option click while <code>cancel_select (-0.03)</code> cost less created a classic reward-hacking loop (<code>98.5%</code> Smithing, dropping Act 1 clear <code>85% → 72%</code>). Fixing shaping to trigger strictly on confirmed upgrades + restoring low-HP campfire healing is queued immediately for Stage 7F!</li>
-        <li><strong>Dual ONNX Parity:</strong> Combat v4 (<code>1.50 MB</code>, <code>120/120</code> Top-3, <strong><code>0.210 ms</code></strong> P95) + 7E Macro (<code>1.06 MB</code>, <code>80/80</code> Top-1, <strong><code>0.144 ms</code></strong> P95).</li>
+        <li><strong>Benchmarks:</strong> Single Combat Pure <strong><code>78.0%</code></strong> / Deep Search <strong><code>85.0%</code></strong> (<code>255/300</code>, <code>B23 41.7%</code>). Full Run (100 blind): Pure <code>It-04 Combat + It-05 Macro</code> hit <strong><code>29%</code> Act 2 + <code>1/100</code> 0-search Victory</strong>; <strong><code>It-05 Full + It-02 Act-Adaptive</code> hit <code>47%</code> Act 2 + <code>6/100</code> Victories</strong> (<code>47.4 ms</code> P95); <strong><code>It-03 Combat + It-05 Macro + It-02 Adaptive</code> hit <code>50%</code> Act 2 (10×!) + <code>5/100</code> Victories</strong>.</li>
+        <li><strong>It-06 Target Caught Instantly by <code>diagnose.py</code>:</strong> Rewarding <code>SMITH (+0.06)</code> on option click while <code>cancel_select (-0.03)</code> cost less created a classic reward-hacking loop (<code>98.5%</code> Smithing, dropping Act 1 clear <code>85% → 72%</code>). Fixing shaping to trigger strictly on confirmed upgrades + restoring low-HP campfire healing is queued immediately for Iteration 6!</li>
+        <li><strong>Dual ONNX Parity:</strong> Combat v4 (<code>1.50 MB</code>, <code>120/120</code> Top-3, <strong><code>0.210 ms</code></strong> P95) + It-05 Macro (<code>1.06 MB</code>, <code>80/80</code> Top-1, <strong><code>0.144 ms</code></strong> P95).</li>
       </ul>
 
       <hr class="ornament" />
 
-      <h2 id="en-s7f-intro"><span class="ch-num">Optimization 7F · Loop-Proof Campfire &amp; True Max Energy</span>7F · Closing the Campfire Reward-Hacking Loop (Act 1 72% → 88%, Timeouts 13 → 0)</h2>
+      <h2 id="en-s7f-intro"><span class="ch-num">Iteration 6 · Loop-Proof Campfire &amp; True Max Energy</span>It-06 · Closing the Campfire Reward-Hacking Loop (Act 1 72% → 88%, Timeouts 13 → 0)</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 Milestone</span>
-        <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0, Smith share 98.5% → 39.3%;</strong> with 7B Act-Adaptive Search: Act 1 92%, Act 2 49% (+22% vs 7E Pure, CI <code>[+11%, +33%]</code>). 3-Act Victories 1–5/100, still within noise.</span>
+        <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0, Smith share 98.5% → 39.3%;</strong> with It-02 Act-Adaptive Search: Act 1 92%, Act 2 49% (+22% vs It-05 Pure, CI <code>[+11%, +33%]</code>). 3-Act Victories 1–5/100, still within noise.</span>
       </div>
       <ul>
-        <li><strong>Training data × model:</strong> On-policy 3-Act macro rollouts with the frozen 7E Combat v4 ONNX playing every fight. Same ~200K-param <code>MacroCandidateActorCritic</code> as 7E (<strong>no scaling</strong>). PPO warm-started from 7E (seed 0); a clean 7D Net2Wider run (seed 1) as control.</li>
+        <li><strong>Training data × model:</strong> On-policy 3-Act macro rollouts with the frozen It-05 Combat v4 ONNX playing every fight. Same ~200K-param <code>MacroCandidateActorCritic</code> as It-05 (<strong>no scaling</strong>). PPO warm-started from It-05 (seed 0); a clean It-04 Net2Wider run (seed 1) as control.</li>
         <li><strong>Diagnosis:</strong> Clicking <code>SMITH</code> paid <code>+0.06</code> while <code>cancel_select</code> cost only <code>-0.03</code>, so open → cancel was net positive (98.5% Smith, 13/100 timeouts). Separately, <code>src/main.rs</code> reported base <code>p.max_energy</code> (always 3) instead of hooked <code>s.max_energy()</code> (fixed in <code>66ceb94</code>).</li>
         <li><strong>Fix:</strong> Shaping fires only on irreversible state deltas checked after the engine step: <code>cancel_select / deselect_card -0.08</code>; opening <code>SMITH</code> <code>0.00</code>; confirmed non-starter upgrade <code>+0.08</code> (<code>+0.02</code> below 50% HP); confirmed Strike/Curse removal <code>+0.14</code>; HEAL <code>+0.04</code> below 45% HP / <code>-0.05</code> at ≥ 85%; +1 Energy relic <code>+0.14</code>.</li>
         <li><strong>Update loop:</strong> <code>γ=0.995</code>, clip <code>0.2</code>, target KL <code>0.025</code>, entropy <code>0.040 → 0.005</code>, 16 envs, dev eval every 15 updates on 60 dev seeds; best-checkpoint score <code>3.5·Vic + 1.2·A2 + 0.4·A1 − 0.25·timeouts</code>, so a looping model can never be selected.</li>
         <li><strong>Debugging diary:</strong> The fix worked within 38,400 steps (dev A1 <code>76.7% → 93.3%</code>, timeouts <code>7 → 0</code>). A 160K-step resume never beat that checkpoint and its final weights regressed (A1 90.0% / A2 28.3%, 1 timeout), so the step-38.4K weights were exported. Training is bound by one Python process (~140% CPU vs ~7% per Rust bridge), so the RTX 4090 gave no speed-up; the 100-seed eval takes ~3.5 min on an M4 Max and later runs move to the Mac.</li>
-        <li><strong>Benchmarks (100 blind runs):</strong> 7E Pure <code>A1 72% / A2 27% / Vic 0%</code> → <strong>7F Pure <code>A1 88% / A2 35% / Vic 1%</code></strong>; 7D Combat + 7F Macro Pure <code>92% / 39% / 2%</code>; 7F + 7B Elite+Boss <code>92% / 44% / 5%</code> (64.5 ms); <strong>7F + 7B Act-Adaptive <code>92% / 49% / 3%</code></strong> (67.2 ms); 7D Combat + 7F Macro + Adaptive <code>95% / 47% / 3%</code>. Search arms vary ±1–3 runs between repeats.</li>
+        <li><strong>Benchmarks (100 blind runs):</strong> It-05 Pure <code>A1 72% / A2 27% / Vic 0%</code> → <strong>It-06 Pure <code>A1 88% / A2 35% / Vic 1%</code></strong>; It-04 Combat + It-06 Macro Pure <code>92% / 39% / 2%</code>; It-06 + It-02 Elite+Boss <code>92% / 44% / 5%</code> (64.5 ms); <strong>It-06 + It-02 Act-Adaptive <code>92% / 49% / 3%</code></strong> (67.2 ms); It-04 Combat + It-06 Macro + Adaptive <code>95% / 47% / 3%</code>. Search arms vary ±1–3 runs between repeats.</li>
         <li><strong>Forensic verification:</strong> Smith <code>242/616 (39.3%)</code>; Act 3 entry <code>deck 23.0 / upg 5.2 / strikes 2.83 / defends 3.83</code>, max energy <code>{3: 18, 4: 15, 5: 2}</code> (all 3 before the bridge fix). Caveat: Combat v4 never saw max energy &gt; 3 during training.</li>
-        <li><strong>Next (7G):</strong> 53/99 pure losses were in Act 2 (33 at the Act 2 Boss, boss HP left 29%), and the policy still Smithed <code>StrikeIronclad</code> 29× though Strike is its #1 removal.</li>
-        <li><strong>ONNX parity:</strong> 7F Macro (<code>1.06 MB</code>, <code>sha256=5ed50f263838</code>, <code>80/80</code> Top-1, max prob diff <code>1.1e-6</code>, <strong><code>0.214 ms</code></strong> P95). Combat unchanged (7E Combat v4).</li>
+        <li><strong>Next (It-07):</strong> 53/99 pure losses were in Act 2 (33 at the Act 2 Boss, boss HP left 29%), and the policy still Smithed <code>StrikeIronclad</code> 29× though Strike is its #1 removal.</li>
+        <li><strong>ONNX parity:</strong> It-06 Macro (<code>1.06 MB</code>, <code>sha256=5ed50f263838</code>, <code>80/80</code> Top-1, max prob diff <code>1.1e-6</code>, <strong><code>0.214 ms</code></strong> P95). Combat unchanged (It-05 Combat v4).</li>
       </ul>
 
       <hr class="ornament" />
 
-      <h2 id="en-s7g-intro"><span class="ch-num">Optimization 7G · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>7G · Act 2 Boss Readiness (Boss Win 51.5% → 58.3%, Pure Victories 1 → 5)</h2>
+      <h2 id="en-s7g-intro"><span class="ch-num">Iteration 7 · Act 2 Boss Readiness &amp; Look Once, Then Decide</span>It-07 · Act 2 Boss Readiness (Boss Win 51.5% → 58.3%, Pure Victories 1 → 5)</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 Milestone</span>
         <span><strong>Pure Act 2 clear 35% → 42% (+7%, CI <code>[-2%, +16%]</code>), Victories 1 → 5 (CI <code>[0%, +9%]</code>), Act 2 Boss win rate 51.5% → 58.3%, starter Smiths 29 → 2, 0 loops.</strong> Same model sizes.</span>
       </div>
       <ul>
-        <li><strong>Training data × model:</strong> Combat v5 = PPO fine-tune of 7E Combat v4 on 1,842 real Act 2/3 starts from 7F runs on the fixed energy bridge (215 Boss, 463 with ≥ 4 energy). 7G Macro = PPO fine-tune of the 7F macro playing every fight with Combat v5. Protocol: 3 training seeds, <code>train_log.jsonl</code> curves, fixed-rule checkpoints (seed 0, last), 1000 fresh dev runs, test run once.</li>
+        <li><strong>Training data × model:</strong> Combat v5 = PPO fine-tune of It-05 Combat v4 on 1,842 real Act 2/3 starts from It-06 runs on the fixed energy bridge (215 Boss, 463 with ≥ 4 energy). It-07 Macro = PPO fine-tune of the It-06 macro playing every fight with Combat v5. Protocol: 3 training seeds, <code>train_log.jsonl</code> curves, fixed-rule checkpoints (seed 0, last), 1000 fresh dev runs, test run once.</li>
         <li><strong>Diagnosis (<code>diagnose_act2_boss.py</code>, 68 Act 2 Boss fights):</strong> winners enter with 89% HP / 2.43 potions / 5.2 upgrades vs 81% / 1.36 / 4.6 for losers; ≥ 80% HP wins 60% vs 29% at 60–80%; all 29 starter Smiths had a better option; at A0 HP after any Boss is worthless (Ancient full heal / run ends).</li>
         <li><strong>Rejected:</strong> potion rules (potions entering the Boss barely changed, 2.14 → 2.21: low potions are a symptom); the Boss-only combat reward change (Boss win rate 51.5% → 49.3% on its own; 21-checkpoint sweep all within noise).</li>
         <li><strong>Fixes:</strong> (1) Combat v5 pays a flat <code>+1.0</code> for Boss wins, non-Boss wins keep <code>max(0.20, 1 − 0.35 · hp_loss / max_hp)</code>. (2) Macro: starter Smith with a better option <code>−0.08</code> (symmetric), up to <code>+0.15</code> for HP entering the Act 2/3 Boss, no HP term on Victory. (3) <strong>Look once, then decide</strong> (rule, not reward, in training and evaluation): the campfire upgrade / shop removal pickers may be opened, inspected and cancelled once but not reopened in the same room; multi-select picks are final. This removed a re-learned <code>SMITH → cancel</code> loop (5/200 dev runs) and a 150× <code>select → deselect</code> loop on <code>S6TST43</code>.</li>
-        <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> 7G macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
-        <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> 7F Pure <code>88% / 35% / 1</code> → Combat v5 + 7F Macro <code>91% / 36% / 4</code> → <strong>7G Full Pure <code>86% / 42% / 5</code></strong>; with 7B Act-Adaptive: 7F <code>93% / 47% / 4</code>, 7G <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + 7F Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
-        <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); 7G Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
-        <li><strong>Next (7H):</strong> fixed-simulation search so search arms are comparable; check the Act 1 dip; Act 2 Boss is still the #1 killer (30/72 lost).</li>
+        <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> It-07 macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
+        <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> It-06 Pure <code>88% / 35% / 1</code> → Combat v5 + It-06 Macro <code>91% / 36% / 4</code> → <strong>It-07 Full Pure <code>86% / 42% / 5</code></strong>; with It-02 Act-Adaptive: It-06 <code>93% / 47% / 4</code>, It-07 <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + It-06 Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
+        <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); It-07 Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
+        <li><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time: focusing one claw wins 0% (the survivor gains +6 Strength and 99 Block) vs 68% when damage is spread. Plan: more Kaiser Crab fights + a claw-HP-gap feature, fixed-simulation search, keep watching the Act 1 dip.</li>
       </ul>
       </div>
       </section>
@@ -6068,7 +6108,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <ul>
         <li><strong>战斗大脑（Combat ONNX，1.46 MB）：</strong>只管战斗内出牌、喝药、选目标；</li>
         <li><strong>宏观大脑（Macro ONNX，962 KB）：</strong>只管战斗外抓牌/跳过、走地图、营火、商店、问号事件；</li>
-        <li><strong>7B 多步搜索（<code>InfosetSearchPolicy</code>，0 个额外权重）：</strong>只是套在任意战斗 ONNX 外面的推理期思考外壳。快速搜索、深度搜索、仅精英/Boss 搜索、<strong>分幕自适应搜索（一幕普通怪 0.2ms 秒过，进二幕起全房间开搜索）</strong>全部复用<strong>同一个 ONNX 权重</strong>，仅靠运行开关控制触发范围与思考预算，零重新训练！</li>
+        <li><strong>It-02 多步搜索（<code>InfosetSearchPolicy</code>，0 个额外权重）：</strong>只是套在任意战斗 ONNX 外面的推理期思考外壳。快速搜索、深度搜索、仅精英/Boss 搜索、<strong>分幕自适应搜索（一幕普通怪 0.2ms 秒过，进二幕起全房间开搜索）</strong>全部复用<strong>同一个 ONNX 权重</strong>，仅靠运行开关控制触发范围与思考预算，零重新训练！</li>
       </ul>
 
       <h3>2. 宏观模型与战斗模型的「二维协同矩阵」与局部最优陷阱</h3>
@@ -6114,9 +6154,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         纯黑盒神经网络确实只能输出“选 A 比选 B 好 +5%”，但我们的系统天生具备 <strong>3 层有据可查的可解释教学武器</strong>（类似国际象棋 <em>Stockfish + 教练解说</em>）：
       </p>
       <ul>
-        <li><strong>① 战斗教学 · 7B 反事实推演对比：</strong>直接对比候选 A 与候选 B 在模拟器往后推演 2–3 回合后的真实物理差异（剩血差、敌伤差、击杀回合数、是否避开沙坑秒杀），告诉玩家“为什么先拍能力牌比当下贪防更好”；</li>
+        <li><strong>① 战斗教学 · It-02 反事实推演对比：</strong>直接对比候选 A 与候选 B 在模拟器往后推演 2–3 回合后的真实物理差异（剩血差、敌伤差、击杀回合数、是否避开沙坑秒杀），告诉玩家“为什么先拍能力牌比当下贪防更好”；</li>
         <li><strong>② 宏观构筑教学 · 留一法反事实归因（<code>0.15 ms × N</code>）：</strong>在 2 毫秒内测一遍“假装没有遗物 X / 假装卡组少 5 张 / 假装换个 Boss”，立刻量化出拉高这张牌评分的 Top-2 具体联动因素；</li>
-        <li><strong>③ 表达层 · 轻量 LLM 解说翻译官：</strong>绝不让 LLM 自己算打牌（LLM 算尖塔会胡说八道），只把 RL + 7B 算出的铁证 JSON 交给 LLM 翻译成自然语言教学点评——实现 <strong>100% 职业级棋力 + 100% 人类可读因果教学</strong>！</li>
+        <li><strong>③ 表达层 · 轻量 LLM 解说翻译官：</strong>绝不让 LLM 自己算打牌（LLM 算尖塔会胡说八道），只把 RL + It-02 算出的铁证 JSON 交给 LLM 翻译成自然语言教学点评——实现 <strong>100% 职业级棋力 + 100% 人类可读因果教学</strong>！</li>
       </ul>
       </div>
 
@@ -6207,7 +6247,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Why Avoid Leaky Abstractions (No Map Topology in Combat):</strong> Feeding map distance/campfire proximity into Combat blurs ownership — when a run fails, you can no longer tell whether to debug Macro or Combat.</li>
         <li><strong>Why Not Merge from Scratch (15× Timescale Gap):</strong> A 3-Act run has ~900 combat steps vs ~65 macro steps. From scratch, a bad card pick on Floor 10 is separated from a Floor 30 death by 400 combat steps ($\gamma=0.995^{400}\approx 0.13$), crushing macro credit assignment.</li>
         <li><strong>Clean 3-Stage Architecture Policy:</strong> ① Keep <strong>strict separation</strong> while fixing big bottlenecks (deck bloat, 0% Smithing, Act 2/3 Boss mastery) for 1-second debuggability; ② Apply <strong>Joint End-to-End Fine-Tuning</strong> only after both brains are strong enough to hit the co-adaptation ceiling; ③ Condition a single model across Ascensions (A0–A10) per character, but keep <strong>separate weights per character class</strong> (shared code, zero cross-class gradient interference).</li>
-        <li><strong>Explainable AI Coaching (Beyond Cold "+5% Win Rate"):</strong> Never let an LLM compute Spire plays. Instead, combine ① <strong>7B counterfactual rollout deltas</strong> (real HP/lethal/Sandpit differences 2–3 turns ahead), ② <strong>0.15 ms leave-one-out macro feature attribution</strong> (which specific relic/boss/deck-gap drove a card pick), and ③ a grounded <strong>LLM narrator</strong> that translates those verified simulation facts into crisp human coaching advice.</li>
+        <li><strong>Explainable AI Coaching (Beyond Cold "+5% Win Rate"):</strong> Never let an LLM compute Spire plays. Instead, combine ① <strong>It-02 counterfactual rollout deltas</strong> (real HP/lethal/Sandpit differences 2–3 turns ahead), ② <strong>0.15 ms leave-one-out macro feature attribution</strong> (which specific relic/boss/deck-gap drove a card pick), and ③ a grounded <strong>LLM narrator</strong> that translates those verified simulation facts into crisp human coaching advice.</li>
       </ul>
       </div>
       </section>
@@ -6252,7 +6292,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–2, 4–6 + 7A–7G 已完成 · Stage 3 实机暂缓",
+        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–7 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -6268,7 +6308,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage5", group: "build", label: "Stage 5 · 宏观 RL" },
           { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
           { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
-          { id: "stage7", group: "results", label: "Stage 7 · 优化实验室" },
+          { id: "stage7", group: "results", label: "持续优化 · 迭代" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
         ],
@@ -6325,7 +6365,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–2, 4–6 + 7A–7G Done · Stage 3 Deferred",
+        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–7 Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -6341,7 +6381,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage5", group: "build", label: "Stage 5 · Macro RL" },
           { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
           { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
-          { id: "stage7", group: "results", label: "Stage 7 · Opt Lab" },
+          { id: "stage7", group: "results", label: "Optimization · Iterations" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
         ],
@@ -6448,8 +6488,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         ...entries("results"),
         [en ? "en-s5-ch1" : "s5-ch1", en ? "Stage 5 · Act 1 clears, 35.7% → 77.1%" : "Stage 5 · 一幕通关率 35.7% → 77.1%"],
         [en ? "en-s6-ch1" : "s6-ch1", en ? "Stage 6 · 100-run baseline" : "Stage 6 · 三幕基线与阵亡分布"],
-        [en ? "en-s7a-pitfalls" : "s7a-pitfalls", en ? "7A · Training iterations" : "7A · 训练迭代与排错"],
-        [en ? "en-s7a-results" : "s7a-results", en ? "7A · Combat vs. full runs" : "7A · 单场胜率与整局通关率"],
+        [en ? "en-s7a-pitfalls" : "s7a-pitfalls", en ? "It-01 · Training iterations" : "It-01 · 训练迭代与排错"],
+        [en ? "en-s7a-results" : "s7a-results", en ? "It-01 · Combat vs. full runs" : "It-01 · 单场胜率与整局通关率"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
@@ -7015,11 +7055,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "三幕 Boss", title: "实验体（Test Subject）", desc: "第三幕荣耀多阶段 Boss：带「适者生存」多阶段复活机制，必须具备稳定续航与高爆发才能打穿。" },
         en: { cat: "Act 3 Boss", title: "Test Subject", desc: "Multi-phase Act 3 Glory final Boss featuring Adaptable revival phases requiring sustained scaling." } },
       "QUEEN_BOSS": { type: "game",
-        zh: { cat: "三幕 Boss", title: "女王（Queen）", desc: "第三幕荣耀终极 Boss 之一：高额伤害与护卫联动，是 7D 之后三幕攻坚的头号拦路虎之一。" },
+        zh: { cat: "三幕 Boss", title: "女王（Queen）", desc: "第三幕荣耀终极 Boss 之一：高额伤害与护卫联动，是 It-04 之后三幕攻坚的头号拦路虎之一。" },
         en: { cat: "Act 3 Boss", title: "Queen", desc: "Act 3 Glory final Boss combining heavy bursts and minion coordination." } },
       "OVICOPTER_NORMAL": { type: "game",
-        zh: { cat: "二幕敌人", title: "直飞产卵虫（Ovicopter）", desc: "第二幕巢穴召唤型普通怪：会不断产卵召唤新敌人（也是 7A 抓出 Rust 终局意图崩溃的功臣）。" },
-        en: { cat: "Act 2 Enemy", title: "Ovicopter", desc: "Act 2 Hive summoning enemy that spawns adds mid-fight (exposed our Stage 7A bridge terminal-intent bug)." } },
+        zh: { cat: "二幕敌人", title: "直飞产卵虫（Ovicopter）", desc: "第二幕巢穴召唤型普通怪：会不断产卵召唤新敌人（也是 It-01 抓出 Rust 终局意图崩溃的功臣）。" },
+        en: { cat: "Act 2 Enemy", title: "Ovicopter", desc: "Act 2 Hive summoning enemy that spawns adds mid-fight (exposed our Iteration 1 bridge terminal-intent bug)." } },
       "CUBEX_CONSTRUCT_NORMAL": { type: "game",
         zh: { cat: "一幕敌人", title: "方柱构装体（Cubex Construct）", desc: "第一幕密林普通怪：周期蓄力后爆发高伤，需提前规划护甲或抢杀。" },
         en: { cat: "Act 1 Enemy", title: "Cubex Construct", desc: "Act 1 Overgrowth enemy that cycles charge-up turns into heavy bursts." } },
