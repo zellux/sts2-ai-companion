@@ -1,0 +1,106 @@
+{
+  "protocol_version": "run-v4-zero-blindspot-cycle5",
+  "stage": "stage7e-cycle5-macro",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "acts": [
+    "OVERGROWTH",
+    "HIVE",
+    "GLORY"
+  ],
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "f34fcf16dc561692eb2eef207253150e1f9447d2b6c5a6bc3efca9d4c154cb11",
+  "tensor_spec": {
+    "state_dim": 264,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 24,
+    "max_potions": 3,
+    "max_actions": 48,
+    "action_feat_dim": 168
+  },
+  "input_names": [
+    "state_vec",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_relic_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/stage7e_macro/seed_0/best.pt",
+  "training_config": {
+    "stage": "stage7e-cycle5-macro",
+    "seed": 0,
+    "combat_pkg": "experiments/stage7e_combat_package",
+    "init_ckpt": "experiments/stage7d_macro/warmstart_seed_0/best.pt",
+    "total_timesteps": 120000,
+    "lr": 0.00012,
+    "ent_start": 0.025,
+    "ent_end": 0.006,
+    "state_hidden": 224,
+    "cand_hidden": 96
+  },
+  "dev_metrics": {
+    "name": "7e_macro_dev",
+    "n_runs": 60,
+    "target_acts": 3,
+    "character": "Ironclad",
+    "ascension": 0,
+    "clear_rate": 0.05,
+    "clears": 3,
+    "avg_total_floor": 32.45,
+    "boss_reach_rate": 0.8833333333333333,
+    "boss_conversion_rate": 0.05660377358490566,
+    "avg_hp_entering_boss": 70.86792452830188,
+    "avg_potions_entering_boss": 1.849056603773585,
+    "avg_potions_used_monster": 1.5833333333333333,
+    "avg_potions_used_elite_boss": 5.516666666666667,
+    "avg_final_hp_on_clear": 35.666666666666664,
+    "avg_deck_size": 23.65,
+    "avg_relics": 8.516666666666667,
+    "avg_elites": 1.3,
+    "avg_combat_decisions": 221.2,
+    "avg_macro_decisions": 395.1666666666667,
+    "truncation_rate": 0.11666666666666667,
+    "stopped_rate": 0.0,
+    "by_boss": {
+      "CEREMONIAL_BEAST_BOSS": {
+        "n_runs": 19,
+        "boss_reached": 17,
+        "clears": 2,
+        "clear_rate": 0.10526315789473684,
+        "boss_conversion_rate": 0.11764705882352941
+      },
+      "THE_KIN_BOSS": {
+        "n_runs": 17,
+        "boss_reached": 15,
+        "clears": 0,
+        "clear_rate": 0.0,
+        "boss_conversion_rate": 0.0
+      },
+      "VANTOM_BOSS": {
+        "n_runs": 24,
+        "boss_reached": 21,
+        "clears": 1,
+        "clear_rate": 0.041666666666666664,
+        "boss_conversion_rate": 0.047619047619047616
+      }
+    },
+    "elapsed_s": 16.695434082997963,
+    "act1_clear_rate": 0.7666666666666667,
+    "act2_clear_rate": 0.3333333333333333,
+    "victory_rate": 0.05
+  },
+  "onnx_parity": {
+    "n_snapshots": 80,
+    "max_prob_abs_diff": 1.4007091522216797e-06,
+    "max_value_abs_diff": 5.960464477539062e-07,
+    "top1_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.10608357843011618,
+    "ort_cpu_latency_ms_p95": 0.14365405077114696
+  }
+}

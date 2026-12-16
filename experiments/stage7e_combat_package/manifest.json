@@ -1,0 +1,86 @@
+{
+  "protocol_version": "stage7e-combat-v4",
+  "protocol_file": "contracts/stage7e_protocol.json",
+  "stage": "stage7e-zero-blindspot-combat-v4",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "act": "ALL_3_ACTS",
+  "num_relics": 305,
+  "num_powers": 125,
+  "num_cards": 178,
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "c457564781794cb184e821ceb8b91f5bbca23dc79fb71379babbf85fc7f5f255",
+  "tensor_spec": {
+    "global_dim": 157,
+    "max_enemies": 5,
+    "enemy_dim": 148,
+    "max_hand": 10,
+    "hand_feat_dim": 32,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 8,
+    "max_potions": 3,
+    "max_actions": 64,
+    "action_feat_dim": 57
+  },
+  "input_names": [
+    "global_feats",
+    "enemy_feats",
+    "enemy_mask",
+    "hand_card_ids",
+    "hand_feats",
+    "hand_mask",
+    "pile_counts",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/stage7e_combat/seed_1/last.pt",
+  "training_config": {
+    "stage": "stage7e-zero-blindspot-combat-v4",
+    "seed": 1,
+    "init_ckpt": "experiments/stage7d_combat/seed_1/best.pt",
+    "num_relics": 305,
+    "num_powers": 125,
+    "num_cards": 178,
+    "total_timesteps": 280000,
+    "lr": 5e-05,
+    "state_hidden": 256,
+    "cand_hidden": 96
+  },
+  "dev_metrics": {
+    "win_rate": 0.7541666666666667,
+    "avg_hp_loss_on_win": 23.29281767955801,
+    "by_act": {
+      "OVERGROWTH": {
+        "n": 60,
+        "win_rate": 0.9,
+        "avg_hp_loss_on_win": 21.01851851851852
+      },
+      "HIVE": {
+        "n": 100,
+        "win_rate": 0.75,
+        "avg_hp_loss_on_win": 23.32
+      },
+      "GLORY": {
+        "n": 80,
+        "win_rate": 0.65,
+        "avg_hp_loss_on_win": 25.615384615384617
+      }
+    }
+  },
+  "onnx_parity": {
+    "n_snapshots": 120,
+    "max_prob_abs_diff": 3.8743019104003906e-07,
+    "max_value_abs_diff": 6.556510925292969e-07,
+    "top1_match_rate": 1.0,
+    "top3_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.15289545990526676,
+    "ort_cpu_latency_ms_p95": 0.2095662639476359
+  }
+}

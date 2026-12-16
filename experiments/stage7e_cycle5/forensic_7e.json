@@ -1,0 +1,571 @@
+{
+  "combat_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7e_combat_package",
+  "macro_pkg": "/Users/zellux/projects/sts2-ai-companion/experiments/stage7e_macro_package",
+  "n_seeds": 100,
+  "funnel": {
+    "act1_clear": 0.72,
+    "act2_clear": 0.27,
+    "victory": 0.0,
+    "avg_floor": 32.50574712643678
+  },
+  "campfire": {
+    "total": 19509,
+    "smith": 19225,
+    "smith_rate": 0.9854426162284075,
+    "top_smithed": [
+      [
+        "Thunderclap",
+        55
+      ],
+      [
+        "Bash",
+        36
+      ],
+      [
+        "Anger",
+        33
+      ],
+      [
+        "TwinStrike",
+        19
+      ],
+      [
+        "FightMe",
+        17
+      ],
+      [
+        "Uppercut",
+        14
+      ],
+      [
+        "PrimalForce",
+        13
+      ],
+      [
+        "PommelStrike",
+        13
+      ],
+      [
+        "Dominate",
+        9
+      ],
+      [
+        "Mangle",
+        9
+      ],
+      [
+        "Conflagration",
+        9
+      ],
+      [
+        "Rampage",
+        6
+      ]
+    ]
+  },
+  "deck_discipline": {
+    "shop_removes": 180,
+    "card_pick_rate": 0.5501340482573727,
+    "top_removed": [
+      [
+        "StrikeIronclad",
+        184
+      ],
+      [
+        "Clumsy",
+        2
+      ]
+    ],
+    "act2_entry": {
+      "n": 72,
+      "deck": 17.958333333333332,
+      "upg": 2.4583333333333335,
+      "strikes": 3.638888888888889,
+      "defends": 4.083333333333333,
+      "powers": 0.5416666666666666,
+      "skills": 5.680555555555555,
+      "attacks": 11.472222222222221,
+      "relics": 4.375,
+      "hp": 39.09722222222222
+    },
+    "act3_entry": {
+      "n": 27,
+      "deck": 23.333333333333332,
+      "upg": 5.296296296296297,
+      "strikes": 2.5925925925925926,
+      "defends": 4.111111111111111,
+      "powers": 1.2962962962962963,
+      "skills": 6.592592592592593,
+      "attacks": 15.148148148148149,
+      "relics": 8.666666666666666,
+      "hp": 37.48148148148148
+    },
+    "act3_entry_energy": {
+      "3": 27
+    }
+  },
+  "boss_readiness": {
+    "act2_boss_deaths": 27,
+    "act2_boss_avg_hp_left_pct": 34.53282615816207,
+    "act3_boss_deaths": 9,
+    "act3_boss_avg_hp_left_pct": 50.47916666666667,
+    "act3_boss_avg_turns": 5.444444444444445,
+    "act3_death_floors": [
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        12,
+        3
+      ],
+      [
+        13,
+        7
+      ],
+      [
+        15,
+        9
+      ]
+    ],
+    "top_deaths_by_act": {
+      "act_1": [
+        [
+          "VANTOM_BOSS",
+          6
+        ],
+        [
+          "THE_KIN_BOSS",
+          4
+        ],
+        [
+          "BYRDONIS_ELITE",
+          1
+        ],
+        [
+          "CEREMONIAL_BEAST_BOSS",
+          1
+        ],
+        [
+          "RUBY_RAIDERS_NORMAL",
+          1
+        ],
+        [
+          "OVERGROWTH_CRAWLERS",
+          1
+        ]
+      ],
+      "act_2": [
+        [
+          "KAISER_CRAB_BOSS",
+          12
+        ],
+        [
+          "THE_INSATIABLE_BOSS",
+          9
+        ],
+        [
+          "KNOWLEDGE_DEMON_BOSS",
+          6
+        ],
+        [
+          "DECIMILLIPEDE_ELITE",
+          3
+        ],
+        [
+          "EXOSKELETONS_NORMAL",
+          3
+        ],
+        [
+          "SPINY_TOAD_NORMAL",
+          2
+        ]
+      ],
+      "act_3": [
+        [
+          "TEST_SUBJECT_BOSS",
+          5
+        ],
+        [
+          "SLIMED_BERSERKER_NORMAL",
+          4
+        ],
+        [
+          "AEONGLASS_BOSS",
+          3
+        ],
+        [
+          "OWL_MAGISTRATE_NORMAL",
+          3
+        ],
+        [
+          "AXEBOTS_NORMAL",
+          3
+        ],
+        [
+          "MECHA_KNIGHT_ELITE",
+          2
+        ]
+      ]
+    }
+  },
+  "vocab_blindspots": {
+    "unknown_relics_combat_count": 0,
+    "unknown_relics_macro_count": 0,
+    "unknown_relics_macro_top": [],
+    "unknown_powers_top": [
+      [
+        "RollingBoulder",
+        36
+      ],
+      [
+        "Fasten",
+        24
+      ],
+      [
+        "OneTwoPunch",
+        6
+      ],
+      [
+        "Gigantification",
+        4
+      ]
+    ],
+    "unknown_cards_top": [
+      [
+        "Peck",
+        311
+      ],
+      [
+        "Luminesce",
+        79
+      ],
+      [
+        "Dowsing",
+        53
+      ],
+      [
+        "Claw",
+        34
+      ],
+      [
+        "BadLuck",
+        26
+      ],
+      [
+        "Guilty",
+        24
+      ],
+      [
+        "Fisticuffs",
+        15
+      ],
+      [
+        "Abundance",
+        14
+      ],
+      [
+        "Whistle",
+        9
+      ],
+      [
+        "Enthralled",
+        7
+      ],
+      [
+        "SeekerStrike",
+        5
+      ],
+      [
+        "Fasten",
+        5
+      ],
+      [
+        "JackOfAllTrades",
+        5
+      ],
+      [
+        "Shockwave",
+        5
+      ],
+      [
+        "Jackpot",
+        4
+      ],
+      [
+        "Anointed",
+        1
+      ],
+      [
+        "Production",
+        1
+      ],
+      [
+        "Entropy",
+        1
+      ],
+      [
+        "RollingBoulder",
+        1
+      ]
+    ],
+    "ancient_offered_all": [
+      [
+        "ArcaneScroll",
+        15
+      ],
+      [
+        "DowsingRod",
+        15
+      ],
+      [
+        "Kaleidoscope",
+        15
+      ],
+      [
+        "LeafyPoultice",
+        14
+      ],
+      [
+        "ScrollBoxes",
+        14
+      ],
+      [
+        "NeowsTorment",
+        13
+      ],
+      [
+        "NeowsBones",
+        13
+      ],
+      [
+        "PaelsHorn",
+        12
+      ],
+      [
+        "WingedBoots",
+        12
+      ],
+      [
+        "BoomingConch",
+        12
+      ],
+      [
+        "PreciseScissors",
+        12
+      ],
+      [
+        "NeowsSacrifice",
+        11
+      ],
+      [
+        "FishingRod",
+        11
+      ],
+      [
+        "NutritiousSoup",
+        11
+      ],
+      [
+        "BiiigHug",
+        11
+      ],
+      [
+        "PhialHolster",
+        11
+      ],
+      [
+        "SealOfGold",
+        11
+      ],
+      [
+        "LostCoffer",
+        11
+      ],
+      [
+        "PaelsClaw",
+        10
+      ],
+      [
+        "NewLeaf",
+        10
+      ],
+      [
+        "GoldenPearl",
+        10
+      ],
+      [
+        "NeowsTalisman",
+        9
+      ],
+      [
+        "StoneHumidifier",
+        9
+      ],
+      [
+        "LargeCapsule",
+        9
+      ],
+      [
+        "SilkenTress",
+        9
+      ],
+      [
+        "TouchOfOrobas",
+        9
+      ],
+      [
+        "Pomander",
+        9
+      ],
+      [
+        "CursedPearl",
+        9
+      ],
+      [
+        "HeftyTablet",
+        9
+      ],
+      [
+        "ArchaicTooth",
+        9
+      ],
+      [
+        "LeadPaperweight",
+        9
+      ],
+      [
+        "YummyCookie",
+        8
+      ],
+      [
+        "PaelsBlood",
+        8
+      ],
+      [
+        "ToastyMittens",
+        8
+      ],
+      [
+        "DustyTome",
+        7
+      ],
+      [
+        "PaelsEye",
+        7
+      ],
+      [
+        "ElectricShrymp",
+        7
+      ],
+      [
+        "AlchemicalCoffer",
+        7
+      ],
+      [
+        "LavaRock",
+        6
+      ],
+      [
+        "SmallCapsule",
+        6
+      ],
+      [
+        "SeaGlass",
+        6
+      ],
+      [
+        "Storybook",
+        6
+      ],
+      [
+        "PrecariousShears",
+        6
+      ],
+      [
+        "NutritiousOyster",
+        6
+      ],
+      [
+        "VeryHotCocoa",
+        6
+      ],
+      [
+        "PhilosophersStone",
+        5
+      ],
+      [
+        "ToyBox",
+        5
+      ],
+      [
+        "Fiddle",
+        5
+      ],
+      [
+        "GlassEye",
+        5
+      ],
+      [
+        "SilverCrucible",
+        5
+      ],
+      [
+        "JeweledMask",
+        5
+      ],
+      [
+        "PaelsFlesh",
+        5
+      ],
+      [
+        "GoldenCompass",
+        5
+      ],
+      [
+        "PaelsLegion",
+        5
+      ],
+      [
+        "Glitter",
+        5
+      ],
+      [
+        "Astrolabe",
+        4
+      ],
+      [
+        "PreservedFog",
+        4
+      ],
+      [
+        "PumpkinCandle",
+        4
+      ],
+      [
+        "SneckoEye",
+        4
+      ],
+      [
+        "WhisperingEarring",
+        4
+      ]
+    ]
+  }
+}
