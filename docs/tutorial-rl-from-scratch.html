@@ -7226,6 +7226,30 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       "FlameBarrier": { type: "game",
         zh: { cat: "卡牌", title: "火焰屏障（Flame Barrier）", desc: "2 费罕见技能牌：获得 12 点格挡（升级后 16），本回合每被敌人攻击一次反弹 4 点伤害（升级后 6）。", tactic: "战术要点：面对多段攻击或高频 Boss（如无厌沙虫）兼具高额格挡与反伤爆发。" },
         en: { cat: "Card", title: "Flame Barrier", desc: "2-cost Uncommon Skill: gain 12 Block (16 upgraded); deal 4 (6) damage back whenever attacked this turn.", tactic: "Tactic: Huge defensive + counter-damage value against multi-hit enemies and Act 2 Bosses." } },
+      "Anger": { type: "game",
+        zh: { cat: "卡牌", title: "Anger（愤怒）", desc: "0 费普通攻击牌：造成 6 点伤害（升级后 8 点），并把一张复制品加入弃牌堆。", tactic: "前期白嫖伤害，但复制会稀释牌组；迭代 8 的干预实验发现中后期移除全部 Anger 反而让幕 2 Boss 胜率掉约 6%。" },
+        en: { cat: "Card", title: "Anger", desc: "0-cost Common Attack: deal 6 damage (8 upgraded) and add a copy of it to your discard pile.", tactic: "Free early damage, but the copies dilute the deck; It-08 interventions found removing all Anger lowered the Act 2 Boss win rate by about 6%." } },
+      "Barricade": { type: "game",
+        zh: { cat: "卡牌", title: "Barricade（壁垒）", desc: "3 费稀有能力牌（升级后 2 费）：你的格挡不会在回合开始时消失。", tactic: "需要大量格挡牌配合才有价值；迭代 8 的测试中直接塞进牌组对幕 2 Boss 反而是负收益。" },
+        en: { cat: "Card", title: "Barricade", desc: "3-cost Rare Power (2 upgraded): your Block is not removed at the start of your turn.", tactic: "Only pays off with heavy Block support; in It-08 tests adding it to the deck hurt Act 2 Boss win rate." } },
+      "Breakthrough": { type: "game",
+        zh: { cat: "卡牌", title: "突破（Breakthrough）", desc: "1 费普通攻击牌：失去 1 点生命，然后对所有敌人造成 9 点伤害（升级后 13 点）。", tactic: "性价比很高的群攻，对多敌人走廊战尤其好用。" },
+        en: { cat: "Card", title: "Breakthrough", desc: "1-cost Common Attack: lose 1 HP, then deal 9 damage (13 upgraded) to ALL enemies.", tactic: "Very efficient area damage, especially good in multi-enemy hallway fights." } },
+      "DemonForm": { type: "game",
+        zh: { cat: "卡牌", title: "恶魔形态（Demon Form）", desc: "3 费稀有能力牌：每回合开始时获得 3 点力量（升级后 4 点）。", tactic: "慢热核心：短的走廊战里打出它反而亏血，但长的 Boss 战收益巨大。迭代 8 实测在幕 2 Boss 加入它胜率 +15%，而 It-07 宏观模型此前从不拿它。" },
+        en: { cat: "Card", title: "Demon Form", desc: "3-cost Rare Power: at the start of each turn, gain 3 Strength (4 upgraded).", tactic: "Slow scaling engine: costs HP in short hallway fights but pays off hugely in long Boss fights. In It-08 it added +15% win rate at the Act 2 Boss, yet the It-07 macro model never picked it." } },
+      "FightMe": { type: "game",
+        zh: { cat: "卡牌", title: "与我一战！（Fight Me!）", desc: "2 费罕见攻击牌：造成 5 点伤害两次（升级后 6 点），自己获得 3 点力量（升级后 4 点），目标获得 1 点力量。", tactic: "伤害 + 永久力量的组合，代价是敌人也变强一点，适合能快速收尾的战斗。" },
+        en: { cat: "Card", title: "Fight Me!", desc: "2-cost Uncommon Attack: deal 5 damage twice (6 upgraded), gain 3 Strength (4 upgraded); the target gains 1 Strength.", tactic: "Damage plus permanent Strength, at the cost of buffing the enemy a little; best when you can finish the fight quickly." } },
+      "Thunderclap": { type: "game",
+        zh: { cat: "卡牌", title: "Thunderclap（雷霆一击）", desc: "1 费普通攻击牌：对所有敌人造成 4 点伤害（升级后 7 点）并施加 1 层易伤。", tactic: "低费群体易伤，给后续攻击放大伤害。" },
+        en: { cat: "Card", title: "Thunderclap", desc: "1-cost Common Attack: deal 4 damage (7 upgraded) and apply 1 Vulnerable to ALL enemies.", tactic: "Cheap area Vulnerable that amplifies every follow-up attack." } },
+      "TwinStrike": { type: "game",
+        zh: { cat: "卡牌", title: "Twin Strike（双重打击）", desc: "1 费普通攻击牌（打击类）：造成 5 点伤害两次（升级后 7 点）。", tactic: "多段伤害，吃力量加成翻倍。" },
+        en: { cat: "Card", title: "Twin Strike", desc: "1-cost Common Attack (Strike): deal 5 damage twice (7 upgraded).", tactic: "Two hits, so Strength bonuses count twice." } },
+      "Uppercut": { type: "game",
+        zh: { cat: "卡牌", title: "Uppercut（上勾拳）", desc: "2 费罕见攻击牌：造成 13 点伤害，并施加 1 层虚弱和 1 层易伤（升级后各 2 层）。", tactic: "一张牌同时削弱敌人攻击、放大自己伤害。" },
+        en: { cat: "Card", title: "Uppercut", desc: "2-cost Uncommon Attack: deal 13 damage, then apply 1 Weak and 1 Vulnerable (2 each upgraded).", tactic: "One card both softens the enemy's attacks and amplifies yours." } },
       "Juggernaut": { type: "game",
         zh: { cat: "卡牌", title: "势不可挡（Juggernaut）", desc: "2 费稀有能力牌：每当你获得格挡时，对随机一名敌人造成 5 点伤害（升级后 7 点）。", tactic: "战术要点：单步策略容易低估其慢热价值，但叠加两张后配合格挡牌能几回合融化 300+ 血 Boss！" },
         en: { cat: "Card", title: "Juggernaut", desc: "2-cost Rare Power: whenever you gain Block, deal 5 (7 upgraded) damage to a random enemy.", tactic: "Tactic: Single-step policies undervalue slow setup turns, while multi-turn search spots double-Juggernaut kills." } },
@@ -7525,9 +7549,30 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       ["Slippery", "Slippery"],
       ["Paper Phrog", "PaperPhrog"],
     ];
+    // Auto-link every game entry by its English title, CamelCase-spaced key and Chinese title (>=3 chars).
+    const PLAIN_SKIP = new Set(["Strength", "Weak", "Frail", "Minion", "Plating", "Adaptable", "Reattach", "Inflame", "Bash", "Strike", "Defend", "Rampage", "Slimed", "Dazed"]);
+    const plainSeen = new Set(PLAIN_TERM_MAP.map(([k]) => k));
+    Object.entries(GLOSSARY).forEach(([key, g]) => {
+      if (g.type !== "game" || PLAIN_SKIP.has(key) || key.includes(":") || key === "card_preview") return;
+      const enTitle = (g.en && g.en.title || "").split(/[（(/]/)[0].trim();
+      const zhParts = (g.zh && g.zh.title || "").split(/[（）()]/).map((s) => s.trim()).filter(Boolean);
+      const keyForms = key.includes("_") ? [] : [key, key.replace(/([a-z])([A-Z])/g, "$1 $2")];
+      const forms = [...keyForms, enTitle, ...zhParts];
+      forms.forEach((f) => {
+        if (!f || plainSeen.has(f) || PLAIN_SKIP.has(f)) return;
+        const isZh = /[\u4e00-\u9fff]/.test(f);
+        if (isZh ? f.length < 3 : f.length < 4) return;
+        plainSeen.add(f);
+        PLAIN_TERM_MAP.push([f, key]);
+      });
+    });
+    PLAIN_TERM_MAP.sort((a, b) => b[0].length - a[0].length);
     const SKIP_TAGS = new Set(["PRE", "CODE", "H1", "H2", "H3", "H4", "A", "BUTTON", "SVG", "SCRIPT", "STYLE"]);
     const termRegex = new RegExp(
-      "(" + PLAIN_TERM_MAP.map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")",
+      "(" + PLAIN_TERM_MAP.map(([k]) => {
+        const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return /^[A-Za-z]/.test(k) ? "(?<![A-Za-z_])" + esc + "(?![a-z_])" : esc;
+      }).join("|") + ")",
       "g"
     );
     const plainLookup = Object.fromEntries(PLAIN_TERM_MAP);
