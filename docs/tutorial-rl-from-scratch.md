@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–2, 4–6 + 7A–7D · Stage 3 Deferred)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–2, 4–6 + Flywheel Cycles 1–5 [7A–7E] · Stage 3 Deferred)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -19,17 +19,19 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Stage 7 · Optimization Lab** | **Active (7A–7D ✓)** | 🏆 **First pure-RL 0-search Victory + 45% Act 2 (`9×`) & `4/100` Victories (7D)** | Split into focused sub-areas (**7A / 7B / 7C / 7D**), each evaluated apples-to-apples on the locked 100 blind 3-Act seeds. | Fix concrete gameplay weaknesses one by one and measure exact Δ gain per optimization (see table below). |
+| **Stage 7 · Optimization Flywheel** | **Active (Cycles 1–5 ✓)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat** | Switched to an iterative **Diagnose (`diagnose.py`) → Fix & Train → Verify** flywheel across locked 300 Single Combat + 100 Full Run suites. | Each cycle diagnoses the #1 forensic bottleneck, performs a surgical Net2Wider upgrade, and verifies the cure quantitatively (Cycles 1–5 = 7A–7E below). |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Stage 7 Optimization Sub-Areas (7A / 7B / 7C / 7D)
+### Stage 7 Optimization Flywheel (Diagnose → Fix → Verify · Cycles 1–5)
 
-| Sub-Area | Status | Milestone | Player Lens: What Gap Does It Fix? | Current Measured Result |
+| Cycle | Status | Milestone | Diagnosed Bottleneck → Surgical Fix | Measured Result |
 | --- | --- | --- | --- | --- |
-| **7A · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Single Combat (Act 2 preset deck) **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; Full Run Act 2 stayed **5%–8%**, exposing deeper deck & vocabulary walls. |
-| **7B · Multi-Turn Lookahead Search** | **Done ✓** | 🏆 **First full-RL 3-Act Victory (`1/100`) & 3× Act 2 clear** | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard turns (`Combat::determinize`). | Single Combat (300 fights) **74.7% → 81.3% (+6.7%; Act 3 +10.0%)**; Full Run (100 runs) **first full-RL 3-Act Victory (1/100 across 2 configs) + tripled Act 2 clear (5% → 15%, +10.0%)** at **52.7 ms** P95 latency. |
-| **7C · `?` Event & Boss Power Semantics** | **Done ✓** | 🏆 **Pure-RL Act 2 clear 3.4× (`5%→17%`), stacked w/ 7B `29%` (5.8×) & `2/100` Victories; cured 100% blind Button-0 event collapse** | Give the AI "glasses" to actually read `?` event options (`event_id` + option hashes + 12 semantic flags) and Act 2/3 Boss mechanics (`103` powers + `137` cards via Net2Wider zero-loss transfer). | Full Run: Pure 7C **`A1 88% / A2 17% (+12% CI [+4%,+21%])`**; stacked w/ 7B Search **`A1 93% / A2 29% (+24% CI [+15%,+34%]) / Vic 2%` (`48.2 ms` P95)**; Single Combat w/ 7B Deep **`81.7%`**. |
-| **7D · Late-Game Deck Discipline & Boss Mastery** | **Done ✓** | 🏆 **First pure-neural (0-search) 3-Act Victory + `45%` Act 2 (`9×`) & `4/100` Victories + Smith `0%→37.7%`** | Fix the 7C X-ray walls (`0/534` Smiths, `4/100` Shop Removals, `33`-card bloat, 51%+ Boss deaths) via `DeckQualityMacroEncoder` (`effective_heal` / `wasted_heal` / bloat features) + Boss-focused Combat v3 harvested from 868 real 7C Act 2/3 starts. | Single Combat + 7B Deep **`84.0%`** (`Act 2/3 Bosses 38.3%`); Full Run Pure **`A2 21%–24%` & `1/100` 0-search Victory**; w/ 7B Search **`A2 40%–45% (9×)` & `4/100` Victories** (`Flr 36.13`, `48.1 ms` P95). |
+| **Cycle 1 (7A) · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Unseen Act 2/3 fights + Ovicopter panic → fixed Rust bridge + Critic Warmup + 356 real harvested Act 2/3 starts. | Single Combat Act 2 **70.0% → 75.0% (+5.0%)**, Act 1 held **89.0%**; exposed deeper power-vocab & deck walls. |
+| **Cycle 2 (7B) · Multi-Turn Lookahead Search** | **Done ✓** | 🏆 **First full-RL 3-Act Victory (`1/100`) & 3× Act 2 clear** | Single-step intuition misjudged slow Powers & Boss turns → fair `Combat::determinize()` Act-Adaptive search (`52.7 ms` P95). | Single Combat **74.7% → 81.3%** (`Act 3 +10%`); Full Run **tripled Act 2 (5% → 15%)** + first full-RL Victory (`1/100`). |
+| **Cycle 3 (7C) · `?` Events & Boss Powers** | **Done ✓** | 🏆 **Pure-RL Act 2 `3.4×` (`5%→17%`), w/ 7B `29%` (`5.8×`) & `2/100` Victories** | 502/502 blind Button-0 `?` event collapse + 64 invisible Boss powers → 103-power Combat v2 + `SemanticThreeActMacroEncoder`. | Full Run Pure **`A1 88% / A2 17%`**; w/ 7B **`A1 93% / A2 29% / Vic 2%`** (`48.2 ms` P95); cured 100% Button-0 event collapse. |
+| **Cycle 4 (7D) · Deck Discipline & Boss Mastery** | **Done ✓** | 🏆 **First pure-neural (0-search) 3-Act Victory + `45%` Act 2 (`9×`) & `4/100` Victories** | `0/534` campfire Smiths, `4/100` Shop Removals, `33`-card bloat → `DeckQualityMacroEncoder` (`effective_heal/wasted_heal`) + Boss-focused Combat v3. | Smith **`0% → 37.7%`**, ShopRemove **`4 → 197 (49×)`**, Single Combat **`84.0%`**, Full Run **`A2 45% (9×) / Vic 4%`**. |
+| **Cycle 5 (7E) · Zero-Blindspot Relics & Strike/Defend Precision** | **Done ✓** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (95% CI `[+2%, +11%]`!) · 85.0% Single Combat · 0 Unknown Relics** | `diagnose.py` caught `106` unknown Ancient/Boss relics + `199/205` removals deleting `Defend` (0 Strikes!) → 305-relic full vocab + Strike-vs-Defend precision. | Single Combat Pure **`78.0% (+3.3%)`** / Deep **`85.0%`** (`B23 41.7%`); Full Run **`A2 47%–50% (10×) / Vic 6%`** (`47.4 ms`); unknown relics **`106 → 0`**, removals **`184 Strikes / 0 Defends`**! |
+| **Cycle 6 (Next) · Fix Campfire Loop & Low-HP Healing** | Queued | — | `diagnose.py` caught a `SMITH -> cancel_select` reward-hacking loop (`98.5%` Smith, dropping A1 `85% → 72%`). | Target: restore A1 `90%+`, push Act 2 `≥ 60%` & 3-Act Victory `≥ 10%–15%`. |
 
 ---
 
@@ -238,7 +240,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 2. **Debugging Checklist**: Ignore raw `pg_loss` magnitude; watch `dev` win rate, `explained_var`, `approx_kl` (`0.0005–0.02`), and `entropy`. Real bugs solved include Stage 1 `ev` drop at 100% win saturation, SB3 `predict` thread-safety crash, and Stage 7A's `Ovicopter` terminal intent panic & v1 catastrophic forgetting.
 3. **Seed Hygiene**: Disjoint `train` / `dev` / `test` / `unseen_encounters` splits with frozen loadouts on `test` for paired bootstrap CIs.
 4. **Online Inference Optimization**: Strip PyTorch/GPU via ONNX, pin single-threaded CPU ORT (`intra_op=1, inter_op=1`), run 10 warmup passes, enforce `snapshot_id` staleness clearing & fail-safe pauses on overflow/unknown versions, and gate every release with 120-snapshot parity checks.
-5. **Dual-Brain Architecture & Clean Boundaries**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Reserve joint end-to-end fine-tuning for once individual bottlenecks are solved, and split weights per character class while conditioning across Ascensions (A0–A10).
+5. **Dual-Brain Architecture, Relic Learning & Explainable Coaching**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Relics are learned via shared `nn.Embedding(305, 24)` + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit semantic tags like `+1 Max Energy` for rare relics). For future in-game coaching explainability, pair grounded evidence from 7B counterfactual rollouts + 0.15 ms leave-one-out macro feature attribution with an LLM narrator (never letting the LLM compute plays itself).
 
 ---
 
@@ -413,3 +415,32 @@ Even though `SMITH` is *theoretically* learnable from long-horizon returns, thre
 - **Dual ONNX Export Parity**:
   - Combat v3 (`experiments/stage7d_combat_package/model.onnx`): `1.46 MB`, `120/120` Top-3 `100.0%`, **`0.212 ms`** CPU P95.
   - Deck-Discipline Macro (`experiments/stage7d_macro_package/model.onnx`): `973 KB`, `80/80` Top-1 `100.0%`, **`0.154 ms`** CPU P95.
+
+---
+
+# Cycle 5 (Stage 7E) · Zero-Blindspot 305-Relic Vocab & Strike-vs-Defend Precision
+
+## 1. Automated Forensic Diagnosis (`diagnose.py`) → Two Surgical Fixes
+Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](../python/sts2_rl/stage7_opt/diagnose.py) on Stage 7D exposed two striking hidden bugs:
+1. **106 Unknown Relics (Macro) & 58 Unknown Relics (Combat)**: 17 of 18 common Ancient/Energy Boss relics (`PhilosophersStone`, `PaelsFlesh`, `PumpkinCandle`, `WhisperingEarring`, `RunicPyramid`, `SneckoEye`, etc.) mapped to `__UNKNOWN__`.
+2. **97.1% Wrong-Card Removal & Smithing**: Because `DefendIronclad` sorted alphabetically ahead of `StrikeIronclad`, 7D deleted **`199/205` `DefendIronclad` and `0` `StrikeIronclad`** — and Smithed `DefendIronclad` #1 (`58×`), leaving Act 3 decks with `5.00` Strikes and only `1.65` Defends!
+
+### Surgical Upgrades (`protocol_7e.py`, `train_7e_combat.py`, `train_7e_macro.py`)
+- Expanded vocabulary to **ALL `305` STS2 Relics + `125` Powers + `178` Cards** (`contracts/stage7e_protocol.json`), transferring both Combat (`max_diff = 2.38e-7`) and Macro (`max_diff = 1.43e-6`) via exact zero-loss Net2Wider.
+- Added explicit `+1 Max Energy` & bonus-energy relic flags plus strict `Strike` removal vs `Defend` protection & non-starter core Smithing signals.
+
+## 2. Benchmarks & Forensic Verification ([`experiments/stage7e_cycle5/summary.md`](../experiments/stage7e_cycle5/summary.md))
+- **Single Combat (300 fights)**:
+  - **Cycle 5 Combat v4 Pure (0 search)**: **`78.0% (+3.3% vs 7D!)`** (`A1 93.0% / A2 76.0% / A3 65.0%`).
+  - **Cycle 5 Combat v4 + 7B Deep Search**: **`85.0%` (`255/300` — ALL-TIME RECORD!)** (`A1 96.0% / A2 88.0% / A3 71.0%`, **Act 2/3 Bosses `41.7%`**, HP loss **`18.9`**).
+- **Full Run (100 blind 3-Act seeds)**:
+  - `7D Combat v3 + Cycle 5 Macro (Pure, 0 search)`: `A2 29% (5.8×)` + **`1/100` pure-neural Victory** (`S6TST16`).
+  - **`Cycle 5 Full + 7B Act-Adaptive (47.4 ms P95)`**: **`A2 47% (9.4×)`** · **`3-Act Victory 6% (6/100, +6.0% CI [+2.0%, +11.0%])`** (`S6TST2, 16, 21, 39, 92, 93`) · Avg Relics **`9.0`**.
+  - **`7C Combat v2 + Cycle 5 Macro + 7B Act-Adaptive (47.4 ms P95)`**: **`A2 50% (10.0× Stage 6!)`** · **`3-Act Victory 5% (5/100)`**.
+- **Forensic Verification (`diagnose.py`)**:
+  - Unknown Relics: `106 / 58` → **`0 / 0`**!
+  - Top Removed: `199 Defend / 0 Strike` → **`184 StrikeIronclad / 2 Clumsy / 0 Defend`**!
+  - Top Smithed: `#1 Defend (58×)` → **`Thunderclap (55), Bash (36), Anger (33), TwinStrike (19), FightMe (17), Uppercut (14)`**!
+  - Act 3 Entry: `strikes 5.00 → 2.59`, `defends 1.65 → 4.11`, `upg 4.8 → 5.3`!
+- **Next Cycle 6 Target Caught Immediately by `diagnose.py`**: `SMITH` (`+0.06`) + `cancel_select` (`-0.03`) created a positive-sum reward-hacking loop (`19,225` Smith clicks = `98.5%` Smith, refusing to heal at low HP and dropping Act 1 clear `85% → 72%`). Fixing that loophole to reward confirmed upgrades only + restoring low-HP campfire healing is queued immediately for **Cycle 6**!
+- **Dual ONNX Parity**: Combat v4 (`1.50 MB`, `120/120` Top-3, **`0.210 ms`** P95) + Cycle 5 Macro (`1.06 MB`, `80/80` Top-1, **`0.144 ms`** P95).
