@@ -1,0 +1,56 @@
+"""One Transformer and two heads for all decisions in a full run."""
+from __future__ import annotations
+
+import torch
+from torch import nn
+from torch.distributions import Categorical
+
+from .observation import RunEncoder, TokenBatch
+
+
+class RunTransformer(nn.Module):
+    def __init__(self, encoder: RunEncoder, width: int = 320, layers: int = 8, heads: int = 8):
+        super().__init__()
+        self.groups = encoder.groups
+        embedding_dim = 64
+        self.embeddings = nn.ModuleDict({
+            name: nn.Embedding(size, embedding_dim, padding_idx=0)
+            for name, size in encoder.vocab_sizes.items()
+        })
+        self.projections = nn.ModuleDict({
+            name: nn.Linear(feature_dim + len(vocab) * embedding_dim, width)
+            for name, (feature_dim, vocab) in self.groups.items()
+        })
+        self.token_types = nn.Parameter(torch.empty(len(self.groups), width))
+        nn.init.normal_(self.token_types, std=0.02)
+        self.blocks = nn.ModuleList([
+            nn.TransformerEncoderLayer(width, heads, dim_feedforward=4 * width,
+                                       dropout=0.0, activation="gelu", batch_first=True,
+                                       norm_first=True)
+            for _ in range(layers)
+        ])
+        self.norm = nn.LayerNorm(width)
+        self.policy_head = nn.Linear(width, 1)
+        self.value_head = nn.Linear(width, 1)
+
+    def forward(self, batch: dict[str, TokenBatch]) -> tuple[Categorical, torch.Tensor]:
+        tokens = []
+        masks = []
+        for i, (name, (_, vocab)) in enumerate(self.groups.items()):
+            group = batch[name]
+            components = [group.features]
+            components.extend(self.embeddings[v](ids) for v, ids in zip(vocab, group.ids, strict=True))
+            tokens.append(self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i])
+            masks.append(group.mask)
+        sequence = torch.cat(tokens, dim=1)
+        padding = ~torch.cat(masks, dim=1)
+        for block in self.blocks:
+            sequence = block(sequence, src_key_padding_mask=padding)
+        sequence = self.norm(sequence)
+
+        action_mask = batch["action"].mask
+        candidates = sequence[:, -action_mask.shape[1]:]
+        logits = self.policy_head(candidates).squeeze(-1).float()
+        policy = Categorical(logits=logits.masked_fill(~action_mask, -torch.inf))
+        value = self.value_head(sequence[:, 0]).squeeze(-1).float().sigmoid()
+        return policy, value

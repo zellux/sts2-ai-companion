@@ -1,0 +1,102 @@
+from collections import Counter
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+import torch
+
+from . import checkpoint
+from .env import Transition
+from .learning import Choice, Episode, TrainingBatch, episode_returns, update
+from .model import RunTransformer
+from .observation import RunEncoder, collate
+from .test_env import combat_state, run_state
+
+
+class LearningTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(1)
+        cls.device = torch.device(os.environ.get("STS2_TERMINAL_TEST_DEVICE", "cpu"))
+        cls.encoder = RunEncoder()
+
+    def setUp(self):
+        torch.manual_seed(7)
+        self.model = RunTransformer(self.encoder, width=32, layers=2, heads=4).to(self.device)
+        self.combat = self.encoder.encode(combat_state())
+        self.macro = self.encoder.encode(run_state("rest_site", [
+            {"type": "rest_option", "kind": "HEAL"}, {"type": "rest_option", "kind": "SMITH"},
+        ]))
+
+    def test_mask_padding_and_mixed_forward(self):
+        with torch.no_grad():
+            policy, value = self.model(collate([self.combat, self.macro], self.device))
+            alone, alone_value = self.model(collate([self.combat], self.device))
+            self.assertEqual(policy.probs[0, 1].item(), 0)
+            self.assertEqual(policy.probs[0, 0].item(), 1)
+            self.assertTrue(torch.isfinite(policy.entropy()).all())
+            self.assertTrue((policy.sample((256,))[:, 0] == 0).all())
+            torch.testing.assert_close(policy.probs[0, :1], alone.probs[0])
+            torch.testing.assert_close(value[0], alone_value[0])
+
+    def make_episode(self, phase: str, *, bootstrap: float | None = None) -> Episode:
+        obs = [self.macro, self.combat, self.macro]
+        with torch.no_grad():
+            policy, value = self.model(collate(obs, self.device))
+            actions = torch.tensor([0, 0, 1], device=self.device)
+            choices = [Choice(*row) for row in zip(actions.tolist(), policy.log_prob(actions).tolist(), value.tolist())]
+        terminated = phase in ("victory", "game_over")
+        truncation = None if terminated else ("step_limit" if bootstrap is not None else "stopped")
+        reward = float(phase == "victory")
+        end = Transition(run_state(phase), reward, terminated, truncation)
+        return Episode("S6TR0", end, obs, choices, [0.0, 0.0, reward],
+                       Counter({"rest_site": 2, "combat": 1}), 1, bootstrap)
+
+    def test_returns_span_combat_and_bootstrap_only_live_truncations(self):
+        victory = self.make_episode("victory")
+        loss = self.make_episode("game_over")
+        cap = self.make_episode("map", bootstrap=0.375)
+        stopped = self.make_episode("stopped")
+        np.testing.assert_array_equal(episode_returns(victory), [1, 1, 1])
+        np.testing.assert_array_equal(episode_returns(loss), [0, 0, 0])
+        np.testing.assert_array_equal(episode_returns(cap), [0.375] * 3)
+        self.assertIsNone(episode_returns(stopped))
+        ppo = TrainingBatch.build([victory, loss, cap, stopped], ppo=True)
+        self.assertEqual(ppo.returns, [1] * 3 + [0] * 3 + [0.375] * 3)
+        bc = TrainingBatch.build([victory, stopped], ppo=False)
+        self.assertEqual(bc.value_known, [True] * 3 + [False] * 3)
+
+    def test_bc_and_ppo_update_both_heads_and_shared_transformer_then_resume(self):
+        optimizer = torch.optim.AdamW(self.model.parameters(), lr=1e-4)
+        for ppo in (False, True):
+            episodes = [self.make_episode("victory"), self.make_episode("game_over")]
+            data = TrainingBatch.build(episodes, ppo=ppo)
+            stats = update(self.model, optimizer, data, self.device, batch_size=6, epochs=1, ppo=ppo)
+            self.assertGreater(stats["grad_norm"], 0)
+            for name in ("policy", "value", "transformer"):
+                self.assertGreater(stats[f"{name}_weight_change_max"], 0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "checkpoint.pt"
+            settings = {"max_steps": 2500}
+            checkpoint.save(path, self.model, optimizer, self.device, next_seed=10004,
+                            updates=1, settings=settings)
+            torch.rand(4, device="cpu")
+            expected_draw = torch.rand(4, device=self.device)
+
+            resumed = RunTransformer(self.encoder, width=32, layers=2, heads=4).to(self.device)
+            resumed_optimizer = torch.optim.AdamW(resumed.parameters())
+            cursor = checkpoint.load(path, resumed, resumed_optimizer, self.device)
+            self.assertEqual(cursor, (10004, 1, settings))
+            torch.rand(4, device="cpu")
+            torch.testing.assert_close(torch.rand(4, device=self.device), expected_draw, rtol=0, atol=0)
+
+            data = TrainingBatch.build([self.make_episode("victory")], ppo=True)
+            rng = torch.get_rng_state()
+            update(self.model, optimizer, data, self.device, batch_size=2, epochs=1, ppo=True)
+            torch.set_rng_state(rng)
+            update(resumed, resumed_optimizer, data, self.device, batch_size=2, epochs=1, ppo=True)
+            for actual, expected in zip(resumed.parameters(), self.model.parameters(), strict=True):
+                torch.testing.assert_close(actual, expected, rtol=0, atol=0)
