@@ -97,6 +97,27 @@ CATEGORY_POOLS = {
                      "Taunt", "TrueGrit", "Rage", "Stoke"],
 }
 
+def all_card_arms() -> list[str]:
+    """add_<card> for every Attack/Skill/Power in the combat vocab (no basics, curses, statuses)."""
+    import os
+    import re
+    from ..protocol import ROOT as _ROOT
+    from ..stage4.combat_policies import Stage2OnnxCombatPolicy as _P
+    d = _ROOT / "third_party" / "spireborn" / "crates" / "sts2-core" / "src" / "content" / "cards"
+    vocab = _P(package_dir=IT07_COMBAT).protocol.card_to_idx
+    arms = []
+    for k in sorted(vocab):
+        if k.startswith("__") or k in BASIC or k == "MadScience":
+            continue
+        f = d / (re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower() + ".rs")
+        if not os.path.exists(f):
+            continue
+        m = re.search(r"CardType::(\w+)", f.read_text())
+        if m and m.group(1) in ("Attack", "Skill", "Power"):
+            arms.append(f"add_{k}")
+    return arms
+
+
 DECK_ARMS = ["base", "add_random_power", "add_random_attack", "add_random_skill",
              "add_Inflame", "add_DemonForm", "add_FeelNoPain", "add_Barricade", "add_Impervious",
              "add_FlameBarrier", "add_ShrugItOff", "add_BattleTrance", "add_Offering", "add_Bludgeon",
@@ -125,11 +146,18 @@ def run(cases, arms, reps, workers, combat_pkg):
     def worker(chunk):
         pol = Stage2OnnxCombatPolicy(package_dir=combat_pkg, conserve_potions=True)
         out = []
-        with Combat() as eng:
-            for i, a, r in chunk:
-                c = intervene(cases[i], a, random.Random(31337 * i + 7))
+        eng = Combat()
+        for i, a, r in chunk:
+            c = intervene(cases[i], a, random.Random(31337 * i + 7))
+            try:
                 won, hp = play(pol, c, seed=500009 + 7919 * i + r, eng=eng)
-                out.append((i, a, r, won, hp))
+            except Exception as exc:  # engine rejects a card/state: drop this (case, arm) pair
+                out.append((i, a, r, None, repr(exc)[:200]))
+                eng.__exit__(None, None, None)
+                eng = Combat()
+                continue
+            out.append((i, a, r, won, hp))
+        eng.__exit__(None, None, None)
         return out
 
     res = []
@@ -141,8 +169,12 @@ def run(cases, arms, reps, workers, combat_pkg):
 
 def summarize(cases, res, arms, reps):
     win = defaultdict(lambda: np.zeros(len(cases)))
+    bad = defaultdict(lambda: np.zeros(len(cases), dtype=bool))
     for i, a, r, won, _ in res:
-        win[a][i] += won / reps
+        if won is None:
+            bad[a][i] = True
+        else:
+            win[a][i] += won / reps
     groups = {"ALL": list(range(len(cases)))}
     for i, c in enumerate(cases):
         groups.setdefault(c["act"], []).append(i)
@@ -154,8 +186,13 @@ def summarize(cases, res, arms, reps):
         for a in arms:
             if a == "base":
                 continue
-            ci = _paired_ci(win[a][idx] - win["base"][idx])
-            row[a] = {"win": float(win[a][idx].mean()), "delta": ci["mean"], "ci": [ci["ci95_low"], ci["ci95_high"]]}
+            ok = idx[~bad[a][idx] & ~bad["base"][idx]]
+            if len(ok) == 0:
+                row[a] = {"win": None, "delta": float("nan"), "ci": [float("nan"), float("nan")], "errors": int(len(idx))}
+                continue
+            ci = _paired_ci(win[a][ok] - win["base"][ok])
+            row[a] = {"win": float(win[a][ok].mean()), "delta": ci["mean"], "ci": [ci["ci95_low"], ci["ci95_high"]],
+                      "errors": int(len(idx) - len(ok))}
         out[g] = row
     return out
 
@@ -167,15 +204,24 @@ def main() -> None:
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--set", choices=["resource", "deck"], default="resource")
+    ap.add_argument("--set", choices=["resource", "deck", "allcards"], default="resource")
+    ap.add_argument("--max-per-act", type=int, default=0, help="cap Boss starts per act (first N)")
     ap.add_argument("--act", choices=["HIVE", "GLORY"], default=None)
     ap.add_argument("--arms", nargs="+", default=None, help="subset of arms (base is always included)")
     a = ap.parse_args()
-    arms = ARMS if a.set == "resource" else DECK_ARMS
+    arms = {"resource": ARMS, "deck": DECK_ARMS}.get(a.set) or ["base"] + all_card_arms()
     if a.arms:
         arms = ["base"] + [x for x in a.arms if x != "base"]
     cases = [x for x in json.loads(a.cases.read_text())["hard"]
              if x["room"] == "Boss" and (a.act is None or x["act"] == a.act)]
+    if a.max_per_act:
+        per: dict[str, int] = defaultdict(int)
+        kept = []
+        for x in cases:
+            if per[x["act"]] < a.max_per_act:
+                per[x["act"]] += 1
+                kept.append(x)
+        cases = kept
     res = run(cases, arms, a.reps, a.workers, a.combat_pkg)
     summ = summarize(cases, res, arms, a.reps)
     for g, row in summ.items():

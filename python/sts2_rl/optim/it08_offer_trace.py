@@ -5,7 +5,8 @@ from combat import Combat
 from sts2_rl.protocol import ROOT
 from sts2_rl.stage4.combat_policies import Stage2OnnxCombatPolicy
 from sts2_rl.stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
-WATCH={'DemonForm','Inflame','Impervious','BattleTrance','Barricade','FeelNoPain','Anger'}
+import sys
+WATCH=None  # None = every card
 def w(chunk):
     cp=Stage2OnnxCombatPolicy(package_dir=ROOT/'experiments/stage7g_combat_package',conserve_potions=True)
     mp=Cycle5OnnxMacroPolicy(ROOT/'experiments/stage7g_macro_package'); ev=[]; ex=None
@@ -24,15 +25,16 @@ def w(chunk):
                 i=mp.act(st)
                 for j,a in enumerate(acts):
                     k=(a.get('card') or {}).get('kind') if a.get('type') in ('pick_card','buy_card') else None
-                    if k in WATCH:
+                    if k and (WATCH is None or k in WATCH):
                         ev.append(dict(floor=int(st['total_floor']),price=a.get('price'),gold=st.get('gold'),seed=s,act=int(st['act_index']),phase=ph,type=a.get('type'),kind=k,taken=(j==i),chosen=(acts[i].get('type'),acts[i].get('kind')),n_opts=len(acts),deck=len(st.get('deck',[]))))
                         if ex is None and k=='DemonForm': ex=[{kk:vv for kk,vv in x.items() if kk in('type','kind','price','upgraded')} for x in acts]
                 st=eng.run_step(i)
     return ev,ex
-seeds=[f'S8DEV{i}' for i in range(400)]; ev=[]; exs=[]
+N=int(sys.argv[1]) if len(sys.argv)>1 else 400
+seeds=[f'S8DEV{i}' for i in range(N)]; ev=[]; exs=[]
 with ThreadPoolExecutor(14) as p:
     for e,x in p.map(w,[seeds[k::14] for k in range(14)]): ev+=e; exs.append(x)
-json.dump(ev,open(ROOT/'experiments/it08_diag/offer_trace_it07.json','w'))
+json.dump(ev,open(ROOT/f'experiments/it08_diag/offer_trace_it07_all_{N}.json','w'))
 # one row per (run, floor, card offer): taken if picked at any decision on that screen
 scr=collections.defaultdict(bool)
 for e in ev: scr[(e['seed'],e['floor'],e['type'],e['kind'])] |= e['taken']
