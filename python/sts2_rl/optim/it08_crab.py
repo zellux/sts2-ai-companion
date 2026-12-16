@@ -40,7 +40,7 @@ IT07_MACRO = ROOT / "experiments" / "stage7g_macro_package"
 
 
 def harvest(prefix: str, n_runs: int, workers: int = 14, combat_pkg: Path = IT07_COMBAT,
-            macro_pkg: Path = IT07_MACRO) -> dict[str, list[dict[str, Any]]]:
+            macro_pkg: Path = IT07_MACRO, include_act1: bool = False) -> dict[str, list[dict[str, Any]]]:
     """Act 2/3 combat starts from real runs. Returns {"normal", "hard", "crab"} lists."""
     seeds = [f"{prefix}{i}" for i in range(n_runs)]
     buckets = [seeds[i::workers] for i in range(workers)]
@@ -65,7 +65,7 @@ def harvest(prefix: str, n_runs: int, workers: int = 14, combat_pkg: Path = IT07
                         c = st["combat"]
                         act_i = int(st["act_index"])
                         fkey = (act_i, int(st["total_floor"]), c.get("encounter"))
-                        if act_i >= 1 and fkey != seen:
+                        if (act_i >= 1 or include_act1) and fkey != seen:
                             seen = fkey
                             deck = [
                                 {"kind": ck["kind"], "upgraded": int(ck.get("upgraded", 0))}
@@ -75,7 +75,7 @@ def harvest(prefix: str, n_runs: int, workers: int = 14, combat_pkg: Path = IT07
                             if 8 <= len(deck) <= 50:
                                 item = {
                                     "run_seed": s,
-                                    "act": "HIVE" if act_i == 1 else "GLORY",
+                                    "act": ("OVERGROWTH", "HIVE", "GLORY")[min(act_i, 2)],
                                     "room": c.get("room", "Monster"),
                                     "encounter": c.get("encounter"),
                                     "hp": max(15, int(c["player"]["hp"])),
@@ -89,7 +89,9 @@ def harvest(prefix: str, n_runs: int, workers: int = 14, combat_pkg: Path = IT07
                                 }
                                 if item["encounter"] == CRAB:
                                     out["crab"].append(item)
-                                if item["room"] in ("Boss", "Elite") or item["act"] == "GLORY":
+                                if act_i == 0:
+                                    out.setdefault("act1", []).append(item)
+                                elif item["room"] in ("Boss", "Elite") or item["act"] == "GLORY":
                                     out["hard"].append(item)
                                 else:
                                     out["normal"].append(item)
@@ -102,11 +104,11 @@ def harvest(prefix: str, n_runs: int, workers: int = 14, combat_pkg: Path = IT07
                         st = eng.run_step(mp.act(st))
         return out
 
-    res = {"normal": [], "hard": [], "crab": []}
+    res: dict[str, list[dict[str, Any]]] = {"normal": [], "hard": [], "crab": [], "act1": []}
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for o in pool.map(worker, buckets):
             for k in res:
-                res[k].extend(o[k])
+                res[k].extend(o.get(k, []))
     return res
 
 
@@ -213,6 +215,7 @@ def main() -> None:
     h.add_argument("--n", type=int, default=1500)
     h.add_argument("--workers", type=int, default=14)
     h.add_argument("--out", type=Path, required=True)
+    h.add_argument("--include-act1", action="store_true")
     e = sub.add_parser("eval")
     e.add_argument("--cases", type=Path, required=True)
     e.add_argument("--combat-pkg", type=Path, default=IT07_COMBAT)
@@ -222,7 +225,7 @@ def main() -> None:
     e.add_argument("--target-rule", choices=["model", "spread", "focus"], default="model")
     a = ap.parse_args()
     if a.cmd == "harvest":
-        res = harvest(a.prefix, a.n, a.workers)
+        res = harvest(a.prefix, a.n, a.workers, include_act1=a.include_act1)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res))
         print({k: len(v) for k, v in res.items()})
