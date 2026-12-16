@@ -1,0 +1,136 @@
+"""Tokenize the bridge's visible 7E combat and run observations."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import torch
+
+from ..stage2.encoder import Stage2Encoder
+from ..stage2.protocol import load_stage2_protocol
+from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
+from .env import legal_actions
+
+
+@dataclass(frozen=True)
+class Tokens:
+    features: np.ndarray
+    ids: tuple[np.ndarray, ...] = ()
+
+
+Observation = dict[str, Tokens]
+
+
+class RunEncoder:
+    def __init__(self) -> None:
+        protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
+        self.combat = Stage2Encoder(protocol)
+        self.macro = Cycle5MacroEncoder(protocol)
+        self.vocab_sizes = {
+            "card": self.combat.num_cards,
+            "relic": self.combat.num_relics,
+            "potion": self.combat.num_potions,
+        }
+        self.groups = {
+            "run": (self.macro.state_dim + 1, ()),
+            "combat": (self.combat.global_dim, ()),
+            "enemy": (self.combat.enemy_dim + 1, ()),
+            "hand": (self.combat.hand_feat_dim + 1, ("card",)),
+            "pile": (self.combat.num_cards + 3, ()),
+            "relic": (0, ("relic",)),
+            "potion": (1, ("potion",)),
+            "action": (self.combat.action_feat_dim + self.macro.action_feat_dim + 1,
+                       ("card", "relic", "potion")),
+        }
+
+    def encode(self, state: dict[str, Any]) -> Observation:
+        actions = legal_actions(state)
+        if not actions:
+            raise ValueError("cannot encode a state without legal actions")
+
+        is_combat = state["phase"] == "combat"
+        # The ONNX teachers have fixed limits. The learner preserves every legal candidate.
+        self.macro.max_actions = 0 if is_combat else len(actions)
+        macro = self.macro.encode(state)
+        run_features = np.append(macro["state_vec"], np.float32(is_combat))
+        obs: Observation = {"run": Tokens(run_features[None, :])}
+        for name in ("combat", "enemy", "hand", "pile"):
+            width, vocab = self.groups[name]
+            obs[name] = Tokens(np.empty((0, width), np.float32),
+                               tuple(np.empty(0, np.int64) for _ in vocab))
+
+        combat_width = self.combat.action_feat_dim
+        features = np.zeros((len(actions), self.groups["action"][0]), dtype=np.float32)
+        if is_combat:
+            combat = state["combat"]
+            self.combat.max_actions = len(actions)
+            self.combat.max_hand = max(self.combat.protocol.max_hand, len(combat["hand"]))
+            self.combat.max_enemies = max(self.combat.protocol.max_enemies, len(combat["enemies"]))
+            enc = self.combat.encode(combat, validate=False)
+            obs["combat"] = Tokens(enc["global_feats"][None, :])
+            obs["pile"] = Tokens(np.concatenate((enc["pile_counts"], np.eye(3, dtype=np.float32)), axis=1))
+            features[:, :combat_width] = enc["action_feats"]
+            # Relative target positions distinguish mechanically identical enemies.
+            targets = sorted(int(enemy["id"]) for enemy in combat["enemies"])
+            ranks = {target: (i + 1) / len(targets) for i, target in enumerate(targets)}
+            features[:, -1] = [ranks.get(a.get("target"), 0.0) for a in actions]
+            enemies = enc["enemy_mask"]
+            enemy_positions = np.zeros((len(enemies), 1), dtype=np.float32)
+            enemy_positions[:len(targets), 0] = list(ranks.values())
+            obs["enemy"] = Tokens(np.concatenate((enc["enemy_feats"], enemy_positions), axis=1)[enemies])
+            hand = enc["hand_mask"]
+            hand_positions = np.arange(len(hand), dtype=np.float32)[:, None] / 10.0
+            obs["hand"] = Tokens(np.concatenate((enc["hand_feats"], hand_positions), axis=1)[hand],
+                                 (enc["hand_card_ids"][hand],))
+            relic_ids = np.zeros(len(actions), dtype=np.int64)
+        else:
+            combat = None
+            enc = macro
+            features[:, combat_width:-1] = enc["action_feats"]
+            for i, action in enumerate(actions):
+                position = action.get("slot", action.get("alt_index", action.get("index", 0)))
+                features[i, -1] = position / 10.0
+            relic_ids = enc["action_relic_ids"]
+
+        obs["action"] = Tokens(features, (enc["action_card_ids"], relic_ids, enc["action_potion_ids"]))
+        protocol = self.combat.protocol
+        relics = combat["relics"] if combat is not None else [r["kind"] for r in state["relics"]]
+        relic_ids = np.asarray([protocol.relic_to_idx.get(kind, 1) for kind in relics], dtype=np.int64)
+        obs["relic"] = Tokens(np.empty((len(relics), 0), np.float32), (relic_ids,))
+        potions = (combat if combat is not None else state)["potions"]
+        potion_ids = np.asarray([protocol.potion_to_idx.get(p["kind"], 1) for p in potions], dtype=np.int64)
+        potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
+        obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
+        return obs
+
+
+@dataclass(frozen=True)
+class TokenBatch:
+    features: torch.Tensor
+    ids: tuple[torch.Tensor, ...]
+    mask: torch.Tensor
+
+
+def collate(observations: list[Observation], device: torch.device) -> dict[str, TokenBatch]:
+    """Pad each group to the largest token count in this minibatch."""
+    batch = {}
+    for name, first in observations[0].items():
+        groups = [obs[name] for obs in observations]
+        length = max(len(group.features) for group in groups)
+        shape = (len(groups), length)
+        features = np.zeros((*shape, first.features.shape[-1]), dtype=np.float32)
+        ids = tuple(np.zeros(shape, dtype=np.int64) for _ in first.ids)
+        mask = np.zeros(shape, dtype=bool)
+        for i, group in enumerate(groups):
+            size = len(group.features)
+            features[i, :size] = group.features
+            mask[i, :size] = True
+            for padded, actual in zip(ids, group.ids, strict=True):
+                padded[i, :size] = actual
+        batch[name] = TokenBatch(
+            torch.as_tensor(features, device=device),
+            tuple(torch.as_tensor(values, device=device) for values in ids),
+            torch.as_tensor(mask, device=device),
+        )
+    return batch
