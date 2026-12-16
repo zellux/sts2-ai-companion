@@ -23,6 +23,7 @@ class SearchConfig:
     prior_weight: float = 0.02   # Gentle policy prior tie-breaker
     hp_penalty_coef: float = 0.35
     only_rooms: frozenset[str] | None = None  # e.g. frozenset({"Elite", "Boss"}) for full runs
+    search_all_from_act: int | None = None    # e.g. 1 => search all rooms starting in Act 2 (act_index >= 1)
 
 
 class InfosetSearchPolicy:
@@ -45,15 +46,22 @@ class InfosetSearchPolicy:
 
         self._seed_counter = 1
         self._start_hp = 80
+        self._act_index = 0
         self.latencies_all_ms: list[float] = []
         self.latencies_search_ms: list[float] = []
         self.total_decisions = 0
         self.search_triggered = 0
         self.override_count = 0
+        self.last_override_detail: dict[str, Any] | None = None
+
+    def set_act(self, act_index: int) -> None:
+        self._act_index = int(act_index)
 
     def reset_episode(self, seed: int = 0) -> None:
         self._seed_counter = (abs(int(seed)) * 1009 + 17) & 0xFFFFFFFF
         self._start_hp = 80
+        self._act_index = 0
+        self.last_override_detail = None
 
     def _leaf_value(self, snap: dict[str, Any], start_hp: int, critic_val: float | None) -> float:
         st = snap.get("status")
@@ -87,11 +95,12 @@ class InfosetSearchPolicy:
 
         cfg = self.config
         room = combat_state.get("room", "")
-        should_search = (
-            n_act > 1
-            and top1_p < cfg.conf_thresh
-            and (cfg.only_rooms is None or room in cfg.only_rooms)
+        room_allowed = (
+            cfg.only_rooms is None
+            or room in cfg.only_rooms
+            or (cfg.search_all_from_act is not None and self._act_index >= cfg.search_all_from_act)
         )
+        should_search = n_act > 1 and top1_p < cfg.conf_thresh and room_allowed
         if not should_search:
             self.latencies_all_ms.append((time.perf_counter() - t0) * 1000.0)
             return best_prior
@@ -191,9 +200,23 @@ class InfosetSearchPolicy:
             prior_bonus = cfg.prior_weight * float(np.log(max(1e-6, float(probs[cands[c_i]]))))
             cand_vals[c_i] = float(np.mean(w_vals)) + prior_bonus
 
-        chosen = cands[int(np.argmax(cand_vals))]
+        chosen_pos = int(np.argmax(cand_vals))
+        chosen = cands[chosen_pos]
         if chosen != best_prior:
             self.override_count += 1
+            prior_pos = cands.index(best_prior) if best_prior in cands else -1
+            self.last_override_detail = {
+                "round": int(combat_state.get("round", 0)),
+                "encounter": combat_state.get("encounter", ""),
+                "room": room,
+                "hp": int(combat_state["player"]["hp"]),
+                "prior_action": combat_state["actions"][best_prior],
+                "prior_prob": float(probs[best_prior]),
+                "prior_q": float(cand_vals[prior_pos]) if prior_pos >= 0 else None,
+                "chosen_action": combat_state["actions"][chosen],
+                "chosen_prob": float(probs[chosen]),
+                "chosen_q": float(cand_vals[chosen_pos]),
+            }
 
         dt_ms = (time.perf_counter() - t0) * 1000.0
         self.latencies_all_ms.append(dt_ms)
