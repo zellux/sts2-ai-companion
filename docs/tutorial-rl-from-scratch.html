@@ -1370,6 +1370,23 @@
     .milestone-ribbon.major .milestone-tag {
       background: var(--accent);
     }
+    .milestone-ribbon.deferred {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+    }
+    .milestone-ribbon.deferred .milestone-tag {
+      background: var(--text-muted);
+    }
+    .stage-pill.deferred {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+    }
+    .journey-card.deferred {
+      border-left-color: var(--text-muted);
+      opacity: 0.92;
+    }
     .subarea-card .milestone-ribbon {
       margin: 8px 0 8px;
       padding: 7px 10px;
@@ -1559,7 +1576,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–6 + 7A/7B 已完成 / 共 7 阶段</span>
+        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A/7B 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1585,7 +1602,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–6 全通 · Stage 7 优化实验室（7A / 7B 已完成，7C–7D 推进中）</span>
+      <span><strong>当前进度：</strong>Stage 1–2, 4–6 已完成 · Stage 7 优化实验室（7A / 7B 已完成，7C 推进中）· Stage 3 实机暂缓至后期</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1621,7 +1638,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–6 Done · Stage 7 Optimization Lab (7A &amp; 7B Done, 7C–7D Next)</span>
+      <span><strong>Progress:</strong> Stages 1–2, 4–6 Done · Stage 7 Lab (7A &amp; 7B Done, 7C Active) · Stage 3 Live Deferred</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1716,32 +1733,6 @@
             </div>
           </div>
           <div class="stage-cta">查看 Stage 2 网络架构与 Boss 战回放 →</div>
-        </div>
-
-        <!-- Stage 3 -->
-        <div class="journey-card clickable" data-jump="stage3">
-          <div class="journey-top">
-            <div class="journey-title-wrap">
-              <span class="stage-label">Stage 3</span>
-              <h3>实机上屏：只读 Mod + 置顶悬浮出牌建议窗</h3>
-            </div>
-            <span class="stage-pill done">已完成 ✓</span>
-          </div>
-          <div class="milestone-ribbon">
-            <span class="milestone-tag">🏁 里程碑</span>
-            <span><strong>首个跨平台毫秒级实机 AI 军师落地</strong>——纯 C# ONNX 离线推理 0.226 ms，双端 Top-3 建议 120/120 完全一致。</span>
-          </div>
-          <div class="journey-cols">
-            <div class="journey-box result">
-              <span class="jbox-kicker">游戏里达到的实际效果</span>
-              建成不修改游戏逻辑的只读 C# Mod 与桌面置顶小窗（已打通 macOS arm64 与 Windows x64 独立安装包）：从读取真实游戏状态到给出 Top-3 出牌推荐仅需 <strong>0.226 毫秒</strong>（P95），120 份实盘快照与训练端推荐 <strong>100% 完全一致</strong>。
-            </div>
-            <div class="journey-box strategy">
-              <span class="jbox-kicker">玩家视角：这一步在游戏里做了什么？</span>
-              <strong>这一阶段不教新策略，而是把 AI 变成你的“场边副驾驶”</strong>：你正常手打游戏，它实时盯住你的血量、手牌、敌人意图和遗物，瞬间在屏幕角落报出“我建议你先打这张（概率 78%）”，不自动代打、不改存档。
-            </div>
-          </div>
-          <div class="stage-cta">查看 Stage 3 实机架构与双端对齐验证 →</div>
         </div>
 
         <!-- Stage 4 -->
@@ -1884,6 +1875,32 @@
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A / 7B 实测数据与训练排错手记 →</div>
         </div>
+
+        <!-- Stage 3 (Deferred) -->
+        <div class="journey-card deferred clickable" data-jump="stage3">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label" style="color:var(--text-muted);">Stage 3（已延后）</span>
+              <h3>实机上屏：只读 Mod + 置顶悬浮出牌建议窗</h3>
+            </div>
+            <span class="stage-pill deferred">⏸ 暂缓实机</span>
+          </div>
+          <div class="milestone-ribbon deferred">
+            <span class="milestone-tag">⏸ 延后收官</span>
+            <span><strong>当前仅完成离线代码原型与回环验收，尚未在真实《杀戮尖塔 2》客户端内实机联调</strong>——待 Stage 7 把三幕战斗 + 宏观 + 搜索真正练强后，再一次性收尾接入游戏。</span>
+          </div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">目前留档进度（离线）</span>
+              已搭好只读 C# Mod 与跨平台 Avalonia 桌面小窗框架（<code>osx-arm64</code> / <code>win-x64</code> 可打包），离线回环测试测得 ONNX 推理 <strong>0.226 毫秒</strong>、120 份快照 Python↔C# <strong>100% 对齐</strong>；但<strong>还未进真实游戏客户端实测</strong>，且尚未接入 Stage 5–7 的宏观与多步搜索。
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">为什么往后拖？</span>
+              实机 Mod 联调非常耗时，而战斗/宏观模型还在快速迭代（词表刚在 7C 扩容）。先把 AI 真正练到能稳定打穿三幕，最后再集中做一次干净的实机联调与 UI 打磨，避免反复返工。
+            </div>
+          </div>
+          <div class="stage-cta">查看已留档的 Stage 3 离线架构与对齐记录 →</div>
+        </div>
       </div>
 
       <h2 id="quick-guides"><span class="ch-num">Companion Guides</span>配套实战手册与术语速查</h2>
@@ -1981,32 +1998,6 @@
             </div>
           </div>
           <div class="stage-cta">Open Stage 2 Architecture &amp; Boss Replay →</div>
-        </div>
-
-        <!-- Stage 3 -->
-        <div class="journey-card clickable" data-jump="stage3">
-          <div class="journey-top">
-            <div class="journey-title-wrap">
-              <span class="stage-label">Stage 3</span>
-              <h3>Live In-Game Copilot: Read-Only Mod + Floating Overlay</h3>
-            </div>
-            <span class="stage-pill done">Completed ✓</span>
-          </div>
-          <div class="milestone-ribbon">
-            <span class="milestone-tag">🏁 Milestone</span>
-            <span><strong>First Live Sub-Millisecond In-Game Overlay</strong> — standalone C# ONNX runtime at 0.226 ms P95 with 120/120 exact Python↔C# Top-3 parity.</span>
-          </div>
-          <div class="journey-cols">
-            <div class="journey-box result">
-              <span class="jbox-kicker">Actual In-Game Result</span>
-              Shipped a read-only C# Mod + cross-platform always-on-top desktop overlay (macOS arm64 &amp; Windows x64 standalone builds): reads live combat state and returns Top-3 recommendations in <strong>0.226 ms (P95)</strong> with <strong>100% (120/120) exact parity</strong> against Python.
-            </div>
-            <div class="journey-box strategy">
-              <span class="jbox-kicker">Player Lens: What Does This Add in the Game?</span>
-              <strong>No new strategy — pure real-time usability:</strong> you play the game yourself while the AI watches your hand, HP, enemy intents, and relics in real time and whispers its Top-3 recommended plays in the corner — zero auto-clicking, zero save edits.
-            </div>
-          </div>
-          <div class="stage-cta">Open Stage 3 Live Architecture &amp; Parity Audit →</div>
         </div>
 
         <!-- Stage 4 -->
@@ -2148,6 +2139,32 @@
             </div>
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A / 7B Results &amp; Training Debug Diary →</div>
+        </div>
+
+        <!-- Stage 3 (Deferred) -->
+        <div class="journey-card deferred clickable" data-jump="stage3">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <span class="stage-label" style="color:var(--text-muted);">Stage 3 (Deferred)</span>
+              <h3>Live In-Game Copilot: Read-Only Mod + Floating Overlay</h3>
+            </div>
+            <span class="stage-pill deferred">⏸ Deferred</span>
+          </div>
+          <div class="milestone-ribbon deferred">
+            <span class="milestone-tag">⏸ Deferred</span>
+            <span><strong>Offline prototype &amp; loopback parity archived — not yet tested inside the live STS2 client.</strong> Intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search stack stabilizes.</span>
+          </div>
+          <div class="journey-cols">
+            <div class="journey-box result">
+              <span class="jbox-kicker">Current Archived Progress (Offline)</span>
+              Built the read-only C# Mod + Avalonia overlay scaffold (<code>osx-arm64</code> / <code>win-x64</code> bundles), verified <strong>0.226 ms</strong> CPU inference and <strong>120/120</strong> Python↔C# parity over loopback replay — but <strong>no live in-game client session yet</strong>, and it predates Stage 5–7 Macro &amp; Search.
+            </div>
+            <div class="journey-box strategy">
+              <span class="jbox-kicker">Why Defer It?</span>
+              Wiring a live game Mod while protocols and vocabularies are still evolving (e.g., 7C's 103-power expansion) creates rework. We focus on making the RL brain genuinely strong across all 3 Acts first, then do one clean live-client integration pass at the end.
+            </div>
+          </div>
+          <div class="stage-cta">View Archived Stage 3 Offline Scaffold &amp; Parity Logs →</div>
         </div>
       </div>
 
@@ -3640,10 +3657,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       <!-- ==================== VIEW: STAGE 3 ==================== -->
       <section class="wiki-view" data-view="stage3">
       <div class="lang-pane" data-lang="zh">
-      <h2 id="stage3-overview"><span class="ch-num">Stage 3 · Overview</span>阶段三导读：从训练模型到实机置顶助手</h2>
-      <div class="milestone-ribbon stage-milestone-banner">
-        <span class="milestone-tag">🏁 里程碑</span>
-        <span><strong>首个跨平台毫秒级实机 AI 军师落地</strong>——纯 C# ONNX 离线推理 0.226 ms（零 Python/GPU 依赖），Python↔C# 双端 Top-3 建议 120/120 一致。</span>
+      <h2 id="stage3-overview"><span class="ch-num">Stage 3 · Deferred (Offline Prototype)</span>阶段三导读：实机置顶助手（已延后至后期收官）</h2>
+      <div class="milestone-ribbon deferred stage-milestone-banner">
+        <span class="milestone-tag">⏸ 暂缓实机</span>
+        <span><strong>诚实进度说明：本阶段目前仅完成了 C# 代码框架、离线回环联调与 120 快照双端对齐，尚未接入真实《杀戮尖塔 2》客户端实测。</strong>由于后续 Stage 5–7 仍在快速迭代宏观决策、搜索与 7C 词表，实机联调已正式延后到模型彻底成熟后一次性收官。</span>
       </div>
       <p>
         训练好的 <code>model.onnx</code> 只有走出 Python 实验室、在真实《杀戮尖塔 2》客户端旁低延迟给出可读建议，才算完成闭环。Stage 3 不再改动模型权重，而是把「<strong>同一份决策协议</strong>」严格落地到 C# / .NET 桌面端与只读 Mod，并用 120 个真实快照验证 Python 与 C# 的逐位数值一致性。
@@ -3759,10 +3776,10 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.stage2.export_onnx experiments/sta
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Overview</span>From Trained ONNX to a Live Always-on-Top Companion</h2>
-      <div class="milestone-ribbon stage-milestone-banner">
-        <span class="milestone-tag">🏁 Milestone</span>
-        <span><strong>First Live Sub-Millisecond In-Game Overlay</strong> — standalone C# ONNX runtime at 0.226 ms P95 with 120/120 exact Python↔C# Top-3 parity.</span>
+      <h2 id="en-stage3-overview"><span class="ch-num">Stage 3 · Deferred (Offline Prototype)</span>Live Always-on-Top Companion (Deferred to Post-Stage 7)</h2>
+      <div class="milestone-ribbon deferred stage-milestone-banner">
+        <span class="milestone-tag">⏸ Deferred</span>
+        <span><strong>Honest Status:</strong> Only the C# Mod + Avalonia scaffold, offline loopback replay, and 120-snapshot parity checks are built so far — <strong>not yet tested inside the live Slay the Spire 2 client</strong>. Live integration is intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search models stabilize.</span>
       </div>
       <p>
         A trained <code>model.onnx</code> only delivers real value once it leaves the Python lab and gives sub-millisecond, human-readable advice beside the live Slay the Spire 2 client. Stage 3 keeps the Stage 2 policy weights fixed and implements the <strong>exact same <code>combat-v1</code> contract</strong> in C#/.NET (read-only Mod + cross-platform Avalonia overlay), verified bit-for-bit across 120 real snapshots.
@@ -5446,7 +5463,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–6 + 7A/7B 已完成 / 共 7 阶段",
+        topStatus: "Wiki · Stage 1–2, 4–6 + 7A/7B 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -5458,10 +5475,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "overview", label: "总览 · 路线图" },
           { id: "stage1", group: "build", label: "Stage 1 · 最小闭环" },
           { id: "stage2", group: "build", label: "Stage 2 · 复杂战斗" },
-          { id: "stage3", group: "build", label: "Stage 3 · 实机落地" },
           { id: "stage4", group: "build", label: "Stage 4 · 第一幕整局" },
           { id: "stage5", group: "build", label: "Stage 5 · 宏观 RL" },
           { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
+          { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
           { id: "stage7", group: "results", label: "Stage 7 · 优化实验室" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
@@ -5519,7 +5536,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–6 + 7A/7B Done / 7 Total",
+        topStatus: "Wiki · Stages 1–2, 4–6 + 7A/7B Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -5531,10 +5548,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "overview", label: "Overview" },
           { id: "stage1", group: "build", label: "Stage 1 · Minimal Loop" },
           { id: "stage2", group: "build", label: "Stage 2 · Complex Combat" },
-          { id: "stage3", group: "build", label: "Stage 3 · Live Companion" },
           { id: "stage4", group: "build", label: "Stage 4 · Act 1 Full-Run" },
           { id: "stage5", group: "build", label: "Stage 5 · Macro RL" },
           { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
+          { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
           { id: "stage7", group: "results", label: "Stage 7 · Opt Lab" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
