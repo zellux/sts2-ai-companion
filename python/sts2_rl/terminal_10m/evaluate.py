@@ -15,7 +15,7 @@ from combat import Combat
 from ..protocol import CONTRACTS_DIR
 from ..stage6.protocol import STAGE6_SEEDS_PATH
 from . import checkpoint
-from .env import FullRunEnv
+from .evaluate_boss import CaptureBossEnv
 from .learning import Teachers, policy_episode, policy_episodes
 from .model import RunTransformer
 from .observation import RunEncoder
@@ -66,7 +66,8 @@ def main() -> None:
     seeds, milestone_wins = load_split(args.split)
     start = perf_counter()
     with ExitStack() as stack:
-        envs = [FullRunEnv(stack.enter_context(Combat()), max_steps=args.max_steps)
+        arrivals = {}
+        envs = [CaptureBossEnv(stack.enter_context(Combat()), args.max_steps, arrivals)
                 for _ in range(args.workers)]
         if args.teacher:
             teachers = Teachers()
@@ -84,6 +85,8 @@ def main() -> None:
         "runs": len(rows),
         "act1_clears": sum(row["act_index"] >= 1 or row["phase"] == "victory" for row in rows),
         "act2_clears": sum(row["act_index"] >= 2 or row["phase"] == "victory" for row in rows),
+        "act3_boss_arrivals": len(arrivals),
+        "wins_after_arrival": sum(row["phase"] == "victory" and row["seed"] in arrivals for row in rows),
         "wins": wins,
         "losses": sum(row["phase"] == "game_over" for row in rows),
         "truncations": sum(row["truncation"] is not None for row in rows),
