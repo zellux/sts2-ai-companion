@@ -30,4 +30,51 @@ The second command resumes the same directory with an absolute round limit. The 
 
 All 768 games ended in natural losses with no truncations. One game reached the first Boss in round 3 and lost. The high first-fight win rate predates the first update. Different goals and seeds make hit rates across rounds unsuitable as a direct measure of progress.
 
-The [local F dashboard](../../target/terminal_10m_curriculum/index.html) tracks pre-update training outcomes. In `target/terminal_10m_curriculum/`, `runs-NNN.json` separates natural return, first hit, goal reward and prefix length. Goal codes 0 and −1 mean first combat and Victory respectively. Positive values mean clear that total floor. `state.json` points to the resumable checkpoint. `curve.json` stores round metrics. The run has no blind evaluation or ONNX export.
+The [local F dashboard](../../target/terminal_10m_curriculum/index.html) tracks pre-update training outcomes. In `target/terminal_10m_curriculum/`, `runs-NNN.json` separates natural return, first hit, goal reward and prefix length. Goal codes `0`, `-1`, `-101` and `-102` mean first combat, three-act Victory, Act 1 Boss kill and Act 2 Boss kill respectively. Positive values mean clear that total floor. `state.json` points to the resumable checkpoint. `curve.json` stores round metrics. The run has no blind evaluation or ONNX export.
+
+## Arm F 95-round pause and the pre-Boss plateau
+
+Arm F paused safely via `STOP` after round 95 (24,320 training games in 2,759.1 seconds, zero truncations, peak allocated CUDA memory 846.9 MiB). PPO used 2,916,653 of 2,960,376 candidate transitions across 45,614 of 46,299 planned optimizer steps (five KL early stops). The resumable checkpoint is `target/terminal_10m_curriculum/tier-095.pt` (SHA-256 `60bf9ab52eda2e9f4f07e51c5260fda825448bb569e6517748d3f9cebf20d7fa`, next training offset 36,576).
+
+| Round | Goal | Hits | Median reached / cleared | Mean cleared | Act 1 Boss (arr / pass) | Act 2 Boss (arr / pass) | Act 3 Boss arr | Entropy |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | First fight | 238/256 (93.0%) | 5 / 4 | 4.00 | 0 / 0 | 0 / 0 | 0 | 1.36 |
+| 5 | Clear floor 5 | 207/256 (80.9%) | 7 / 6 | 6.23 | 0 / 0 | 0 / 0 | 0 | 1.23 |
+| 10 | Clear floor 6 | 186/256 (72.7%) | 8 / 7 | 7.51 | 4 / 0 | 0 / 0 | 0 | 1.15 |
+| 15 | Clear floor 8 | 166/256 (64.8%) | 9 / 8 | 9.70 | 34 / 0 | 0 / 0 | 0 | 1.02 |
+| 20 | Clear floor 11 | 139/256 (54.3%) | 12 / 11 | 11.00 | 58 / 4 | 0 / 0 | 0 | 1.00 |
+| 28 | Clear floor 16 | 141/256 (55.1%) | 17 / 16 | 13.84 | 141 / 18 | 0 / 0 | 0 | 0.86 |
+| 40 | Clear floor 16 | 190/256 (74.2%) | 17 / 16 | 15.73 | 190 / 45 | 5 / 0 | 0 | 0.76 |
+| 65 | Clear floor 16 | 224/256 (87.5%) | 17 / 16 | 17.73 | 224 / 69 | 12 / 1 | 0 | 0.67 |
+| 70 | Clear floor 16 | 213/256 (83.2%) | 17 / 16 | 18.56 | 213 / 91 | 21 / 1 | 0 | 0.66 |
+| 78 | Clear floor 16 | 228/256 (89.1%) | 17 / 16 | 18.57 | 228 / 76 | 22 / 2 | 1 | 0.69 |
+| 95 | Clear floor 16 | 211/256 (82.4%) | 17 / 16 | 17.76 | 211 / 76 | 12 / 0 | 0 | 0.78 |
+
+Across 95 rounds, Arm F accumulated 3,919 Act 1 Boss kills, 703 Act 2 Boss arrivals, 32 Act 2 Boss kills, 9 Act 3 Boss arrivals and 0 three-act Victories. From round 28 through round 95 (**68 consecutive rounds**), however, the curriculum stayed parked on `target = 16`:
+
+- **Pre-Boss reward truncation trap**: In Overgrowth A0, floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss (`cleared == 16` in every round-95 run matched `1 in arrivals` one-for-one). Rewarding `cleared >= 16` grants `1` the instant the agent steps into the Act 1 Boss room and truncates the PPO prefix before a single Boss-combat decision is taken. Neither Boss combat nor Boss preparation (conserving HP/potions or choosing Rest/Smith at floor 16) receives direct gradient.
+- **Unreachable 90% bump + stateless rollback**: Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of 90%—and hovered at 80–87% thereafter, while Act 1 Boss kills plateaued at 26–35%. Moreover, stateless `next_target()` would immediately roll back from 17 to 16 on any round whose arrival rate dipped below 90% before kills reached 50%. The same cliff recurs before the Act 2 Boss (floor 32/33) and Act 3 Boss (floor 47/48).
+
+## Arm F2 · Boss-gate and hysteresis curriculum
+
+Arm F2 branches from Arm F's saved round-95 weights (`tier-095.pt`, SHA-256 `60bf9ab5...`) with a fresh AdamW optimizer and fresh disjoint training seeds starting at offset `36,576`, starting directly on explicit goal `BOSS_ACT1` (`-101`).
+
+- **Explicit Boss-kill gates** (no hardcoded floor numbers; uses simulator `room == "Boss"` arrival/pass events): While on an ordinary floor target, if the next unpassed Act `k` Boss reaches `>= 70%` arrival **or** `>= 20%` defeat, promote directly to `Beat Act k Boss` (`-101` for Act 1, `-102` for Act 2, `VICTORY = -1` for Act 3). Only actual Boss defeat triggers the terminal `1` and ends the PPO prefix; dying to the Boss pays `0`.
+- **Boss graduation**: Stay on `Beat Act k Boss` until `>= 50%` defeat that Boss, then resume Act `k+1` median floor progression (or jump directly to Act `k+1` Boss if its entry gate is already met).
+- **Floor promotion & anti-rollback hysteresis**: Ordinary floors promote on `>= 75%` clearance (instead of 90%). Once promoted, `next_target_boss_gate()` holds the current target as long as hit rate stays `>= 10%` (or Boss arrival stays `>= 50%` on a Boss gate), preventing one-round rollbacks.
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss --rounds 2 --boss-gate --initial target/terminal_10m_curriculum/tier-095.pt --first-offset 36576 --initial-target boss1
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss --rounds 128 --boss-gate --initial target/terminal_10m_curriculum/tier-095.pt --first-offset 36576 --initial-target boss1
+```
+
+The [local F2 dashboard](../../target/terminal_10m_curriculum_boss/index.html) shows the Boss-gate threshold line (50% exit on Act 1/2 Boss, 75% promotion on ordinary floors) alongside Act 1/2/3 Boss milestones.
+
+### F2 2-round CUDA pilot and resume
+
+All 41 unit tests passed on both CPU and CUDA. The initial F2 checkpoint (`target/terminal_10m_curriculum_boss/initial.pt`) matched `tier-095.pt` tensor for tensor with an empty AdamW optimizer state. After verifying the two-round pilot (zero truncations, `hits == boss_passes[0]`, and ~42k–43.5k PPO transitions per round vs ~35.5k in Arm F—adding ~7,000 Act 1 Boss-combat decisions per round), F2 resumed cleanly from round 2 toward `--rounds 128`.
+
+| Round | Goal | Hits (Act 1 Boss kills) | Act 1 Boss arr | Act 2 Boss arr / pass | Mean cleared | PPO decisions | Policy KL | Entropy | Peak allocated MiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Beat Act 1 Boss (`-101`) | 54/256 (21.1%) | 198 | 10 / 0 | 16.73 | 42,098 | 0.00310 | 0.80 | 762.6 |
+| 2 | Beat Act 1 Boss (`-101`) | 65/256 (25.4%) | 208 | 14 / 1 | 17.46 | 43,545 | 0.00414 | 0.79 | 733.2 |
