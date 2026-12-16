@@ -40,17 +40,54 @@ from .protocol_7e import (
 )
 
 
+class CampfireLoopGuard:
+    """Hard guard against the SMITH -> cancel_select loop.
+
+    After a `cancel_select` at a given (act, floor), the `SMITH` rest option is masked for the rest of
+    that campfire (if any other option exists). A greedy policy in an identical state otherwise repeats
+    the same open -> cancel cycle forever; reward shaping alone does not rule this out.
+    """
+
+    def __init__(self) -> None:
+        self.cancelled_at: set[tuple[int, int]] = set()
+
+    def reset(self) -> None:
+        self.cancelled_at.clear()
+
+    def mask(self, run_state: dict[str, Any]) -> np.ndarray | None:
+        if run_state.get("phase") != "rest_site":
+            return None
+        key = (int(run_state.get("act_index", 0)), int(run_state.get("total_floor", 0)))
+        if key not in self.cancelled_at:
+            return None
+        acts = run_state.get("actions", [])
+        bad = np.array([a.get("type") == "rest_option" and a.get("kind") == "SMITH" for a in acts])
+        return bad if bad.any() and not bad.all() else None
+
+    def observe(self, run_state: dict[str, Any], idx: int) -> None:
+        acts = run_state.get("actions", [])
+        if 0 <= idx < len(acts) and acts[idx].get("type") == "cancel_select":
+            self.cancelled_at.add((int(run_state.get("act_index", 0)), int(run_state.get("total_floor", 0))))
+
+
 class Cycle5RLMacroPolicy:
     def __init__(self, model: MacroCandidateActorCritic, greedy: bool = True):
         self.model = model
         self.greedy = greedy
         self.encoder = Cycle5MacroEncoder()
         self.heuristic = HeuristicMacroPolicy()
+        self.guard = CampfireLoopGuard()
 
     def reset_episode(self) -> None:
         self.heuristic.reset_episode()
+        self.guard.reset()
 
     def act(self, run_state: dict[str, Any]) -> int:
+        idx = self._act(run_state)
+        self.guard.observe(run_state, idx)
+        return idx
+
+    def _act(self, run_state: dict[str, Any]) -> int:
         ph = run_state["phase"]
         acts = run_state.get("actions", [])
         if (
@@ -64,6 +101,10 @@ class Cycle5RLMacroPolicy:
         with torch.no_grad():
             batch = {k: torch.from_numpy(obs[k]).unsqueeze(0) for k in MACRO_OBS_KEYS}
             logits, _ = self.model.forward_dict(batch)
+            bad = self.guard.mask(run_state)
+            if bad is not None:
+                logits = logits.clone()
+                logits[0, : len(bad)][torch.from_numpy(bad)] = -1e9
             if self.greedy:
                 return int(torch.argmax(logits[0]).item())
             probs = torch.softmax(logits[0], dim=-1)
@@ -80,11 +121,18 @@ class Cycle5OnnxMacroPolicy:
         self.session = ort.InferenceSession(
             str(package_dir / "model.onnx"), sess_options=opts, providers=["CPUExecutionProvider"]
         )
+        self.guard = CampfireLoopGuard()
 
     def reset_episode(self) -> None:
         self.heuristic.reset_episode()
+        self.guard.reset()
 
     def act(self, run_state: dict[str, Any]) -> int:
+        idx = self._act(run_state)
+        self.guard.observe(run_state, idx)
+        return idx
+
+    def _act(self, run_state: dict[str, Any]) -> int:
         ph = run_state["phase"]
         acts = run_state.get("actions", [])
         if (
@@ -96,7 +144,11 @@ class Cycle5OnnxMacroPolicy:
             return self.heuristic.act(run_state)
         obs = self.encoder.encode(run_state)
         logits, _, _ = self.session.run(None, {k: obs[k][None, :] for k in MACRO_OBS_KEYS})
-        return int(np.argmax(logits[0][: len(acts)]))
+        lg = logits[0][: len(acts)].copy()
+        bad = self.guard.mask(run_state)
+        if bad is not None:
+            lg[bad] = -1e9
+        return int(np.argmax(lg))
 
 
 class Cycle5MacroEnv(ThreeActMacroEnv):
