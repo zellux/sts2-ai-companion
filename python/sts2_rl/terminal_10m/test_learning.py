@@ -1,4 +1,5 @@
 from collections import Counter
+from copy import deepcopy
 import os
 from pathlib import Path
 import tempfile
@@ -103,6 +104,37 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(batch.actions, [0, 0])
         self.assertEqual(batch.returns, [1.0, 0.0])
         self.assertEqual(len(batch.old_log_probs), 2)
+
+    def test_kl_stops_across_epochs_and_measures_frozen_policy(self):
+        frozen = deepcopy(self.model).eval().requires_grad_(False)
+        data = TrainingBatch.build([self.make_episode("victory"), self.make_episode("game_over")], ppo=True)
+        opt = torch.optim.AdamW(self.model.parameters(), lr=0.01)
+        with self.assertRaises(ValueError):
+            update(self.model, opt, data, self.device, batch_size=6, epochs=4, ppo=True, target_kl=0)
+        stats = update(self.model, opt, data, self.device, batch_size=6, epochs=4, ppo=True,
+                       target_kl=1e-8, kl_interval=1, reference=frozen, entropy_coef=0)
+        self.assertTrue(stats["early_stop"])
+        self.assertEqual(stats["optimizer_steps"], 1)
+        self.assertEqual(stats["optimized_transitions"], 6)
+        self.assertEqual(stats["planned_steps"], 4)
+        self.assertGreater(stats["policy_kl"], 1e-8)
+        self.assertAlmostEqual(stats["reference_kl"], stats["policy_kl"], places=5)
+        self.assertEqual(stats["clip_fraction"], 0)
+        self.assertTrue(all(p.grad is None for p in frozen.parameters()))
+
+    def test_kl_without_crossing_preserves_update_and_rng(self):
+        data = TrainingBatch.build([self.make_episode("game_over")], ppo=True)
+        original = deepcopy(self.model)
+        rng = torch.get_rng_state()
+        for model, limit in [(original, None), (self.model, 100.0)]:
+            torch.set_rng_state(rng)
+            stats = update(model, torch.optim.AdamW(model.parameters()), data, self.device,
+                           batch_size=2, epochs=1, ppo=True, target_kl=limit)
+        self.assertFalse(stats["early_stop"])
+        self.assertEqual(stats["optimizer_steps"], 2)
+        self.assertNotIn("explained_variance", stats)
+        for x, y in zip(original.parameters(), self.model.parameters(), strict=True):
+            torch.testing.assert_close(x, y, rtol=0, atol=0)
 
     def test_zero_entropy_removes_exploration_gradient_only(self):
         # Zero both advantage and value error so only the bonus can move the policy.

@@ -227,6 +227,16 @@ class TrainingBatch:
         return batch
 
 
+@torch.no_grad()
+def probe_kl(model, probes) -> float:
+    """Mean KL(old || current) across the probe states, summing all legal actions."""
+    terms = [torch.distributions.kl_divergence(old, model(obs)[0]) for obs, old in probes]
+    result = torch.cat(terms).mean().item()
+    if not np.isfinite(result):
+        raise RuntimeError("nonfinite policy KL")
+    return max(0.0, result)
+
+
 def update(
     model: RunTransformer,
     optimizer: torch.optim.Optimizer,
@@ -238,7 +248,12 @@ def update(
     ppo: bool,
     bc_victory_weight: float = 1.0,
     entropy_coef: float = 0.01,
+    target_kl: float | None = None,
+    reference: RunTransformer | None = None,
+    kl_interval: int = 32,
 ) -> dict[str, float | int]:
+    if target_kl is not None and (not ppo or not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1):
+        raise ValueError("KL early stopping needs PPO, a positive threshold and a positive interval")
     mode = "PPO" if ppo else "BC"
     size = len(data.actions)
     if not size:
@@ -257,6 +272,20 @@ def update(
             advantages = (advantages - advantages.mean()) / deviation
         advantages = torch.as_tensor(advantages, device=device)
 
+    diagnostics = {}
+    policy_probes = []
+    if target_kl is not None:
+        # Keep the policy sampling and minibatch RNG streams unchanged.
+        sample = np.random.default_rng(42).choice(size, min(size, 512), replace=False)
+        with torch.no_grad():
+            for offset in range(0, len(sample), batch_size):
+                obs = collate([data.observations[i] for i in sample[offset:offset + batch_size]], device)
+                policy_probes.append((obs, model(obs)[0]))
+        diagnostics = dict(target_kl=target_kl, probe_count=len(sample), kl_interval=kl_interval,
+                           advantage_std=float(deviation), planned_steps=epochs * ((size + batch_size - 1) // batch_size))
+        variance = np.var(data.returns)
+        if variance > 0:
+            diagnostics["explained_variance"] = float(1 - deviation**2 / variance)
     probes = {
         "policy": model.policy_head.weight,
         "value": model.value_head.weight,
@@ -264,6 +293,10 @@ def update(
     }
     before = {name: weight.detach().clone() for name, weight in probes.items()}
     metrics = []
+    drift = []
+    checked = 0
+    used = 0
+    stopped = False
     for _ in range(epochs):
         for indices in torch.randperm(size).split(batch_size):
             obs = collate([data.observations[i] for i in indices.tolist()], device)
@@ -273,7 +306,13 @@ def update(
             entropy = policy.entropy().mean()
             value_error = F.mse_loss(value, returns[indices], reduction="none")
             if ppo:
-                ratio = (log_prob - old_log_probs[indices]).exp()
+                log_ratio = log_prob - old_log_probs[indices]
+                ratio = log_ratio.exp()
+                if policy_probes:
+                    with torch.no_grad():
+                        drift.append(torch.stack(((ratio - 1 - log_ratio).sum(),
+                                                  ((ratio - 1).abs() > 0.2).float().sum())))
+                    used += len(indices)
                 advantage = advantages[indices]
                 actor_loss = -torch.minimum(ratio * advantage, ratio.clamp(0.8, 1.2) * advantage).mean()
                 value_loss = value_error.mean()
@@ -294,6 +333,24 @@ def update(
             norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
             optimizer.step()
             metrics.append(torch.stack((actor_loss.detach(), value_loss.detach(), entropy.detach(), norm)))
+            if policy_probes and len(metrics) % kl_interval == 0:
+                checked = len(metrics)
+                kl = probe_kl(model, policy_probes)
+                if kl >= target_kl:
+                    stopped = checked < diagnostics["planned_steps"]
+                    break
+        if stopped:
+            break
+    if policy_probes:
+        if checked != len(metrics):
+            kl = probe_kl(model, policy_probes)
+        approx, clipped = (torch.stack(drift).sum(0) / used).tolist()
+        diagnostics.update(policy_kl=kl, early_stop=stopped, approx_kl=approx,
+                           clip_fraction=clipped, optimized_transitions=used)
+        if reference is not None:
+            with torch.no_grad():
+                frozen = [(obs, reference(obs)[0]) for obs, _ in policy_probes]
+            diagnostics["reference_kl"] = probe_kl(model, frozen)
     actor, value, entropy, grad_norm = torch.stack(metrics).mean(0).tolist()
     changes = {f"{name}_weight_change_max": (weight.detach() - before[name]).abs().max().item()
                for name, weight in probes.items()}
@@ -304,5 +361,5 @@ def update(
         "value_loss": value,
         "entropy": entropy,
         "grad_norm": grad_norm,
-        **changes,
+        **changes, **diagnostics,
     }
