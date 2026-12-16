@@ -64,3 +64,17 @@ done
 ```
 
 The evaluation switches `--split test` for the archived Stage 6 blind comparison and `--split milestone` for the fresh A0 threshold.
+
+## Matched Act 3 Boss continuations
+
+Replay the original training cohort with the weighted BC checkpoint. Keep the original step budget and check the full entry observation after replaying each action prefix. Use frozen PPO1 weights for every continuation. Reproduction requires the local checkpoints and rollout report from the previous runs.
+
+```bash
+base=target/terminal_10m_teacher_challenge
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.evaluate_boss \
+  --source-report "$base/ppo256/report.json" --collection-checkpoint "$base/bc512w4/checkpoint.pt" \
+  --checkpoint "$base/ppo1/checkpoint.pt" --out target/terminal_10m_boss_check/report.json \
+  --workers 16 --sample-repeats 8 --seed 2027
+```
+
+All 256 episode summaries and 495 entry checks matched. No continuation was truncated. Greedy won 2/55 and sampling won 20/440. Resampling 55 paired starts with replacement 10,000 times gave a 95% percentile interval of −2.0 to +4.1 percentage points for the per-attempt difference. Only six starts yielded any sampled win, including both greedy wins. The other 49 starts may still admit winning lines. [Compact results by Boss and winning RNG seeds by start](a0_act3_matched.json).

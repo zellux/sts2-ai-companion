@@ -1,0 +1,185 @@
+{
+  "scope": "Paired Act 3 Boss continuations from Ironclad A0 training runs",
+  "source_report": "target/terminal_10m_teacher_challenge/ppo256/report.json",
+  "source_report_sha256": "042f3b52cc0ba8aa271691b148446aa414b35545084909973eeca0e7016a3b1f",
+  "collection_checkpoint_sha256": "e9078f3f75e61a8e230a81c56f0b75413a5f507aeb1726f6803a721519a64338",
+  "policy_checkpoint_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+  "original_episodes_reproduced": 256,
+  "verified_entry_replays": 495,
+  "workers": 16,
+  "sample_rng_seeds": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034
+  ],
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "recovery_s": 63.423224657999526,
+  "evaluation_s": 45.47325486900081,
+  "overall": {
+    "entries": 55,
+    "greedy_wins": 2,
+    "greedy_win_rate": 0.03636363636363636,
+    "sampled_wins": 20,
+    "sampled_attempts": 440,
+    "sampled_win_rate": 0.045454545454545456,
+    "sample_minus_greedy_rate": 0.00909090909090909,
+    "paired_entry_bootstrap_95": [
+      -0.020454545454545454,
+      0.04090909090909091
+    ],
+    "any_sample_wins": 6,
+    "sample_wins_on_greedy_losses": 4,
+    "greedy_wins_with_all_samples_losing": 0,
+    "greedy_truncations": 0,
+    "sampled_truncations": 0
+  },
+  "by_boss": {
+    "AEONGLASS_BOSS": {
+      "entries": 18,
+      "greedy_wins": 1,
+      "greedy_win_rate": 0.05555555555555555,
+      "sampled_wins": 7,
+      "sampled_attempts": 144,
+      "sampled_win_rate": 0.04861111111111111,
+      "sample_minus_greedy_rate": -0.006944444444444444,
+      "paired_entry_bootstrap_95": [
+        -0.041666666666666664,
+        0.020833333333333332
+      ],
+      "any_sample_wins": 2,
+      "sample_wins_on_greedy_losses": 1,
+      "greedy_wins_with_all_samples_losing": 0,
+      "greedy_truncations": 0,
+      "sampled_truncations": 0
+    },
+    "QUEEN_BOSS": {
+      "entries": 21,
+      "greedy_wins": 1,
+      "greedy_win_rate": 0.047619047619047616,
+      "sampled_wins": 10,
+      "sampled_attempts": 168,
+      "sampled_win_rate": 0.05952380952380952,
+      "sample_minus_greedy_rate": 0.011904761904761904,
+      "paired_entry_bootstrap_95": [
+        -0.05357142857142857,
+        0.07142857142857142
+      ],
+      "any_sample_wins": 3,
+      "sample_wins_on_greedy_losses": 2,
+      "greedy_wins_with_all_samples_losing": 0,
+      "greedy_truncations": 0,
+      "sampled_truncations": 0
+    },
+    "TEST_SUBJECT_BOSS": {
+      "entries": 16,
+      "greedy_wins": 0,
+      "greedy_win_rate": 0.0,
+      "sampled_wins": 3,
+      "sampled_attempts": 128,
+      "sampled_win_rate": 0.0234375,
+      "sample_minus_greedy_rate": 0.0234375,
+      "paired_entry_bootstrap_95": [
+        0.0,
+        0.0703125
+      ],
+      "any_sample_wins": 1,
+      "sample_wins_on_greedy_losses": 1,
+      "greedy_wins_with_all_samples_losing": 0,
+      "greedy_truncations": 0,
+      "sampled_truncations": 0
+    }
+  },
+  "winning_policy_rng_seeds_by_start": {
+    "S6TR10000": [],
+    "S6TR10001": [],
+    "S6TR10003": [],
+    "S6TR10005": [],
+    "S6TR10012": [],
+    "S6TR10017": [
+      2027,
+      2028,
+      2029
+    ],
+    "S6TR10020": [],
+    "S6TR10025": [],
+    "S6TR10033": [],
+    "S6TR10037": [
+      2028,
+      2029,
+      2030,
+      2033
+    ],
+    "S6TR10041": [
+      2028,
+      2031,
+      2034
+    ],
+    "S6TR10045": [
+      2030
+    ],
+    "S6TR10048": [
+      2027,
+      2028,
+      2034
+    ],
+    "S6TR10050": [],
+    "S6TR10051": [],
+    "S6TR10061": [],
+    "S6TR10063": [],
+    "S6TR10068": [],
+    "S6TR10074": [],
+    "S6TR10075": [],
+    "S6TR10076": [],
+    "S6TR10081": [],
+    "S6TR10083": [],
+    "S6TR10087": [],
+    "S6TR10097": [],
+    "S6TR10098": [],
+    "S6TR10121": [],
+    "S6TR10126": [],
+    "S6TR10132": [],
+    "S6TR10133": [
+      2027,
+      2028,
+      2029,
+      2030,
+      2032,
+      2033
+    ],
+    "S6TR10134": [],
+    "S6TR10138": [],
+    "S6TR10149": [],
+    "S6TR10157": [],
+    "S6TR10177": [],
+    "S6TR10178": [],
+    "S6TR10179": [],
+    "S6TR10180": [],
+    "S6TR10183": [],
+    "S6TR10186": [],
+    "S6TR10192": [],
+    "S6TR10193": [],
+    "S6TR10211": [],
+    "S6TR10218": [],
+    "S6TR10219": [],
+    "S6TR10222": [],
+    "S6TR10230": [],
+    "S6TR10233": [],
+    "S6TR10242": [],
+    "S6TR10245": [],
+    "S6TR10246": [],
+    "S6TR10250": [],
+    "S6TR10252": [],
+    "S6TR10253": [],
+    "S6TR10255": []
+  },
+  "greedy_winning_starts": [
+    "S6TR10037",
+    "S6TR10133"
+  ]
+}
