@@ -1599,10 +1599,10 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>手把手教一个 AI 学会玩<br />《杀戮尖塔 2》</h1>
     <p class="hero-sub">
-      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
+      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–7 已完成，迭代 8 就绪</span>
+      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–7 已完成，迭代 8 进行中</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1635,10 +1635,10 @@
     <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
     <h1>Teaching an AI to Play<br />Slay the Spire 2 from Scratch</h1>
     <p class="hero-sub">
-      Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
+      Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–7 Done, Iteration 8 Next</span>
+      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–7 Done, Iteration 8 In Progress</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -5864,6 +5864,211 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       </section>
 
       <!-- ==================== VIEW: PLAYBOOK ==================== -->
+      <!-- ==================== VIEW: PLAYER LOG ==================== -->
+      <section class="wiki-view" data-view="playerlog">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="pl-intro"><span class="ch-num">玩家日志</span>AI 成长日志：每个阶段它在牌桌上学会了什么</h2>
+      <p>这一页不讲任何 AI 技术，只讲牌桌上的事：每个阶段 AI 学会了什么打法、改掉了什么坏习惯、战绩变化多少。数字都来自同一批固定的盲测种子（铁甲战士，A0）。</p>
+      <div class="callout" style="margin:0.8rem 0 1.2rem;"><strong>怎么读：</strong>「学会了」是新本事；「以前的坏习惯」是这一步之前它真实犯过的错；「战绩」是同样考卷上的前后对比。“配合多算几步”指出牌前在脑子里模拟几回合（迭代 2 引入）。</div>
+      <div class="roadmap-grid">
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 1</span><span class="stage-pill">已完成</span></div>
+          <h4>打小怪的基本功</h4>
+          <p><strong>学会了：</strong>先上痛击再打击（让易伤吃满）；判断这回合该格挡还是抢斩杀；多只怪时先集火一只；尽量少掉血。</p>
+          <p><strong>以前的坏习惯：</strong>一开始只会随手出牌。</p>
+          <p><strong>战绩：</strong>初始卡组对一幕普通怪，500 场全胜，每场平均只掉 6.2 血。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 2</span><span class="stage-pill">已完成</span></div>
+          <h4>全卡池、遗物、药水、精英和 Boss</h4>
+          <p><strong>学会了：</strong>力量、格挡、过牌、消耗之间的配合；战斗中弹出的选牌（比如武装该升级哪张）；在要命的时候喝药保命。</p>
+          <p><strong>以前的坏习惯：</strong>只认识初始 10 张牌。</p>
+          <p><strong>战绩：</strong>随机牌组、遗物、药水下胜率 90.4%（精英 92.7%，Boss 76.7%）；从没见过的精英和 Boss 也能直接打赢。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 4</span><span class="stage-pill">已完成</span></div>
+          <h4>第一次打完整个第一幕</h4>
+          <p><strong>学会了：</strong>血量要跨战斗管理：走廊小怪尽量少掉血，药水留给精英和 Boss。</p>
+          <p><strong>以前的坏习惯：</strong>单场打得好，但一场接一场就把血和药水耗光。</p>
+          <p><strong>战绩：</strong>一幕通关 7.1% → 35.7%（地图、选牌这时还由固定规则代打）。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 5</span><span class="stage-pill">已完成</span></div>
+          <h4>自己做战斗外的决定</h4>
+          <p><strong>学会了：</strong>不是什么牌都拿，平庸的牌宁可跳过，牌组保持在 16 张左右；看地图风险选路；营火在休息和锻造之间权衡；商店里为 Boss 囤药水。</p>
+          <p><strong>以前的坏习惯：</strong>固定规则什么牌都拿，牌组越打越臃肿。</p>
+          <p><strong>战绩：</strong>一幕通关 35.7% → 77.1%。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 6</span><span class="stage-pill">已完成</span></div>
+          <h4>打通完整三幕</h4>
+          <p><strong>学会了：</strong>第一次从第一层打到三幕 Boss，全程不出错。</p>
+          <p><strong>以前的坏习惯：</strong>暴露出大问题：65% 的局死在第二幕。二三幕的怪从没练过，进二幕时 20 张牌里平均只有 0.5 张升级过。</p>
+          <p><strong>战绩：</strong>一幕 70% · 二幕 5% · 通关 0–1%（100 局）。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 1</span><span class="stage-pill">已完成</span></div>
+          <h4>学会打二三幕的新怪</h4>
+          <p><strong>学会了：</strong>在二、三幕的 60 种遭遇上练习，包括从真实对局里截取的开局。</p>
+          <p><strong>以前的坏习惯：</strong>只练过一幕。刚开始练二三幕时还会“练新忘旧”：二三幕 Boss 0/55 全输，同时一幕胜率从 88% 掉到 75%。</p>
+          <p><strong>战绩：</strong>二幕单场胜率 70% → 75%，一幕保持 89%。整局变化还不大：牌组太弱、二三幕的很多能力它还看不懂。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 2</span><span class="stage-pill">已完成</span></div>
+          <h4>出牌前多算几步</h4>
+          <p><strong>学会了：</strong>出牌前在脑子里模拟接下来几回合（只用看得到的信息，不偷看牌堆顺序）。学会了先开慢热的能力牌、提前为 Boss 的大招回合防御。比如对 Insatiable，它放弃了直觉上想打的痛击，先上火焰屏障（Flame Barrier），之后又打出平时几乎不选的 Juggernaut，赢下了原本会输的一局。</p>
+          <p><strong>以前的坏习惯：</strong>只看眼前这一步，算不清两回合后会不会暴毙。</p>
+          <p><strong>战绩：</strong>第一次通关三幕；二幕过关 5% → 15%。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 3</span><span class="stage-pill">已完成</span></div>
+          <h4>看懂问号事件和 Boss 能力</h4>
+          <p><strong>学会了：</strong>问号事件看内容再选；认识了 64 种之前看不懂的 Boss 和怪物能力。</p>
+          <p><strong>以前的坏习惯：</strong>每个问号事件都点第一个选项（502 次里 502 次）。</p>
+          <p><strong>战绩：</strong>二幕过关 5% → 17%；配合多算几步达到 29%。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 4</span><span class="stage-pill">已完成</span></div>
+          <h4>管住牌组</h4>
+          <p><strong>学会了：</strong>营火会锻造了，商店会删牌了，牌组不再无限膨胀。</p>
+          <p><strong>以前的坏习惯：</strong>营火 534 次全部选休息，从不锻造；100 局只删过 4 次牌；牌组胀到 33 张。</p>
+          <p><strong>战绩：</strong>二幕过关 45%（配合多算几步）；第一次不靠算牌就通关。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 5</span><span class="stage-pill">已完成</span></div>
+          <h4>删打击，不删防御；认全遗物</h4>
+          <p><strong>学会了：</strong>删牌优先删打击；认识全部 305 种遗物，包括古神和 Boss 给的遗物。</p>
+          <p><strong>以前的坏习惯：</strong>205 次删牌里 199 次删的是防御，打击一张没删；106 种遗物完全不认识。</p>
+          <p><strong>战绩：</strong>删牌变成打击 184 次、防御 0 次；二幕过关 50%，100 局通关 6 局（配合多算几步）。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 6</span><span class="stage-pill">已完成</span></div>
+          <h4>堵住营火刷分漏洞</h4>
+          <p><strong>学会了：</strong>营火按血量正常地在休息和锻造之间选择；能看到自己真实的能量上限。</p>
+          <p><strong>以前的坏习惯：</strong>AI 发现“点锻造、再取消”能白拿练习奖励，于是营火 98.5% 选锻造又取消，宁可不回血；100 局里有 13 局直接卡死。</p>
+          <p><strong>战绩：</strong>一幕通关 72% → 88%，卡死 13 → 0。</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 7</span><span class="stage-pill">已完成</span></div>
+          <h4>为二幕 Boss 做准备</h4>
+          <p><strong>学会了：</strong>不再锻造基础打击；选牌界面可以先看一眼再取消，但取消后不能反复打开；明白打完 Boss 剩多少血都无所谓（下一幕古神会回满）。</p>
+          <p><strong>以前的坏习惯：</strong>锻造基础打击 29 次，明明有更好的牌可升；进 Boss 时血少、升级少。</p>
+          <p><strong>战绩：</strong>二幕 Boss 胜率 51.5% → 58.3%；不靠算牌的通关 1 → 5（100 局）。</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-label">迭代 8</span><span class="stage-pill next">进行中</span></div>
+          <h4>Boss 前该攒什么？（进行中）</h4>
+          <p><strong>学会了：</strong>这一轮还在做实验，下面是目前对这个 AI 测出来的结论：<br>• <strong>Kaiser Crab 先集火一只钳子是对的</strong>：强制两只均匀打，胜率从 30% 掉到 9%。<br>• <strong>进二幕 Boss 前</strong>：多 1 点能量胜率 +23%；多 1 瓶药水 +10%，大约相当于多 25% 的最大生命。<br>• <strong>三幕 Boss 是硬墙</strong>：满血、多药也只 +2~3%，输的时候 Boss 往往还剩一半血，牌组本身不够强。<br>• <strong>恶魔形态（Demon Form）</strong>：牌组里多一张，二幕 Boss +10%，三幕 Boss 7% → 16%。但 AI 从来不拿（出现 103 次，一次没拿）；强制它拿，整局通关数多了 22%。<br>• 壁垒（Barricade）和 Feel No Pain 对现在的它反而有害（还不会用）；愤怒拿得没错，删掉反而变差。</p>
+          <p><strong>以前的坏习惯：</strong>对 Boss 战真正有用的慢热牌（比如恶魔形态）不会拿。</p>
+          <p><strong>战绩：</strong>下一步：把全部约 140 张牌逐一测一遍，找出所有被低估和被高估的牌。</p>
+        </div>
+      </div>
+      <h3 id="pl-now">现在的 AI 是什么牌风？</h3>
+      <ul><li><strong>擅长：</strong>一幕稳（约 90% 过关）；会删打击、会锻造好牌、会为 Boss 留药；多怪时果断集火。</li><li><strong>短板：</strong>进三幕时牌组太弱，三幕 Boss 胜率不到 15%；不拿慢热但能赢 Boss 的牌（如恶魔形态）；只有约 13% 的局能带着 4 点能量进二幕 Boss。</li><li><strong>整体：</strong>1000 局里通关约 28 局（不靠算牌）。</li></ul>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-pl-intro"><span class="ch-num">Player Log</span>What the AI Learned, Stage by Stage</h2>
+      <p>No AI details here, only what happens at the table: the play patterns the AI picked up at each step, the bad habits it dropped, and how its results moved. All numbers come from the same fixed blind seeds (Ironclad, A0).</p>
+      <div class="callout" style="margin:0.8rem 0 1.2rem;"><strong>How to read it:</strong> "Learned" is the new skill; "Bad habit before" is a real mistake it made before that step; "Result" compares the same test before and after. "Thinking ahead" means simulating a few turns before playing a card (added in Iteration 2).</div>
+      <div class="roadmap-grid">
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 1</span><span class="stage-pill">Done</span></div>
+          <h4>Fighting Fundamentals</h4>
+          <p><strong>Learned:</strong> Play Bash before Strikes so Vulnerable pays off; decide each turn whether to block or race for lethal; focus one enemy in multi-enemy fights; finish with as much HP as possible.</p>
+          <p><strong>Bad habit before:</strong> At first it played cards more or less at random.</p>
+          <p><strong>Result:</strong> Starter deck vs. Act 1 normal fights: 500 of 500 won, losing only 6.2 HP per fight on average.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 2</span><span class="stage-pill">Done</span></div>
+          <h4>Full Card Pool, Relics, Potions, Elites & Bosses</h4>
+          <p><strong>Learned:</strong> Combos between Strength, Block, draw and Exhaust; mid-fight card picks (for example which card Armaments upgrades); drinking a potion at the moment it saves the fight.</p>
+          <p><strong>Bad habit before:</strong> It only knew the 10 starter cards.</p>
+          <p><strong>Result:</strong> 90.4% win rate with random decks, relics and potions (Elites 92.7%, Bosses 76.7%), including an Elite and a Boss it had never seen.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 4</span><span class="stage-pill">Done</span></div>
+          <h4>First Full Act 1</h4>
+          <p><strong>Learned:</strong> HP carries over between fights: lose little in hallway fights and keep potions for Elites and the Boss.</p>
+          <p><strong>Bad habit before:</strong> Good single fights, but it burned HP and potions across a whole act.</p>
+          <p><strong>Result:</strong> Act 1 clears 7.1% → 35.7% (map and card picks were still handled by fixed rules).</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 5</span><span class="stage-pill">Done</span></div>
+          <h4>Making Its Own Choices Outside Combat</h4>
+          <p><strong>Learned:</strong> Skip mediocre cards to keep the deck around 16 cards; read map risk when pathing; weigh Rest against Smith at campfires; buy potions for the Boss at shops.</p>
+          <p><strong>Bad habit before:</strong> The fixed rules took almost every card and bloated the deck.</p>
+          <p><strong>Result:</strong> Act 1 clears 35.7% → 77.1%.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Stage 6</span><span class="stage-pill">Done</span></div>
+          <h4>Playing All Three Acts</h4>
+          <p><strong>Learned:</strong> Played from floor 1 to the Act 3 Boss without the run ever breaking.</p>
+          <p><strong>Bad habit before:</strong> It exposed the big problem: 65% of runs died in Act 2. It had never practised Act 2/3 enemies, and entered Act 2 with only 0.5 upgraded cards out of 20.</p>
+          <p><strong>Result:</strong> Act 1 70% · Act 2 5% · wins 0–1% (100 runs).</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 1</span><span class="stage-pill">Done</span></div>
+          <h4>Learning Act 2 and Act 3 Enemies</h4>
+          <p><strong>Learned:</strong> Practised all 60 Act 2/3 encounters, including fight starts taken from real runs.</p>
+          <p><strong>Bad habit before:</strong> It had only practised Act 1. Early Act 2/3 practice made it forget Act 1: 0 of 55 Act 2/3 Boss fights won, while Act 1 dropped from 88% to 75%.</p>
+          <p><strong>Result:</strong> Act 2 single-fight win rate 70% → 75% with Act 1 held at 89%. Whole runs barely moved: decks were weak and it still could not read many Act 2/3 powers.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 2</span><span class="stage-pill">Done</span></div>
+          <h4>Thinking a Few Turns Ahead</h4>
+          <p><strong>Learned:</strong> Before playing, it simulates the next few turns using only visible information (no peeking at the draw order). It learned to set up slow Power cards first and to block ahead of a Boss's big turn. Against Insatiable it skipped the Bash its instinct wanted, played Flame Barrier, later found Juggernaut (a card it almost never picks) and won a fight it used to lose.</p>
+          <p><strong>Bad habit before:</strong> It only looked at the current move and could not see death coming two turns later.</p>
+          <p><strong>Result:</strong> First full three-act win; Act 2 clears 5% → 15%.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 3</span><span class="stage-pill">Done</span></div>
+          <h4>Reading ? Events and Boss Powers</h4>
+          <p><strong>Learned:</strong> Reads ? events before choosing; recognises 64 Boss and enemy powers it used to be blind to.</p>
+          <p><strong>Bad habit before:</strong> It clicked the first option in every ? event (502 out of 502).</p>
+          <p><strong>Result:</strong> Act 2 clears 5% → 17%, or 29% when also thinking ahead.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 4</span><span class="stage-pill">Done</span></div>
+          <h4>Deck Discipline</h4>
+          <p><strong>Learned:</strong> It now Smiths at campfires, removes cards at shops and stops the deck from bloating.</p>
+          <p><strong>Bad habit before:</strong> It rested at all 534 campfires and never Smithed, removed a card only 4 times in 100 runs, and grew decks to 33 cards.</p>
+          <p><strong>Result:</strong> Act 2 clears 45% (with thinking ahead); first win without any lookahead.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 5</span><span class="stage-pill">Done</span></div>
+          <h4>Remove Strikes, Not Defends; Know Every Relic</h4>
+          <p><strong>Learned:</strong> Removes Strikes first; recognises all 305 relics, including Ancient and Boss relics.</p>
+          <p><strong>Bad habit before:</strong> 199 of 205 removals deleted a Defend and none deleted a Strike; 106 relics were unknown to it.</p>
+          <p><strong>Result:</strong> Removals became 184 Strikes and 0 Defends; Act 2 clears 50% and 6 wins in 100 runs (with thinking ahead).</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 6</span><span class="stage-pill">Done</span></div>
+          <h4>Closing the Campfire Exploit</h4>
+          <p><strong>Learned:</strong> Chooses between Rest and Smith based on HP again, and sees its true max energy.</p>
+          <p><strong>Bad habit before:</strong> It found that opening Smith and cancelling earned free training reward, so it did that at 98.5% of campfires instead of healing; 13 of 100 runs got stuck.</p>
+          <p><strong>Result:</strong> Act 1 clears 72% → 88%, stuck runs 13 → 0.</p>
+        </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 7</span><span class="stage-pill">Done</span></div>
+          <h4>Preparing for the Act 2 Boss</h4>
+          <p><strong>Learned:</strong> Stops upgrading basic Strikes; may look at a card picker and cancel once but not reopen it; understands that HP left after a Boss does not matter (the next Ancient heals to full).</p>
+          <p><strong>Bad habit before:</strong> It upgraded basic Strikes 29 times when better cards were available, and reached the Boss with less HP and fewer upgrades.</p>
+          <p><strong>Result:</strong> Act 2 Boss win rate 51.5% → 58.3%; wins without lookahead 1 → 5 in 100 runs.</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-head"><span class="stage-label">Iteration 8</span><span class="stage-pill next">In progress</span></div>
+          <h4>What to Save Up Before a Boss (in progress)</h4>
+          <p><strong>Learned:</strong> This round is still running experiments. What we have measured for this AI so far:<br>• <strong>Against Kaiser Crab, focusing one claw is right</strong>: forcing it to spread damage drops the win rate from 30% to 9%.<br>• <strong>Before the Act 2 Boss</strong>: one extra energy is worth +23% win rate; one extra potion +10%, about the same as 25% more max HP.<br>• <strong>The Act 3 Boss is a wall</strong>: full HP or an extra potion adds only 2–3%, and losses usually leave the Boss at half HP. The deck itself is too weak.<br>• <strong>Demon Form</strong>: one copy adds +10% at the Act 2 Boss and lifts the Act 3 Boss from 7% to 16%. Yet the AI never takes it (0 of 103 offers); forcing it to take it gives 22% more wins.<br>• Barricade and Feel No Pain actually hurt it for now (it cannot use them yet); its Anger picks are fine, and removing Anger makes it worse.</p>
+          <p><strong>Bad habit before:</strong> It skips slow cards that win Boss fights, such as Demon Form.</p>
+          <p><strong>Result:</strong> Next: test every card (about 140) the same way to find all cards it over- or under-values.</p>
+        </div>
+      </div>
+      <h3 id="en-pl-now">How Does the AI Play Today?</h3>
+      <ul><li><strong>Strengths:</strong> a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses; focuses fire in multi-enemy fights.</li><li><strong>Weaknesses:</strong> its deck is too weak by Act 3, so it wins under 15% of Act 3 Boss fights; it skips slow cards that win Boss fights (such as Demon Form); only about 13% of runs reach the Act 2 Boss with 4 energy.</li><li><strong>Overall:</strong> about 28 wins in 1000 runs (without lookahead).</li></ul>
+      </div>
+      </section>
+
       <section class="wiki-view" data-view="playbook">
       <div class="lang-pane" data-lang="zh">
       <h2 id="pb-hparams"><span class="ch-num">RL Engineering Playbook · 01</span>调参起点：一开始那些超参数是怎么设定的？</h2>
@@ -6309,6 +6514,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
           { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
           { id: "stage7", group: "results", label: "持续优化 · 迭代" },
+          { id: "playerlog", group: "reference", label: "玩家日志 · AI 学会了什么" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
         ],
@@ -6382,6 +6588,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
           { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
           { id: "stage7", group: "results", label: "Optimization · Iterations" },
+          { id: "playerlog", group: "reference", label: "Player Log · What the AI Learned" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
         ],
