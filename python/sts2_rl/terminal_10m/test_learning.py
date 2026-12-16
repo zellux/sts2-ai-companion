@@ -3,13 +3,14 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 import torch
 
 from . import checkpoint
-from .env import Transition
-from .learning import Choice, Episode, TrainingBatch, episode_returns, update
+from .env import FullRunEnv, Transition
+from .learning import Choice, Episode, TrainingBatch, episode_returns, policy_episodes, update
 from .model import RunTransformer
 from .observation import RunEncoder, collate
 from .test_env import combat_state, run_state
@@ -67,6 +68,40 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(ppo.returns, [1] * 3 + [0] * 3 + [0.375] * 3)
         bc = TrainingBatch.build([victory, stopped], ppo=False)
         self.assertEqual(bc.value_known, [True] * 3 + [False] * 3)
+
+    def test_batched_runs_keep_seed_order_rewards_and_truncation_values(self):
+        slow, fast = Mock(), Mock()
+        slow.run_reset.return_value = combat_state()
+        slow.run_step.side_effect = [combat_state(), combat_state()]
+        fast.run_reset.side_effect = [combat_state(), combat_state()]
+        fast.run_step.side_effect = [run_state("victory"), run_state("game_over")]
+        envs = [FullRunEnv(slow, max_steps=2), FullRunEnv(fast, max_steps=2)]
+        seeds = ["S6TR0", "S6TR1", "S6TR2"]
+        episodes = policy_episodes(envs, self.encoder, seeds, self.model, self.device, greedy=True)
+        self.assertEqual([episode.seed for episode in episodes], seeds)
+        self.assertEqual([episode.rewards for episode in episodes], [[0, 0], [1], [0]])
+        self.assertEqual([episode.end.truncation for episode in episodes], ["step_limit", None, None])
+        with torch.no_grad():
+            _, final_value = self.model(collate([self.combat], self.device))
+        self.assertAlmostEqual(episodes[0].bootstrap, final_value.item(), places=6)
+        for episode in episodes:
+            self.assertTrue(all(choice.action == 0 for choice in episode.choices))
+
+    def test_bc_victory_weight_applies_to_actor_loss_only(self):
+        data = TrainingBatch(
+            observations=[self.macro, self.macro],
+            actions=[0, 1], returns=[1.0, 0.0], value_known=[True, True],
+        )
+        with torch.no_grad():
+            policy, value = self.model(collate(data.observations, self.device))
+            log_prob = policy.log_prob(torch.tensor(data.actions, device=self.device))
+            expected_actor = -(4 * log_prob[0] + log_prob[1]) / 5
+            expected_value = ((value[0] - 1) ** 2 + value[1] ** 2) / 2
+        optimizer = torch.optim.AdamW(self.model.parameters())
+        stats = update(self.model, optimizer, data, self.device,
+                       batch_size=2, epochs=1, ppo=False, bc_victory_weight=4)
+        self.assertAlmostEqual(stats["actor_loss"], expected_actor.item(), places=6)
+        self.assertAlmostEqual(stats["value_loss"], expected_value.item(), places=6)
 
     def test_bc_and_ppo_update_both_heads_and_shared_transformer_then_resume(self):
         optimizer = torch.optim.AdamW(self.model.parameters(), lr=1e-4)

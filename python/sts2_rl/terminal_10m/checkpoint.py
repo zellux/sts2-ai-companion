@@ -40,6 +40,13 @@ def save(
         temporary.unlink(missing_ok=True)
 
 
+def load_weights(path: Path, model: RunTransformer) -> None:
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if payload["format_version"] != 1:
+        raise ValueError("unsupported checkpoint format")
+    model.load_state_dict(payload["model"])
+
+
 def load(
     path: Path, model: RunTransformer, optimizer: torch.optim.Optimizer, device: torch.device
 ) -> tuple[int, int, dict]:

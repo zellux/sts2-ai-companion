@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -76,6 +76,18 @@ def play_episode(
     seed: str,
     choose: Callable[[dict, Observation], Choice],
 ) -> Episode:
+    trajectory = _episode_steps(env, encoder, seed)
+    try:
+        state, observation = next(trajectory)
+        while True:
+            state, observation = trajectory.send(choose(state, observation))
+    except StopIteration as finished:
+        return finished.value
+
+
+def _episode_steps(
+    env: FullRunEnv, encoder: RunEncoder, seed: str
+) -> Generator[tuple[dict, Observation], Choice, Episode]:
     result = env.reset(seed)
     observations = []
     choices = []
@@ -85,7 +97,7 @@ def play_episode(
     while not result.done:
         state = result.state
         observation = encoder.encode(state)
-        choice = choose(state, observation)
+        choice = yield state, observation
         result = env.step(choice.action)
         phase = state["phase"]
         phases[phase] += 1
@@ -115,6 +127,64 @@ def policy_episode(
         _, value = model(collate([tail], device))
         episode.bootstrap = value.item()
     return episode
+
+
+@torch.no_grad()
+def policy_episodes(
+    envs: list[FullRunEnv],
+    encoder: RunEncoder,
+    seeds: list[str],
+    model: RunTransformer,
+    device: torch.device,
+    *,
+    greedy: bool = False,
+) -> list[Episode]:
+    """Advance independent runs together, batching each round of policy inference."""
+    if not envs:
+        raise ValueError("at least one environment is required")
+    active = {}
+    pending = iter(enumerate(seeds))
+    completed = {}
+
+    def advance(env, idx, trajectory, action):
+        # A worker can immediately start its next seed when a run finishes.
+        while True:
+            try:
+                _, observation = trajectory.send(action)
+                active[env] = (idx, trajectory, observation)
+                return
+            except StopIteration as finished:
+                completed[idx] = finished.value
+            following = next(pending, None)
+            if following is None:
+                active.pop(env, None)
+                return
+            idx, seed = following
+            trajectory = _episode_steps(env, encoder, seed)
+            action = None
+
+    for env in envs:
+        following = next(pending, None)
+        if following is None:
+            break
+        idx, seed = following
+        advance(env, idx, _episode_steps(env, encoder, seed), None)
+    while active:
+        current = list(active.items())
+        policy, value = model(collate([item[2] for _, item in current], device))
+        actions = policy.logits.argmax(dim=-1) if greedy else policy.sample()
+        choices = torch.stack((actions, policy.log_prob(actions), value), dim=1).tolist()
+        for (env, (idx, trajectory, _)), (action, log_prob, estimate) in zip(current, choices, strict=True):
+            advance(env, idx, trajectory, Choice(int(action), log_prob, estimate))
+
+    episodes = [completed[i] for i in range(len(seeds))]
+    limited = [episode for episode in episodes if episode.end.truncation == "step_limit"]
+    for offset in range(0, len(limited), len(envs)):
+        batch = limited[offset:offset + len(envs)]
+        _, values = model(collate([encoder.encode(episode.end.state) for episode in batch], device))
+        for episode, value in zip(batch, values.tolist(), strict=True):
+            episode.bootstrap = value
+    return episodes
 
 
 def episode_returns(episode: Episode) -> np.ndarray | None:
@@ -166,6 +236,7 @@ def update(
     batch_size: int,
     epochs: int,
     ppo: bool,
+    bc_victory_weight: float = 1.0,
 ) -> dict[str, float | int]:
     mode = "PPO" if ppo else "BC"
     size = len(data.actions)
@@ -174,6 +245,9 @@ def update(
     actions = torch.tensor(data.actions, device=device)
     returns = torch.tensor(data.returns, device=device)
     value_known = torch.tensor(data.value_known, device=device)
+    bc_weights = None
+    if not ppo and bc_victory_weight != 1:
+        bc_weights = torch.where(returns == 1.0, bc_victory_weight, 1.0)
     if ppo:
         old_log_probs = torch.tensor(data.old_log_probs, device=device)
         advantages = np.asarray(data.returns, np.float32) - np.asarray(data.old_values, np.float32)
@@ -205,7 +279,11 @@ def update(
                 loss = actor_loss + 0.5 * value_loss - 0.01 * entropy
             else:
                 known = value_known[indices]
-                actor_loss = -log_prob.mean()
+                if bc_weights is None:
+                    actor_loss = -log_prob.mean()
+                else:
+                    weights = bc_weights[indices]
+                    actor_loss = -(weights * log_prob).sum() / weights.sum()
                 value_loss = (value_error * known).sum() / known.sum().clamp_min(1)
                 loss = actor_loss + 0.5 * value_loss
             optimizer.zero_grad(set_to_none=True)
