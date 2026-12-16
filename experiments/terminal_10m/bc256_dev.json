@@ -1,0 +1,1511 @@
+{
+  "parameter_count": 10350914,
+  "torch_version": "2.10.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "training_config": {
+    "out_dir": "target/terminal_10m_bc256/bc",
+    "resume": null,
+    "device": "cuda",
+    "seed": 1,
+    "teacher_start": 0,
+    "teacher_episodes": 256,
+    "bc_epochs": 2,
+    "ppo_start": 10000,
+    "ppo_updates": 0,
+    "episodes_per_update": 4,
+    "max_steps": 2500,
+    "ppo_epochs": 2,
+    "batch_size": 64
+  },
+  "training_seed_range": [
+    "S6TR0",
+    "S6TR255"
+  ],
+  "training_runs": 256,
+  "training_teacher_win_seeds": [
+    "S6TR100",
+    "S6TR105",
+    "S6TR116",
+    "S6TR177"
+  ],
+  "training_act1_clears": 217,
+  "training_act2_clears": 73,
+  "behavior_cloning": {
+    "wins": 4,
+    "losses": 251,
+    "truncations": 1,
+    "combat_decisions": 60534,
+    "macro_decisions": 32633,
+    "collection_s": 47.55920986299952,
+    "decisions_per_s": 1958.968626021745,
+    "combat_teacher_fallbacks": 1,
+    "update": {
+      "transitions": 93167,
+      "optimizer_steps": 2912,
+      "actor_loss": 0.32796990871429443,
+      "value_loss": 0.013962235301733017,
+      "entropy": 0.31315672397613525,
+      "grad_norm": 5.239329814910889,
+      "policy_weight_change_max": 0.01635238528251648,
+      "value_weight_change_max": 0.04039967805147171,
+      "transformer_weight_change_max": 0.024919860064983368
+    },
+    "update_s": 58.6475083739997,
+    "peak_allocated_mib": 2827.9150390625,
+    "peak_reserved_mib": 5512.0
+  },
+  "dev": {
+    "teachers": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "7e+7f",
+        "device": "cpu",
+        "max_steps": 2500
+      },
+      "runs": 60,
+      "act1_clears": 56,
+      "act2_clears": 22,
+      "wins": 2,
+      "losses": 58,
+      "truncations": 0,
+      "elapsed_s": 12.715111801000603
+    },
+    "bc_greedy": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "f8a997c5a35f5ceecd30199296c13cc27113c656d1dba98c99ba34b037ab8817",
+        "checkpoint": "target/terminal_10m_bc256/bc/checkpoint.pt",
+        "sample": false,
+        "seed": 1
+      },
+      "runs": 60,
+      "act1_clears": 51,
+      "act2_clears": 17,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 83.56522214599954
+    },
+    "bc_sampled": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "f8a997c5a35f5ceecd30199296c13cc27113c656d1dba98c99ba34b037ab8817",
+        "checkpoint": "target/terminal_10m_bc256/bc/checkpoint.pt",
+        "sample": true,
+        "seed": 1
+      },
+      "runs": 60,
+      "act1_clears": 53,
+      "act2_clears": 20,
+      "wins": 0,
+      "losses": 60,
+      "truncations": 0,
+      "elapsed_s": 81.89364226700036
+    }
+  },
+  "dev_non_forced_action_agreement": {
+    "macro": {
+      "correct": 4659,
+      "decisions": 5137
+    },
+    "combat": {
+      "correct": 12543,
+      "decisions": 14407
+    }
+  },
+  "outcome_columns": [
+    "act_index",
+    "phase",
+    "floor",
+    "steps",
+    "truncation"
+  ],
+  "paired_dev_outcomes": {
+    "S6DEV0": {
+      "teachers": [
+        2,
+        "game_over",
+        40,
+        503,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        595,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        43,
+        494,
+        null
+      ]
+    },
+    "S6DEV1": {
+      "teachers": [
+        2,
+        "victory",
+        48,
+        482,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        486,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        477,
+        null
+      ]
+    },
+    "S6DEV2": {
+      "teachers": [
+        1,
+        "game_over",
+        28,
+        309,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        541,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        553,
+        null
+      ]
+    },
+    "S6DEV3": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        505,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        321,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        329,
+        null
+      ]
+    },
+    "S6DEV4": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        377,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        43,
+        533,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        17,
+        167,
+        null
+      ]
+    },
+    "S6DEV5": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        395,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        511,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        398,
+        null
+      ]
+    },
+    "S6DEV6": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        338,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        24,
+        263,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        395,
+        null
+      ]
+    },
+    "S6DEV7": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        361,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        30,
+        345,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        30,
+        340,
+        null
+      ]
+    },
+    "S6DEV8": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        290,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        316,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        45,
+        419,
+        null
+      ]
+    },
+    "S6DEV9": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        409,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        607,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        24,
+        189,
+        null
+      ]
+    },
+    "S6DEV10": {
+      "teachers": [
+        2,
+        "victory",
+        48,
+        608,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        550,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        24,
+        269,
+        null
+      ]
+    },
+    "S6DEV11": {
+      "teachers": [
+        2,
+        "game_over",
+        44,
+        530,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        198,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        377,
+        null
+      ]
+    },
+    "S6DEV12": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        525,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        42,
+        471,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        31,
+        324,
+        null
+      ]
+    },
+    "S6DEV13": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        491,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        177,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        495,
+        null
+      ]
+    },
+    "S6DEV14": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        298,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        283,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        299,
+        null
+      ]
+    },
+    "S6DEV15": {
+      "teachers": [
+        1,
+        "game_over",
+        21,
+        199,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        31,
+        286,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        27,
+        247,
+        null
+      ]
+    },
+    "S6DEV16": {
+      "teachers": [
+        2,
+        "game_over",
+        40,
+        500,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        43,
+        512,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        39,
+        464,
+        null
+      ]
+    },
+    "S6DEV17": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        267,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        272,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        382,
+        null
+      ]
+    },
+    "S6DEV18": {
+      "teachers": [
+        1,
+        "game_over",
+        28,
+        320,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        151,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        17,
+        161,
+        null
+      ]
+    },
+    "S6DEV19": {
+      "teachers": [
+        2,
+        "game_over",
+        45,
+        669,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        454,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        17,
+        226,
+        null
+      ]
+    },
+    "S6DEV20": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        674,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        31,
+        421,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        31,
+        404,
+        null
+      ]
+    },
+    "S6DEV21": {
+      "teachers": [
+        2,
+        "game_over",
+        40,
+        451,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        40,
+        437,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        310,
+        null
+      ]
+    },
+    "S6DEV22": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        586,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        349,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        367,
+        null
+      ]
+    },
+    "S6DEV23": {
+      "teachers": [
+        2,
+        "game_over",
+        43,
+        456,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        12,
+        122,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        7,
+        71,
+        null
+      ]
+    },
+    "S6DEV24": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        361,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        365,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        521,
+        null
+      ]
+    },
+    "S6DEV25": {
+      "teachers": [
+        1,
+        "game_over",
+        28,
+        278,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        341,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        23,
+        210,
+        null
+      ]
+    },
+    "S6DEV26": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        456,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        474,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        31,
+        408,
+        null
+      ]
+    },
+    "S6DEV27": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        460,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        466,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        468,
+        null
+      ]
+    },
+    "S6DEV28": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        346,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        360,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        372,
+        null
+      ]
+    },
+    "S6DEV29": {
+      "teachers": [
+        1,
+        "game_over",
+        31,
+        422,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        24,
+        332,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        24,
+        308,
+        null
+      ]
+    },
+    "S6DEV30": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        621,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        46,
+        544,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        569,
+        null
+      ]
+    },
+    "S6DEV31": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        428,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        416,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        413,
+        null
+      ]
+    },
+    "S6DEV32": {
+      "teachers": [
+        1,
+        "game_over",
+        23,
+        277,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        30,
+        371,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        17,
+        211,
+        null
+      ]
+    },
+    "S6DEV33": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        309,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        24,
+        237,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        310,
+        null
+      ]
+    },
+    "S6DEV34": {
+      "teachers": [
+        2,
+        "game_over",
+        45,
+        408,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        40,
+        331,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        45,
+        399,
+        null
+      ]
+    },
+    "S6DEV35": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        366,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        24,
+        247,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        24,
+        241,
+        null
+      ]
+    },
+    "S6DEV36": {
+      "teachers": [
+        0,
+        "game_over",
+        17,
+        184,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        31,
+        297,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        14,
+        141,
+        null
+      ]
+    },
+    "S6DEV37": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        370,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        401,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        31,
+        371,
+        null
+      ]
+    },
+    "S6DEV38": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        340,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        358,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        39,
+        439,
+        null
+      ]
+    },
+    "S6DEV39": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        509,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        364,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        376,
+        null
+      ]
+    },
+    "S6DEV40": {
+      "teachers": [
+        0,
+        "game_over",
+        11,
+        180,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        11,
+        177,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        550,
+        null
+      ]
+    },
+    "S6DEV41": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        604,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        405,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        25,
+        332,
+        null
+      ]
+    },
+    "S6DEV42": {
+      "teachers": [
+        0,
+        "game_over",
+        17,
+        202,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        192,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        45,
+        476,
+        null
+      ]
+    },
+    "S6DEV43": {
+      "teachers": [
+        1,
+        "game_over",
+        24,
+        259,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        354,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        473,
+        null
+      ]
+    },
+    "S6DEV44": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        396,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        405,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        397,
+        null
+      ]
+    },
+    "S6DEV45": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        466,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        328,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        459,
+        null
+      ]
+    },
+    "S6DEV46": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        381,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        25,
+        242,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        27,
+        261,
+        null
+      ]
+    },
+    "S6DEV47": {
+      "teachers": [
+        2,
+        "game_over",
+        46,
+        484,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        46,
+        492,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        355,
+        null
+      ]
+    },
+    "S6DEV48": {
+      "teachers": [
+        2,
+        "game_over",
+        48,
+        547,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "victory",
+        48,
+        535,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        344,
+        null
+      ]
+    },
+    "S6DEV49": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        313,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        396,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        411,
+        null
+      ]
+    },
+    "S6DEV50": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        401,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        7,
+        68,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        29,
+        344,
+        null
+      ]
+    },
+    "S6DEV51": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        370,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        358,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        516,
+        null
+      ]
+    },
+    "S6DEV52": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        368,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        360,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        30,
+        292,
+        null
+      ]
+    },
+    "S6DEV53": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        300,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        297,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        454,
+        null
+      ]
+    },
+    "S6DEV54": {
+      "teachers": [
+        1,
+        "game_over",
+        24,
+        290,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        235,
+        null
+      ],
+      "bc_sampled": [
+        0,
+        "game_over",
+        17,
+        241,
+        null
+      ]
+    },
+    "S6DEV55": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        342,
+        null
+      ],
+      "bc_greedy": [
+        0,
+        "game_over",
+        17,
+        182,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        27,
+        280,
+        null
+      ]
+    },
+    "S6DEV56": {
+      "teachers": [
+        1,
+        "game_over",
+        33,
+        292,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        24,
+        292,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        24,
+        274,
+        null
+      ]
+    },
+    "S6DEV57": {
+      "teachers": [
+        1,
+        "game_over",
+        24,
+        301,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        363,
+        null
+      ],
+      "bc_sampled": [
+        1,
+        "game_over",
+        33,
+        345,
+        null
+      ]
+    },
+    "S6DEV58": {
+      "teachers": [
+        2,
+        "game_over",
+        46,
+        557,
+        null
+      ],
+      "bc_greedy": [
+        1,
+        "game_over",
+        33,
+        340,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        43,
+        518,
+        null
+      ]
+    },
+    "S6DEV59": {
+      "teachers": [
+        0,
+        "game_over",
+        17,
+        156,
+        null
+      ],
+      "bc_greedy": [
+        2,
+        "game_over",
+        48,
+        458,
+        null
+      ],
+      "bc_sampled": [
+        2,
+        "game_over",
+        48,
+        456,
+        null
+      ]
+    }
+  }
+}
