@@ -19,7 +19,7 @@ from .train_7e_macro import Cycle5OnnxMacroPolicy
 
 
 def run_stage7f_eval(num_workers: int = 16) -> dict[str, Any]:
-    out_dir = ROOT / "experiments" / "stage7f_cycle6"
+    out_dir = ROOT / "experiments" / "stage7f_eval"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     s7c_combat = ROOT / "experiments" / "stage7c_combat_package"
