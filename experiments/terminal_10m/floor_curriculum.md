@@ -78,3 +78,20 @@ All 41 unit tests passed on both CPU and CUDA. The initial F2 checkpoint (`targe
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | Beat Act 1 Boss (`-101`) | 54/256 (21.1%) | 198 | 10 / 0 | 16.73 | 42,098 | 0.00310 | 0.80 | 762.6 |
 | 2 | Beat Act 1 Boss (`-101`) | 65/256 (25.4%) | 208 | 14 / 1 | 17.46 | 43,545 | 0.00414 | 0.79 | 733.2 |
+
+### F2 74-round summary (256 games/round, minibatch 64)
+
+Switching to the explicit Act 1 Boss gate broke Arm F's 68-round plateau immediately. Within 21 rounds, Act 1 Boss kills climbed from 54/256 (21.1%) to 137/256 (53.5%), graduating automatically into Act 2 (`target = 21` at R22, `22` at R42, `23` at R50). In round 25, seed `S6TR42831` achieved the **first full three-act Victory** from the zero-teacher, zero-BC curriculum track (558 steps, 24 combats, `victory_floor = 48` learned automatically). Across 74 rounds (18,944 games in 3,289.9 seconds, 3,571,571 transitions, 55,842 optimizer steps, 0 KL early stops, 0 truncations, peak allocated CUDA memory 2,705.6 MiB), F2 logged **9,234 Act 1 Boss kills** (peak 158/256 = 61.7% in R54/R70), **3,448/434 Act 2 Boss arrivals/kills** (peak 84 arrivals in R51, 19 kills in R74), **162 Act 3 Boss arrivals** (peak 8 in R74), **8 three-act Victories** (rounds 25, 45, 51, 55, 56, 68, 72, 74) and peak mean cleared floor **23.66** (R51).
+
+F2 paused cleanly via `STOP` after round 74 (`target/terminal_10m_curriculum_boss/tier-074.pt`, SHA-256 `af005d75d86133e1f9351a6dba9039b25ac5b7ae31515be159bccc01109839df`, next offset `55,520`) to scale up the batch size per round.
+
+### F2-512 · Scaling to 512 games/round and minibatch 128
+
+Because F2 at 256 games/round showed ±5 percentage-point round-to-round noise around floor 23 while using less than half the 0.01 KL budget (`0.0026–0.0058`), F2-512 doubles both games per round (`--size 512`) and minibatch size (`--batch-size 128`), forking from `tier-074.pt` with a fresh AdamW optimizer on disjoint training offsets starting at `55,520` (`--initial-target 23`, 86 rounds = 44,032 fresh games through offset 99,551).
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss512 --rounds 2 --boss-gate --size 512 --batch-size 128 --initial target/terminal_10m_curriculum_boss/tier-074.pt --first-offset 55520 --initial-target 23
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss512 --rounds 86 --boss-gate --size 512 --batch-size 128 --initial target/terminal_10m_curriculum_boss/tier-074.pt --first-offset 55520 --initial-target 23
+```
+
+The initial checkpoint matched `tier-074.pt` tensor for tensor with an empty optimizer state. Both pilot rounds completed cleanly (~91s/round, 0 truncations, 0 early stops, 100% of ~104k transitions optimized, peak allocated CUDA memory 5,235 MiB): R1 cleared floor 23 in 237/512 (46.3%, A1 469/294, A2 138/17, A3 7/0, KL 0.00290) and R2 in 235/512 (45.9%, A1 452/292, A2 118/16, A3 5/0, KL 0.00256). Resumed from round 2 toward 86 rounds ([local F2-512 dashboard](../../target/terminal_10m_curriculum_boss512/index.html)).
