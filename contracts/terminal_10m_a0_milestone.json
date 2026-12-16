@@ -1,0 +1,9 @@
+{
+  "character": "Ironclad",
+  "ascension": 0,
+  "act1": "Overgrowth",
+  "target_acts": 3,
+  "seed_prefix": "T10A0H",
+  "seed_count": 100,
+  "min_victories": 20
+}

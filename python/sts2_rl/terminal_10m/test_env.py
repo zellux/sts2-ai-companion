@@ -7,6 +7,7 @@ import numpy as np
 from combat import Combat
 
 from .env import FullRunEnv, TrainingSeeds
+from .evaluate import load_split
 from .observation import RunEncoder, collate
 
 
@@ -77,6 +78,15 @@ class FullRunEnvTests(unittest.TestCase):
         for offset in (-1, seeds.count):
             with self.assertRaises(ValueError):
                 seeds.at(offset)
+
+
+    def test_a0_milestone_split_is_fresh_and_outside_training_namespace(self):
+        seeds, target = load_split("milestone")
+        training = TrainingSeeds()
+        self.assertEqual((len(seeds), target), (100, 20))
+        self.assertEqual(len(set(seeds)), 100)
+        self.assertTrue(all(not seed.casefold().startswith(training.prefix.casefold()) for seed in seeds))
+        self.assertFalse({seed.casefold() for seed in seeds} & training.held_out)
 
 
 class ObservationTests(unittest.TestCase):

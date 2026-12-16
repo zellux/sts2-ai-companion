@@ -1,4 +1,4 @@
-"""Evaluate the 7E/7F teachers or a terminal-10m checkpoint on locked Stage 6 seeds."""
+"""Evaluate the 7E/7F teachers or a terminal-10m checkpoint on locked full-run seeds."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,7 @@ import torch
 
 from combat import Combat
 
+from ..protocol import CONTRACTS_DIR
 from ..stage6.protocol import STAGE6_SEEDS_PATH
 from . import checkpoint
 from .env import FullRunEnv
@@ -20,13 +21,24 @@ from .model import RunTransformer
 from .observation import RunEncoder
 
 
+def load_split(name: str) -> tuple[list[str], int | None]:
+    stage6 = json.loads(STAGE6_SEEDS_PATH.read_text(encoding="utf-8"))
+    if name != "milestone":
+        return stage6[name], None
+    milestone_path = CONTRACTS_DIR / "terminal_10m_a0_milestone.json"
+    milestone = json.loads(milestone_path.read_text(encoding="utf-8"))
+    prefix = milestone["seed_prefix"]
+    seeds = [f"{prefix}{i}" for i in range(milestone["seed_count"])]
+    return seeds, milestone["min_victories"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     policy = parser.add_mutually_exclusive_group(required=True)
     policy.add_argument("--teacher", action="store_true")
     policy.add_argument("--checkpoint", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    parser.add_argument("--split", choices=("dev", "test", "milestone"), default="dev")
     parser.add_argument("--workers", type=int, default=1, help="simulator workers for the student")
     parser.add_argument("--device", default="cuda", help="device for the student checkpoint")
     parser.add_argument("--sample", action="store_true", help="sample from the student instead of taking argmax")
@@ -51,7 +63,7 @@ def main() -> None:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
         config.update(checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
 
-    seeds = json.loads(STAGE6_SEEDS_PATH.read_text(encoding="utf-8"))[args.split]
+    seeds, milestone_wins = load_split(args.split)
     start = perf_counter()
     with ExitStack() as stack:
         envs = [FullRunEnv(stack.enter_context(Combat()), max_steps=args.max_steps)
@@ -67,7 +79,7 @@ def main() -> None:
                     policy_episodes(envs, encoder, seeds, model, device, greedy=not args.sample)]
     wins = sum(row["phase"] == "victory" for row in rows)
     report = {
-        "split": f"stage6_{args.split}",
+        "split": "terminal_10m_a0_milestone" if args.split == "milestone" else f"stage6_{args.split}",
         "config": config,
         "runs": len(rows),
         "act1_clears": sum(row["act_index"] >= 1 or row["phase"] == "victory" for row in rows),
@@ -78,6 +90,8 @@ def main() -> None:
         "elapsed_s": perf_counter() - start,
         "episodes": rows,
     }
+    if milestone_wins is not None:
+        report["milestone"] = {"minimum_wins": milestone_wins, "passed": wins >= milestone_wins}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{config['policy']}: {report['act1_clears']}/{len(rows)} Act 1, "
