@@ -1,4 +1,4 @@
-"""Bounded arm D. Mix fresh full games with current-policy continuations."""
+"""Bounded arms D and E. Mix fresh full games with current-policy continuations."""
 from __future__ import annotations
 
 import argparse
@@ -23,17 +23,19 @@ from .learning import TrainingBatch, update
 from .model import RunTransformer
 from .observation import RunEncoder
 from .overnight import SETTINGS, START, evaluate
+from .success_replay import WinPath, summarize_groups
 from .train import collection_summary, vram
 
 CONFIG = dict(SETTINGS, groups=32, draws=4, target_kl=0.01, entropy_coef=0.0, start=START)
 
 
-def run(out: Path, initial: Path, rounds: int) -> None:
+def run(out: Path, initial: Path, rounds: int, *, success_replay: bool = False) -> None:
+    config = dict(CONFIG, success_replay=True) if success_replay else CONFIG
     torch.set_num_threads(1)
     size = CONFIG["episodes_per_update"]
     split = TrainingSeeds()
     split.at(START + size * rounds - 1)
-    manifest = dict(config=CONFIG, initial=str(initial), sha256=sha256(initial))
+    manifest = dict(config=config, initial=str(initial), sha256=sha256(initial))
     state_file = out / "state.json"
     state = dict(manifest=manifest, batches=[], points=[], path=str(initial))
     if state_file.exists():
@@ -46,7 +48,16 @@ def run(out: Path, initial: Path, rounds: int) -> None:
         archive = out / row["archive"]
         if sha256(archive) != row["archive_sha256"]:
             raise ValueError("branch archive changed")
-        history.extend(Entry(**e) for e in json.loads(archive.read_text()))
+        records = json.loads(archive.read_text())
+        if success_replay:
+            paths = [WinPath(**e) for e in records]
+            if (len(paths) != row["wins"] or len({e.offset for e in paths}) != len(paths)
+                    or any(e.source_round != row["round"] or not row["first"] <= e.offset < row["first"] + size
+                           or len(e.actions) != len(e.fingerprints) for e in paths)):
+                raise ValueError("invalid success archive")
+            history.extend(paths)
+        else:
+            history.extend(Entry(**e) for e in records)
 
     def publish(status):
         write(state_file, json.dumps(state, allow_nan=False))
@@ -61,7 +72,7 @@ def run(out: Path, initial: Path, rounds: int) -> None:
     checkpoint.load_weights(initial, frozen)
     cursor, updates, settings = checkpoint.load(Path(state["path"]), model, optimizer, device)
     if batches:
-        if cursor != START + size * len(batches) or settings != CONFIG:
+        if cursor != START + size * len(batches) or settings != config:
             raise ValueError("branch checkpoint mismatch")
     elif cursor > START:
         raise ValueError("initial checkpoint overlaps training seeds")
@@ -92,9 +103,10 @@ def run(out: Path, initial: Path, rounds: int) -> None:
             publish(f"第 {step} 轮整局和分叉采集中")
             torch.cuda.reset_peak_memory_stats(device)
             start = perf_counter()
-            runs, forks, fresh, selected = collect(
+            runs, forks, fresh, selected, sources = collect(
                 engines, encoder, model, device, first=START + games, size=size, step=step,
-                history=history, groups=CONFIG["groups"], draws=CONFIG["draws"], max_steps=CONFIG["max_steps"])
+                history=history, groups=CONFIG["groups"], draws=CONFIG["draws"], max_steps=CONFIG["max_steps"],
+                success_replay=success_replay)
             elapsed = perf_counter() - start
             summary = collection_summary(runs, elapsed)
             branches = collection_summary(forks, elapsed)
@@ -109,6 +121,13 @@ def run(out: Path, initial: Path, rounds: int) -> None:
             report = dict(full=summary.pop("episodes"), forks=branches["episodes"],
                           starts=[dict(offset=e.offset, source_round=e.source_round, depth=len(e.prefix))
                                   for e in selected])
+            extra = {}
+            if success_replay:
+                for item, source in zip(report["starts"], sources, strict=True):
+                    item["source"] = source
+                extra = dict(sources=summarize_groups(selected, sources, groups),
+                             pool_size=len(history) + len(fresh), fallback_groups=sources.count("fallback"),
+                             verification_steps=sum(len(e.actions) for e in fresh))
             write(out / f"runs-{step:03d}.json", json.dumps(report))
             history.extend(fresh)
             data = TrainingBatch.build(runs + forks, ppo=True)
@@ -121,13 +140,13 @@ def run(out: Path, initial: Path, rounds: int) -> None:
             updates += 1
             path = out / f"tier-{step:03d}.pt"
             checkpoint.save(path, model, optimizer, device, next_seed=START + games + size,
-                            updates=updates, settings=CONFIG)
+                            updates=updates, settings=config)
             batches.append(dict(round=step, first=START + games, size=size, games=games + size,
                                 seconds=perf_counter() - start, archive=archive.name, archive_sha256=sha256(archive),
                                 review_groups=sum(e.source_round < step for e in selected), mixed_groups=mixed,
                                 groups=len(selected), forks=len(report["forks"]), fork_wins=branches["wins"],
                                 fork_truncations=branches["truncations"], fork_steps=branch_steps,
-                                replay_steps=replay_steps, **summary, **metrics, **vram(device)))
+                                replay_steps=replay_steps, **extra, **summary, **metrics, **vram(device)))
             state["path"] = str(path)
             publish(f"第 {step} 轮已保存")
 
@@ -137,13 +156,14 @@ def main():
     parser.add_argument("--initial", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, default=16)
+    parser.add_argument("--success-replay", action="store_true", help="sample half the starts from self-won games")
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.out, args.initial, args.rounds)
+        run(args.out, args.initial, args.rounds, success_replay=args.success_replay)
 
 
 if __name__ == "__main__":

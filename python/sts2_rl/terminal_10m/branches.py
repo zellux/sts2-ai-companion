@@ -67,7 +67,8 @@ def select_entries(fresh: list[Entry], history: list[Entry], count: int, rng: ra
     return rng.sample(fresh, count - review) + rng.sample(history, review)
 
 
-def collect(engines, encoder, model, device, *, first, size, step, history, groups, draws, max_steps):
+def collect(engines, encoder, model, device, *, first, size, step, history, groups, draws, max_steps,
+            success_replay=False):
     from .learning import policy_episodes
 
     split = TrainingSeeds()
@@ -82,10 +83,17 @@ def collect(engines, encoder, model, device, *, first, size, step, history, grou
             length, state = candidates[episode.seed]
             prefix = [c.action for c in episode.choices[:length]]
             fresh.append(Entry(first + i, prefix, digest(state), step))
-    selected = select_entries(fresh, history, groups, rng)
+    archive = fresh
+    sources = []
+    if success_replay:
+        from .success_replay import archive_wins, select
+        archive = archive_wins(runs, first, step, FullRunEnv(engines[0], max_steps), split)
+        selected, sources = select(fresh, history + archive, groups, rng)
+    else:
+        selected = select_entries(fresh, history, groups, rng)
     entries = {split.at(e.offset): e for e in selected}
     if len(entries) != groups:
         raise ValueError("duplicate branch seed")
     forks = [BranchEnv(e, max_steps, entries, split) for e in engines]
     continuations = policy_episodes(forks, encoder, list(entries) * draws, model, device)
-    return runs, continuations, fresh, selected
+    return runs, continuations, archive, selected, sources
