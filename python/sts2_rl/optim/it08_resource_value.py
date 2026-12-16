@@ -66,10 +66,41 @@ def intervene(case: dict[str, Any], arm: str, rng: random.Random) -> dict[str, A
         c["deck"] = deck
     elif arm == "energy_plus1":
         c["max_energy"] = int(c.get("max_energy", 3)) + 1
+    elif arm.startswith("add_"):
+        name = arm[4:]
+        pool = CATEGORY_POOLS.get(name)
+        kind = rng.choice(pool) if pool else name
+        deck = list(c["deck"])
+        if len(deck) >= 50:  # engine limit: swap out one basic card instead of growing past 50
+            j = next((i for i, k in enumerate(deck) if k["kind"] in BASIC), 0)
+            deck.pop(j)
+        c["deck"] = deck + [{"kind": kind, "upgraded": 0}]
+    elif arm.startswith("remove_all_"):
+        kind = arm[len("remove_all_"):]
+        c["deck"] = [k for k in c["deck"] if k["kind"] != kind]
     else:
         raise ValueError(arm)
     return c
 
+
+# Ironclad card pools by type (engine CardType), for "add one random card of this type" arms.
+CATEGORY_POOLS = {
+    "random_power": ["Aggression", "Barricade", "Corruption", "CrimsonMantle", "Cruelty", "DarkEmbrace",
+                     "DemonForm", "FeelNoPain", "Hellraiser", "Inferno", "Inflame", "Juggernaut", "Rupture",
+                     "Stampede", "StoneArmor", "Unmovable", "Vicious"],
+    "random_attack": ["Bludgeon", "Breakthrough", "Bully", "Cinder", "Conflagration", "Dismantle", "FiendFire",
+                      "Headbutt", "Hemokinesis", "IronWave", "Mangle", "MoltenFist", "PommelStrike", "Rampage",
+                      "SetupStrike", "Spite", "Stomp", "SwordBoomerang", "TearAsunder", "Thrash", "Thunderclap",
+                      "TwinStrike", "Unrelenting", "Uppercut", "Whirlwind", "PerfectedStrike"],
+    "random_skill": ["Armaments", "BattleTrance", "BloodWall", "Bloodletting", "BurningPact", "Colossus",
+                     "DarkShackles", "FlameBarrier", "Impervious", "Offering", "SecondWind", "ShrugItOff",
+                     "Taunt", "TrueGrit", "Rage", "Stoke"],
+}
+
+DECK_ARMS = ["base", "add_random_power", "add_random_attack", "add_random_skill",
+             "add_Inflame", "add_DemonForm", "add_FeelNoPain", "add_Barricade", "add_Impervious",
+             "add_FlameBarrier", "add_ShrugItOff", "add_BattleTrance", "add_Offering", "add_Bludgeon",
+             "add_Whirlwind", "add_Anger", "remove_all_Anger"]
 
 ARMS = ["base", "hp_full", "hp_plus20", "hp_minus20", "potion_plus1", "potions_none", "upgrade_2",
         "remove_2_strikes", "energy_plus1"]
@@ -136,17 +167,24 @@ def main() -> None:
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--set", choices=["resource", "deck"], default="resource")
+    ap.add_argument("--act", choices=["HIVE", "GLORY"], default=None)
+    ap.add_argument("--arms", nargs="+", default=None, help="subset of arms (base is always included)")
     a = ap.parse_args()
-    cases = [x for x in json.loads(a.cases.read_text())["hard"] if x["room"] == "Boss"]
-    res = run(cases, ARMS, a.reps, a.workers, a.combat_pkg)
-    summ = summarize(cases, res, ARMS, a.reps)
+    arms = ARMS if a.set == "resource" else DECK_ARMS
+    if a.arms:
+        arms = ["base"] + [x for x in a.arms if x != "base"]
+    cases = [x for x in json.loads(a.cases.read_text())["hard"]
+             if x["room"] == "Boss" and (a.act is None or x["act"] == a.act)]
+    res = run(cases, arms, a.reps, a.workers, a.combat_pkg)
+    summ = summarize(cases, res, arms, a.reps)
     for g, row in summ.items():
-        parts = [f"{g:22s} n={row['n']:4d} base={row['base']:.3f}"]
-        for arm in ARMS[1:]:
-            parts.append(f"{arm}={row[arm]['delta']:+.3f}")
-        print("  ".join(parts))
+        print(f"{g:22s} n={row['n']:4d} base={row['base']:.3f}")
+        for arm in arms[1:]:
+            r = row[arm]
+            print(f"    {arm:20s} {r['delta']:+.3f} [{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}]")
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    save_json({"arms": ARMS, "reps": a.reps, "summary": summ}, a.out)
+    save_json({"arms": arms, "reps": a.reps, "act": a.act, "summary": summ}, a.out)
 
 
 if __name__ == "__main__":
