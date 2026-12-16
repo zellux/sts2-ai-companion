@@ -1956,14 +1956,6 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">终局奖励 Transformer v1</span>
-                <span class="stage-pill">CUDA 冒烟通过</span>
-              </div>
-              <p>铁甲战士 A0 的战斗与宏观决策共享一个 1,035 万参数模型，先克隆 7E 战斗和 7F 宏观教师，再用三幕胜利奖励训练 PPO。</p>
-            </div>
-
-            <div class="subarea-card">
-              <div class="stage-head">
                 <span class="stage-label">迭代 8 · 卡牌价值与可复现搜索</span>
                 <span class="stage-pill">已完成</span>
               </div>
@@ -1993,6 +1985,15 @@
             </div>
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–10 完整战报与法医诊断 →</div>
+        </div>
+
+        <div class="journey-card lab">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <h3><a href="#view-transformer">大模型训练日志 · 共享 Transformer</a></h3>
+            </div>
+          </div>
+          <p>铁甲战士 A0 的战斗与宏观决策共享 1,035 万参数。完成 256 局行为克隆后，模型在 60 个开发集种子中首次通关三幕。</p>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2309,14 +2310,6 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">Terminal-reward Transformer v1</span>
-                <span class="stage-pill">CUDA smoke verified</span>
-              </div>
-              <p>One 10.35M-parameter model shares combat and macro decisions for Ironclad A0, with 7E and 7F behavior cloning before terminal-reward PPO.</p>
-            </div>
-
-            <div class="subarea-card">
-              <div class="stage-head">
                 <span class="stage-label">Iteration 8 · Card Value &amp; Reproducible Search</span>
                 <span class="stage-pill">Done</span>
               </div>
@@ -2346,6 +2339,15 @@
           </div>
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–10 Results &amp; Forensic X-Rays →</div>
+        </div>
+
+        <div class="journey-card lab">
+          <div class="journey-top">
+            <div class="journey-title-wrap">
+              <h3><a href="#view-transformer">Transformer Training Log</a></h3>
+            </div>
+          </div>
+          <p>One 10.35M-parameter model plays Ironclad A0 across combat and macro decisions. After cloning 256 runs, it recorded its first three-act Victory on the 60-seed dev split.</p>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -5735,17 +5737,6 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-terminal-v1"><span class="ch-num">Terminal-reward Transformer v1</span>铁甲战士 A0 三幕终局奖励实验</h2>
-      <ul>
-        <li><strong>数据与模型</strong>。在 Stage 6 训练种子上用 7E 战斗和 7F 宏观 ONNX 教师采集轨迹，行为克隆预热后再用学生自己的轨迹做 PPO。</li>
-        <li><strong>架构</strong>。8 层 Transformer 共 10,350,914 个参数，从可见局面预测动作和整局胜率。策略按模拟器的合法动作索引打分，并屏蔽批处理填充位。</li>
-        <li><strong>更新与排错</strong>。只有三幕胜利才给 1 分，其他步为 0，<code>γ=1</code>。跨战斗延续同一条轨迹；达到步数上限时用截断处可见局面的价值估计。CUDA 恢复与连续运行的检查点逐张量一致。</li>
-        <li><strong>测量与回放</strong>。RTX 4090 上，16 局教师轨迹和 8 局学生轨迹均未通关。学生采样每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。单独用教师复跑训练种子 <code>S6TR100</code>，前 507 步奖励为 0，最后一步为 1。<a href="../experiments/terminal_10m/summary.md">复现命令与完整报告</a></li>
-        <li><strong>ONNX 一致性</strong>。学生模型的 ONNX 导出和一致性验证待做，已验证 CUDA 下的 PyTorch 检查点保存与恢复。</li>
-      </ul>
-
-      <hr class="ornament" />
-
       <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一步（迭代 11）：宏观搜索 + 整局价值函数 + 蒸馏</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
@@ -6271,16 +6262,63 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>ONNX parity:</strong> It-10 Macro (<code>experiments/it10_macro_package/model.onnx</code>, <code>1.09 MB</code>, <code>sha256=fe5e484d620e</code>, <code>80/80</code> Top-1, <strong><code>0.139 ms</code></strong> CPU P95); It-09 Combat unchanged.</li>
         <li id="en-s7-next"><strong>Next (Iteration 11 · Macro Search &amp; Run-Value Distillation):</strong> pure Victories were 5 / 4 / 5 / ~5% from It-07 to It-10 while Act 1/2 kept improving; every lever found is real but under one point, the macro trains on ~1,200 runs per iteration and barely explores, and long-horizon trade-offs (it enters 0.66 of 1.66 offered Act 1 Elites) are invisible to one-step diagnostics. Plan: learn a run-value function from simulated runs (~77 pure runs/s), add rollout search at macro decisions (card picks, path/Elites, rest, shop, Ancient) with that value at the leaves, measure the search arm alone on dev as It-02 did for combat, then distill (expert iteration).</li>
       </ul>
-      <hr class="ornament" />
+      </div>
+      </section>
 
-      <h2 id="en-s7-terminal-v1"><span class="ch-num">Terminal-reward Transformer v1</span>Ironclad A0 Three-Act Terminal Reward</h2>
-      <ul>
-        <li><strong>Training data and model.</strong> The 7E combat and 7F macro ONNX teachers collect trajectories on Stage 6 training seeds. Behavior cloning warms up the model before PPO on the student's own trajectories.</li>
-        <li><strong>Architecture.</strong> Eight Transformer blocks share 10,350,914 parameters across combat and macro decisions. The policy scores the bridge's legal action indices and masks batch padding. The value head reads the visible run context.</li>
-        <li><strong>Updates and debugging.</strong> Explicit Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across combats. A live step cap bootstraps from the final visible observation. The resumed CUDA checkpoint matched the uninterrupted run tensor for tensor.</li>
-        <li><strong>Benchmarks and replays.</strong> On the RTX 4090, 16 teacher runs and 8 student runs ended without a Victory. Student throughput was 213–258 decisions/s and behavior cloning peaked at 916 MiB allocated. A separate teacher replay on training seed <code>S6TR100</code> gave 507 zeros and a final reward of 1. <a href="../experiments/terminal_10m/summary.md">Reproduction commands and full results</a></li>
-        <li><strong>ONNX parity.</strong> Student ONNX export and parity are pending. The CUDA PyTorch checkpoint and resume were verified.</li>
-      </ul>
+      <!-- ==================== VIEW: TRANSFORMER TRAINING ==================== -->
+      <section class="wiki-view" data-view="transformer">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
+      <p>这条实验线记录铁甲战士 A0 的整局训练。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
+
+      <h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
+      <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
+      <p>学生 0/8 通关，采样为每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。CUDA 恢复与连续运行的检查点逐张量一致。另一次教师回放在 <code>S6TR100</code> 通关，前 507 步奖励为 0，最后一步为 1。学生模型的 ONNX 导出与一致性验证待做。 <a href="../experiments/terminal_10m/summary.md">冒烟报告与复现命令</a></p>
+
+      <h2 id="transformer-bc256"><span class="ch-num">2026-12-15</span>256 局行为克隆 · 首次三幕通关</h2>
+      <p>在 <code>S6TR0</code> 至 <code>S6TR255</code> 采集 93,167 次教师决策，其中 4 局通关。RTX 4090 上，采集用时 47.6 秒，行为克隆两轮用时 58.6 秒。随后用同一组 60 个开发集种子评估行为克隆检查点，检查点保存于 PPO 更新之前。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Stage 6 开发集 · 铁甲战士 A0</caption>
+          <thead><tr><th scope="col">策略</th><th scope="col">过一幕</th><th scope="col">过二幕</th><th scope="col">三幕通关</th><th scope="col">截断</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">7E 战斗 + 7F 宏观教师</th><td class="num">56/60</td><td class="num">22/60</td><td class="num">2/60</td><td class="num">0</td></tr>
+            <tr class="highlight"><th scope="row">共享 Transformer · 最高概率动作</th><td class="num">51/60</td><td class="num">17/60</td><td class="num">1/60</td><td class="num">0</td></tr>
+            <tr><th scope="row">共享 Transformer · 按策略采样</th><td class="num">53/60</td><td class="num">20/60</td><td class="num">0/60</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>最高概率动作在 <code>S6DEV48</code> 打出首次通关。按策略采样只测了一个策略随机种子，这一批 60 局尚未出现正回报。 <a href="../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline">训练配置与复现命令</a> · <a href="../experiments/terminal_10m/bc256_dev.json">逐局数据</a></p>
+
+      <h2 id="transformer-self-pretraining">自主预热研究</h2>
+      <p>计划从随机权重出发，用模型自己采集的轨迹做预热，例如预测下一步可见局面。输入保留可见游戏字段和合法动作，移除人工卡组评价特征。整局 PPO 继续只用三幕胜利奖励，并在相同开发集和模拟步数预算下与行为克隆基线比较。</p>
+      </div>
+
+      <div class="lang-pane" data-lang="en">
+      <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
+      <p>This track follows full-run Ironclad A0 training. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
+
+      <h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
+      <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
+      <p>The student won 0/8 at 213–258 decisions/s. Behavior cloning peaked at 916 MiB of allocated GPU memory. CUDA resume matched the uninterrupted checkpoint tensor for tensor. A separate teacher replay won on <code>S6TR100</code>, with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. <a href="../experiments/terminal_10m/summary.md">Smoke report and reproduction commands</a></p>
+
+      <h2 id="en-transformer-bc256"><span class="ch-num">2026-12-15</span>256-Run Behavior Cloning · First Three-Act Victory</h2>
+      <p>The teachers supplied 93,167 decisions and four winning runs on <code>S6TR0</code> through <code>S6TR255</code>. On the RTX 4090, collection took 47.6 seconds and two cloning epochs took 58.6 seconds. The checkpoint was evaluated on the same 60 dev seeds for each policy, before any PPO update to those weights.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Stage 6 dev split · Ironclad A0</caption>
+          <thead><tr><th scope="col">Policy</th><th scope="col">Act 1 cleared</th><th scope="col">Act 2 cleared</th><th scope="col">Victory</th><th scope="col">Truncations</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">7E combat + 7F macro teachers</th><td class="num">56/60</td><td class="num">22/60</td><td class="num">2/60</td><td class="num">0</td></tr>
+            <tr class="highlight"><th scope="row">Shared Transformer · greedy</th><td class="num">51/60</td><td class="num">17/60</td><td class="num">1/60</td><td class="num">0</td></tr>
+            <tr><th scope="row">Shared Transformer · sampled</th><td class="num">53/60</td><td class="num">20/60</td><td class="num">0/60</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The greedy policy won on <code>S6DEV48</code>. The sampled policy used one policy RNG seed and saw zero positive returns in its 60 runs. <a href="../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline">Training settings and reproduction commands</a> · <a href="../experiments/terminal_10m/bc256_dev.json">Per-seed outcomes</a></p>
+
+      <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
+      <p>The planned experiment starts from random weights and pretrains on trajectories generated by the agent, for example by predicting the next visible state. It uses visible game fields and legal actions, excluding handcrafted deck-quality features. Full-run PPO still uses only the Victory reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.</p>
       </div>
       </section>
 
@@ -7072,6 +7110,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
           { id: "stage7", group: "results", label: "持续优化 · 迭代" },
           { id: "playerlog", group: "player", label: "玩家日志 · AI 学会了什么" },
+          { id: "transformer", group: "results", label: "大模型训练日志" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
         ],
@@ -7146,6 +7185,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
           { id: "stage7", group: "results", label: "Optimization · Iterations" },
           { id: "playerlog", group: "player", label: "Player Log · What the AI Learned" },
+          { id: "transformer", group: "results", label: "Transformer Training Log" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
         ],
@@ -7263,7 +7303,6 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         [en ? "en-s9-intro" : "s9-intro", en ? "It-09 · Search distillation & combat freeze" : "迭代 9 · 搜索蒸馏与战斗冻结"],
         [en ? "en-s10-intro" : "s10-intro", en ? "It-10 · Deck × relic combinations & oracle" : "迭代 10 · 卡牌×遗物组合与先知天花板"],
         [en ? "en-s7-next" : "s7-next", en ? "Next · It-11 Macro search & distillation" : "下一步 · 迭代 11 宏观搜索与蒸馏"],
-        [en ? "en-s7-terminal-v1" : "s7-terminal-v1", en ? "Terminal-reward Transformer v1" : "终局奖励 Transformer v1"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
@@ -7274,7 +7313,9 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         const selected = link.hash === "#view-" + activeView;
         if (selected) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
-        link.closest("details")?.classList.toggle("active", selected);
+      });
+      navigation.querySelectorAll("details").forEach(menu => {
+        menu.classList.toggle("active", menu.querySelector('[aria-current="page"]') !== null);
       });
     }
 

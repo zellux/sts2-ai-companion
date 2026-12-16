@@ -75,7 +75,6 @@ The wiki plots these as small-multiple line charts. The first four are "higher i
 | **It-09 · Search Distillation & Combat-First Freeze** | **Done ✓** | 🏆 **Pure `91%` Act 1 / `49%` Act 2 / `5` Victories · Search `97%` Act 1 / `63%` Act 2 / Avg Floor `40.07` (new records)** | Combat ceiling (`69.9% → 80.0%`, worlds `K=24` beats depth); Act 3 Boss is deck strength; hard one-hot CE broke `7.5%` of non-overrides → 2 rounds of expert iteration (19,253 perturbed starts + `B=6, K=24, D=18` teacher + Boltzmann/MPO loss `q ∝ p_old · exp(Q/τ)`). | Pure Elite/Boss fights **`69.9% → 74.1%`** (`+10.8%` Act 2 Boss, `+5.0%` Act 3 Boss, Hallway `+0.3%`); frozen `experiments/it09_combat_package/` (`120/120`, `0.144 ms`). |
 | **It-10 · Deck × Relic Combinations & Oracle Ceiling** | **Done ✓** | 🏆 **Search `9/100` Victories (record) · Search Act 2 `65%` (record) · Pure Act 2 `59%`** | 1.15M-fight random deck/relic edits on real Boss starts: relics dominate single-item value (Crossbow `+27%`, Demon Form `+15%`); card+card combos `0`, card+relic interactions mostly negative on the logit scale (Strength sources stack sub-additively); Demon Form is worth `+9.3%` Victories when taken in Act 3 but the macro gives it `1%` probability → Act 3 Boss card potential on the frozen It-09 combat. | 2000 fresh runs: Victories `+0.7%` (3-seed mean; frozen seed `+1.9%` [+0.7, +3.1]), Act 2 `+2.9%`. **Clairvoyant search ceiling**: Act 3 Boss only `13.7% → 29.4%` (Act 2 Boss `66% → 83%`): the Act 3 wall is deck building, not combat play. |
 | **It-11 (Next) · Macro Search & Run-Value Distillation** | Planned | — | Four iterations of diagnose → patch kept pure Victories at `~5%`; every single lever found is `< 1` point. | Learn a run-value function from simulated runs, add rollout search at macro decisions (card picks, path, Elites, shops, Ancients), and distill it into the macro (expert iteration, the recipe that worked for combat in It-02/It-08/It-09). |
-| [**Terminal-reward Transformer v1**](#terminal-reward-transformer-v1) | CUDA smoke verified | One shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. | Clone 7E combat and 7F macro on training seeds, then train PPO on explicit Victory with `gamma=1`. | 16 teacher runs and 8 student runs. Separate teacher replay verified terminal credit through all three Acts. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -100,6 +99,10 @@ No AI details here, only what happens at the table. All numbers come from the sa
 | **Iteration 10 · What Makes an Act 3 Deck; Taking Demon Form Late** | • **Relics matter far more than single cards** at the Bosses: Crossbow adds `+27%` Act 3 Boss wins, Demon Form `+15%`, most cards `+2…5%`. • **Two cards together are not worth more than apart** (no combo among 18 classic Ironclad pairs); stacking two Strength sources (Demon Form + Brimstone) is worth clearly less than the sum. • **Demon Form should be taken late**: taken in Act 3 it adds `+9.3%` Victories per run, taken in Act 1 it costs Act 2 clears. • **Even an AI that sees the future** (knows every draw and enemy roll) only wins `29%` of Act 3 Boss fights with these decks (`83%` at the Act 2 Boss). | It gave Demon Form about 1% probability whenever offered and never took it; the Act 3 decks simply cannot beat the Act 3 Bosses, however well they are played. | 100 blind runs: with Elite/Boss thinking ahead **9 Victories** (best so far) and Act 2 `65%`; without lookahead Act 2 `59%`, Victories `3` (100 runs are too few to separate this from It-09).|
 
 **How the AI plays today**: very steady through Act 1 (`91%` pure, `95–97%` with search) and strong through Act 2 (`59%` pure, `65%` with search); removes Strikes, upgrades good cards, keeps potions for Bosses, plays Elite/Boss turns cleanly. Remaining bottleneck: **the decks it builds cannot beat the Act 3 Bosses** — even a clairvoyant player wins only `29%` of those fights — and four rounds of local fixes left pure Victories at about `5%`. Iteration 11 changes method: search over macro decisions with a learned run-value function, then distill.
+
+### Parallel Research Track
+
+The [Transformer Training Log](#transformer-training-log) follows a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the planned experiment on pretraining from the agent's own runs. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
 
 ---
 
@@ -931,24 +934,30 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 ---
 
-# Terminal-reward Transformer v1
+# Transformer Training Log
 
-## Training Data and Model
+## Training Data and Architecture
 
-The Ironclad A0 pilot clones 7E combat and 7F macro ONNX actions on Stage 6 training seeds. The same 10,350,914-parameter Transformer then chooses both kinds of action during PPO rollouts.
+This track follows a single 10,350,914-parameter Transformer across Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
-## Architecture and Engineering
+## Terminal-reward Transformer v1
 
-Eight Transformer blocks process visible state and legal candidate tokens from the full-run bridge. The state value comes from the run token. The policy head scores candidates and masks padding. Combat, rewards and pathing stay in the same trajectory.
+On December 15, 2026, the 7E combat and 7F macro teachers supplied 16 runs on Stage 6 training seeds. Behavior cloning preceded two PPO updates on eight student runs. Only explicit Victory pays 1, with `gamma=1` and zero reward on all other steps. Returns carry across fights, and a live step limit bootstraps from the last visible decision. A simulator stop without an actionable observation leaves the unfinished PPO trajectory without a usable target.
 
-## Loss, Update Loop and Debugging
+The RTX 4090 smoke ran at 213–258 student decisions/s with 916 MiB peak allocated during behavior cloning. The student won 0/8. CUDA resume matched the uninterrupted checkpoint tensor for tensor. In a separate teacher replay, `S6TR100` won with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. [Smoke report and reproduction commands](../experiments/terminal_10m/summary.md).
 
-Only explicit Victory pays 1, with `gamma=1` and zero reward on all other steps. The last visible decision provides a bootstrap value at a live step cap. A simulator stop without an actionable observation leaves the unfinished PPO trajectory without a usable target. The CUDA checkpoint restored model, optimizer, RNG and training cursor and matched an uninterrupted run.
+## 256-Run Behavior Cloning and First Dev Victory
 
-## Benchmarks and Replays
+On December 15, 2026, the teachers collected 93,167 decisions on `S6TR0` through `S6TR255`, including four Victories. RTX 4090 collection took 47.6 seconds and two behavior-cloning epochs took 58.6 seconds. Each policy played the same 60 Stage 6 dev seeds. The student checkpoint was saved before PPO updated its weights.
 
-The RTX 4090 smoke used 16 teacher training runs and 8 student runs with 0 student victories. Student collection reached 213–258 decisions/s. Peak allocated CUDA memory was 916 MiB during behavior cloning. In a separate replay, the teachers won on training seed `S6TR100` with 1 final reward after 507 zeros. The [experiment summary](../experiments/terminal_10m/summary.md) has the reproduction commands and per-phase measurements.
+| Policy | Act 1 cleared | Act 2 cleared | Victory | Truncations |
+| --- | ---: | ---: | ---: | ---: |
+| 7E combat + 7F macro teachers | 56/60 | 22/60 | 2/60 | 0 |
+| Shared Transformer, greedy | 51/60 | 17/60 | 1/60 | 0 |
+| Shared Transformer, sampled | 53/60 | 20/60 | 0/60 | 0 |
 
-## ONNX Export Parity
+The greedy policy won on `S6DEV48`. The sampled policy used one policy RNG seed and saw zero positive returns in its 60 runs. [Training settings and reproduction commands](../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline) · [Per-seed outcomes](../experiments/terminal_10m/bc256_dev.json).
 
-Student ONNX export and parity are pending. The smoke run verified the PyTorch checkpoint on CUDA.
+## Pretraining from the Agent's Own Runs
+
+The planned experiment starts from random weights and pretrains on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
