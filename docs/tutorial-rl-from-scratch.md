@@ -1110,9 +1110,22 @@ Entering a room is an arrival. Clearing its fight, returning to the map or advan
 
 At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.
 
-Before any updates, the random policy won 238/256 first fights and cleared a median of four floors. Round 2 targeted floor 4 and succeeded 206/256 times. Round 6 targeted floor 6 and succeeded 141/256 times. Three games reached the first Boss in round 6 and none passed. Compare floor progress and Boss outcomes across rounds. The target changes, so hit rates alone are hard to compare. These measurements come from training games.
+Before any updates, the random policy won 238/256 first fights and cleared a median of four floors (mean 4.00; only 6/256 lucky runs cleared floors 10–11 by hitting mostly noncombat rooms with 2–4 combat wins). By round 28, median cleared floors reached 16 (reaching the Act 1 Boss on floor 17) with 141/256 Act 1 Boss arrivals and 18/256 kills.
+
+Arm F paused safely after round 95 (24,320 games, zero truncations, 3,919 cumulative Act 1 Boss kills, 703/32 Act 2 Boss arrivals/kills, 9 Act 3 Boss arrivals, 0 Victories). However, it spent **68 consecutive rounds (R28–R95)** parked on `target = 16`. Floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss: clearing floor 16 paid `1` the instant the agent entered the Boss room and truncated the PPO prefix before a single Boss-combat decision occurred. Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of the 90% bump—and plateaued at 80–87%, while Act 1 Boss kills plateaued at 26–35% (peaking at 91/256 in round 70). Moreover, stateless `next_target()` would immediately roll back from 17 to 16 if arrival dipped below 90% before kills hit 50%.
 
 [F experiment and reproduction](../experiments/terminal_10m/floor_curriculum.md) · [Local F dashboard](../target/terminal_10m_curriculum/index.html)
+
+## F2 · Boss-Gate and Hysteresis Curriculum
+
+F2 forks from Arm F's saved round-95 weights (`tier-095.pt`, fresh AdamW optimizer, disjoint training offsets from 36,576) to fix the pre-Boss cliff without hardcoding floor numbers:
+
+- **Explicit Boss-kill gates**: Using engine `room == "Boss"` arrival/pass events, whenever the next unpassed Act `k` Boss reaches ≥ 70% arrival **or** ≥ 20% defeat, the curriculum promotes directly to `Beat Act k Boss` (`-101` for Act 1, `-102` for Act 2, `VICTORY = -1` for Act 3). Only defeating the Boss pays `1`; dying in the Boss fight pays `0`, so PPO directly trains both Boss combat and pre-Boss preparation (HP, potions, campfire).
+- **Boss graduation & hysteresis**: A Boss gate stays active until ≥ 50% defeat that Boss, then resumes median floor progression in Act `k+1`. Ordinary floors promote at ≥ 75% (instead of 90%). Stateful hysteresis holds the current target unless hit rate collapses below 10% (and arrival below 50% on Boss gates), preventing single-round rollbacks.
+
+F2 started on `Beat Act 1 Boss` (`-101`) and verified a two-round CUDA pilot (54/256 and 65/256 Act 1 Boss kills, ~42k–43.5k PPO transitions/round—adding ~7,000 Boss-fight decisions per round over F's ~35.5k—zero truncations, exact weight parity with `tier-095.pt`) before resuming toward 128 rounds.
+
+[F & F2 experiment notes](../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum) · [Local F2 dashboard](../target/terminal_10m_curriculum_boss/index.html)
 
 ## Pretraining from the Agent's Own Runs
 
