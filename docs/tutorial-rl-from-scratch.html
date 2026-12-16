@@ -19,6 +19,18 @@
       --accent-2-soft: #e3f0ee;
       --gold: #a8741a;
       --gold-soft: #f8f0df;
+      --k-card: #b53830;
+      --k-card-soft: #fae7e5;
+      --k-relic: #a8741a;
+      --k-relic-soft: #f8f0df;
+      --k-potion: #187a58;
+      --k-potion-soft: #e2f4ec;
+      --k-boss: #c2410c;
+      --k-boss-soft: #fcece4;
+      --k-power: #6941b8;
+      --k-power-soft: #efe9fa;
+      --k-rl: #1f5c54;
+      --k-rl-soft: #e3f0ee;
       --code-bg: #1c1b19;
       --code-text: #ece7df;
       --code-muted: #9a9286;
@@ -47,6 +59,18 @@
       --accent-2-soft: #172b28;
       --gold: #e0b05c;
       --gold-soft: #2e2618;
+      --k-card: #ea766e;
+      --k-card-soft: #351d1b;
+      --k-relic: #e8b85d;
+      --k-relic-soft: #2f2616;
+      --k-potion: #4bc99c;
+      --k-potion-soft: #152e25;
+      --k-boss: #fb923c;
+      --k-boss-soft: #352114;
+      --k-power: #b292fa;
+      --k-power-soft: #261d38;
+      --k-rl: #58b5a6;
+      --k-rl-soft: #172b28;
       --code-bg: #0f0e0d;
       --code-text: #ebe6de;
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
@@ -916,21 +940,90 @@
       font-weight: 700;
       font-size: 14.5px;
       color: var(--text-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .tip-badge {
       font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 600;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: var(--gold-soft);
       color: var(--gold);
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    #glossary-tip.rl .tip-badge {
-      background: var(--accent-2-soft);
-      color: var(--accent-2);
+    .kind-icon {
+      width: 13.5px;
+      height: 13.5px;
+      flex: none;
+      display: inline-block;
+      vertical-align: -2px;
     }
+    .tip-badge .kind-icon { width: 11.5px; height: 11.5px; }
+    .seg-btn .kind-icon { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+
+    /* Unified STS2 Game Pills (applied site-wide to all in-game cards/relics/potions/bosses/powers) */
+    .term.game-pill, code.term.game-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      padding: 1px 8px 1px 6.5px;
+      margin: 0 1.5px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.87em;
+      font-weight: 600;
+      line-height: 1.42;
+      vertical-align: baseline;
+      border: 1px solid var(--border);
+      border-bottom-width: 1.5px;
+      color: var(--text-strong);
+      background: var(--surface-alt);
+      white-space: nowrap;
+      transition: transform 0.12s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+    .term.game-pill.term-chip {
+      padding: 4px 11px 4px 8.5px;
+      font-size: 12.6px;
+      gap: 5.5px;
+    }
+    .term.game-pill:hover, .term.game-pill:focus {
+      transform: translateY(-1px);
+      filter: brightness(0.96);
+    }
+    .term.game-pill[data-kind="card"], #glossary-tip[data-kind="card"] .tip-badge, .gloss-card[data-kind="card"] .tip-badge { background: var(--k-card-soft); color: var(--k-card); }
+    .term.game-pill[data-kind="card"] { color: var(--text-strong); border-color: color-mix(in srgb, var(--k-card) 44%, var(--border)); border-bottom-color: color-mix(in srgb, var(--k-card) 68%, var(--border)); }
+    .term.game-pill[data-kind="card"] .kind-icon, #glossary-tip[data-kind="card"] .tip-title .kind-icon, .gloss-card[data-kind="card"] .tip-title .kind-icon { color: var(--k-card); }
+    #glossary-tip[data-kind="card"], .gloss-card[data-kind="card"] { border-top-color: var(--k-card); }
+
+    .term.game-pill[data-kind="relic"], #glossary-tip[data-kind="relic"] .tip-badge, .gloss-card[data-kind="relic"] .tip-badge { background: var(--k-relic-soft); color: var(--k-relic); }
+    .term.game-pill[data-kind="relic"] { color: var(--text-strong); border-color: color-mix(in srgb, var(--k-relic) 44%, var(--border)); border-bottom-color: color-mix(in srgb, var(--k-relic) 68%, var(--border)); }
+    .term.game-pill[data-kind="relic"] .kind-icon, #glossary-tip[data-kind="relic"] .tip-title .kind-icon, .gloss-card[data-kind="relic"] .tip-title .kind-icon { color: var(--k-relic); }
+    #glossary-tip[data-kind="relic"], .gloss-card[data-kind="relic"] { border-top-color: var(--k-relic); }
+
+    .term.game-pill[data-kind="potion"], #glossary-tip[data-kind="potion"] .tip-badge, .gloss-card[data-kind="potion"] .tip-badge { background: var(--k-potion-soft); color: var(--k-potion); }
+    .term.game-pill[data-kind="potion"] { color: var(--text-strong); border-color: color-mix(in srgb, var(--k-potion) 44%, var(--border)); border-bottom-color: color-mix(in srgb, var(--k-potion) 68%, var(--border)); }
+    .term.game-pill[data-kind="potion"] .kind-icon, #glossary-tip[data-kind="potion"] .tip-title .kind-icon, .gloss-card[data-kind="potion"] .tip-title .kind-icon { color: var(--k-potion); }
+    #glossary-tip[data-kind="potion"], .gloss-card[data-kind="potion"] { border-top-color: var(--k-potion); }
+
+    .term.game-pill[data-kind="boss"], #glossary-tip[data-kind="boss"] .tip-badge, .gloss-card[data-kind="boss"] .tip-badge { background: var(--k-boss-soft); color: var(--k-boss); }
+    .term.game-pill[data-kind="boss"] { color: var(--text-strong); border-color: color-mix(in srgb, var(--k-boss) 44%, var(--border)); border-bottom-color: color-mix(in srgb, var(--k-boss) 68%, var(--border)); }
+    .term.game-pill[data-kind="boss"] .kind-icon, #glossary-tip[data-kind="boss"] .tip-title .kind-icon, .gloss-card[data-kind="boss"] .tip-title .kind-icon { color: var(--k-boss); }
+    #glossary-tip[data-kind="boss"], .gloss-card[data-kind="boss"] { border-top-color: var(--k-boss); }
+
+    .term.game-pill[data-kind="power"], #glossary-tip[data-kind="power"] .tip-badge, .gloss-card[data-kind="power"] .tip-badge { background: var(--k-power-soft); color: var(--k-power); }
+    .term.game-pill[data-kind="power"] { color: var(--text-strong); border-color: color-mix(in srgb, var(--k-power) 44%, var(--border)); border-bottom-color: color-mix(in srgb, var(--k-power) 68%, var(--border)); }
+    .term.game-pill[data-kind="power"] .kind-icon, #glossary-tip[data-kind="power"] .tip-title .kind-icon, .gloss-card[data-kind="power"] .tip-title .kind-icon { color: var(--k-power); }
+    #glossary-tip[data-kind="power"], .gloss-card[data-kind="power"] { border-top-color: var(--k-power); }
+
+    #glossary-tip[data-kind="rl"] .tip-badge, .gloss-card[data-kind="rl"] .tip-badge { background: var(--k-rl-soft); color: var(--k-rl); }
+    #glossary-tip[data-kind="rl"] .tip-title .kind-icon, .gloss-card[data-kind="rl"] .tip-title .kind-icon { color: var(--k-rl); }
+    #glossary-tip[data-kind="rl"], .gloss-card[data-kind="rl"] { border-top-color: var(--k-rl); }
     .tip-tactic {
       margin-top: 6px;
       padding-top: 5px;
@@ -1242,32 +1335,7 @@
       gap: 7px;
     }
     .term.term-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
-      border-bottom: 1.5px solid color-mix(in srgb, var(--gold) 65%, var(--border));
-      background: var(--gold-soft);
-      color: var(--text-strong);
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.35;
-      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
-    }
-    .term.term-chip::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--gold);
-      flex: none;
-    }
-    .term.term-chip:hover, .term.term-chip:focus {
-      transform: translateY(-1px);
-      background: color-mix(in srgb, var(--gold) 24%, var(--surface));
-      border-color: var(--gold);
+      margin: 0;
     }
     .term.term-chip .en-sub {
       font-family: var(--mono);
@@ -2839,7 +2907,7 @@ uv pip install --python .venv/bin/python numpy torch gymnasium sb3-contrib stabl
         在 Stage 1 里，我们在 JSON 里手写了 3 张牌的基础伤害和格挡。面对 85 张机制各异的铁甲战士卡牌（比如靠当前格挡打伤害的 <code>BodySlam</code>、随回合递增的 <code>Rampage</code>、X 费 <code>Whirlwind</code>、以及 <code>PaperPhrog</code>/<code>Akabeko</code> 等遗物加成），继续手写公式不仅维护地狱，还必然出错。
       </p>
       <p>
-        我们在 [<code>src/main.rs</code>](../src/main.rs) 中做了三项核心升级，同时保持对 Stage 1 和 <code>check.py</code> 100% 向下兼容：
+        我们在 <code>src/main.rs</code> 中做了三项核心升级，同时保持对 Stage 1 和 <code>check.py</code> 100% 向下兼容：
       </p>
       <ul>
         <li><strong>实时 <code>card_preview(card, target)</code>：</strong>对每个合法 <code>PlayCard</code> 候选直接询问引擎在瞄准该目标时的实时 <code>damage / block / cards / energy / repeat / hp_loss / vulnerable / weak / strength</code>，和游戏里鼠标悬停卡牌时看到的数字完全一致。</li>
@@ -4975,10 +5043,14 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </p>
         <div class="glossary-controls">
           <input class="glossary-search" id="glossary-search" type="search" placeholder="搜索机制、卡牌、遗物、药水或 RL 术语（如 Slippery、PrimalForce、GAE、KL）..." />
-          <div class="seg-group" id="glossary-filters">
+          <div class="seg-group" id="glossary-filters" style="flex-wrap:wrap;">
             <button class="seg-btn active teal" data-filter="all" id="gf-all" type="button">全部</button>
-            <button class="seg-btn" data-filter="game" id="gf-game" type="button">STS2 游戏机制/卡牌</button>
-            <button class="seg-btn" data-filter="rl" id="gf-rl" type="button">RL 算法与指标</button>
+            <button class="seg-btn" data-filter="card" id="gf-card" type="button">卡牌</button>
+            <button class="seg-btn" data-filter="relic" id="gf-relic" type="button">遗物</button>
+            <button class="seg-btn" data-filter="potion" id="gf-potion" type="button">药水</button>
+            <button class="seg-btn" data-filter="boss" id="gf-boss" type="button">Boss / 敌人</button>
+            <button class="seg-btn" data-filter="power" id="gf-power" type="button">战斗状态</button>
+            <button class="seg-btn" data-filter="rl" id="gf-rl" type="button">RL 术语</button>
           </div>
         </div>
         <div class="glossary-grid" id="glossary-grid"></div>
@@ -5065,8 +5137,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         glossSub: "支持实时关键词搜索与分类筛选；在任意教程正文里，把鼠标悬停（Hover）到带虚线下划线的词条上也会直接弹出相同的解释卡片。",
         glossSearch: "搜索机制、卡牌、遗物、药水或 RL 术语（如 Slippery、PrimalForce、GAE、KL）...",
         gfAll: "全部",
-        gfGame: "STS2 游戏机制/卡牌",
-        gfRl: "RL 算法与指标",
+        gfCard: "卡牌",
+        gfRelic: "遗物",
+        gfPotion: "药水",
+        gfBoss: "Boss / 敌人",
+        gfPower: "战斗状态",
+        gfRl: "RL 术语",
         glossEmpty: "没有找到匹配的词条，试试换一个关键词。",
       },
       en: {
@@ -5134,8 +5210,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         glossSub: "Search or filter by category below. Anywhere inside the Wiki, hovering a dotted-underlined term pops up the same reference card.",
         glossSearch: "Search mechanics, cards, relics, potions, or RL terms (e.g. Slippery, PrimalForce, GAE, KL)...",
         gfAll: "All",
-        gfGame: "STS2 Mechanics / Cards",
-        gfRl: "RL Concepts & Metrics",
+        gfCard: "Cards",
+        gfRelic: "Relics",
+        gfPotion: "Potions",
+        gfBoss: "Boss / Enemies",
+        gfPower: "Powers & Buffs",
+        gfRl: "RL Terms",
         glossEmpty: "No matching entries found. Try another keyword.",
       },
     };
@@ -5609,8 +5689,89 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "卡牌", title: "Armaments（武装）", desc: "1 费技能：获得 5 点格挡并弹出选牌升级 1 张手牌。", tactic: "实盘高光：PPO 精准选了 StoneArmor 升级而非基础打击。" },
         en: { cat: "Card", title: "Armaments", desc: "1-cost Skill: gains 5 Block and opens a choice prompt to upgrade a card in hand for combat.", tactic: "Replay highlight: PPO upgraded StoneArmor instead of a basic Strike." } },
       "StoneArmor": { type: "game",
-        zh: { cat: "卡牌", title: "Stone Armor（石甲）", desc: "铁甲战士能力牌：每回合结束提供持续护甲，适合长局 Boss 战。" },
+        zh: { cat: "卡牌", title: "石甲（Stone Armor）", desc: "铁甲战士能力牌：每回合结束提供持续护甲，适合长局 Boss 战。" },
         en: { cat: "Card", title: "Stone Armor", desc: "Ironclad Power granting recurring end-of-turn armor — strong defensive scaling for Bosses." } },
+      "StrikeIronclad": { type: "game",
+        zh: { cat: "卡牌", title: "打击（Strike）", desc: "铁甲战士初始 1 费攻击牌，造成 6 点基础伤害（升级后 9 点）。", tactic: "战术要点：中后期效率最低，是商店优先删除的目标。" },
+        en: { cat: "Card", title: "Strike", desc: "Ironclad starter 1-cost Attack dealing 6 damage (9 upgraded).", tactic: "Tactic: Lowest mid/late-game value — top priority for shop removal." } },
+      "DefendIronclad": { type: "game",
+        zh: { cat: "卡牌", title: "防御（Defend）", desc: "铁甲战士初始 1 费技能牌，获得 5 点格挡（升级后 8 点）。" },
+        en: { cat: "Card", title: "Defend", desc: "Ironclad starter 1-cost Skill granting 5 Block (8 upgraded)." } },
+      "Bash": { type: "game",
+        zh: { cat: "卡牌", title: "痛击（Bash）", desc: "铁甲战士初始 2 费攻击牌：造成 8 点伤害并施加 2 层易伤（升级后 10 伤 + 3 易伤）。", tactic: "战术要点：同回合应先打痛击再接攻击牌放大输出。" },
+        en: { cat: "Card", title: "Bash", desc: "Ironclad starter 2-cost Attack: deals 8 damage and applies 2 Vulnerable (10 dmg + 3 Vulnerable upgraded).", tactic: "Tactic: Sequence Bash before Strikes to amplify follow-up damage." } },
+      "TrueGrit": { type: "game",
+        zh: { cat: "卡牌", title: "坚毅（True Grit）", desc: "1 费技能牌：获得格挡并消耗 1 张手牌（升级后可自选消耗目标，触发战斗内选牌弹窗）。", tactic: "战术要点：升级后能精准烧掉状态牌和多余打击，并联动无惧疼痛。" },
+        en: { cat: "Card", title: "True Grit", desc: "1-cost Skill: gains Block and Exhausts a card in hand (chosen via Decision prompt when upgraded).", tactic: "Tactic: Cleanses Status cards and triggers Exhaust synergies like Feel No Pain." } },
+      "BurningPact": { type: "game",
+        zh: { cat: "卡牌", title: "燃烧契约（Burning Pact）", desc: "1 费技能牌：自选消耗 1 张手牌并抽 2 张牌（升级后抽 3 张）。", tactic: "战术要点：集精简牌库与过牌于一体的高价值铁甲战士核心过渡牌。" },
+        en: { cat: "Card", title: "Burning Pact", desc: "1-cost Skill: Exhaust a chosen card in hand and draw 2 cards (3 upgraded).", tactic: "Tactic: Combines deck thinning with strong card draw." } },
+      "ShrugItOff": { type: "game",
+        zh: { cat: "卡牌", title: "耸肩无视（Shrug It Off）", desc: "1 费普通技能牌：获得 8 点格挡并抽 1 张牌（升级后 11 格挡）。" },
+        en: { cat: "Card", title: "Shrug It Off", desc: "1-cost Common Skill: gains 8 Block (11 upgraded) and draws 1 card." } },
+      "PommelStrike": { type: "game",
+        zh: { cat: "卡牌", title: "剑柄打击（Pommel Strike）", desc: "1 费普通攻击牌：造成 9 点伤害并抽 1 张牌（升级后 10 伤抽 2 张）。" },
+        en: { cat: "Card", title: "Pommel Strike", desc: "1-cost Common Attack: deals 9 damage and draws 1 card (10 dmg + draw 2 upgraded)." } },
+      "Inflame": { type: "game",
+        zh: { cat: "卡牌", title: "燃烧（Inflame）", desc: "1 费罕见能力牌：本场战斗永久获得 2 点力量（升级后 3 点）。" },
+        en: { cat: "Card", title: "Inflame", desc: "1-cost Uncommon Power: permanently gain 2 Strength (3 upgraded) for the combat." } },
+      "FeelNoPain": { type: "game",
+        zh: { cat: "卡牌", title: "无惧疼痛（Feel No Pain）", desc: "1 费罕见能力牌：每消耗 1 张牌便获得 3 点格挡（升级后 4 点），消耗流核心防御引擎。" },
+        en: { cat: "Card", title: "Feel No Pain", desc: "1-cost Uncommon Power: gain 3 Block (4 upgraded) whenever a card is Exhausted." } },
+      "Corruption": { type: "game",
+        zh: { cat: "卡牌", title: "腐化（Corruption）", desc: "3 费稀有能力牌：所有技能牌费用变为 0，但打出后会被消耗。", tactic: "战术要点：配合无惧疼痛与黑暗之拥，是铁甲战士最强的后期爆发引擎之一。" },
+        en: { cat: "Card", title: "Corruption", desc: "3-cost Rare Power: all Skills cost 0, but Exhaust when played.", tactic: "Tactic: Combined with Feel No Pain / Dark Embrace, powers massive late-game turns." } },
+      "PrimalForce": { type: "game",
+        zh: { cat: "卡牌", title: "原始之力（Primal Force）", desc: "STS2 铁甲战士稀有技能：将手牌所有打击转化为高伤的巨石（GiantRock）。" },
+        en: { cat: "Card", title: "Primal Force", desc: "Rare STS2 Ironclad Skill: transforms all Strikes in hand into heavy Giant Rock attacks." } },
+      "Akabeko": { type: "game",
+        zh: { cat: "遗物", title: "赤牛（Akabeko）", desc: "普通遗物：每场战斗打出的第一张攻击牌额外造成 8 点伤害。", tactic: "战术要点：配多段攻击（如旋风斩）可将每段都放大 +8 伤！" },
+        en: { cat: "Relic", title: "Akabeko", desc: "Common relic: your first Attack each combat deals +8 extra damage.", tactic: "Tactic: Multiplies enormously with multi-hit attacks like Whirlwind." } },
+      "LeadPaperweight": { type: "game",
+        zh: { cat: "遗物", title: "铅镇纸（Lead Paperweight）", desc: "STS2 遗物：提供开局牌序与手牌稳定收益，常见于 Neow 赐福或宝箱。" },
+        en: { cat: "Relic", title: "Lead Paperweight", desc: "STS2 relic providing reliable early-turn consistency from Neow or chests." } },
+      "LetterOpener": { type: "game",
+        zh: { cat: "遗物", title: "开信刀（Letter Opener）", desc: "罕见遗物：单回合每打出 3 张技能牌，对全体敌人造成 5 点伤害。" },
+        en: { cat: "Relic", title: "Letter Opener", desc: "Uncommon relic: every 3 Skills played in a turn deals 5 damage to ALL enemies." } },
+      "EnergyPotion": { type: "game",
+        zh: { cat: "药水", title: "能量药水（Energy Potion）", desc: "普通药水：本回合立刻获得 2 点能量。", tactic: "战术要点：留给精英或 Boss 关键启动回合，能直接翻盘。" },
+        en: { cat: "Potion", title: "Energy Potion", desc: "Common potion: gain 2 Energy this turn.", tactic: "Tactic: Hold for Elite/Boss setup turns to unlock high-cost Powers or lethal." } },
+      "LuckyTonic": { type: "game",
+        zh: { cat: "药水", title: "幸运补剂（Lucky Tonic）", desc: "STS2 药水：在关键战斗中提供额外生存或收益加成，常规小怪房建议保留给精英/Boss。" },
+        en: { cat: "Potion", title: "Lucky Tonic", desc: "STS2 potion best saved for high-stakes Elite and Boss turns." } },
+      "Strength": { type: "game",
+        zh: { cat: "战斗状态", title: "力量（Strength）", desc: "每层使所有攻击牌的每次命中额外增加 1 点伤害（多段攻击按段数翻倍收益）。" },
+        en: { cat: "Combat Power", title: "Strength", desc: "Increases attack damage by 1 per stack on every hit (scales multiplicatively with multi-hits)." } },
+      "CEREMONIAL_BEAST_BOSS": { type: "game",
+        zh: { cat: "第一幕 Boss", title: "祭仪巨兽（Ceremonial Beast）", desc: "第一幕过度生长的三大 Boss 之一，高血量与持续压迫考验攻防转换。" },
+        en: { cat: "Act 1 Boss", title: "Ceremonial Beast", desc: "One of Act 1 Overgrowth's three Boss encounters, testing sustained block and damage pacing." } },
+      "THE_INSATIABLE_BOSS": { type: "game",
+        zh: { cat: "二幕 Boss", title: "贪婪者（The Insatiable）", desc: "第二幕蜂巢 Boss（320+ 血）：会施加流沙吞噬倒计时并往牌库塞 6 张仓皇逃脱，倒计时归零强制秒杀。" },
+        en: { cat: "Act 2 Boss", title: "The Insatiable", desc: "Act 2 Hive Boss (320+ HP): applies Sandpit countdown and shuffles 6 Frantic Escapes; hitting 0 force-kills." } },
+      "KAISER_CRAB_BOSS": { type: "game",
+        zh: { cat: "二幕 Boss", title: "凯撒巨蟹（Kaiser Crab）", desc: "第二幕蜂巢双钳 Boss（左右钳合计 400+ 血）：带前后夹击与螃蟹狂怒，先杀一只另一只会立刻 +6 力量与 99 格挡。" },
+        en: { cat: "Act 2 Boss", title: "Kaiser Crab", desc: "Act 2 Hive twin-arm Boss (400+ combined HP) featuring Back Attack and Crab Rage (+6 Str & 99 Block when one arm dies)." } },
+      "KNOWLEDGE_DEMON_BOSS": { type: "game",
+        zh: { cat: "二幕 Boss", title: "知识恶魔（Knowledge Demon）", desc: "第二幕蜂巢 Boss（379+ 血），高压输出与干扰机制考验成型卡组的持续成长能力。" },
+        en: { cat: "Act 2 Boss", title: "Knowledge Demon", desc: "Act 2 Hive Boss (379+ HP) demanding real mid-game scaling and upgrades." } },
+      "OVICOPTER_NORMAL": { type: "game",
+        zh: { cat: "二幕敌人", title: "产卵蜂（Ovicopter）", desc: "第二幕蜂巢召唤型普通怪：会不断产卵召唤新敌人（也是 7A 抓出 Rust 终局意图崩溃的功臣）。" },
+        en: { cat: "Act 2 Enemy", title: "Ovicopter", desc: "Act 2 Hive summoning enemy that spawns adds mid-fight (exposed our Stage 7A bridge terminal-intent bug)." } },
+      "CUBEX_CONSTRUCT_NORMAL": { type: "game",
+        zh: { cat: "一幕敌人", title: "魔方构装体（Cubex Construct）", desc: "第一幕普通怪：周期蓄力后爆发高伤，需提前规划护甲或抢杀。" },
+        en: { cat: "Act 1 Enemy", title: "Cubex Construct", desc: "Act 1 Overgrowth enemy that cycles charge-up turns into heavy bursts." } },
+      "BOWLBUGS_NORMAL": { type: "game",
+        zh: { cat: "二幕敌人", title: "碗甲虫群（Bowlbugs）", desc: "第二幕蜂巢多怪普通遭遇：高频率联合攻击，是 Stage 6 进二幕后最常阵亡的拦截点之一。" },
+        en: { cat: "Act 2 Enemy", title: "Bowlbugs", desc: "Multi-enemy Act 2 Hive hallway fight that punishes under-upgraded Act 1 decks." } },
+      "ENTOMANCER_ELITE": { type: "game",
+        zh: { cat: "二幕精英", title: "虫术士（Entomancer）", desc: "第二幕蜂巢精英战，高伤害与召唤压迫极大。" },
+        en: { cat: "Act 2 Elite", title: "Entomancer", desc: "Act 2 Hive Elite encounter with heavy scaling and swarm pressure." } },
+      "PHROG_PARASITE_ELITE": { type: "game",
+        zh: { cat: "一幕精英", title: "寄生蛙（Phrog Parasite）", desc: "第一幕过度生长精英怪，测试前中期爆发与持续格挡能力。" },
+        en: { cat: "Act 1 Elite", title: "Phrog Parasite", desc: "Act 1 Overgrowth Elite encounter testing frontloaded damage and sustain." } },
+      "BYGONE_EFFIGY_ELITE": { type: "game",
+        zh: { cat: "一幕精英", title: "远古雕像（Bygone Effigy）", desc: "第一幕过度生长精英怪，拥有强力蓄力攻击，适合留药或爆发速杀。" },
+        en: { cat: "Act 1 Elite", title: "Bygone Effigy", desc: "Act 1 Overgrowth Elite encounter with heavy strikes rewarding burst damage." } },
       "Sandpit": { type: "game",
         zh: { cat: "二幕 Boss 机制", title: "流沙吞噬（Sandpit）", desc: "二幕蜂巢 Boss「贪婪者（The Insatiable）」的专属倒计时：每到敌方回合开始就 −1；归零时无视一切保命效果直接强制斩杀玩家！", tactic: "战术要点：必须打出 Boss 塞进牌库的「仓皇逃脱」把倒计时 +1，或在归零前击杀 Boss。" },
         en: { cat: "Act 2 Boss Mechanic", title: "Sandpit", desc: "The Insatiable's countdown buff: ticks down by 1 every enemy turn; at 0 it force-kills the player (bypassing death prevention).", tactic: "Tactic: Play Frantic Escape to raise the counter by +1, or burst the Boss before countdown hits 0." } },
@@ -5672,16 +5833,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "敌人", title: "Cubex Construct（魔方构装体）", desc: "第一幕普通怪，拖久威胁极大；Stage 1 手写 REINFORCE 的固定体检场景。" },
         en: { cat: "Enemy", title: "Cubex Construct", desc: "Act 1 normal enemy that punishes slow play; used as Stage 1's REINFORCE sanity benchmark." } },
       "OVERGROWTH_CRAWLERS": { type: "game",
-        zh: { cat: "遭遇", title: "OVERGROWTH_CRAWLERS（双虫战）", desc: "Shrinker Beetle + Fuzzy Wurm Crawler 双怪战；随机 0% / 启发式 0%，PPO 拿到 100%。" },
-        en: { cat: "Encounter", title: "OVERGROWTH_CRAWLERS", desc: "Hard duo fight (Shrinker Beetle + Fuzzy Wurm Crawler). Random 0%, Heuristic 0%, PPO 100%." } },
+        zh: { cat: "遭遇", title: "双虫战（Overgrowth Crawlers）", desc: "Shrinker Beetle + Fuzzy Wurm Crawler 双怪战；随机 0% / 启发式 0%，PPO 拿到 100%。" },
+        en: { cat: "Encounter", title: "Overgrowth Crawlers", desc: "Hard duo fight (Shrinker Beetle + Fuzzy Wurm Crawler). Random 0%, Heuristic 0%, PPO 100%." } },
       "THE_KIN_BOSS": { type: "game",
-        zh: { cat: "第一幕 Boss", title: "The Kin（第一幕 Boss）", desc: "190 血主怪 Kin Priest + 两只 ~59 血随从的三怪 Boss 战，极度考验第 1–2 回合爆发减员。" },
+        zh: { cat: "第一幕 Boss", title: "族亲（The Kin）", desc: "190 血主怪 Kin Priest + 两只 ~59 血随从的三怪 Boss 战，极度考验第 1–2 回合爆发减员。" },
         en: { cat: "Act 1 Boss", title: "The Kin", desc: "3-enemy Act 1 Boss (190-HP Kin Priest + two ~59-HP Followers) testing burst and potion timing." } },
       "BYRDONIS_ELITE": { type: "game",
-        zh: { cat: "未见精英", title: "Byrdonis（Stage 2 留出未见精英）", desc: "训练期间从未见过的第一幕精英；Stage 2 PPO 靠通用特征泛化拿到 93%–98% 胜率。" },
+        zh: { cat: "未见精英", title: "鸟龙（Byrdonis）", desc: "训练期间从未见过的第一幕精英；Stage 2 PPO 靠通用特征泛化拿到 93%–98% 胜率。" },
         en: { cat: "Unseen Elite", title: "Byrdonis (Held-out Elite)", desc: "Act 1 Elite excluded from training; Stage 2 PPO generalizes zero-shot to 93%–98% win rate." } },
       "VANTOM_BOSS": { type: "game",
-        zh: { cat: "未见 Boss", title: "Vantom（Stage 2 留出未见 Boss）", desc: "训练期间从未见过的第一幕 Boss；Stage 2 PPO 零样本拿到 68%–75% 胜率（启发式 56.7%）。" },
+        zh: { cat: "未见 Boss", title: "幽灵（Vantom）", desc: "训练期间从未见过的第一幕 Boss；Stage 2 PPO 零样本拿到 68%–75% 胜率（启发式 56.7%）。" },
         en: { cat: "Unseen Boss", title: "Vantom (Held-out Boss)", desc: "Act 1 Boss excluded from training; Stage 2 PPO achieves 68%–75% zero-shot vs 56.7% Heuristic." } },
       "POMDP": { type: "rl",
         zh: { cat: "RL 概念", title: "POMDP（部分可观测 MDP）", desc: "智能体看不到抽牌堆顺序或 RNG 等隐藏状态，只能基于玩家可见信息做决策。" },
@@ -5739,6 +5900,45 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         en: { cat: "Imitation Learning", title: "Behavioral Cloning (BC Warm-Start)", desc: "Supervised pretraining on heuristic/expert trajectories. Speeds up early learning, but over-sharp logits can trap PPO near suboptimal heuristic policies." } },
     };
 
+    // Crisp inline SVG category logos inspired by Slay the Spire icons
+    const KIND_SVG = {
+      card: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx="1.8" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.14"/><path d="M5.6 10.4L10.4 5.6M8.2 5.4H10.6V7.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      relic: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="3" r="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.4L13 8.8L8 14.2L3 8.8L8 4.4Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.16" stroke-linejoin="round"/><circle cx="8" cy="9.1" r="1.3" fill="currentColor"/></svg>`,
+      potion: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 2H9.8M6.8 2V5.1L3.7 10.6C3.1 11.7 3.9 13.5 5.2 13.5H10.8C12.1 13.5 12.9 11.7 12.3 10.6L9.2 5.1V2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.8 9.8H11.2L12 11.3C12.2 12 11.7 13 10.8 13H5.2C4.3 13 3.8 12 4 11.3L4.8 9.8Z" fill="currentColor" fill-opacity="0.35"/></svg>`,
+      boss: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 3.2L5 5.4C5.8 4.9 6.8 4.6 8 4.6C9.2 4.6 10.2 4.9 11 5.4L12.8 3.2L12.6 6.8C13.2 7.6 13.5 8.5 13.5 9.4C13.5 11.8 11.2 13.6 8 13.6C4.8 13.6 2.5 11.8 2.5 9.4C2.5 8.5 2.8 7.6 3.4 6.8L3.2 3.2Z" stroke="currentColor" stroke-width="1.4" fill="currentColor" fill-opacity="0.14" stroke-linejoin="round"/><circle cx="6.2" cy="9.2" r="1.05" fill="currentColor"/><circle cx="9.8" cy="9.2" r="1.05" fill="currentColor"/><path d="M6.6 11.7H9.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+      power: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8L13.2 4.8V11.2L8 14.2L2.8 11.2V4.8L8 1.8Z" stroke="currentColor" stroke-width="1.4" fill="currentColor" fill-opacity="0.14" stroke-linejoin="round"/><path d="M8.6 4.7L5.9 8.5H8.2L7.4 11.5L10.2 7.6H7.9L8.6 4.7Z" fill="currentColor"/></svg>`,
+      rl: `<svg class="kind-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.2 12.2L5.6 8.5L8.6 10.2L13.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="4.2" r="1.4" fill="currentColor"/><circle cx="5.6" cy="8.5" r="1.2" fill="currentColor"/></svg>`,
+    };
+
+    const ENGINE_KEYS = new Set(["Status::Decision", "card_preview"]);
+
+    function getTermKind(key, raw) {
+      if (!raw) return "power";
+      if (raw.kind) return raw.kind;
+      if (raw.type === "rl") return "rl";
+      const cat = (raw.zh && raw.zh.cat) || "";
+      if (cat.includes("遗物")) return "relic";
+      if (cat.includes("药水")) return "potion";
+      if (cat.includes("牌")) return "card";
+      if (cat.includes("Boss") || cat.includes("精英") || cat.includes("敌人") || cat.includes("遭遇") || cat.includes("二幕机制")) return "boss";
+      return "power";
+    }
+
+    function isGameEntityPill(key, raw) {
+      return Boolean(raw && raw.type === "game" && !ENGINE_KEYS.has(key));
+    }
+
+    function getPillLabel(key, raw, lang) {
+      const entry = raw[lang] || raw.zh;
+      if (lang === "en") return entry.title.replace(/\s*\([^)]*\)\s*/g, "").trim();
+      // In Chinese mode, show pure Chinese name on the pill (bilingual stays in the hover tooltip!)
+      const t = entry.title;
+      const zhParen = t.match(/（([^）]+)）/);
+      if (/^[\u4e00-\u9fff]/.test(t)) return t.split("（")[0].trim();
+      if (zhParen && /[\u4e00-\u9fff]/.test(zhParen[1])) return zhParen[1].trim();
+      return t.split("（")[0].trim();
+    }
+
     const tipEl = document.createElement("div");
     tipEl.id = "glossary-tip";
     tipEl.setAttribute("role", "tooltip");
@@ -5749,11 +5949,14 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       const raw = GLOSSARY[key];
       if (!raw) return;
       const entry = raw[currentLang] || raw.zh;
+      const kind = getTermKind(key, raw);
+      const icon = KIND_SVG[kind] || "";
+      tipEl.setAttribute("data-kind", kind);
       tipEl.className = raw.type === "rl" ? "rl visible" : "visible";
       tipEl.innerHTML = `
         <div class="tip-head">
-          <span class="tip-title">${entry.title}</span>
-          <span class="tip-badge">${entry.cat}</span>
+          <span class="tip-title">${icon}${entry.title}</span>
+          <span class="tip-badge">${icon}${entry.cat}</span>
         </div>
         <div>${entry.desc}</div>
         ${entry.tactic ? `<div class="tip-tactic">${entry.tactic}</div>` : ""}
@@ -5841,8 +6044,28 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       n.parentNode.replaceChild(frag, n);
     });
 
+    function decorateGamePill(el, key, raw) {
+      const kind = getTermKind(key, raw);
+      el.classList.add("game-pill");
+      el.setAttribute("data-kind", kind);
+      const pane = el.closest(".lang-pane");
+      const pillLang = pane ? pane.getAttribute("data-lang") : currentLang;
+      const label = getPillLabel(key, raw, pillLang || currentLang);
+      // Preserve custom editorial copy inside hero hint, otherwise display crisp single-language pill label + icon
+      if (el.closest(".hover-hint")) {
+        el.classList.remove("game-pill");
+        return;
+      }
+      el.innerHTML = `${KIND_SVG[kind] || ""}<span class="pill-lbl">${label}</span>`;
+    }
+
     document.querySelectorAll(".term[data-term]").forEach((el) => {
       el.setAttribute("tabindex", "0");
+      const key = el.getAttribute("data-term");
+      const raw = GLOSSARY[key];
+      if (isGameEntityPill(key, raw)) {
+        decorateGamePill(el, key, raw);
+      }
       el.addEventListener("mouseenter", () => showTip(el));
       el.addEventListener("mouseleave", hideTip);
       el.addEventListener("focus", () => showTip(el));
@@ -5862,7 +6085,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       const s = UI_STR[currentLang];
       const q = (glossSearch.value || "").trim().toLowerCase();
       const entries = Object.entries(GLOSSARY).filter(([key, raw]) => {
-        if (glossFilter !== "all" && raw.type !== glossFilter) return false;
+        const kind = getTermKind(key, raw);
+        if (glossFilter !== "all" && kind !== glossFilter) return false;
         if (!q) return true;
         const e = raw[currentLang] || raw.zh;
         return (
@@ -5877,13 +6101,15 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         glossGrid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;">${s.glossEmpty}</p>`;
         return;
       }
-      glossGrid.innerHTML = entries.map(([, raw]) => {
+      glossGrid.innerHTML = entries.map(([key, raw]) => {
         const e = raw[currentLang] || raw.zh;
+        const kind = getTermKind(key, raw);
+        const icon = KIND_SVG[kind] || "";
         return `
-          <div class="gloss-card ${raw.type === "rl" ? "rl" : ""}">
+          <div class="gloss-card ${raw.type === "rl" ? "rl" : ""}" data-kind="${kind}">
             <div class="tip-head">
-              <span class="tip-title">${e.title}</span>
-              <span class="tip-badge">${e.cat}</span>
+              <span class="tip-title">${icon}${e.title}</span>
+              <span class="tip-badge">${icon}${e.cat}</span>
             </div>
             <div>${e.desc}</div>
             ${e.tactic ? `<div class="tip-tactic">${e.tactic}</div>` : ""}
@@ -5958,8 +6184,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       document.getElementById("gloss-sub").textContent = s.glossSub;
       glossSearch.placeholder = s.glossSearch;
       document.getElementById("gf-all").textContent = s.gfAll;
-      document.getElementById("gf-game").textContent = s.gfGame;
-      document.getElementById("gf-rl").textContent = s.gfRl;
+      document.getElementById("gf-card").innerHTML = `${KIND_SVG.card}${s.gfCard}`;
+      document.getElementById("gf-relic").innerHTML = `${KIND_SVG.relic}${s.gfRelic}`;
+      document.getElementById("gf-potion").innerHTML = `${KIND_SVG.potion}${s.gfPotion}`;
+      document.getElementById("gf-boss").innerHTML = `${KIND_SVG.boss}${s.gfBoss}`;
+      document.getElementById("gf-power").innerHTML = `${KIND_SVG.power}${s.gfPower}`;
+      document.getElementById("gf-rl").innerHTML = `${KIND_SVG.rl}${s.gfRl}`;
 
       renderMaskPlayground();
       updateRewardExplorer();
