@@ -559,7 +559,7 @@ Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](
 
 # Iteration 6 · Loop-Proof Campfire Shaping & Hooked Max Energy
 
-7E combat and 7F macro use **Handcrafted Reward Shaping**. See the parallel [Terminal Reward training log](#transformer-training-log).
+7E combat and 7F macro follow the **Handcrafted Reward** track. The training code automatically applies scoring rules written by the team. See the parallel [Terminal Reward training log](#transformer-training-log).
 
 ## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
 - **Training data**: On-policy rollouts on the 3-Act macro environment (`Neow → Map → Rewards → Campfires → Shops → Boss`, Acts 1–3), with the frozen It-05 Combat v4 ONNX package playing every fight. No offline dataset.
@@ -966,7 +966,7 @@ The positive advantage means the run that sampled Rest turned out much better th
 1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
 2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
 
-Both tracks use PPO. In **Handcrafted Reward Shaping**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
+Both tracks use PPO. In **Handcrafted Reward**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
 
 ## Terminal-reward Transformer v1
 

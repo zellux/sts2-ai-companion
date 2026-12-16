@@ -5350,7 +5350,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <hr class="ornament" />
 
       <h2 id="s7f-intro"><span class="ch-num">Iteration 6 · Loop-Proof Campfire &amp; True Max Energy</span>It-06 · 堵住营火刷分循环（一幕 72% → 88%，超时 13 → 0）</h2>
-      <p>7E 战斗与 7F 宏观采用<strong>人工塑形奖励</strong>。下面记录 7F 如何调整营火等分项的奖励。 <a href="#transformer-overview">终局奖励训练日志</a></p>
+      <p>7E 战斗与 7F 宏观属于<strong>人工奖励设计</strong>路线。训练时，程序按人预先设定的规则自动计分。下面记录 7F 如何调整营火等分项的奖励。 <a href="#transformer-overview">终局奖励训练日志</a></p>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 里程碑</span>
         <span><strong>纯策略一幕过关 +16%（95% CI <code>[+8%, +25%]</code>）、营火死循环超时 13 → 0、锻造占比 98.5% → 39.3%；</strong>叠加 It-02 分幕自适应搜索后一幕 92%、二幕 49%（vs It-05 纯策略 +22%，CI <code>[+11%, +33%]</code>）。三幕通关 1–5/100，提升仍在噪声范围内。</span>
@@ -6179,7 +6179,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <hr class="ornament" />
 
       <h2 id="en-s7f-intro"><span class="ch-num">Iteration 6 · Loop-Proof Campfire &amp; True Max Energy</span>It-06 · Closing the Campfire Reward-Hacking Loop (Act 1 72% → 88%, Timeouts 13 → 0)</h2>
-      <p>7E combat and 7F macro use <strong>Handcrafted Reward Shaping</strong>. This section records changes to campfire rewards and other reward terms. <a href="#en-transformer-overview">Terminal Reward training log</a></p>
+      <p>7E combat and 7F macro follow the <strong>Handcrafted Reward</strong> track. The training code automatically applies scoring rules written by the team. This section records changes to campfire rewards and other reward terms. <a href="#en-transformer-overview">Terminal Reward training log</a></p>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 Milestone</span>
         <span><strong>Pure Act 1 clear +16% (95% CI <code>[+8%, +25%]</code>), menu-loop timeouts 13 → 0, Smith share 98.5% → 39.3%;</strong> with It-02 Act-Adaptive Search: Act 1 92%, Act 2 49% (+22% vs It-05 Pure, CI <code>[+11%, +33%]</code>). 3-Act Victories 1–5/100, still within noise.</span>
@@ -6297,7 +6297,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>沿游戏时间线算回报。</strong> 采集时保存每步的局面、动作、旧策略概率、价值估计和环境奖励。等一批整局结束后，算出每一步的回报和优势。到步数上限时，使用最后可见局面的价值估计补上后续回报。</li>
         <li><strong>沿神经网络传梯度。</strong> 把保存的局面重新送进模型。PPO 比较同一动作的新旧概率，并通过裁剪限制单批样本推动策略的幅度。策略损失和价值预测损失的梯度都能传回共享 Transformer。优势越大，原始样本信号通常越强，最终更新还取决于整批样本、裁剪和学习率。</li>
       </ol>
-      <p>两条路线都用 PPO。<strong>人工塑形奖励</strong>路线的 7E 战斗模型按单场胜负、掉血和对敌伤害计分，7F 宏观模型在整局胜负之外还计入过幕、升级卡牌等信号。<strong>终局奖励</strong>路线用三幕最终结果训练共享 Transformer 的战斗和宏观决策。 <a href="#s7f-intro">7F 奖励规则</a></p>
+      <p>两条路线都用 PPO。<strong>人工奖励设计</strong>路线的 7E 战斗模型按单场胜负、掉血和对敌伤害计分，7F 宏观模型在整局胜负之外还计入过幕、升级卡牌等信号。<strong>终局奖励</strong>路线用三幕最终结果训练共享 Transformer 的战斗和宏观决策。 <a href="#s7f-intro">7F 奖励规则</a></p>
 
       <h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
       <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
@@ -6358,7 +6358,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Calculate returns along the game timeline.</strong> Save each observation, action, old action probability, value estimate and environment reward. After a batch of runs ends, compute per-step returns and advantages. At a live step cap, estimate the remaining return from the final visible observation.</li>
         <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
       </ol>
-      <p>Both tracks use PPO. In the <strong>Handcrafted Reward Shaping</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
+      <p>Both tracks use PPO. In the <strong>Handcrafted Reward</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
 
       <h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
       <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
