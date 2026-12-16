@@ -2,14 +2,14 @@
 
 An end-to-end reinforcement learning project and live desktop advisor for **Slay the Spire 2** (Windows & macOS, single-player Ironclad).
 
-**Foundation Stages 1–6 are complete (Stage 3 live client test deferred), and Optimization Iterations 1–8 are done, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
+**Foundation Stages 1–6 are complete (Stage 3 live client test deferred), and Optimization Iterations 1–9 are done, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
 
 ## Current Capabilities
 
 - **Stage 1–2 (Combat RL)**: Ironclad A0 across starter decks and the full 85-card pool (with upgrades), 126 relics, 48 potions, mid-combat `Status::Decision` prompts, and Act 1 Elites & Bosses (`90.4%` blind win rate; `92.7%` Elites, `76.7%` Bosses).
 - **Stage 3 (Live Companion)**: Read-only C# Mod + cross-platform `.NET 11` / `Avalonia 12` always-on-top overlay running ONNX Runtime on CPU (`0.226 ms` E2E P95, `120/120` exact Python↔C# Top-3 parity, standalone `osx-arm64` & `win-x64` bundles). The advisor never auto-clicks or modifies saves.
 - **Stage 4–6 (Full-Run Macro RL & 3-Act Pipeline)**: Connected `sts2-core::Run` end-to-end across all 3 Acts (`Overgrowth → Hive → Glory → Victory`, `0%` crash/truncation). Blind Act 1 clear rate jumped from `7.1%` (rule combat) → `35.7%` (Stage 4 combat) → **`77.1%`** (Stage 5 Macro RL).
-- **Optimization Iterations (1–8 Done, 9 In Progress)**: Case-by-case Diagnose → Fix → Verify rounds on 100 locked blind 3-Act seeds (`contracts/stage6_3act_seeds.json`). Iterations 1–7 were originally named Stage 7A–7G. Latest (Iteration 8): with reproducible Elite/Boss search, Act 2 clear `58%` and `8/100` Victories (It-07 pure: `42%`, `5/100`); deck-value card-pick shaping adds `+4.5%` Act 2 on 2000 fresh runs. Iteration 9 (in progress): distilling search into the combat policy adds `+2%` per Elite/Boss fight; Act 3 Bosses turn out to be a deck-strength problem, so the next step is combat first (measure the ceiling, then iterate distillation). See the handbook for the full table.
+- **Optimization Iterations (1–9 Done)**: Case-by-case Diagnose → Fix → Verify rounds on 100 locked blind 3-Act seeds (`contracts/stage6_3act_seeds.json`). Iterations 1–7 were originally named Stage 7A–7G. Latest (Iteration 9): two-round search distillation into the 360K combat policy (perturbed starts + 24-world strong teacher + Boltzmann/MPO loss) lifted pure Elite/Boss combat win rate `69.9% → 74.1%` (`+10.8%` Act 2 Boss, `+5.0%` Act 3 Boss, zero hallway forgetting) and pushed the locked 100-seed blind benchmark to **pure `91% / 49% / 5` (avg floor `36.93`)** and **with Elite/Boss search `97% / 63% / 6` (avg floor `40.07`, new Act 1/Act 2/floor records)**. Next (Iteration 10): retrain the macro policy on top of the frozen It-09 combat package. See the handbook for the full table.
 
 ## Technical Architecture
 

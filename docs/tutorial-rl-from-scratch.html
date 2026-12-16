@@ -1606,7 +1606,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–8 已完成 · 迭代 9 进行中 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–9 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1633,7 +1633,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「持续优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–8 已完成，迭代 9 进行中</span>
+      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–9 已完成</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1669,7 +1669,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Optimization to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–8 Done, Iteration 9 In Progress</span>
+      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–9 Done</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1966,15 +1966,15 @@
 
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">迭代 9 · 搜索蒸馏与三幕 Boss 诊断</span>
-                <span class="stage-pill next">进行中</span>
+                <span class="stage-label">迭代 9 · 搜索蒸馏与战斗冻结</span>
+                <span class="stage-pill">已完成</span>
               </div>
-              <h4>把搜索学进模型：单场战斗 +2%；三幕 Boss 是卡组强度问题</h4>
-              <p><strong>做了什么：</strong>用搜索选出的动作训练战斗模型（蒸馏），纯策略在 1,940 个精英/Boss 开局上从 69.9% 提到 71.9%（3 个种子都显著为正），但只吸收了搜索约 7 个点优势中的 2 个。让价值网络直接学战斗结果，搜索也没变强。</p>
-              <p><strong>三幕 Boss：</strong>出牌目标、能力叠层都不是主因；全部卡牌升级能 +6～+17%，但现实可行的“多升 3 张 / 删 3 张”只有 0～+5%。下一步改为“战斗优先”：先量出战斗端天花板，再多轮蒸馏，最后冻结战斗模型重训宏观。</p>
+              <h4>纯策略二幕过关 44% → 49%（一幕 91%）；加搜索 97% / 63% / 均层 40.07 创新高</h4>
+              <p><strong>怎么改：</strong>先测出战斗搜索天花板（纯策略 69.9% → 最重搜索 80.0%，多抽随机世界 K=24 最有效），再将真实开局随机扰动扩充至 19,253 局，用 B6 K24 D18 强老师生成 44.8 万条示范；把硬 one-hot 监督改为 Boltzmann / MPO 软改进目标后，纯策略在 1,940 精英/Boss 开局涨到 <strong>74.1%（+4.1%）</strong>（二幕 Boss +10.8%、三幕 Boss +5.0%，普通怪无遗忘）。</p>
+              <p><strong>结论与冻结：</strong>360K 小模型纯策略已接近蒸馏容量边沿（离 80% 强老师差 ~6 个点），故冻结 <code>experiments/it09_combat_package</code>。100 局盲测纯策略达 <strong>91% / 49% / 5</strong>，加精英/Boss 搜索达 <strong>97% / 63% / 均层 40.07</strong>（一/二幕与均层全创历史新高，通关 6 局）；下一步迭代 10 在冻结的 It-09 战斗上重训宏观攻克三幕 Boss。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–8 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–9 完整战报与法医诊断 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2300,16 +2300,16 @@
   
             <div class="subarea-card">
               <div class="stage-head">
-                <span class="stage-label">Iteration 9 · Search Distillation &amp; Act 3 Boss Diagnosis</span>
-                <span class="stage-pill next">In progress</span>
+                <span class="stage-label">Iteration 9 · Search Distillation &amp; Combat Freeze</span>
+                <span class="stage-pill">Done</span>
               </div>
-              <h4>Teaching search to the policy: +2% per fight; the Act 3 Boss is a deck-strength problem</h4>
-              <p><strong>What:</strong> the combat policy was trained on search-chosen actions (distillation). On 1,940 Elite/Boss starts the pure policy goes 69.9% → 71.9% (all 3 seeds significant), but that is only 2 of the ~7 points search adds. Training the value head on fight outcomes did not make search stronger.</p>
-              <p><strong>Act 3 Boss:</strong> targets and boss buffs are not the cause; upgrading every card adds +6 to +17%, but realistic changes (3 more upgrades, 3 removals) add only 0 to +5%. Next: "combat first" — measure the combat ceiling, run several distillation rounds, then freeze combat and retrain the macro.</p>
+              <h4>Pure Act 2 Clear 44% → 49% (Act 1 91%); With Search 97% / 63% / Avg Floor 40.07 (New Records)</h4>
+              <p><strong>How:</strong> measured the combat search ceiling (pure 69.9% → heavy search 80.0%, showing K=24 worlds beats depth), widened starts with perturbations to 19,253 fights, and generated 448K strong-teacher targets (B6 K24 D18). Switching from hard one-hot CE to a Boltzmann / MPO policy-improvement loss lifted pure Elite/Boss win rate to <strong>74.1% (+4.1%)</strong> (Act 2 Boss +10.8%, Act 3 Boss +5.0%, hallway +0.3%).</p>
+              <p><strong>Freeze &amp; blind result:</strong> the 360K combat model plateaued around 74% (~6 pts below the 80% teacher), so we froze <code>experiments/it09_combat_package</code>. On the 100 locked blind seeds, pure reached <strong>91% / 49% / 5</strong> and Elite/Boss search reached <strong>97% / 63% / Avg Floor 40.07</strong> (new records; 6 Victories). Next (Iteration 10): retrain the macro policy on top of frozen It-09 combat.</p>
             </div>
           </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–8 Results &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–9 Results &amp; Forensic X-Rays →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -4651,7 +4651,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td>迭代 6 (It-06)</td><td>Stage 7F</td><td>营火循环修复 &amp; 真实能量上限</td></tr>
             <tr><td>迭代 7 (It-07)</td><td>Stage 7G</td><td>二幕 Boss 备战 &amp; 先看再定</td></tr>
             <tr><td>迭代 8 (It-08)</td><td>—</td><td>卡牌价值、遗物体检与可复现搜索</td></tr>
-            <tr><td>迭代 9 (It-09)</td><td>—</td><td>搜索蒸馏与三幕 Boss 诊断（进行中）</td></tr>
+            <tr><td>迭代 9 (It-09)</td><td>—</td><td>搜索蒸馏与战斗优先冻结</td></tr>
           </tbody>
         </table>
       </div>
@@ -5512,67 +5512,101 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s9-intro"><span class="ch-num">Iteration 9 · Search Distillation &amp; Act 3 Boss Diagnosis</span>It-09 · 搜索蒸馏与三幕 Boss 诊断（进行中）</h2>
-      <div class="callout" style="margin:0.8rem 0 1rem;">
-        <strong>进行中：</strong>这一轮还没有跑 100 局盲测，下面的数字都来自 dev 开局集或 dev 整局，不是最终战报。
+      <h2 id="s9-intro"><span class="ch-num">Iteration 9 · Search Distillation &amp; Combat-First Freeze</span>It-09 · 搜索蒸馏与战斗优先冻结（盲测纯策略 91% / 49% / 5，加搜索 97% / 63% / 均层 40.07 创新高）</h2>
+      <div class="milestone-ribbon" style="margin:0.8rem 0 1.2rem;">
+        <span class="milestone-tag">🏆 新纪录</span>
+        <span><strong>100 局盲测：冻结的 It-09 战斗 + It-08 宏观，纯策略一幕 91%（+9%，CI <code>[+3%, +16%]</code>）、二幕 49%（纯策略新高）、通关 5 局；加精英/Boss 可复现搜索达一幕 97%、二幕 63%、平均楼层 40.07（全部刷新项目纪录，通关 6 局）。</strong>模型大小保持 360K 不变。</span>
       </div>
 
       <h3>1. 阶段概览：训练数据 × 模型/算法</h3>
       <ul>
-        <li><strong>目标：</strong>迭代 8 里精英/Boss 搜索让二幕过关 +17%，说明纯战斗模型还有“多看几步就能避免”的失误。这一轮尝试把搜索的判断学进模型（专家迭代 / 蒸馏），模型大小不变。</li>
-        <li><strong>数据：</strong>用 It-08 宏观 + 精英/Boss 搜索跑整局，采集二/三幕精英与 Boss、一幕 Boss 的真实开局（训练 9,634 个、dev 1,940 个，按局划分）；在训练开局上用可复现搜索重打，记录 179,136 个决策（其中 152,066 个触发了搜索，16,597 个搜索改了模型的选择），每个决策保存候选动作和它们的搜索分值。</li>
-        <li><strong>模型：</strong>从战斗 v5 出发微调，损失 = 对搜索动作的交叉熵（改选的决策权重 ×2）+ 对旧策略的 KL 约束 + 价值头锚定。</li>
+        <li><strong>目标：</strong>迭代 8 里精英/Boss 搜索让二幕过关 +17%，说明纯战斗模型还有“多看几步就能避免”的失误；同时三幕 Boss 仍是最大硬墙。这一轮走“战斗优先”：先做三幕 Boss 因果诊断与战斗搜索天花板测量，再用两轮专家迭代把搜索蒸馏进 360K 纯战斗网络并冻结，为迭代 10 重训宏观打好底座。</li>
+        <li><strong>数据：</strong>
+          <ul>
+            <li><strong>第 1 轮（弱老师）：</strong>采集 It-08 + 搜索整局的二/三幕精英与 Boss、一幕 Boss 真实开局（训练 9,634、dev 1,940，按局划分）；常规搜索（B3 K6 D18）重打记录 179,136 条决策（16,597 次改选）。</li>
+            <li><strong>第 2 轮（扩充开局 + 强老师）：</strong>对 9,634 个真实训练开局做随机扰动（增删牌、升级、换遗物/血量/药水），扩充为 <strong>19,253 个有效开局</strong>（9,634 真实 + 9,619 扰动，防止后续宏观改卡组后战斗出分布）；从第 1 轮蒸馏模型 E 出发，用强老师（<strong>B6 K24 D18 每步都搜</strong>，140 分片可续跑）生成 <strong>448,025 条决策</strong>（420,315 次搜索、<strong>36,366 次改选</strong>，完整保存全部 6 个候选与搜索分值）。</li>
+          </ul>
+        </li>
+        <li><strong>模型与损失：</strong>360K 参数 <code>SetCandidateActorCritic</code> 微调。第 1 轮用硬交叉熵 + KL + 价值锚定；第 2 轮升级为 <strong>Boltzmann / MPO 改进分布</strong> <code>q(c) ∝ p_old(c)·exp(Q_search(c)/τ)</code> + 分差加权 <code>1 + α·gap</code> + 余弦学习率衰减，平局不乱动原策略、高分差果断改选。</li>
       </ul>
 
-      <h3>2. 体检：短板在哪</h3>
+      <h3>2. 体检与战斗搜索天花板</h3>
       <ul>
-        <li><strong>1000 局体检</strong>（It-08 + 精英/Boss 搜索，71 局通关）：死在三幕 Boss 401 局、二幕 Boss 204、三幕小怪 114、二幕小怪 84。二幕 Boss 胜率：<span class="term" data-term="KAISER_CRAB_BOSS">帝皇蟹</span> 60%、无厌沙虫 80%、知识恶魔 85%；三幕三个 Boss 只有 10–19%，进场血量都在 85–88%。</li>
-        <li><strong>三幕 Boss 逐回合记录</strong>（纯策略，861 场）：输的局平均 6 回合结束，每回合打出 40–50 伤害、掉 13 血；赢的局每回合 50–75。要赢大约需要每回合 100。</li>
-        <li><strong>女王该先打谁？</strong>（499 个真实开局，只改出牌目标）→ 强制全打火炬头聚合体与模型逐局完全相同（模型本来就先打聚合体）；强制全打女王 +2.2%（CI <code>[−0.6%, +5.0%]</code>），不显著。目标不是问题。</li>
-        <li><strong>什么资源能翻盘？</strong>（1,542 个三幕 Boss 开局，同一种子只改一样东西；基准 实验体 6.5% / 女王 8.2% / 永世沙漏 17.8%）→ 全部卡牌升级 +6 / +14 / +17%；最大生命 ×1.5 +11 / +17 / +22%；+1 能量 +3 / +6 / +12%；满血 +1 / +3 / +4%；+1 力量 +2 / +2 / +3%。<strong>现实可行的改动很小：</strong>多升 3 张 +0 / +3 / +3%，删 3 张基础牌 −1 / +5 / +4%。进三幕 Boss 时平均 27 张牌只升了 8.5 张：差距是一路积累的卡组强度，没有一个便宜的打法或宏观修补。</li>
+        <li><strong>三幕 Boss 诊断：</strong>1000 局体检（71 通关）中 401 局死在三幕 Boss、204 局死在二幕 Boss。女王强制集火目标不显著（+2.2%，CI <code>[−0.6%, +5.0%]</code>），实验体怒气层数稳定在 ~2；1,542 局资源干预显示全部升级 +6～+17%、1.5× 血量 +11～+22%，但现实可行的“多升 3 张 / 删 3 张”只有 0～+5%——三幕 Boss 的根因是整局积累的卡组强度。</li>
+        <li><strong>战斗搜索天花板</strong>（1,940 个固定开发集精英/Boss 开局，基于战斗 v5）：</li>
       </ul>
-
-      <h3>3. 训练与调试日记</h3>
-      <ul>
-        <li><strong>日记：一致率下降不是 bug。</strong>第一版蒸馏后，模型与搜索的一致率从 90.8% 掉到 83%。检查了索引对齐、只开 KL 时模型不变，确认不是代码问题：搜索改选的决策里约一半分值差 &lt; 0.06，本身就是噪声。于是改成直接看实战胜率。</li>
-        <li><strong>保守配置几乎没动模型</strong>（KL 只有 0.017，胜率 +0.0）；软目标（候选分值的 softmax）同样 +0.0。逐步放宽：学习率 1e-4 / 6 轮 +1.4%，2e-4 / 10 轮、KL 0.05 +1.8%，<strong>2e-4 / 10 轮、KL 0.02（E）+2.0%</strong>，3e-4 / 15 轮 +1.8%；过滤小分差（≥ 0.05）反而 +0.9%。</li>
-        <li><strong>E 的 3 个种子：</strong>+2.0%（CI <code>[+1.1%, +2.9%]</code>）、+1.3%、+1.8%，全部显著。二幕普通战 +0.6%，一幕和三幕普通战不变，没有副作用。</li>
-        <li><strong>搜索 + 蒸馏模型</strong>：77.8% vs 战斗 v5 + 搜索 77.3%（+0.5%，不显著）。搜索能发现的东西，模型只学到一小部分；搜索本身没有因此变强。</li>
-        <li><strong>价值头改学战斗结果：</strong>价值头对胜负的排序已经不错（AUC 一幕 Boss 0.93、二幕精英 0.95、二幕 Boss 0.91、三幕精英 0.93、三幕 Boss 0.83），平均值也校准。改成直接回归 ±1 结果后，纯策略 +2.3%，但搜索 +0.0～+0.1%：搜索的叶子估值不是瓶颈。</li>
-      </ul>
-
-      <h3>4. 战报（dev 开局集，进行中）</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>战斗模型（1,940 个精英/Boss 开局，配对）</th><th class="num">纯策略</th><th class="num">三幕 Boss</th><th class="num">二幕 Boss</th><th class="num">+ 搜索</th></tr></thead>
+          <thead><tr><th>搜索强度</th><th class="num">总胜率</th><th class="num">vs 纯策略</th><th class="num">三幕 Boss</th><th class="num">二幕 Boss</th><th class="num">耗时</th></tr></thead>
           <tbody>
-            <tr><td>战斗 v5（It-07）</td><td class="num">69.9%</td><td class="num">10.7%</td><td class="num">55.6%</td><td class="num">77.3%</td></tr>
-            <tr class="highlight"><td><strong>蒸馏 E（seed 0）</strong></td><td class="num"><strong>71.9%</strong></td><td class="num">12.6–13.4%</td><td class="num">58.5–60.0%</td><td class="num">77.8%</td></tr>
+            <tr><td>纯策略（不搜索）</td><td class="num">69.9%</td><td class="num">—</td><td class="num">10.7%</td><td class="num">55.6%</td><td class="num">3 秒</td></tr>
+            <tr><td>常规搜索（B3 K6 D18，阈值 0.90）</td><td class="num">77.3%</td><td class="num">+7.4%</td><td class="num">16.5%</td><td class="num">73.4%</td><td class="num">2 分钟</td></tr>
+            <tr><td>每步都搜（阈值 1.01）</td><td class="num">78.3%</td><td class="num">+8.4%</td><td class="num">18.8%</td><td class="num">74.7%</td><td class="num">3 分钟</td></tr>
+            <tr><td>候选翻倍（B6）</td><td class="num">78.6%</td><td class="num">+8.7%</td><td class="num">21.8%</td><td class="num">73.4%</td><td class="num">4 分钟</td></tr>
+            <tr><td>世界数 ×4（K24）</td><td class="num">79.5%</td><td class="num">+9.6%</td><td class="num">22.2%</td><td class="num">77.0%</td><td class="num">11 分钟</td></tr>
+            <tr><td>加深模拟（D48）</td><td class="num">77.5%</td><td class="num">+7.6%</td><td class="num">19.2%</td><td class="num">72.4%</td><td class="num">4 分钟</td></tr>
+            <tr class="highlight"><td><strong>全部加重（B6 K24 D48）</strong></td><td class="num"><strong>80.0%</strong></td><td class="num"><strong>+10.1%</strong></td><td class="num"><strong>24.9%</strong></td><td class="num"><strong>76.3%</strong></td><td class="num">22 分钟</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
-        <li>整局评测与 100 局盲测还没有做。</li>
+        <li><strong>结论：</strong>多抽世界（K24 带来 +2.2%）和宽候选（B6）贡献了几乎全部增益，深度 48 仅 +0.2%；即使算力加到 11 倍，三幕 Boss 也只到 24.9%，印证光靠战斗无法独自打穿三幕。</li>
+      </ul>
+
+      <h3>3. 损失函数与调试日记</h3>
+      <ul>
+        <li><strong>日记 1（第 1 轮）：</strong>一致率从 90.8% 降到 83% 并非 bug，而是一半改选的分值差 &lt; 0.06 属于噪声。第 1 轮最佳配方 E（<code>lr=2e-4, 10 轮, KL=0.02</code>）把纯策略推到 72.0%（+2.0%，3 种子全显著）；价值头改学 ±1 胜负结果对搜索几乎无增益（+0.0～+0.1%，原价值头 AUC 已达 0.83–0.95）。</li>
+        <li><strong>日记 2（第 2 轮硬标签拆东墙补西墙）：</strong>在 44.8 万条强老师数据上，硬 one-hot CE（R2_A / B / C）全停在 72.8%–73.2%（连去掉 KL 的 R2_C 也不例外）。按分差拆解验证集命中率发现：为了追拟合分差 &lt; 0.05 的近似平局改选，硬标签把原本答对的 <strong>7.5%–8.4% 非改选决策</strong>冲坏了（保留率从 99.98% 跌到 92.5% / 91.6%）。但 R2_A + 常规搜索已涨到 <strong>78.8%</strong>（+1.5%，CI <code>[+0.4%, +2.5%]</code>），说明专家迭代正在叠加。</li>
+        <li><strong>日记 3（Boltzmann / MPO 损失零副作用突破到 74.1%）：</strong>改用 <code>q(c) ∝ p_old(c)·exp(Q_search(c)/0.025)</code> + <code>gap_weight=5.0</code> + 余弦衰减（<strong>R2_S2</strong>），KL 偏移减半（0.059 vs 0.122），非改选保留率拉回 <strong>95.6%</strong>，同一份数据上纯策略再涨近 1 个点至 <strong>74.1%</strong>（+4.1%，seed 1 为 73.5%，软价值分布 R2_S1 同样 74.1%）。继续锐化温度（R2_S4 73.1% / R2_S5 73.9%）未再突破，且训练集抽样也在 ~72%，说明 360K 模型已接近蒸馏容量边沿（离 80% 强老师差 ~6 个点），果断冻结 <strong>R2_S2</strong> 结束本轮。</li>
+      </ul>
+
+      <h3>4. 战报</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>战斗模型（1,940 开发集精英/Boss，配对）</th><th class="num">纯策略</th><th class="num">vs 战斗 v5</th><th class="num">三幕 Boss</th><th class="num">二幕 Boss</th><th class="num">+ 常规搜索</th><th class="num">二幕小怪 (4,366)</th></tr></thead>
+          <tbody>
+            <tr><td>战斗 v5（It-07）</td><td class="num">69.9%</td><td class="num">—</td><td class="num">10.7%</td><td class="num">55.6%</td><td class="num">77.3%</td><td class="num">97.05%</td></tr>
+            <tr><td>第 1 轮蒸馏 E（弱老师）</td><td class="num">72.0%</td><td class="num">+2.0%</td><td class="num">13.4%</td><td class="num">59.8%</td><td class="num">77.8%</td><td class="num">97.11%</td></tr>
+            <tr><td>第 2 轮 R2_A（硬标签 CE）</td><td class="num">73.2%</td><td class="num">+3.2%</td><td class="num">15.3%</td><td class="num">64.1%</td><td class="num"><strong>78.8%</strong></td><td class="num">97.25%</td></tr>
+            <tr class="highlight"><td><strong>It-09 冻结版（R2_S2，Boltzmann）</strong></td><td class="num"><strong>74.1%</strong></td><td class="num"><strong>+4.1%</strong></td><td class="num"><strong>15.7%</strong></td><td class="num"><strong>66.4%</strong></td><td class="num">78.2%</td><td class="num"><strong>97.32%</strong> (+0.27%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>100 局盲测组合（固定种子，均用 It-08 宏观）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">搜索 P95</th></tr></thead>
+          <tbody>
+            <tr><td>It-08 完整体（战斗 v5 · 纯策略）</td><td class="num">82%</td><td class="num">44%</td><td class="num">4</td><td class="num">35.11</td><td class="num">—</td></tr>
+            <tr class="highlight"><td><strong>It-09 战斗 + It-08 宏观（纯策略）</strong></td><td class="num"><strong>91%</strong> (+9%)</td><td class="num"><strong>49%</strong> (+5%)</td><td class="num"><strong>5</strong></td><td class="num"><strong>36.93</strong></td><td class="num">—</td></tr>
+            <tr><td>It-08 完整体 + 精英/Boss 搜索</td><td class="num">92%</td><td class="num">58%</td><td class="num">8</td><td class="num">38.78</td><td class="num">83 ms</td></tr>
+            <tr class="highlight"><td><strong>It-09 战斗 + It-08 宏观 + 精英/Boss 搜索</strong></td><td class="num"><strong>97%</strong> (+5%)</td><td class="num"><strong>63%</strong> (+5%)</td><td class="num"><strong>6</strong></td><td class="num"><strong>40.07</strong></td><td class="num">86 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>如实说明：</strong>纯策略蒸馏扎实地转化为整局进步——纯策略一幕过关 +9%（CI <code>[+3%, +16%]</code> 严格显著）、纯策略二幕 49% 创新高；叠加搜索一幕 97%、二幕 63%、平均楼层 40.07 全部打破纪录。通关 6 局 vs 8 局（CI <code>[−8%, +3%]</code> 属 100 局抽样波动）再次印证：已有 63 局打进第三幕，接下来必须靠迭代 10 重训宏观把卡组做强，才能把高进幕率转化为三幕通关率。</li>
       </ul>
 
       <h3>5. ONNX 导出一致性</h3>
-      <ul>
-        <li>这一轮还没有选定新的战斗模型，没有导出新包；线上仍是战斗 v5 与 It-08 宏观。</li>
-      </ul>
+      <div class="code-wrap">
+        <pre><code>[It-09 Combat] experiments/it09_combat_package/model.onnx (1.50 MB · sha256=7c9087139a7d · 178 cards / 305 relics)
+               parity: 120/120 Top-1 &amp; Top-3 exact · max_prob_diff=8.79e-7 · CPU P95 = 0.144 ms
+[It-08 Macro]  unchanged: experiments/it08_macro_package/model.onnx (1.09 MB · P95 = 0.126 ms)</code></pre>
+      </div>
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一步：战斗优先</h2>
+      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一步（迭代 10）：冻结 It-09 战斗，重训宏观攻克三幕</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">下一步 · 战斗优先</span><span class="stage-pill next">下一步</span></div>
-          <h4>先把战斗模型做到接近天花板，再重训宏观</h4>
-          <p>宏观模型学到的“一张牌值多少”取决于当时的战斗模型；战斗一变，宏观就要重学。所以先集中做战斗：① 在固定开局集上比较纯策略、现有搜索和更重的搜索，量出战斗端还能涨多少；② 用真实开局加扰动（增删牌、升级、换遗物、改血量）扩大开局覆盖，防止宏观变了之后局面没见过；③ 多轮专家迭代，直到纯策略追上搜索；④ 冻结战斗模型，再重训宏观。如果纯策略稳定卡在搜索下面很多，可能是模型容量不够，届时再讨论是否放大模型。</p>
+          <div class="stage-head"><span class="stage-label">迭代 10 · 宏观重训</span><span class="stage-pill next">下一步</span></div>
+          <h4>在冻结的 It-09 战斗底座上重新衡量选牌与路线，拉高三幕通关率</h4>
+          <p>战斗模型已冻结为 <code>experiments/it09_combat_package</code>（纯策略二幕 Boss 胜率提升 +10.8%，63% 盲测局已打进第三幕）。下一步在 It-09 战斗下重测各幕卡牌价值、针对三幕输出缺口重训宏观选牌/升级/能量遗物策略；若后续想继续挖掘纯战斗蒸馏上限，也可直接复用已落盘的 44.8 万条强老师数据在 15 分钟内验证更宽的战斗网络。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
           <h4>接入真实客户端 + 3 层可解释 AI 教学模式</h4>
-          <p>等 A0 胜率达标后，一次性把最终双 ONNX + It-02 搜索 + 可解释私教层接入 C# 只读 Mod 与置顶悬浮窗。</p>
+          <p>等 A0 胜率达标后，一次性把最终双 ONNX + 可复现搜索 + 可解释私教层接入 C# 只读 Mod 与置顶悬浮窗。</p>
         </div>
       </div>
       </div>
@@ -5601,7 +5635,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td>Iteration 6 (It-06)</td><td>Stage 7F</td><td>Loop-Proof Campfire &amp; Max Energy</td></tr>
             <tr><td>Iteration 7 (It-07)</td><td>Stage 7G</td><td>Act 2 Boss Readiness &amp; Look-Once Guard</td></tr>
             <tr><td>Iteration 8 (It-08)</td><td>—</td><td>Card Value, Relic Audit &amp; Reproducible Search</td></tr>
-            <tr><td>Iteration 9 (It-09)</td><td>—</td><td>Search Distillation &amp; Act 3 Boss Diagnosis (in progress)</td></tr>
+            <tr><td>Iteration 9 (It-09)</td><td>—</td><td>Search Distillation &amp; Combat-First Freeze</td></tr>
           </tbody>
         </table>
       </div>
@@ -6053,17 +6087,21 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="en-s9-intro"><span class="ch-num">Iteration 9 · Search Distillation &amp; Act 3 Boss Diagnosis</span>It-09 · Search Distillation &amp; Act 3 Boss Diagnosis (In Progress)</h2>
-      <div class="callout" style="margin:0.8rem 0 1rem;">
-        <strong>In progress:</strong> no 100-run blind test yet; all numbers below come from the dev fight-start set or dev runs.
+      <h2 id="en-s9-intro"><span class="ch-num">Iteration 9 · Search Distillation &amp; Combat-First Freeze</span>It-09 · Search Distillation &amp; Combat-First Freeze (Blind Pure 91% / 49% / 5; Search 97% / 63% / Avg Floor 40.07)</h2>
+      <div class="milestone-ribbon" style="margin:0.8rem 0 1.2rem;">
+        <span class="milestone-tag">🏆 New Records</span>
+        <span><strong>100 blind runs (It-09 Frozen Combat + It-08 Macro): Pure policy reaches 91% Act 1 (+9%, CI <code>[+3%, +16%]</code>), 49% Act 2 (new pure record), 5 Victories (avg floor 36.93); with reproducible Elite/Boss search reaches 97% Act 1, 63% Act 2, avg floor 40.07 (new records across Act 1, Act 2, and floor; 6 Victories).</strong> Same 360K combat model size.</span>
       </div>
       <ul>
-        <li><strong>Training data × model:</strong> It-08 Elite/Boss search adds +17% Act 2, so the pure combat policy still makes mistakes lookahead can see. Goal: distill search into the policy (expert iteration) without scaling the model. Data: real Act 2/3 Elite and Boss starts plus Act 1 Boss starts from It-08 + search runs (train 9,634, dev 1,940, split by run); reproducible search replays 179,136 decisions (152,066 searched, 16,597 overrides), saving candidates and search values. Loss = cross-entropy to the search action (overrides ×2) + KL to the old policy + value anchor, fine-tuned from Combat v5.</li>
-        <li><strong>Diagnosis:</strong> 1000-run profile (It-08 + search, 71 victories): deaths at the Act 3 Boss 401, Act 2 Boss 204, Act 3 Monsters 114, Act 2 Monsters 84. Act 2 Boss win rates: Kaiser Crab 60%, Insatiable 80%, Knowledge Demon 85%; the three Act 3 Bosses only 10–19% at 85–88% entry HP. Round trace (pure, 861 fights): losses end in ~6 rounds at 40–50 damage per round (wins 50–75; about 100 is needed). <strong>Queen targets</strong> (499 real starts, target only): forcing the Torch Head Amalgam is identical to the model fight for fight; forcing the Queen +2.2% (CI [−0.6, +5.0]). <strong>Resource levers</strong> (1,542 Act 3 Boss starts; base Test Subject 6.5% / Queen 8.2% / Aeonglass 17.8%): all cards upgraded +6 / +14 / +17%; 1.5× max HP +11 / +17 / +22%; +1 energy +3 / +6 / +12%; full HP +1 / +3 / +4%; +1 Strength +2 / +2 / +3%; realistic changes are small: 3 more upgrades +0 / +3 / +3%, 3 basic cards removed −1 / +5 / +4%. Decks enter with 8.5 of 27 cards upgraded: the gap is accumulated deck strength, with no cheap tactical or macro fix.</li>
-        <li><strong>Diary:</strong> after the first distillation, agreement with search fell from 90.8% to 83%. Index alignment checked and KL-only training leaves the model unchanged, so it is not a bug: about half of the overrides have a value gap &lt; 0.06 and are noise. Evaluation moved to fight win rates. The conservative config barely moved the policy (KL 0.017, +0.0); soft targets +0.0; loosening: lr 1e-4 / 6 epochs +1.4%, 2e-4 / 10 epochs / KL 0.05 +1.8%, <strong>2e-4 / 10 epochs / KL 0.02 (E) +2.0%</strong>, 3e-4 / 15 epochs +1.8%; filtering small gaps (≥ 0.05) +0.9%. E over 3 seeds: +2.0% (CI [+1.1, +2.9]), +1.3%, +1.8%, all significant; Act 2 Monsters +0.6%, Act 1 and Act 3 Monsters unchanged. With search, E 77.8% vs Combat v5 77.3% (+0.5% n.s.). <strong>Value head on fight outcomes:</strong> the critic already ranks outcomes well (AUC Act 1 Boss 0.93, Act 2 Elite 0.95, Act 2 Boss 0.91, Act 3 Elite 0.93, Act 3 Boss 0.83) and is calibrated in mean; regressing it to ±1 outcomes gives pure +2.3% but search +0.0–0.1%: leaf values are not the bottleneck.</li>
-        <li><strong>Benchmarks (dev fight starts, 1,940, paired):</strong> Combat v5 pure 69.9% (Act 3 Boss 10.7%, Act 2 Boss 55.6%), with search 77.3%; <strong>distilled E pure 71.9%</strong> (Act 3 Boss 12.6–13.4%, Act 2 Boss 58.5–60.0%), with search 77.8%. Whole-run and blind tests not yet run.</li>
-        <li><strong>ONNX parity:</strong> no new combat package selected yet; Combat v5 and the It-08 macro remain the shipped models.</li>
-        <li id="en-s7-next"><strong>Next: combat first.</strong> The macro's notion of what a card is worth depends on the combat policy, so every combat change forces the macro to relearn. Plan: ① on a fixed start set, compare pure, current search and heavier search to measure the combat ceiling; ② widen the start set with perturbations of real starts (add/remove cards, upgrades, relics, HP) so later macro changes do not leave combat out of distribution; ③ run expert-iteration rounds until the pure policy catches up with search; ④ freeze combat and retrain the macro. If the pure policy stays well below search, model capacity may be the limit and model size would be revisited then.</li>
+        <li><strong>Training data × model:</strong> two rounds of expert iteration on the 360K <code>SetCandidateActorCritic</code> without scaling. Round 1 replayed 9,634 real Elite/Boss starts with current search (<code>B3 K6 D18</code>, 179K decisions). Round 2 widened starts with perturbations (add/remove/smith/relic/HP/potion) to <strong>19,253 starts</strong> (9,634 real + 9,619 perturbed) and replayed from Distill E with a strong teacher (<code>B6 K24 D18</code>, always search, 140 resumable shards), recording <strong>448,025 decisions</strong> (36,366 overrides, all 6 root candidates). Loss upgraded from hard CE to <strong>Boltzmann / MPO policy-improvement targets</strong> <code>q(c) ∝ p_old(c)·exp(Q_search(c)/0.025)</code> with <code>gap_weight=5.0</code> and cosine LR decay.</li>
+        <li><strong>Diagnosis &amp; combat ceiling:</strong> 1000-run profile (71 victories) showed 401 Act 3 Boss deaths; Queen targeting (+2.2% n.s.) and Test Subject Enrage (~2) are not the cause, while resource levers confirm Act 3 Boss is an accumulated deck-strength wall. On 1,940 dev Elite/Boss starts, search ceiling went: Pure <code>69.9%</code> → Cur (B3 K6 D18) <code>77.3%</code> → K24 worlds <code>79.5%</code> → Heavy (B6 K24 D48) <strong><code>80.0%</code></strong> (Act 3 Boss <code>24.9%</code>, Act 2 Boss <code>76.3%</code>); deeper rollouts (D48) added only <code>+0.2%</code>.</li>
+        <li><strong>Debugging diary:</strong> Round 1 Distill E lifted pure win rate <code>69.9% → 72.0%</code> (+2.0%, 3/3 seeds); value-head outcome regression did not help search (+0.0–0.1%, critic AUC already 0.83–0.95). On Round 2's 448K strong-teacher dataset, hard one-hot CE plateaued at <code>73.2%</code> (even at KL=0) because chasing coin-flip ties (<code>gap &lt; 0.05</code>) broke <strong>7.5%–8.4%</strong> of non-override decisions (<code>99.98% → 92.5%</code>), though <code>R2_A + search</code> climbed to <strong><code>78.8%</code></strong> (+1.5% [+0.4, +2.5]). Switching to Boltzmann / MPO targets (<strong><code>R2_S2</code></strong>) preserved <strong><code>95.6%</code></strong> of non-overrides at half the KL (<code>0.059</code>) and jumped pure win rate to <strong><code>74.1%</code></strong> (+4.1% [+2.9, +5.3]; seed 1: <code>73.5%</code>; soft targets <code>R2_S1</code>: <code>74.1%</code>). Sharper temperatures (<code>73.1% / 73.9%</code>) and train-sample win rate (~72%) showed the 360K model approaching its distillation capacity limit (~6 pts below the 80% teacher), so we froze <code>R2_S2</code>.</li>
+        <li><strong>Benchmarks:</strong>
+          <br>• <strong>1,940 dev Elite/Boss starts (paired):</strong> Pure <code>69.9% → 74.1%</code> (+4.1% [+2.9, +5.3]; Act 2 Boss <code>55.6% → 66.4%</code> [+10.8%], Act 3 Boss <code>10.7% → 15.7%</code> [+5.0%], Act 1 Boss <code>91.2% → 92.9%</code>); with cur search <code>77.3% → 78.2%</code> (+0.9%); Act 2 Hallway Monsters (4,366 fights) <code>97.05% → 97.32%</code> (+0.27% [+0.02, +0.55], zero forgetting).
+          <br>• <strong>100 locked blind 3-Act seeds (It-08 Macro, all reproducible):</strong> It-08 Pure <code>82% / 44% / 4</code> (floor <code>35.11</code>) → <strong>It-09 Pure <code>91% / 49% / 5</code></strong> (floor <code>36.93</code>); It-08 + Search <code>92% / 58% / 8</code> (floor <code>38.78</code>) → <strong>It-09 + Search <code>97% / 63% / 6</code></strong> (floor <code>40.07</code>, P95 <code>86 ms</code>).
+        </li>
+        <li><strong>ONNX parity:</strong> It-09 Combat (<code>experiments/it09_combat_package/model.onnx</code>, <code>1.50 MB</code>, <code>sha256=7c9087139a7d</code>, <code>120/120</code> Top-1 &amp; Top-3 exact, <code>max_prob_diff=8.79e-7</code>, <strong><code>0.144 ms</code></strong> CPU P95); It-08 Macro unchanged.</li>
+        <li id="en-s7-next"><strong>Next (Iteration 10 · Macro Retraining):</strong> keep <code>experiments/it09_combat_package</code> frozen, re-measure card values under It-09 combat, and retrain the macro policy to turn 63% Act 3 reach rate into consistent Act 3 Boss victories (optionally probing a wider 1.5M–3M combat architecture on the already-saved 448K dataset if more pure combat headroom is needed).</li>
       </ul>
       </div>
       </section>
@@ -6167,9 +6205,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>以前的坏习惯：</strong>好牌拿得太少（祭品、流星锤）；算牌的结果每次跑都不一样，没法比较。</p>
           <p><strong>战绩：</strong>100 局盲测二幕过关 42% → 58%，通关 5 → 8 局（历史最好）。三幕 Boss 仍是硬墙：输的时候 Boss 往往还剩一半血。</p>
         </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">迭代 9</span><span class="stage-pill">已完成</span></div>
+          <h4>把“多算几步”练成直觉（战斗冻结）</h4>
+          <p><strong>学会了：</strong>在 1.9 万个真实及扰动过的精英/Boss 开局上向强搜索老师学习，只吸收真正能拉开胜率的出牌改进、同时保住原本打对的 95%+ 直觉。哪怕不临场算牌，二幕 Boss 胜率也从 55.6% 跳到 66.4%（+10.8%），三幕 Boss 从 10.7% 到 15.7%（+5.0%），二幕普通怪也略涨到 97.3%。</p>
+          <p><strong>以前的坏习惯：</strong>纯直觉在 Boss 战里常犯多算一两步就能躲开的错；第一版硬学老师标签时，为了追近似平局反而把 7.5% 原来打对的牌给改坏了。</p>
+          <p><strong>战绩：</strong>100 局盲测纯策略达 <strong>一幕 91% · 二幕 49% · 通关 5 局</strong>（均层 36.93）；配合精英/Boss 多算几步达 <strong>一幕 97% · 二幕 63% · 均层 40.07</strong>（全创历史新高，通关 6 局）。</p>
+        </div>
       </div>
       <h2 id="pl-now"><span class="ch-num">玩家日志</span>现在的 AI 是什么牌风？</h2>
-      <ul><li><strong>擅长：</strong>一幕稳（约 90% 过关）；会删打击、会锻造好牌、会为 Boss 留药；多怪时果断集火；遗物三选一选得准；精英和 Boss 战会先模拟几步再出牌。</li><li><strong>短板：</strong>进三幕时牌组输出不够，三幕 Boss 即使多算几步胜率也只有约 15%；只有约 13% 的局能带着 4 点能量进二幕 Boss。</li><li><strong>整体：</strong>100 局盲测通关 8 局（精英/Boss 多算几步），不算牌时约 3–4%。</li></ul>
+      <ul><li><strong>擅长：</strong>一幕极稳（不算牌 91%，多算几步 97%）；二幕突破 63%（不算牌 49%）；会删打击、会锻造好牌、会为 Boss 留药；精英和 Boss 战即使不临场算牌也比过去犀利得多。</li><li><strong>短板：</strong>已有 63/100 局打进第三幕，但卡组输出成长仍不足以稳定击穿三幕 Boss——这是迭代 10 宏观重训的唯一主战场。</li><li><strong>整体：</strong>100 局盲测均层首次破 40（40.07），纯策略 5 胜、搜索组 6–8 胜。</li></ul>
       </div>
 
       <div class="lang-pane" data-lang="en">
@@ -6268,9 +6313,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <p><strong>Bad habit before:</strong> It took good cards too rarely (Offering, Bolas); search results changed from run to run, so they could not be compared.</p>
           <p><strong>Result:</strong> 100 blind runs: Act 2 clear 42% → 58%, Victories 5 → 8 (best so far). The Act 3 Boss is still a wall: losses usually leave it at half HP.</p>
         </div>
+        <div class="stage-card done">
+          <div class="stage-head"><span class="stage-label">Iteration 9</span><span class="stage-pill">Done</span></div>
+          <h4>Turning Lookahead into Instinct (Combat Frozen)</h4>
+          <p><strong>Learned:</strong> Practised 19,253 real and perturbed Elite/Boss starts against a strong 24-world search teacher, absorbing plays where lookahead clearly beat instinct while keeping 95%+ of already-good plays intact. Even without thinking ahead, Act 2 Boss win rate jumped 55.6% → 66.4% (+10.8%), Act 3 Boss 10.7% → 15.7% (+5.0%), and Act 2 hallway fights edged up to 97.3%.</p>
+          <p><strong>Bad habit before:</strong> Pure intuition still made avoidable Boss mistakes that 1–2 turns of lookahead caught; early hard-label distillation broke 7.5% of already-good plays on near-ties.</p>
+          <p><strong>Result:</strong> 100 blind runs: pure policy reached <strong>91% Act 1 · 49% Act 2 · 5 Victories</strong> (avg floor 36.93); with Elite/Boss lookahead reached <strong>97% Act 1 · 63% Act 2 · Avg Floor 40.07</strong> (new records; 6 Victories).</p>
+        </div>
       </div>
       <h2 id="en-pl-now"><span class="ch-num">Player Log</span>How Does the AI Play Today?</h2>
-      <ul><li><strong>Strengths:</strong> a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses; focuses fire in multi-enemy fights; picks Ancient relics well; thinks a few moves ahead in Elite and Boss fights.</li><li><strong>Weaknesses:</strong> its deck lacks damage by Act 3, so even with lookahead it wins only about 15% of Act 3 Boss fights; only about 13% of runs reach the Act 2 Boss with 4 energy.</li><li><strong>Overall:</strong> 8 wins in 100 blind runs (with Elite/Boss lookahead); about 3–4% without lookahead.</li></ul>
+      <ul><li><strong>Strengths:</strong> rock-solid Act 1 (91% pure, 97% with lookahead) and strong Act 2 (49% pure, 63% with lookahead, avg floor 40.07); removes Strikes, upgrades good cards, saves potions for Bosses, and plays Boss turns far sharper even without lookahead.</li><li><strong>Weaknesses:</strong> 63 of 100 runs now reach Act 3, but decks still lack the damage scaling to consistently beat the Act 3 Boss — the main target for Iteration 10 macro retraining.</li><li><strong>Overall:</strong> first time crossing floor 40 on average (40.07), with 5 pure wins and 6–8 wins with Elite/Boss lookahead.</li></ul>
       </div>
       </section>
 
@@ -6702,7 +6754,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–8 已完成 · 迭代 9 进行中 · Stage 3 实机暂缓",
+        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–9 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -6776,7 +6828,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–8 Done · Iteration 9 In Progress · Stage 3 Deferred",
+        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–9 Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -6908,8 +6960,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         [en ? "en-s7f-intro" : "s7f-intro", en ? "It-06 · Campfire exploit fix" : "迭代 6 · 营火刷分漏洞"],
         [en ? "en-s7g-intro" : "s7g-intro", en ? "It-07 · Act 2 Boss readiness" : "迭代 7 · 二幕 Boss 备战"],
         [en ? "en-s8-intro" : "s8-intro", en ? "It-08 · Card value & search" : "迭代 8 · 卡牌价值与搜索"],
-        [en ? "en-s9-intro" : "s9-intro", en ? "It-09 · Search distillation (in progress)" : "迭代 9 · 搜索蒸馏（进行中）"],
-        [en ? "en-s7-next" : "s7-next", en ? "Next · Combat first" : "下一步 · 战斗优先"],
+        [en ? "en-s9-intro" : "s9-intro", en ? "It-09 · Search distillation & combat freeze" : "迭代 9 · 搜索蒸馏与战斗冻结"],
+        [en ? "en-s7-next" : "s7-next", en ? "Next · It-10 Macro retraining" : "下一步 · 迭代 10 宏观重训"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
@@ -7899,23 +7951,23 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
     // ---- Optimization key-metric trends (data: experiments/*/report.json on the 100 locked test seeds) ----
     const TREND = {
-      x: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08"],
-      xFull: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08"],
+      x: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08", "It-09"],
+      xFull: ["Stage 6", "It-01", "It-02", "It-03", "It-04", "It-05", "It-06", "It-07", "It-08", "It-09"],
       pure: {
-        a1:     [70, 71, 71, 88, 85, 72, 88, 86, 82],
-        a2:     [5, 5, 5, 17, 23, 27, 35, 42, 44],
-        v:      [0, 0, 0, 0, 0, 0, 1, 5, 4],
-        floor:  [25.03, 25.35, 25.35, 30.75, 31.21, 29.92, 34.17, 35.56, 35.11],
-        deck:   [25.24, 25.33, 25.33, 30.56, 22.63, 22.25, 23.59, 22.87, 23.65],
-        relics: [5.98, 6.03, 6.03, 7.73, 7.40, 7.81, 8.93, 9.13, 9.25],
+        a1:     [70, 71, 71, 88, 85, 72, 88, 86, 82, 91],
+        a2:     [5, 5, 5, 17, 23, 27, 35, 42, 44, 49],
+        v:      [0, 0, 0, 0, 0, 0, 1, 5, 4, 5],
+        floor:  [25.03, 25.35, 25.35, 30.75, 31.21, 29.92, 34.17, 35.56, 35.11, 36.93],
+        deck:   [25.24, 25.33, 25.33, 30.56, 22.63, 22.25, 23.59, 22.87, 23.65, 24.05],
+        relics: [5.98, 6.03, 6.03, 7.73, 7.40, 7.81, 8.93, 9.13, 9.25, 9.99],
       },
       search: {
-        a1:     [null, null, 75, 93, 91, 81, 92, 90, 92],
-        a2:     [null, null, 15, 29, 44, 47, 49, 50, 58],
-        v:      [null, null, 0, 2, 1, 6, 3, 7, 8],
-        floor:  [null, null, 28.11, 33.58, 36.13, 35.03, 37.54, 37.71, 38.78],
-        deck:   [null, null, null, 32.97, 26.56, 23.85, 24.75, null, 25.68],
-        relics: [null, null, null, 8.29, 8.55, 8.96, 9.73, null, 10.26],
+        a1:     [null, null, 75, 93, 91, 81, 92, 90, 92, 97],
+        a2:     [null, null, 15, 29, 44, 47, 49, 50, 58, 63],
+        v:      [null, null, 0, 2, 1, 6, 3, 7, 8, 6],
+        floor:  [null, null, 28.11, 33.58, 36.13, 35.03, 37.54, 37.71, 38.78, 40.07],
+        deck:   [null, null, null, 32.97, 26.56, 23.85, 24.75, null, 25.68, 25.78],
+        relics: [null, null, null, 8.29, 8.55, 8.96, 9.73, null, 10.26, 10.74],
       },
     };
     const TREND_TEXT = {

@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–8 · Stage 3 Deferred)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–9 · Stage 3 Deferred)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -19,10 +19,10 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | **Active (Iterations 1–8 ✓, 9 in progress)** | 🏆 **50% Act 2 (`10×`) · 6/100 Victories (strictly positive 95% CI!) · 85.0% Single Combat (It-05) · Act 1 back to `88%` pure (It-06) · Act 2 Boss win `58%`, 5/100 pure Victories (It-07) · 58% Act 2, 8/100 Victories with reproducible search (It-08)** | Numbered **Iterations 1, 2, 3…** (former 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix (often a Net2Wider upgrade), and measures the exact Δ on the same seeds (see table below). |
+| **Optimization · Iterations** | **Active (Iterations 1–9 ✓)** | 🏆 **63% Act 2 (`12.6×`) · 97% Act 1 · Avg Floor 40.07 (It-09 + search) · Pure 91% Act 1 / 49% Act 2 / 5 Victories (It-09) · 8/100 Victories (It-08 + search)** | Numbered **Iterations 1, 2, 3…** (former Stage 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix, and measures the exact Δ on the same seeds (see table below). |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Optimization Iterations (Iterations 1–8 · Diagnose → Fix → Verify)
+### Optimization Iterations (Iterations 1–9 · Diagnose → Fix → Verify)
 
 **Naming.** The project has two tracks. **Foundation** = Stages 1–6 (each adds a new capability; Stage 3 live copilot is deferred). **Optimization** = numbered Iterations (`Iteration N`, short `It-NN`), each a Diagnose → Fix → Verify loop that never ends. Iterations 1–7 were originally called Stage 7A–7G; code modules and experiment directories keep the old names (`python/sts2_rl/stage7_opt/`, `experiments/stage7g_*`) as history, and new work uses `python/sts2_rl/optim/it08_*` / `experiments/it08_*`.
 
@@ -36,7 +36,7 @@
 | Iteration 6 (It-06) | Stage 7F | Loop-Proof Campfire & Max Energy |
 | Iteration 7 (It-07) | Stage 7G | Act 2 Boss Readiness & Look-Once Guard |
 | Iteration 8 (It-08) | — | Card Value, Relic Audit & Reproducible Search |
-| Iteration 9 (It-09) | — | Search Distillation & Act 3 Boss Diagnosis (in progress) |
+| Iteration 9 (It-09) | — | Search Distillation & Combat-First Freeze |
 
 
 ### Key Metrics Across Iterations (same 100 locked blind seeds; pure / with the iteration's search)
@@ -54,6 +54,7 @@ The wiki plots these as small-multiple line charts. The first four are "higher i
 | It-06 | 88% / 92% | 35% / 49% | 1 / 3 | 34.2 / 37.5 | 23.6 / 24.8 | 8.9 / 9.7 |
 | It-07 | 86% / 90% | 42% / 50% | 5 / 7 | 35.6 / 37.7 | 22.9 / — | 9.1 / — |
 | It-08 | 82% / 92% | 44% / 58% | 4 / 8 | 35.1 / 38.8 | 23.7 / 25.7 | 9.3 / 10.3 |
+| **It-09** | **91% / 97%** | **49% / 63%** | **5 / 6** | **36.9 / 40.1** | 24.1 / 25.8 | 10.0 / 10.7 |
 
 - It-02 only added search, so its pure stack is the It-01 stack. Search arms: time-budgeted act-adaptive search for It-02–It-07, reproducible fixed-simulation Elite/Boss search from It-08.
 - Deck and relic counts are taken at run end (death or victory), so they grow with how far a run gets. The It-07/It-08 values were re-measured with the same code (clear rates reproduce run for run); the It-02 and It-07 search arms were not recorded.
@@ -69,7 +70,8 @@ The wiki plots these as small-multiple line charts. The first four are "higher i
 | **It-06 · Loop-Proof Campfire & Hooked Max Energy** | **Done ✓** | 🏁 **Campfire reward-hacking loop cured: Act 1 `72% → 88%` (pure), `0` timeouts** | `diagnose.py` caught a `SMITH -> cancel_select` reward-hacking loop (`98.5%` Smith, `13/100` timeouts) + bridge reporting base `max_energy` → shaping only on irreversible state deltas (`-0.08` cancel) + hooked `s.max_energy()`. | Full Run Pure **`A1 88% (+16%, CI [+8%, +25%]) / A2 35% / Vic 1%`**; w/ It-02 Act-Adaptive **`A1 92% / A2 49% / Vic 3%`**; Smith **`98.5% → 39.3%`**; Act 3 entries now show 4/5-energy decks. |
 | **It-07 · Act 2 Boss Readiness & Look-Once Guard** | **Done ✓** | 🏁 **Act 2 Boss win `51.5% → 58.3%`, pure Victories `1 → 5`, starter Smiths `29 → 2`** | Act 2 Boss deep-dive: losers enter with less HP / fewer upgrades; starter Smiths always had better options; Boss HP is worthless at A0; greedy `open → cancel` and `select → deselect` loops → win-only Boss reward (Combat v5), Boss-readiness macro shaping, look-once-then-decide mask in training & eval. | Full Run Pure **`A1 86% / A2 42% (+7%) / Vic 5%`** (CI `[0%, +9%]`); It-07 macro on 1000 dev seeds `+1.6%…+5.9%` Act 2 across 3 seeds; rejected: potion rule, cautious-Boss hypothesis. |
 | **It-08 · Card Value, Relic Audit & Reproducible Search** | Done ✓ | 🏁 **Blind Act 2 42% → 58%, Victories 5 → 8/100 (reproducible search)** | Causal one-change tests: Kaiser Crab focus is right (forced spread `30% → 9%`); entering the Act 2 Boss, +1 energy is worth `+23%`, +1 potion `+10%`; card value by act × room (Demon Form `+15%` at the Act 2 Boss, `−4…−6%` HP per hallway fight); relic picks are not a bottleneck. Deck-value potential shaping: Act 2 `+4.5%` [+2.1, +7.0] on 2000 fresh runs. Fixed-simulation search: Elite/Boss search Act 2 `+17.2%` on 1000 dev runs. | Learned which cards are worth taking where, and to think a few moves ahead in Elite and Boss fights. |
-| **It-09 (Next) · Distill Search into the Policy** | Planned | — | Search adds +17% Act 2, so the pure policy still makes mistakes lookahead can see. | Use search-chosen actions as training targets (expert iteration), same model size. |
+| **It-09 · Search Distillation & Combat-First Freeze** | **Done ✓** | 🏆 **Pure `91%` Act 1 / `49%` Act 2 / `5` Victories · Search `97%` Act 1 / `63%` Act 2 / Avg Floor `40.07` (new records)** | Combat ceiling (`69.9% → 80.0%`, worlds `K=24` beats depth); Act 3 Boss is deck strength; hard one-hot CE broke `7.5%` of non-overrides → 2 rounds of expert iteration (19,253 perturbed starts + `B=6, K=24, D=18` teacher + Boltzmann/MPO loss `q ∝ p_old · exp(Q/τ)`). | Pure Elite/Boss fights **`69.9% → 74.1%`** (`+10.8%` Act 2 Boss, `+5.0%` Act 3 Boss, Hallway `+0.3%`); frozen `experiments/it09_combat_package/` (`120/120`, `0.144 ms`). |
+| **It-10 (Next) · Macro Retraining on Frozen It-09 Combat** | Planned | — | 63/100 runs now reach Act 3, but Act 3 Boss wins are still deck-limited (`6/100` Victories). | Keep `experiments/it09_combat_package` frozen, re-measure card values under It-09 combat, and retrain the macro policy for stronger Act 3 decks (or test wider combat capacity if needed). |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -90,8 +92,9 @@ No AI details here, only what happens at the table. All numbers come from the sa
 | **Iteration 6 · Closing the Campfire Exploit** | Chooses between Rest and Smith based on HP again, and sees its true max energy. | It found that opening Smith and cancelling earned free training reward, so it did that at 98.5% of campfires instead of healing; 13 of 100 runs got stuck. | Act 1 clears 72% → 88%, stuck runs 13 → 0. |
 | **Iteration 7 · Preparing for the Act 2 Boss** | Stops upgrading basic Strikes; may look at a card picker and cancel once but not reopen it; understands that HP left after a Boss does not matter (the next Ancient heals to full). | It upgraded basic Strikes 29 times when better cards were available, and reached the Boss with less HP and fewer upgrades. | Act 2 Boss win rate 51.5% → 58.3%; wins without lookahead 1 → 5 in 100 runs. |
 | **Iteration 8 · What Cards Are Really Worth; Thinking Ahead in Elite and Boss Fights** | • **Against Kaiser Crab, focusing one claw is right** (forcing spread drops wins from 30% to 9%). • **Before the Act 2 Boss**, one extra energy is worth +23% win rate; one extra potion +10%. • **The same card is worth different amounts in hallway and Boss fights**: Demon Form adds +15% at the Act 2 Boss but costs 4–6% HP per hallway fight, so overall it is about neutral; Offering and Bolas help everywhere. Offering is now taken 51% of the time (was 29%). • **Its relic picks were already good**: forcing any other Ancient option or shop relic never beat its own choice. • **In Elite and Boss fights it simulates a few moves ahead**, lifting the Act 2 clear rate by about 17%. | It took good cards too rarely (Offering, Bolas); search results changed from run to run. | 100 blind runs: Act 2 clear 42% → 58%, Victories 5 → 8 (best so far). The Act 3 Boss is still a wall. |
+| **Iteration 9 · Absorbing Search into Instinct (Combat Freeze)** | • **Absorbed search plays directly into fast neural intuition** without slowing down inference: practiced on 19,253 real and perturbed Elite/Boss starts against a 24-world teacher, learning only where lookahead clearly beat intuition while keeping good instincts intact. • **Much sharper Boss fights without thinking ahead**: Act 2 Boss win rate jumped `55.6% → 66.4%` (+10.8%), Act 3 Boss `10.7% → 15.7%` (+5.0%), while Act 2 hallway fights also edged up (`97.0% → 97.3%`). • **Confirmed Act 3 Boss losses are deck-strength limited**: even 11× heavier search only reaches `24.9%` on Act 3 Bosses. | Pure combat still made avoidable Boss mistakes that 1–2 turns of lookahead caught; early hard-label distillation broke 7.5% of already-good moves on near-ties. | 100 blind runs: pure policy jumped to **91% Act 1 / 49% Act 2 / 5 Victories** (avg floor 36.93); with Elite/Boss search reached **97% Act 1 / 63% Act 2 / Avg Floor 40.07** (new records; 6 Victories). |
 
-**How the AI plays today**: a steady Act 1 (about 90% clears); removes Strikes, upgrades good cards, keeps potions for Bosses. Weaknesses: its deck is too weak by Act 3 (under 15% Act 3 Boss wins), it skips slow Boss-winning cards such as Demon Form, and only about 13% of runs reach the Act 2 Boss with 4 energy. About 28 wins in 1000 runs without lookahead.
+**How the AI plays today**: very steady through Act 1 (`91%` pure, `97%` with search) and strong through Act 2 (`49%` pure, `63%` with search, avg floor `40.07`); removes Strikes, upgrades good cards, keeps potions for Bosses, and now plays Elite/Boss turns much cleaner even without search. Remaining bottleneck: **63/100 runs reach Act 3, but decks still lack the damage scaling to consistently beat the Act 3 Boss** — the target for Iteration 10 macro retraining.
 
 ---
 
@@ -727,16 +730,16 @@ Fix (rule, not reward): the policy may open the campfire upgrade picker or the s
 - The Act 3 Boss is still a wall (losses leave it above half HP): the deck needs more damage.
 - Keep the protocol: 3 seeds, 1000-run dev, re-test any seed picked on dev on fresh runs, locked test run once, process-parallel evaluation.
 
-# Iteration 9 · Search Distillation & Act 3 Boss Diagnosis (In Progress)
-
-> In progress: no 100-run blind test yet. All numbers come from the dev fight-start set or dev runs.
+# Iteration 9 · Search Distillation & Combat-First Freeze
 
 ## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
-- **Goal**: It-08 Elite/Boss search adds `+17%` Act 2, so the pure combat policy still makes mistakes lookahead can see. Distill search into the policy (expert iteration) without scaling the model.
-- **Data**: real Act 2/3 Elite and Boss starts plus Act 1 Boss starts harvested from It-08 + search runs ([`it09_harvest.py`](../python/sts2_rl/optim/it09_harvest.py); train `9,634`, dev `1,940`, split by run). The reproducible search replays the train starts and records `179,136` decisions (`152,066` searched, `16,597` overrides) with every candidate and its search value ([`it09_search_targets.py`](../python/sts2_rl/optim/it09_search_targets.py)).
-- **Model**: fine-tune of Combat v5 ([`it09_distill.py`](../python/sts2_rl/optim/it09_distill.py)). Loss = cross-entropy to the search action (overrides ×2) + `kl_coef · KL(old ‖ new)` + value anchor `(v − v_old)²`; options for soft targets, a minimum value gap, and outcome regression of the value head. Fight evaluation: [`it09_eval_fights.py`](../python/sts2_rl/optim/it09_eval_fights.py).
+- **Goal**: It-08 Elite/Boss search added `+17%` Act 2, showing the pure combat policy still made mistakes lookahead could avoid. Distill lookahead into the 360K combat policy via expert iteration without scaling the model, diagnose the Act 3 Boss wall, and freeze an improved combat policy before retraining the macro policy in Iteration 10.
+- **Data**:
+  - **Round 1**: real Act 2/3 Elite & Boss starts plus Act 1 Boss starts harvested from It-08 + search runs ([`it09_harvest.py`](../python/sts2_rl/optim/it09_harvest.py); train `9,634`, dev `1,940`, split by run). Reproducible `cur` search (`B=3, K=6, D=18, conf=0.90`) replayed train starts to record `179,136` decisions (`152,066` searched, `16,597` overrides) with all root candidates and search values ([`it09_search_targets.py`](../python/sts2_rl/optim/it09_search_targets.py)).
+  - **Round 2**: widened train starts with perturbed siblings (`add/remove/smith/relic/hp/potion`, [`it09_perturb.py`](../python/sts2_rl/optim/it09_perturb.py)) to `19,253` valid starts (`9,634` real + `9,619` perturbed) so future macro changes do not leave combat out of distribution. Replayed from Round 1 Distill E using the `strong` teacher (`B=6, K=24, D=18, conf=1.01`, 140 resumable shards), recording **`448,025` decisions** (`420,315` searched, `36,366` overrides, all 6 root candidates saved; [`targets_r2_strong/summary.json`](../experiments/it09_data/targets_r2_strong/summary.json)).
+- **Model & Loss**: fine-tune of the 360K `SetCandidateActorCritic` ([`it09_distill.py`](../python/sts2_rl/optim/it09_distill.py)). Round 1 used hard cross-entropy (`override ×2`) + KL + value anchor. Round 2 upgraded to **Boltzmann / MPO policy-improvement targets** $q(c) \propto p_{\text{old}}(c)\exp(Q_{\text{search}}(c)/\tau)$ weighted by $1 + \alpha \cdot \text{gap}$ with cosine LR decay and value anchor `(v − v_old)²`. Fight evaluation: [`it09_eval_fights.py`](../python/sts2_rl/optim/it09_eval_fights.py); locked 100-seed 3-Act evaluation: [`it09_final.py`](../python/sts2_rl/optim/it09_final.py).
 
-## 2. Diagnosis (Causal Interventions)
+## 2. Diagnosis (Causal Interventions & Search Ceiling)
 - **1000-run profile** (It-08 + Elite/Boss search, `71` victories): deaths at the Act 3 Boss `401`, Act 2 Boss `204`, Act 3 Monsters `114`, Act 2 Monsters `84`. Act 2 Boss win rates: Kaiser Crab `60%`, The Insatiable `80%`, Knowledge Demon `85%`; the three Act 3 Bosses only `10–19%` despite `85–88%` entry HP.
 - **Act 3 Boss round trace** ([`it09_act3_boss_trace.py`](../python/sts2_rl/optim/it09_act3_boss_trace.py), pure, 861 fights, [summary](../experiments/it09_diag/act3_boss_trace_pure_summary.json)):
 
@@ -761,29 +764,51 @@ Fix (rule, not reward): the policy may open the campfire upgrade picker or the s
 | 3 basic cards removed | −0.6 (n.s.) | +5.2 | +3.6 |
 
 - Decks enter with `8.5` of `27` cards upgraded. Large changes help a lot, realistic ones barely: the gap is accumulated deck strength, with no cheap tactical or macro fix. Test Subject's Enrage Strength stays around `2`, so playing Skills is not what loses it.
+- **Combat search ceiling** ([`it09_search_ceiling.py`](../python/sts2_rl/optim/it09_search_ceiling.py), 1,940 dev Elite/Boss starts, [`search_ceiling.json`](../experiments/it09_diag/search_ceiling.json)):
+
+| Search strength | Win rate | vs Pure | Act 3 Boss | Act 2 Boss | Wall time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pure policy (no search) | 69.9% | — | 10.7% | 55.6% | 3 s |
+| Current search (`B3 K6 D18`, conf 0.90) | 77.3% | +7.4% | 16.5% | 73.4% | 2 min |
+| Always search (`conf 1.01`) | 78.3% | +8.4% | 18.8% | 74.7% | 3 min |
+| Double beam (`B6`) | 78.6% | +8.7% | 21.8% | 73.4% | 4 min |
+| 4× worlds (`K24`) | 79.5% | +9.6% | 22.2% | 77.0% | 11 min |
+| Deeper rollouts (`D48`) | 77.5% | +7.6% | 19.2% | 72.4% | 4 min |
+| **Heavy (`B6 K24 D48`, conf 1.01)** | **80.0%** | **+10.1%** | **24.9%** | **76.3%** | 22 min |
+
+  - Adding sampled worlds (`K24`, `+2.2%`) and wider beam (`B6`) capture nearly all headroom; depth 48 adds only `+0.2%`. Even at 11× compute, Act 3 Boss stops at `24.9%`, confirming combat alone cannot solve Act 3 without stronger decks.
 
 ## 3. Loss, Update Loop & Debugging Diary
-- **Diary: falling agreement was not a bug.** After the first round, agreement with search fell from `90.8%` to `83%`. Index alignment checked, and KL-only training leaves the model unchanged. About half of the overrides have a value gap `< 0.06` (gap percentiles 10/25/50/75/90: `0.006 / 0.02 / 0.06 / 0.186 / 0.373`), so they are noise. Evaluation moved to fight win rates.
-- **Sweep** (1,940 dev starts, pure, paired vs Combat v5): conservative config `+0.0` (KL only `0.017`); soft targets `+0.0`; lr 1e-4 / 6 epochs / KL 0.1 `+1.4%`; + min gap 0.05 `+0.9%`; lr 2e-4 / 10 epochs / KL 0.05 `+1.8%`; **lr 2e-4 / 10 epochs / KL 0.02 (E) `+2.0%` [+1.1, +2.9]**; lr 3e-4 / 15 epochs `+1.8%`.
-- **E over 3 seeds**: `+2.0 / +1.3 / +1.8%`, all significant. Hallway checks: Act 2 Monsters `+0.6%` [+0.2, +1.0], Act 3 and Act 1 Monsters unchanged.
-- **Value head on fight outcomes**: the critic already ranks outcomes well (AUC Act 1 Boss `0.93`, Act 2 Elite `0.95`, Act 2 Boss `0.91`, Act 3 Elite `0.93`, Act 3 Boss `0.83`) and is calibrated in mean. Regressing it to ±1 outcomes gives pure `+2.3%`, but search only `+0.0–0.1%`: leaf values are not the bottleneck.
+- **Diary 1 — Round 1 agreement drop was noise, not a bug.** Agreement with search fell `90.8% → 83%` after Round 1 because ~50% of overrides have search value gap `< 0.06` (percentiles `0.006 / 0.02 / 0.06 / 0.186 / 0.373`). Round 1 sweep picked **E** (`lr=2e-4, 10 epochs, KL=0.02`), lifting pure dev win rate `69.9% → 72.0%` (`+2.0% [+1.1, +2.9]`; 3 seeds: `+2.0 / +1.3 / +1.8%`). Value-head outcome regression did not help search (`+0.0–0.1%`, critic AUC already `0.83–0.95`).
+- **Diary 2 — Round 2 hard one-hot CE broke 7.5% of non-overrides.** On the 448K strong-teacher dataset (`R2_A` / `R2_B` / `R2_C`), hard CE plateaued at `72.8%–73.2%` pure (`+3.2%`), even at `KL=0` (`R2_C`). Breaking down validation accuracy by override gap revealed why: to flip `19%–21%` of overrides, hard one-hot CE chased coin-flip ties (`gap < 0.05`) and broke **`7.5%–8.4%`** of the `92%` non-override decisions the model already got right (`99.98% → 92.5%` / `91.6%`). Meanwhile `R2_A + cur search` jumped to `78.8%` (`+1.5% [+0.4, +2.5]`), proving expert iteration compounds.
+- **Diary 3 — Boltzmann / MPO distillation broke through to `74.1%` with zero collateral damage.** Replacing hard one-hot targets with $q(c) \propto p_{\text{old}}(c)\exp(Q_{\text{search}}(c)/\tau)$ (`boltzmann_tau=0.025`, `gap_weight=5.0`, cosine LR; `R2_S2`) kept **`95.6%`** of non-overrides at half the KL (`0.059` vs `0.122`) and jumped another full point on the exact same data to **`74.1%` pure** (`+4.1% [+2.9, +5.3]`; seed 1: `73.5%`; `soft_tau=0.05` `R2_S1`: `74.1%`). Sharper temperatures (`R2_S4=73.1%`, `R2_S5=73.9%`) did not beat `74.1%`, and train-sample pure win rate also sat around `72%` — signaling the 360K model is near its distillation capacity limit (~6 points below the 80% teacher). We froze **`R2_S2`** as the Iteration 9 combat model rather than burning another multi-hour search round on diminishing returns.
 
-## 4. Benchmarks (dev fight starts, in progress)
+## 4. Benchmarks
 
-| Combat model (1,940 Elite/Boss starts, paired) | Pure | Act 3 Boss | Act 2 Boss | + Search |
-| --- | ---: | ---: | ---: | ---: |
-| Combat v5 (It-07) | 69.9% | 10.7% | 55.6% | 77.3% |
-| **Distilled E (seed 0)** | **71.9%** | 12.6–13.4% | 58.5–60.0% | 77.8% |
+### 4.1 Fixed Dev Fight Starts (1,940 Elite/Boss starts + 4,366 Act 2 Hallway Monsters, paired)
 
-- Distillation captures about 2 of the ~7 points search adds. Whole-run and blind evaluation not yet run.
+| Combat model | Pure (1,940) | vs Combat v5 | Act 3 Boss | Act 2 Boss | Act 1 Boss | + Cur Search | Hallway A2 (4,366) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Combat v5 (It-07) | 69.9% | — | 10.7% | 55.6% | 91.2% | 77.3% | 97.05% |
+| Distill E (Round 1, `cur` teacher) | 72.0% | +2.0% [+1.1, +2.9] | 13.4% | 59.8% | 92.6% | 77.8% | 97.11% |
+| Distill R2_A (Round 2, hard CE) | 73.2% | +3.2% [+2.0, +4.5] | 15.3% | 64.1% | 92.6% | **78.8%** | 97.25% |
+| **It-09 Frozen (`R2_S2`, Boltzmann)** | **74.1%** | **+4.1% [+2.9, +5.3]** | **15.7%** | **66.4%** | **92.9%** | 78.2% | **97.32%** (+0.27% [+0.02, +0.55]) |
+
+### 4.2 Locked 100 Blind 3-Act Test Seeds ([`experiments/it09_final/report.json`](../experiments/it09_final/report.json), all reproducible)
+
+| Arm (It-08 Macro, 100 locked seeds) | Act 1 | Act 2 | Victories | Avg Floor | Deck | Relics | Search P95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| It-08 Full (Combat v5 · Pure) | 82% | 44% | 4 | 35.11 | 23.65 | 9.25 | — |
+| **It-09 Combat + It-08 Macro (Pure)** | **91%** (+9% [+3, +16]) | **49%** (+5%) | **5** (+1) | **36.93** | 24.05 | 9.99 | — |
+| It-08 Full + Elite/Boss Search | 92% | 58% | 8 | 38.78 | 25.68 | 10.26 | 83 ms |
+| **It-09 Combat + It-08 Macro + Elite/Boss Search** | **97%** (+5% [0, +10]) | **63%** (+5%) | **6** (−2, CI [−8, +3]) | **40.07** | 25.78 | 10.74 | 86 ms |
+
+- **Honest read**: pure combat distillation translated cleanly into whole runs — pure Act 1 jumped `+9%` (strictly significant), pure Act 2 hit a new record `49%`, and search set new project records in Act 1 (`97%`), Act 2 (`63%`), and average floor (`40.07`). Victories (`6` vs `8`, CI `[−8%, +3%]`) confirm our Act 3 diagnosis: getting 63 runs to Act 3 will not convert into 15–20+ victories until the macro policy builds stronger Act 3 decks.
 
 ## 5. ONNX Export Parity
-- No new combat package selected yet; Combat v5 and the It-08 macro remain the shipped models.
+- **It-09 Combat Package**: [`experiments/it09_combat_package/model.onnx`](../experiments/it09_combat_package/model.onnx) (`1.50 MB`, `sha256=7c9087139a7d`, same `stage7e-combat-v4` 178-card / 305-relic spec).
+- **Verification** ([`manifest.json`](../experiments/it09_combat_package/manifest.json)): `120/120` exact Top-1 and Top-3 PyTorch↔ONNX parity (`max_prob_abs_diff = 8.79e-7`, `max_value_abs_diff = 4.77e-7`), **`0.144 ms` P95** CPU inference latency. It-08 Macro (`experiments/it08_macro_package`) unchanged.
 
-## 6. Next Target: Combat First
-- The macro's estimate of what a card is worth depends on the combat policy, so every combat change makes the macro relearn. Plan:
-  1. Measure the combat ceiling: on a fixed start set, compare pure, the current search and heavier search (more candidates, worlds, depth).
-  2. Widen the start set with perturbations of real starts (add/remove cards, upgrades, relics, HP) so later macro changes do not leave combat out of distribution.
-  3. Run expert-iteration rounds until the pure policy catches up with search.
-  4. Freeze combat and retrain the macro.
-- If the pure policy stays well below search, model capacity may be the limit; model size would be revisited then.
+## 6. Next Target (Iteration 10): Macro Retraining on Frozen It-09 Combat
+- Freeze `experiments/it09_combat_package` and retrain the macro policy for stronger Act 3 decks (re-scanning act × room card values under It-09 combat, improving upgrade/energy/scaling choices).
+- Optional fast capacity probe: because the 448K strong-teacher dataset is already on disk (`experiments/it09_data/targets_r2_strong`), testing a wider combat architecture (1.5M–3M params) takes ~15 minutes with zero extra search if more pure-policy headroom is ever needed.
