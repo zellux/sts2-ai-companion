@@ -1008,6 +1008,10 @@ On those same entries, sampled wins rose from 20/440 to 24/440 but the number of
 
 Six Python processes shared one RTX 4090. Collection took 218 seconds across five jobs. Frozen PPO1 reached 362 distinct Act 3 Boss entries in 2,000 new training runs. Four PPO rounds used each entry once, with 11,999 post-entry decisions and 190 optimizer steps. On the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 33 and victories fell from 7/180 to 5/180. The small win counts leave the effect uncertain. We kept PPO1 as the baseline. [Throughput and reproduction](../experiments/terminal_10m/a0_pool2k.md).
 
+## Adaptive Full-Run PPO Learning Curve
+
+Starting from PPO1, full-run terminal PPO samples 256 runs per round. After four comparable checks, it doubles the batch up to 1,024 if the latest two checks together gain at most one win over the preceding two. Every checkpoint evaluation retains 180 fixed dev attempts on 60 maps. Larger batches add policy draws for totals of 360 or 540. The chart marks changes in training volume and map reuse. A flat window triggers measurement changes and still leaves the long-term ceiling uncertain. [Experiment and local dashboard guide](../experiments/terminal_10m/adaptive_curve.md).
+
 ## Pretraining from the Agent's Own Runs
 
 After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
