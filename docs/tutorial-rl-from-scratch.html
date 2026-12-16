@@ -1956,6 +1956,14 @@
 
             <div class="subarea-card">
               <div class="stage-head">
+                <span class="stage-label">终局奖励 Transformer v1</span>
+                <span class="stage-pill">CUDA 冒烟通过</span>
+              </div>
+              <p>铁甲战士 A0 的战斗与宏观决策共享一个 1,035 万参数模型，先克隆 7E 战斗和 7F 宏观教师，再用三幕胜利奖励训练 PPO。</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
                 <span class="stage-label">迭代 8 · 卡牌价值与可复现搜索</span>
                 <span class="stage-pill">已完成</span>
               </div>
@@ -2297,6 +2305,14 @@
               </div>
               <p><strong>What changed:</strong> A per-fight Act 2 Boss deep-dive showed losers enter with less HP and fewer upgrades, and that HP after a Boss is worthless at A0. So: (1) Combat v5 pays a flat win in Boss fights; (2) the macro gets a small reward for HP entering the Boss and a symmetric penalty for Smithing starters; (3) a rule, not a reward: the campfire / shop card pickers may be opened, looked at and cancelled once, but not reopened, and multi-select picks are final.</p>
               <p><strong>Rejected hypotheses:</strong> changing the potion rule did nothing (low potions are a symptom); the Boss reward change alone barely moved the Boss win rate.</p>
+            </div>
+
+            <div class="subarea-card">
+              <div class="stage-head">
+                <span class="stage-label">Terminal-reward Transformer v1</span>
+                <span class="stage-pill">CUDA smoke verified</span>
+              </div>
+              <p>One 10.35M-parameter model shares combat and macro decisions for Ironclad A0, with 7E and 7F behavior cloning before terminal-reward PPO.</p>
             </div>
 
             <div class="subarea-card">
@@ -5719,6 +5735,17 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
+      <h2 id="s7-terminal-v1"><span class="ch-num">Terminal-reward Transformer v1</span>铁甲战士 A0 三幕终局奖励实验</h2>
+      <ul>
+        <li><strong>数据与模型</strong>。在 Stage 6 训练种子上用 7E 战斗和 7F 宏观 ONNX 教师采集轨迹，行为克隆预热后再用学生自己的轨迹做 PPO。</li>
+        <li><strong>架构</strong>。8 层 Transformer 共 10,350,914 个参数，从可见局面预测动作和整局胜率。策略按模拟器的合法动作索引打分，并屏蔽批处理填充位。</li>
+        <li><strong>更新与排错</strong>。只有三幕胜利才给 1 分，其他步为 0，<code>γ=1</code>。跨战斗延续同一条轨迹；达到步数上限时用截断处可见局面的价值估计。CUDA 恢复与连续运行的检查点逐张量一致。</li>
+        <li><strong>测量与回放</strong>。RTX 4090 上，16 局教师轨迹和 8 局学生轨迹均未通关。学生采样每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。单独用教师复跑训练种子 <code>S6TR100</code>，前 507 步奖励为 0，最后一步为 1。<a href="../experiments/terminal_10m/summary.md">复现命令与完整报告</a></li>
+        <li><strong>ONNX 一致性</strong>。学生模型的 ONNX 导出和一致性验证待做，已验证 CUDA 下的 PyTorch 检查点保存与恢复。</li>
+      </ul>
+
+      <hr class="ornament" />
+
       <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一步（迭代 11）：宏观搜索 + 整局价值函数 + 蒸馏</h2>
       <div class="roadmap-grid">
         <div class="stage-card">
@@ -6243,6 +6270,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Benchmarks (100 locked blind seeds, run once, It-09 combat):</strong> It-08 Macro Pure <code>91% / 49% / 5</code> → <strong>It-10 Macro Pure <code>91% / 59% / 3</code></strong> (floor 38.81); It-08 Macro + Search <code>97% / 63% / 6</code> → <strong>It-10 Macro + Search <code>95% / 65% / 9</code></strong> (floor 40.75, P95 89 ms). Honest read: 9/100 is the best blind result so far, but every 100-run Δ CI includes 0; the 2000-run confirmation is the better estimate.</li>
         <li><strong>ONNX parity:</strong> It-10 Macro (<code>experiments/it10_macro_package/model.onnx</code>, <code>1.09 MB</code>, <code>sha256=fe5e484d620e</code>, <code>80/80</code> Top-1, <strong><code>0.139 ms</code></strong> CPU P95); It-09 Combat unchanged.</li>
         <li id="en-s7-next"><strong>Next (Iteration 11 · Macro Search &amp; Run-Value Distillation):</strong> pure Victories were 5 / 4 / 5 / ~5% from It-07 to It-10 while Act 1/2 kept improving; every lever found is real but under one point, the macro trains on ~1,200 runs per iteration and barely explores, and long-horizon trade-offs (it enters 0.66 of 1.66 offered Act 1 Elites) are invisible to one-step diagnostics. Plan: learn a run-value function from simulated runs (~77 pure runs/s), add rollout search at macro decisions (card picks, path/Elites, rest, shop, Ancient) with that value at the leaves, measure the search arm alone on dev as It-02 did for combat, then distill (expert iteration).</li>
+      </ul>
+      <hr class="ornament" />
+
+      <h2 id="en-s7-terminal-v1"><span class="ch-num">Terminal-reward Transformer v1</span>Ironclad A0 Three-Act Terminal Reward</h2>
+      <ul>
+        <li><strong>Training data and model.</strong> The 7E combat and 7F macro ONNX teachers collect trajectories on Stage 6 training seeds. Behavior cloning warms up the model before PPO on the student's own trajectories.</li>
+        <li><strong>Architecture.</strong> Eight Transformer blocks share 10,350,914 parameters across combat and macro decisions. The policy scores the bridge's legal action indices and masks batch padding. The value head reads the visible run context.</li>
+        <li><strong>Updates and debugging.</strong> Explicit Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across combats. A live step cap bootstraps from the final visible observation. The resumed CUDA checkpoint matched the uninterrupted run tensor for tensor.</li>
+        <li><strong>Benchmarks and replays.</strong> On the RTX 4090, 16 teacher runs and 8 student runs ended without a Victory. Student throughput was 213–258 decisions/s and behavior cloning peaked at 916 MiB allocated. A separate teacher replay on training seed <code>S6TR100</code> gave 507 zeros and a final reward of 1. <a href="../experiments/terminal_10m/summary.md">Reproduction commands and full results</a></li>
+        <li><strong>ONNX parity.</strong> Student ONNX export and parity are pending. The CUDA PyTorch checkpoint and resume were verified.</li>
       </ul>
       </div>
       </section>
@@ -7226,6 +7263,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         [en ? "en-s9-intro" : "s9-intro", en ? "It-09 · Search distillation & combat freeze" : "迭代 9 · 搜索蒸馏与战斗冻结"],
         [en ? "en-s10-intro" : "s10-intro", en ? "It-10 · Deck × relic combinations & oracle" : "迭代 10 · 卡牌×遗物组合与先知天花板"],
         [en ? "en-s7-next" : "s7-next", en ? "Next · It-11 Macro search & distillation" : "下一步 · 迭代 11 宏观搜索与蒸馏"],
+        [en ? "en-s7-terminal-v1" : "s7-terminal-v1", en ? "Terminal-reward Transformer v1" : "终局奖励 Transformer v1"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
