@@ -81,6 +81,7 @@ class InfosetSearchPolicy:
             self._start_hp = int(combat_state["player"]["hp"])
         start_hp = max(self._start_hp, int(combat_state["player"]["hp"]))
 
+        self.last_search = None
         out = self.policy.infer(combat_state)
         if out is None:
             act_i = self.policy.fallback.act(combat_state, None, self.policy.fallback_rng)
@@ -202,6 +203,9 @@ class InfosetSearchPolicy:
 
         chosen_pos = int(np.argmax(cand_vals))
         chosen = cands[chosen_pos]
+        # Read-only record of this search (used as distillation targets in Iteration 9).
+        self.last_search = {"cands": list(cands), "cand_vals": cand_vals.tolist(), "chosen": int(chosen),
+                            "best_prior": int(best_prior), "probs": probs[:n_act].tolist()}
         if chosen != best_prior:
             self.override_count += 1
             prior_pos = cands.index(best_prior) if best_prior in cands else -1

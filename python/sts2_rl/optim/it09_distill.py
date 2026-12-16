@@ -1,0 +1,145 @@
+"""Iteration 9: distill reproducible search into the combat policy (one round of expert iteration).
+
+Data: `it09_search_targets` shards (real Elite/Boss starts, Combat v5 + search teacher).
+Loss on each decision:
+  CE(new_logits, search_action) * w      (w = override_weight where search overrode the prior, else 1)
+  + kl_coef * KL(old_policy || new_policy)  (anti-forgetting: hallway fights are not in this data)
+  + v_coef * (new_value - old_value)^2      (keeps the critic that search uses at its leaves)
+Train/val split by fight. Same model size; init from Combat v5 (`stage7g_combat/seed_0/last.pt`).
+
+  PYTHONPATH=python .venv/bin/python -m sts2_rl.optim.it09_distill --data experiments/it09_data/targets_train --seed 0
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import glob
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from ..protocol import ROOT
+from ..stage2.env import OBS_KEYS
+from ..stage7_opt.export_7c import load_7c_combat_checkpoint
+
+INIT = ROOT / "experiments" / "stage7g_combat" / "seed_0" / "last.pt"
+OUT_ROOT = ROOT / "experiments" / "it09_combat"
+
+
+def load_shards(data_dir: Path):
+    parts = [np.load(p) for p in sorted(glob.glob(str(data_dir / "shard_*.npz")))]
+    obs = {k: np.concatenate([p[f"obs_{k}"] for p in parts]) for k in OBS_KEYS}
+    meta = {k: np.concatenate([p[k] for p in parts]) for k in ("case", "searched", "target", "prior_top", "act", "boss", "won")}
+    return obs, meta
+
+
+def _batch(obs, idx):
+    return [torch.from_numpy(obs[k][idx]) for k in OBS_KEYS]
+
+
+@torch.no_grad()
+def _old_outputs(model, obs, bs=1024):
+    n = len(obs["action_mask"])
+    logits, vals = [], []
+    for s in range(0, n, bs):
+        lg, v = model(*_batch(obs, np.arange(s, min(n, s + bs))))
+        logits.append(lg)
+        vals.append(v)
+    return torch.cat(logits), torch.cat(vals)
+
+
+@torch.no_grad()
+def _val_metrics(model, obs, meta, idx, bs=1024):
+    agree, agree_ov, n_ov = 0, 0, 0
+    for s in range(0, len(idx), bs):
+        b = idx[s : s + bs]
+        lg, _ = model(*_batch(obs, b))
+        pred = lg.argmax(-1).numpy()
+        tgt = meta["target"][b]
+        ov = meta["searched"][b] & (meta["target"][b] != meta["prior_top"][b])
+        agree += int((pred == tgt).sum())
+        agree_ov += int((pred[ov] == tgt[ov]).sum())
+        n_ov += int(ov.sum())
+    return {"agree": agree / max(1, len(idx)), "agree_override": agree_ov / max(1, n_ov), "n_override": n_ov}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", type=Path, required=True)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--lr", type=float, default=3e-5)
+    ap.add_argument("--batch", type=int, default=512)
+    ap.add_argument("--override-weight", type=float, default=2.0)
+    ap.add_argument("--kl-coef", type=float, default=0.5)
+    ap.add_argument("--v-coef", type=float, default=0.5)
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--init", type=Path, default=INIT)
+    args = ap.parse_args()
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
+    torch.set_num_threads(4)
+
+    obs, meta = load_shards(args.data)
+    cases = np.unique(meta["case"])
+    val_cases = set(rng.choice(cases, size=max(1, len(cases) // 10), replace=False).tolist())
+    is_val = np.array([c in val_cases for c in meta["case"]])
+    tr_idx, va_idx = np.flatnonzero(~is_val), np.flatnonzero(is_val)
+
+    model, ckpt = load_7c_combat_checkpoint(args.init)
+    old = copy.deepcopy(model).eval()
+    old_logits, old_vals = _old_outputs(old, obs)
+    override = meta["searched"] & (meta["target"] != meta["prior_top"])
+    w_all = torch.from_numpy(np.where(override, args.override_weight, 1.0).astype(np.float32))
+    tgt_all = torch.from_numpy(meta["target"].astype(np.int64))
+
+    out_dir = OUT_ROOT / f"distill{args.tag}_seed_{args.seed}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir / "train_log.jsonl"
+    log_path.write_text("")
+
+    def log(rec):
+        print(json.dumps(rec), flush=True)
+        with log_path.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+
+    log({"epoch": 0, "n_train": int(len(tr_idx)), "n_val": int(len(va_idx)), "overrides_train": int(override[tr_idx].sum()),
+         **_val_metrics(model, obs, meta, va_idx)})
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr, eps=1e-5)
+    t0 = time.perf_counter()
+    for ep in range(1, args.epochs + 1):
+        model.train()
+        perm = rng.permutation(tr_idx)
+        tot = {"ce": 0.0, "kl": 0.0, "v": 0.0, "n": 0}
+        for s in range(0, len(perm), args.batch):
+            b = perm[s : s + args.batch]
+            lg, v = model(*_batch(obs, b))
+            logp = F.log_softmax(lg, -1)
+            ce = (F.nll_loss(logp, tgt_all[b], reduction="none") * w_all[b]).mean()
+            old_p = F.softmax(old_logits[b], -1)
+            kl = (old_p * (F.log_softmax(old_logits[b], -1) - logp)).sum(-1).mean()
+            vl = ((v - old_vals[b]) ** 2).mean()
+            loss = ce + args.kl_coef * kl + args.v_coef * vl
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 0.5)
+            opt.step()
+            tot["ce"] += float(ce) * len(b)
+            tot["kl"] += float(kl) * len(b)
+            tot["v"] += float(vl) * len(b)
+            tot["n"] += len(b)
+        model.eval()
+        log({"epoch": ep, "ce": tot["ce"] / tot["n"], "kl_old": tot["kl"] / tot["n"], "v_drift": tot["v"] / tot["n"],
+             "sec": round(time.perf_counter() - t0, 1), **_val_metrics(model, obs, meta, va_idx)})
+    torch.save({**{k: v for k, v in ckpt.items() if k != "model_state_dict"}, "model_state_dict": model.state_dict(),
+                "config": {**ckpt.get("config", {}), "stage": "it09-search-distill", "distill_args": {k: str(v) for k, v in vars(args).items()}}},
+               out_dir / "last.pt")
+    print("saved", (out_dir / "last.pt").relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()
