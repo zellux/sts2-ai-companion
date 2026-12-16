@@ -10,6 +10,7 @@ import torch
 
 from . import checkpoint
 from .env import FullRunEnv, Transition
+from .evaluate_boss import BossEntry, RestoreBossEnv
 from .learning import Choice, Episode, TrainingBatch, episode_returns, policy_episodes, update
 from .model import RunTransformer
 from .observation import RunEncoder, collate
@@ -86,6 +87,22 @@ class LearningTests(unittest.TestCase):
         self.assertAlmostEqual(episodes[0].bootstrap, final_value.item(), places=6)
         for episode in episodes:
             self.assertTrue(all(choice.action == 0 for choice in episode.choices))
+
+    def test_boss_ppo_excludes_prefix_and_resamples_repeated_entries(self):
+        engine = Mock()
+        boss = dict(combat_state(), act_index=2)
+        boss["combat"]["room"] = "Boss"
+        engine.run_reset.return_value = run_state("map", [{"type": "proceed"}])
+        engine.run_step.side_effect = [boss, run_state("victory"), boss, run_state("game_over")]
+        seed = "S6TR0"
+        env = RestoreBossEnv(engine, 2, {seed: BossEntry((0,), boss)})
+        episodes = policy_episodes([env], self.encoder, [seed, seed], self.model, self.device)
+        batch = TrainingBatch.build(episodes, ppo=True)
+        self.assertEqual(env.verified_entries, 2)
+        self.assertEqual(engine.run_step.call_count, 4)
+        self.assertEqual(batch.actions, [0, 0])
+        self.assertEqual(batch.returns, [1.0, 0.0])
+        self.assertEqual(len(batch.old_log_probs), 2)
 
     def test_bc_victory_weight_applies_to_actor_loss_only(self):
         data = TrainingBatch(
