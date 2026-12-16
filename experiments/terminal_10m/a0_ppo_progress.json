@@ -1,0 +1,2179 @@
+{
+  "scope": "Ironclad A0, three acts starting in Overgrowth",
+  "ppo_environment_reward": {
+    "victory": 1,
+    "other": 0,
+    "gamma": 1
+  },
+  "weighted_behavior_cloning": {
+    "config": {
+      "out_dir": "target/terminal_10m_teacher_challenge/bc512w4",
+      "resume": null,
+      "init_checkpoint": "target/terminal_10m_bc256/bc/checkpoint.pt",
+      "device": "cuda",
+      "seed": 1,
+      "teacher_start": 0,
+      "teacher_episodes": 512,
+      "bc_epochs": 2,
+      "bc_victory_weight": 4.0,
+      "ppo_start": 10000,
+      "ppo_updates": 0,
+      "episodes_per_update": 4,
+      "max_steps": 2500,
+      "ppo_epochs": 2,
+      "batch_size": 64
+    },
+    "wins": 6,
+    "losses": 505,
+    "truncations": 1,
+    "combat_decisions": 121123,
+    "macro_decisions": 62790,
+    "collection_s": 97.03234520799924,
+    "decisions_per_s": 1895.3782844860932,
+    "combat_teacher_fallbacks": 2,
+    "update": {
+      "transitions": 183913,
+      "optimizer_steps": 5748,
+      "actor_loss": 0.19474613666534424,
+      "value_loss": 0.004563980735838413,
+      "entropy": 0.17885896563529968,
+      "grad_norm": 4.43760347366333,
+      "policy_weight_change_max": 0.01873496174812317,
+      "value_weight_change_max": 0.035556815564632416,
+      "transformer_weight_change_max": 0.029959185048937798
+    },
+    "update_s": 118.23431774100027,
+    "peak_allocated_mib": 2823.86083984375,
+    "peak_reserved_mib": 4450.0,
+    "runs": 512,
+    "seed_range": [
+      "S6TR0",
+      "S6TR511"
+    ],
+    "act2_clears": 142,
+    "victory_seeds": [
+      "S6TR100",
+      "S6TR105",
+      "S6TR116",
+      "S6TR177",
+      "S6TR322",
+      "S6TR510"
+    ]
+  },
+  "ppo_updates": [
+    {
+      "config": {
+        "out_dir": "target/terminal_10m_teacher_challenge/ppo1",
+        "resume": "target/terminal_10m_teacher_challenge/bc512w4/checkpoint.pt",
+        "init_checkpoint": null,
+        "device": "cuda",
+        "seed": 1,
+        "teacher_start": 0,
+        "teacher_episodes": 8,
+        "bc_epochs": 2,
+        "bc_victory_weight": 1.0,
+        "ppo_start": 10000,
+        "ppo_updates": 1,
+        "episodes_per_update": 64,
+        "rollout_workers": 16,
+        "ppo_learning_rate": 2e-05,
+        "max_steps": 2500,
+        "ppo_epochs": 1,
+        "batch_size": 64
+      },
+      "wins": 4,
+      "losses": 60,
+      "truncations": 0,
+      "combat_decisions": 15865,
+      "macro_decisions": 8046,
+      "collection_s": 15.911924338999597,
+      "decisions_per_s": 1502.709508327345,
+      "attempt": 1,
+      "dropped_runs": 0,
+      "update": {
+        "transitions": 23911,
+        "optimizer_steps": 374,
+        "actor_loss": 0.004636725876480341,
+        "value_loss": 0.06626248359680176,
+        "entropy": 0.1468578577041626,
+        "grad_norm": 2.1681230068206787,
+        "policy_weight_change_max": 0.0006381459534168243,
+        "value_weight_change_max": 0.010124322026968002,
+        "transformer_weight_change_max": 0.0037869922816753387
+      },
+      "update_s": 7.86323822599843,
+      "completed_updates": 1,
+      "peak_allocated_mib": 2829.65283203125,
+      "peak_reserved_mib": 3724.0,
+      "runs": 64,
+      "seed_range": [
+        "S6TR10000",
+        "S6TR10063"
+      ],
+      "act2_clears": 24,
+      "victory_seeds": [
+        "S6TR10017",
+        "S6TR10037",
+        "S6TR10041",
+        "S6TR10058"
+      ]
+    },
+    {
+      "config": {
+        "out_dir": "target/terminal_10m_teacher_challenge/ppo2",
+        "resume": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+        "init_checkpoint": null,
+        "device": "cuda",
+        "seed": 1,
+        "teacher_start": 0,
+        "teacher_episodes": 8,
+        "bc_epochs": 2,
+        "bc_victory_weight": 1.0,
+        "ppo_start": 10000,
+        "ppo_updates": 1,
+        "episodes_per_update": 64,
+        "rollout_workers": 16,
+        "ppo_learning_rate": 2e-05,
+        "max_steps": 2500,
+        "ppo_epochs": 1,
+        "batch_size": 64
+      },
+      "wins": 0,
+      "losses": 64,
+      "truncations": 0,
+      "combat_decisions": 15071,
+      "macro_decisions": 7369,
+      "collection_s": 15.015837963001104,
+      "decisions_per_s": 1494.4220932119783,
+      "attempt": 1,
+      "dropped_runs": 0,
+      "update": {
+        "transitions": 22440,
+        "optimizer_steps": 351,
+        "actor_loss": 0.003363741096109152,
+        "value_loss": 0.00023992596834432334,
+        "entropy": 0.21916033327579498,
+        "grad_norm": 1.6337333917617798,
+        "policy_weight_change_max": 0.0017945505678653717,
+        "value_weight_change_max": 0.0005625803023576736,
+        "transformer_weight_change_max": 0.0017005372792482376
+      },
+      "update_s": 6.655449007999778,
+      "completed_updates": 2,
+      "peak_allocated_mib": 2711.0947265625,
+      "peak_reserved_mib": 5430.0,
+      "runs": 64,
+      "seed_range": [
+        "S6TR10064",
+        "S6TR10127"
+      ],
+      "act2_clears": 13,
+      "victory_seeds": []
+    },
+    {
+      "config": {
+        "out_dir": "target/terminal_10m_teacher_challenge/ppo3",
+        "resume": "target/terminal_10m_teacher_challenge/ppo2/checkpoint.pt",
+        "init_checkpoint": null,
+        "device": "cuda",
+        "seed": 1,
+        "teacher_start": 0,
+        "teacher_episodes": 8,
+        "bc_epochs": 2,
+        "bc_victory_weight": 1.0,
+        "ppo_start": 10000,
+        "ppo_updates": 1,
+        "episodes_per_update": 64,
+        "rollout_workers": 16,
+        "ppo_learning_rate": 2e-05,
+        "max_steps": 2500,
+        "ppo_epochs": 1,
+        "batch_size": 64
+      },
+      "wins": 1,
+      "losses": 63,
+      "truncations": 0,
+      "combat_decisions": 14699,
+      "macro_decisions": 7158,
+      "collection_s": 15.978653840998959,
+      "decisions_per_s": 1367.8874464329429,
+      "attempt": 1,
+      "dropped_runs": 0,
+      "update": {
+        "transitions": 21857,
+        "optimizer_steps": 342,
+        "actor_loss": 0.004900413565337658,
+        "value_loss": 0.02101687341928482,
+        "entropy": 0.2536064386367798,
+        "grad_norm": 1.6735734939575195,
+        "policy_weight_change_max": 0.00043857842683792114,
+        "value_weight_change_max": 0.000778593122959137,
+        "transformer_weight_change_max": 0.0013706451281905174
+      },
+      "update_s": 7.033372338000845,
+      "completed_updates": 3,
+      "peak_allocated_mib": 2762.73291015625,
+      "peak_reserved_mib": 6044.0,
+      "runs": 64,
+      "seed_range": [
+        "S6TR10128",
+        "S6TR10191"
+      ],
+      "act2_clears": 14,
+      "victory_seeds": [
+        "S6TR10128"
+      ]
+    }
+  ],
+  "wide_ppo_update": {
+    "config": {
+      "out_dir": "target/terminal_10m_teacher_challenge/ppo256",
+      "resume": "target/terminal_10m_teacher_challenge/bc512w4/checkpoint.pt",
+      "init_checkpoint": null,
+      "device": "cuda",
+      "seed": 1,
+      "teacher_start": 0,
+      "teacher_episodes": 8,
+      "bc_epochs": 2,
+      "bc_victory_weight": 1.0,
+      "ppo_start": 10000,
+      "ppo_updates": 1,
+      "episodes_per_update": 256,
+      "rollout_workers": 16,
+      "ppo_learning_rate": 1e-05,
+      "max_steps": 2500,
+      "ppo_epochs": 1,
+      "batch_size": 128
+    },
+    "wins": 5,
+    "losses": 251,
+    "truncations": 0,
+    "combat_decisions": 63760,
+    "macro_decisions": 31518,
+    "collection_s": 58.31304718899992,
+    "decisions_per_s": 1633.9053538257403,
+    "attempt": 1,
+    "dropped_runs": 0,
+    "update": {
+      "transitions": 95278,
+      "optimizer_steps": 745,
+      "actor_loss": 0.0011429203441366553,
+      "value_loss": 0.025352468714118004,
+      "entropy": 0.14614199101924896,
+      "grad_norm": 1.3614507913589478,
+      "policy_weight_change_max": 0.00029506534337997437,
+      "value_weight_change_max": 0.005407311022281647,
+      "transformer_weight_change_max": 0.0015262775123119354
+    },
+    "update_s": 27.428621110000677,
+    "completed_updates": 1,
+    "peak_allocated_mib": 5528.4931640625,
+    "peak_reserved_mib": 7182.0,
+    "runs": 256,
+    "seed_range": [
+      "S6TR10000",
+      "S6TR10255"
+    ],
+    "act2_clears": 75,
+    "victory_seeds": [
+      "S6TR10017",
+      "S6TR10037",
+      "S6TR10041",
+      "S6TR10048",
+      "S6TR10133"
+    ]
+  },
+  "dev": {
+    "bc256_batched_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "f8a997c5a35f5ceecd30199296c13cc27113c656d1dba98c99ba34b037ab8817",
+        "checkpoint": "target/terminal_10m_bc256/bc/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 12
+      },
+      "runs": 60,
+      "act1_clears": 51,
+      "act2_clears": 17,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 16.663497833000292
+    },
+    "bc512w4_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "e9078f3f75e61a8e230a81c56f0b75413a5f507aeb1726f6803a721519a64338",
+        "checkpoint": "target/terminal_10m_teacher_challenge/bc512w4/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 54,
+      "act2_clears": 19,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 14.622748724999838
+    },
+    "bc512w4_sample_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "e9078f3f75e61a8e230a81c56f0b75413a5f507aeb1726f6803a721519a64338",
+        "checkpoint": "target/terminal_10m_teacher_challenge/bc512w4/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 51,
+      "act2_clears": 16,
+      "wins": 2,
+      "losses": 58,
+      "truncations": 0,
+      "elapsed_s": 14.134116867999182
+    },
+    "ppo1/dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 52,
+      "act2_clears": 16,
+      "wins": 2,
+      "losses": 58,
+      "truncations": 0,
+      "elapsed_s": 13.555613172000449
+    },
+    "ppo1/sample_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 53,
+      "act2_clears": 16,
+      "wins": 3,
+      "losses": 57,
+      "truncations": 0,
+      "elapsed_s": 17.872873213000275
+    },
+    "ppo2/dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "c8ad9aa59d424fbd4c429e5b51a6e004d24233a56d78116bcff1f4f57c2e2a70",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo2/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 51,
+      "act2_clears": 13,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 14.514230554001188
+    },
+    "ppo2/sample_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "c8ad9aa59d424fbd4c429e5b51a6e004d24233a56d78116bcff1f4f57c2e2a70",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo2/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 54,
+      "act2_clears": 20,
+      "wins": 2,
+      "losses": 58,
+      "truncations": 0,
+      "elapsed_s": 17.143242774998726
+    },
+    "ppo3/dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "96d8c6306979202d3f4b417772b5f0884ae43965aeb0015e07732a836dd31aba",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo3/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 52,
+      "act2_clears": 15,
+      "wins": 0,
+      "losses": 60,
+      "truncations": 0,
+      "elapsed_s": 16.411120730999755
+    },
+    "ppo3/sample_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "96d8c6306979202d3f4b417772b5f0884ae43965aeb0015e07732a836dd31aba",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo3/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 51,
+      "act2_clears": 16,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 14.257474127000023
+    },
+    "ppo256/dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "51127976d8e273d7bc7c6a6d29cc8c5135201dd0d5adf3e861e30b028b049d70",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo256/checkpoint.pt",
+        "sample": false,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 54,
+      "act2_clears": 19,
+      "wins": 1,
+      "losses": 59,
+      "truncations": 0,
+      "elapsed_s": 14.98272482900029
+    },
+    "ppo256/sample_dev": {
+      "split": "stage6_dev",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "51127976d8e273d7bc7c6a6d29cc8c5135201dd0d5adf3e861e30b028b049d70",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo256/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 60,
+      "act1_clears": 49,
+      "act2_clears": 21,
+      "wins": 0,
+      "losses": 60,
+      "truncations": 0,
+      "elapsed_s": 15.299426007000875
+    }
+  },
+  "historical_stage6_test": {
+    "frozen_candidate": {
+      "selection_rule": "most dev wins, then Act 2 clears, then Act 1 clears, then first candidate",
+      "selected_dev_report": "target/terminal_10m_teacher_challenge/ppo1/sample_dev.json",
+      "score": [
+        3,
+        16,
+        53
+      ],
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      }
+    },
+    "teacher": {
+      "split": "stage6_test",
+      "config": {
+        "policy": "7e+7f",
+        "device": "cpu",
+        "max_steps": 2500
+      },
+      "runs": 100,
+      "act1_clears": 88,
+      "act2_clears": 35,
+      "wins": 1,
+      "losses": 99,
+      "truncations": 0,
+      "elapsed_s": 19.854970677999518
+    },
+    "student": {
+      "split": "stage6_test",
+      "config": {
+        "policy": "terminal-10m",
+        "device": "cuda",
+        "max_steps": 2500,
+        "checkpoint_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+        "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+        "sample": true,
+        "seed": 1,
+        "workers": 16
+      },
+      "runs": 100,
+      "act1_clears": 88,
+      "act2_clears": 36,
+      "wins": 0,
+      "losses": 100,
+      "truncations": 0,
+      "elapsed_s": 23.874281899999914
+    },
+    "paired_outcome_columns": [
+      "act_index",
+      "phase",
+      "floor",
+      "steps",
+      "truncation"
+    ],
+    "pairs": {
+      "S6TST0": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          195,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          188,
+          null
+        ]
+      },
+      "S6TST1": {
+        "teacher": [
+          2,
+          "game_over",
+          42,
+          368,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          454,
+          null
+        ]
+      },
+      "S6TST2": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          589,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          359,
+          null
+        ]
+      },
+      "S6TST3": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          329,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          27,
+          271,
+          null
+        ]
+      },
+      "S6TST4": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          457,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          460,
+          null
+        ]
+      },
+      "S6TST5": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          351,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          538,
+          null
+        ]
+      },
+      "S6TST6": {
+        "teacher": [
+          2,
+          "game_over",
+          43,
+          469,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          43,
+          485,
+          null
+        ]
+      },
+      "S6TST7": {
+        "teacher": [
+          2,
+          "game_over",
+          39,
+          397,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          519,
+          null
+        ]
+      },
+      "S6TST8": {
+        "teacher": [
+          1,
+          "game_over",
+          27,
+          310,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          25,
+          301,
+          null
+        ]
+      },
+      "S6TST9": {
+        "teacher": [
+          1,
+          "game_over",
+          24,
+          228,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          470,
+          null
+        ]
+      },
+      "S6TST10": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          437,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          22,
+          260,
+          null
+        ]
+      },
+      "S6TST11": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          305,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          486,
+          null
+        ]
+      },
+      "S6TST12": {
+        "teacher": [
+          2,
+          "game_over",
+          40,
+          357,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          42,
+          438,
+          null
+        ]
+      },
+      "S6TST13": {
+        "teacher": [
+          1,
+          "game_over",
+          31,
+          302,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          212,
+          null
+        ]
+      },
+      "S6TST14": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          286,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          286,
+          null
+        ]
+      },
+      "S6TST15": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          172,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          346,
+          null
+        ]
+      },
+      "S6TST16": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          351,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          143,
+          null
+        ]
+      },
+      "S6TST17": {
+        "teacher": [
+          1,
+          "game_over",
+          28,
+          242,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          323,
+          null
+        ]
+      },
+      "S6TST18": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          474,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          453,
+          null
+        ]
+      },
+      "S6TST19": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          390,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          353,
+          null
+        ]
+      },
+      "S6TST20": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          544,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          334,
+          null
+        ]
+      },
+      "S6TST21": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          479,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          480,
+          null
+        ]
+      },
+      "S6TST22": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          378,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          393,
+          null
+        ]
+      },
+      "S6TST23": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          472,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          31,
+          401,
+          null
+        ]
+      },
+      "S6TST24": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          467,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          323,
+          null
+        ]
+      },
+      "S6TST25": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          288,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          30,
+          276,
+          null
+        ]
+      },
+      "S6TST26": {
+        "teacher": [
+          2,
+          "victory",
+          48,
+          565,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          374,
+          null
+        ]
+      },
+      "S6TST27": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          328,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          486,
+          null
+        ]
+      },
+      "S6TST28": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          455,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          621,
+          null
+        ]
+      },
+      "S6TST29": {
+        "teacher": [
+          2,
+          "game_over",
+          45,
+          445,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          24,
+          276,
+          null
+        ]
+      },
+      "S6TST30": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          540,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          350,
+          null
+        ]
+      },
+      "S6TST31": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          533,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          25,
+          287,
+          null
+        ]
+      },
+      "S6TST32": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          543,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          375,
+          null
+        ]
+      },
+      "S6TST33": {
+        "teacher": [
+          1,
+          "game_over",
+          31,
+          369,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          24,
+          284,
+          null
+        ]
+      },
+      "S6TST34": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          370,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          168,
+          null
+        ]
+      },
+      "S6TST35": {
+        "teacher": [
+          0,
+          "game_over",
+          3,
+          54,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          8,
+          109,
+          null
+        ]
+      },
+      "S6TST36": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          152,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          182,
+          null
+        ]
+      },
+      "S6TST37": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          516,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          479,
+          null
+        ]
+      },
+      "S6TST38": {
+        "teacher": [
+          1,
+          "game_over",
+          25,
+          297,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          25,
+          308,
+          null
+        ]
+      },
+      "S6TST39": {
+        "teacher": [
+          0,
+          "game_over",
+          11,
+          104,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          176,
+          null
+        ]
+      },
+      "S6TST40": {
+        "teacher": [
+          1,
+          "game_over",
+          31,
+          330,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          389,
+          null
+        ]
+      },
+      "S6TST41": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          548,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          46,
+          544,
+          null
+        ]
+      },
+      "S6TST42": {
+        "teacher": [
+          1,
+          "game_over",
+          24,
+          277,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          336,
+          null
+        ]
+      },
+      "S6TST43": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          318,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          314,
+          null
+        ]
+      },
+      "S6TST44": {
+        "teacher": [
+          2,
+          "game_over",
+          44,
+          391,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          460,
+          null
+        ]
+      },
+      "S6TST45": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          326,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          515,
+          null
+        ]
+      },
+      "S6TST46": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          467,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          35,
+          367,
+          null
+        ]
+      },
+      "S6TST47": {
+        "teacher": [
+          2,
+          "game_over",
+          39,
+          641,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          395,
+          null
+        ]
+      },
+      "S6TST48": {
+        "teacher": [
+          2,
+          "game_over",
+          43,
+          492,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          386,
+          null
+        ]
+      },
+      "S6TST49": {
+        "teacher": [
+          1,
+          "game_over",
+          30,
+          313,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          631,
+          null
+        ]
+      },
+      "S6TST50": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          359,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          348,
+          null
+        ]
+      },
+      "S6TST51": {
+        "teacher": [
+          2,
+          "game_over",
+          44,
+          477,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          481,
+          null
+        ]
+      },
+      "S6TST52": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          467,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          481,
+          null
+        ]
+      },
+      "S6TST53": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          346,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          31,
+          308,
+          null
+        ]
+      },
+      "S6TST54": {
+        "teacher": [
+          1,
+          "game_over",
+          31,
+          345,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          368,
+          null
+        ]
+      },
+      "S6TST55": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          372,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          38,
+          449,
+          null
+        ]
+      },
+      "S6TST56": {
+        "teacher": [
+          1,
+          "game_over",
+          27,
+          286,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          30,
+          317,
+          null
+        ]
+      },
+      "S6TST57": {
+        "teacher": [
+          2,
+          "game_over",
+          39,
+          425,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          541,
+          null
+        ]
+      },
+      "S6TST58": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          347,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          368,
+          null
+        ]
+      },
+      "S6TST59": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          299,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          280,
+          null
+        ]
+      },
+      "S6TST60": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          440,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          50,
+          501,
+          null
+        ]
+      },
+      "S6TST61": {
+        "teacher": [
+          1,
+          "game_over",
+          35,
+          329,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          272,
+          null
+        ]
+      },
+      "S6TST62": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          368,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          344,
+          null
+        ]
+      },
+      "S6TST63": {
+        "teacher": [
+          0,
+          "game_over",
+          9,
+          118,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          24,
+          323,
+          null
+        ]
+      },
+      "S6TST64": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          214,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          24,
+          292,
+          null
+        ]
+      },
+      "S6TST65": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          504,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          505,
+          null
+        ]
+      },
+      "S6TST66": {
+        "teacher": [
+          1,
+          "game_over",
+          23,
+          225,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          23,
+          216,
+          null
+        ]
+      },
+      "S6TST67": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          377,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          573,
+          null
+        ]
+      },
+      "S6TST68": {
+        "teacher": [
+          1,
+          "game_over",
+          25,
+          256,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          23,
+          223,
+          null
+        ]
+      },
+      "S6TST69": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          404,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          692,
+          null
+        ]
+      },
+      "S6TST70": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          375,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          635,
+          null
+        ]
+      },
+      "S6TST71": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          507,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          24,
+          233,
+          null
+        ]
+      },
+      "S6TST72": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          322,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          324,
+          null
+        ]
+      },
+      "S6TST73": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          653,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          37,
+          601,
+          null
+        ]
+      },
+      "S6TST74": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          470,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          453,
+          null
+        ]
+      },
+      "S6TST75": {
+        "teacher": [
+          1,
+          "game_over",
+          25,
+          270,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          25,
+          276,
+          null
+        ]
+      },
+      "S6TST76": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          498,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          326,
+          null
+        ]
+      },
+      "S6TST77": {
+        "teacher": [
+          1,
+          "game_over",
+          24,
+          256,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          525,
+          null
+        ]
+      },
+      "S6TST78": {
+        "teacher": [
+          1,
+          "game_over",
+          23,
+          252,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          350,
+          null
+        ]
+      },
+      "S6TST79": {
+        "teacher": [
+          1,
+          "game_over",
+          31,
+          313,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          146,
+          null
+        ]
+      },
+      "S6TST80": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          348,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          46,
+          535,
+          null
+        ]
+      },
+      "S6TST81": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          214,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          550,
+          null
+        ]
+      },
+      "S6TST82": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          375,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          358,
+          null
+        ]
+      },
+      "S6TST83": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          140,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          141,
+          null
+        ]
+      },
+      "S6TST84": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          315,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          299,
+          null
+        ]
+      },
+      "S6TST85": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          488,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          338,
+          null
+        ]
+      },
+      "S6TST86": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          338,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          326,
+          null
+        ]
+      },
+      "S6TST87": {
+        "teacher": [
+          0,
+          "game_over",
+          15,
+          174,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          15,
+          167,
+          null
+        ]
+      },
+      "S6TST88": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          545,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          574,
+          null
+        ]
+      },
+      "S6TST89": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          467,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          552,
+          null
+        ]
+      },
+      "S6TST90": {
+        "teacher": [
+          1,
+          "game_over",
+          30,
+          296,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          28,
+          269,
+          null
+        ]
+      },
+      "S6TST91": {
+        "teacher": [
+          1,
+          "game_over",
+          33,
+          350,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          324,
+          null
+        ]
+      },
+      "S6TST92": {
+        "teacher": [
+          2,
+          "game_over",
+          50,
+          525,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          17,
+          169,
+          null
+        ]
+      },
+      "S6TST93": {
+        "teacher": [
+          2,
+          "game_over",
+          40,
+          389,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          48,
+          599,
+          null
+        ]
+      },
+      "S6TST94": {
+        "teacher": [
+          2,
+          "game_over",
+          48,
+          504,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          44,
+          405,
+          null
+        ]
+      },
+      "S6TST95": {
+        "teacher": [
+          1,
+          "game_over",
+          29,
+          301,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          22,
+          243,
+          null
+        ]
+      },
+      "S6TST96": {
+        "teacher": [
+          2,
+          "game_over",
+          46,
+          482,
+          null
+        ],
+        "student": [
+          2,
+          "game_over",
+          46,
+          489,
+          null
+        ]
+      },
+      "S6TST97": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          168,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          315,
+          null
+        ]
+      },
+      "S6TST98": {
+        "teacher": [
+          0,
+          "game_over",
+          17,
+          201,
+          null
+        ],
+        "student": [
+          0,
+          "game_over",
+          13,
+          136,
+          null
+        ]
+      },
+      "S6TST99": {
+        "teacher": [
+          1,
+          "game_over",
+          23,
+          266,
+          null
+        ],
+        "student": [
+          1,
+          "game_over",
+          33,
+          357,
+          null
+        ]
+      }
+    }
+  },
+  "absolute_milestone": {
+    "contract": "contracts/terminal_10m_a0_milestone.json",
+    "min_victories": 20,
+    "runs": 100,
+    "evaluated": false
+  }
+}
