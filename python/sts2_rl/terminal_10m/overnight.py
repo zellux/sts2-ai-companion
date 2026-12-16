@@ -95,11 +95,12 @@ def evaluate(out: Path, path: Path, step: int, games: int, size: int) -> dict:
     return core
 
 
-def reference_schedule(directory: Path, digest: str) -> dict:
+def reference_schedule(directory: Path, digest: str, *, match_no_entropy: bool = False) -> dict:
     state = json.loads((directory / "state.json").read_text())
     manifest = state["manifest"]
     if (manifest["sha256"] != digest or manifest["start"] != START or manifest["settings"] != SETTINGS
-            or manifest.get("entropy_coef", 0.01) != 0.01):
+            or manifest.get("entropy_coef", 0.01) != (0.0 if match_no_entropy else 0.01)
+            or manifest.get("target_kl") is not None):
         raise ValueError("incompatible control run")
     sizes = [b.get("size", SIZE) for b in state["batches"]]
     points = []
@@ -110,18 +111,27 @@ def reference_schedule(directory: Path, digest: str) -> dict:
         clears = sum(json.loads((directory / f"dev-{step:03d}-{i}.json").read_text())["act1_clears"]
                      for i in (1, 2, 3))
         points.append(dict(round=step, games=p["games"], wins=p["wins"], act1=clears))
+    if match_no_entropy and points:
+        # The control may have paused between two evaluation checkpoints.
+        sizes = sizes[:points[-1]["round"]]
     if not sizes or not points or points[-1]["round"] != len(sizes):
         raise ValueError("control must end at a completed evaluation")
-    return {"sizes": sizes, "points": points}
+    result = {"sizes": sizes, "points": points}
+    if match_no_entropy:
+        result["label"] = "B"
+    return result
 
 
-def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | None = None) -> None:
+def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | None = None,
+        target_kl: float | None = None) -> None:
     state_file = out / "state.json"
     manifest = dict(initial=str(initial), sha256=sha256(initial), start=START,
                     pool=POOL, passes=MAX_PASSES, settings=SETTINGS)
     if entropy_coef != 0.01:
         manifest["entropy_coef"] = entropy_coef
-    reference = reference_schedule(control, manifest["sha256"]) if control else None
+    if target_kl is not None:
+        manifest["target_kl"] = target_kl
+    reference = reference_schedule(control, manifest["sha256"], match_no_entropy=target_kl is not None) if control else None
     if reference:
         manifest["reference"] = reference
     sizes = reference["sizes"] if reference else []
@@ -156,8 +166,14 @@ def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | No
         encoder = RunEncoder()
         model = RunTransformer(encoder).to(device)
         optimizer = torch.optim.AdamW(model.parameters())
-        cursor, updates, _ = checkpoint.load(Path(state["path"]), model, optimizer, device)
+        frozen = None
+        if target_kl is not None:
+            frozen = RunTransformer(encoder).to(device).requires_grad_(False).eval()
+            checkpoint.load_weights(initial, frozen)
+        cursor, updates, restored = checkpoint.load(Path(state["path"]), model, optimizer, device)
         games = sum(b.get("size", SIZE) for b in batches)
+        if batches and restored.get("target_kl") != target_kl:
+            raise RuntimeError("checkpoint KL configuration mismatch")
         if batches and cursor != START + games:
             raise RuntimeError("checkpoint cursor mismatch")
         if not batches and cursor > START:
@@ -198,7 +214,8 @@ def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | No
                 del episodes
                 publish(f"第 {step + 1} 轮更新中")
                 metrics = update(model, optimizer, data, device, batch_size=SETTINGS["batch_size"],
-                                 epochs=SETTINGS["ppo_epochs"], ppo=True, entropy_coef=entropy_coef)
+                                 epochs=SETTINGS["ppo_epochs"], ppo=True, entropy_coef=entropy_coef,
+                                 target_kl=target_kl, reference=frozen)
                 del data
                 step += 1
                 updates += 1
@@ -206,7 +223,8 @@ def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | No
                 path = out / (f"tier-{step:03d}.pt" if scheduled(step, games) else f"rolling-{step % 2}.pt")
                 checkpoint.save(path, model, optimizer, device, next_seed=START + games,
                                 updates=updates, settings=dict(SETTINGS, episodes_per_update=size,
-                                                               adaptive_games=games, entropy_coef=entropy_coef))
+                                                               adaptive_games=games, entropy_coef=entropy_coef,
+                                                               target_kl=target_kl))
                 batches.append(dict(round=step, first=offsets[0], size=size, target=target,
                                     games=games, seconds=time.perf_counter() - start,
                                     **summary, **metrics, **vram(device)))
@@ -223,11 +241,14 @@ def main() -> None:
     parser.add_argument("--initial", type=Path, required=True)
     parser.add_argument("--no-entropy", action="store_true", help="remove the PPO entropy bonus")
     parser.add_argument("--control", type=Path, help="match batch sizes and evaluation rounds of this frozen run")
+    parser.add_argument("--target-kl", type=float, help="stop PPO updates at this mean rollout-policy KL")
     args = parser.parse_args()
+    if args.target_kl is not None and (not args.no_entropy or not np.isfinite(args.target_kl) or args.target_kl <= 0):
+        parser.error("KL experiment requires --no-entropy and a finite positive --target-kl")
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.out, args.initial, 0.0 if args.no_entropy else 0.01, args.control)
+        run(args.out, args.initial, 0.0 if args.no_entropy else 0.01, args.control, args.target_kl)
 
 
 if __name__ == "__main__":

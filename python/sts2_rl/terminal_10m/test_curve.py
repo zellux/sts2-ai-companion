@@ -61,6 +61,14 @@ class CurveTests(unittest.TestCase):
             schedule = reference_schedule(out, "abc")
             self.assertEqual(schedule["sizes"], [256, 512])
             self.assertEqual(schedule["points"][0]["act1"], 120)
+            state["manifest"]["entropy_coef"] = 0.0
+            state["batches"].append({"size": 512})
+            (out / "state.json").write_text(json.dumps(state))
+            matched = reference_schedule(out, "abc", match_no_entropy=True)
+            self.assertEqual(matched["label"], "B")
+            self.assertEqual(matched["sizes"], [256, 512])
+            with self.assertRaises(ValueError):
+                reference_schedule(out, "abc")
             with self.assertRaises(ValueError):
                 reference_schedule(out, "other")
 
