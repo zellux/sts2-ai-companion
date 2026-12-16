@@ -1,16 +1,16 @@
-# M1 & M2 训练与评测报告
+# M1 & M2 Training and Evaluation Report (Stage 1)
 
-## 1. 评测集与协议概览
-- 范围：铁甲战士（Ironclad）、进阶 0、第一幕 Overgrowth 普通战斗（16 个遭遇：13 个训练/开发/盲测，3 个未见遭遇留出）。
-- 互斥种子：`train` `[10000, 1000000)`，`dev` 200 局（1000–1199），`test` 500 局（2000–2499），`unseen_encounters` 300 局（3000–3299）。
-- 模型结构：CandidateActorCritic（小型 MLP，局面向量 + 候选特征逐一打分，填充位在 softmax 前置 `-1e9` 屏蔽，价值头仅读局面）。
+## 1. Protocol & Evaluation Split
+- **Scope**: Ironclad, Ascension 0, Act 1 Overgrowth normal encounters (16 total: 13 in train/dev/test, 3 held-out unseen encounters).
+- **Disjoint Seeds**: `train` `[10000, 1000000)`, `dev` 200 fights (`1000–1199`), `test` 500 fights (`2000–2499`), `unseen_encounters` 300 fights (`3000–3299`).
+- **Model**: `CandidateActorCritic` (~50K-param MLP scoring each candidate from state + candidate features; padded slots masked with `-1e9` before softmax; value head reads state only).
 
-## 2. 500 局盲测集（test）主表
+## 2. Main 500-Fight Blind Test Table (`test`)
 
-| 策略 | 胜率 | 死亡率 | 截断率 | 胜局平均掉血 | 平均决策数 | vs Random Δ胜率 (95% CI) | vs Heuristic Δ胜率 (95% CI) | vs Heuristic 同胜局Δ掉血 (95% CI) |
+| Policy | Win Rate | Death Rate | Trunc Rate | Avg HP Loss (Wins) | Avg Decisions | vs Random ΔWin (95% CI) | vs Heuristic ΔWin (95% CI) | vs Heuristic Mutual-Win ΔHP Loss (95% CI) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
 | Random Legal | 48.0% | 52.0% | 0.0% | 41.83 | 22.9 | +0.0% [+0.0%, +0.0%] | -22.0% [-26.2%, -17.6%] | +26.03 [+23.86, +28.19] |
-| Heuristic (斩杀+防御) | 70.0% | 30.0% | 0.0% | 25.33 | 32.8 | +22.0% [+17.6%, +26.2%] | +0.0% [+0.0%, +0.0%] | +0.00 [+0.00, +0.00] |
+| Heuristic (Lethal + Block) | 70.0% | 30.0% | 0.0% | 25.33 | 32.8 | +22.0% [+17.6%, +26.2%] | +0.0% [+0.0%, +0.0%] | +0.00 [+0.00, +0.00] |
 | SB3 MaskablePPO (ref) | 99.8% | 0.2% | 0.0% | 28.07 | 15.4 | +51.8% [+47.4%, +56.2%] | +29.8% [+25.8%, +33.8%] | -2.31 [-3.84, -0.81] |
 | PPO sparse (seed 0) | 100.0% | 0.0% | 0.0% | 22.54 | 14.6 | +52.0% [+47.6%, +56.4%] | +30.0% [+26.2%, +34.0%] | -5.95 [-7.61, -4.36] |
 | PPO sparse (seed 1) | 100.0% | 0.0% | 0.0% | 22.03 | 14.8 | +52.0% [+47.6%, +56.4%] | +30.0% [+26.2%, +34.0%] | -6.74 [-8.46, -5.06] |
@@ -19,25 +19,25 @@
 | PPO hp_penalty (seed 1) | 100.0% | 0.0% | 0.0% | 19.27 | 15.4 | +52.0% [+47.6%, +56.4%] | +30.0% [+26.2%, +34.0%] | -9.33 [-11.01, -7.69] |
 | PPO hp_penalty (seed 2) | 100.0% | 0.0% | 0.0% | 18.89 | 16.0 | +52.0% [+47.6%, +56.4%] | +30.0% [+26.2%, +34.0%] | -9.81 [-11.42, -8.24] |
 
-## 3. 3 种子汇总与奖励消融（sparse vs hp_penalty）
+## 3. 3-Seed Summary & Reward Ablation (`sparse` vs `hp_penalty`)
 
-| 配置 | 3 种子 test 胜率 (mean±std) | 3 种子胜局掉血 | 3 种子平均步数 | 3 种子 dev 胜率 | 3 种子未见遭遇胜率 |
+| Config | 3-Seed Test Win (mean±std) | 3-Seed Win HP Loss | 3-Seed Avg Steps | 3-Seed Dev Win | 3-Seed Unseen Win |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | PPO `sparse` | 100.0% ± 0.0% | 22.29 | 14.8 | 100.0% | 100.0% |
 | PPO `hp_penalty` | 100.0% ± 0.0% | 19.43 | 15.4 | 100.0% | 100.0% |
 
-配对消融对比（同种子 `hp_penalty` 减 `sparse`，500 局盲测集）：
+Paired ablation (`hp_penalty` minus `sparse`, same seed across 500 blind test fights):
 
-- seed 0: Δ胜率 `+0.0% [+0.0%, +0.0%]` | 同胜局 Δ掉血 `-2.40 [-2.96, -1.84]` | Δ决策步数 `+0.39 [+0.27, +0.51]`
-- seed 1: Δ胜率 `+0.0% [+0.0%, +0.0%]` | 同胜局 Δ掉血 `-2.76 [-3.27, -2.24]` | Δ决策步数 `+0.55 [+0.38, +0.72]`
-- seed 2: Δ胜率 `+0.0% [+0.0%, +0.0%]` | 同胜局 Δ掉血 `-3.42 [-4.03, -2.82]` | Δ决策步数 `+1.03 [+0.80, +1.26]`
+- seed 0: ΔWin `+0.0% [+0.0%, +0.0%]` | Mutual-Win ΔHP Loss `-2.40 [-2.96, -1.84]` | ΔSteps `+0.39 [+0.27, +0.51]`
+- seed 1: ΔWin `+0.0% [+0.0%, +0.0%]` | Mutual-Win ΔHP Loss `-2.76 [-3.27, -2.24]` | ΔSteps `+0.55 [+0.38, +0.72]`
+- seed 2: ΔWin `+0.0% [+0.0%, +0.0%]` | Mutual-Win ΔHP Loss `-3.42 [-4.03, -2.82]` | ΔSteps `+1.03 [+0.80, +1.26]`
 
-## 4. 未见遭遇泛化（300 局：SLIMES_WEAK / SLITHERING_STRANGLER / SNAPPING_JAXFRUIT）
+## 4. Unseen-Encounter Generalization (300 Fights: `SLIMES_WEAK` / `SLITHERING_STRANGLER` / `SNAPPING_JAXFRUIT`)
 
-| 策略 | 未见遭遇胜率 | 胜局平均掉血 | 平均决策数 | vs Heuristic Δ胜率 (95% CI) |
+| Policy | Unseen Win Rate | Avg HP Loss (Wins) | Avg Decisions | vs Heuristic ΔWin (95% CI) |
 | --- | ---: | ---: | ---: | --- |
 | Random Legal | 42.3% | 35.52 | 22.3 | -20.3% [-25.7%, -15.0%] |
-| Heuristic (斩杀+防御) | 62.7% | 27.96 | 31.4 | +0.0% [+0.0%, +0.0%] |
+| Heuristic (Lethal + Block) | 62.7% | 27.96 | 31.4 | +0.0% [+0.0%, +0.0%] |
 | SB3 MaskablePPO (ref) | 100.0% | 27.12 | 16.0 | +37.3% [+31.7%, +42.7%] |
 | PPO sparse (seed 0) | 100.0% | 22.70 | 15.7 | +37.3% [+31.7%, +42.7%] |
 | PPO sparse (seed 1) | 100.0% | 21.77 | 15.8 | +37.3% [+31.7%, +42.7%] |
@@ -46,9 +46,9 @@
 | PPO hp_penalty (seed 1) | 100.0% | 21.32 | 16.3 | +37.3% [+31.7%, +42.7%] |
 | PPO hp_penalty (seed 2) | 100.0% | 21.14 | 16.9 | +37.3% [+31.7%, +42.7%] |
 
-## 5. 按 dev 选出的最佳模型（`ppo_hp_penalty_seed1`）分遭遇表现（test 500 局）
+## 5. Per-Encounter Breakdown for Dev-Selected Best Model (`ppo_hp_penalty_seed1`, 500 Test Fights)
 
-| 遭遇 | 局数 | Random 胜率 | Heuristic 胜率 (掉血) | Best PPO 胜率 (掉血) |
+| Encounter | Fights | Random Win | Heuristic Win (HP Loss) | Best PPO Win (HP Loss) |
 | --- | ---: | ---: | ---: | ---: |
 | `CUBEX_CONSTRUCT_NORMAL` | 39 | 25.6% | 71.8% (50.9) | **100.0%** (20.6) |
 | `FLYCONID_NORMAL` | 39 | 17.9% | 82.1% (51.5) | **100.0%** (25.2) |

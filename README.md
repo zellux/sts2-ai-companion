@@ -1,22 +1,25 @@
 # STS2 AI Companion
 
-目标是用《杀戮尖塔 2》学习强化学习，并让自己训练的策略在 Windows 和 macOS 的真实单人对局里提供建议。
+An end-to-end reinforcement learning project and live desktop advisor for **Slay the Spire 2** (Windows & macOS, single-player Ironclad).
 
-**Stage 1（初始卡组普通战）与 Stage 2（85 张铁甲战士全卡池 / 126 遗物 / 48 药水 / 选牌弹窗 / 第一幕精英与 Boss）训练与 ONNX 导出均已完成。** 详见[模拟器选型](docs/simulators.md)、[开发与学习路线](docs/roadmap.md)，以及手把手实战教程（[Markdown 版](docs/tutorial-rl-from-scratch.md) / [交互式 HTML 版](docs/tutorial-rl-from-scratch.html)）。
+**Stages 1–6 and Stage 7A (Multi-Act Combat RL) are complete, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
 
-## 第一个可玩的版本
+## Current Capabilities
 
-先做铁甲战士、进阶 0、第一幕普通战斗。玩家每出一张牌，助手就重新列出最多三个建议，标明牌、目标或结束回合。玩家自行操作。遇到未支持的卡牌、机制或版本时，助手暂停建议并说明原因。
+- **Stage 1–2 (Combat RL)**: Ironclad A0 across starter decks and the full 85-card pool (with upgrades), 126 relics, 48 potions, mid-combat `Status::Decision` prompts, and Act 1 Elites & Bosses (`90.4%` blind win rate; `92.7%` Elites, `76.7%` Bosses).
+- **Stage 3 (Live Companion)**: Read-only C# Mod + cross-platform `.NET 11` / `Avalonia 12` always-on-top overlay running ONNX Runtime on CPU (`0.226 ms` E2E P95, `120/120` exact Python↔C# Top-3 parity, standalone `osx-arm64` & `win-x64` bundles). The advisor never auto-clicks or modifies saves.
+- **Stage 4–6 (Full-Run Macro RL & 3-Act Pipeline)**: Connected `sts2-core::Run` end-to-end across all 3 Acts (`Overgrowth → Hive → Glory → Victory`, `0%` crash/truncation). Blind Act 1 clear rate jumped from `7.1%` (rule combat) → `35.7%` (Stage 4 combat) → **`77.1%`** (Stage 5 Macro RL).
+- **Stage 7 (Optimization Lab — 7A Done, 7B–7D Active)**: Case-by-case optimization on 100 locked blind 3-Act seeds (`contracts/stage6_3act_seeds.json`). Stage 7A lifted standalone Act 2 Hive combat win rate `70.0% → 75.0% (+5.0%)` at `0.205 ms` P95 ONNX latency while pinpointing Act 2/3 Boss power vocabulary gaps and late-game deck scaling as the next bottlenecks.
 
-## 技术路线
+## Technical Architecture
 
-- **训练**直接调用 Spireborn 的 Rust 核心，计划用 Gymnasium 封装单场战斗，在 Python 里实现并评估带合法动作掩码的 PPO。
-- **部署**由只读 C# Mod 导出可见局面和合法动作，独立桌面进程在本地用 ONNX Runtime 推理。玩家端无需安装 Python、训练模拟器或配置 GPU。
-- **验证**用同一批游戏回放检查模拟器、训练编码器与桌面端的动作映射。模型只支持通过验证的游戏版本和场景。
+- **Training**: Calls Spireborn's Rust `sts2-core` engine directly via a persistent NDJSON bridge (`src/main.rs` ↔ `python/combat.py`), wrapped in Gymnasium-style masked POMDP environments trained with custom PyTorch PPO + GAE.
+- **Deployment**: A read-only C# Mod streams visible state and legal actions over local loopback/pipe; the standalone desktop overlay runs CPU ONNX Runtime with zero Python or GPU dependencies.
+- **Verification**: Cross-runtime snapshot tests verify identical state encoding, action masks, and Top-3 action rankings between Python and C#.
 
-## 运行离线实验
+## Running Offline Experiments
 
-需要 Rust 1.99+ 和 Python 3.9+。首次获取依赖时在项目根目录执行下列命令，已有对应版本的 third_party/spireborn 时跳过前两行。
+Requires Rust 1.99+ and Python 3.9+ (or `.venv` with `uv`). On first setup, clone and pin `third_party/spireborn` (skip the first two lines if already checked out):
 
 ```sh
 git clone https://github.com/ullnorse/spireborn.git third_party/spireborn
@@ -25,7 +28,7 @@ cargo build --release --locked
 python3 python/check.py
 ```
 
-在 python 目录中启动 Python，试着选一张牌并观察状态变化。
+Quick interactive combat smoke test from `python/`:
 
 ```python
 from combat import Combat
@@ -37,4 +40,4 @@ with Combat() as env:
     print(after["energy"], after["enemies"])
 ```
 
-step 接受当前 actions 的下标，每一步都要重新读取列表。play 动作的 slot 指当前手牌位置，target 对应敌人 id，空值表示无需指定目标。终局状态为 won 或 lost。详见[接口与实测记录](docs/simulators.md#spireborn)。
+`step(index)` takes an index into the latest `state["actions"]` list (re-read every step). A `play` action specifies hand `slot` and enemy `target` (`None` when untargeted). Terminal statuses are `"won"` and `"lost"`. See [Simulator Notes & Benchmarks](docs/simulators.md#spireborn).

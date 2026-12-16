@@ -1,66 +1,66 @@
-# 从单场战斗到桌面助手
+# From Single Combat to Live Desktop Advisor
 
-按验收结果推进。以下范围和数字是首轮实验建议，后续根据设备、游戏版本和实测吞吐调整。
+Progress is gated by explicit verification milestones. The scopes and numbers below define the baseline engineering plan and are refined as game versions, hardware throughput, and ablations evolve.
 
-## 两个交付物，共用一份决策协议
+## Two Deliverables, One Shared Decision Protocol
 
 ```text
-训练   模拟器 → Gymnasium → 可见局面 + 候选动作 → PyTorch → 模型包
-实机   只读 Mod → 本地管道 → 可见局面 + 候选动作 → ONNX Runtime → 建议窗口
-验证   真实对局记录 → 逐步回放 → 比较局面、合法动作、输入张量、动作排名
+Training  Simulator → Gymnasium → Visible State + Candidates → PyTorch → ONNX Package
+Live      Read-Only Mod → Local Pipe → Visible State + Candidates → ONNX Runtime → Overlay
+Verify    Real Match Snapshots → Stepwise Replay → Compare State, Mask, Tensors, Top-K
 ```
 
-- 每次决策以 snapshot_id 标识，记录游戏构建号、协议版本、阶段、玩家状态、敌人及可见意图、手牌、公开牌堆信息、遗物与状态效果。未知抽牌顺序只编码为计数，排除内部 RNG、种子、未揭示意图和未来奖励。调试信息单独存放。
-- 每个候选动作包含动作类型、牌实例、目标实例或待选项。重复牌保留不同实例，跨引擎对照按当步可见槽位和属性归一化。结束回合也是动作。强制选牌单独决策，不能沿用上一帧候选。
-- 模型对候选逐一打分，填充位在 softmax 前屏蔽。候选超限、未知机制或非终局空候选要记录并停止建议，禁止静默截断。界面只显示当前快照的结果，策略概率不标成胜率。
-- 模型包包含 ONNX、词表、归一化参数、张量定义、支持版本与场景、校验值和测试样例。训练 checkpoint 另存优化器、随机状态、训练配置及代码版本。
+- Every decision carries a `snapshot_id`, recording game build, protocol version, phase, player state, enemies and visible intents, hand, public pile multisets, relics, and powers. Unknown draw order is encoded only as unordered counts — excluding internal RNG, seeds, unrevealed intents, and future rewards. Debug metadata is stored separately.
+- Each candidate action specifies action type, card instance, target instance, or choice option. Duplicate cards preserve distinct instances and normalize across engines by visible slot and live attributes. `EndTurn` is a normal action. Forced mid-combat choices (`Status::Decision`) are standalone decisions that never reuse prior-frame candidates.
+- The model scores every candidate dynamically and masks padded slots with `-1e9` before softmax. Candidate overflow, unknown mechanics, or empty non-terminal action lists are logged and halt recommendations rather than silently truncating. The UI renders only the current snapshot and labels policy probabilities honestly (never as win rates).
+- Model packages bundle `model.onnx`, vocabularies, normalization scales, tensor specs, supported versions/scenarios, SHA-256 checksums, and parity test cases. Training checkpoints separately retain optimizer state, RNG state, config, and git revision.
 
 <a id="m0"></a>
-## M0 · 确认模拟器可用
+## M0 · Verify Simulator Viability
 
-已完成 Spireborn 本机编译、自定义场景检查、100 场随机策略与两轮重放。仍需补齐内存、纯引擎测试和实机对照。
+Completed local Spireborn build, custom scenario checks, 100-fight random rollouts, and deterministic replay verification.
 
-1. 确认实机分支与构建号，按[调研结论](simulators.md)选一个后端，锁定提交。在 Mac arm64 上先验证最小绑定构建，暂不安装完整上游工作台。
-2. 建立铁甲战士 A0 的三个第一幕场景，覆盖单目标、多目标和洗牌。改变一张牌及一件遗物，断言场景确实变化。用固定种子的随机合法策略跑 100 场，各重放两次，核对每步状态与结局。
-3. 测单进程与四进程的决策数/秒、重置时间、峰值内存，分别记录纯引擎和含 Python 编码的结果。用目标步数除以实测吞吐估算采样时间。
-4. 尽早做只读录制原型，收集至少 10 场同版本实机战斗，逐步核对手牌、血量、格挡、能量、意图和合法动作。复现随机结果需同起点和随机流，无法复现时只核对当前快照和确定性变化，单列未验证项。
+1. Pin the target game build and simulator commit per [Simulator Evaluation](simulators.md). Verify minimal bindings on macOS arm64 first without installing unused upstream UI tools.
+2. Build three Ironclad A0 Act 1 smoke scenarios covering single-target, multi-target, and reshuffle. Mutate one card and one relic and assert state changes. Run 100 fixed-seed random-legal fights twice and assert bit-identical trajectories and outcomes.
+3. Measure single-worker and 4-worker steps/sec, reset latency, and peak memory (pure engine vs Python encoding) to estimate training wall-clock time.
+4. Build a read-only state recorder early to collect ≥10 live combats on the same game build and verify hand, HP, block, energy, intents, and legal actions step-by-step.
 
-**通过条件**为固定输入可重放、无非法动作或无故卡死、支持场景无未解释的规则差异。实机不可用时允许继续离线实验，保留实机验收待办。版本不符或关键机制无法表达时切换备选后端。
+**Exit gate**: Deterministic replay on fixed inputs, zero illegal actions or hangs, and no unexplained rule drift on supported encounters.
 
-## M1 · 先定义怎样算打得好
+## M1 · Define What "Playing Well" Means
 
-学习 MDP、部分可观测性、回报与评估。实现 reset(seed)、step、动作掩码、战斗日志和回放。区分胜负终止与步数上限截断。建立随机合法、优先斩杀再按意图防御两种基线。
+Learn MDP formulation, partial observability (POMDP), returns, and evaluation hygiene. Implement `reset(seed)`, `step`, strict action masking, combat logs, and deterministic replay. Separate natural `terminated` outcomes from step-cap `truncated` endings. Build two baselines: Random Legal and Lethal-First + Intent-Blocking Heuristic.
 
-固定训练、开发、盲测三组互斥种子，额外留出未训练遭遇。所有策略用相同场景和种子，报告胜率、胜局掉血、死亡率、截断率、平均决策数。记录每次失败的首个异常步骤。验收时应能从配置和种子复现一场失败。
+Lock disjoint `train`, `dev`, `test`, and `unseen_encounters` seed splits. Evaluate every policy on identical seeds, reporting win rate, HP lost on wins, death rate, truncation rate, average decision count, and first failure step.
 
-## M2 · 训练自己的第一版策略
+## M2 · Train the First Combat Policies
 
-学习策略梯度、价值函数、优势估计和 PPO。先在固定小场景手写 REINFORCE，检查梯度方向与掩码，再用现成 MaskablePPO 做参照，最后实现 PyTorch PPO + GAE。先用小型 MLP，局面向量与每个候选的特征共同决定分数，价值头只读局面。
+Learn policy gradients, value functions, advantage estimation, and PPO. Start with hand-written REINFORCE on a single encounter to verify gradient flow and mask invariance, benchmark against SB3 `MaskablePPO`, and implement custom PyTorch PPO + GAE. Use a lightweight candidate-scoring MLP where state + candidate features score each action while the value head reads state only.
 
-首轮胜 +1、负 −1，中间奖励为零。截断时按价值估计处理。随后单独试验掉血惩罚，检查是否出现拖延或牺牲胜率的行为。监控熵、KL、价值误差和采样速度。
+Start with pure sparse terminal rewards (`+1` win / `-1` loss, `0` intermediate), bootstrap value on truncation, then ablate HP-loss penalties while checking for reward hacking or stalling. Monitor entropy, KL, explained variance, and sampling throughput.
 
-**验收**用 3 个训练随机种子，开发集选定配置后，在 500 个保留场景种子上报告与两条基线的配对胜率差和 95% 置信区间。先确认优于随机，再以超过规则策略为实用目标。若简单战斗胜率饱和，比较双方都获胜时的掉血差。
+**Exit gate**: Train 3 random seeds, pick configuration on `dev`, and report paired win-rate deltas with 95% bootstrap CIs on 500 blind test fights against both baselines (plus paired HP-loss delta on mutual wins once win rate saturates).
 
-## M3 · 在 Windows 和 Mac 上给出建议
+## M3 · Live Advisor on Windows and macOS
 
-学习模型导出与训练、推理一致性。首选 C# + Avalonia 独立置顶小窗，Windows x64 和 macOS arm64 分别打包。只读 Mod 在稳定决策点推送快照，桌面程序在 CPU 上推理，显示最多三个动作、目标和策略偏好。断连、切换战斗或玩家操作后立即清空过期建议。
+Learn ONNX export and cross-runtime parity. Build a C# + Avalonia standalone always-on-top overlay packaged for Windows x64 and macOS arm64. A read-only Mod streams snapshots at stable decision points; the desktop app runs CPU ONNX inference and displays up to Top-3 actions, targets, and probabilities, immediately clearing stale recommendations on disconnect, turn change, or player input.
 
-**验收**在两端用同一批至少 100 个快照对照 Python 与 C# 输入、掩码和排名，浮点近似并列单独检查。两端分别完成安装、实机战斗、重连、卸载测试。预热后从快照发出到显示的 P95 目标低于 150 ms。首版不自动出牌，不支持多人，Intel Mac 另行验证。
+**Exit gate**: Verify ≥100 real snapshots for exact Python↔C# tensor, mask, and Top-3 parity (auditing floating-point near-ties separately). Verify install, live combat, reconnect, and uninstall on both OSes with post-warmup P95 latency < 150 ms. No auto-play and no multiplayer in v1.
 
-## M4 · 扩展到整局
+## M4 · Scale to Full Runs & Optimization Lab
 
-先让规则策略负责战斗外选择，单独测战斗策略对第一幕通关率的影响。依次开放药水、选牌与跳过、路线、休息、商店和事件。每开放一类决策都与上一版做同种子对照，再扩展到多幕、其他角色和更高进阶。
+First hold out-of-combat choices fixed to a rule heuristic to isolate how combat policies (HP preservation & potion conservation) lift Act 1 clear rate. Progressively unlock card drafting/skipping, map pathing, rest sites, shops, and events — benchmarking each tier on identical blind seeds — before extending to all 3 Acts, multi-act combat fine-tuning, determinized Information-Set Search, `?` event & Boss power semantics, higher Ascensions, and additional characters.
 
-进阶课题包括变长实体编码、模仿学习、课程学习和限时搜索。搜索只能从玩家已知信息采样可能世界。分别报告纯策略与带搜索的效果和延迟，避免将额外计算收益算成模型提升。
+Always report pure-policy vs search-augmented win rates and latency separately so test-time compute is never conflated with model quality.
 
-## 建议的代码目录
+## Repository Layout
 
-| 目录 | 职责 |
+| Directory | Responsibility |
 | --- | --- |
-| contracts/ | 快照、动作、模型清单和跨语言测试样例 |
-| python/ | 模拟器适配、Gymnasium 环境、基线、训练、评估、导出 |
-| mod/ | 游戏内只读状态采集与版本检测 |
-| desktop/ | 本地推理、建议窗口和双平台打包 |
-| experiments/ | 配置、种子清单、结果摘要与学习笔记 |
+| `contracts/` | Snapshot schemas, action protocols, model manifests, and locked seed splits |
+| `python/` | Simulator adapter, environments, baselines, PPO trainers, evaluators, ONNX exporters |
+| `mod/` | In-game read-only state exporter and version check |
+| `desktop/` | Local C# ONNX Runtime inference, Avalonia overlay, and cross-platform packaging |
+| `experiments/` | Evaluation reports, exported ONNX model packages, and ablation summaries |
 
-每轮实验只改一个主要变量，记录假设、计算预算、结果、失败回放和下一步。第一份代码从 M0 的场景验证与随机回放开始。
+Change one major variable per experiment and record hypothesis, budget, metrics, failure replays, and next action.

@@ -1,13 +1,13 @@
-# Stage 2 复杂战斗训练与评测报告
+# Stage 2 Complex Combat Training and Evaluation Report
 
-## 1. Stage 2 数据与架构概览
-- **卡池 / 遗物 / 药水**：铁甲战士全部 85 张单人卡牌（含升级与状态/诅咒牌）、126 件遗物、48 种药水、战斗内选牌弹窗（`Choice`）与随机残血开局。
-- **遭遇与切分**：第一幕 Overgrowth 全部 22 个遭遇（17 个可见：13 普通 + 2 精英 + 2 Boss；5 个未见留出：3 普通 + 1 精英 `BYRDONIS_ELITE` + 1 Boss `VANTOM_BOSS`）。
-- **架构**：`SetCandidateActorCritic`（344K 参数）——共享 Card/Relic/Potion Embeddings + DeepSets 集合池化 + 敌人多头自注意力 + 跨候选上下文打分 + `-1e9` 严格掩码。
+## 1. Data & Architecture Overview
+- **Card / Relic / Potion Pool**: All 85 single-player Ironclad cards (with upgrades & status/curse cards), 126 relics, 48 potions, mid-combat `Status::Decision` choice prompts, and random chipped-HP starts.
+- **Encounters & Split**: All 22 Act 1 Overgrowth encounters (17 seen: 13 Normal + 2 Elite + 2 Boss; 5 held-out unseen: 3 Normal + 1 Elite `BYRDONIS_ELITE` + 1 Boss `VANTOM_BOSS`).
+- **Architecture**: `SetCandidateActorCritic` (344K parameters) — shared Card/Relic/Potion embeddings + DeepSets set pooling + 2-head masked enemy self-attention + cross-candidate context scoring + strict `-1e9` masking.
 
-## 2. 500 局盲测集（test：200 普通 + 150 精英 + 150 Boss）主表
+## 2. 500-Fight Blind Test Set (`test`: 200 Normal + 150 Elite + 150 Boss)
 
-| 策略 | 总胜率 | 普通怪 | 精英 | Boss | 胜局掉血 | 平均用药 | vs Heuristic Δ胜率 (95% CI) | vs Heuristic 同胜局Δ掉血 |
+| Policy | Overall Win | Normal | Elite | Boss | Win HP Loss | Avg Potions | vs Heuristic ΔWin (95% CI) | vs Heuristic Mutual-Win ΔHP Loss |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Stage2 Random | **25.4%** | 53.5% | 8.7% | 4.7% | 27.76 | 1.31 | -43.8% [-48.2%, -39.4%] | +17.13 [+14.46, +19.83] |
 | Stage2 Heuristic | **69.2%** | 89.5% | 68.7% | 42.7% | 20.53 | 1.17 | +0.0% [+0.0%, +0.0%] | +0.00 [+0.00, +0.00] |
@@ -16,9 +16,9 @@
 | Stage2 PPO hp_penalty (s=1) | **89.8%** | 98.5% | 92.0% | 76.0% | 19.76 | 1.30 | +20.6% [+16.8%, +24.4%] | -4.41 [-5.98, -2.88] |
 | Stage2 PPO hp_penalty (s=2) | **90.4%** | 99.0% | 92.7% | 76.7% | 20.44 | 1.34 | +21.2% [+17.6%, +25.0%] | -4.04 [-5.63, -2.49] |
 
-## 3. 未见遭遇泛化（300 局：3 未见普通 + 未见精英 `BYRDONIS_ELITE` + 未见 Boss `VANTOM_BOSS`）
+## 3. Unseen-Encounter Generalization (300 Fights: 3 Unseen Normal + `BYRDONIS_ELITE` + `VANTOM_BOSS`)
 
-| 策略 | 未见总胜率 | 未见普通 | 未见精英 (`BYRDONIS`) | 未见 Boss (`VANTOM`) | 胜局掉血 | vs Heuristic Δ胜率 (95% CI) |
+| Policy | Unseen Overall | Unseen Normal | Unseen Elite (`BYRDONIS`) | Unseen Boss (`VANTOM`) | Win HP Loss | vs Heuristic ΔWin (95% CI) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Stage2 Random | 40.3% | 59.4% | 21.7% | 1.7% | 24.95 | -42.0% [-47.7%, -36.3%] |
 | Stage2 Heuristic | 82.3% | 95.0% | 70.0% | 56.7% | 17.67 | +0.0% [+0.0%, +0.0%] |
@@ -27,9 +27,9 @@
 | Stage2 PPO hp_penalty (s=1) | **91.3%** | 100.0% | 95.0% | 61.7% | 15.62 | +9.0% [+5.0%, +13.0%] |
 | Stage2 PPO hp_penalty (s=2) | **93.3%** | 100.0% | 98.3% | 68.3% | 16.09 | +11.0% [+7.0%, +15.0%] |
 
-## 4. 按 dev 选出的最佳 Stage 2 模型（`stage2_ppo_sparse_s0`）分精英/Boss表现（test 500 局）
+## 4. Per-Encounter Breakdown for Dev-Selected Model (`stage2_ppo_sparse_s0`, 500 Test Fights)
 
-| 遭遇 | 局数 | Random | Heuristic | Best Stage 2 PPO |
+| Encounter | Fights | Random | Heuristic | Best Stage 2 PPO |
 | --- | ---: | ---: | ---: | ---: |
 | `BYGONE_EFFIGY_ELITE` | 75 | 6.7% | 61.3% | **88.0%** |
 | `CEREMONIAL_BEAST_BOSS` | 75 | 8.0% | 54.7% | **77.3%** |
