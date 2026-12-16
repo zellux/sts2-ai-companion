@@ -1576,7 +1576,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A/7B 已完成 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">Wiki · Stage 1–2, 4–6 + 7A–7C 已完成 · Stage 3 实机暂缓</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1602,7 +1602,7 @@
       从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「胜率优化」，对照同一批种子的实测结果。
     </p>
     <div class="hero-meta">
-      <span><strong>当前进度：</strong>Stage 1–2, 4–6 已完成 · Stage 7 优化实验室（7A / 7B 已完成，7C 推进中）· Stage 3 实机暂缓至后期</span>
+      <span><strong>当前进度：</strong>Stage 1–2, 4–6 已完成 · Stage 7 优化实验室（7A / 7B / 7C 已完成，7D 规划中）· Stage 3 实机暂缓至后期</span>
       <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1624,8 +1624,8 @@
       <div class="kpi-label">Stage 5 第一幕整局通关<br />140 盲测（+41.4% vs 规则宏观）</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B 单场对战胜率<br />首次全 RL 三幕通关 · 二幕 3×</div>
+      <div class="kpi-val">29%</div>
+      <div class="kpi-label">Stage 7C+7B 完整爬塔二幕过关<br />5.8× 暴涨 · 一幕 93% · 2/100 通关</div>
     </div>
   </section>
   </div>
@@ -1638,7 +1638,7 @@
       Follow Build from starter-deck combat to three-act decisions. Open Results to see which changes helped the AI win more fights and which helped it finish a run.
     </p>
     <div class="hero-meta">
-      <span><strong>Progress:</strong> Stages 1–2, 4–6 Done · Stage 7 Lab (7A &amp; 7B Done, 7C Active) · Stage 3 Live Deferred</span>
+      <span><strong>Progress:</strong> Stages 1–2, 4–6 Done · Stage 7 Lab (7A / 7B / 7C Done, 7D Next) · Stage 3 Live Deferred</span>
       <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
     </div>
     <div style="margin-top:16px;">
@@ -1660,8 +1660,8 @@
       <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">81.3%</div>
-      <div class="kpi-label">Stage 7B Single Combat<br />First Full-RL 3-Act Victory · 3× Act 2</div>
+      <div class="kpi-val">29%</div>
+      <div class="kpi-label">Stage 7C+7B Full Run Act 2 Clear<br />5.8× Jump · 93% Act 1 · 2/100 Victories</div>
     </div>
   </section>
   </div>
@@ -1820,7 +1820,7 @@
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
               <h3>专项优化实验室：把短板拆开逐项攻克（7A / 7B / 7C / 7D）</h3>
             </div>
-            <span class="stage-pill next">进行中 · 7A / 7B 已完成 ✓</span>
+            <span class="stage-pill next">进行中 · 7A / 7B / 7C 已完成 ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             三幕全流程跑通后，我们不再一锅炖大改，而是像职业玩家复盘一样<strong>把每个具体弱点单开一节</strong>，全部在同一套 <strong>100 粒三幕盲测种子</strong> 上做严格 A/B 对照，看每一项能力升级到底带来多少真实通关率提升：
@@ -1855,25 +1855,30 @@
               <p><strong>实际效果：</strong>单场对战（300 场三幕预设卡组）胜率 <strong>74.7% → 81.3%（+6.7%，三幕 +10.0%）</strong>；完整爬塔（100 局 1 层开打）<strong>二幕过关翻 3 倍（5% → 15%，+10.0% 显著提升）</strong>，单次搜索 P95 仅 <strong>52.7 毫秒</strong>。</p>
             </div>
 
-            <div class="subarea-card">
+            <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label">7C · 给 AI “配眼镜”看懂机制</span>
-                <span class="stage-pill">规划中</span>
+                <span class="stage-label" style="color:var(--accent-2);">7C · 给 AI “配眼镜”看懂机制</span>
+                <span class="stage-pill done">已完成 ✓</span>
               </div>
               <h4>真正读懂 <code>?</code> 问号事件 &amp; 二/三幕 Boss 专属状态</h4>
-              <p><strong>教它学什么：</strong>现在 AI 进 <code>?</code> 房间其实像个“文盲”（只看到第 1/2/3 个按钮，不知道谁给遗物谁掉血），而且看不懂二幕 Boss 的 <span class="term" data-term="Sandpit">沙坑</span> / <span class="term" data-term="FranticEscape">仓皇逃窜</span> 与 <span class="term" data-term="CrabRage">蟹之怒</span>。7C 让它真正“看得见、读得懂”。</p>
+              <div class="milestone-ribbon major">
+                <span class="milestone-tag">🏆 重大里程碑</span>
+                <span><strong>纯策略完整爬塔二幕过关 3.4×（5% → 17%），叠加 7B 搜索飙至 29%（5.8×）+ 2/100 三幕通关！</strong>彻底根治了 Stage 6 进问号房 502/502 次 100% 盲点按钮 0 的坍缩病。</span>
+              </div>
+              <p><strong>教它学什么：</strong>战斗词表经 Net2Wider 零损扩充至 <strong>103 种能力 + 137 张卡</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>等全可见）；宏观编码器补齐 <code>?</code> 事件 ID 与选项语义。</p>
+              <p><strong>实际效果：</strong>纯策略一幕 <strong>71% → 88%</strong>、二幕 <strong>5% → 17%（+12%）</strong>；叠加 7B 搜索一幕 <strong>93%</strong>、二幕 <strong>29%（+24%）</strong>、三幕通关翻倍至 <strong>2/100</strong>（均层 33.6，单场对战 <strong>81.7%</strong>）。</p>
             </div>
 
             <div class="subarea-card">
               <div class="stage-head">
                 <span class="stage-label">7D · 中后期构筑 + 高进阶 &amp; 全角色</span>
-                <span class="stage-pill">规划中</span>
+                <span class="stage-pill">下一步</span>
               </div>
-              <h4>学会真正养出能打穿三幕的成型卡组，并扩展全游戏</h4>
-              <p><strong>教它学什么：</strong>教 AI 在一二幕积极<strong>锻造核心牌、删基础打击、抢 4 费 Boss 遗物和后期成长牌</strong>（解决目前进二幕平均只升级 0.5 张牌的短板），并把整套体系扩展到进阶 A1–A10 与全部 5 名角色。</p>
+              <h4>解决三幕 33 张卡组膨胀瓶颈，并扩展全游戏</h4>
+              <p><strong>教它学什么：</strong>7C 让我们清晰看到新瓶颈——如今 29 局进三幕却有 27 局倒在三幕，平均卡组膨胀到 <strong>33.0 张</strong>！7D 将专攻中后期<strong>精简卡组、删基础打击、锻造核心牌与三幕 Boss 成长构筑</strong>，再扩展至进阶 A1–A10 与全部 5 名角色。</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A / 7B 实测数据与训练排错手记 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入 Stage 7 实验室：看 7A / 7B / 7C 实测数据与问号事件审计 →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2085,7 +2090,7 @@
               <span class="stage-label" style="color:var(--accent);">Stage 7</span>
               <h3>Optimization Lab: Fixing Weaknesses Case by Case (7A / 7B / 7C / 7D)</h3>
             </div>
-            <span class="stage-pill next">Active · 7A &amp; 7B Done ✓</span>
+            <span class="stage-pill next">Active · 7A / 7B / 7C Done ✓</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Now that all 3 Acts run end-to-end, we isolate every remaining weakness into its own focused section and benchmark each upgrade apples-to-apples on the locked <strong>100 blind 3-Act seeds</strong>:
@@ -2120,25 +2125,30 @@
               <p><strong>Actual result:</strong> 300 Multi-Act combats jumped <strong>74.7% → 81.3% (+6.7%; Act 3 Glory +10.0%)</strong>; locked 100 3-Act runs <strong>tripled Act 2 clear (5% → 15%, +10.0% CI [+3%, +17%])</strong> at only <strong>52.7 ms</strong> P95 search latency.</p>
             </div>
 
-            <div class="subarea-card">
+            <div class="subarea-card done">
               <div class="stage-head">
-                <span class="stage-label">7C · Reading <code>?</code> Events &amp; Boss Gimmicks</span>
-                <span class="stage-pill">Planned</span>
+                <span class="stage-label" style="color:var(--accent-2);">7C · Reading <code>?</code> Events &amp; Boss Gimmicks</span>
+                <span class="stage-pill done">Done ✓</span>
               </div>
               <h4>Give the AI "Glasses" to Read Events &amp; Act 2/3 Boss Mechanics</h4>
-              <p><strong>What it teaches:</strong> Right now the AI enters <code>?</code> rooms "blind" (sees Button 1/2/3 without knowing which gives a relic vs costs HP) and cannot see Act 2/3 Boss mechanics like <span class="term" data-term="Sandpit">Sandpit</span> / <span class="term" data-term="FranticEscape">Frantic Escape</span> or <span class="term" data-term="CrabRage">Crab Rage</span>. 7C makes those mechanics readable.</p>
+              <div class="milestone-ribbon major">
+                <span class="milestone-tag">🏆 Major Milestone</span>
+                <span><strong>Pure-RL Full Run Act 2 Clear 3.4× (5% → 17%), Stacked w/ 7B Search 29% (5.8×) &amp; 2/100 Victories!</strong> Completely cured Stage 6's 502/502 (100%) blind Button-0 event collapse.</span>
+              </div>
+              <p><strong>What it teaches:</strong> Expanded combat vocabulary via zero-loss Net2Wider to <strong>103 powers + 137 cards</strong> (<span class="term" data-term="Sandpit">Sandpit</span>, <span class="term" data-term="FranticEscape">Frantic Escape</span>, <span class="term" data-term="CrabRage">Crab Rage</span>, <span class="term" data-term="Reattach">Reattach</span>, etc.) and added full <code>?</code> event + option semantic encoding to Macro RL.</p>
+              <p><strong>Actual result:</strong> Pure 7C jumped Act 1 <strong>71% → 88%</strong> &amp; Act 2 <strong>5% → 17% (+12%)</strong>; stacked with 7B Search reached <strong>93% Act 1, 29% Act 2 (+24%), 2/100 Victories</strong> (Avg Flr 33.6, Single Combat <strong>81.7%</strong>).</p>
             </div>
 
             <div class="subarea-card">
               <div class="stage-head">
                 <span class="stage-label">7D · Late-Game Scaling + High Ascensions &amp; All 5 Characters</span>
-                <span class="stage-pill">Planned</span>
+                <span class="stage-pill">Next</span>
               </div>
-              <h4>Build True Act 3-Winning Decks, Then Scale Across STS2</h4>
-              <p><strong>What it teaches:</strong> Teach the macro AI to actively <strong>Smith key upgrades, remove Strikes, and take 4-energy Boss relics + scaling powers</strong> (fixing the 0.5-upgrade gap), then generalize to Ascensions A1–A10 and all 5 characters.</p>
+              <h4>Fix the Newly Exposed 33-Card Act 3 Deck-Bloat Wall</h4>
+              <p><strong>What it teaches:</strong> With 29/100 runs now reaching Act 3 (27 dying there with bloated <strong>33.0-card decks</strong>), 7D targets late-game deck slimming, Strike removal, Smith upgrades, and Act 3 Boss scaling — then generalizes to A1–A10 and all 5 characters.</p>
             </div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A / 7B Results &amp; Training Debug Diary →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Stage 7 Lab: 7A / 7B / 7C Results &amp; Event Audit →</div>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -4810,17 +4820,106 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <h2 id="s7-next"><span class="ch-num">Stage 7 · Roadmap</span>下一步实验排队：7C → 7D</h2>
-      <div class="roadmap-grid">
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7C · Next</span><span class="stage-pill next">协议升级</span></div>
-          <h4><code>?</code> 事件语义 + 二/三幕 Boss 专属词表</h4>
-          <p>把 7A 抓出来的 <span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span> 等 11 个核心机制与 <code>?</code> 事件语义编进特征，彻底摘掉 AI 的“盲人眼罩”。</p>
+      <h2 id="s7c-intro"><span class="ch-num">Optimization 7C · ? Event Semantics &amp; Boss Power Vocab</span>7C · 给 AI “配眼镜”：103 种能力词表 + 问号事件语义（二幕过关 5.8× 飙至 29%！）</h2>
+      <div class="milestone-ribbon major stage-milestone-banner">
+        <span class="milestone-tag">🏆 重大里程碑</span>
+        <span><strong>完整爬塔实现阶梯式暴涨：纯策略（0 搜索）一幕 88% / 二幕 17%（3.4×），叠加 7B 搜索一幕 93% / 二幕 29%（5.8×）并翻倍至 2/100 三幕通关！</strong>同时在 100 局盲测审计中，彻底根治了 Stage 6 进 <code>?</code> 房 <strong>502/502 次 100% 盲点按钮 0</strong> 的策略坍缩。</span>
+      </div>
+
+      <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
+        <div class="pitfall-head">
+          <h3 class="pitfall-title">7C 核心战果瀑布（同 100 粒锁定三幕盲测 · 每一步改动独立归因）</h3>
+          <span class="delta-pill pos">二幕过关 5% → 11% → 17% → 29%（5.8×）</span>
         </div>
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">7D · Planned</span><span class="stage-pill">后期构筑 &amp; 扩展</span></div>
-          <h4>中后期构筑运营 + 高进阶（A1–A10）与全 5 角色</h4>
-          <p>解决进二幕平均只升级 0.5 张牌、留 4.3 张基础打击的短板，教宏观 AI 主动锻造、删打击与抢 4 费遗物，把三幕通关率从 1% 推向稳定两位数。</p>
+        <div class="metric-strip">
+          <div>
+            <span class="m-cell-k">仅升级战斗词表（39→103 能力）</span>
+            <span class="m-cell-v good">二幕 5% → 11%</span>
+            <span class="m-cell-sub">同 Stage 6 宏观不动 · 实盘二幕过关直接 <strong>2.2×</strong></span>
+          </div>
+          <div>
+            <span class="m-cell-k">+ 问号事件语义宏观（纯策略 0 搜索）</span>
+            <span class="m-cell-v good">一幕 88% · 二幕 17%</span>
+            <span class="m-cell-sub">较 7A 净增 <strong>+12.0%</strong>（CI [+4%, +21%]）· 均层 30.8</span>
+          </div>
+          <div>
+            <span class="m-cell-k">+ 7B 分幕搜索（48.2 ms P95）</span>
+            <span class="m-cell-v delta">一幕 93% · 二幕 29% · 通关 2%</span>
+            <span class="m-cell-sub">较 7A 净增 <strong>+24.0%</strong>（CI [+15%, +34%]）· 均层 33.6</span>
+          </div>
+        </div>
+        <div class="pitfall-body">
+          <p><strong>零 Rust 引擎改动 + 严格零损 Net2Wider 迁移：</strong>Rust 底层 <code>src/main.rs</code> 原本就已透传每个事件选项的 <code>event_id / tag / text_key</code>，只是 Stage 6 编码器把它们全丢了（只塞了一个 <code>index/4</code>）！7C 对战斗网络（<code>39→103</code> 能力、<code>103→137</code> 卡牌）与宏观网络（<code>state_dim 147→179</code>、<code>act_dim 80→156</code>）均做了严格 <strong>Net2Wider 零损扩维迁移</strong>（Step 0 对齐误差：战斗 <code>9.54e-7</code>、宏观 <code>0.00</code>），一丁点旧能力都没丢。</p>
+        </div>
+      </div>
+
+      <h3>1. 架构升级细节：我们给模型装上了哪两副“眼镜”？</h3>
+      <ul>
+        <li><strong>战斗协议 v2（<code>contracts/stage7c_combat_protocol.json</code>）：</strong>在保留 Stage 2 原有索引 1:1 不变的前提下，向后追加 <strong>64 种二/三幕 Boss 与红卡后期核心状态</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="BackAttack">后方攻击</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>、<span class="term" data-term="Adaptable">适者生存</span>、<span class="term" data-term="Plating">覆甲</span>、<span class="term" data-term="Inferno">狱火</span>、<span class="term" data-term="CrimsonMantle">绯红披风</span>、<span class="term" data-term="Cruelty">残酷</span>等）及 <strong>34 张 Boss/状态/无色牌</strong>（<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<code>GiantRock</code>、<code>Wither</code>、<code>Toxic</code>、<code>Infection</code> 等）。新卡牌的 Embedding 行直接初始化为旧模型学好的 <code>__UNKNOWN__</code> 向量，新增能力列初始化为 <code>0</code>，实现精确零损热启动；双种子微调后 <code>seed 0</code> 在 240 局多幕 <code>dev</code> 上从 <code>70.0%</code> 飙至 <strong><code>75.0%</code></strong>（一幕 88.3% 零遗忘，三幕 +8.7%）。</li>
+        <li><strong>问号事件语义宏观编码器（<code>SemanticThreeActMacroEncoder</code>）：</strong>在宏观 <code>state_vec</code> 尾部追加 32 维有符号 <code>event_id</code> 哈希；在每个 <code>event_option</code> 候选特征尾部追加 32 维事件哈希 + 32 维 <code>(event_id, tag, text_key)</code> 选项哈希 + <strong>12 维可解释语义开关</strong>（<code>离开 / 回血 / 购买 / 升级 / 删牌 / 遗物 / 卡牌 / 药水 / 战斗 / 诅咒献祭 / 大 / 小</code>）。用 Net2Wider 从 Stage 6 宏观热启动并与 7C 战斗 ONNX 联合训练（完胜从零训练），60 局 3-Act <code>dev</code> 纯策略即达 <code>一幕 91.7% / 二幕 18.3% / 通关 1.7% / 均层 32.43</code>（单轮峰值甚至触及一幕 96.7% / 二幕 30.0%）。</li>
+      </ul>
+
+      <h3>2. 完整爬塔 · 100 局锁定三幕盲测瀑布（拆开看每一项升级的真实净增益）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略组合（完整爬塔 · 100 局盲测）</th><th class="num">一幕过关</th><th class="num">二幕过关</th><th class="num">三幕通关</th><th class="num">平均楼层</th><th class="num">均卡组 / 遗物</th><th class="num">阵亡 (A1/A2/A3)</th><th class="num">搜索 P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 6 基线（S4 战斗 + S6 宏观）</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Stage 7A 战斗 + S6 宏观（纯策略）</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>7C 战斗 v2 + S6 宏观（纯策略 · 仅换词表）</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>7C 战斗 v2 + 7C 语义宏观（纯策略 · 0 搜索）</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>7C 完整体 + 7B 仅精英/Boss 搜索</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
+            <tr class="highlight"><td><strong>7C 完整体 + 7B 分幕自适应搜索</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. 单场对战 · 300 场预设卡组盲测 &amp; 为什么合成题微降 1% 但真爬塔却翻 2.2 倍？</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略（300 场多幕单场对战）</th><th class="num">总胜率</th><th class="num">一幕密林</th><th class="num">二幕巢穴</th><th class="num">三幕荣耀</th><th class="num">胜局掉血</th><th class="num">搜索 P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 7A 战斗（39 能力 · 纯策略）</td><td class="num">74.7%</td><td class="num">89.0%</td><td class="num">75.0%</td><td class="num">60.0%</td><td class="num">22.4</td><td class="num">0.6 ms</td></tr>
+            <tr><td>Stage 7C 战斗 v2（103 能力 · 纯策略）</td><td class="num">73.7% (-1.0%)</td><td class="num">88.0%</td><td class="num">73.0%</td><td class="num">60.0%</td><td class="num"><strong>21.5</strong></td><td class="num">0.6 ms</td></tr>
+            <tr><td>7C 战斗 v2 + 7B 快速搜索（≤25ms）</td><td class="num"><strong>81.3% (+6.7%)</strong></td><td class="num">93.0%</td><td class="num"><strong>83.0%</strong></td><td class="num">68.0%</td><td class="num">20.2</td><td class="num">33.5 ms</td></tr>
+            <tr class="highlight"><td><strong>7C 战斗 v2 + 7B 深度搜索（≤55ms）</strong></td><td class="num"><strong>81.7% (+7.0%)</strong></td><td class="num"><strong>95.0%</strong></td><td class="num">82.0%</td><td class="num">68.0%</td><td class="num"><strong>18.5</strong></td><td class="num">73.4 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p style="margin:0;"><strong>非常有意思的诚实洞察：</strong>在预设成型卡组的 300 场单场对战里，纯策略 <code>7C</code>（73.7%）比 <code>7A</code>（74.7%）微低 <code>-1.0%</code>（置信区间跨零 <code>[-4.3%, +2.0%]</code>），但胜局少掉 0.9 血、且与 <strong>7B 快速搜索叠加直接反超 7A+快速搜索 +2.6%</strong>（<code>78.7% → 81.3%</code>，二幕冲到 83.0%，深度搜索刷新全项目最高记录 <strong>81.7%</strong>）！而在真正残酷的<strong>完整爬塔实盘</strong>里，仅换 <code>7C 战斗 v2</code>（宏观不动）就让二幕过关率从 <code>5% → 11%（2.2×）</code>——因为合成题库给的卡组偏宽裕，而真实爬塔进二幕时卡组紧张、容错极低，此时能否读懂 Boss 状态和省下那几滴血直接决定生死！</p>
+      </div>
+
+      <h3>4. <code>?</code> 问号事件行为审计：彻底治好“502 次全盲点按钮 0”的坍缩病！</h3>
+      <div class="callout ok">
+        <p style="margin:0 0 8px;">我们把 100 局盲测里 AI 碰到的全部 <strong>46 种 <code>?</code> 问号事件</strong> 逐一拉出来做前后对照，看到了堪称教科书级的对比证据：</p>
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Stage 6 盲人宏观（只看按钮序号）：</strong>在 <strong>502 次</strong> 问号事件决策里，AI 竟然 <strong>502/502 次（100.0%！）全点了 <code>[0]</code> 号按钮</strong>（<code>[1]/[2]/[3]</code> 全部为 0 次！）。因为看不见选项语义，按钮位置等价于噪声，PPO 干脆退化成了“无脑点第一个按钮”——比如遇到可重复触发的 <code>TabletOfTruth</code>，它一口气连点了 <strong>70 次</strong> <code>[0] DECIPHER</code> 疯狂掉血！</li>
+          <li><strong>Stage 7C 语义宏观（戴上眼镜后）：</strong>在 551 次事件决策里彻底打破坍缩——<strong><code>[0]</code> 221 次（40.1%）· <code>[1]</code> 292 次（53.0%）· <code>[2]</code> 35 次（6.4%）· <code>[3]</code> 3 次（0.5%）</strong>，不仅学会针对 <code>TabletOfTruth</code> 100% 果断 <code>[1] SMASH</code> 砸碑止损，还在同一个事件里学会<strong>看当前血量/局势动态变通</strong>：<code>ColossalFlower</code>（50% 深入 / 50% 见好就收）、<code>SelfHelpBook</code>（<code>[0]</code> 19 次 / <code>[2]</code> 12 次）、<code>Trial</code>（接受 3 次 / 拒绝 3 次）、<code>FakeMerchant</code>（4 个商品槽位全部会挑）！</li>
+        </ul>
+      </div>
+
+      <h3>5. 双 ONNX 模型包导出与对齐验证（战斗 v2 + 语义宏观）</h3>
+      <div class="code-wrap">
+        <div class="code-head"><span>Stage 7C Dual ONNX Packages · Parity &amp; CPU Latency</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>[Combat v2]      experiments/stage7c_combat_package/model.onnx (1.46 MB · 103 powers · 137 cards)
+                 sha256=e3cb8d32366a | 120/120 Top-3 = 100.0% | max_prob_diff=4.47e-7 | P95 = 0.206 ms
+[Semantic Macro] experiments/stage7c_macro_package/model.onnx  (962 KB  · state=179d · act=156d)
+                 sha256=affe89b535ee |  80/80  Top-1 = 100.0% | max_prob_diff=3.87e-7 | P95 = 0.155 ms</code></pre>
+      </div>
+
+      <hr class="ornament" />
+
+      <h2 id="s7-next"><span class="ch-num">Stage 7 · Roadmap</span>下一步实验：7D（攻克三幕 33 张卡组膨胀墙）</h2>
+      <div class="roadmap-grid">
+        <div class="stage-card" style="grid-column:1 / -1;">
+          <div class="stage-head"><span class="stage-label">7D · Next</span><span class="stage-pill next">后期构筑 &amp; 全游戏扩展</span></div>
+          <h4>精简中后期卡组（压下 33.0 张膨胀）+ 高进阶（A1–A10）与全 5 角色</h4>
+          <p>7C 已经把一幕过关推到 <strong>93%</strong>、二幕过关推到 <strong>29%</strong>，但也一眼暴露了下一道真墙：如今 29 局进三幕却有 <strong>27 局倒在三幕</strong>，因为宏观为了前期稳过一二幕拿了太多牌（均卡组涨到 <strong>33.0 张</strong>！）。7D 将专攻中后期卡组瘦身、主动删打击与锻造核心成长牌，把三幕通关率从 <code>2%</code> 推向稳定两位数，再扩展至进阶 A1–A10 与全部 5 名角色。</p>
         </div>
       </div>
       </div>
@@ -5108,6 +5207,54 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           <li><strong>Turn 3:</strong> Overrode <span class="term" data-term="FranticEscape">Frantic Escape</span> (40% prior, Q=+0.448) → a second <span class="term" data-term="Juggernaut">Juggernaut</span> (<strong>Q=+0.815, +0.367 jump</strong>), pairing with Turn-6 <span class="term" data-term="Impervious">Impervious</span> to kill the Boss before <span class="term" data-term="Sandpit">Sandpit</span> ever hit 0!</li>
         </ul>
       </div>
+
+      <hr class="ornament" />
+
+      <h2 id="en-s7c-intro"><span class="ch-num">Optimization 7C · ? Event Semantics &amp; Boss Power Vocab</span>7C · Giving the AI "Glasses": 103 Powers + <code>?</code> Event Semantics (Act 2 Clear 5.8× to 29%!)</h2>
+      <div class="milestone-ribbon major stage-milestone-banner">
+        <span class="milestone-tag">🏆 Major Milestone</span>
+        <span><strong>Massive Step-Function Breakthrough on Full Runs: Pure 7C (0 search) reached 88% Act 1 / 17% Act 2 (3.4×), and stacked with 7B Search vaulted to 93% Act 1 / 29% Act 2 (5.8×) + 2/100 Full-RL 3-Act Victories!</strong> Simultaneously cured Stage 6's <strong>502/502 (100%) blind Button-0 collapse</strong> across all 46 <code>?</code> events.</span>
+      </div>
+
+      <div class="pitfall-card resolved" style="margin:1rem 0 1.4rem;">
+        <div class="pitfall-head">
+          <h3 class="pitfall-title">7C Attribution Waterfall (Exact Same 100 Locked Blind 3-Act Seeds)</h3>
+          <span class="delta-pill pos">Act 2 Clear: 5% → 11% → 17% → 29% (5.8×)</span>
+        </div>
+        <div class="metric-strip">
+          <div><span class="m-cell-k">Combat Vocab Only (39→103)</span><span class="m-cell-v good">Act 2: 5% → 11%</span><span class="m-cell-sub">Same S6 Macro · <strong>2.2×</strong> real-run Act 2 clear</span></div>
+          <div><span class="m-cell-k">+ Semantic ? Event Macro (Pure)</span><span class="m-cell-v good">A1 88% · A2 17%</span><span class="m-cell-sub"><strong>+12.0%</strong> CI [+4%, +21%] vs 7A · Flr 30.8</span></div>
+          <div><span class="m-cell-k">+ 7B Act-Adaptive Search</span><span class="m-cell-v delta">A1 93% · A2 29% · Vic 2%</span><span class="m-cell-sub"><strong>+24.0%</strong> CI [+15%, +34%] · 48.2 ms P95</span></div>
+        </div>
+        <div class="pitfall-body">
+          <p><strong>Zero Rust Changes + Exact Zero-Loss Net2Wider Transfer:</strong> <code>src/main.rs</code> already emitted <code>event_id / tag / text_key</code> on every event option, which Stage 6 had discarded. Using exact Net2Wider expansion on both Combat (<code>39→103</code> powers, <code>103→137</code> cards, step-0 diff <code>9.54e-7</code>) and Macro (<code>state 147→179</code>, <code>act 80→156</code>, step-0 diff <code>0.00</code>), we preserved 100% of prior skill while unlocking full Act 2/3 &amp; event visibility.</p>
+        </div>
+      </div>
+
+      <h3>1. Full Run · 100 Locked Blind 3-Act Seeds (Clean Step-by-Step Isolation)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Policy (100 Blind 3-Act Seeds)</th><th class="num">Act 1</th><th class="num">Act 2</th><th class="num">3-Act Victory</th><th class="num">Avg Flr</th><th class="num">Deck / Relics</th><th class="num">Deaths (A1/A2/A3)</th><th class="num">Search P95</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 6 Baseline (S4 Combat + S6 Macro)</td><td class="num">70%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.52</td><td class="num">24.7 / 5.9</td><td class="num">30 / 65 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td>Stage 7A Combat + S6 Macro (Pure)</td><td class="num">71%</td><td class="num">5%</td><td class="num">0%</td><td class="num">24.83</td><td class="num">24.8 / 6.0</td><td class="num">29 / 66 / 5</td><td class="num">0.0 ms</td></tr>
+            <tr><td><strong>7C Combat v2 + S6 Macro (Pure · Vocab Only)</strong></td><td class="num">70%</td><td class="num"><strong>11% (2.2×)</strong></td><td class="num">0%</td><td class="num">25.35</td><td class="num">25.0 / 6.1</td><td class="num">30 / 59 / 11</td><td class="num">0.0 ms</td></tr>
+            <tr class="highlight"><td><strong>7C Combat v2 + 7C Semantic Macro (Pure · 0 Search)</strong></td><td class="num"><strong>88% (+17%)</strong></td><td class="num"><strong>17% (3.4×)</strong></td><td class="num">0%</td><td class="num"><strong>30.75</strong></td><td class="num">30.6 / 7.7</td><td class="num">12 / 71 / 17</td><td class="num"><strong>0.0 ms</strong></td></tr>
+            <tr><td>7C Full + 7B Elite+Boss Search</td><td class="num">91%</td><td class="num"><strong>24% (4.8×)</strong></td><td class="num"><strong>1%</strong></td><td class="num">31.77</td><td class="num">30.5 / 8.0</td><td class="num">9 / 67 / 23</td><td class="num">47.8 ms</td></tr>
+            <tr class="highlight"><td><strong>7C Full + 7B Act-Adaptive Search</strong></td><td class="num"><strong>93% (+23%)</strong></td><td class="num"><strong>29% (5.8×)</strong></td><td class="num"><strong>2% (2/100)</strong></td><td class="num"><strong>33.58</strong></td><td class="num">33.0 / 8.3</td><td class="num">7 / 64 / 27</td><td class="num"><strong>48.2 ms</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. Single Combat (300 Fights) &amp; <code>?</code> Event Behavioral Audit</h3>
+      <ul>
+        <li><strong>Single Combat (300 fights):</strong> Pure 7C scored <code>73.7%</code> vs 7A's <code>74.7%</code> (<code>-1.0%</code> within noise, cleaner HP loss <code>21.5</code>), yet paired with <strong>7B Fast Search</strong> jumped to <strong><code>81.3%</code></strong> (Act 2 Hive <code>83.0%</code>, +2.6% over 7A+Fast) and with <strong>7B Deep Search</strong> hit a new project record <strong><code>81.7% (+7.0% CI [+3.3%, +10.7%])</code></strong> (Act 1 <code>95.0%</code>, Win HP Loss <code>18.5</code>).</li>
+        <li><strong><code>?</code> Event Behavioral Audit (46 Events):</strong> Stage 6's blind index encoder clicked Button <code>[0]</code> <strong>502/502 times (100.0%)</strong> — e.g., draining HP by clicking <code>[0] DECIPHER</code> 70 times on <code>TabletOfTruth</code>. Stage 7C broke the collapse completely (<code>[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3</code>), smashing <code>TabletOfTruth</code> 100% and making dynamic state-dependent picks in <code>ColossalFlower</code>, <code>SelfHelpBook</code>, <code>Trial</code>, and <code>FakeMerchant</code>.</li>
+        <li><strong>Dual ONNX Parity:</strong> Combat v2 (<code>1.46 MB</code>, <code>120/120</code> Top-3 match, <strong><code>0.206 ms</code></strong> P95) + Semantic Macro (<code>962 KB</code>, <code>80/80</code> Top-1 match, <strong><code>0.155 ms</code></strong> P95).</li>
+        <li><strong>Next Bottleneck for 7D:</strong> 27 of 29 Act-3 entrants still die in Act 3 with bloated <strong>33.0-card decks</strong> — 7D will directly attack late-game deck slimming, Strike removal, and Smith upgrades!</li>
+      </ul>
       </div>
       </section>
 
@@ -5463,7 +5610,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       zh: {
         docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · Stage 1–2, 4–6 + 7A/7B 已完成 · Stage 3 实机暂缓",
+        topStatus: "Wiki · Stage 1–2, 4–6 + 7A–7C 已完成 · Stage 3 实机暂缓",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -5536,7 +5683,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       en: {
         docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Stages 1–2, 4–6 + 7A/7B Done · Stage 3 Deferred",
+        topStatus: "Wiki · Stages 1–2, 4–6 + 7A–7C Done · Stage 3 Deferred",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",

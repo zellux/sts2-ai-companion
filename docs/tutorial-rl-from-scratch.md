@@ -1,4 +1,4 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–6 + 7A/7B / 7 Total)
+# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Stages 1–2, 4–6 + 7A/7B/7C · Stage 3 Deferred)
 
 > This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
 >
@@ -19,7 +19,7 @@
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Stage 7 · Optimization Lab** | **Active (7A/7B ✓)** | 🏆 **First full-RL 3-Act Victory (7B)** | Split into 4 focused sub-areas (**7A / 7B / 7C / 7D**), each evaluated apples-to-apples on the locked 100 blind 3-Act seeds. | Fix concrete gameplay weaknesses one by one and measure exact Δ gain per optimization (see table below). |
+| **Stage 7 · Optimization Lab** | **Active (7A–7C ✓)** | 🏆 **First full-RL 3-Act Victory (7B) · 29% Act 2 & 2/100 Victories (7C+7B)** | Split into 4 focused sub-areas (**7A / 7B / 7C / 7D**), each evaluated apples-to-apples on the locked 100 blind 3-Act seeds. | Fix concrete gameplay weaknesses one by one and measure exact Δ gain per optimization (see table below). |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until Stage 7's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
 ### Stage 7 Optimization Sub-Areas (7A / 7B / 7C / 7D)
@@ -28,8 +28,8 @@
 | --- | --- | --- | --- | --- |
 | **7A · Multi-Act Combat RL** | **Done ✓** | 🏁 **First 3-Act 60-encounter combat model** | Drill the combat AI across all 38 Act 2 Hive & Act 3 Glory encounters and 4-energy scaling decks without forgetting Act 1. | Single Combat (Act 2 preset deck) **70.0% → 75.0% (+5.0%)**, Act 1 held at **89.0%**; Full Run Act 2 stayed **5%–8%**, exposing deeper deck & vocabulary walls. |
 | **7B · Multi-Turn Lookahead Search** | **Done ✓** | 🏆 **First full-RL 3-Act Victory (`1/100`) & 3× Act 2 clear** | Stop snap-playing on gut instinct — mentally shuffle the draw pile and simulate 2–3 turns ahead on hard turns (`Combat::determinize`). | Single Combat (300 fights) **74.7% → 81.3% (+6.7%; Act 3 +10.0%)**; Full Run (100 runs) **first full-RL 3-Act Victory (1/100 across 2 configs) + tripled Act 2 clear (5% → 15%, +10.0%)** at **52.7 ms** P95 latency. |
-| **7C · `?` Event & Boss Power Semantics** | Active | — | Give the AI "glasses" to actually read `?` event options and Act 2/3 Boss mechanics (`Sandpit`, `FranticEscape`, `CrabRage`, `Reattach`, `WitheringPresence`, etc.). | Directly eliminates the 11 `__UNKNOWN__` mechanism blind spots audited in 7A. |
-| **7D · Late-Game Macro Scaling + A1–A10 & All 5 Characters** | Planned | — | Teach macro RL to actively Smith upgrades, remove Strikes, and draft 4-energy Boss relics + scaling powers, then expand across Ascensions and characters. | Fixes the 0.5-upgrade / 4.3-Strike Act 2 deck weakness. |
+| **7C · `?` Event & Boss Power Semantics** | **Done ✓** | 🏆 **Pure-RL Act 2 clear 3.4× (`5%→17%`), stacked w/ 7B `29%` (5.8×) & `2/100` Victories; cured 100% blind Button-0 event collapse** | Give the AI "glasses" to actually read `?` event options (`event_id` + option hashes + 12 semantic flags) and Act 2/3 Boss mechanics (`103` powers + `137` cards via Net2Wider zero-loss transfer). | Full Run: Pure 7C **`A1 88% / A2 17% (+12% CI [+4%,+21%])`**; stacked w/ 7B Search **`A1 93% / A2 29% (+24% CI [+15%,+34%]) / Vic 2%` (`48.2 ms` P95)**; Single Combat w/ 7B Deep **`81.7%`**. |
+| **7D · Late-Game Macro Scaling + A1–A10 & All 5 Characters** | Planned | — | Fix the newly exposed **33-card Act 3 deck-bloat wall** (27/29 Act 3 entrants die in Act 3), actively Smith upgrades & remove Strikes, then expand to A1–A10 and all 5 characters. | Pushes full-RL 3-Act Victory from `2%` toward reliable double digits. |
 
 ---
 
@@ -339,3 +339,36 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 ## 3. Concrete Override Case Study (`THE_INSATIABLE_BOSS`, seed `72181`)
 - Pure 7A died; 7B Deep Search won on Turn 7 at `72/85 HP` by overriding Turn-1 `Bash+` (`62%`) → `FlameBarrier+` (`6%`), Turn-2 premature potion (`71%`) → `Juggernaut+` (**`2%` prior**), and Turn-3 `FranticEscape` (`40%`, `Q=+0.448`) → a second `Juggernaut+` (`22%`, **`Q=+0.815`**), melting the 321-HP Boss before `Sandpit` ever hit 0.
 - **Why Act 3 jumped +10.0%**: Even while the neural encoder remains blind to 11 Act 2/3 powers, lookahead executes the real Rust rules engine during rollouts and discovers their multi-turn consequences directly. Next up: **7C (`?` Event & Boss Power Vocabulary)** so the neural policy sees them natively at `0.2 ms`!
+
+---
+
+# Stage 7C · `?` Event Semantics + Act 2/3 Boss & Late-Game Power Vocabulary
+
+## 1. Architecture & Exact Zero-Loss Net2Wider Transfer (Zero Rust Changes Needed!)
+- **Combat Protocol v2 ([`contracts/stage7c_combat_protocol.json`](../contracts/stage7c_combat_protocol.json) & [`protocol_7c.py`](../python/sts2_rl/stage7_opt/protocol_7c.py))**: Expanded power vocabulary from `39 → 103` (+64 Act 2/3 Boss & Ironclad late-game powers: `Sandpit`, `CrabRage`, `BackAttackLeft/Right`, `Surrounded`, `Reattach`, `WitheringPresence`, `Adaptable`, `Nemesis`, `Plating`, `Inferno`, `CrimsonMantle`, `Cruelty`, etc.) and card vocabulary from `103 → 137` (+34 Boss/token/colorless cards: `FranticEscape`, `GiantRock`, `Wither`, `Toxic`, `Infection`, etc.).
+  - Exact Net2Wider transfer from Stage 7A (`state_mlp.0.weight`, `enemy_in.0.weight`, `card_emb.weight` copying `__UNKNOWN__` row for new cards) achieved step-0 **`max_logit_diff = 9.54e-7, max_val_diff = 0.00`**.
+  - Fine-tuned 2 seeds (`380K` steps, `dev` winner `seed 0`: `70.0% → 75.0%` multi-act dev with Act 1 held at `88.3%` and Act 3 `+8.7%`).
+- **Semantic `?` Event Macro Encoder (`SemanticThreeActMacroEncoder`)**: Rust `src/main.rs` already emitted `event_id`, `tag`, and `text_key` on every `event_option` — Stage 6 was discarding them and encoding only `index / 4.0`. Stage 7C appends a 32d signed `event_id` hash to `state_vec` (`147 → 179`) and appends `event_id` hash (32d) + `(event_id, tag, text_key)` hash (32d) + 12 explicit semantic flags (`LEAVE/HEAL/BUY/UPGRADE/REMOVE/RELIC/CARD/POTION/FIGHT/CURSE/BIG/SMALL`) to `action_feats` (`80 → 156`).
+  - Exact Net2Wider transfer from Stage 6 Macro achieved step-0 **`max_logit_diff = 0.00, max_val_diff = 5.96e-8`**.
+  - Co-trained with `7C Combat v2 ONNX` (`warmstart s=0` beat `scratch s=1` on dev: `A1 91.7% / A2 18.3% / V 1.7% / Flr 32.43` pure neural, peaking at `A1 96.7% / A2 30.0%`!).
+
+## 2. Benchmarks & Clean Ablation Waterfall ([`experiments/stage7c_semantics/summary.md`](../experiments/stage7c_semantics/summary.md))
+- **Single Combat (300 locked fights)**:
+  - `7A Pure`: `74.7%` (`A1 89% / A2 75% / A3 60%`, HP loss `22.4`)
+  - `7C Pure (103 powers)`: `73.7%` (`-1.0%` within noise, cleaner HP loss `21.5`; `KNOWLEDGE_DEMON_BOSS` jumped `30% → 50%`)
+  - `7C + 7B Fast Search (33.5 ms P95)`: **`81.3%`** (`A2 Hive 83.0%`, `+2.6%` over `7A + Fast Search`!)
+  - `7C + 7B Deep Search (73.4 ms P95)`: **`81.7% (+7.0% CI [+3.3%, +10.7%])`** (`A1 95.0% / A2 82.0% / A3 68.0%`, HP loss **`18.5`**)
+- **Full Run (100 locked blind 3-Act seeds — exact step-by-step isolation)**:
+  - `Stage 6 Baseline (S4 Combat + S6 Macro)`: `A1 70% / A2 5% / Vic 0% / Flr 24.52`
+  - `Stage 7A Combat + S6 Macro (Pure)`: `A1 71% / A2 5% / Vic 0% / Flr 24.83`
+  - **`Stage 7C Combat v2 + S6 Macro (Pure)`** *(isolates 103-power vocab!)*: `A1 70% /` **`A2 11% (2.2×!)`** `/ Vic 0% / Flr 25.35`
+  - **`Stage 7C Combat v2 + 7C Semantic Macro (Pure, 0 ms search!)`**: **`A1 88% (+17%) / A2 17% (3.4×, +12.0% CI [+4%, +21%])`** `/ Vic 0% / Flr 30.75 / Relics 7.7`
+  - **`Stage 7C Full + 7B Elite+Boss Search (47.8 ms P95)`**: **`A1 91% / A2 24% (4.8×) / Vic 1%`** (`S6TST70`) `/ Flr 31.77`
+  - **`Stage 7C Full + 7B Act-Adaptive Search (48.2 ms P95)`**: **`A1 93% / A2 29% (5.8×, +24.0% CI [+15%, +34%]) / Vic 2%`** (`S6TST14`, `S6TST87`) `/ Flr 33.58 / Relics 8.3`
+
+## 3. `?` Event Behavioral Audit & Exposed Stage 7D Bottleneck
+- **Blind Button-0 Collapse Completely Cured**: Across 100 blind runs, Stage 6 clicked Button `[0]` **`502/502` times (`100.0%`)** across all 46 events (including clicking `[0] DECIPHER` 70 times on `TabletOfTruth`). Stage 7C broke the collapse completely (`[0]: 221 / [1]: 292 / [2]: 35 / [3]: 3`), smashing `TabletOfTruth` (`100%`) and making dynamic state-dependent choices in `ColossalFlower`, `SelfHelpBook`, `Trial`, `WelcomeToWongos`, and `FakeMerchant`.
+- **Dual ONNX Export Parity**:
+  - Combat v2 (`experiments/stage7c_combat_package/model.onnx`): `1.46 MB`, `120/120` Top-3 `100.0%`, **`0.206 ms`** CPU P95.
+  - Semantic Macro (`experiments/stage7c_macro_package/model.onnx`): `962 KB`, `80/80` Top-1 `100.0%`, **`0.155 ms`** CPU P95.
+- **Next Bottleneck Exposed for 7D**: With `93%` Act 1 clears and `29%` Act 2 clears, **27 of 29 Act-3 entrants die in Act 3** carrying bloated **`33.0`-card decks**! Stage 7D will directly target late-game deck slimming, Strike removal, Smith upgrades, and Act 3 Boss scaling.
