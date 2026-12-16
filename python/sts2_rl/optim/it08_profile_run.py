@@ -12,8 +12,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import zlib
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,8 @@ ACTS = ("A1", "A2", "A3")
 def _trace_run(eng: Combat, cp, mp, seed: str) -> dict[str, Any]:
     st = eng.run_reset(seed)
     mp.reset_episode()
+    if hasattr(cp, "reset_episode"):
+        cp.reset_episode(zlib.crc32(seed.encode()))
     fights: list[dict[str, Any]] = []
     decisions: list[dict[str, Any]] = []
     act_entry: dict[int, dict[str, Any]] = {}
@@ -63,6 +66,8 @@ def _trace_run(eng: Combat, cp, mp, seed: str) -> dict[str, Any]:
             if not cs.get("actions"):
                 break
             last_cs = cs
+            if hasattr(cp, "set_act"):
+                cp.set_act(act)
             st = eng.run_step(cp.act(cs))
             if st["phase"] != "combat" or st["combat"].get("encounter") != cur["encounter"]:
                 lost = st["phase"] == "game_over"
@@ -109,17 +114,29 @@ def _trace_run(eng: Combat, cp, mp, seed: str) -> dict[str, Any]:
     }
 
 
-def profile(combat_pkg: Path, macro_pkg: Path, n: int, workers: int, prefix: str) -> dict[str, Any]:
+def _worker(args) -> list[dict[str, Any]]:
+    chunk, combat_pkg, macro_pkg, search = args
+    mp = Cycle5OnnxMacroPolicy(macro_pkg)
+    with Combat() as eng:
+        if search:
+            from .it08_search_run import ARMS
+            from ..stage7_opt.infoset_search import InfosetSearchPolicy
+
+            cp = InfosetSearchPolicy(eng, package_dir=combat_pkg, config=ARMS[search], conserve_potions=True, source="run")
+        else:
+            cp = Stage2OnnxCombatPolicy(package_dir=combat_pkg, conserve_potions=True)
+        return [_trace_run(eng, cp, mp, s) for s in chunk]
+
+
+def profile(combat_pkg: Path, macro_pkg: Path, n: int, workers: int, prefix: str, search: str | None = None,
+            runs_out: Path | None = None) -> dict[str, Any]:
+    """One process per worker (threads serialize on the GIL). `search` names an arm in it08_search_run.ARMS."""
     seeds = [f"{prefix}{i}" for i in range(n)]
-
-    def worker(chunk: list[str]):
-        cp = Stage2OnnxCombatPolicy(package_dir=combat_pkg, conserve_potions=True)
-        mp = Cycle5OnnxMacroPolicy(macro_pkg)
-        with Combat() as eng:
-            return [_trace_run(eng, cp, mp, s) for s in chunk]
-
-    with ThreadPoolExecutor(workers) as ex:
-        runs = [r for part in ex.map(worker, [seeds[i::workers] for i in range(workers)]) for r in part]
+    jobs = [(seeds[i::workers], combat_pkg, macro_pkg, search) for i in range(workers) if seeds[i::workers]]
+    with ProcessPoolExecutor(workers) as ex:
+        runs = [r for part in ex.map(_worker, jobs) for r in part]
+    if runs_out is not None:
+        save_json(runs, runs_out)
     return summarize(runs)
 
 
@@ -209,8 +226,10 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--prefix", type=str, default="S7GDEV")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--search", default=None, help="search arm from it08_search_run.ARMS, e.g. search_elite_boss")
+    ap.add_argument("--runs-out", type=Path, default=None, help="also save the raw per-run traces")
     args = ap.parse_args()
-    rep = profile(args.combat_pkg, args.macro_pkg, args.n, args.workers, args.prefix)
+    rep = profile(args.combat_pkg, args.macro_pkg, args.n, args.workers, args.prefix, args.search, args.runs_out)
     import json
 
     print(json.dumps(rep, indent=1, default=str))
