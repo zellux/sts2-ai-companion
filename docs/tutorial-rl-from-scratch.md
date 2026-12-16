@@ -102,7 +102,7 @@ No AI details here, only what happens at the table. All numbers come from the sa
 
 ### Parallel Research Track
 
-The [Transformer Training Log](#transformer-training-log) follows a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the 20% A0 Victory milestone. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
+The [Transformer Training Log](#transformer-training-log) follows the **Terminal Reward** track, which uses a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the 20% A0 Victory milestone. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
 
 ---
 
@@ -559,6 +559,8 @@ Running our new reusable forensic CLI [`python/sts2_rl/stage7_opt/diagnose.py`](
 
 # Iteration 6 · Loop-Proof Campfire Shaping & Hooked Max Energy
 
+7E combat and 7F macro use **Handcrafted Reward Shaping**. See the parallel [Terminal Reward training log](#transformer-training-log).
+
 ## 1. Stage Overview: Training Data × Modeling/Algorithm Tech
 - **Training data**: On-policy rollouts on the 3-Act macro environment (`Neow → Map → Rewards → Campfires → Shops → Boss`, Acts 1–3), with the frozen It-05 Combat v4 ONNX package playing every fight. No offline dataset.
 - **Model**: Same `MacroCandidateActorCritic` as It-05 (`state=264d`, `act=168d`, `state_hidden=224`, `cand_hidden=96`, ~200K params). **No scaling**: It-06 changes only the reward and one bridge bug.
@@ -938,7 +940,7 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 ## Training Data and Architecture
 
-This track follows a single 10,350,914-parameter Transformer across Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
+The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
 ## From One Forward Pass to a Full-Run PPO Update
 
@@ -964,7 +966,7 @@ The positive advantage means the run that sampled Rest turned out much better th
 1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
 2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
 
-Both teachers also used PPO. 7E trained individual fights using the outcome and HP to compute rewards. 7F froze the combat policy and trained macro decisions across full runs with additional rewards for act clears and actions such as campfire choices. The shared Transformer trains both decision types from the outcome of the full run.
+Both tracks use PPO. In **Handcrafted Reward Shaping**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
 
 ## Terminal-reward Transformer v1
 
