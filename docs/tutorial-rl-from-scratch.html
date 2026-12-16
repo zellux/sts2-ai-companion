@@ -1696,7 +1696,7 @@
           </div>
           <div class="milestone-ribbon">
             <span class="milestone-tag">🏁 里程碑</span>
-            <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——在随机与规则脚本均 0% 的双虫战全胜，且每场平均省血 9.3 HP。</span>
+            <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——在随机与规则脚本均 0% 的密林爬虫战全胜，且每场平均省血 9.3 HP。</span>
           </div>
           <div class="journey-cols">
             <div class="journey-box result">
@@ -1867,7 +1867,7 @@
                 <span class="milestone-tag">🏆 重大里程碑</span>
                 <span><strong>纯策略完整爬塔二幕过关 3.4×（5% → 17%），叠加 It-02 搜索飙至 29%（5.8×）+ 2/100 三幕通关！</strong>彻底根治了 Stage 6 进问号房 502/502 次 100% 盲点按钮 0 的坍缩病。</span>
               </div>
-              <p><strong>教它学什么：</strong>战斗词表经 Net2Wider 零损扩充至 <strong>103 种能力 + 137 张卡</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>等全可见）；宏观编码器补齐 <code>?</code> 事件 ID 与选项语义。</p>
+              <p><strong>教它学什么：</strong>战斗词表经 Net2Wider 零损扩充至 <strong>103 种能力 + 137 张卡</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="FranticEscape">狂乱逃离</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>等全可见）；宏观编码器补齐 <code>?</code> 事件 ID 与选项语义。</p>
               <p><strong>实际效果：</strong>纯策略一幕 <strong>71% → 88%</strong>、二幕 <strong>5% → 17%（+12%）</strong>；叠加 It-02 搜索一幕 <strong>93%</strong>、二幕 <strong>29%（+24%）</strong>、三幕通关翻倍至 <strong>2/100</strong>（均层 33.6，单场对战 <strong>81.7%</strong>）。</p>
             </div>
 
@@ -2334,7 +2334,7 @@
       <h2 id="stage1-overview"><span class="ch-num">Stage 1 · Overview</span>阶段一导读：本阶段的训练数据与模型技术</h2>
       <div class="milestone-ribbon stage-milestone-banner">
         <span class="milestone-tag">🏁 里程碑</span>
-        <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——500 场初始卡组盲测全胜（含随机与规则均为 0% 的双虫战），均省血 9.3 HP。</span>
+        <span><strong>首个 100% 胜率纯神经网络战斗策略</strong>——500 场初始卡组盲测全胜（含随机与规则均为 0% 的密林爬虫战），均省血 9.3 HP。</span>
       </div>
       <p>
         在进入代码与公式之前，先回答两个最关键的问题：<strong>Stage 1 训练时的数据究竟是从哪来的？用了哪些模型与强化学习技术？</strong>
@@ -4800,7 +4800,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
                 </div>
                 <div class="term-chip-row">
                   <span class="term term-chip" data-term="Sandpit" tabindex="0">沙坑</span>
-                  <span class="term term-chip" data-term="FranticEscape" tabindex="0">仓皇逃窜</span>
+                  <span class="term term-chip" data-term="FranticEscape" tabindex="0">狂乱逃离</span>
                   <span class="term term-chip" data-term="CrabRage" tabindex="0">蟹之怒</span>
                   <span class="term term-chip" data-term="BackAttack" tabindex="0">后方攻击</span>
                   <span class="term term-chip" data-term="Reattach" tabindex="0">接续</span>
@@ -4943,8 +4943,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         </p>
         <ul style="margin:0; padding-left:18px;">
           <li><strong>第 1 回合：</strong>纯策略直觉想打 <span class="term" data-term="Bash">痛击</span>（概率 62%，Q=-0.187）；It-02 搜索改打 <span class="term" data-term="FlameBarrier">火焰屏障</span>（概率仅 6%，Q=-0.177），既省血又反伤；</li>
-          <li><strong>第 2 回合：</strong>纯策略想急着喝药水（概率 71%，Q=+0.241）；It-02 翻出概率仅 <strong>2%</strong> 的核心能力牌 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 暴涨至 <strong>+0.331</strong>）——单步直觉看不懂慢热能力牌的长期收益，多算 3 步立刻看见滚雪球爆发；</li>
-          <li><strong>第 3 回合：</strong>纯策略被 <span class="term" data-term="FranticEscape">仓皇逃窜</span> 吓住想先花能量拖回合（概率 40%，Q=+0.448）；It-02 推演发现直接拍下第二张 <span class="term" data-term="Juggernaut">势不可挡</span>（Q 飙升至 <strong>+0.815，净赚 +0.367！</strong>）配合第 6 回合 <span class="term" data-term="Impervious">岿然不动</span>，能在 <span class="term" data-term="Sandpit">沙坑</span> 归零前硬生生融化 Boss 拿下胜利！</li>
+          <li><strong>第 2 回合：</strong>纯策略想急着喝药水（概率 71%，Q=+0.241）；It-02 翻出概率仅 <strong>2%</strong> 的核心能力牌 <span class="term" data-term="Juggernaut">势不可当</span>（Q 暴涨至 <strong>+0.331</strong>）——单步直觉看不懂慢热能力牌的长期收益，多算 3 步立刻看见滚雪球爆发；</li>
+          <li><strong>第 3 回合：</strong>纯策略被 <span class="term" data-term="FranticEscape">狂乱逃离</span> 吓住想先花能量拖回合（概率 40%，Q=+0.448）；It-02 推演发现直接拍下第二张 <span class="term" data-term="Juggernaut">势不可当</span>（Q 飙升至 <strong>+0.815，净赚 +0.367！</strong>）配合第 6 回合 <span class="term" data-term="Impervious">岿然不动</span>，能在 <span class="term" data-term="Sandpit">沙坑</span> 归零前硬生生融化 Boss 拿下胜利！</li>
         </ul>
       </div>
 
@@ -4985,7 +4985,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <h3>1. 架构升级细节：我们给模型装上了哪两副“眼镜”？</h3>
       <ul>
-        <li><strong>战斗协议 v2（<code>contracts/stage7c_combat_protocol.json</code>）：</strong>在保留 Stage 2 原有索引 1:1 不变的前提下，向后追加 <strong>64 种二/三幕 Boss 与红卡后期核心状态</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="BackAttack">后方攻击</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>、<span class="term" data-term="Adaptable">适者生存</span>、<span class="term" data-term="Plating">覆甲</span>、<span class="term" data-term="Inferno">狱火</span>、<span class="term" data-term="CrimsonMantle">绯红披风</span>、<span class="term" data-term="Cruelty">残酷</span>等）及 <strong>34 张 Boss/状态/无色牌</strong>（<span class="term" data-term="FranticEscape">仓皇逃窜</span>、<code>GiantRock</code>、<code>Wither</code>、<code>Toxic</code>、<code>Infection</code> 等）。新卡牌的 Embedding 行直接初始化为旧模型学好的 <code>__UNKNOWN__</code> 向量，新增能力列初始化为 <code>0</code>，实现精确零损热启动；双种子微调后 <code>seed 0</code> 在 240 局多幕 <code>dev</code> 上从 <code>70.0%</code> 飙至 <strong><code>75.0%</code></strong>（一幕 88.3% 零遗忘，三幕 +8.7%）。</li>
+        <li><strong>战斗协议 v2（<code>contracts/stage7c_combat_protocol.json</code>）：</strong>在保留 Stage 2 原有索引 1:1 不变的前提下，向后追加 <strong>64 种二/三幕 Boss 与红卡后期核心状态</strong>（<span class="term" data-term="Sandpit">沙坑</span>、<span class="term" data-term="CrabRage">蟹之怒</span>、<span class="term" data-term="BackAttack">后方攻击</span>、<span class="term" data-term="Reattach">接续</span>、<span class="term" data-term="WitheringPresence">凋萎存在</span>、<span class="term" data-term="Adaptable">适者生存</span>、<span class="term" data-term="Plating">覆甲</span>、<span class="term" data-term="Inferno">狱火</span>、<span class="term" data-term="CrimsonMantle">绯红披风</span>、<span class="term" data-term="Cruelty">残酷</span>等）及 <strong>34 张 Boss/状态/无色牌</strong>（<span class="term" data-term="FranticEscape">狂乱逃离</span>、<code>GiantRock</code>、<code>Wither</code>、<code>Toxic</code>、<code>Infection</code> 等）。新卡牌的 Embedding 行直接初始化为旧模型学好的 <code>__UNKNOWN__</code> 向量，新增能力列初始化为 <code>0</code>，实现精确零损热启动；双种子微调后 <code>seed 0</code> 在 240 局多幕 <code>dev</code> 上从 <code>70.0%</code> 飙至 <strong><code>75.0%</code></strong>（一幕 88.3% 零遗忘，三幕 +8.7%）。</li>
         <li><strong>问号事件语义宏观编码器（<code>SemanticThreeActMacroEncoder</code>）：</strong>在宏观 <code>state_vec</code> 尾部追加 32 维有符号 <code>event_id</code> 哈希；在每个 <code>event_option</code> 候选特征尾部追加 32 维事件哈希 + 32 维 <code>(event_id, tag, text_key)</code> 选项哈希 + <strong>12 维可解释语义开关</strong>（<code>离开 / 回血 / 购买 / 升级 / 删牌 / 遗物 / 卡牌 / 药水 / 战斗 / 诅咒献祭 / 大 / 小</code>）。用 Net2Wider 从 Stage 6 宏观热启动并与 It-03 战斗 ONNX 联合训练（完胜从零训练），60 局 3-Act <code>dev</code> 纯策略即达 <code>一幕 91.7% / 二幕 18.3% / 通关 1.7% / 均层 32.43</code>（单轮峰值甚至触及一幕 96.7% / 二幕 30.0%）。</li>
       </ul>
 
@@ -5179,7 +5179,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
           </div>
           <div>
             <span class="m-cell-k">营火锻造 Top 牌（告别升防御！）</span>
-            <span class="m-cell-v delta">惊雷 / 痛击 / 愤怒</span>
+            <span class="m-cell-v delta">闪电霹雳 / 痛击 / 愤怒</span>
             <span class="m-cell-sub">It-04 #1 是 <code>Defend(58次)</code> → It-05 <strong>0 次基础防御</strong></span>
           </div>
         </div>
@@ -5352,7 +5352,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       </div>
       <ul>
         <li>进 Boss 时血量 ≥ 80% 胜率 60%，60–80% 只有 29%。</li>
-        <li>29 次锻造基础打击，<strong>每次都有更好的选择</strong>（痛击、雷霆一击、双重打击……）。</li>
+        <li>29 次锻造基础打击，<strong>每次都有更好的选择</strong>（痛击、闪电霹雳、双重打击……）。</li>
         <li>引擎事实：A0 下一幕的古神会回满血，三幕 Boss 后游戏结束，<strong>所以 Boss 战剩多少血毫无价值</strong>。</li>
         <li><strong>被否定的假设：</strong>输的局在小怪房多喝了 3 倍药水，但只改喝药规则时，进 Boss 的药水数几乎不变（2.14 → 2.21），二幕变化都在噪声内。药水少是卡组弱、频繁遇险的<strong>结果</strong>，不是原因。</li>
       </ul>
@@ -7131,31 +7131,31 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
     // ==================== 7. BILINGUAL 44-TERM HOVER GLOSSARY ====================
     const GLOSSARY = {
       "Shrink": { type: "game",
-        zh: { cat: "STS2 机制", title: "Shrink（缩小）", desc: "Shrinker Beetle 施加的负面状态，使玩家所有攻击牌伤害大幅降低（约 −30%）。", tactic: "战术要点：拖越久越刮痧，常需卖血优先集火击杀 Shrinker Beetle。" },
+        zh: { cat: "STS2 机制", title: "缩小（Shrink）", desc: "Shrinker Beetle 施加的负面状态，使玩家所有攻击牌伤害大幅降低（约 −30%）。", tactic: "战术要点：拖越久越刮痧，常需卖血优先集火击杀 Shrinker Beetle。" },
         en: { cat: "STS2 Mechanic", title: "Shrink", desc: "Debuff applied by Shrinker Beetle that reduces player attack damage by ~30%.", tactic: "Tactic: Burst down Shrinker Beetle early rather than stalling under Shrink." } },
       "Slippery": { type: "game",
-        zh: { cat: "STS2 机制", title: "Slippery（滑溜）", desc: "Inklet 等敌人持有的防护 Buff：下一次受到的攻击伤害被强制封顶为 1 点，随后消耗层数。", tactic: "战术要点：先用 1 费 Strike 破盾，千万别把高伤 Bash 直接砸在滑溜上。" },
+        zh: { cat: "STS2 机制", title: "滑溜（Slippery）", desc: "Inklet 等敌人持有的防护 Buff：下一次受到的攻击伤害被强制封顶为 1 点，随后消耗层数。", tactic: "战术要点：先用 1 费 Strike 破盾，千万别把高伤 Bash 直接砸在滑溜上。" },
         en: { cat: "STS2 Mechanic", title: "Slippery", desc: "Defensive buff (e.g. Inklet) capping the next incoming attack hit to 1 damage before expiring.", tactic: "Tactic: Break Slippery with a cheap Strike before landing heavy hits like Bash." } },
       "Constrict": { type: "game",
-        zh: { cat: "STS2 机制", title: "Constrict（缠绕）", desc: "回合结束时对玩家造成等同于层数的伤害（可被当前格挡抵消）。", tactic: "战术要点：算本回合净入伤时必须把 Constrict 计入。" },
+        zh: { cat: "STS2 机制", title: "紧缠（Constrict）", desc: "回合结束时对玩家造成等同于层数的伤害（可被当前格挡抵消）。", tactic: "战术要点：算本回合净入伤时必须把 Constrict 计入。" },
         en: { cat: "STS2 Mechanic", title: "Constrict", desc: "Deals end-of-turn damage to the player equal to its stack count (blockable).", tactic: "Tactic: Add Constrict stacks into incoming damage when calculating needed Block." } },
       "Artifact": { type: "game",
-        zh: { cat: "STS2 机制", title: "Artifact（人工制品）", desc: "抵消下一次施加到该目标身上的负面效果（如易伤、虚弱），并消耗 1 层。", tactic: "战术要点：目标有 Artifact 时，Bash 的易伤会被抵消。" },
+        zh: { cat: "STS2 机制", title: "人工制品（Artifact）", desc: "抵消下一次施加到该目标身上的负面效果（如易伤、虚弱），并消耗 1 层。", tactic: "战术要点：目标有 Artifact 时，Bash 的易伤会被抵消。" },
         en: { cat: "STS2 Mechanic", title: "Artifact", desc: "Negates the next debuff (such as Vulnerable or Weak) applied to the creature.", tactic: "Tactic: Bash's Vulnerable gets blocked by Artifact; our encoder zeroes applies_vulnerable." } },
       "Vulnerable": { type: "game",
-        zh: { cat: "STS2 机制", title: "Vulnerable（易伤）", desc: "目标受到的攻击伤害提高 50%（配遗物 Paper Phrog 提高至 75%）。", tactic: "战术要点：同回合应先挂易伤再倾泻高伤攻击。" },
+        zh: { cat: "STS2 机制", title: "易伤（Vulnerable）", desc: "目标受到的攻击伤害提高 50%（配遗物 Paper Phrog 提高至 75%）。", tactic: "战术要点：同回合应先挂易伤再倾泻高伤攻击。" },
         en: { cat: "STS2 Mechanic", title: "Vulnerable", desc: "Target takes +50% more attack damage (+75% with Paper Phrog).", tactic: "Tactic: Sequence Bash/Taunt before heavy attacks in the same turn." } },
       "Weak": { type: "game",
-        zh: { cat: "STS2 机制", title: "Weak（虚弱）", desc: "目标造成的攻击伤害降低 25%（向下取整）。", tactic: "战术要点：面对多段攻击 Boss 时能省下大量血量。" },
+        zh: { cat: "STS2 机制", title: "虚弱（Weak）", desc: "目标造成的攻击伤害降低 25%（向下取整）。", tactic: "战术要点：面对多段攻击 Boss 时能省下大量血量。" },
         en: { cat: "STS2 Mechanic", title: "Weak", desc: "Reduces attack damage dealt by 25% (rounded down).", tactic: "Tactic: High defensive value against multi-hit Elites and Bosses." } },
       "Frail": { type: "game",
-        zh: { cat: "STS2 机制", title: "Frail（脆弱）", desc: "玩家从卡牌获得的格挡降低 25%（基础防御 5 → 3）。", tactic: "战术要点：脆弱时盲目打基础防御效率极低。" },
+        zh: { cat: "STS2 机制", title: "脆弱（Frail）", desc: "玩家从卡牌获得的格挡降低 25%（基础防御 5 → 3）。", tactic: "战术要点：脆弱时盲目打基础防御效率极低。" },
         en: { cat: "STS2 Mechanic", title: "Frail", desc: "Reduces Block gained from cards by 25% (basic Defend drops 5 → 3).", tactic: "Tactic: Prefer offense or relic block over basic Defends while Frail." } },
       "Tangled": { type: "game",
         zh: { cat: "STS2 机制", title: "缠结（Tangled）", desc: "STS2 负面状态，使手牌中攻击牌的能量消耗临时 +1（常由藤蔓蹒跚者施加）。", tactic: "战术要点：引擎实时更新 energy_cost，模型无需硬背规则。" },
         en: { cat: "STS2 Mechanic", title: "Tangled", desc: "STS2 debuff that temporarily increases the energy cost of Attacks in hand by +1.", tactic: "Tactic: Handled automatically via live engine energy_cost." } },
       "Minion": { type: "game",
-        zh: { cat: "STS2 机制", title: "Minion / Illusion（召唤物）", desc: "Fogmog 等怪物召唤出的随从；击杀本体后随从会直接逃离结束战斗。", tactic: "战术要点：显式编码 Minion/Illusion 帮助模型集火本体。" },
+        zh: { cat: "STS2 机制", title: "爪牙 / 幻象（Minion / Illusion）", desc: "Fogmog 等怪物召唤出的随从；击杀本体后随从会直接逃离结束战斗。", tactic: "战术要点：显式编码 Minion/Illusion 帮助模型集火本体。" },
         en: { cat: "STS2 Mechanic", title: "Minion / Illusion", desc: "Summoned adds (e.g. Fogmog) that flee once the main summoner dies.", tactic: "Tactic: Encoding Minion/Illusion lets the agent focus-fire the true boss." } },
       "Status::Decision": { type: "game",
         zh: { cat: "STS2 机制", title: "选牌弹窗（Decision / Choice）", desc: "Armaments、TrueGrit、LiquidMemories 等触发的战斗内选牌界面。", tactic: "工程处理：拆成单步 choose_pick / choose_done，共用 64 槽打分头。" },
@@ -7164,31 +7164,31 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "引擎机制", title: "实时卡牌预览（card_preview）", desc: "调用游戏内核实时计算悬停目标时的动态伤害、格挡、抽牌与自伤。", tactic: "工程价值：自动覆盖全身撞击、纸蛙易伤等 85 张牌，告别手写卡表。" },
         en: { cat: "Engine API", title: "Live Card Preview (card_preview)", desc: "Queries the engine's exact hover-preview numbers (damage, block, draw, energy, hp_loss) for a specific target.", tactic: "Engineering: Covers all 85 Ironclad cards dynamically with zero hardcoded stat tables." } },
       "BurningBlood": { type: "game",
-        zh: { cat: "遗物", title: "Burning Blood（燃烧之血）", desc: "铁甲战士初始遗物：每场战斗胜利后回复 6 点生命。", tactic: "战术要点：战损 ≤ 6 血等于无伤，开局常值得卖 4 血抢节奏。" },
+        zh: { cat: "遗物", title: "燃烧之血（Burning Blood）", desc: "铁甲战士初始遗物：每场战斗胜利后回复 6 点生命。", tactic: "战术要点：战损 ≤ 6 血等于无伤，开局常值得卖 4 血抢节奏。" },
         en: { cat: "Relic", title: "Burning Blood", desc: "Ironclad starter relic: heals 6 HP at the end of every victorious combat.", tactic: "Tactic: Taking ≤6 damage is effectively free, encouraging aggressive Turn-1 tempo." } },
       "PaperPhrog": { type: "game",
-        zh: { cat: "遗物", title: "Paper Phrog（纸蛙）", desc: "铁甲战士罕见遗物：敌人易伤时承受攻击伤害从 +50% 升至 +75%。", tactic: "战术要点：配 Taunt+/Bash 可让 GiantRock+ 单发打 42 血！" },
+        zh: { cat: "遗物", title: "纸蛙（Paper Phrog）", desc: "铁甲战士罕见遗物：敌人易伤时承受攻击伤害从 +50% 升至 +75%。", tactic: "战术要点：配 Taunt+/Bash 可让 GiantRock+ 单发打 42 血！" },
         en: { cat: "Relic", title: "Paper Phrog", desc: "Uncommon Ironclad relic: Vulnerable enemies take +75% attack damage instead of +50%.", tactic: "Tactic: Amplifies GiantRock+ to 42 single-hit damage on Vulnerable Bosses." } },
       "HornCleat": { type: "game",
-        zh: { cat: "遗物", title: "Horn Cleat（船角钉）", desc: "罕见遗物：第 2 回合开始时自动获得 14 点格挡。", tactic: "战术要点：第 2 回合可安心全费开能力牌或爆发输出。" },
+        zh: { cat: "遗物", title: "船夹板（Horn Cleat）", desc: "罕见遗物：第 2 回合开始时自动获得 14 点格挡。", tactic: "战术要点：第 2 回合可安心全费开能力牌或爆发输出。" },
         en: { cat: "Relic", title: "Horn Cleat", desc: "Uncommon relic: automatically grants 14 Block at the start of Turn 2.", tactic: "Tactic: Frees all Turn-2 energy for Powers (like Inferno+) or kills." } },
       "PrimalForce+": { type: "game",
         zh: { cat: "卡牌", title: "原始力量+（Primal Force+）", desc: "STS2 铁甲战士稀有技能（0 费）：将手牌所有攻击牌转化为 24 伤的巨石+。", tactic: "实盘高光：Stage 2 PPO 自己学出第 1 回合 3 连巨石秒杀同族小队随从。" },
         en: { cat: "Card", title: "Primal Force+", desc: "0-cost upgraded Rare Ironclad Skill: transforms all Attacks in hand into 24-dmg GiantRock+.", tactic: "Replay highlight: Stage 2 PPO discovered Turn-1 3× GiantRock+ burst on its own." } },
       "GiantRock+": { type: "game",
-        zh: { cat: "卡牌", title: "Giant Rock+（巨石+）", desc: "由 Primal Force+ 变出的 1 费强力攻击牌，基础 24 点伤害。", tactic: "实盘高光：LiquidMemories 捞回 0 费白嫖的绝佳目标。" },
+        zh: { cat: "卡牌", title: "巨石+（Giant Rock+）", desc: "由 Primal Force+ 变出的 1 费强力攻击牌，基础 24 点伤害。", tactic: "实盘高光：LiquidMemories 捞回 0 费白嫖的绝佳目标。" },
         en: { cat: "Card", title: "Giant Rock+", desc: "1-cost 24-damage Attack created by Primal Force+.", tactic: "Replay highlight: Prime target to fetch back for 0 cost via Liquid Memories." } },
       "LiquidMemories": { type: "game",
-        zh: { cat: "药水", title: "Liquid Memories（液态记忆）", desc: "稀有药水：从弃牌堆选 1 张牌放回手牌，且本回合费用变为 0。", tactic: "战术要点：弃牌堆为空时喝等于白白浪费！" },
+        zh: { cat: "药水", title: "液态记忆（Liquid Memories）", desc: "稀有药水：从弃牌堆选 1 张牌放回手牌，且本回合费用变为 0。", tactic: "战术要点：弃牌堆为空时喝等于白白浪费！" },
         en: { cat: "Potion", title: "Liquid Memories", desc: "Rare potion: choose a card from your discard pile and return it to hand costing 0 this turn.", tactic: "Tactic: Useless if discard is empty — spend energy first, then fetch your strongest attack." } },
       "FirePotion": { type: "game",
-        zh: { cat: "药水", title: "Fire Potion（火焰药水）", desc: "普通药水：对单个敌人直接造成 20 点伤害。", tactic: "战术要点：精英/Boss 战抢杀关键小弟利器。" },
+        zh: { cat: "药水", title: "火焰药水（Fire Potion）", desc: "普通药水：对单个敌人直接造成 20 点伤害。", tactic: "战术要点：精英/Boss 战抢杀关键小弟利器。" },
         en: { cat: "Potion", title: "Fire Potion", desc: "Common potion: deals 20 direct damage to a target enemy.", tactic: "Tactic: Great for securing early kills on dangerous Elite/Boss adds." } },
       "Armaments": { type: "game",
-        zh: { cat: "卡牌", title: "Armaments（武装）", desc: "1 费技能：获得 5 点格挡并弹出选牌升级 1 张手牌。", tactic: "实盘高光：PPO 精准选了 StoneArmor 升级而非基础打击。" },
+        zh: { cat: "卡牌", title: "武装（Armaments）", desc: "1 费技能：获得 5 点格挡并弹出选牌升级 1 张手牌。", tactic: "实盘高光：PPO 精准选了 StoneArmor 升级而非基础打击。" },
         en: { cat: "Card", title: "Armaments", desc: "1-cost Skill: gains 5 Block and opens a choice prompt to upgrade a card in hand for combat.", tactic: "Replay highlight: PPO upgraded StoneArmor instead of a basic Strike." } },
       "StoneArmor": { type: "game",
-        zh: { cat: "卡牌", title: "石制护甲（Stone Armor）", desc: "铁甲战士能力牌（1 费）：获得 4 层覆甲（升级后 6 层），提供持续护甲防御。" },
+        zh: { cat: "卡牌", title: "岩石铠甲（Stone Armor）", desc: "铁甲战士能力牌（1 费）：获得 4 层覆甲（升级后 6 层），提供持续护甲防御。" },
         en: { cat: "Card", title: "Stone Armor", desc: "1-cost Ironclad Power granting 4 Plating (6 upgraded) for recurring end-of-turn Block." } },
       "StrikeIronclad": { type: "game",
         zh: { cat: "卡牌", title: "打击（Strike）", desc: "铁甲战士初始 1 费攻击牌，造成 6 点基础伤害（升级后 9 点）。", tactic: "战术要点：中后期效率最低，是商店优先删除的目标。" },
@@ -7227,10 +7227,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "卡牌", title: "火焰屏障（Flame Barrier）", desc: "2 费罕见技能牌：获得 12 点格挡（升级后 16），本回合每被敌人攻击一次反弹 4 点伤害（升级后 6）。", tactic: "战术要点：面对多段攻击或高频 Boss（如无厌沙虫）兼具高额格挡与反伤爆发。" },
         en: { cat: "Card", title: "Flame Barrier", desc: "2-cost Uncommon Skill: gain 12 Block (16 upgraded); deal 4 (6) damage back whenever attacked this turn.", tactic: "Tactic: Huge defensive + counter-damage value against multi-hit enemies and Act 2 Bosses." } },
       "Anger": { type: "game",
-        zh: { cat: "卡牌", title: "Anger（愤怒）", desc: "0 费普通攻击牌：造成 6 点伤害（升级后 8 点），并把一张复制品加入弃牌堆。", tactic: "前期白嫖伤害，但复制会稀释牌组；迭代 8 的干预实验发现中后期移除全部 Anger 反而让幕 2 Boss 胜率掉约 6%。" },
+        zh: { cat: "卡牌", title: "愤怒（Anger）", desc: "0 费普通攻击牌：造成 6 点伤害（升级后 8 点），并把一张复制品加入弃牌堆。", tactic: "前期白嫖伤害，但复制会稀释牌组；迭代 8 的干预实验发现中后期移除全部 Anger 反而让幕 2 Boss 胜率掉约 6%。" },
         en: { cat: "Card", title: "Anger", desc: "0-cost Common Attack: deal 6 damage (8 upgraded) and add a copy of it to your discard pile.", tactic: "Free early damage, but the copies dilute the deck; It-08 interventions found removing all Anger lowered the Act 2 Boss win rate by about 6%." } },
       "Barricade": { type: "game",
-        zh: { cat: "卡牌", title: "Barricade（壁垒）", desc: "3 费稀有能力牌（升级后 2 费）：你的格挡不会在回合开始时消失。", tactic: "需要大量格挡牌配合才有价值；迭代 8 的测试中直接塞进牌组对幕 2 Boss 反而是负收益。" },
+        zh: { cat: "卡牌", title: "壁垒（Barricade）", desc: "3 费稀有能力牌（升级后 2 费）：你的格挡不会在回合开始时消失。", tactic: "需要大量格挡牌配合才有价值；迭代 8 的测试中直接塞进牌组对幕 2 Boss 反而是负收益。" },
         en: { cat: "Card", title: "Barricade", desc: "3-cost Rare Power (2 upgraded): your Block is not removed at the start of your turn.", tactic: "Only pays off with heavy Block support; in It-08 tests adding it to the deck hurt Act 2 Boss win rate." } },
       "Breakthrough": { type: "game",
         zh: { cat: "卡牌", title: "突破（Breakthrough）", desc: "1 费普通攻击牌：失去 1 点生命，然后对所有敌人造成 9 点伤害（升级后 13 点）。", tactic: "性价比很高的群攻，对多敌人走廊战尤其好用。" },
@@ -7242,19 +7242,19 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "卡牌", title: "与我一战！（Fight Me!）", desc: "2 费罕见攻击牌：造成 5 点伤害两次（升级后 6 点），自己获得 3 点力量（升级后 4 点），目标获得 1 点力量。", tactic: "伤害 + 永久力量的组合，代价是敌人也变强一点，适合能快速收尾的战斗。" },
         en: { cat: "Card", title: "Fight Me!", desc: "2-cost Uncommon Attack: deal 5 damage twice (6 upgraded), gain 3 Strength (4 upgraded); the target gains 1 Strength.", tactic: "Damage plus permanent Strength, at the cost of buffing the enemy a little; best when you can finish the fight quickly." } },
       "Thunderclap": { type: "game",
-        zh: { cat: "卡牌", title: "Thunderclap（雷霆一击）", desc: "1 费普通攻击牌：对所有敌人造成 4 点伤害（升级后 7 点）并施加 1 层易伤。", tactic: "低费群体易伤，给后续攻击放大伤害。" },
+        zh: { cat: "卡牌", title: "闪电霹雳（Thunderclap）", desc: "1 费普通攻击牌：对所有敌人造成 4 点伤害（升级后 7 点）并施加 1 层易伤。", tactic: "低费群体易伤，给后续攻击放大伤害。" },
         en: { cat: "Card", title: "Thunderclap", desc: "1-cost Common Attack: deal 4 damage (7 upgraded) and apply 1 Vulnerable to ALL enemies.", tactic: "Cheap area Vulnerable that amplifies every follow-up attack." } },
       "TwinStrike": { type: "game",
-        zh: { cat: "卡牌", title: "Twin Strike（双重打击）", desc: "1 费普通攻击牌（打击类）：造成 5 点伤害两次（升级后 7 点）。", tactic: "多段伤害，吃力量加成翻倍。" },
+        zh: { cat: "卡牌", title: "双重打击（Twin Strike）", desc: "1 费普通攻击牌（打击类）：造成 5 点伤害两次（升级后 7 点）。", tactic: "多段伤害，吃力量加成翻倍。" },
         en: { cat: "Card", title: "Twin Strike", desc: "1-cost Common Attack (Strike): deal 5 damage twice (7 upgraded).", tactic: "Two hits, so Strength bonuses count twice." } },
       "Uppercut": { type: "game",
-        zh: { cat: "卡牌", title: "Uppercut（上勾拳）", desc: "2 费罕见攻击牌：造成 13 点伤害，并施加 1 层虚弱和 1 层易伤（升级后各 2 层）。", tactic: "一张牌同时削弱敌人攻击、放大自己伤害。" },
+        zh: { cat: "卡牌", title: "上勾拳（Uppercut）", desc: "2 费罕见攻击牌：造成 13 点伤害，并施加 1 层虚弱和 1 层易伤（升级后各 2 层）。", tactic: "一张牌同时削弱敌人攻击、放大自己伤害。" },
         en: { cat: "Card", title: "Uppercut", desc: "2-cost Uncommon Attack: deal 13 damage, then apply 1 Weak and 1 Vulnerable (2 each upgraded).", tactic: "One card both softens the enemy's attacks and amplifies yours." } },
       "Juggernaut": { type: "game",
-        zh: { cat: "卡牌", title: "势不可挡（Juggernaut）", desc: "2 费稀有能力牌：每当你获得格挡时，对随机一名敌人造成 5 点伤害（升级后 7 点）。", tactic: "战术要点：单步策略容易低估其慢热价值，但叠加两张后配合格挡牌能几回合融化 300+ 血 Boss！" },
+        zh: { cat: "卡牌", title: "势不可当（Juggernaut）", desc: "2 费稀有能力牌：每当你获得格挡时，对随机一名敌人造成 5 点伤害（升级后 7 点）。", tactic: "战术要点：单步策略容易低估其慢热价值，但叠加两张后配合格挡牌能几回合融化 300+ 血 Boss！" },
         en: { cat: "Card", title: "Juggernaut", desc: "2-cost Rare Power: whenever you gain Block, deal 5 (7 upgraded) damage to a random enemy.", tactic: "Tactic: Single-step policies undervalue slow setup turns, while multi-turn search spots double-Juggernaut kills." } },
       "Impervious": { type: "game",
-        zh: { cat: "卡牌", title: "岿然不动（Impervious）", desc: "2 费稀有技能牌（消耗）：立刻获得 30 点格挡（升级后 40 点）。", tactic: "战术要点：铁甲战士最硬的一次性救命大盾，配合势不可挡还能同步触发高伤。" },
+        zh: { cat: "卡牌", title: "岿然不动（Impervious）", desc: "2 费稀有技能牌（消耗）：立刻获得 30 点格挡（升级后 40 点）。", tactic: "战术要点：铁甲战士最硬的一次性救命大盾，配合势不可当还能同步触发高伤。" },
         en: { cat: "Card", title: "Impervious", desc: "2-cost Rare Skill (Exhaust): gain 30 Block (40 upgraded).", tactic: "Tactic: Ironclad's premier emergency burst-block card." } },
       "Akabeko": { type: "game",
         zh: { cat: "遗物", title: "赤牛（Akabeko）", desc: "普通遗物：每场战斗打出的第一张攻击牌额外造成 8 点伤害。", tactic: "战术要点：配多段攻击（如旋风斩）可将每段都放大 +8 伤！" },
@@ -7278,7 +7278,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "第一幕 Boss", title: "仪式兽（Ceremonial Beast）", desc: "第一幕密林的三大 Boss 之一，高血量与持续压迫考验攻防转换。" },
         en: { cat: "Act 1 Boss", title: "Ceremonial Beast", desc: "One of Act 1 Overgrowth's three Boss encounters, testing sustained block and damage pacing." } },
       "THE_INSATIABLE_BOSS": { type: "game",
-        zh: { cat: "二幕 Boss", title: "无厌沙虫（The Insatiable）", desc: "第二幕巢穴 Boss（320+ 血）：通过「液化地面」施加沙坑倒计时并洗入 6 张仓皇逃窜，倒计时归零直接秒杀。" },
+        zh: { cat: "二幕 Boss", title: "无厌沙虫（The Insatiable）", desc: "第二幕巢穴 Boss（320+ 血）：通过「液化地面」施加沙坑倒计时并洗入 6 张狂乱逃离，倒计时归零直接秒杀。" },
         en: { cat: "Act 2 Boss", title: "The Insatiable", desc: "Act 2 Hive Boss (320+ HP): applies Sandpit countdown and shuffles 6 Frantic Escapes; hitting 0 force-kills." } },
       "KAISER_CRAB_BOSS": { type: "game",
         zh: { cat: "二幕 Boss", title: "帝皇蟹（Kaiser Crab）", desc: "第二幕巢穴双钳 Boss（左右钳合计 400+ 血）：带后方攻击与蟹之怒，先杀一只另一只会立刻大幅叠力量与 99 格挡。" },
@@ -7302,8 +7302,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "一幕敌人", title: "方柱构装体（Cubex Construct）", desc: "第一幕密林普通怪：周期蓄力后爆发高伤，需提前规划护甲或抢杀。" },
         en: { cat: "Act 1 Enemy", title: "Cubex Construct", desc: "Act 1 Overgrowth enemy that cycles charge-up turns into heavy bursts." } },
       "BOWLBUGS_NORMAL": { type: "game",
-        zh: { cat: "二幕敌人", title: "卷心虫（Bowlbugs）", desc: "第二幕巢穴多怪普通遭遇：高频率联合攻击，是 Stage 6 进二幕后最常阵亡的拦截点之一。" },
-        en: { cat: "Act 2 Enemy", title: "Bowlbugs", desc: "Multi-enemy Act 2 Hive hallway fight that punishes under-upgraded Act 1 decks." } },
+        zh: { cat: "二幕敌人", title: "盛碗虫群（Bowlbug Swarm）", desc: "第二幕巢穴多怪普通遭遇：高频率联合攻击，是 Stage 6 进二幕后最常阵亡的拦截点之一。" },
+        en: { cat: "Act 2 Enemy", title: "Bowlbug Swarm", desc: "Multi-enemy Act 2 Hive hallway fight that punishes under-upgraded Act 1 decks." } },
       "ENTOMANCER_ELITE": { type: "game",
         zh: { cat: "二幕精英", title: "蜂群术士（Entomancer）", desc: "第二幕巢穴精英战，高伤害与召唤压迫极大。" },
         en: { cat: "Act 2 Elite", title: "Entomancer", desc: "Act 2 Hive Elite encounter with heavy scaling and swarm pressure." } },
@@ -7314,10 +7314,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "一幕精英", title: "旧日雕像（Bygone Effigy）", desc: "第一幕密林精英怪，拥有强力蓄力攻击，适合留药或爆发速杀。" },
         en: { cat: "Act 1 Elite", title: "Bygone Effigy", desc: "Act 1 Overgrowth Elite encounter with heavy strikes rewarding burst damage." } },
       "Sandpit": { type: "game",
-        zh: { cat: "二幕 Boss 机制", title: "沙坑（Sandpit）", desc: "二幕巢穴 Boss「无厌沙虫」通过「液化地面」施加的专属倒计时：每到敌方回合开始就 −1；归零时无视一切保命效果直接强制斩杀玩家！", tactic: "战术要点：必须打出洗进牌库的「仓皇逃窜」把倒计时 +1，或在归零前击杀无厌沙虫。" },
+        zh: { cat: "二幕 Boss 机制", title: "沙坑（Sandpit）", desc: "二幕巢穴 Boss「无厌沙虫」通过「液化地面」施加的专属倒计时：每到敌方回合开始就 −1；归零时无视一切保命效果直接强制斩杀玩家！", tactic: "战术要点：必须打出洗进牌库的「狂乱逃离」把倒计时 +1，或在归零前击杀无厌沙虫。" },
         en: { cat: "Act 2 Boss Mechanic", title: "Sandpit", desc: "The Insatiable's countdown buff: ticks down by 1 every enemy turn; at 0 it force-kills the player (bypassing death prevention).", tactic: "Tactic: Play Frantic Escape to raise the counter by +1, or burst the Boss before countdown hits 0." } },
       "FranticEscape": { type: "game",
-        zh: { cat: "Boss 状态牌", title: "仓皇逃窜（Frantic Escape）", desc: "「无厌沙虫」洗进牌库的 6 张状态牌（初始 1 费）：打出后让「沙坑」倒计时 +1，同时本场战斗中每打一次费用再 +1。", tactic: "战术要点：普通状态牌往往不打，但这张不打会直接暴毙——AI 若不认识它就会误判为废牌！" },
+        zh: { cat: "Boss 状态牌", title: "狂乱逃离（Frantic Escape）", desc: "「无厌沙虫」洗进牌库的 6 张状态牌（初始 1 费）：打出后让「沙坑」倒计时 +1，同时本场战斗中每打一次费用再 +1。", tactic: "战术要点：普通状态牌往往不打，但这张不打会直接暴毙——AI 若不认识它就会误判为废牌！" },
         en: { cat: "Boss Status Card", title: "Frantic Escape", desc: "Status card (starts at 1 cost, +1 cost each play) shuffled in by The Insatiable; playing it raises Sandpit's countdown by +1.", tactic: "Tactic: Unlike normal status cards, skipping Frantic Escape means instant death when Sandpit hits 0." } },
       "CrabRage": { type: "game",
         zh: { cat: "二幕 Boss 机制", title: "蟹之怒（Crab Rage）", desc: "二幕 Boss「帝皇蟹」左右双钳共同持有的机制：任一蟹钳被击杀时，存活的另一只立刻获得 +6 力量与 99 点格挡！", tactic: "战术要点：切忌只盯着一只钳子盲目击杀后毫无防备；要留足爆发或控双钳血线。" },
@@ -7335,7 +7335,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "三幕 Boss 机制", title: "适者生存（Adaptable）", desc: "三幕 Boss「实验体（Test Subject）」的三阶段复活机制：前两次被击杀时会进入不可选中的复活态并切入更强形态（终态失去适者生存并获得宿敌）。", tactic: "战术要点：打死第一条命别把药水和一次性爆发交空，后面还有两条更猛的命！" },
         en: { cat: "Act 3 Boss Mechanic", title: "Adaptable", desc: "Test Subject's 3-form revive: dying triggers an untargetable respawn into its next stronger form (final form replaces Adaptable with Nemesis).", tactic: "Tactic: Pace potions and Exhaust bursts across all three phases instead of blowing everything on Form 1." } },
       "Plating": { type: "game",
-        zh: { cat: "通用状态", title: "覆甲（Plating）", desc: "回合结束时获得等同于层数的格挡，下一回合开始时层数 −1。铁甲战士可由「石制护甲」/「钢铁之心」获得，二三幕重甲怪也自带高额覆甲。", tactic: "战术要点：面对高覆甲怪应优先挂易伤或等层数衰减，玩家自身的覆甲则是极强的持续减伤。" },
+        zh: { cat: "通用状态", title: "覆甲（Plating）", desc: "回合结束时获得等同于层数的格挡，下一回合开始时层数 −1。铁甲战士可由「岩石铠甲」/「钢铁之心」获得，二三幕重甲怪也自带高额覆甲。", tactic: "战术要点：面对高覆甲怪应优先挂易伤或等层数衰减，玩家自身的覆甲则是极强的持续减伤。" },
         en: { cat: "Combat Power", title: "Plating", desc: "Grants Block equal to stacks at end of turn, then loses 1 stack next turn. Gained by Ironclad (e.g. Stone Armor / Heart of Iron) and armored Act 2/3 enemies.", tactic: "Tactic: Respect enemy end-of-turn Plating when planning lethal; high player Plating stabilizes multi-turn fights." } },
       "Inferno": { type: "game",
         zh: { cat: "红卡核心能力", title: "狱火（Inferno）", desc: "铁甲战士能力：每回合开始自损 1 点不可格挡的生命；并且你在己方回合每掉一次血，就对全体敌人造成等同层数的伤害。", tactic: "战术要点：配合放血/祭品等自残牌可打出成吨群体伤害，但低血量时要注意自伤斩杀线。" },
@@ -7350,31 +7350,31 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         zh: { cat: "卡牌", title: "狱火+（Inferno+）", desc: "铁甲战士能力牌：持续对全体敌人造成高额火焰伤害，极大缩短多怪与 Boss 战。" },
         en: { cat: "Card", title: "Inferno+", desc: "Upgraded Ironclad Power dealing recurring AoE fire damage every turn." } },
       "Taunt+": { type: "game",
-        zh: { cat: "卡牌", title: "Taunt+（嘲讽+）", desc: "1 费技能：获得格挡同时给目标施加易伤，攻守兼备。" },
+        zh: { cat: "卡牌", title: "挑衅+（Taunt+）", desc: "1 费技能：获得格挡同时给目标施加易伤，攻守兼备。" },
         en: { cat: "Card", title: "Taunt+", desc: "1-cost Skill that grants Block while applying Vulnerable to a target enemy." } },
       "BodySlam": { type: "game",
-        zh: { cat: "卡牌", title: "Body Slam（全身撞击）", desc: "造成等同于当前格挡值的伤害，依赖实时 card_preview 准确结算。" },
+        zh: { cat: "卡牌", title: "全身撞击（Body Slam）", desc: "造成等同于当前格挡值的伤害，依赖实时 card_preview 准确结算。" },
         en: { cat: "Card", title: "Body Slam", desc: "Deals damage equal to your current Block; relies on live card_preview for exact lethal checks." } },
       "Rampage": { type: "game",
-        zh: { cat: "卡牌", title: "Rampage（暴走）", desc: "每次打出后本场战斗内伤害永久递增，适合长局 Boss 战。" },
+        zh: { cat: "卡牌", title: "暴走（Rampage）", desc: "每次打出后本场战斗内伤害永久递增，适合长局 Boss 战。" },
         en: { cat: "Card", title: "Rampage", desc: "Permanently increases its own damage each time it is played in combat." } },
       "Whirlwind": { type: "game",
-        zh: { cat: "卡牌", title: "Whirlwind（旋风斩）", desc: "X 费群体攻击：消耗所有剩余能量攻击全体敌人 X 次。" },
+        zh: { cat: "卡牌", title: "旋风斩（Whirlwind）", desc: "X 费群体攻击：消耗所有剩余能量攻击全体敌人 X 次。" },
         en: { cat: "Card", title: "Whirlwind", desc: "X-cost AoE Attack hitting all enemies X times using all remaining Energy." } },
       "Slimed": { type: "game",
-        zh: { cat: "状态牌", title: "Slimed（黏液）", desc: "消耗 1 费打出并消耗的无收益状态牌；优秀策略避免在关键回合浪费能量清它。" },
+        zh: { cat: "状态牌", title: "黏液（Slimed）", desc: "消耗 1 费打出并消耗的无收益状态牌；优秀策略避免在关键回合浪费能量清它。" },
         en: { cat: "Status Card", title: "Slimed", desc: "1-cost Exhaust Status card with no positive effect; strong play avoids wasting key energy on it." } },
       "Dazed": { type: "game",
-        zh: { cat: "状态牌", title: "Dazed（晕眩）", desc: "不可打出（Unplayable）且虚无（Ethereal）的状态牌，回合结束自动消耗。" },
+        zh: { cat: "状态牌", title: "晕眩（Dazed）", desc: "不可打出（Unplayable）且虚无（Ethereal）的状态牌，回合结束自动消耗。" },
         en: { cat: "Status Card", title: "Dazed", desc: "Unplayable, Ethereal Status card that clogs hand size until auto-exhausting at end of turn." } },
       "Shrinker Beetle": { type: "game",
-        zh: { cat: "敌人", title: "Shrinker Beetle（缩小甲虫）", desc: "第一幕 Overgrowth 怪物，会施加 Shrink 减伤；双虫战里必须优先集火秒杀。" },
+        zh: { cat: "敌人", title: "缩小甲虫（Shrinker Beetle）", desc: "第一幕 Overgrowth 怪物，会施加 Shrink 减伤；密林爬虫战里必须优先集火秒杀。" },
         en: { cat: "Enemy", title: "Shrinker Beetle", desc: "Act 1 Overgrowth enemy that inflicts Shrink (-30% attack dmg); top focus-fire priority." } },
       "Cubex Construct": { type: "game",
         zh: { cat: "敌人", title: "方柱构装体（Cubex Construct）", desc: "第一幕密林普通怪，拖久威胁极大；Stage 1 手写 REINFORCE 的固定体检场景。" },
         en: { cat: "Enemy", title: "Cubex Construct", desc: "Act 1 normal enemy that punishes slow play; used as Stage 1's REINFORCE sanity benchmark." } },
       "OVERGROWTH_CRAWLERS": { type: "game",
-        zh: { cat: "遭遇", title: "双虫战（Overgrowth Crawlers）", desc: "Shrinker Beetle + Fuzzy Wurm Crawler 双怪战；随机 0% / 启发式 0%，PPO 拿到 100%。" },
+        zh: { cat: "遭遇", title: "密林爬虫（Overgrowth Crawlers）", desc: "Shrinker Beetle + Fuzzy Wurm Crawler 双怪战；随机 0% / 启发式 0%，PPO 拿到 100%。" },
         en: { cat: "Encounter", title: "Overgrowth Crawlers", desc: "Hard duo fight (Shrinker Beetle + Fuzzy Wurm Crawler). Random 0%, Heuristic 0%, PPO 100%." } },
       "THE_KIN_BOSS": { type: "game",
         zh: { cat: "第一幕 Boss", title: "同族小队（The Kin）", desc: "190 血主怪同族神官 + 两只 ~59 血同族信徒的三怪 Boss 战，极度考验第 1–2 回合爆发减员。" },
@@ -7540,7 +7540,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       ["动作掩码", "Action Mask"],
       ["易伤", "Vulnerable"],
       ["人工制品", "Artifact"],
-      ["缠绕", "Constrict"],
+      ["紧缠", "Constrict"],
       ["Burning Blood", "BurningBlood"],
       ["Action Mask", "Action Mask"],
       ["Vulnerable", "Vulnerable"],
