@@ -1,0 +1,216 @@
+{
+  "collection": {
+    "runs": 2000,
+    "wins": 32,
+    "entries": 362,
+    "decisions": 716223,
+    "truncations": 0,
+    "bosses": {
+      "AEONGLASS_BOSS": 125,
+      "QUEEN_BOSS": 108,
+      "TEST_SUBJECT_BOSS": 129
+    },
+    "elapsed_s": 218.08764011799758
+  },
+  "speed": [
+    {
+      "start": 10256,
+      "shard_count": 1,
+      "processes": 1,
+      "wall_s": 15.235593590999997,
+      "decisions_per_s": 1268.2800892913372,
+      "runs_per_s": 3.2817887732012037
+    },
+    {
+      "start": 10306,
+      "shard_count": 2,
+      "processes": 2,
+      "wall_s": 16.788010853999367,
+      "decisions_per_s": 2208.599954006284,
+      "runs_per_s": 5.95663184100082
+    },
+    {
+      "start": 10406,
+      "shard_count": 4,
+      "processes": 4,
+      "wall_s": 22.389708539998537,
+      "decisions_per_s": 3228.268910730748,
+      "runs_per_s": 8.932675458579823
+    },
+    {
+      "start": 10606,
+      "shard_count": 6,
+      "processes": 6,
+      "wall_s": 31.771842283000296,
+      "decisions_per_s": 3299.777175845268,
+      "runs_per_s": 9.442323089980738
+    },
+    {
+      "start": 10906,
+      "shard_count": 27,
+      "processes": 6,
+      "wall_s": 131.90248484999938,
+      "decisions_per_s": 3659.536820317925,
+      "runs_per_s": 10.234833722315628
+    }
+  ],
+  "training": {
+    "config": {
+      "source_report": null,
+      "pool_dir": "target/terminal_10m_pool2k",
+      "collection_checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+      "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+      "out_dir": "target/terminal_10m_boss_2k",
+      "device": "cuda",
+      "workers": 16,
+      "updates": 4,
+      "repeats": 1,
+      "lr": 5e-06,
+      "seed": 4096
+    },
+    "source_sha256": null,
+    "collection_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+    "initial_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+    "torch": "2.10.0+cu128",
+    "entries": 362,
+    "recovery_s": 0.14813554800093698,
+    "batches": [
+      {
+        "attempts": 91,
+        "wins": 6,
+        "truncations": 0,
+        "rollout_s": 8.92889998999999,
+        "update_s": 0.9966884330005996,
+        "transitions": 2976,
+        "optimizer_steps": 47,
+        "actor_loss": 0.0008257292793132365,
+        "value_loss": 0.0952790379524231,
+        "entropy": 0.18115930259227753,
+        "grad_norm": 3.16465163230896,
+        "policy_weight_change_max": 6.776303052902222e-05,
+        "value_weight_change_max": 0.000283658504486084,
+        "transformer_weight_change_max": 0.000435851514339447,
+        "peak_allocated_mib": 997.55322265625,
+        "peak_reserved_mib": 1478.0
+      },
+      {
+        "attempts": 91,
+        "wins": 7,
+        "truncations": 0,
+        "rollout_s": 8.966227056000207,
+        "update_s": 0.9664763179989677,
+        "transitions": 3148,
+        "optimizer_steps": 50,
+        "actor_loss": 0.00012619495100807399,
+        "value_loss": 0.08630803972482681,
+        "entropy": 0.18096476793289185,
+        "grad_norm": 2.609248638153076,
+        "policy_weight_change_max": 7.285177707672119e-05,
+        "value_weight_change_max": 6.576627492904663e-05,
+        "transformer_weight_change_max": 0.0001896098256111145,
+        "peak_allocated_mib": 1805.42431640625,
+        "peak_reserved_mib": 2550.0
+      },
+      {
+        "attempts": 90,
+        "wins": 11,
+        "truncations": 0,
+        "rollout_s": 8.131316815999526,
+        "update_s": 0.8590876779999235,
+        "transitions": 3113,
+        "optimizer_steps": 49,
+        "actor_loss": -0.0005104392766952515,
+        "value_loss": 0.14135728776454926,
+        "entropy": 0.16863907873630524,
+        "grad_norm": 3.300558567047119,
+        "policy_weight_change_max": 9.376183152198792e-05,
+        "value_weight_change_max": 9.882450103759766e-05,
+        "transformer_weight_change_max": 0.00017587468028068542,
+        "peak_allocated_mib": 886.623046875,
+        "peak_reserved_mib": 2550.0
+      },
+      {
+        "attempts": 90,
+        "wins": 6,
+        "truncations": 0,
+        "rollout_s": 8.392362893000609,
+        "update_s": 0.9750162860000273,
+        "transitions": 2762,
+        "optimizer_steps": 44,
+        "actor_loss": 0.005980238318443298,
+        "value_loss": 0.0848095640540123,
+        "entropy": 0.15646100044250488,
+        "grad_norm": 2.692936420440674,
+        "policy_weight_change_max": 9.636580944061279e-05,
+        "value_weight_change_max": 0.0001240372657775879,
+        "transformer_weight_change_max": 0.00016219168901443481,
+        "peak_allocated_mib": 872.38720703125,
+        "peak_reserved_mib": 2550.0
+      }
+    ],
+    "next_seed": 12256,
+    "batch_size": 64,
+    "epochs": 1,
+    "checkpoint_sha256": "561fb0065a659d7a410caacd7c2cbe4199bd167d407a03c1258ba65f6c8cb051"
+  },
+  "dev": {
+    "before": [
+      {
+        "rng": 1,
+        "act1_clears": 53,
+        "act2_clears": 16,
+        "act3_boss_arrivals": 9,
+        "wins": 3,
+        "runs": 60,
+        "truncations": 0
+      },
+      {
+        "rng": 2,
+        "act1_clears": 51,
+        "act2_clears": 22,
+        "act3_boss_arrivals": 11,
+        "wins": 2,
+        "runs": 60,
+        "truncations": 0
+      },
+      {
+        "rng": 3,
+        "act1_clears": 46,
+        "act2_clears": 15,
+        "act3_boss_arrivals": 10,
+        "wins": 2,
+        "runs": 60,
+        "truncations": 0
+      }
+    ],
+    "after": [
+      {
+        "rng": 1,
+        "act1_clears": 49,
+        "act2_clears": 17,
+        "act3_boss_arrivals": 11,
+        "wins": 1,
+        "runs": 60,
+        "truncations": 0
+      },
+      {
+        "rng": 2,
+        "act1_clears": 53,
+        "act2_clears": 17,
+        "act3_boss_arrivals": 10,
+        "wins": 2,
+        "runs": 60,
+        "truncations": 0
+      },
+      {
+        "rng": 3,
+        "act1_clears": 52,
+        "act2_clears": 18,
+        "act3_boss_arrivals": 12,
+        "wins": 2,
+        "runs": 60,
+        "truncations": 0
+      }
+    ]
+  }
+}
