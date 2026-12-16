@@ -1086,6 +1086,18 @@ C increases the number of full games per round. D keeps it at 256. D collected 5
 
 [Sampling design and experiment files](../experiments/terminal_10m/branch_sampling.md) · [Local D dashboard](../target/terminal_10m_branches/index.html#loss)
 
+## E · Self-Generated Success Replay
+
+D paused after round 45. In the first 41 rounds, four continuations produced both outcomes for 5 of 16 starts from winning games and 29 of 1,296 from losing games. With only 16 starts from wins, this observation motivated a sampling experiment. It cannot establish a causal effect.
+
+E restarts from the same PPO1 checkpoint as D. Each round it plays 256 full training games and archives complete action paths only for its own victories. It draws 16 ordinary starts, then samples up to 16 distinct remaining winning paths from the cumulative pool. Each selected path contributes a random decision with multiple legal actions. Ordinary starts fill shortages and appear in a separate row.
+
+The simulator verifies each prefix. The current policy plays four fresh continuations per start. The original win gives the continuation no credit. The first round produced one winning path, and its four draws split evenly between wins and losses. The other 31 starts all lost four times. Only full development games measure progress toward the 20% target.
+
+Through round 10, 63 of 117 self-won starts had both outcomes, compared with 2 of 160 ordinary starts and 0 of 43 fallback starts. The pool held 39 winning games and paths could recur. Full development wins were 4/180 at round 10 against 7/180 at baseline. More mixed groups have yet to translate into a clear gain from full starts.
+
+[Experiment and checkpoint log](../experiments/terminal_10m/success_replay.md) · [Local E dashboard](../target/terminal_10m_success_replay/index.html)
+
 ## Pretraining from the Agent's Own Runs
 
 After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
