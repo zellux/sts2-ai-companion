@@ -45,3 +45,23 @@ env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_T
 ```
 
 Open the [local B dashboard](../../target/terminal_10m_noentropy/index.html) for both curves. The original [control dashboard](../../target/terminal_10m_overnight/index.html) remains frozen. Lower entropy alone does not establish better play. Compare Act 1 and full-run success at matched checkpoints, especially between rounds 10 and 14.
+
+## KL early stopping
+
+B paused after round 170 and 163,520 games. The final evaluation at round 168 recorded 26/180 Act 1 clears and 0/180 Victories after 161,472 games. In the first 168 rounds, 95 batches contained only losses with no truncations. Those batches accounted for 249,956 of 481,155 optimizer steps. Round 32 had 1,024 losses and a value loss of 9.37 × 10⁻⁷. A critic that predicts near-zero returns can fit these data while the policy loses every game.
+
+C starts from the original PPO1 checkpoint. Keep the frozen B directory available to match training batch sizes and evaluation checkpoints through round 168. Adaptive scheduling resumes afterwards. Both arms sample legal actions with the entropy bonus disabled. Neither uses blind evaluation seeds for training.
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.overnight --initial target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt --out target/terminal_10m_kl --no-entropy --target-kl 0.01 --control target/terminal_10m_noentropy
+```
+
+Each batch has a fresh sample of 512 decisions held fixed across optimizer steps. Every 32 steps and at the final step, compute mean KL(old ‖ current) over the full masked distributions on those decisions. At or above 0.01, skip the remaining steps in this batch. The triggering step stays in place, so the threshold can be exceeded. Reference KL(frozen PPO1 ‖ current) is diagnostic only. The probe changes across batches, so shifts in the states visited can also move this curve. All-loss batches still receive PPO updates. The environment continues to reward only Victory with gamma 1.
+
+| Additional games | B Act 1 | B Victory | C Act 1 | C Victory | C steps / planned | C final batch KL |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 150/180 | 7/180 | 150/180 | 7/180 | — | — |
+| 256 | 152/180 | 3/180 | 149/180 | 2/180 | 800 / 1,458 | 0.01015 |
+| 512 | 155/180 | 4/180 | 152/180 | 6/180 | 1,433 / 1,433 | 0.00394 |
+
+B and C produced byte-identical first-batch run summaries. C collected 93,257 decisions at 1,914 decisions/s with 1 training Victory and no truncations. Peak CUDA allocation was 2,890 MiB with 5,746 MiB reserved. These early checks verify the stopping rule. Compare the [local C charts](../../target/terminal_10m_kl/index.html#loss) at 22,528 and 43,008 games, where B cleared Act 1 in 72/180 and 18/180 attempts and had zero three-act wins at both points. Repeated draws on the same 60 development maps limit generalization claims.
