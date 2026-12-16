@@ -1929,7 +1929,7 @@
                 <span class="stage-pill">下一步</span>
               </div>
               <h4>1000 局短板体检：二幕 Boss 仍是头号死因，Kaiser Crab 输 70%</h4>
-              <p><strong>发现：</strong>集火一只钳子的局 0% 胜（另一只立刻 +6 力量、99 格挡），两只均匀打的局胜 68%。<strong>怎么改：</strong>战斗训练加大 Kaiser Crab 比重并补上“两钳血量差”特征；搜索改为固定模拟次数，结果可复现。</p>
+              <p><strong>发现与纠错：</strong>体检初看像是“两只钳子均匀打才能赢”，但那是按战斗结束时的伤害占比分组，混入了胜负结果。只改出牌目标的因果实验显示：强制均匀打胜率从 30% 跌到 9%，集火才是对的。真正拉开胜负的是进场状态：血量 91% vs 80%、升级 6.2 vs 4.6、药水 2.2 vs 1.3。</p>
             </div>
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–7 完整战报与法医诊断 →</div>
@@ -2253,7 +2253,7 @@
                 <span class="stage-pill">Next</span>
               </div>
               <h4>1000-Run Weakness Profile: Act 2 Boss Still #1 Killer, Kaiser Crab Lost 70%</h4>
-              <p><strong>Finding:</strong> focusing one claw wins 0% (the survivor gains +6 Strength and 99 Block); spreading damage across both wins 68%. <strong>Planned fix:</strong> more Kaiser Crab fights in combat training plus a claw-HP-gap feature; fixed-simulation search so search arms are reproducible.</p>
+              <p><strong>Finding and correction:</strong> the profile first suggested spreading damage across both claws, but that split used damage share at the end of the fight and leaked the outcome. A causal target-override test shows forcing spread drops the win rate from 30% to 9%; focusing is correct. What separates wins from losses is the state entering the fight: HP 91% vs 80%, upgrades 6.2 vs 4.6, potions 2.2 vs 1.3.</p>
             </div>
           </div>
           <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–7 Results &amp; Forensic X-Rays →</div>
@@ -5397,8 +5397,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">迭代 8 · 排队中</span><span class="stage-pill next">立即可做</span></div>
-          <h4>先治 Kaiser Crab，再把搜索改为固定模拟次数</h4>
-          <p>1000 局 dev 短板体检（迭代 7 纯策略，972 局失败）：二幕 Boss 杀死 363 局，三幕 Boss 223 局；Kaiser Crab 输 70%（集火一只钳子 0% 胜 vs 均匀分摊 68% 胜）。同时让搜索组结果可复现，并继续观察一幕 91% → 86% 是否为真实回退。沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
+          <h4>Kaiser Crab：集火是对的，问题在进场状态</h4>
+          <p>1000 局 dev 短板体检（迭代 7 纯策略，972 局失败）：二幕 Boss 杀死 363 局，三幕 Boss 223 局；Kaiser Crab 输 70%。“均匀分摊才能赢”是误读（按战斗结束时的伤害占比分组，混入了胜负结果）；246 个真实开局上只改目标的因果实验：模型 30.3%，强制集火 32.1%，强制均匀 9.3%（CI [−25%, −17%]）。输的局进场血量、升级、药水都更少。同时让搜索组结果可复现，并继续观察一幕 91% → 86% 是否为真实回退。沿用 3 种子 + 1000 局 dev + 固定规则选模型。</p>
         </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -5858,7 +5858,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>1000 dev runs (CI ≈ ±3.3%):</strong> It-07 macro Act 2 <code>+2.9% / +1.6% / +5.9%</code> across 3 seeds (last one significant); seed 0 exported by fixed rule.</li>
         <li><strong>Benchmarks (100 blind runs, pure arms deterministic):</strong> It-06 Pure <code>88% / 35% / 1</code> → Combat v5 + It-06 Macro <code>91% / 36% / 4</code> → <strong>It-07 Full Pure <code>86% / 42% / 5</code></strong>; with It-02 Act-Adaptive: It-06 <code>93% / 47% / 4</code>, It-07 <code>90% / 50% / 7</code>. Watch item: Act 1 −5% vs Combat v5 + It-06 Macro (CI [−13, +3]). Search arms are not reproducible (40 ms wall-clock budget: 59% then 50% Act 2 on identical runs).</li>
         <li><strong>ONNX parity:</strong> Combat v5 (<code>1.50 MB</code>, <code>sha256=7d43cb119824</code>, <code>120/120</code> Top-3, <strong><code>0.157 ms</code></strong> P95); It-07 Macro (<code>1.06 MB</code>, <code>sha256=73e956d5eb46</code>, <code>80/80</code> Top-1, <strong><code>0.105 ms</code></strong> P95).</li>
-        <li><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time: focusing one claw wins 0% (the survivor gains +6 Strength and 99 Block) vs 68% when damage is spread. Plan: more Kaiser Crab fights + a claw-HP-gap feature, fixed-simulation search, keep watching the Act 1 dip.</li>
+        <li><strong>Next (Iteration 8):</strong> a 1000-run weakness profile of It-07 pure (972 losses) puts the Act 2 Boss first (363 deaths) and Act 3 Boss second (223). Kaiser Crab is lost 70% of the time. A first read ("spread damage across both claws") leaked the outcome by measuring damage share at fight end; a causal target-override test on 246 real Crab starts gives model 30.3%, forced focus 32.1%, forced spread 9.3% (CI [−25%, −17%]), so focusing is correct. Crab losers enter with less HP (80% vs 91%), fewer upgrades (4.6 vs 6.2) and potions (1.3 vs 2.2). Plan: Boss readiness rather than targeting, fixed-simulation search, keep watching the Act 1 dip.</li>
       </ul>
       </div>
       </section>
