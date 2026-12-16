@@ -48,6 +48,9 @@ class CampfireLoopGuard:
     room (if any other option exists). A greedy policy in an identical state otherwise repeats the same
     open -> cancel cycle forever; reward shaping alone does not rule this out. Used in training (7G env)
     and in every evaluation / live policy.
+
+    In multi-select card screens `deselect_card` is always masked when another option exists: every
+    card is already visible, so a pick is final (7G macro looped select -> deselect on S6TST43).
     """
 
     def __init__(self) -> None:
@@ -57,6 +60,10 @@ class CampfireLoopGuard:
         self.cancelled_at.clear()
 
     def mask(self, run_state: dict[str, Any]) -> np.ndarray | None:
+        acts = run_state.get("actions", [])
+        if run_state.get("phase") == "card_select":
+            bad = np.array([a.get("type") == "deselect_card" for a in acts])
+            return bad if bad.any() and not bad.all() else None
         if run_state.get("phase") not in ("rest_site", "shop"):
             return None
         key = (int(run_state.get("act_index", 0)), int(run_state.get("total_floor", 0)))
