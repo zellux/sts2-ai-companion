@@ -1,0 +1,139 @@
+{
+ "arm": "pure",
+ "n": 861,
+ "summary": {
+  "TEST_SUBJECT_BOSS": {
+   "win": 0.062,
+   "won": {
+    "fights": 18,
+    "rounds_per_fight": 9.67,
+    "dmg_per_round": 49.9,
+    "hp_lost_per_round": 8.0,
+    "cards_per_round": {
+     "Potion": 0.25,
+     "Attack": 3.07,
+     "Skill": 0.77,
+     "Power": 0.17
+    },
+    "boss_str_last": 3.1,
+    "weak_frail_vuln_mid": [
+     0.0,
+     0.01,
+     0.03
+    ],
+    "status_in_hand": 0.36
+   },
+   "lost": {
+    "fights": 272,
+    "rounds_per_fight": 6.15,
+    "dmg_per_round": 39.4,
+    "hp_lost_per_round": 12.9,
+    "cards_per_round": {
+     "Potion": 0.27,
+     "Attack": 2.9,
+     "Skill": 1.1,
+     "Power": 0.13
+    },
+    "boss_str_last": 0.5,
+    "weak_frail_vuln_mid": [
+     0.02,
+     0.02,
+     0.04
+    ],
+    "status_in_hand": 0.24
+   },
+   "damage_share": {
+    "Test Subject": 1.0
+   }
+  },
+  "QUEEN_BOSS": {
+   "win": 0.067,
+   "won": {
+    "fights": 19,
+    "rounds_per_fight": 7.79,
+    "dmg_per_round": 74.8,
+    "hp_lost_per_round": 8.6,
+    "cards_per_round": {
+     "Potion": 0.27,
+     "Attack": 3.01,
+     "Power": 0.12,
+     "Skill": 0.76
+    },
+    "boss_str_last": 3.7,
+    "weak_frail_vuln_mid": [
+     0.74,
+     0.75,
+     0.74
+    ],
+    "status_in_hand": 0.04
+   },
+   "lost": {
+    "fights": 263,
+    "rounds_per_fight": 6.11,
+    "dmg_per_round": 49.9,
+    "hp_lost_per_round": 13.0,
+    "cards_per_round": {
+     "Power": 0.12,
+     "Attack": 2.69,
+     "Potion": 0.27,
+     "Skill": 0.92
+    },
+    "boss_str_last": 2.4,
+    "weak_frail_vuln_mid": [
+     0.68,
+     0.68,
+     0.67
+    ],
+    "status_in_hand": 0.03
+   },
+   "damage_share": {
+    "Torch Head Amalgam": 0.566,
+    "Queen": 0.434
+   }
+  },
+  "AEONGLASS_BOSS": {
+   "win": 0.149,
+   "won": {
+    "fights": 43,
+    "rounds_per_fight": 7.3,
+    "dmg_per_round": 69.1,
+    "hp_lost_per_round": 9.4,
+    "cards_per_round": {
+     "Power": 0.16,
+     "Potion": 0.29,
+     "Skill": 0.95,
+     "Attack": 3.16
+    },
+    "boss_str_last": 7.9,
+    "weak_frail_vuln_mid": [
+     0.0,
+     0.02,
+     0.0
+    ],
+    "status_in_hand": 0.29
+   },
+   "lost": {
+    "fights": 246,
+    "rounds_per_fight": 6.41,
+    "dmg_per_round": 48.3,
+    "hp_lost_per_round": 12.6,
+    "cards_per_round": {
+     "Potion": 0.29,
+     "Skill": 1.23,
+     "Attack": 3.05,
+     "Power": 0.16
+    },
+    "boss_str_last": 6.2,
+    "weak_frail_vuln_mid": [
+     0.02,
+     0.01,
+     0.0
+    ],
+    "status_in_hand": 0.31
+   },
+   "damage_share": {
+    "Aeonglass": 1.0
+   }
+  }
+ }
+}
