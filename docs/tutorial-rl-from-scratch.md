@@ -1022,9 +1022,15 @@ C restarts from PPO1 and follows B’s batch sizes and evaluation schedule throu
 
 In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180.
 
-At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. The next matched check is at 43,008 games. [Local C dashboard](../target/terminal_10m_kl/index.html#loss)
+At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. C paused after 31,744 games. Victories rose from 4/540 to 7/540 in the last check, within recent variation. [Local C dashboard](../target/terminal_10m_kl/index.html#loss)
 
 [Experiment and local charts](../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping)
+
+## D · Full Games and Repeated Continuations
+
+D restarts from PPO1. Each round the agent plays 256 fresh games. It samples 32 decision states that it reached itself and plays four continuations per state. From round 2 onward, half the starts come from earlier rounds. We replay old actions to reconstruct each state, verify its fingerprint and train on the new decisions only. The sole reward remains final Victory. We count full games and continuations separately. The baseline won 7/180 on the fixed development panel and 13/540 with extra draws.
+
+[Sampling design and experiment files](../experiments/terminal_10m/branch_sampling.md) · [Local D dashboard](../target/terminal_10m_branches/index.html#loss)
 
 ## Pretraining from the Agent's Own Runs
 
