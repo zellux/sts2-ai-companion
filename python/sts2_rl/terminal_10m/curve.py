@@ -29,16 +29,23 @@ def compare(current: list[float], earlier: list[float]) -> dict:
 def summarize(reports: list[dict], seeds: list[str], digest: str, step: int) -> dict:
     wins = np.zeros(len(seeds))
     arrivals = 0
+    step_limits = 0
     for rng, report in enumerate(reports, 1):
         config = report["config"]
-        if (report["split"] != "stage6_dev" or report["truncations"] or config["seed"] != rng
+        limited = [e for e in report["episodes"] if e.get("truncation") is not None]
+        if (len(limited) != report["truncations"] or any(
+                e["truncation"] != "step_limit" or e["terminated"] or e["steps"] != config["max_steps"]
+                or e["phase"] in ("victory", "game_over") for e in limited)):
+            raise ValueError("invalid or unsupported dev truncation")
+        step_limits += len(limited)
+        if (report["split"] != "stage6_dev" or config["seed"] != rng
                 or not config["sample"] or config["checkpoint_sha256"] != digest
                 or [e["seed"] for e in report["episodes"]] != seeds):
             raise ValueError("incomplete or mismatched dev evaluation")
         wins += [e["phase"] == "victory" for e in report["episodes"]]
         arrivals += report["act3_boss_arrivals"]
     return {"round": step, "games": step * 256, "wins": int(wins.sum()),
-            "attempts": len(seeds) * len(reports), "arrivals": arrivals,
+            "attempts": len(seeds) * len(reports), "arrivals": arrivals, "step_limits": step_limits,
             "map_rates": (wins / len(reports)).tolist(), "sha256": digest}
 
 
@@ -61,6 +68,7 @@ def render(out: Path, status: str, batches: list[dict], points: list[dict],
     buf = StringIO()
     writer = csv.DictWriter(buf, fieldnames=["round", "games", "wins", "attempts", "arrivals",
                                              "act1", "size", "expanded_wins", "expanded_attempts",
+                                             "step_limits", "expanded_step_limits",
                                              "change_pp", "low_pp", "high_pp", "sha256"])
     writer.writeheader()
     writer.writerows(rows)

@@ -90,7 +90,8 @@ def evaluate(out: Path, path: Path, step: int, games: int, size: int) -> dict:
     core = summarize(reports[:3], seeds, digest, step)
     core["act1"] = sum(r["act1_clears"] for r in reports[:3])
     full = summarize(reports, seeds, digest, step)
-    core.update(games=games, size=size, expanded_wins=full["wins"], expanded_attempts=full["attempts"])
+    core.update(games=games, size=size, expanded_wins=full["wins"], expanded_attempts=full["attempts"],
+                expanded_step_limits=full["step_limits"])
     return core
 
 

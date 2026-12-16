@@ -27,6 +27,19 @@ class CurveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(reports, seeds, "sha", 4)
 
+    def test_live_step_cap_is_reported_and_other_invalid_evaluations_still_fail(self):
+        limited = dict(seed="B", phase="card_select", terminated=False, steps=2500, truncation="step_limit")
+        report = dict(config=dict(seed=1, sample=True, checkpoint_sha256="sha", max_steps=2500),
+                      split="stage6_dev", truncations=1, act3_boss_arrivals=1,
+                      episodes=[dict(seed="A", phase="victory"), limited])
+        result = summarize([report], ["A", "B"], "sha", 128)
+        self.assertEqual((result["wins"], result["attempts"], result["step_limits"]), (1, 2, 1))
+        for change in (dict(truncation="unsupported"), dict(steps=1), dict(terminated=True),
+                       dict(phase="victory"), dict(truncation=None)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                summarize([dict(report, episodes=[report["episodes"][0], limited | change])],
+                          ["A", "B"], "sha", 128)
+
     def test_export_with_zero_arrivals(self):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
