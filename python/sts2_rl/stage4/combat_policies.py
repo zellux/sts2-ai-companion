@@ -81,11 +81,17 @@ class Stage2OnnxCombatPolicy:
         self,
         package_dir: Path = ROOT / "experiments" / "stage2_model_package",
         conserve_potions: bool = False,
+        protocol_path: Path | None = None,
     ):
-        self.protocol = load_stage2_protocol()
+        manifest = json.loads((package_dir / "manifest.json").read_text(encoding="utf-8"))
+        if protocol_path is None and manifest.get("protocol_file"):
+            cand = Path(manifest["protocol_file"])
+            protocol_path = cand if cand.is_absolute() else (ROOT / cand)
+            if not protocol_path.exists():
+                protocol_path = package_dir / manifest["protocol_file"]
+        self.protocol = load_stage2_protocol(protocol_path) if protocol_path is not None else load_stage2_protocol()
         self.encoder = Stage2Encoder(self.protocol)
         self.conserve_potions = conserve_potions
-        manifest = json.loads((package_dir / "manifest.json").read_text(encoding="utf-8"))
         onnx_path = package_dir / manifest["onnx_file"]
 
         opts = ort.SessionOptions()
