@@ -238,6 +238,7 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 2. **Debugging Checklist**: Ignore raw `pg_loss` magnitude; watch `dev` win rate, `explained_var`, `approx_kl` (`0.0005–0.02`), and `entropy`. Real bugs solved include Stage 1 `ev` drop at 100% win saturation, SB3 `predict` thread-safety crash, and Stage 7A's `Ovicopter` terminal intent panic & v1 catastrophic forgetting.
 3. **Seed Hygiene**: Disjoint `train` / `dev` / `test` / `unseen_encounters` splits with frozen loadouts on `test` for paired bootstrap CIs.
 4. **Online Inference Optimization**: Strip PyTorch/GPU via ONNX, pin single-threaded CPU ORT (`intra_op=1, inter_op=1`), run 10 warmup passes, enforce `snapshot_id` staleness clearing & fail-safe pauses on overflow/unknown versions, and gate every release with 120-snapshot parity checks.
+5. **Dual-Brain Architecture & Clean Boundaries**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Reserve joint end-to-end fine-tuning for once individual bottlenecks are solved, and split weights per character class while conditioning across Ascensions (A0–A10).
 
 ---
 
