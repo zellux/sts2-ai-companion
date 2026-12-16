@@ -73,3 +73,37 @@ PY
 ## ONNX export parity
 
 Student ONNX export and parity are pending. This run validated the PyTorch checkpoint and CUDA resume. The 7E and 7F teacher ONNX packages were used as shipped.
+
+## Behavior-cloning dev baseline
+
+The follow-up collected 256 teacher runs on `S6TR0` through `S6TR255`. The teachers cleared Act 1 in 217 runs, Act 2 in 73 and the full run in 4. The same Transformer trained for two behavior-cloning epochs on all 93,167 decisions. Training ended at the BC checkpoint, before PPO. Collection took 47.6 seconds and training took 58.6 seconds on the RTX 4090.
+
+Each policy ran the same 60 Stage 6 dev seeds with a 2,500-step cap. All 180 dev runs ended naturally.
+
+| Policy | Act 1 cleared | Act 2 cleared | Victory |
+| --- | ---: | ---: | ---: |
+| 7E combat + 7F macro teachers | 56/60 | 22/60 | 2/60 |
+| BC checkpoint, greedy | 51/60 | 17/60 | 1/60 |
+| BC checkpoint, sampled | 53/60 | 20/60 | 0/60 |
+
+The greedy checkpoint cleared `S6DEV48`. Along the teachers' dev trajectories, the checkpoint agreed with 87.1% of combat and 90.7% of macro decisions when at least two actions were legal. The full-run results show that strong agreement still leaves room for 3-Act outcomes to diverge. The sampled arm uses one policy RNG seed, so its zero victories give limited evidence about positive-reward frequency in future PPO rollouts. These checkpoints and their dev results provide a baseline for independently initialized training. The baseline inherits both teacher actions and hand-engineered features such as deck-quality signals. A teacher-free comparison can start from random weights and limit inputs to visible game fields and legal candidates. Any self-supervised warm start can use transitions collected by that agent.
+
+The [paired dev outcomes](bc256_dev.json) include per-seed results, the checkpoint hash and training measurements. Reproduce from the worktree root.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=python
+.venv/bin/python -m sts2_rl.terminal_10m.train \
+  --out-dir target/terminal_10m_bc256/bc --device cuda \
+  --teacher-episodes 256 --bc-epochs 2 --ppo-updates 0 --batch-size 64
+
+.venv/bin/python -m sts2_rl.terminal_10m.evaluate \
+  --teacher --out target/terminal_10m_bc256/teacher_dev.json
+
+.venv/bin/python -m sts2_rl.terminal_10m.evaluate \
+  --checkpoint target/terminal_10m_bc256/bc/checkpoint.pt \
+  --out target/terminal_10m_bc256/bc_dev.json
+
+.venv/bin/python -m sts2_rl.terminal_10m.evaluate \
+  --checkpoint target/terminal_10m_bc256/bc/checkpoint.pt --sample --seed 1 \
+  --out target/terminal_10m_bc256/bc_sample_dev.json
+```
