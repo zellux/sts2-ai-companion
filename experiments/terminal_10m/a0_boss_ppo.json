@@ -1,0 +1,358 @@
+{
+  "config": {
+    "source_report": "target/terminal_10m_teacher_challenge/ppo256/report.json",
+    "collection_checkpoint": "target/terminal_10m_teacher_challenge/bc512w4/checkpoint.pt",
+    "checkpoint": "target/terminal_10m_teacher_challenge/ppo1/checkpoint.pt",
+    "out_dir": "target/terminal_10m_boss_ppo1",
+    "device": "cuda",
+    "workers": 16,
+    "updates": 4,
+    "repeats": 2,
+    "lr": 5e-06,
+    "seed": 4096
+  },
+  "source_sha256": "042f3b52cc0ba8aa271691b148446aa414b35545084909973eeca0e7016a3b1f",
+  "collection_sha256": "e9078f3f75e61a8e230a81c56f0b75413a5f507aeb1726f6803a721519a64338",
+  "initial_sha256": "9123aa7d95bec7dedf44f6cc463ca3fefb6e6ba898bd7c2fe78eeb22b41c6274",
+  "torch": "2.10.0+cu128",
+  "entries": 55,
+  "recovery_s": 70.18341101199985,
+  "batches": [
+    {
+      "attempts": 110,
+      "wins": 5,
+      "truncations": 0,
+      "rollout_s": 10.273478534998503,
+      "update_s": 1.1321097609998105,
+      "transitions": 3651,
+      "optimizer_steps": 58,
+      "actor_loss": -0.0029965268913656473,
+      "value_loss": 0.052270665764808655,
+      "entropy": 0.17632471024990082,
+      "grad_norm": 3.0408883094787598,
+      "policy_weight_change_max": 0.00012777745723724365,
+      "value_weight_change_max": 0.0003107599914073944,
+      "transformer_weight_change_max": 0.00041601434350013733,
+      "peak_allocated_mib": 1032.08642578125,
+      "peak_reserved_mib": 1358.0
+    },
+    {
+      "attempts": 110,
+      "wins": 3,
+      "truncations": 0,
+      "rollout_s": 10.23447847100033,
+      "update_s": 1.0713872890009952,
+      "transitions": 3661,
+      "optimizer_steps": 58,
+      "actor_loss": 0.00015580345643684268,
+      "value_loss": 0.033098433166742325,
+      "entropy": 0.18951083719730377,
+      "grad_norm": 2.502410888671875,
+      "policy_weight_change_max": 9.350944310426712e-05,
+      "value_weight_change_max": 0.00028171762824058533,
+      "transformer_weight_change_max": 0.0002443324774503708,
+      "peak_allocated_mib": 1052.2431640625,
+      "peak_reserved_mib": 1738.0
+    },
+    {
+      "attempts": 110,
+      "wins": 7,
+      "truncations": 0,
+      "rollout_s": 10.35808511200048,
+      "update_s": 1.0477985349989467,
+      "transitions": 3683,
+      "optimizer_steps": 58,
+      "actor_loss": 0.000303329317830503,
+      "value_loss": 0.04452219605445862,
+      "entropy": 0.18517854809761047,
+      "grad_norm": 1.9276468753814697,
+      "policy_weight_change_max": 0.000118255615234375,
+      "value_weight_change_max": 0.00022399704903364182,
+      "transformer_weight_change_max": 0.00041138194501399994,
+      "peak_allocated_mib": 1032.75390625,
+      "peak_reserved_mib": 1738.0
+    },
+    {
+      "attempts": 110,
+      "wins": 8,
+      "truncations": 0,
+      "rollout_s": 10.316699724999125,
+      "update_s": 1.031525430000329,
+      "transitions": 3706,
+      "optimizer_steps": 58,
+      "actor_loss": -0.0013128621503710747,
+      "value_loss": 0.055753033608198166,
+      "entropy": 0.1654733270406723,
+      "grad_norm": 1.6222741603851318,
+      "policy_weight_change_max": 7.594749331474304e-05,
+      "value_weight_change_max": 0.00019219517707824707,
+      "transformer_weight_change_max": 0.0003084000200033188,
+      "peak_allocated_mib": 1022.02490234375,
+      "peak_reserved_mib": 1738.0
+    }
+  ],
+  "next_seed": 10256,
+  "batch_size": 64,
+  "epochs": 1,
+  "checkpoint_sha256": "a908c19f8b61fa6a68714f562bd61d362bda6246a6e21fd0cbf8de9014984d76",
+  "dev": {
+    "before": [
+      {
+        "rng": 1,
+        "winning_seeds": [
+          "S6DEV41",
+          "S6DEV45",
+          "S6DEV48"
+        ],
+        "act1_clears": 53,
+        "act2_clears": 16,
+        "act3_boss_arrivals": 9,
+        "wins": 3,
+        "truncations": 0,
+        "runs": 60
+      },
+      {
+        "rng": 2,
+        "winning_seeds": [
+          "S6DEV10",
+          "S6DEV48"
+        ],
+        "act1_clears": 51,
+        "act2_clears": 22,
+        "act3_boss_arrivals": 11,
+        "wins": 2,
+        "truncations": 0,
+        "runs": 60
+      },
+      {
+        "rng": 3,
+        "winning_seeds": [
+          "S6DEV10",
+          "S6DEV45"
+        ],
+        "act1_clears": 46,
+        "act2_clears": 15,
+        "act3_boss_arrivals": 10,
+        "wins": 2,
+        "truncations": 0,
+        "runs": 60
+      }
+    ],
+    "after": [
+      {
+        "rng": 1,
+        "winning_seeds": [
+          "S6DEV10",
+          "S6DEV48"
+        ],
+        "act1_clears": 53,
+        "act2_clears": 14,
+        "act3_boss_arrivals": 10,
+        "wins": 2,
+        "truncations": 0,
+        "runs": 60
+      },
+      {
+        "rng": 2,
+        "winning_seeds": [
+          "S6DEV45"
+        ],
+        "act1_clears": 49,
+        "act2_clears": 17,
+        "act3_boss_arrivals": 11,
+        "wins": 1,
+        "truncations": 0,
+        "runs": 60
+      },
+      {
+        "rng": 3,
+        "winning_seeds": [
+          "S6DEV1",
+          "S6DEV45"
+        ],
+        "act1_clears": 53,
+        "act2_clears": 18,
+        "act3_boss_arrivals": 13,
+        "wins": 2,
+        "truncations": 0,
+        "runs": 60
+      }
+    ]
+  },
+  "matched": {
+    "before": {
+      "overall": {
+        "entries": 55,
+        "greedy_wins": 2,
+        "greedy_win_rate": 0.03636363636363636,
+        "sampled_wins": 20,
+        "sampled_attempts": 440,
+        "sampled_win_rate": 0.045454545454545456,
+        "sample_minus_greedy_rate": 0.00909090909090909,
+        "paired_entry_bootstrap_95": [
+          -0.020454545454545454,
+          0.04090909090909091
+        ],
+        "any_sample_wins": 6,
+        "sample_wins_on_greedy_losses": 4,
+        "greedy_wins_with_all_samples_losing": 0,
+        "greedy_truncations": 0,
+        "sampled_truncations": 0
+      },
+      "by_boss": {
+        "AEONGLASS_BOSS": {
+          "entries": 18,
+          "greedy_wins": 1,
+          "greedy_win_rate": 0.05555555555555555,
+          "sampled_wins": 7,
+          "sampled_attempts": 144,
+          "sampled_win_rate": 0.04861111111111111,
+          "sample_minus_greedy_rate": -0.006944444444444444,
+          "paired_entry_bootstrap_95": [
+            -0.041666666666666664,
+            0.020833333333333332
+          ],
+          "any_sample_wins": 2,
+          "sample_wins_on_greedy_losses": 1,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        },
+        "QUEEN_BOSS": {
+          "entries": 21,
+          "greedy_wins": 1,
+          "greedy_win_rate": 0.047619047619047616,
+          "sampled_wins": 10,
+          "sampled_attempts": 168,
+          "sampled_win_rate": 0.05952380952380952,
+          "sample_minus_greedy_rate": 0.011904761904761904,
+          "paired_entry_bootstrap_95": [
+            -0.05357142857142857,
+            0.07142857142857142
+          ],
+          "any_sample_wins": 3,
+          "sample_wins_on_greedy_losses": 2,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        },
+        "TEST_SUBJECT_BOSS": {
+          "entries": 16,
+          "greedy_wins": 0,
+          "greedy_win_rate": 0.0,
+          "sampled_wins": 3,
+          "sampled_attempts": 128,
+          "sampled_win_rate": 0.0234375,
+          "sample_minus_greedy_rate": 0.0234375,
+          "paired_entry_bootstrap_95": [
+            0.0,
+            0.0703125
+          ],
+          "any_sample_wins": 1,
+          "sample_wins_on_greedy_losses": 1,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        }
+      },
+      "verified_entry_replays": 495,
+      "sample_rng_seeds": [
+        2027,
+        2028,
+        2029,
+        2030,
+        2031,
+        2032,
+        2033,
+        2034
+      ]
+    },
+    "after": {
+      "overall": {
+        "entries": 55,
+        "greedy_wins": 3,
+        "greedy_win_rate": 0.05454545454545454,
+        "sampled_wins": 24,
+        "sampled_attempts": 440,
+        "sampled_win_rate": 0.05454545454545454,
+        "sample_minus_greedy_rate": 0.0,
+        "paired_entry_bootstrap_95": [
+          -0.03636363636363636,
+          0.03636363636363636
+        ],
+        "any_sample_wins": 5,
+        "sample_wins_on_greedy_losses": 2,
+        "greedy_wins_with_all_samples_losing": 0,
+        "greedy_truncations": 0,
+        "sampled_truncations": 0
+      },
+      "by_boss": {
+        "AEONGLASS_BOSS": {
+          "entries": 18,
+          "greedy_wins": 1,
+          "greedy_win_rate": 0.05555555555555555,
+          "sampled_wins": 8,
+          "sampled_attempts": 144,
+          "sampled_win_rate": 0.05555555555555555,
+          "sample_minus_greedy_rate": 0.0,
+          "paired_entry_bootstrap_95": [
+            0.0,
+            0.0
+          ],
+          "any_sample_wins": 1,
+          "sample_wins_on_greedy_losses": 0,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        },
+        "QUEEN_BOSS": {
+          "entries": 21,
+          "greedy_wins": 2,
+          "greedy_win_rate": 0.09523809523809523,
+          "sampled_wins": 11,
+          "sampled_attempts": 168,
+          "sampled_win_rate": 0.06547619047619048,
+          "sample_minus_greedy_rate": -0.02976190476190476,
+          "paired_entry_bootstrap_95": [
+            -0.1130952380952381,
+            0.03571428571428571
+          ],
+          "any_sample_wins": 3,
+          "sample_wins_on_greedy_losses": 1,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        },
+        "TEST_SUBJECT_BOSS": {
+          "entries": 16,
+          "greedy_wins": 0,
+          "greedy_win_rate": 0.0,
+          "sampled_wins": 5,
+          "sampled_attempts": 128,
+          "sampled_win_rate": 0.0390625,
+          "sample_minus_greedy_rate": 0.0390625,
+          "paired_entry_bootstrap_95": [
+            0.0,
+            0.1171875
+          ],
+          "any_sample_wins": 1,
+          "sample_wins_on_greedy_losses": 1,
+          "greedy_wins_with_all_samples_losing": 0,
+          "greedy_truncations": 0,
+          "sampled_truncations": 0
+        }
+      },
+      "verified_entry_replays": 495,
+      "sample_rng_seeds": [
+        2027,
+        2028,
+        2029,
+        2030,
+        2031,
+        2032,
+        2033,
+        2034
+      ]
+    }
+  }
+}
