@@ -1012,7 +1012,17 @@ Six Python processes shared one RTX 4090. Collection took 218 seconds across fiv
 
 Starting from PPO1, full-run terminal PPO samples 256 runs per round. After four comparable checks, it doubles the batch up to 1,024 if the latest two checks together gain at most one win over the preceding two. Every checkpoint evaluation retains 180 fixed dev attempts on 60 maps. Larger batches add policy draws for totals of 360 or 540. The chart marks changes in training volume and map reuse. A flat window triggers measurement changes and still leaves the long-term ceiling uncertain. [Experiment and local dashboard guide](../experiments/terminal_10m/adaptive_curve.md).
 
-Control A stopped after 10,240 training games. On the fixed dev panel, Act 1 clears fell from 147/180 at 4,096 games to 17/180 at 6,144. Arm B restarts at PPO1 and removes the 0.01 entropy bonus while retaining action sampling. It matches the first 20 rounds of training batch sizes and dev checks before returning to adaptive scheduling. Both arms reward only final Victory.
+With a 0.01 entropy bonus, A fell from 147/180 Act 1 clears at 4,096 training games to 17/180 at 6,144. B restarted from PPO1 with the bonus disabled and action sampling retained. It cleared Act 1 in 156/180 attempts at 6,144 games, then 72/180 at 22,528 and 18/180 at 43,008. B paused after 163,520 games. Removing the bonus delayed the decline in this run. The cause remains open.
+
+## PPO With KL Early Stopping
+
+Why can loss fall as play gets worse? In round 32, B lost all 1,024 training games. Every return was zero. A value head predicting nearly zero achieved a loss of 9.37 × 10⁻⁷. The policy won 0/180 fixed dev games. Read the loss curves alongside Act 1 clears and three-act Victories.
+
+C restarts from PPO1 and follows B’s batch sizes and evaluation schedule through round 168. Every 32 optimizer steps and at the end of the batch, we compare legal action probabilities before and after updating on 512 fixed decisions sampled from that batch. When mean KL(old ‖ current) reaches 0.01, we keep the latest weights and skip any remaining steps for that batch. We log KL from frozen PPO1 separately to track cumulative drift. Only final Victory earns a reward.
+
+In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180. The first test of sustained performance is whether C retains Act 1 clears and improves three-act wins at B’s decline points of 22,528 and 43,008 games.
+
+[Experiment and local charts](../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping)
 
 ## Pretraining from the Agent's Own Runs
 
