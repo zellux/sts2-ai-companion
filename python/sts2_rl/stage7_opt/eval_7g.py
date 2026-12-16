@@ -37,6 +37,7 @@ from .train_7e_macro import Cycle5OnnxMacroPolicy
 S7E_COMBAT = ROOT / "experiments" / "stage7e_combat_package"
 S7F_MACRO = ROOT / "experiments" / "stage7f_macro_package"
 S7G_COMBAT = ROOT / "experiments" / "stage7g_combat_package"
+S7G_MACRO = ROOT / "experiments" / "stage7g_macro_package"
 OUT_DIR = ROOT / "experiments" / "stage7g_eval"
 DEV_SEEDS = [f"S7GDEV{i}" for i in range(200)]
 
@@ -207,15 +208,69 @@ def run_final(workers: int = 14) -> dict[str, Any]:
     return report
 
 
+def run_final_full(workers: int = 14) -> dict[str, Any]:
+    """Locked 100 test seeds: full 7G stack (Combat v5 + 7G Macro) vs 7F and vs Combat-only 7G."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    seeds = load_stage6_seeds()["test"]
+    ad = SearchConfig(
+        top_b=3, worlds=4, rollout_depth=16, budget_ms=40.0, conf_thresh=0.90,
+        only_rooms=frozenset({"Elite", "Boss"}), search_all_from_act=1,
+    )
+    m7f = lambda: Cycle5OnnxMacroPolicy(S7F_MACRO)  # noqa: E731
+    m7g = lambda: Cycle5OnnxMacroPolicy(S7G_MACRO)  # noqa: E731
+    arms = [
+        ("7F Full (7E Combat v4 + 7F Macro · Pure)", S7E_COMBAT, None, m7f),
+        ("Combat v5 + 7F Macro (Pure)", S7G_COMBAT, None, m7f),
+        ("7G Full (Combat v5 + 7G Macro · Pure)", S7G_COMBAT, None, m7g),
+        ("7F Full + 7B Act-Adaptive Search", S7E_COMBAT, ad, m7f),
+        ("7G Full + 7B Act-Adaptive Search", S7G_COMBAT, ad, m7g),
+    ]
+    print(f"=== 7G full-stack final: locked {len(seeds)} blind 3-Act test seeds ===", flush=True)
+    res: dict[str, dict[str, Any]] = {}
+    for label, pkg, cfg, mf in arms:
+        rep = eval_3act_run_arm(seeds, pkg, cfg, mf, num_workers=workers)
+        m = _run_metrics(rep["episodes"])
+        m["search_p95_ms"] = rep["latency"]["search_p95_ms"] if cfg else 0.0
+        res[label] = m
+        print(
+            f"  [{label:42s}] A1={m['act1_clear_rate']*100:3.0f}% A2={m['act2_clear_rate']*100:3.0f}% "
+            f"V={m['victories']:2d} flr={m['avg_total_floor']:.2f} to={m['timeouts']} p95={m['search_p95_ms']:.1f}ms",
+            flush=True,
+        )
+    pairs = [
+        ("7G Full (Combat v5 + 7G Macro · Pure)", "7F Full (7E Combat v4 + 7F Macro · Pure)"),
+        ("7G Full (Combat v5 + 7G Macro · Pure)", "Combat v5 + 7F Macro (Pure)"),
+        ("7G Full + 7B Act-Adaptive Search", "7F Full + 7B Act-Adaptive Search"),
+    ]
+    cis = {}
+    for a_, b_ in pairs:
+        for key, arr in (("act1", "_a1"), ("act2", "_a2"), ("victory", "_v")):
+            cis[f"{key}: {a_} vs {b_}"] = paired_bootstrap_ci(res[a_][arr] - res[b_][arr])
+    for k, v in cis.items():
+        print(f"  {k}: {v['mean']*100:+.1f}% CI [{v['ci95_low']*100:+.1f}%, {v['ci95_high']*100:+.1f}%]", flush=True)
+    print("\n=== Act 2 Boss deep-dive (7G full pure) ===", flush=True)
+    diag = run_act2_boss_diagnosis(combat_pkg=S7G_COMBAT, macro_pkg=S7G_MACRO, out_json=OUT_DIR / "act2_boss_7g_full.json")
+    report = {
+        "stage": "stage7g-full",
+        "full_run": {k: _public(v) for k, v in res.items()},
+        "paired_cis": cis,
+        "act2_boss_7g_full": {k: v for k, v in diag.items() if k != "fights"},
+    }
+    save_json(report, OUT_DIR / "stage7g_full_report.json")
+    return report
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["select", "final"])
+    ap.add_argument("mode", choices=["select", "final", "final_full"])
     ap.add_argument("--workers", type=int, default=14)
     args = ap.parse_args()
     if args.mode == "select":
         run_select(args.workers)
-    else:
+    elif args.mode == "final":
         run_final(args.workers)
+    else:
+        run_final_full(args.workers)
 
 
 if __name__ == "__main__":

@@ -150,9 +150,10 @@ class Cycle6MacroEnv(ThreeActMacroEnv):
 
 
 class VectorCycle6MacroEnv:
-    def __init__(self, *, combat_pkg: Path, num_envs: int = 8, seed: int = 0):
+    def __init__(self, *, combat_pkg: Path, num_envs: int = 8, seed: int = 0, env_cls: type | None = None):
+        env_cls = env_cls or Cycle6MacroEnv
         self.envs = [
-            Cycle6MacroEnv(combat_pkg=combat_pkg, conserve_potions=True, seed_offset=866 + seed * 41 + i)
+            env_cls(combat_pkg=combat_pkg, conserve_potions=True, seed_offset=866 + seed * 41 + i)
             for i in range(num_envs)
         ]
         self.pool = ThreadPoolExecutor(max_workers=num_envs)
@@ -348,35 +349,50 @@ def train_7f_macro(
     vf_coef: float = 0.5,
     target_kl: float = 0.025,
     eval_every: int = 15,
+    env_cls: type | None = None,
+    out_root: Path = ROOT / "experiments" / "stage7f_macro",
+    init_ckpt_override: Path | None = None,
+    dev_seeds: list[str] | None = None,
+    log_name: str = "7F-Macro",
 ) -> dict[str, Any]:
-    seeds_doc = load_stage6_seeds()
-    dev_seeds = seeds_doc["dev"]
+    import json as _json
+
+    if dev_seeds is None:
+        dev_seeds = load_stage6_seeds()["dev"]
 
     tag_name = f"{init_mode}_seed_{seed}"
-    out_dir = ROOT / "experiments" / "stage7f_macro" / tag_name
+    out_dir = out_root / tag_name
     out_dir.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir / "train_log.jsonl"
+    log_path.write_text("")
+
+    def _log(rec: dict[str, Any]) -> None:
+        with log_path.open("a") as f:
+            f.write(_json.dumps(rec) + "\n")
 
     torch.manual_seed(seed)
     np.random.seed(seed)
     enc = Cycle5MacroEncoder()
+    if init_ckpt_override is not None:
+        resume_ckpt = init_ckpt_override
     if resume_ckpt is not None and resume_ckpt.exists():
         init_ckpt = resume_ckpt
         rck = torch.load(init_ckpt, map_location="cpu", weights_only=False)
         spec = rck["spec"]
         model = MacroCandidateActorCritic(spec, state_hidden=224, cand_hidden=96)
         model.load_state_dict(rck["model_state_dict"])
-        print(f"[7F-Macro {tag_name}] Resumed from {init_ckpt.resolve().relative_to(ROOT)} (step={rck.get('step', 0)})")
+        print(f"[{log_name} {tag_name}] Resumed from {init_ckpt.resolve().relative_to(ROOT)} (step={rck.get('step', 0)})")
     elif init_mode == "from_7e":
         init_ckpt = ROOT / "experiments" / "stage7e_macro" / "seed_0" / "best.pt"
         rck = torch.load(init_ckpt, map_location="cpu", weights_only=False)
         spec = rck["spec"]
         model = MacroCandidateActorCritic(spec, state_hidden=224, cand_hidden=96)
         model.load_state_dict(rck["model_state_dict"])
-        print(f"[7F-Macro {tag_name}] Warm-start from 7E {init_ckpt.relative_to(ROOT)}")
+        print(f"[{log_name} {tag_name}] Warm-start from 7E {init_ckpt.relative_to(ROOT)}")
     else:
         init_ckpt = ROOT / "experiments" / "stage7d_macro" / "warmstart_seed_0" / "best.pt"
         model, spec, _ = expand_7d_to_7e_macro_weights(init_ckpt, enc)
-        print(f"[7F-Macro {tag_name}] Clean Net2Wider from 7D {init_ckpt.relative_to(ROOT)}")
+        print(f"[{log_name} {tag_name}] Clean Net2Wider from 7D {init_ckpt.relative_to(ROOT)}")
 
     init_dev = eval_7f_macro_split(model, dev_seeds, combat_pkg, num_workers=eval_workers)
 
@@ -394,7 +410,7 @@ def train_7f_macro(
 
     best_score = _dev_score(init_dev)
     print(
-        f"[7F-Macro {tag_name}] init dev: A1={init_dev['act1_clear_rate']*100:4.1f}% "
+        f"[{log_name} {tag_name}] init dev: A1={init_dev['act1_clear_rate']*100:4.1f}% "
         f"A2={init_dev['act2_clear_rate']*100:4.1f}% V={init_dev['victory_rate']*100:4.1f}% "
         f"flr={init_dev['avg_total_floor']:.2f} deck={init_dev['avg_deck_size']:.1f} to={init_dev['timeouts']}"
     )
@@ -433,7 +449,8 @@ def train_7f_macro(
     num_updates = max(1, total_timesteps // batch_size)
     minibatch_size = batch_size // 4
 
-    vec = VectorCycle6MacroEnv(combat_pkg=combat_pkg, num_envs=num_envs, seed=seed)
+    _log({"step": 0, **{k: init_dev[k] for k in ("act1_clear_rate", "act2_clear_rate", "victory_rate", "avg_total_floor", "timeouts")}})
+    vec = VectorCycle6MacroEnv(combat_pkg=combat_pkg, num_envs=num_envs, seed=seed, env_cls=env_cls)
     obs = vec.reset()
     t0 = time.perf_counter()
     global_step = 0
@@ -543,10 +560,12 @@ def train_7f_macro(
                     best_score = score
                     save_ckpt(out_dir / "best.pt", dev_rep, global_step)
                     tag = " *BEST*"
+                _log({"step": global_step, "upd": upd, "best": bool(tag), "kl": approx_kl, "ent": ent_val, "ev": ev,
+                      **{k: dev_rep[k] for k in ("act1_clear_rate", "act2_clear_rate", "victory_rate", "avg_total_floor", "avg_deck_size", "timeouts")}})
                 tr_v = float(np.mean(recent_v)) if recent_v else 0.0
                 tr_a2 = float(np.mean(recent_a2)) if recent_a2 else 0.0
                 print(
-                    f"[7F-Macro {tag_name}] upd={upd:3d}/{num_updates} step={global_step:6d} sps={sps:4.0f} "
+                    f"[{log_name} {tag_name}] upd={upd:3d}/{num_updates} step={global_step:6d} sps={sps:4.0f} "
                     f"| tr(A2={tr_a2*100:4.1f}% V={tr_v*100:4.1f}%) "
                     f"| dev(A1={dev_rep['act1_clear_rate']*100:4.1f}% A2={dev_rep['act2_clear_rate']*100:4.1f}% "
                     f"V={dev_rep['victory_rate']*100:4.1f}% flr={dev_rep['avg_total_floor']:5.2f} "
@@ -560,7 +579,7 @@ def train_7f_macro(
     final_dev = eval_7f_macro_split(model, dev_seeds, combat_pkg, num_workers=eval_workers)
     save_ckpt(out_dir / "last.pt", final_dev, global_step)
     print(
-        f"[7F-Macro {tag_name}] DONE best dev: V={best_score[1]*100:.1f}% "
+        f"[{log_name} {tag_name}] DONE best dev: V={best_score[1]*100:.1f}% "
         f"A2={best_score[2]*100:.1f}% comp={best_score[0]:.3f}",
         flush=True,
     )
