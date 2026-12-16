@@ -30,16 +30,17 @@ p,footer{color:#526b70;font-size:14px}a{color:#186f67}#latest{font-size:20px;col
 <article><h2>开发集记录</h2><section><table><thead><tr><th>训练局数</th><th>每轮局数</th><th>到达 Boss</th><th>通关</th><th>通关率</th><th>扩大评估</th><th>步数截断（固定 / 全部）</th><th>较上档变化与 95% 区间（百分点）</th></tr></thead><tbody id="rows"></tbody></table></section>
 <p>通关率按全部尝试计算，达到步数上限的局单列为截断。将同一地图的三次结果放在一起，按地图配对重采样 10,000 次。少量胜局可能让区间不稳定。连续几档持平只能提示平台期，无法证明已达上限。</p></article>
 <article><h2>训练集 · 每轮更新前的胜率</h2><section id="train"></section>
-<p>每轮按当前策略重新采样，批量可从 256 增至 512、1,024 局，点位表示采集结束时的累计局数。训练局的地图和策略随轮次变化。</p></article>
+<p id="trainNote">每轮按当前策略重新采样，批量可从 256 增至 512、1,024 局，点位表示采集结束时的累计局数。训练局的地图和策略随轮次变化。</p></article>
 <footer>运行时每 60 秒自动刷新　·　<a href="curve.csv">下载开发集 CSV</a>　·　<a href="curve.json">全部统计 JSON</a></footer></main>
 <script>
 const data=__CURVE_DATA__, dev=data.dev, train=data.training, $=id=>document.getElementById(id);
 const ref=data.reference?.points??[],controlName=data.reference?.label??'A';
+const branching=train[0]?.forks!=null;
 const klRun=controlName==='B'||train[0]?.target_kl!=null;
 $('coef').textContent='熵奖励系数 '+(data.entropy_coef??0.01);
 if(klRun){
  $('coef').textContent+='　 /　KL 早停';
- $('control').innerHTML='<b style="color:#b15a28">● B 组对照 · 无熵奖励，无 KL 早停</b>';
+ if(ref.length)$('control').innerHTML='<b style="color:#b15a28">● B 组对照 · 无熵奖励，无 KL 早停</b>';
 }else if(ref.length)$('control').innerHTML='<b style="color:#b15a28">● A 组对照 · 熵奖励系数 0.01</b>';
 const pct=x=>(100*x).toFixed(1)+'%', last=dev.at(-1);
 const total=train.at(-1)?.games??train.length*256, pool=87744;
@@ -57,6 +58,12 @@ if(recent.length===4){
 }
 if(ref.length && train.length<data.reference.sizes.length){
  $('trend').textContent='对照阶段与 '+controlName+' 组使用相同的训练种子、批量和评估轮次。下一轮 '+data.reference.sizes[train.length]+' 局。';
+}
+if(branching){
+ $('coef').textContent+='　 /　D 组 · 分叉采样';
+ const sum=k=>train.reduce((s,r)=>s+r[k],0);
+ $('trend').textContent='横轴只计从头开局。另采集 '+sum('forks')+' 条续局，其中 '+sum('fork_wins')+' 条通关。'+sum('groups')+' 个分叉起点中有 '+sum('mixed_groups')+' 个同时出现胜负。';
+ $('trainNote').textContent='只统计每轮从头开局的胜率。续局从模型自然到达的局面开始，按当前策略重新采样，单独统计。';
 }
 const baseline=ref.filter(p=>p.games<=total);
 function plot(id,series,min,goal=false){
@@ -94,7 +101,7 @@ function diagnostics(){
  if(!rows.length){$('inspect').textContent='等待首轮更新';return;}
  const start=rows[0].games-(rows[0].size??256),end=rows.at(-1).games;
  const x=n=>100+760*(n-start)/(end-start);
- const blank=r=>r.wins===0&&r.truncations===0;
+ const blank=r=>r.wins===0&&r.truncations===0&&!(r.fork_wins||r.fork_truncations);
  const zero=rows.filter(blank),steps=rs=>rs.reduce((s,r)=>s+r.optimizer_steps,0);
  $('emptyBatches').textContent='共 '+rows.length+' 轮，其中 '+zero.length+' 轮全败且无截断，占参数更新次数的 '+pct(steps(zero)/(steps(rows)||1))+'。';
  const checks=dev.filter(p=>p.games>=start&&p.games<=end);
@@ -155,6 +162,7 @@ function diagnostics(){
   chart.querySelector('.guide').setAttribute('d','M'+x(r.games)+' 26V'+(h-10));
   $('inspect').textContent='第 '+r.round+' 轮 · '+r.games.toLocaleString()+' 局　训练赢 '+r.wins+'/'+(r.size??256)+
    (p?'　开发集赢 '+p.wins+'/'+p.attempts:'')+'　策略损失 '+fmt(r.actor_loss)+'　价值损失 '+fmt(r.value_loss)+'　熵 '+fmt(r.entropy)+'　梯度范数 '+fmt(r.grad_norm);
+  if(branching)$('inspect').textContent+='　续局赢 '+r.fork_wins+'/'+r.forks+'　历史起点 '+r.review_groups+'/'+r.groups+'　有胜有负 '+r.mixed_groups+'/'+r.groups;
   if(klRun)$('inspect').textContent+='　KL '+fmt(r.policy_kl)+' / '+r.target_kl+'　更新 '+r.optimizer_steps+'/'+r.planned_steps+(r.early_stop?' · 已早停':' · 完整更新');
  }
  chart.onpointermove=e=>{
