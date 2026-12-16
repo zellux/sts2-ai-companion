@@ -1,0 +1,43 @@
+{
+  "n_cases": 236,
+  "reps": 2,
+  "arms": {
+    "pure": {
+      "win": 0.0847457627118644,
+      "ms_per_decision_mean": 2.143663246803859,
+      "by_encounter": {
+        "AEONGLASS_BOSS": 0.140625,
+        "QUEEN_BOSS": 0.07471264367816093,
+        "TEST_SUBJECT_BOSS": 0.052941176470588235
+      }
+    },
+    "search_b3k6d18": {
+      "win": 0.1461864406779661,
+      "ms_per_decision_mean": 121.46538716761367,
+      "by_encounter": {
+        "AEONGLASS_BOSS": 0.2421875,
+        "QUEEN_BOSS": 0.09770114942528736,
+        "TEST_SUBJECT_BOSS": 0.12352941176470589
+      },
+      "delta_vs_pure": [
+        0.0614406779661017,
+        0.038135593220338986,
+        0.0847457627118644
+      ]
+    },
+    "search_b4k8d40": {
+      "win": 0.1504237288135593,
+      "ms_per_decision_mean": 297.30993912683107,
+      "by_encounter": {
+        "AEONGLASS_BOSS": 0.2421875,
+        "QUEEN_BOSS": 0.11494252873563218,
+        "TEST_SUBJECT_BOSS": 0.11764705882352941
+      },
+      "delta_vs_pure": [
+        0.06567796610169492,
+        0.04025423728813559,
+        0.09322033898305085
+      ]
+    }
+  }
+}
