@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F 组 · 自动楼层课程</title>
+<style>
+body{max-width:1080px;margin:auto;padding:3vw;background:#f5f4ee;color:#1c343a;font:16px/1.65 system-ui}
+article{background:white;padding:1rem 2%;border-radius:14px;margin:1rem 0}small,a{color:#147967}
+h1,h2{margin:.25em 0}h2{font-size:18px}section{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px}
+td,th{text-align:right;padding:.5rem;border-bottom:1px solid #e6ecea}th{color:#46605b}
+svg{width:100%;min-width:540px;display:block}b{color:#12786a}strong{color:#a04f22}
+</style>
+<small>IRONCLAD A0　 /　随机初始化　 /　10.35M　 /　PPO + KL</small>
+<h1>F 组 · 自动楼层课程</h1>
+<div id="status"></div>
+<article><h2 id="summary"></h2>
+<p>每轮从头打 256 局。先学赢首战，再按上一轮实际通过楼层的中位数选目标。若至少 90% 已通过中位楼层，下一轮再前进一层。首次达成时奖励 1，之后只测进度。真实通关单独统计。</p>
+<p>下图均为更新前的训练局。横轴为轮次，悬停查看数值。不同轮次的目标会变化。</p></article>
+<article><h2><b>首战胜率</b>　<strong>本轮目标达成率</strong></h2><section id="rates"></section></article>
+<article><h2><b>通过楼层中位数</b>　<strong>到达楼层中位数</strong>　平均通过楼层</h2><section id="floors"></section></article>
+<article><h2>每轮记录 · Boss 到达 / 通过</h2><section><table>
+<thead><tr><th>轮</th><th>目标</th><th>达成</th><th>首战赢</th><th>到达中位</th><th>通过中位</th><th>一幕 Boss</th><th>二幕 Boss</th><th>三幕 Boss</th><th>Victory</th><th>截断</th><th>用于更新 / 候选决策</th><th>更新 / 计划</th><th>KL</th><th>策略损失</th><th>价值损失</th></tr></thead><tbody id="rows"></tbody>
+</table></section></article>
+<a href="curve.json">每轮统计 JSON</a>　·　运行中每分钟刷新
+<script>
+const data=__DATA__, rows=data.training, el=id=>document.getElementById(id);
+const label=t=>t===0?'赢首战':t===-1?'三幕通关':'通过第 '+t+' 层';
+el('status').textContent=data.status+' · '+data.updated+' · 已完成 '+(rows.at(-1)?.games??0)+' 局';
+el('summary').textContent='当前课程目标 · '+label(data.target);
+function plot(id,fields,ceiling,unit){
+ const x=r=>48+(r.round-1)*799/Math.max(1,rows.length-1),y=v=>184-162*v/ceiling;
+ let svg='<svg viewBox="0 0 890 222" xmlns="http://www.w3.org/2000/svg">';
+ for(const v of [0,ceiling/2,ceiling])svg+='<path stroke="#e1e7e4" d="M48 '+y(v)+'h800"/><text x="3" y="'+(y(v)+5)+'">'+v+unit+'</text>';
+ for(const r of rows)if(r.round===1||r.round%Math.ceil(rows.length/12)===0)svg+='<text text-anchor="middle" x="'+x(r)+'" y="210">'+r.round+'</text>';
+ fields.forEach(([name,get],i)=>{
+  const c=['#12786a','#a04f22','#1c343a'][i];
+  svg+='<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+rows.map(r=>x(r)+','+y(get(r))).join(' ')+'"/>';
+  for(const r of rows)svg+='<circle cx="'+x(r)+'" cy="'+y(get(r))+'" r="3" fill="'+c+'"><title>第 '+r.round+' 轮 · '+name+' '+get(r).toFixed(2)+unit+'</title></circle>';
+ });
+ el(id).innerHTML=svg+'</svg>';
+}
+plot('rates',[['首战',r=>100*r.first_wins/r.size],['目标',r=>100*r.hits/r.size]],100,'%');
+plot('floors',[['通过',r=>r.median_cleared],['到达',r=>r.median_reached],['平均通过',r=>r.mean_cleared]],Math.ceil(Math.max(2,...rows.map(r=>Math.max(r.median_reached,r.mean_cleared)))),'');
+for(const r of [...rows].reverse()){
+ const tr=el('rows').insertRow();
+ for(const v of [r.round,label(r.target),r.hits,r.first_wins,r.median_reached,r.median_cleared,...r.boss_arrivals.map((n,i)=>n+' / '+r.boss_passes[i]),r.wins,r.truncations,r.optimized_transitions+' / '+r.transitions,r.optimizer_steps+' / '+r.planned_steps,r.policy_kl.toFixed(5),r.actor_loss.toPrecision(3),r.value_loss.toPrecision(3)])tr.insertCell().textContent=v;
+}
+if(!['暂停','完成'].includes(data.status))setTimeout(()=>location.reload(),60000);
+</script></html>
