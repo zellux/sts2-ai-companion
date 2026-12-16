@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from .overnight import SETTINGS, reference_schedule
 from .curve import compare, render, summarize
 from .env import TrainingSeeds
 from .overnight import MAX_PASSES, POOL, SIZE, START, next_size, tier, training_offsets
@@ -35,6 +36,20 @@ class CurveTests(unittest.TestCase):
             self.assertNotIn("__CURVE_DATA__", (out / "index.html").read_text())
             self.assertEqual(json.loads((out / "curve.json").read_text())["dev"][1]["change_pp"], 0)
             self.assertEqual(len((out / "curve.csv").read_text().splitlines()), 3)
+
+    def test_control_schedule_records_actual_batches_and_checks(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            state = dict(manifest=dict(sha256="abc", start=START, settings=SETTINGS),
+                         batches=[{}, {"size": 512}], points=[dict(round=2, games=768, wins=2)])
+            (out / "state.json").write_text(json.dumps(state))
+            for i in (1, 2, 3):
+                (out / f"dev-002-{i}.json").write_text(json.dumps({"act1_clears": 40}))
+            schedule = reference_schedule(out, "abc")
+            self.assertEqual(schedule["sizes"], [256, 512])
+            self.assertEqual(schedule["points"][0]["act1"], 120)
+            with self.assertRaises(ValueError):
+                reference_schedule(out, "other")
 
     def test_tiers_and_seed_limit(self):
         points = [{"round": 4, "wins": 7}]

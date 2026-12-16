@@ -88,15 +88,43 @@ def evaluate(out: Path, path: Path, step: int, games: int, size: int) -> dict:
         reports = list(pool.map(sample, range(1, {256: 4, 512: 7, 1024: 10}[size])))
     seeds, digest = load_split("dev")[0], sha256(path)
     core = summarize(reports[:3], seeds, digest, step)
+    core["act1"] = sum(r["act1_clears"] for r in reports[:3])
     full = summarize(reports, seeds, digest, step)
     core.update(games=games, size=size, expanded_wins=full["wins"], expanded_attempts=full["attempts"])
     return core
 
 
-def run(out: Path, initial: Path) -> None:
+def reference_schedule(directory: Path, digest: str) -> dict:
+    state = json.loads((directory / "state.json").read_text())
+    manifest = state["manifest"]
+    if (manifest["sha256"] != digest or manifest["start"] != START or manifest["settings"] != SETTINGS
+            or manifest.get("entropy_coef", 0.01) != 0.01):
+        raise ValueError("incompatible control run")
+    sizes = [b.get("size", SIZE) for b in state["batches"]]
+    points = []
+    for p in state["points"]:
+        step = p["round"]
+        if p["games"] != sum(sizes[:step]):
+            raise ValueError("control evaluation is off schedule")
+        clears = sum(json.loads((directory / f"dev-{step:03d}-{i}.json").read_text())["act1_clears"]
+                     for i in (1, 2, 3))
+        points.append(dict(round=step, games=p["games"], wins=p["wins"], act1=clears))
+    if not sizes or not points or points[-1]["round"] != len(sizes):
+        raise ValueError("control must end at a completed evaluation")
+    return {"sizes": sizes, "points": points}
+
+
+def run(out: Path, initial: Path, entropy_coef: float = 0.01, control: Path | None = None) -> None:
     state_file = out / "state.json"
     manifest = dict(initial=str(initial), sha256=sha256(initial), start=START,
                     pool=POOL, passes=MAX_PASSES, settings=SETTINGS)
+    if entropy_coef != 0.01:
+        manifest["entropy_coef"] = entropy_coef
+    reference = reference_schedule(control, manifest["sha256"]) if control else None
+    if reference:
+        manifest["reference"] = reference
+    sizes = reference["sizes"] if reference else []
+    checks = {p["round"] for p in reference["points"]} if reference else set()
     state = dict(manifest=manifest, batches=[], points=[], path=str(initial))
     if state_file.exists():
         state = json.loads(state_file.read_text())
@@ -109,9 +137,14 @@ def run(out: Path, initial: Path) -> None:
             raise ValueError("refusing to mix different experiments")
     batches, points = state["batches"], state["points"]
 
+    def scheduled(step, games):
+        if reference and step <= len(sizes):
+            return step in checks
+        return tier(step, games, points)
+
     def publish(status):
         write(state_file, json.dumps(state, allow_nan=False))
-        render(out, status, batches, points)
+        render(out, status, batches, points, entropy_coef, reference)
         print(datetime.now().isoformat(timespec="seconds"), status, len(batches), flush=True)
 
     try:
@@ -139,7 +172,7 @@ def run(out: Path, initial: Path) -> None:
                     publish("暂停")
                     return
                 final = games >= MAX_PASSES * POOL
-                if tier(step, games, points) and (not points or points[-1]["round"] != step):
+                if scheduled(step, games) and (not points or points[-1]["round"] != step):
                     publish("开发集评估中")
                     point = evaluate(out, Path(state["path"]), step, games, batches[-1].get("target", SIZE) if batches else SIZE)
                     points.append(point)
@@ -150,7 +183,7 @@ def run(out: Path, initial: Path) -> None:
                     return
                 if shutil.disk_usage(out).free < 4 * 1024**3:
                     raise RuntimeError("less than 4 GiB disk space available")
-                target = next_size(points)
+                target = sizes[step] if step < len(sizes) else next_size(points)
                 size = min(target, POOL - games % POOL)
                 publish(f"第 {step + 1} 轮采集中 · {size} 局")
                 torch.cuda.reset_peak_memory_stats(device)
@@ -164,22 +197,22 @@ def run(out: Path, initial: Path) -> None:
                 del episodes
                 publish(f"第 {step + 1} 轮更新中")
                 metrics = update(model, optimizer, data, device, batch_size=SETTINGS["batch_size"],
-                                 epochs=SETTINGS["ppo_epochs"], ppo=True)
+                                 epochs=SETTINGS["ppo_epochs"], ppo=True, entropy_coef=entropy_coef)
                 del data
                 step += 1
                 updates += 1
                 games += size
-                path = out / (f"tier-{step:03d}.pt" if tier(step, games, points) else f"rolling-{step % 2}.pt")
+                path = out / (f"tier-{step:03d}.pt" if scheduled(step, games) else f"rolling-{step % 2}.pt")
                 checkpoint.save(path, model, optimizer, device, next_seed=START + games,
                                 updates=updates, settings=dict(SETTINGS, episodes_per_update=size,
-                                                               adaptive_games=games))
+                                                               adaptive_games=games, entropy_coef=entropy_coef))
                 batches.append(dict(round=step, first=offsets[0], size=size, target=target,
                                     games=games, seconds=time.perf_counter() - start,
                                     **summary, **metrics, **vram(device)))
                 state["path"] = str(path)
                 publish(f"第 {step} 轮已保存")
     except Exception:
-        render(out, "失败", batches, points)
+        render(out, "失败", batches, points, entropy_coef, reference)
         raise
 
 
@@ -187,11 +220,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--initial", type=Path, required=True)
+    parser.add_argument("--no-entropy", action="store_true", help="remove the PPO entropy bonus")
+    parser.add_argument("--control", type=Path, help="match batch sizes and evaluation rounds of this frozen run")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.out, args.initial)
+        run(args.out, args.initial, 0.0 if args.no_entropy else 0.01, args.control)
 
 
 if __name__ == "__main__":

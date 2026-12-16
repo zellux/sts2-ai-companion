@@ -47,7 +47,8 @@ def paired(current: tuple, earlier: tuple) -> dict:
     return compare(list(current), list(earlier))
 
 
-def render(out: Path, status: str, batches: list[dict], points: list[dict]) -> None:
+def render(out: Path, status: str, batches: list[dict], points: list[dict],
+           entropy_coef: float = 0.01, reference: dict | None = None) -> None:
     rows = []
     for i, p in enumerate(points):
         row = {k: v for k, v in p.items() if k != "map_rates"}
@@ -55,11 +56,11 @@ def render(out: Path, status: str, batches: list[dict], points: list[dict]) -> N
             row.update(paired(tuple(p["map_rates"]), tuple(points[i - 1]["map_rates"])))
         rows.append(row)
     data = {"status": status, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "training": batches, "dev": rows}
+            "training": batches, "dev": rows, "entropy_coef": entropy_coef, "reference": reference}
     write(out / "curve.json", json.dumps(data, indent=2, allow_nan=False))
     buf = StringIO()
     writer = csv.DictWriter(buf, fieldnames=["round", "games", "wins", "attempts", "arrivals",
-                                             "size", "expanded_wins", "expanded_attempts",
+                                             "act1", "size", "expanded_wins", "expanded_attempts",
                                              "change_pp", "low_pp", "high_pp", "sha256"])
     writer.writeheader()
     writer.writerows(rows)
