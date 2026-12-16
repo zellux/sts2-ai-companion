@@ -996,7 +996,13 @@ The first absolute milestone is **20 three-act Victories in 100 newly locked run
 
 A read-only replay of all 256 training runs from the original collection checkpoint reproduced every episode summary. **75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.** Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. [Training rollout replay results](../experiments/terminal_10m/a0_act3_replay.json).
 
-At each of the 55 training entries we fixed the deck, HP, potions and simulator state. Frozen PPO1 won 2/55 with greedy actions (3.6%) and 20/440 with sampling (4.5%). The gain was 0.9 percentage points, with a paired 95% bootstrap interval of −2.0 to +4.1 points across entries. Six entries yielded at least one win in eight samples. That measures coverage across retries. The single-attempt advantage remains uncertain. Track Boss arrivals, conditional wins and overall Victory on full dev runs. [Paired results](../experiments/terminal_10m/a0_act3_matched.json).
+At each of the 55 training entries we fixed the deck, HP, potions and simulator state. Frozen PPO1 won 2/55 with greedy actions (3.6%) and 20/440 with sampling (4.5%). The gain was 0.9 percentage points, with a paired 95% bootstrap interval of −2.0 to +4.1 points across entries. Six entries yielded at least one win in eight samples. That measures coverage across retries. The single-attempt advantage remains uncertain. [Paired results](../experiments/terminal_10m/a0_act3_matched.json).
+
+## Four Rounds of Act 3 Boss PPO
+
+We trained PPO1 for four rounds on the 55 training entries. Each round collected two new attempts per entry with fixed weights, then shuffled only post-entry decisions into minibatches of up to 64. Each minibatch triggered one backward pass and one AdamW step. The four rounds produced 14,701 decisions and 232 optimizer steps. Only final Victory paid 1.
+
+On those same entries, sampled wins rose from 20/440 to 24/440 but the number of entries with a win fell from six to five. Across the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 34 and full-run victories fell from 7/180 to 5/180. With so few wins the effect remains uncertain. PPO1 remains the baseline. [Results and reproduction](../experiments/terminal_10m/a0_boss_ppo.md).
 
 ## Pretraining from the Agent's Own Runs
 
