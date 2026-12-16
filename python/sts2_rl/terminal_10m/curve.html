@@ -18,6 +18,13 @@ p,footer{color:#526b70;font-size:14px}a{color:#186f67}#latest{font-size:20px;col
 <article><a href="#loss">跳到 PPO 损失与梯度 ↓</a><h2>开发集 · 完整局通关率</h2><div id="latest"></div><p><b style="color:#137b69">● 固定 180 局</b>　<b style="color:#8652a0">● 扩大评估（含固定样本）</b></p><span id="control"></span><section id="primary"></section><p id="trend"></p>
 <p>横轴为新增训练局数，起点是 PPO1。每档固定 60 张地图，每张采样 3 次。横虚线为 20% 目标，竖线标记每轮局数变化和训练种子复用。将鼠标悬停在点或竖线上可查看详情。正式盲测仍封存。</p></article>
 <article id="comparison" hidden><h2>第一幕通关率 · 固定 180 局</h2><p>绿色为当前实验，橙色为原始对照。两组都从 PPO1 出发，按概率选择合法动作。</p><section id="act1"></section></article>
+<article id="success" hidden>
+<h2>自赢轨迹复习 · 四次续局的胜负分布</h2>
+<p id="pool"></p>
+<label>统计范围 <select id="sourceWindow"><option value="0">全部训练</option><option value="5">前 5 轮</option><option value="10">前 10 轮</option><option value="-5">最近 5 轮</option><option value="-1">最近一轮</option></select></label>
+<section><table><thead><tr><th>起点来源</th><th>组数</th><th>全败</th><th>有胜有负</th><th>混合比例</th><th>全胜</th><th>未定</th><th>续局胜场</th><th>截断</th><th>前缀回放步数</th><th>新决策数</th></tr></thead><tbody id="sourceRows"></tbody></table></section>
+<p>每组从相同局面续打 4 次。未定表示出现截断且没有同时观察到胜负。补位从普通局面抽取。续局胜场只用于分析采样，整局通关率见上方开发集。</p>
+</article>
 <article id="loss">
 <h2>每轮 PPO 损失与梯度</h2>
 <label>显示范围 <select id="windowSize"><option value="0">全部训练</option><option value="40">前 40 轮</option><option value="-40">最近 40 轮</option></select></label>
@@ -35,6 +42,7 @@ p,footer{color:#526b70;font-size:14px}a{color:#186f67}#latest{font-size:20px;col
 <script>
 const data=__CURVE_DATA__, dev=data.dev, train=data.training, $=id=>document.getElementById(id);
 const ref=data.reference?.points??[],controlName=data.reference?.label??'A';
+const successReplay=!!train[0]?.sources;
 const branching=train[0]?.forks!=null;
 const klRun=controlName==='B'||train[0]?.target_kl!=null;
 $('coef').textContent='熵奖励系数 '+(data.entropy_coef??0.01);
@@ -60,10 +68,29 @@ if(ref.length && train.length<data.reference.sizes.length){
  $('trend').textContent='对照阶段与 '+controlName+' 组使用相同的训练种子、批量和评估轮次。下一轮 '+data.reference.sizes[train.length]+' 局。';
 }
 if(branching){
- $('coef').textContent+='　 /　D 组 · 分叉采样';
+ $('coef').textContent+=successReplay?'　 /　E 组 · 自赢轨迹复习':'　 /　D 组 · 分叉采样';
  const sum=k=>train.reduce((s,r)=>s+r[k],0);
  $('trend').textContent='横轴只计从头开局。另采集 '+sum('forks')+' 条续局，其中 '+sum('fork_wins')+' 条通关。'+sum('groups')+' 个分叉起点中有 '+sum('mixed_groups')+' 个同时出现胜负。';
  $('trainNote').textContent='只统计每轮从头开局的胜率。续局从模型自然到达的局面开始，按当前策略重新采样，单独统计。';
+}
+if(successReplay){
+ $('success').hidden=false;
+ function updateSources(){
+  const n=Number($('sourceWindow').value);
+  const batch=n>0?train.slice(0,n):train.slice(n);
+  const end=batch.at(-1);
+  $('pool').textContent='第 '+batch[0].round+'–'+end.round+' 轮 · 期末自赢池 '+end.pool_size+' 局，入池验证额外回放 '+batch.reduce((s,r)=>s+r.verification_steps,0).toLocaleString()+' 步。';
+  const rows=$('sourceRows');
+  rows.replaceChildren();
+  for(const [source,label] of [['ordinary','普通随机'],['success','自赢轨迹'],['fallback','随机补位']]){
+   const count=k=>batch.reduce((s,r)=>s+r.sources[source][k],0);
+   const rate=count('groups')?pct(count('mixed')/count('groups')):'—';
+   const tr=rows.insertRow();
+   for(const v of [label,count('groups'),count('all_loss'),count('mixed'),rate,count('all_win'),count('incomplete'),count('wins'),count('truncations'),count('replay_steps'),count('suffix_steps')])tr.insertCell().textContent=v.toLocaleString();
+  }
+ }
+ $('sourceWindow').onchange=updateSources;
+ updateSources();
 }
 const baseline=ref.filter(p=>p.games<=total);
 function plot(id,series,min,goal=false){
@@ -163,6 +190,7 @@ function diagnostics(){
   $('inspect').textContent='第 '+r.round+' 轮 · '+r.games.toLocaleString()+' 局　训练赢 '+r.wins+'/'+(r.size??256)+
    (p?'　开发集赢 '+p.wins+'/'+p.attempts:'')+'　策略损失 '+fmt(r.actor_loss)+'　价值损失 '+fmt(r.value_loss)+'　熵 '+fmt(r.entropy)+'　梯度范数 '+fmt(r.grad_norm);
   if(branching)$('inspect').textContent+='　续局赢 '+r.fork_wins+'/'+r.forks+'　历史起点 '+r.review_groups+'/'+r.groups+'　有胜有负 '+r.mixed_groups+'/'+r.groups;
+  if(successReplay)$('inspect').textContent+='　自赢起点 '+r.sources.success.groups+'　补位 '+r.fallback_groups;
   if(klRun)$('inspect').textContent+='　KL '+fmt(r.policy_kl)+' / '+r.target_kl+'　更新 '+r.optimizer_steps+'/'+r.planned_steps+(r.early_stop?' · 已早停':' · 完整更新');
  }
  chart.onpointermove=e=>{
