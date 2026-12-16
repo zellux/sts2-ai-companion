@@ -6341,7 +6341,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="transformer-kl">用 KL 早停限制每轮 PPO 的策略变化</h2>
       <p>为什么 loss 越来越低，模型却越打越差？B 组第 32 轮训练的 1,024 局全输，所有回报都是 0。价值头只要把通关概率预测得接近 0，损失就能低至 9.37 × 10⁻⁷。此时固定开发集三幕通关也是 0/180。读损失曲线时，要同时看第一幕通过率和三幕通关率。</p>
       <p>C 组从 PPO1 重启，前 168 轮沿用 B 组的训练批量和评估节点。每轮从采集到的决策中固定抽取 512 个局面，每更新 32 次以及整批结束时，比较模型在这些局面上更新前后的合法动作概率分布。平均 KL（旧策略 ‖ 当前策略）达到 0.01，就保留当前权重，跳过本轮剩余更新，继续采集下一轮。看板另列与初始 PPO1 的 KL，用来观察多轮累积的变化。环境仍只在三幕通关时给 1 分。</p>
-      <p>首轮原计划更新 1,458 次，第 800 次测得 KL 为 0.01015，触发早停。第二轮完整更新 1,433 次。固定开发集三幕通关从起点的 7/180 变为 2/180、6/180。接下来重点看 B 组退化的两个节点，即 22,528 局和 43,008 局时，C 组能否守住第一幕通过率，同时提高三幕通关率。</p>
+      <p>首轮原计划更新 1,458 次，第 800 次测得 KL 为 0.01015，触发早停。第二轮完整更新 1,433 次。固定开发集三幕通关从起点的 7/180 变为 2/180、6/180。</p>
+      <p>训练 22,528 局（第 32 轮）后，固定开发集 180 局中，B 组通过第一幕 72 局、第二幕 3 局，C 组分别通过 160 局、60 局。三幕通关分别为 0/180 和 2/180。在同一批 60 张地图上增加采样后，B 组通关 0/540，C 组通关 8/540（1.48%）。C 组前 32 轮有 27 轮触发早停，计划更新 125,307 次，实际更新 25,456 次。这个节点保住了前两幕的表现，三幕通关率离 20% 的目标还很远。下一次重点对比训练 43,008 局时的结果。 <a href="../target/terminal_10m_kl/index.html#loss">C 组实时看板（本地）</a></p>
       <p><a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">实验设置和本地曲线</a></p>
 
       <h2 id="transformer-self-pretraining">自主预热研究</h2>
@@ -6420,7 +6421,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-transformer-kl">PPO With KL Early Stopping</h2>
       <p>Why can loss fall as play gets worse? In round 32, B lost all 1,024 training games. Every return was zero. A value head predicting nearly zero achieved a loss of 9.37 × 10⁻⁷. The policy won 0/180 fixed dev games. Read the loss curves alongside Act 1 clears and three-act Victories.</p>
       <p>C restarts from PPO1 and follows B’s batch sizes and evaluation schedule through round 168. Every 32 optimizer steps and at the end of the batch, we compare legal action probabilities before and after updating on 512 fixed decisions sampled from that batch. When mean KL(old ‖ current) reaches 0.01, we keep the latest weights and skip any remaining steps for that batch. We log KL from frozen PPO1 separately to track cumulative drift. Only final Victory earns a reward.</p>
-      <p>In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180. The first test of sustained performance is whether C retains Act 1 clears and improves three-act wins at B’s decline points of 22,528 and 43,008 games.</p>
+      <p>In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180.</p>
+      <p>At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. The next matched check is at 43,008 games. <a href="../target/terminal_10m_kl/index.html#loss">Local C dashboard</a></p>
       <p><a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">Experiment and local charts</a></p>
 
       <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
