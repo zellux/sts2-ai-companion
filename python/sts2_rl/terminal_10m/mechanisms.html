@@ -98,7 +98,7 @@ function plot(mode){
   }
  }
  const stat=g[stage][mode];
- return '<div class="box"><div class="line"><h3>'+(mode==='latent'?'最后一层动作向量':'扣除选牌分数后')+'</h3><small>相似度差 '+sign(stat.excess)+'</small></div>'+svg+'</svg><small>PCA 前两轴解释 '+(d[mode].variance*100).toFixed(1)+'% 方差 · 悬停看模型分数</small></div>'
+ return '<div class="box"><div class="line"><h3>'+(mode==='latent'?'最后一层动作向量':'扣除选牌分数后')+'</h3><small>相似度差 '+sign(stat.excess)+'</small></div>'+svg+'</svg><small>PCA 前两轴解释 '+(d[mode].variance*100).toFixed(1)+'% 方差 · 点按或悬停看模型分数</small></div>'
 }
 function shade(x){return 'background:rgba('+(x>=0?'219,87,51':'42,119,196')+','+Math.min(.68,.045+Math.abs(x)*1.8)+')'}
 function highlight(){
@@ -123,7 +123,7 @@ function render(){
  });
  $('definition').textContent='行：加入牌组的牌　列：奖励候选　·　'+descriptions[keys.indexOf(key)];
  $('pairs').innerHTML='<tr><th></th>'+g.targets.map(t=>'<th>'+ref(t)+'</th>').join('')+'</tr>'+g[stage].grid.map((row,i)=>'<tr><td>'+ref(g.sources[i])+'</td>'+row.map((x,j)=>'<td><button data-a="'+i+'" data-b="'+j+'" style="'+shade(x)+'">'+sign(x,2)+'</button></td>').join('')+'</tr>').join('');
- document.querySelectorAll('#pairs button').forEach(e=>e.onclick=()=>{a=+e.dataset.a;b=+e.dataset.b;highlight()});highlight();
+ document.querySelectorAll('#pairs button').forEach(e=>e.onclick=()=>{a=+e.dataset.a;b=+e.dataset.b;highlight();showEffects([g.sources[a],g.targets[b]],'选牌变化 '+sign(g[stage].grid[a][b]))});highlight();
  const pairs=data.stages[stage].pairs;
  $('checks').innerHTML='<tr><th>加入 → 候选</th><th>直接变化</th><th>相对变化</th></tr>'+pairs.map((p,i)=>'<tr data-index="'+i+'" style="cursor:pointer"><td>'+ref(p.source)+' → '+ref(p.target)+'</td>'+[p.fixed_offer,p.specificity].map(v=>'<td style="background:linear-gradient(to right,transparent 55%, '+(v.mean>0?'#fde7de':'#e6efff')+')">'+sign(v.mean)+'　('+v.positive+'/32)</td>').join('')+'</tr>').join('');
  for(const row of document.querySelectorAll('[data-index]'))row.onclick=()=>{

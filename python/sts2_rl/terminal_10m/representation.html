@@ -59,7 +59,7 @@ function render(){
  if(heat){matrix();STSRefs.mount();return}
  const a=data[kind+'s'], cats=[...new Set(a.map(type))], v=data.views[kind][view+'-'+step], idx=a.findIndex(x=>x.kind===focus);
  $('title').textContent=kind==='card'?'攻击、技能、能力牌会聚在一起吗？':'同一稀有度的遗物会聚在一起吗？';
- $('intro').textContent=(kind==='card'?'80 张铁甲战士奖励牌':'122 件遗物')+' · 悬停查看效果，点击看完整空间中的 5 个近邻，二维图会丢失部分距离信息。';
+ $('intro').textContent=(kind==='card'?'80 张铁甲战士奖励牌':'122 件遗物')+' · 点按或悬停查看效果，点击看完整空间中的 5 个近邻，二维图会丢失部分距离信息。';
  const steps=(view==='latent'||view==='profile')?[580]:[0,20,100,300,580].filter(x=>x||view!=='delta');
  $('controls').innerHTML=select('kind','对象',[['card','卡牌'],['relic','遗物']],kind)+select('view','表示',Object.entries(types),view)+select('step','轮次',steps.map(x=>[x,x||'初始']),step)+select('filter','高亮',[['','全部'],...cats.map(t=>[t,names[t]])],filter)+select('focus','定位',list(a),idx);
  $('kind').onchange=e=>{kind=e.target.value;focus=kind==='card'?'Anger':'FrozenEgg';filter='';render()};
@@ -131,7 +131,7 @@ function matrix(){
  g.strokeStyle='white';g.lineWidth=5;g.strokeRect(x-2,y-2,20,20);g.strokeStyle='#162a41';g.lineWidth=3;g.strokeRect(x-5,y-5,26,26);
  const pos=e=>[rows[Math.min(79,Math.floor(80*e.offsetY/c.clientHeight))],cols[Math.min(121,Math.floor(122*e.offsetX/c.clientWidth))]];
  c.onmousemove=e=>{const [i,j]=pos(e);tip(e,refName(cards[i].kind)+' × '+refName(relics[j].kind)+'　'+signed(value(i,j)))};
- c.onmouseleave=()=>$('tip').hidden=true;c.onclick=e=>{[ci,ri]=pos(e);render()};
+ c.onmouseleave=()=>$('tip').hidden=true;c.onclick=e=>{[ci,ri]=pos(e);render();showEffects([cards[ci].kind,relics[ri].kind],"相对偏好 "+signed(value(ci,ri)))};
  $('bottom').innerHTML='<span>悬停查看组合 · 点击锁定行列</span><span>双中心化对数赔率 · 超过 ±1.5 时颜色饱和</span>';
  const selected=[cards[ci].kind,relics[ri].kind];
  for(const key of selected){

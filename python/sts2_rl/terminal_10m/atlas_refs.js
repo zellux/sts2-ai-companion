@@ -12,6 +12,7 @@ function ref(key) {
          STSRefs.thumbnail(key)+refName(key)+'</span>';
 }
 function bindPoint(point,key,detail) {
+  point.dataset.detail=detail;
   point.setAttribute('aria-label',refOption(key)+' · '+detail);
   point.setAttribute('data-keep-label','');
   STSRefs.bind(point,key);
@@ -28,3 +29,36 @@ function bindPoint(point,key,detail) {
     });
   }
 }
+
+// Keep touch details outside the DOM replaced when the chart selection changes.
+const touchRefs = matchMedia('(hover:none), (pointer:coarse)');
+const sheet = document.createElement('dialog');
+sheet.id='ref-sheet';
+sheet.setAttribute('aria-label','效果详情');
+sheet.innerHTML='<form method="dialog"><b></b><button>关闭</button></form><section></section>';
+document.body.append(sheet);
+sheet.onclick=e=>{if(e.target===sheet) sheet.close()};
+function showEffects(keys, heading='效果详情') {
+  if (!touchRefs.matches || !sheet.showModal) return;
+  const section=sheet.querySelector('section');
+  section.replaceChildren();
+  for (const key of keys) {
+    const entry=STSRefs.entries[key]?.zh;
+    if (!entry) continue;
+    const item=document.createElement('article');
+    item.innerHTML=STSRefs.thumbnail(key)+'<strong></strong><p></p>';
+    item.querySelector('strong').textContent=entry.title;
+    item.querySelector('p').textContent=window.STSLocal?.[key]?.zh.effect || entry.desc;
+    section.append(item);
+  }
+  if (!section.childElementCount) return;
+  sheet.querySelector('b').textContent=heading;
+  sheet.showModal();
+  sheet.scrollTop=0;
+}
+document.addEventListener('click',event=>{
+  if (!touchRefs.matches) return;
+  const el=event.target.closest('[data-sts],button.near');
+  const entity=el?.matches('[data-sts]') ? el : el?.querySelector('[data-sts]');
+  if (entity) showEffects([entity.dataset.sts],entity.dataset.detail);
+},true);
