@@ -90,6 +90,15 @@ class MacroSearch:
         p = np.exp(lg - lg.max())
         return p / p.sum()
 
+    @staticmethod
+    def _net_controlled(st) -> bool:
+        """True when the macro network (not its fallback heuristic) makes this decision."""
+        from ..stage6.run_env import FULL_3ACT_PHASES, MAX_3ACT_ACTIONS
+
+        acts = st.get("actions", [])
+        return not (st["phase"] not in FULL_3ACT_PHASES or len(acts) <= 1 or len(acts) > MAX_3ACT_ACTIONS
+                    or (st["phase"] == "rewards" and not any(a.get("type") == "pick_card" for a in acts)))
+
     def _rollout(self, cand: int, world_seed: int, root_is_map: bool, root_floor: int, root_act: int):
         eng, cp, rmp, cfg = self.eng, self.cp, self.rmp, self.cfg
         st = eng.run_load("root")
@@ -171,7 +180,8 @@ class MacroSearch:
         if self.records is not None:
             self.records.append({"obs": self.mp.encoder.encode(st), "phase": st["phase"], "cands": cands,
                                  "q": scores.mean(1), "se": scores.std(1, ddof=1) / np.sqrt(scores.shape[1]),
-                                 "pol": i_pol, "choice": choice, "probs": p[cands]})
+                                 "pol": i_pol, "choice": choice, "probs": p[cands], "net": self._net_controlled(st),
+                                 "acts": [st["actions"][c] for c in cands]})
         self.searched += 1
         self.overrides += int(choice != i_pol)
         rec = self.by_phase.setdefault(st["phase"], [0, 0])

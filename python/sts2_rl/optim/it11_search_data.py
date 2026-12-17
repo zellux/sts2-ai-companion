@@ -72,6 +72,8 @@ def _worker(args):
                         pol=np.array([r["pol"] for r in recs], np.int16),
                         choice=np.array([r["choice"] for r in recs], np.int16),
                         phase=np.array([PHASES.index(r["phase"]) if r["phase"] in PHASES else -1 for r in recs], np.int8),
+                        net=np.array([r["net"] for r in recs], bool),
+                        acts_json=np.array([json.dumps(r["acts"]) for r in recs]),
                         run=np.array(run_of, np.int32))
     (out / f"runs_{k}.json").write_text(json.dumps(runs))
     return len(recs), sum(r["victory"] for r in runs)
