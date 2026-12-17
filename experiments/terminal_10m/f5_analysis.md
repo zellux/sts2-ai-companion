@@ -112,3 +112,7 @@ The active arm is F5. The tier 540 AdamW parameter group and run configuration b
 The win trend supports keeping 5e-6 through round 600. Earlier Boss survival and final fight outcomes both contributed to the most recent 40-round gain. KL stops limit policy drift. Completing more optimizer steps can increase time per round and does not establish better learning. Mean probe KL fell from 0.01006 in rounds 501–540 to 0.00862 in the overlapping ten-round check. The latter is too short to establish a lasting change.
 
 Reassess at 600 using matched no-search development maps. If progress stalls, compare 5e-6 and 3e-6 from the same checkpoint with identical optimizer state, sampling settings and seed schedule. Report performance against both elapsed time and games. An initialization from weights alone resets AdamW moments and confounds this comparison. No learning-rate change was made.
+
+### Revised review horizon
+
+Round 750 replaces round 600 as the next formal review. About 50 flat rounds would give limited evidence of a plateau given the recent variation across 40-round windows. A local continuation job waits for the original process to exit and checks for the completed round 600 snapshot before resuming. Only the total round count changes. Keep the learning rate at 5e-6 and search disabled. Compare rounds 541–610, 611–680 and 681–750 alongside matched no-search development results before deciding on a learning-rate experiment.
