@@ -24,6 +24,7 @@ class SearchConfig:
     hp_penalty_coef: float = 0.35
     only_rooms: frozenset[str] | None = None  # e.g. frozenset({"Elite", "Boss"}) for full runs
     search_all_from_act: int | None = None    # e.g. 1 => search all rooms starting in Act 2 (act_index >= 1)
+    perfect: bool = False        # diagnostic only: branches keep the true hidden state (no determinization)
 
 
 class InfosetSearchPolicy:
@@ -132,6 +133,7 @@ class InfosetSearchPolicy:
             worlds=cfg.worlds,
             seed_base=self._seed_counter,
             source=self.source,
+            perfect=cfg.perfect,
         )
         total_b = len(branches)
         leaf_scores = np.zeros(total_b, dtype=np.float64)

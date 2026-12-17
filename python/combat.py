@@ -76,14 +76,18 @@ class Combat:
         """Apply an accepted action index in the active full run (combat or macro)."""
         return self._request(op="run_step", index=index)
 
-    def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat"):
-        """Create determinized Information-Set branches for fair lookahead search."""
+    def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat", perfect=False):
+        """Create determinized Information-Set branches for fair lookahead search.
+
+        perfect=True skips determinization (true draw order and RNG): a diagnostic upper bound only.
+        """
         return self._request(
             op="search_init",
             source=source,
             candidates=list(candidates),
             worlds=int(worlds),
             seed_base=int(seed_base),
+            perfect=bool(perfect),
         )["branches"]
 
     def search_step(self, actions):

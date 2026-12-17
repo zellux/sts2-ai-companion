@@ -1091,6 +1091,9 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 .collect();
             let worlds = req["worlds"].as_u64().unwrap_or(4).clamp(1, 32) as usize;
             let seed_base = req["seed_base"].as_u64().unwrap_or(1);
+            // Diagnostic only (never used for play/advice): keep the true hidden state (draw order, RNG)
+            // to measure a clairvoyant upper bound on what search could achieve.
+            let perfect = req["perfect"].as_bool().unwrap_or(false);
 
             let mut branches = Vec::with_capacity(candidates.len() * worlds);
             let mut snapshots = Vec::with_capacity(candidates.len() * worlds);
@@ -1098,7 +1101,9 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             for w in 0..worlds {
                 let mut det_world = base_combat.clone();
                 // Strictly fair Information-Set determinization: reseeds hidden RNG & shuffles draw pile.
-                det_world.determinize(seed_base.wrapping_add(w as u64));
+                if !perfect {
+                    det_world.determinize(seed_base.wrapping_add(w as u64));
+                }
                 let legal = det_world.legal_actions();
                 for &cand_idx in &candidates {
                     let mut branch = det_world.clone();
