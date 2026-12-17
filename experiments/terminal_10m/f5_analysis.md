@@ -2,6 +2,8 @@
 
 Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
+See the [round 750 review](#round-750-review) for the completed run, paired greedy evaluation and campfire loop diagnosis.
+
 See the [human player advice audit](f5_player.md) for paired interventions and Boss input coverage.
 
 See the [round 700 plateau review](#plateau-review-through-round-700) for sampled windows and the 512-map greedy comparison.
@@ -458,3 +460,44 @@ The same 512 maps were used for each checkpoint, combining the 60 Stage 6 develo
 Paired intervals use 10,000 map bootstrap replicates with NumPy default_rng(42) for each contrast. Every interval includes zero. The only timeout was F5CHECK114 at a rest site under round 610. The common-arrival subset controls for map identity but leaves decks and entry health free to vary. Checkpoint SHA-256 prefixes in table order are 58f0d8b43926, 0fb41c86d09d and e3bca1743010.
 
 Training continued during evaluation. Through round 704, the last 50 rounds averaged 40.15 cleared floors and 18.92% victories, versus 39.83 and 16.78% in the preceding 50. At round 750 compare 681–750 against 611–680 and repeat the matched panel. If sampled and greedy outcomes both stop improving, a controlled learning-rate comparison becomes worthwhile.
+
+## Round 750 review
+
+The original F5 run completed 384,000 sampled games. P0 was disabled throughout. Round 750 collected 110 wins in 512 games with a 40.33 mean and 47 median cleared floors before the final update. The last 50 rounds set the highest rolling 50-round means of all 750 rounds for both cleared floors (40.695) and victory (19.367%). Rolling records are descriptive because the windows overlap.
+
+### Sampled training games
+
+The first three rows are the previously selected comparison windows of 35,840 games each. The last two are a shorter sensitivity check of 25,600 games each.
+
+| Rounds | Mean cleared | Act 1 clear | Act 2 clear | Final Boss arrival | Win given arrival | Wins |
+|---|---:|---:|---:|---:|---:|---:|
+| 541–610 | 39.53 | 91.04% | 64.44% | 58.21% | 26.72% | 5,574 (15.55%) |
+| 611–680 | 39.91 | 91.17% | 66.53% | 60.45% | 29.13% | 6,310 (17.61%) |
+| 681–750 | 40.55 | 92.35% | 68.83% | 63.39% | 30.27% | 6,877 (19.19%) |
+| 651–700 | 40.18 | 91.29% | 67.89% | 62.30% | 30.12% | 4,804 (18.77%) |
+| 701–750 | 40.70 | 92.82% | 69.26% | 63.73% | 30.39% | 4,958 (19.37%) |
+
+Compared with 611–680, the last 70 rounds gained 0.64 floors (approximate 95% interval +0.30 to +0.98) and 1.58 percentage points of victory (+0.53 to +2.64). The last 50 versus the previous 50 gained 0.51 floors (+0.26 to +0.77) and 0.60 points of victory (−0.45 to +1.66). The round 700 methodology uses a window indicator with Newey–West standard errors and 10 lags. These intervals reflect variability within one training run.
+
+The latest 50-round victory gain splits into about 0.43 points from reaching the final fight and 0.17 from conversion, using midpoint weights. Over those 50 rounds the fitted win slope was +0.44 points per 100 rounds (−1.78 to +2.66). Progress in survival is clearer than continued improvement in victory. Mean KL was 0.00984 against the 0.01 target. Round-level entropy declined from 0.274 to 0.256 between the two 50-round windows. This alone does not justify lowering the learning rate.
+
+### Same-map evaluation after the update
+
+We repeated the round 700 review protocol for tier 750, keeping the old input schema, identical 512 development maps and order, full precision, greedy choices, no search and 96 workers. The earlier three results use the original saved evaluations. Checkpoint hashes were verified. The tier 750 SHA-256 prefix is 550fef892300. Intervals below use 10,000 paired map bootstrap resamples with NumPy default_rng(42).
+
+| Checkpoint | Act 2 reached | Act 3 reached | Final Boss arrivals | Victories | Win given arrival | Step limits |
+|---|---:|---:|---:|---:|---:|---:|
+| 610 | 486 | 386 | 369 | 111 (21.68%) | 30.08% | 1 |
+| 680 | 479 | 379 | 359 | 133 (25.98%) | 37.05% | 0 |
+| 697 | 491 | 391 | 371 | 123 (24.02%) | 33.15% | 0 |
+| 750 | 466 | 365 | 345 | 117 (22.85%) | 33.91% | 4 |
+
+| Checkpoint comparison | New wins | Lost wins | Net change (pp) | Paired 95% interval (pp) | Both reached Boss | Wins there, earlier → later |
+|---|---:|---:|---:|---:|---:|---:|
+| 610 → 750 | 62 | 56 | +1.17 | [-2.93, +5.27] | 287 | 88 → 106 |
+| 680 → 750 | 50 | 66 | -3.12 | [-7.23, +0.98] | 286 | 108 → 103 |
+| 697 → 750 | 54 | 60 | -1.17 | [-5.27, +2.93] | 300 | 96 → 108 |
+
+All three paired victory intervals include zero. Tier 750 reached Act 2 on 25 fewer maps than 697 (−4.88 points, paired 95% interval −7.23 to −2.73). A CPU greedy replay confirmed repeated Smith then Cancel Selection on S6DEV8, F5CHECK114 and F5CHECK142 on floor 16 and F5CHECK332 on floor 29. All four hit the 2,500-step limit in the GPU evaluation and count as non-wins. Even crediting four hypothetical victories leaves 121/512, below both 697 and 680. This upper bound does not estimate how a corrected policy would perform.
+
+**Recommendation.** Continue the unchanged F5 control for another 100 rounds at 5e-6, with a check at 800 and a decision at 850. Keep 680 as an evaluation reference. Assess greedy Act 1 survival, timeouts and whole-run victories alongside sampled results. Use a fresh paired map panel before promoting a checkpoint. Keep any P0 comparison separate so changes in observed state do not confound the continuation. No training was started by this review.
