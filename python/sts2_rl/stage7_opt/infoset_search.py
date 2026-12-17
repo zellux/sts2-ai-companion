@@ -24,6 +24,7 @@ class SearchConfig:
     hp_penalty_coef: float = 0.35
     only_rooms: frozenset[str] | None = None  # e.g. frozenset({"Elite", "Boss"}) for full runs
     search_all_from_act: int | None = None    # e.g. 1 => search all rooms starting in Act 2 (act_index >= 1)
+    min_prior: float = 1e-4      # candidates below this policy prior are never expanded
     perfect: bool = False        # diagnostic only: branches keep the true hidden state (no determinization)
 
 
@@ -114,7 +115,7 @@ class InfosetSearchPolicy:
             i = int(idx)
             if mask_pot and combat_state["actions"][i].get("type") == "potion":
                 continue
-            if probs[i] > 1e-4 or not cands:
+            if probs[i] > cfg.min_prior or not cands:
                 cands.append(i)
             if len(cands) >= cfg.top_b:
                 break
