@@ -1131,6 +1131,16 @@ Offline dev evaluation of `tier-086.pt` on the 60 locked Stage 6 dev maps (0 tru
 
 [F / F2 / F3 experiment notes](../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum) · [Local F2-512 dashboard](../target/terminal_10m_curriculum_boss512/index.html) · [Local F3 dashboard](../target/terminal_10m_curriculum_boss2/index.html)
 
+## F4 · One Objective per Game in a Mixed Curriculum
+
+F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.
+
+Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.
+
+Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.
+
+[F4 sampling and results](../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum) · [Local F4 dashboard](../target/terminal_10m_mixed/index.html)
+
 ## Pretraining from the Agent's Own Runs
 
 After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
