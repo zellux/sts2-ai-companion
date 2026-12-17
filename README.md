@@ -3,8 +3,8 @@
 An end-to-end reinforcement learning project and live desktop advisor for **Slay the Spire 2** (Windows & macOS, single-player Ironclad).
 
 **Foundation Stages 1–6 are complete (Stage 3 live client test deferred), and Optimization Iterations 1–9 are done, with exported ONNX packages and locked blind benchmarks.** See [Simulator Evaluation](docs/simulators.md), [Roadmap](docs/roadmap.md), and the step-by-step RL Handbook ([Markdown](docs/tutorial-rl-from-scratch.md) / [Interactive Bilingual HTML Wiki](docs/tutorial-rl-from-scratch.html)).
-[Terminal 10M training dashboard](docs/training.html) · Open the saved HTML locally for round metrics and strategy changes. Refresh the snapshot with `python3 python/training_snapshot.py` when all ten local training curves are available.
 
+[Terminal 10M training dashboard](docs/training.html) · Open the saved HTML locally for round metrics and strategy changes. Refresh the snapshot with `python3 python/training_snapshot.py` when all ten local training curves and per-round full-game logs are available.
 
 ## Current Capabilities
 

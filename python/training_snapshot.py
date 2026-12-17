@@ -10,7 +10,7 @@ ARMS = {
 }
 
 
-def rounds(curve, curriculum):
+def rounds(curve, curriculum, folder):
     result = []
     total = 0
     for i, row in enumerate(curve["training"], 1):
@@ -25,6 +25,16 @@ def rounds(curve, curriculum):
             values.extend([round(row["mean_cleared"], 3), row["boss_passes"][0],
                            row["boss_arrivals"][1], row["boss_passes"][1],
                            row["boss_arrivals"][2], row["target"]])
+        log = folder / f"runs-{i:03}.json"
+        games = json.loads(log.read_text())
+        if isinstance(games, dict):
+            games = games["full"]
+        if len(games) != n or sum(g["phase"] == "victory" for g in games) != row["wins"]:
+            raise ValueError(f"Full-game totals disagree in {log}")
+        # Use the evaluator's act progression definition across all experiments.
+        values.extend(sum(g["act_index"] >= act or g["phase"] == "victory"
+                          for g in games) for act in (1, 2))
+        values.append(round(sum(g["floor"] for g in games) / n, 3))
         result.append(values)
     return result
 
@@ -34,7 +44,7 @@ if __name__ == "__main__":
     for arm, directory in ARMS.items():
         path = ROOT / "target" / f"terminal_10m_{directory}" / "curve.json"
         curve = json.loads(path.read_text())
-        snapshot[arm] = rounds(curve, arm.startswith("F"))
+        snapshot[arm] = rounds(curve, arm.startswith("F"), path.parent)
     snapshot["date"] = curve["updated"][:10]
     page = ROOT / "docs" / "training.html"
     before, after = page.read_text().split('<script id="snapshot" type="application/json">')
