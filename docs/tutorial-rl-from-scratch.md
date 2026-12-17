@@ -10,7 +10,7 @@
 
 - **Capability progression**: Follow Stages 1–6 from [single-combat basics](tutorial-rl-from-scratch.html#stage1-overview) to the [live desktop advisor](tutorial-rl-from-scratch.html#stage3-overview) to [full 3-Act runs](tutorial-rl-from-scratch.html#stage6-overview).
 - **Win-rate progression**: Jump directly to [Stage 5 Act 1 clear ablations](tutorial-rl-from-scratch.html#s5-ch1), [Stage 6 3-Act baseline](tutorial-rl-from-scratch.html#s6-ch1), and [Iteration 1 Multi-Act fine-tuning](tutorial-rl-from-scratch.html#s7a-results). Standalone combat win rates and full 3-Act clear rates are always reported separately.
-- **Reference**: Includes the RL Engineering Playbook and STS2/RL Glossary.
+- **Reference**: Includes the RL Engineering Playbook and STS2/RL Glossary. [Browse the game reference library](refs/index.html) to preview tooltips and copy HTML for a visualization. See the [integration and export guide](refs/README.md).
 
 | Stage | Status | Key Milestone | Actual In-Game Result | Player Lens: What Strategy Did the AI Actually Learn? |
 | --- | --- | --- | --- | --- |
