@@ -1,0 +1,91 @@
+{
+ "host": "zellux-mac-studio-m4-max",
+ "data": "experiments/it11_data/search_v2",
+ "shard": 42,
+ "seeds": [
+  "S11SE42",
+  "S11SE98",
+  "S11SE154",
+  "S11SE210",
+  "S11SE266",
+  "S11SE322"
+ ],
+ "cfg": {
+  "top_b": 3,
+  "worlds": 12,
+  "horizon": 4,
+  "conf": 0.9,
+  "floor_w": 0.05,
+  "prior_w": 0.0,
+  "margin": 0.005,
+  "z": 1.5,
+  "batched": true,
+  "fast_features": true
+ },
+ "secs": 75.80529403686523,
+ "runs_equal": true,
+ "n_ref": 354,
+ "n_new": 354,
+ "fields": {
+  "state_vec": {
+   "equal": true,
+   "max_abs_diff": 0.0
+  },
+  "relic_ids": {
+   "equal": true
+  },
+  "potion_ids": {
+   "equal": true
+  },
+  "action_card_ids": {
+   "equal": true
+  },
+  "action_relic_ids": {
+   "equal": true
+  },
+  "action_potion_ids": {
+   "equal": true
+  },
+  "action_feats": {
+   "equal": true,
+   "max_abs_diff": 0.0
+  },
+  "action_mask": {
+   "equal": true
+  },
+  "cand": {
+   "equal": true
+  },
+  "q": {
+   "equal": true,
+   "max_abs_diff": 0.0
+  },
+  "se": {
+   "equal": true,
+   "max_abs_diff": 0.0
+  },
+  "probs": {
+   "equal": true,
+   "max_abs_diff": 0.0
+  },
+  "pol": {
+   "equal": true
+  },
+  "choice": {
+   "equal": true
+  },
+  "phase": {
+   "equal": true
+  },
+  "net": {
+   "equal": true
+  },
+  "acts_json": {
+   "equal": true
+  },
+  "run": {
+   "equal": true
+  }
+ },
+ "all_equal": true
+}
