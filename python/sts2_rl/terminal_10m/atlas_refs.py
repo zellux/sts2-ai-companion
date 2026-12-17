@@ -1,11 +1,12 @@
 """Bundle the shared reference renderer. Embed private assets only under the ignored target directory."""
+import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REFS = HERE.parents[2] / "docs" / "refs"
 
 
-def with_refs(template, out):
+def with_refs(template, out, digest):
     overlay = out / "f5-local.js"
     scripts = ""
     if overlay.exists():
@@ -14,6 +15,11 @@ def with_refs(template, out):
             scripts = f"<script>{payload}</script>"
         else:
             scripts = '<script src="f5-local.js"></script>'
+    audit = HERE.parents[2] / "experiments/terminal_10m/f5_preference_audit.json"
+    if audit.exists():
+        results = json.loads(audit.read_text())
+        if results["checkpoint"] == digest:
+            scripts += f"<script>window.preferenceAudit={json.dumps(results)}</script>"
     for path in (REFS / "refs.js", HERE / "atlas_refs.js"):
         scripts += f"<script>{path.read_text()}</script>"
     css = (REFS / "refs.css").read_text()
@@ -24,7 +30,6 @@ def with_refs(template, out):
 
 def mobile_cards(out, data, means):
     """Render the same correlations without scripts, hover, or external files."""
-    import json
     from html import escape
 
     overlay = out / "f5-local.js"
@@ -64,8 +69,8 @@ footer{font-size:12px;color:#506579}@page{size:400px 850px;margin:0}
             item = items[key]
             thumb = f'<img style="width:54px;height:36px" alt="" src="{escape(item["image"])}">' if item.get("image") else ""
             page.append(f'<section>{thumb}{escape(item["zh"]["name"])}　{score:.3f}</section>')
-        page.append('<h3>选牌偏好变化最大的两件遗物 · 按绝对值排序</h3>')
+        page.append('<h3>遗物相对分数 · 按绝对值取前两件</h3>')
         for j in abs(means[i]).argsort()[-2:][::-1]:
             page.append(entry(data["relics"][j]["kind"], f'{means[i, j]:+.2f}'))
-        page.append('<footer>四组局面平均。正值表示更倾向选这张牌，负值表示更少选。分数不能直接推算胜率。</footer></article>')
+        page.append('<footer>仅替换遗物身份，未模拟升级等效果。四局面分数已扣除牌和遗物的平均偏好，负值不代表搭配有害。</footer></article>')
     (out / "cards.html").write_text("\n".join(page) + "</html>")

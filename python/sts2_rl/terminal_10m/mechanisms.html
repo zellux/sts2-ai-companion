@@ -48,11 +48,11 @@ main .ref:hover{text-decoration:underline}
 <div class="line" style="margin:16px 0 10px"><h2 id="chosen"></h2><div><i class="mark" style="background:#007f70"></i>提供机制　<i class="mark" style="background:#c6572d"></i>配套牌　<i class="mark" style="background:#cbd5df"></i>其他　<select id="stage"><option value="580">第 580 轮</option><option value="0">F5 初始</option></select></div></div>
 <div class="row" id="plots"></div>
 <section class="box">
-<div class="line"><h2>把一张牌加入牌组，下一张会更想选吗？</h2><small>蓝色降低 · 红色提高 · 点击方格看各局面</small></div>
+<div class="line"><h2>扣除整体偏好后，这对牌比对照高多少？</h2><small>蓝色低于对照 · 红色高于对照 · 点击方格看各局面</small></div>
 <p id="definition"></p>
 <div class="scroll"><table id="pairs"></table></div>
 <h3 id="pair"></h3><div id="strip"></div>
-<small id="legend"></small>
+<small id="legend"></small><p id="audit"></p>
 </section>
 <section class="box"><h2>六对牌复核 · 另外 32 组局面</h2>
 <p>固定三张奖励选项，只把牌组中的一张同类同费牌换成左侧的牌。直接变化衡量目标牌相对跳过的变化；相对变化再扣除其他同类同费候选的平均变化。括号内为变化为正的局面数。</p>
@@ -105,8 +105,9 @@ function highlight(){
  const g=group(),x=g[stage].grid[a][b];
  $('pair').innerHTML=ref(g.sources[a])+' → '+ref(g.targets[b])+'　'+sign(x);
  STSRefs.mount($('pair'));
+ $('audit').textContent=stage==='580'?auditNote(g.sources[a],g.targets[b]):'';
  $('strip').innerHTML=stage==='580'?g.cells.map((row,i)=>'<span style="'+shade(row[a][b])+'">'+(i+1)+'　'+sign(row[a][b],2)+'</span>').join(''):'';
- $('legend').textContent=stage==='580'?'局面 1–8 · 每格为相对于同类型同费用对照的差值。':'初始模型仅展示八局面均值。';
+ $('legend').textContent=stage==='580'?'局面 1–8 · 先扣除行列均值，再与两端同类同费的随机配对比较。负值不代表两张牌互相冲突。':'初始模型仅展示八局面均值。';
  document.querySelectorAll('#pairs button').forEach(e=>e.className=+e.dataset.a===a&&+e.dataset.b===b?'picked':'');
 }
 function render(){

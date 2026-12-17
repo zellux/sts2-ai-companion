@@ -62,3 +62,22 @@ document.addEventListener('click',event=>{
   const entity=el?.matches('[data-sts]') ? el : el?.querySelector('[data-sts]');
   if (entity) showEffects([entity.dataset.sts],entity.dataset.detail);
 },true);
+
+function auditNote(source,target) {
+  const audit=window.preferenceAudit;
+  const r=audit?.results.find(x=>x.source===source && x.target===target);
+  if (!r) return '';
+  const fmt=(v,n=3)=>(v>0?'+':'')+v.toFixed(n);
+  const pp=v=>fmt(100*v.mean,2)+' 个百分点';
+  const notes=['另测 '+audit.contexts_per_pair+' 个构造局面，固定候选牌身份。'];
+  if (r.matched) {
+    const orig=audit.original_eight;
+    if(source==='Cinder' && target==='EvilEye'){
+      notes.push('原 8 局面，余烬替换其他两费攻击牌时，邪眼相对跳过的对数赔率变化为 '+fmt(orig.fixed_offer.mean)+'。扣掉整体偏好后为 '+fmt(orig.after_centering.mean)+'，再对两端做置换对照得 '+fmt(orig.atlas.mean)+'。');
+    }
+    notes.push('同类同费替换后，选牌相对跳过的对数赔率变化为 '+fmt(r.matched.log_odds.mean)+'，再扣除同类同费候选的平均变化为 '+fmt(r.matched.specificity.mean,4)+'。');
+  }
+  notes.push('相较于没有'+refName(source)+'，模型给'+refName(target)+'的平均概率变化为 '+pp(r.absent.probability)+'。');
+  if(r.with_upgrades) notes.push('上面仅改变遗物身份。补上所有候选能力牌的升级后，平均概率变化为 '+pp(r.with_upgrades.probability)+'，贪心选中次数净增 '+(r.with_upgrades.greedy.positive-r.with_upgrades.greedy.negative)+' 次。');
+  return notes.join(' ');
+}

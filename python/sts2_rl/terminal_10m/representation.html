@@ -113,12 +113,12 @@ function matrix(){
  const {cards,relics,effects,orders}=data,[rows,cols]=orders;
  const scores=(i,j)=>effects.map(m=>m[i][j]);
  const value=(i,j)=>ctx<0?scores(i,j).reduce((s,x)=>s+x/4,0):effects[ctx][i][j];
- $('title').textContent='换一件遗物，哪些牌的相对偏好会改变？';
- $('intro').textContent='每行一张牌，每列一件遗物。按响应模式聚类排序，相似的行列相邻。颜色表示模型选牌倾向的相对变化，不能推断实际胜率。';
+ $('title').textContent='仅替换遗物身份，模型的相对选牌分数如何变化？';
+ $('intro').textContent='每行一张牌，每列一件遗物。按响应模式聚类排序，相似的行列相邻。分数扣除了牌和遗物各自的平均偏好，未模拟升级等效果。负值不代表搭配有害。';
  $('controls').innerHTML=select('ci','卡牌',list(cards),ci)+select('ri','遗物',list(relics),ri)+select('ctx','局面',[[-1,'四组平均'],...data.contexts.map(([f,h],i)=>[i,'第 '+f+' 层 · '+h+' HP'])],ctx)+'<button id="back">返回卡牌散点图</button>';
  $('ci').onchange=e=>{ci=+e.target.value;render()};$('ri').onchange=e=>{ri=+e.target.value;render()};$('ctx').onchange=e=>{ctx=+e.target.value;render()};
  $('back').onclick=()=>{focus=cards[ci].kind;kind='card';filter='';heat=false;render()};
- $('legend').innerHTML='<span>−1.5　偏好降低</span><div class="grad"></div><span>偏好升高　+1.5</span>';
+ $('legend').innerHTML='<span>−1.5　低于基线</span><div class="grad"></div><span>高于基线　+1.5</span>';
  $('note').textContent='80 张牌 × 122 件遗物';
  $('plot').innerHTML='<canvas width="1952" height="1280" aria-label="卡牌遗物响应热图"></canvas>';
  const c=$('plot').firstChild,g=c.getContext('2d');
@@ -143,10 +143,16 @@ function matrix(){
   block.lastChild.textContent=text;
   $('comparison').append(block);
  }
+ const note=auditNote(relics[ri].kind,cards[ci].kind);
+ if(note){
+  const text=document.createElement('p');
+  text.textContent=note;
+  $('comparison').append(text);
+ }
  const rank=(items,score,attr)=>items.map((t,i)=>[t.kind,score(i),i]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4).map(([name,n,i])=>'<button class="near" data-'+attr+'="'+i+'"><span>'+ref(name)+'</span><b style="color:'+(n>0?'#b63c21':'#235db6')+'">'+signed(n)+'</b></button>').join('');
  $('side').innerHTML='<b>'+ref(cards[ci].kind)+' × '+ref(relics[ri].kind)+'</b><div class="kpi" style="color:'+(value(ci,ri)>0?'#b63c21':'#235db6')+'">'+signed(value(ci,ri))+'</div><small>四个局面的相对偏好分数</small>'+
  scores(ci,ri).map((n,i)=>'<div class="line"><span>第 '+data.contexts[i][0]+' 层</span><span style="width:48%;background:#eff2f6;height:8px"><span style="display:block;height:100%;width:'+Math.min(50,Math.abs(n)*9)+'%;margin-left:'+(n>0?50:50-Math.min(50,-n*9))+'%;background:'+(n>0?'#bb3b22':'#235db6')+'"></span></span><b>'+signed(n)+'</b></div>').join('')+
- '<h3>这张牌变化最大的遗物</h3>'+rank(relics,j=>value(ci,j),'r')+'<h3>这件遗物影响最大的卡牌</h3>'+rank(cards,i=>value(i,ri),'c');
+ '<h3>相对分数绝对值最大的遗物</h3>'+rank(relics,j=>value(ci,j),'r')+'<h3>相对分数绝对值最大的卡牌</h3>'+rank(cards,i=>value(i,ri),'c');
  for(const b of $('side').querySelectorAll('button'))b.onclick=()=>{if(b.dataset.r)ri=+b.dataset.r;else ci=+b.dataset.c;render()};
 }
 $('contexts').innerHTML=data.contexts.map(([floor,hp,deck])=>'<div>第 '+floor+' 层 · '+hp+' HP · 初始牌组 + '+deck.map(ref).join(' / ')+'</div>').join('');

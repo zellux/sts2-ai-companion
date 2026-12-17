@@ -157,7 +157,7 @@ def export(root, cache, out):
                                          optimal_ordering=True)).tolist() for m in (a, a.T)]
     template = Path(__file__).with_name("representation.html").read_text()
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(with_refs(template, out).replace("/*PROBE_DATA*/", json.dumps(data, separators=(",", ":"))))
+    (out / "index.html").write_text(with_refs(template, out, data["checkpoint"]).replace("/*PROBE_DATA*/", json.dumps(data, separators=(",", ":"))))
     mobile_cards(out, data, a)
     report = {"checkpoint": data["checkpoint"], "contexts": data["contexts"]}
     for kind, views in data["views"].items():
