@@ -44,6 +44,7 @@ class MacroSearchConfig:
     prior_w: float = 0.0      # optional log-prior tie-breaker
     margin: float = 0.005     # override the policy only if the paired mean gain exceeds this ...
     z: float = 1.5            # ... and z standard errors (paired over the shared worlds)
+    batched: bool = True      # run all B x K rollouts in lockstep (one engine request + one ONNX call per step)
 
 
 class RunValue:
@@ -66,6 +67,43 @@ class RunValue:
             pot = t.from_numpy(np.stack([o["potion_ids"] for o in obs_list]).astype(np.int64))
             w, f = self.net(sv, rel, pot)
             return t.sigmoid(w).numpy(), f.numpy()
+
+
+class _BranchMacroState:
+    """Per-rollout macro-policy state: what rollout_mp.reset_episode() gives each sequential rollout."""
+
+    def __init__(self):
+        from ..stage4.macro_heuristic import HeuristicMacroPolicy
+        from ..stage7_opt.train_7e_macro import CampfireLoopGuard
+
+        self.heuristic = HeuristicMacroPolicy()
+        self.guard = CampfireLoopGuard()
+
+
+def _macro_act_batch(rmp, states, ctx) -> list[int]:
+    """Same choices as Cycle5OnnxMacroPolicy.act per state (with per-branch guard / heuristic), one ONNX call."""
+    from ..stage7_opt.train_7e_macro import MACRO_OBS_KEYS
+
+    out = [0] * len(states)
+    obs_rows, rows = [], []
+    for j, (st, b) in enumerate(zip(states, ctx)):
+        if MacroSearch._net_controlled(st):
+            obs_rows.append(rmp.encoder.encode(st))
+            rows.append(j)
+        else:
+            out[j] = b.heuristic.act(st)
+    if rows:
+        lg_all, _, _ = rmp.session.run(None, {k: np.stack([o[k] for o in obs_rows], axis=0) for k in MACRO_OBS_KEYS})
+        for r, j in enumerate(rows):
+            st = states[j]
+            lg = lg_all[r][: len(st["actions"])].copy()
+            bad = ctx[j].guard.mask(st)
+            if bad is not None:
+                lg[bad] = -1e9
+            out[j] = int(np.argmax(lg))
+    for st, b, a in zip(states, ctx, out):
+        b.guard.observe(st, a)
+    return out
 
 
 class MacroSearch:
@@ -131,6 +169,73 @@ class MacroSearch:
             st = eng.run_step(rmp.act(st))
         return 0.0, None
 
+    def _rollouts_batched(self, jobs, cands, wseeds, root_is_map: bool, root_floor: int, root_act: int):
+        """All (candidate, world) rollouts of `_rollout` in lockstep; returns [(val, leaf)] in `jobs` order."""
+        eng, cp, rmp, cfg = self.eng, self.cp, self.rmp, self.cfg
+        n = len(jobs)
+        eng.runs_fork("root", n)
+        first = []
+        for ci, w in jobs:
+            cmd = {"index": cands[ci]}
+            if root_is_map:
+                cmd["reseed"] = wseeds[w]
+            first.append(cmd)
+        sts = eng.runs_step(first)
+        reseeded = [bool(x.get("reseed_ok", False)) for x in sts]
+        ctx = [_BranchMacroState() for _ in range(n)]
+        res: list = [None] * n
+        steps = [0] * n
+        active = list(range(n))
+        while active:
+            cmb, mac = [], []
+            for i in active:
+                st = sts[i]
+                if steps[i] >= 3000:
+                    res[i] = (0.0, None)
+                    continue
+                ph = st["phase"]
+                if ph == "victory":
+                    res[i] = (1.0 + cfg.floor_w * 1.0, None)
+                    continue
+                if ph in ("game_over", "stopped"):
+                    res[i] = (cfg.floor_w * float(st.get("total_floor", 0)) / 55.0, None)
+                    continue
+                if ph == "combat":
+                    if not st["combat"].get("actions"):
+                        res[i] = (0.0, None)
+                    else:
+                        cmb.append(i)
+                    continue
+                if not (st.get("actions") or []):
+                    res[i] = (0.0, None)
+                    continue
+                cmd = {}
+                if ph == "map":
+                    if not reseeded[i]:
+                        cmd["reseed"] = wseeds[jobs[i][1]]
+                    fl, act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
+                    if fl - root_floor >= cfg.horizon or act > root_act:
+                        res[i] = (None, st)  # leaf to be scored by V
+                        continue
+                mac.append((i, cmd))
+            if not cmb and not mac:
+                break
+            cmds: list = [None] * n
+            for i, a in zip(cmb, cp.act_batch([sts[i]["combat"] for i in cmb]) if cmb else []):
+                cmds[i] = {"index": a}
+            if mac:
+                for (i, cmd), a in zip(mac, _macro_act_batch(rmp, [sts[i] for i, _ in mac], [ctx[i] for i, _ in mac])):
+                    cmd["index"] = a
+                    cmds[i] = cmd
+            new = eng.runs_step(cmds)
+            active = [i for i in range(n) if cmds[i] is not None]
+            for i in active:
+                sts[i] = new[i]
+                steps[i] += 1
+                if "reseed" in cmds[i]:
+                    reseeded[i] = bool(new[i].get("reseed_ok", False))
+        return res
+
     def act(self, st, run_seed: str) -> int:
         acts = st.get("actions") or []
         i_pol = self.mp.act(st)
@@ -154,15 +259,19 @@ class MacroSearch:
         root_floor, root_act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
         scores = np.zeros((len(cands), self.cfg.worlds))
         leaves, where = [], []
-        for w in range(self.cfg.worlds):
-            ws = zlib.crc32(f"{run_seed}|{root_floor}|{st['phase']}|{w}".encode()) & 0x7FFFFFFF
-            for ci, c in enumerate(cands):
-                val, leaf = self._rollout(c, ws, root_is_map, root_floor, root_act)
-                if leaf is None:
-                    scores[ci, w] = val
-                else:
-                    leaves.append(self.mp.encoder.encode(leaf))
-                    where.append((ci, w))
+        wseeds = [zlib.crc32(f"{run_seed}|{root_floor}|{st['phase']}|{w}".encode()) & 0x7FFFFFFF
+                  for w in range(self.cfg.worlds)]
+        jobs = [(ci, w) for w in range(self.cfg.worlds) for ci in range(len(cands))]
+        if self.cfg.batched:
+            outs = self._rollouts_batched(jobs, cands, wseeds, root_is_map, root_floor, root_act)
+        else:
+            outs = [self._rollout(cands[ci], wseeds[w], root_is_map, root_floor, root_act) for ci, w in jobs]
+        for (ci, w), (val, leaf) in zip(jobs, outs):
+            if leaf is None:
+                scores[ci, w] = val
+            else:
+                leaves.append(self.mp.encoder.encode(leaf))
+                where.append((ci, w))
         if leaves:
             pw, pf = self.value(leaves)
             for (ci, w), a, b in zip(where, pw, pf):
@@ -232,37 +341,9 @@ def _play(args):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=200)
-    ap.add_argument("--prefix", default="S11MS")
-    ap.add_argument("--workers", type=int, default=14)
-    ap.add_argument("--top-b", type=int, default=3)
-    ap.add_argument("--worlds", type=int, default=8)
-    ap.add_argument("--horizon", type=int, default=4)
-    ap.add_argument("--conf", type=float, default=0.90)
-    ap.add_argument("--floor-w", type=float, default=0.05)
-    ap.add_argument("--margin", type=float, default=0.005)
-    ap.add_argument("--z", type=float, default=1.5)
-    ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--arms", nargs="+", default=["pure", "search"],
-                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
-    args = ap.parse_args()
-    cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z))
-    seeds = [f"{args.prefix}{i}" for i in range(args.n)]
-    res = {}
-    for arm in args.arms:
-        kind, _, pkg = arm.partition(":")
-        search = kind == "search"
-        t0 = time.time()
-        chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
-        with ProcessPoolExecutor(args.workers) as ex:
-            eps = [e for part in ex.map(_play, [(ch, cfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
-        by = {e["seed"]: e for e in eps}
-        res[arm] = [by[s] for s in seeds]
-        print(f"{arm}: {time.time() - t0:.0f}s", flush=True)
-    ref = args.arms[0]
-    rep = {"n": args.n, "prefix": args.prefix, "config": cfg, "reference": ref, "arms": {}}
+def _report(res: dict, n: int, prefix: str, cfg: dict) -> dict:
+    ref = next(iter(res))
+    rep = {"n": n, "prefix": prefix, "config": cfg, "reference": ref, "arms": {}}
     for arm, eps in res.items():
         row = {m: float(np.mean([e[m] for e in eps])) for m in ("a1", "a2", "victory", "floor", "deck", "relics")}
         if arm.startswith("search"):
@@ -278,6 +359,69 @@ def main():
             c = row.get(f"{m}_vs_pure")
             if c:
                 print(f"   d{m} = {c['mean']:+.4f} [{c['ci95_low']:+.4f}, {c['ci95_high']:+.4f}]", flush=True)
+    return rep
+
+
+def _merge(paths: list[Path], out: Path) -> None:
+    """Combine shard outputs (same prefix / config / arms) into one report over all seeds."""
+    parts = [json.loads(p.read_text()) for p in paths]
+    cfg, prefix = parts[0]["config"], parts[0]["prefix"]
+    arms = list(parts[0]["episodes"])
+    for q in parts[1:]:
+        if q["config"] != cfg or q["prefix"] != prefix or list(q["episodes"]) != arms:
+            raise SystemExit("shards differ in config / prefix / arms")
+    key = lambda e: int(e["seed"][len(prefix):])
+    res = {arm: sorted((e for q in parts for e in q["episodes"][arm]), key=key) for arm in arms}
+    seeds = [e["seed"] for e in res[arms[0]]]
+    if len(set(seeds)) != len(seeds) or seeds != [f"{prefix}{i}" for i in range(len(seeds))]:
+        raise SystemExit("shards do not cover seeds 0..n-1 exactly once")
+    rep = _report(res, len(seeds), prefix, cfg)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({**rep, "episodes": res}, indent=1, default=float) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--prefix", default="S11MS")
+    ap.add_argument("--workers", type=int, default=14)
+    ap.add_argument("--top-b", type=int, default=3)
+    ap.add_argument("--worlds", type=int, default=8)
+    ap.add_argument("--horizon", type=int, default=4)
+    ap.add_argument("--conf", type=float, default=0.90)
+    ap.add_argument("--floor-w", type=float, default=0.05)
+    ap.add_argument("--margin", type=float, default=0.005)
+    ap.add_argument("--z", type=float, default=1.5)
+    ap.add_argument("--sequential", action="store_true", help="one rollout at a time (pre-batching reference path)")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--arms", nargs="+", default=["pure", "search"],
+                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
+    ap.add_argument("--shard", default=None, help="i/k: play only seeds i, i+k, i+2k, ... (merge shards with --merge)")
+    ap.add_argument("--merge", nargs="+", type=Path, default=None, help="merge shard outputs into --out and exit")
+    args = ap.parse_args()
+    if args.merge:
+        _merge(args.merge, args.out)
+        return
+    cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z,
+                                   batched=not args.sequential))
+    seeds = [f"{args.prefix}{i}" for i in range(args.n)]
+    if args.shard:
+        si, sk = (int(x) for x in args.shard.split("/"))
+        seeds = seeds[si::sk]
+    res = {}
+    for arm in args.arms:
+        kind, _, pkg = arm.partition(":")
+        search = kind == "search"
+        t0 = time.time()
+        chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
+        with ProcessPoolExecutor(args.workers) as ex:
+            eps = [e for part in ex.map(_play, [(ch, cfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
+        by = {e["seed"]: e for e in eps}
+        res[arm] = [by[s] for s in seeds]
+        print(f"{arm}: {time.time() - t0:.0f}s", flush=True)
+    rep = _report(res, len(seeds), args.prefix, cfg)
+    if args.shard:
+        rep["shard"] = args.shard
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({**rep, "episodes": res}, indent=1, default=float) + "\n")
 

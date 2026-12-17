@@ -134,6 +134,34 @@ class Stage2OnnxCombatPolicy:
         n = len(combat_state["actions"])
         return logits[0][:n], probs[0][:n], float(val[0])
 
+    def act_batch(self, combat_states: list[dict[str, Any]]) -> list[int]:
+        """Same choices as calling act() on each state in order, with one ONNX call."""
+        out: list[int] = [0] * len(combat_states)
+        obs_rows: list[dict[str, np.ndarray]] = []
+        rows: list[int] = []
+        for j, cs in enumerate(combat_states):
+            self.total_decisions += 1
+            if not self._can_encode(cs):
+                self.fallback_count += 1
+                out[j] = self.fallback.act(cs, None, self.fallback_rng)
+                continue
+            obs = self.encoder.encode(cs, validate=False)
+            if self.conserve_potions and _should_mask_monster_potions(cs):
+                mask = obs["action_mask"].copy()
+                for idx, act in enumerate(cs.get("actions", [])):
+                    if act.get("type") == "potion":
+                        mask[idx] = False
+                if mask.any():
+                    obs["action_mask"] = mask
+            obs_rows.append(obs)
+            rows.append(j)
+        if rows:
+            feed = {k: np.stack([o[k] for o in obs_rows], axis=0) for k in OBS_KEYS}
+            _, probs, _ = self.session.run(None, feed)
+            for r, j in enumerate(rows):
+                out[j] = int(np.argmax(probs[r][: len(combat_states[j]["actions"])]))
+        return out
+
     def infer_batch(self, combat_states: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Batched CPU ONNX inference for fast determinized search rollouts."""
         batch = [self.encoder.encode(st, validate=False) for st in combat_states]
