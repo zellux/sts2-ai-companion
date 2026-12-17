@@ -23,15 +23,16 @@ h2{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;align-items:cente
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#22a08c);border-radius:999px}
 .bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
 article{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:14px 0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px;margin:14px 0}
 .grid2 article{margin:0}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-top:10px}
 .mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc}
 .mini-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
 .mini-title{font-weight:700;font-size:13.5px;color:var(--ink)}
 .mini-meta{font-size:12px;color:var(--muted);margin-bottom:4px}
 .mini svg{min-width:260px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend span[hidden]{display:none}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .dash{width:14px;height:0;border-top:2px dashed;display:inline-block}
@@ -64,6 +65,11 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 </div>
 
 <div class="kpis" id="kpis"></div>
+<article id="mixed-panel" hidden>
+  <h2>每局一个目标 · 训练分配与实际表现</h2>
+  <p class="muted">每轮开始前随机分配。按最近五轮各目标的胜负波动和相对前五轮的回落调整比例。每局只在首次达标时给 1 分。全体达成率取自所有完整训练局，可跨轮比较。</p>
+  <section class="scroll"><table><thead><tr><th>目标</th><th>本轮分配</th><th>分配局达标</th><th>候选决策</th><th>全体达成率</th><th>近五轮全体</th></tr></thead><tbody id="mix-rows"></tbody></table></section>
+</article>
 
 <article>
   <h2>
@@ -177,16 +183,18 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 <script>
 const data = __DATA__;
 const cfg = data.config || {};
+const mixed = cfg.arm === 'F4';
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 const el = id => document.getElementById(id);
-const label = t => t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关' : '通过第 ' + t + ' 层';
-const shortLabel = t => t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
+const label = t => t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关' : '通过第 ' + t + ' 层';
+const shortLabel = t => t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
 const pct = (a, b) => b ? (100 * a / b) : 0;
 const fmtPct = v => v.toFixed(1) + '%';
 const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
 
 function promoteRule(target) {
+  if (mixed) return {pct:null, text:'混合目标'};
   if (target === -1) return { pct: null, text: '最终目标（三幕通关）' };
   if (target === -101 || target === -102) {
     const p = Math.round(100 * (cfg.boss_exit ?? 0.50));
@@ -196,7 +204,27 @@ function promoteRule(target) {
   return { pct: p, text: p + '% 自动升级线' };
 }
 
-if (isF2) {
+if (mixed) {
+  document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('mixed-panel').hidden = false;
+  el('promote-legend').parentElement.hidden = true;
+  el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
+  el('btn-shift').hidden = true;
+  for (const id of ['rates','floors']) {
+    const panel = el(id).closest('article');
+    panel.querySelector('h2').textContent = id === 'rates' ? '3. 混合达成率与首战胜率' : '4. 楼层推进';
+    panel.querySelectorAll('.legend .dash').forEach(line => line.parentElement.hidden = true);
+  }
+  const outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2]];
+  const latest = rows.at(-1);
+  if (latest) latest.mix.forEach((m,i)=>{
+    const tr = el('mix-rows').insertRow();
+    const rate = r=>pct(outcomes[i](r),r.size);
+    for(const v of [label(m.goal),m.count,m.hits+'/'+m.count,m.steps,fmtPct(rate(latest)),fmtPct(avg(rows.slice(-5).map(rate)))])
+      tr.insertCell().textContent = v;
+  });
+} else if (isF2) {
   const sz = cfg.size || 256, mb = cfg.batch_size || 64;
   const tag = sz === 256 && mb === 64 ? '' : ' (' + sz + ' 局/轮 · MB' + mb + ')';
   document.title = 'F2 组' + tag + ' · Boss 关卡 + 滞后课程实时看板';
@@ -252,7 +280,7 @@ if (last && first && curStage) {
   const totWin = rows.reduce((s, r) => s + r.wins, 0);
 
   el('promote-legend').textContent = rule.text;
-  el('stage-desc').innerHTML = isF2
+  el('stage-desc').innerHTML = mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
     ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
     : '只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。';
 
@@ -266,7 +294,7 @@ if (last && first && curStage) {
     '<div class="kpi"><div class="label">当前目标达成率（最新 / 近5轮均）</div>' +
       '<div class="val">' + fmtPct(curLast) + ' <span style="font-size:15px;color:var(--muted)">/ ' + fmtPct(recent5) + '</span></div>' +
       '<div class="sub">本阶段首轮 ' + fmtPct(curFirst) + ' · 峰值 ' + fmtPct(curMax) + ' · ' +
-        (rule.pct === null ? '终局通关冲刺中' : (gapPromote > 0 ? '近5轮距 ' + rule.pct + '% 升级线差 <b>' + gapPromote.toFixed(1) + 'pp</b>' : '<b style="color:var(--teal)">已达 ' + rule.pct + '% 升级线</b>')) + '</div>' +
+        (mixed ? '按局分配' : rule.pct === null ? '终局通关冲刺中' : (gapPromote > 0 ? '近5轮距 ' + rule.pct + '% 升级线差 <b>' + gapPromote.toFixed(1) + 'pp</b>' : '<b style="color:var(--teal)">已达 ' + rule.pct + '% 升级线</b>')) + '</div>' +
     '</div>',
     '<div class="kpi"><div class="label">平均通过楼层（对比第 1 轮起点）</div>' +
       '<div class="val">' + last.mean_cleared.toFixed(2) + ' 层 <span class="pill ' + (floorDelta >= 0 ? 'up' : 'down') + '">' + (floorDelta >= 0 ? '+' : '') + floorDelta.toFixed(2) + '</span></div>' +
@@ -505,7 +533,7 @@ if (rows.length) {
   makePlot('rates', rows, {
     width: 540, height: 225, minY: 0, maxY: 100, unit: '%', maxXTicks: 8,
     yTicks: [0, 25, 50, flProm, 100].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b),
-    hLines: [{ y: flProm, color: '#b43636', label: flProm + '%' }],
+    hLines: mixed ? [] : [{ y: flProm, color: '#b43636', label: flProm + '%' }],
     vLines: switches,
     series: [
       { name: '首战胜率', values: rows.map(r => pct(r.first_wins, r.size)), color: '#88b8af', width: 1.5, r: 2,
