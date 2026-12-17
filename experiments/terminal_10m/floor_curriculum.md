@@ -95,3 +95,28 @@ env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_T
 ```
 
 The initial checkpoint matched `tier-074.pt` tensor for tensor with an empty optimizer state. Both pilot rounds completed cleanly (~91s/round, 0 truncations, 0 early stops, 100% of ~104k transitions optimized, peak allocated CUDA memory 5,235 MiB): R1 cleared floor 23 in 237/512 (46.3%, A1 469/294, A2 138/17, A3 7/0, KL 0.00290) and R2 in 235/512 (45.9%, A1 452/292, A2 118/16, A3 5/0, KL 0.00256). Resumed from round 2 toward 86 rounds ([local F2-512 dashboard](../../target/terminal_10m_curriculum_boss512/index.html)).
+
+### F2-512 final 86-round summary and offline dev evaluation
+
+F2-512 completed all 86 rounds (44,032 fresh training games through offset 99,551 in 9,482.1 seconds, 10,734,834 transitions, 83,907 optimizer steps, 0 KL early stops, 0 truncations, peak allocated CUDA memory 5,402.6 MiB). Curriculum targets climbed cleanly across Act 2: `23` (R1) → `24` (R16) → `26` (R19) → `27` (R25) → `29` (R26) → `30` (R56) → `32` (R60, Act 2 Boss door). Cumulative totals reached **30,695 Act 1 Boss kills** (peak `402/512 = 78.5%` in R72/R82; arrival peak `497/512 = 97.1%` in R43/R77), **18,002/4,232 Act 2 Boss arrivals/kills** (peak `276/512 = 53.9%` arrival in R60, **`80/512 = 15.6%`** kills in R86), **1,944 Act 3 Boss arrivals** (peak `45/512 = 8.8%` in R69), **89 three-act Victories** (peak **`6/512 = 1.17%`** in R77) and peak mean cleared floor **28.52** (R60). Final checkpoint: `target/terminal_10m_curriculum_boss512/tier-086.pt` (SHA-256 `f6b842003d80bc8fb37dbae8197547a4455735e1808fbcc711b371570bce6c41`).
+
+Offline evaluation of `tier-086.pt` on the locked 60-map Stage 6 dev split (same seeds `1..9` as PPO1/C/D/E, zero truncations):
+
+| Evaluation mode | Runs | Act 1 clears | Act 2 clears | Act 3 Boss arrivals | Three-act Victory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Greedy | 60 | **54/60 (90.0%)** | 14/60 (23.3%) | 7/60 (11.7%) | 0/60 |
+| Sampled · fixed panel (seeds 1–3) | 180 | **137/180 (76.1%)** | 26/180 (14.4%) | 10/180 (5.6%) | 0/180 |
+| Sampled · expanded panel (seeds 1–9) | 540 | **405/540 (75.0%)** | **84/540 (15.6%)** | **45/540 (8.3%)** | **1/540** |
+
+Unseen dev Act 1 (75.0%), Act 2 (15.6%) and Act 3 Boss arrival (8.3%) rates matched R86 training rates (76.8% / 15.6% / 7.4%) with essentially zero overfitting, and greedy Act 1 clears (`54/60`) surpassed the BC256 teacher-cloned baseline (`51/60`). Dev Victories remained low (`1/540`) because PPO had parked at `target = 32` for 27 rounds and had still never trained on Act 2 Boss combat or Act 3.
+
+### F3 · Act 2 Boss gate (`-102`) with expanded disjoint training seeds (`S6TRB`)
+
+To break the Act 2 Boss door plateau (just as F2 broke floor 16) and allow Act 3 Boss / Victory promotion later without requiring an unreachable 70% multi-act arrival rate, F3 forks from `tier-086.pt` with a fresh AdamW optimizer, an unbounded disjoint training seed prefix `--seed-prefix S6TRB` (checked against `dev`, `test` and milestone `T10A0H`), explicit `--initial-target boss2` (`-102`) and relaxed Boss-gate entry thresholds (`--boss-arrive-promote 0.50 --boss-pass-promote 0.15`, graduation unchanged at `0.50`).
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss2 --rounds 2 --boss-gate --size 512 --batch-size 128 --seed-prefix S6TRB --first-offset 0 --boss-arrive-promote 0.50 --boss-pass-promote 0.15 --initial target/terminal_10m_curriculum_boss512/tier-086.pt --initial-target boss2
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_curriculum_boss2 --rounds 128 --boss-gate --size 512 --batch-size 128 --seed-prefix S6TRB --first-offset 0 --boss-arrive-promote 0.50 --boss-pass-promote 0.15 --initial target/terminal_10m_curriculum_boss512/tier-086.pt --initial-target boss2
+```
+
+All 42 unit tests passed on CPU and CUDA. `initial.pt` matched `tier-086.pt` tensor for tensor with an empty optimizer state. Both pilot rounds passed cleanly (~127s/round, 0 truncations, 0 early stops, ~149.4k transitions / 1,168 steps 100% optimized, peak allocated CUDA memory 5,421 MiB, `hits == boss_passes[1]`): R1 won 79/512 (15.4%) Act 2 Bosses + 3 Victories (KL 0.00235) and R2 won 60/512 (11.7%, KL 0.00286). Resumed from round 2 toward 128 rounds ([local F3 dashboard](../../target/terminal_10m_curriculum_boss2/index.html)).
