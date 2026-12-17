@@ -47,6 +47,8 @@ struct Session {
 struct RunSession {
     run: Run,
     snapshot_id: u64,
+    /// `run_reset {"swap_potions": true}`: also list `swap_potion` actions (see `swap_actions`).
+    swap: bool,
 }
 
 struct SearchArena {
@@ -60,7 +62,7 @@ struct BridgeState {
     run: Option<RunSession>,
     arena: Option<SearchArena>,
     /// Saved copies of the run (macro search forks): slot name -> (run, snapshot id).
-    run_slots: HashMap<String, (Run, u64)>,
+    run_slots: HashMap<String, (Run, u64, bool)>,
     /// Lockstep macro-search rollouts: independent copies of a saved run, stepped in one request.
     run_branches: Vec<RunSession>,
     /// Model-input encoder (Rust port of the Python Stage2Encoder), loaded by `features_init`.
@@ -770,6 +772,89 @@ fn accepted_run_actions(run: &Run) -> Vec<RunAction> {
     accepted
 }
 
+/// A run action as the bridge lists it: an engine action, or a potion swap (discard the potion in
+/// belt slot `slot`, then claim / buy a potion the full belt could not take). Swaps are only listed
+/// when the session was reset with `swap_potions`, always after every engine action, so the indices
+/// of the engine actions are the same with and without them.
+#[derive(Clone, Debug)]
+enum BridgeAction {
+    Run(RunAction),
+    Swap { slot: usize, then: RunAction },
+}
+
+fn bridge_run_actions(sess: &RunSession) -> Vec<BridgeAction> {
+    let mut out: Vec<BridgeAction> = accepted_run_actions(&sess.run).into_iter().map(BridgeAction::Run).collect();
+    if sess.swap {
+        out.extend(swap_actions(&sess.run));
+    }
+    out
+}
+
+/// Potion rewards / shop potions that are not accepted now (full belt) but are after discarding one
+/// held potion: one `Swap` per (held slot, potion), checked on a copy of the run.
+fn swap_actions(run: &Run) -> Vec<BridgeAction> {
+    let targets: Vec<RunAction> = match run.pending_decision() {
+        RunDecision::Rewards(rewards) => rewards
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| matches!(r, Reward::Potion(_)))
+            .map(|(i, _)| RunAction::ClaimReward(i))
+            .collect(),
+        RunDecision::Shop(sh) => (0..sh.potions.len()).map(RunAction::BuyPotion).collect(),
+        _ => return Vec::new(),
+    };
+    if targets.is_empty() {
+        return Vec::new();
+    }
+    let now = accepted_run_actions(run);
+    let discards = run.discard_actions();
+    let mut out = Vec::new();
+    for t in targets {
+        if now.contains(&t) {
+            continue;
+        }
+        for d in &discards {
+            let RunAction::DiscardPotion(slot) = *d else { continue };
+            let mut r = run.clone();
+            if r.apply(d.clone()).is_ok() && accepted_run_actions(&r).contains(&t) {
+                out.push(BridgeAction::Swap { slot, then: t.clone() });
+            }
+        }
+    }
+    out
+}
+
+fn apply_bridge_action(run: &mut Run, a: BridgeAction) -> Result<(), String> {
+    match a {
+        BridgeAction::Run(x) => run.apply(x).map(|_| ()).map_err(|e| format!("{e:?}")),
+        BridgeAction::Swap { slot, then } => {
+            // Both steps on a copy, so a failure leaves the run unchanged.
+            let mut r = run.clone();
+            r.apply(RunAction::DiscardPotion(slot)).map_err(|e| format!("{e:?}"))?;
+            r.apply(then).map_err(|e| format!("{e:?}"))?;
+            *run = r;
+            Ok(())
+        }
+    }
+}
+
+fn describe_bridge_action(run: &Run, s: &RunState, act: &BridgeAction) -> Value {
+    match act {
+        BridgeAction::Run(a) => describe_run_action(run, s, a),
+        BridgeAction::Swap { slot, then } => {
+            let mut v = describe_run_action(run, s, then);
+            let via = v["type"].clone();
+            let pid = s.potions.get(*slot).and_then(|o| *o).unwrap_or("UNKNOWN");
+            v["type"] = json!("swap_potion");
+            v["via"] = via;
+            v["discard_slot"] = json!(slot);
+            v["discard_id"] = json!(pid);
+            v["discard_kind"] = json!(potion_kind_str(pid));
+            v
+        }
+    }
+}
+
 fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
     match act {
         RunAction::AncientOption(idx) => {
@@ -847,7 +932,15 @@ fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
             } else {
                 "other"
             };
-            json!({"type": "skip_reward", "reward_index": r_idx, "reward_kind": rk})
+            let mut v = json!({"type": "skip_reward", "reward_index": r_idx, "reward_kind": rk});
+            // The skipped potion's id (not read by any encoder; diagnostics of full-belt skips).
+            if let RunDecision::Rewards(rewards) = run.pending_decision() {
+                if let Some(Reward::Potion(id)) = rewards.get(*r_idx) {
+                    v["id"] = json!(id);
+                    v["kind"] = json!(potion_kind_str(id));
+                }
+            }
+            v
         }
         RunAction::CardAlternative { reward, alternative } => {
             let alt_kind = match run.card_reward_alternatives(*reward).get(*alternative) {
@@ -1061,9 +1154,9 @@ fn observe_run(sess: &RunSession) -> Result<Value, String> {
         };
         out["combat"] = observe_combat(combat, enc_id, room_str, sess.snapshot_id)?;
     } else if !matches!(dec, RunDecision::GameOver | RunDecision::Victory | RunDecision::Stopped(_)) {
-        let actions: Vec<Value> = accepted_run_actions(run)
+        let actions: Vec<Value> = bridge_run_actions(sess)
             .iter()
-            .map(|a| describe_run_action(run, s, a))
+            .map(|a| describe_bridge_action(run, s, a))
             .collect();
         out["actions"] = json!(actions);
     } else {
@@ -1125,19 +1218,20 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let act1 = parse_act1(req["act1"].as_str())?;
             let run = Run::new(character, &seed_str, ascension, UnlockState::all(), act1)
                 .map_err(|e| format!("{e:?}"))?;
-            state.run = Some(RunSession { run, snapshot_id: 0 });
+            let swap = req["swap_potions"].as_bool().unwrap_or(false);
+            state.run = Some(RunSession { run, snapshot_id: 0, swap });
             observe_run(state.run.as_ref().ok_or("run_reset failed")?)
         }
         Some("run_save") => {
             let slot = req["slot"].as_str().unwrap_or("0").to_string();
             let sess = state.run.as_ref().ok_or("run_reset first")?;
-            state.run_slots.insert(slot, (sess.run.clone(), sess.snapshot_id));
+            state.run_slots.insert(slot, (sess.run.clone(), sess.snapshot_id, sess.swap));
             Ok(json!({"ok": true}))
         }
         Some("run_load") => {
             let slot = req["slot"].as_str().unwrap_or("0");
-            let (run, sid) = state.run_slots.get(slot).ok_or("unknown run slot")?;
-            state.run = Some(RunSession { run: run.clone(), snapshot_id: *sid });
+            let (run, sid, swap) = state.run_slots.get(slot).ok_or("unknown run slot")?;
+            state.run = Some(RunSession { run: run.clone(), snapshot_id: *sid, swap: *swap });
             observe_run(state.run.as_ref().unwrap())
         }
         Some("run_reseed") => {
@@ -1155,10 +1249,10 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
         }
         Some("run_step") => {
             let sess = state.run.as_mut().ok_or("run_reset first")?;
-            let actions = accepted_run_actions(&sess.run);
+            let actions = bridge_run_actions(sess);
             let idx = req["index"].as_u64().ok_or("missing index")? as usize;
             let a = actions.get(idx).ok_or("illegal run action index")?.clone();
-            sess.run.apply(a).map_err(|e| format!("{e:?}"))?;
+            apply_bridge_action(&mut sess.run, a)?;
             sess.snapshot_id += 1;
             observe_run(sess)
         }
@@ -1166,8 +1260,10 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             // Replace all rollout branches with `n` copies of the run saved in `slot`.
             let slot = req["slot"].as_str().unwrap_or("0");
             let n = req["n"].as_u64().ok_or("missing n")?.min(4096) as usize;
-            let (run, sid) = state.run_slots.get(slot).ok_or("unknown run slot")?;
-            state.run_branches = (0..n).map(|_| RunSession { run: run.clone(), snapshot_id: *sid }).collect();
+            let (run, sid, swap) = state.run_slots.get(slot).ok_or("unknown run slot")?;
+            state.run_branches = (0..n)
+                .map(|_| RunSession { run: run.clone(), snapshot_id: *sid, swap: *swap })
+                .collect();
             Ok(json!({"ok": true, "n": n}))
         }
         Some("runs_step") => {
@@ -1204,9 +1300,9 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     });
                 }
                 if let Some(idx) = cmd["index"].as_u64() {
-                    let actions = accepted_run_actions(&sess.run);
+                    let actions = bridge_run_actions(sess);
                     let a = actions.get(idx as usize).ok_or("illegal run action index")?.clone();
-                    sess.run.apply(a).map_err(|e| format!("{e:?}"))?;
+                    apply_bridge_action(&mut sess.run, a)?;
                     sess.snapshot_id += 1;
                 }
                 let mut obs = Value::Null;
