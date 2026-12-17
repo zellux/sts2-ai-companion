@@ -40,6 +40,13 @@ main .ref:hover{text-decoration:underline}
 <main>
 <h1>相似的牌，也会被一起选吗？</h1>
 <p>80 张奖励牌 · 5 组机制 · 8 个第一幕局面。选中一行，比较表示空间、选牌偏好和相关遗物。</p>
+<section class="box" id="preferences" hidden>
+<div class="line"><h2>加入一张牌或遗物，会改变首选吗？</h2>
+<select aria-label="偏好测试轮次" id="prefStep"><option value="0">F5 初始</option><option value="580">第 580 轮</option><option selected value="640">第 640 轮</option></select></div>
+<p>同一局面、同一组三张候选牌加跳过。只改变牌组或遗物，比较模型给目标牌的平均概率。以下轮次选择只影响本节。</p>
+<div id="prefRows"></div>
+<small>256 个新种子的第一幕局面。目标牌为构造选项，另外两张来自原奖励。每行剔除已持有相关牌或遗物等局面。区间为按种子配对重采样的 95% 区间。概率升高也可能没有改变首选。</small>
+</section>
 <section class="box">
 <div class="line"><h2>机制内的相似度与选牌变化</h2><small>差值相对于同类型、同费用的随机组合 · 括号内为单侧 p 值</small></div>
 <div class="scroll"><table id="overview"></table></div>
@@ -111,6 +118,23 @@ function highlight(){
  $('legend').textContent=stage==='580'?'局面 1–8 · 先扣除行列均值，再与两端同类同费的随机配对比较。负值不代表两张牌互相冲突。':'初始模型仅展示八局面均值。';
  document.querySelectorAll('#pairs button').forEach(e=>e.className=+e.dataset.a===a&&+e.dataset.b===b?'picked':'');
 }
+function showPreferences(){
+ if(!data.preferences)return;
+ $('preferences').hidden=false;
+ const tests=data.preferences[$('prefStep').value];
+ const pct=x=>(x*100).toFixed(2)+'%', pp=x=>sign(x*100,2);
+ const cases=[['add_eye','Cinder','EvilEye'],['add_cinder','EvilEye','Cinder'],
+              ['add_dummy_strike','StrikeDummy','TwinStrike'],['add_dummy_plain','StrikeDummy','Headbutt']];
+ $('prefRows').innerHTML=cases.map(([id,source,target])=>{
+  const row=tests[id],p=row.policy_share,t=row.top_choice;
+  return '<article style="padding:12px 0;border-top:1px solid #d9e3e9"><div class="line"><b>加入 '+ref(source)+' → 选 '+ref(target)+'</b><small>'+row.n+' 个局面</small></div>'+
+   '<div class="line"><strong>'+pct(p.control)+' → '+pct(p.partner)+'</strong><b style="color:'+(p.delta>0?'#a34321':'#235db6')+'">'+pp(p.delta)+' 个百分点</b></div>'+
+   '<div>成为首选 '+t.up+' 次 · 失去首选 '+t.down+' 次</div><small>概率差区间 '+p.ci95.map(pp).join(' 到 ')+' 个百分点</small></article>';
+ }).join('');
+ STSRefs.mount($('prefRows'));
+}
+$('prefStep').onchange=showPreferences;
+showPreferences();
 function showGameplay(){
  const d=data.gameplay, panel=$('gameplay');
  panel.hidden=!d || stage!=='580' || key!=='Exhaust';

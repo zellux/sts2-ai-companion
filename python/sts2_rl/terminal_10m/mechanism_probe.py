@@ -189,6 +189,12 @@ def main():
         snapshots[stage]["pairs"] = checks[name]["pairs"]
     data = dict(cards=cards, stages=snapshots, groups=groups)
     gameplay = Path(__file__).resolve().parents[3] / "experiments/terminal_10m/f5_gameplay.json"
+    preferences = gameplay.with_name("f5_preference_pair.json")
+    if preferences.exists():
+        paired = json.loads(preferences.read_text())
+        if paired["tier-580.pt"]["checkpoint"] == archive["checkpoint"]:
+            data["preferences"] = {key: paired[name]["tests"] for key, name in
+                                   (("0", "initial.pt"), ("580", "tier-580.pt"), ("640", "tier-640.pt"))}
     if gameplay.exists():
         report = json.loads(gameplay.read_text())
         if report["checkpoint"] == archive["checkpoint"] and report["mode"] == "replace":
