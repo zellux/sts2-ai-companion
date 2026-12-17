@@ -166,6 +166,12 @@ class CurriculumTests(unittest.TestCase):
             build_config(size=0)
         with self.assertRaises(ValueError):
             build_config(batch_size=0)
+        f3 = build_config(boss_gate=True, size=512, batch_size=128, seed_prefix="S6TRB",
+                          boss_arrive_promote=0.50, boss_pass_promote=0.15)
+        self.assertEqual((f3["seed_prefix"], f3["boss_arrive_promote"], f3["boss_pass_promote"]),
+                         ("S6TRB", 0.50, 0.15))
+        with self.assertRaises(ValueError):
+            build_config(boss_arrive_promote=0.50)
 
     def test_median_and_saturation(self):
         def choose(values):

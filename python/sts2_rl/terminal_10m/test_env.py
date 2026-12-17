@@ -79,6 +79,15 @@ class FullRunEnvTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 seeds.at(offset)
 
+    def test_extended_training_seeds_stay_disjoint_from_held_out(self):
+        ext = TrainingSeeds(prefix="S6TRB", unbounded=True)
+        self.assertEqual(ext.at(0), "S6TRB0")
+        self.assertEqual(ext.at(250000), "S6TRB250000")
+        with self.assertRaises(ValueError):
+            ext.at(-1)
+        with self.assertRaises(ValueError):
+            TrainingSeeds(prefix="T10A0H", unbounded=True)
+
 
     def test_a0_milestone_split_is_fresh_and_outside_training_namespace(self):
         seeds, target = load_split("milestone")

@@ -52,6 +52,10 @@ def build_config(
     initial_target: int = FIRST_FIGHT,
     size: int | None = None,
     batch_size: int | None = None,
+    seed_prefix: str | None = None,
+    boss_arrive_promote: float | None = None,
+    boss_pass_promote: float | None = None,
+    boss_exit: float | None = None,
 ) -> dict:
     cfg = dict(CONFIG)
     if first_offset is not None:
@@ -64,9 +68,24 @@ def build_config(
         if batch_size < 1:
             raise ValueError("batch_size must be positive")
         cfg["batch_size"] = batch_size
+    if seed_prefix is not None:
+        if not seed_prefix.strip():
+            raise ValueError("seed_prefix must be non-empty")
+        cfg["seed_prefix"] = seed_prefix.strip()
     if boss_gate:
         cfg["arm"] = "F2"
         cfg.update(BOSS_GATE_DEFAULTS)
+        for key, val in (
+            ("boss_arrive_promote", boss_arrive_promote),
+            ("boss_pass_promote", boss_pass_promote),
+            ("boss_exit", boss_exit),
+        ):
+            if val is not None:
+                if not 0.0 < val <= 1.0:
+                    raise ValueError(f"{key} must be in (0, 1]")
+                cfg[key] = val
+    elif any(v is not None for v in (boss_arrive_promote, boss_pass_promote, boss_exit)):
+        raise ValueError("boss threshold overrides require --boss-gate")
     if initial is not None:
         cfg["initial_path"] = str(initial)
         cfg["initial_sha256"] = hashlib.sha256(initial.read_bytes()).hexdigest()
@@ -85,13 +104,21 @@ def run(
     initial_target: int = FIRST_FIGHT,
     size: int | None = None,
     batch_size: int | None = None,
+    seed_prefix: str | None = None,
+    boss_arrive_promote: float | None = None,
+    boss_pass_promote: float | None = None,
+    boss_exit: float | None = None,
 ):
-    cfg = build_config(boss_gate=boss_gate, first_offset=first_offset,
-                       initial=initial, initial_target=initial_target,
-                       size=size, batch_size=batch_size)
+    cfg = build_config(
+        boss_gate=boss_gate, first_offset=first_offset, initial=initial,
+        initial_target=initial_target, size=size, batch_size=batch_size,
+        seed_prefix=seed_prefix, boss_arrive_promote=boss_arrive_promote,
+        boss_pass_promote=boss_pass_promote, boss_exit=boss_exit,
+    )
     torch.set_num_threads(1)
     torch.manual_seed(cfg["init_seed"])
-    split = TrainingSeeds()
+    split = (TrainingSeeds(prefix=cfg["seed_prefix"], unbounded=True)
+             if "seed_prefix" in cfg else TrainingSeeds())
     first, size = cfg["first_offset"], cfg["size"]
     split.at(first + rounds * size - 1)
     device = torch.device("cuda")
@@ -203,6 +230,10 @@ def main():
     parser.add_argument("--initial-target", type=parse_target, default=FIRST_FIGHT)
     parser.add_argument("--size", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--seed-prefix", type=str, default=None)
+    parser.add_argument("--boss-arrive-promote", type=float, default=None)
+    parser.add_argument("--boss-pass-promote", type=float, default=None)
+    parser.add_argument("--boss-exit", type=float, default=None)
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
@@ -211,7 +242,9 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run(args.out, args.rounds, boss_gate=args.boss_gate, first_offset=args.first_offset,
             initial=args.initial, initial_target=args.initial_target,
-            size=args.size, batch_size=args.batch_size)
+            size=args.size, batch_size=args.batch_size, seed_prefix=args.seed_prefix,
+            boss_arrive_promote=args.boss_arrive_promote,
+            boss_pass_promote=args.boss_pass_promote, boss_exit=args.boss_exit)
 
 
 if __name__ == "__main__":

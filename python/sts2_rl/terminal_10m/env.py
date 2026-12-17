@@ -8,21 +8,33 @@ from typing import Any
 
 from combat import Combat
 
+from ..protocol import CONTRACTS_DIR
 from ..stage6.protocol import STAGE6_SEEDS_PATH
 
 
 class TrainingSeeds:
-    def __init__(self) -> None:
+    def __init__(self, *, prefix: str | None = None, unbounded: bool = False) -> None:
         split = json.loads(STAGE6_SEEDS_PATH.read_text(encoding="utf-8"))
-        self.prefix = split["train_prefix"]
+        self.prefix = split["train_prefix"] if prefix is None else prefix
+        if not self.prefix:
+            raise ValueError("training seed prefix must be non-empty")
         self.count = split["train_seed_count"]
+        self.unbounded = unbounded
         self.held_out = {seed.casefold() for seed in split["dev"] + split["test"]}
+        self._milestone_held_out: set[str] = set()
+        milestone_path = CONTRACTS_DIR / "terminal_10m_a0_milestone.json"
+        if milestone_path.exists():
+            milestone = json.loads(milestone_path.read_text(encoding="utf-8"))
+            m_prefix = milestone["seed_prefix"]
+            self._milestone_held_out = {f"{m_prefix}{i}".casefold() for i in range(milestone["seed_count"])}
+            if self.prefix.casefold() == m_prefix.casefold():
+                raise ValueError(f"training seed prefix {self.prefix} collides with milestone split")
 
     def at(self, offset: int) -> str:
-        if not 0 <= offset < self.count:
+        if offset < 0 or (not self.unbounded and offset >= self.count):
             raise ValueError(f"training seed offset {offset} is outside [0, {self.count})")
         seed = f"{self.prefix}{offset}"
-        if seed.casefold() in self.held_out:
+        if seed.casefold() in self.held_out or seed.casefold() in self._milestone_held_out:
             raise ValueError(f"training seed {seed} overlaps the held-out split")
         return seed
 
