@@ -35,10 +35,10 @@ def _recv_state(engine: Combat) -> dict[str, Any]:
     return state
 
 
-def _worker_main(conn, num_engines: int, max_steps: int) -> None:
+def _worker_main(conn, num_engines: int, max_steps: int, p0: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    encoder = RunEncoder()
+    encoder = RunEncoder(p0=p0)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -164,7 +164,8 @@ def _recv_checked(conn):
 class ParallelCurriculumPool:
     """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
 
-    def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500) -> None:
+    def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *, p0: bool = False) -> None:
+        self.p0 = p0
         if procs < 1 or engines_per_proc < 1 or max_steps < 1:
             raise ValueError("procs, engines_per_proc, and max_steps must be positive")
         self.procs_count = procs
@@ -178,7 +179,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                proc = ctx.Process(target=_worker_main, args=(child, self.engines_per_proc, self.max_steps))
+                proc = ctx.Process(target=_worker_main, args=(child, self.engines_per_proc, self.max_steps, self.p0))
                 proc.start()
                 child.close()
                 self._procs.append(proc)

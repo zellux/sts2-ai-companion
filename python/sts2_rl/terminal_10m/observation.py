@@ -11,6 +11,7 @@ from ..stage2.encoder import Stage2Encoder
 from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
 from .env import legal_actions
+from .p0 import EXTRA, append_visible
 
 
 @dataclass(frozen=True)
@@ -23,7 +24,8 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self) -> None:
+    def __init__(self, *, p0: bool = False) -> None:
+        self.p0 = p0
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
         self.combat = Stage2Encoder(protocol)
         self.macro = Cycle5MacroEncoder(protocol)
@@ -44,6 +46,12 @@ class RunEncoder:
                        ("card", "relic", "potion")),
         }
 
+        self.base_action_dim = self.groups["action"][0]
+        if p0:
+            for key, count in EXTRA.items():
+                width, vocab = self.groups[key]
+                self.groups[key] = (width + count, vocab)
+
     def encode(self, state: dict[str, Any]) -> Observation:
         actions = legal_actions(state)
         if not actions:
@@ -61,7 +69,7 @@ class RunEncoder:
                                tuple(np.empty(0, np.int64) for _ in vocab))
 
         combat_width = self.combat.action_feat_dim
-        features = np.zeros((len(actions), self.groups["action"][0]), dtype=np.float32)
+        features = np.zeros((len(actions), self.base_action_dim), dtype=np.float32)
         if is_combat:
             combat = state["combat"]
             self.combat.max_actions = len(actions)
@@ -102,6 +110,8 @@ class RunEncoder:
         potion_ids = np.asarray([protocol.potion_to_idx.get(p["kind"], 1) for p in potions], dtype=np.int64)
         potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
         obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
+        if self.p0:
+            append_visible(obs, combat, actions)
         return obs
 
 
