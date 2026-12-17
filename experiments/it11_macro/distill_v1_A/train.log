@@ -1,0 +1,6 @@
+decisions 101129 (net-controlled), overrides 0.124; train 91192 val 9937
+epoch 0 {'loss': 1.3089388863498372, 'kl': 0.0, 'acc_all': 0.8717922914360471, 'acc_override': 0.0, 'keep_policy_nonoverride': 1.0}
+epoch 1 {'loss': 1.1548, 'kl': 0.0486, 'acc_all': 0.8232, 'acc_override': 0.2198, 'keep_policy_nonoverride': 0.9119}
+epoch 2 {'loss': 1.1402, 'kl': 0.0524, 'acc_all': 0.8293, 'acc_override': 0.2504, 'keep_policy_nonoverride': 0.9145}
+epoch 3 {'loss': 1.1307, 'kl': 0.0618, 'acc_all': 0.8269, 'acc_override': 0.2802, 'keep_policy_nonoverride': 0.9073}
+epoch 4 {'loss': 1.1232, 'kl': 0.0651, 'acc_all': 0.8321, 'acc_override': 0.2928, 'keep_policy_nonoverride': 0.9115}

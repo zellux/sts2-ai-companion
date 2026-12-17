@@ -113,7 +113,7 @@ def main():
                     opt.step()
             am = lg.argmax(-1)
             tot["loss"] += float(loss.detach()) * len(ii)
-            tot["kl"] += float(kl.sum())
+            tot["kl"] += float(kl.detach().sum())
             tot["acc_all"] += float((am == y).sum())
             tot["acc_ovr"] += float(((am == y) & o).sum())
             tot["n_ovr"] += int(o.sum())
