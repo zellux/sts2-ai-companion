@@ -76,20 +76,22 @@ def effect(code, text):
     return text if not re.search(r"[{}\[\]]", text) else ""
 
 
-def export(pack, images):
-    pairs = json.loads(subprocess.check_output(
-        ["node", "-p", 'JSON.stringify(require("./refs.js"))'], cwd=HERE))
+def export(pack, images, *, catalog=None, describe=None):
+    if catalog is None:
+        pairs = json.loads(subprocess.check_output(
+            ["node", "-p", 'JSON.stringify(require("./refs.js"))'], cwd=HERE))
+        catalog = [(key, kind, None) for key, kind in pairs]
     tables = {(kind, lang): json.loads(pack.read(f"localization/{locale}/{table}.json"))
               for kind, table in TABLES.items() for lang, locale in [("zh", "zhs"), ("en", "eng")]}
-    portraits = {Path(k).name.split(".")[0]: k for k in pack.files
+    portraits = {Path(k).name.split(".")[0]: k for k in sorted(pack.files, key=lambda path: "/beta/" not in path)
                  if k.startswith(("images/packed/card_portraits/", "images/relics/", "images/potions/"))
                  and k.endswith(".png.import")}
     result = {}
-    for key, kind in pairs:
+    for key, kind, exact_id in catalog:
         if kind not in TABLES:
             continue
         code = re.sub(r"([a-z])([A-Z])", r"\1_\2", key.rstrip("+")).replace(" ", "_").upper()
-        code = re.sub("_(BOSS|NORMAL|ELITE)$", "", code)
+        code = exact_id or re.sub("_(BOSS|NORMAL|ELITE)$", "", code)
         record = {}
         for lang in ("zh", "en"):
             table = tables[kind, lang]
@@ -101,7 +103,8 @@ def export(pack, images):
                 info["moves"] = [v for k, v in table.items()
                                  if k.startswith(code + ".moves.") and k.endswith(".title")]
             elif not key.endswith("+"):
-                description = effect(code, table.get(code + ".description", ""))
+                raw = table.get(code + ".description", "")
+                description = describe(code, raw, lang) if describe else effect(code, raw)
                 if description:
                     info["effect"] = description
             record[lang] = info
