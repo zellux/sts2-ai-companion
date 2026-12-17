@@ -390,3 +390,24 @@ The [machine-readable results](f5_preference_pair.json) distinguish policy proba
 **Interpretation.** A reliable conditional effect during combat can be infrequent or replaceable over a run. Cinder and Evil Eye require timing, energy, a surviving block card and a reason to block. Drafting also incurs an opportunity cost. A weak draft response is consistent both with sensible discounting of a situational combination and with failure to exploit it. To distinguish these, estimate the value of the actual alternative forgone on matched reward branches. An informative policy test asks whether preference rises in contexts where that estimated marginal value rises.
 
 Reproduce with `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.preference_pair` on CUDA with the three retained checkpoints. Add `--reuse` for the cached states. Regenerate the mechanism page with its existing `--reuse` command. The preference selector is independent of the embedding plots.
+
+### Does the negative score imply a conflict?
+
+**Decomposing the original cell.** The tier 580 Cinder → Evil Eye score of −0.18910 ranked eighth from the bottom in the 7 × 16 block of two-cost attacks and one-cost skills. The block includes other exhaust interactions. Its cells are neither independent samples nor guaranteed neutral pairs. Within that block the Cinder row averaged −0.07307, the Evil Eye column −0.12684 and the overall mean −0.00082. Removing both block-specific main effects gives −0.18910 − (−0.07307) − (−0.12684) + (−0.00082) = +0.00998. The original global centering allowed systematic differences across cost and type strata to remain. The small positive residual describes this matrix only. Its sign is insufficient to infer beneficial gameplay.
+
+**Common offers.** The [matched panels](../../python/sts2_rl/terminal_10m/preference_controls.py) reuse the 256 reward states and remove any state already containing a tested item in the panel or an egg relic. Each retained state must supply two other reward options shared by every arm. Changing the set of eligible states explains differences from the earlier, larger pairwise samples. The [estimates](f5_preference_controls.json) report log odds against skip, full choice probability and greedy selection, with paired percentile intervals over 5,000 resamples. The intervals describe seed variation for fixed card lists, not uncertainty across all possible control choices.
+
+**Cinder and Evil Eye.** Across 123 common offers, replacing Perfected Strike, Fight Me, Tear Asunder, Unrelenting or Uppercut with Cinder, averaging these five alternatives, changed Evil Eye's probability by +0.016 pp at 580 (95% interval −0.001 to +0.043) and +0.008 pp at 640 (−0.001 to +0.019). None of the five controls directly exhausts a card in hand. They can still interact through costs, timing or other effects. Directly adding Cinder to a shorter deck reduced Evil Eye by 0.011 pp at 640, with no switches to or away from Evil Eye. Relative to the average change for Armaments, Shrug It Off, Colossus and Taunt, the matched change was −0.229 pp (−0.344 to −0.130). That latter contrast largely reflects gains for Taunt and Colossus. It should not be interpreted as Evil Eye becoming less likely in absolute terms under the matched substitution. No result here establishes a conflict.
+
+**Strength.** In 97 common contexts, replacing Stone Armor with Inflame increased the mean probability shift for four fixed multi-hit attacks relative to four one-hit attacks by 0.035 pp at F5 initialization, 0.653 pp at 580 and 1.106 pp at 640 (95% interval +0.800 to +1.415). All eight cost one energy. The single-hit controls were Iron Wave, Headbutt, Thunderclap and Pommel Strike. Headbutt's decline accounted for much of the tier 640 difference. This small panel cannot establish a general rule for all attacks.
+
+| Focal attack | Base hits | Tier 640 change adding Inflame (pp) | Replacing Stone Armor (pp) | Promotions / demotions on addition |
+|---|---:|---:|---:|---:|
+| Twin Strike | 2 | +0.72 | +0.58 | 0 / 0 |
+| Thrash | 2 | −1.81 | −0.81 | 0 / 2 |
+| Sword Boomerang | 3 | +2.24 | +0.98 | 3 / 0 |
+| Conflagration | 4 per enemy | +0.94 | +0.18 | 1 / 0 |
+
+**Offering and Rupture.** Across 233 contexts at tier 640, adding Offering shifted Rupture by −0.022 pp and adding Rupture shifted Offering by +0.037 pp. Neither changed the greedy selection of the focal card. Rupture started near the probability floor (0.079%) and Offering near the ceiling (97.222%). Offering loses 6 HP in one event, so a base Rupture already in play grants one Strength from that event. The mechanical trigger alone does not determine whether either card should be drafted.
+
+Reproduce with `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.preference_controls` after collecting the preference states. The original cell also requires the tier 580 mechanism cache. Regenerate the mechanism page with `--reuse`.
