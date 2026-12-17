@@ -166,6 +166,18 @@ The [combat encoder](../../python/sts2_rl/stage2/encoder.py) omits monster kind 
 
 [Interactive atlas in the local worktree](../../target/f5_atlas/index.html) · [Numerical summary](f5_representation.json) · [Probe code](../../python/sts2_rl/terminal_10m/representation_probe.py)
 
+**Reading the illustrated atlas.** Hover or focus a point or name for the base effect. Select a heatmap cell to compare the card and relic side by side. The [mechanism comparison](../../target/f5_atlas/mechanisms.html) uses the same references for matrix labels, matched controls and relic scores. The heatmap measures changes in model preference. A high score alone does not establish a useful gameplay interaction.
+
+The local [reference library](../../docs/refs/README.md) export matched 80 cards and 122 relics by simulator ID. All 202 thumbnails decoded in Chromium. Chinese text comes from the installed game with [base values](../../docs/refs/f5_values.json) transcribed from Spireborn card and relic models. Review them after balance changes. The overlay describes unupgraded cards outside combat. Rebuilding both pages from the same caches preserved the SHA-256 hashes of both numerical summaries.
+
+To add the private overlay after the initial probes have populated the caches, run these commands from the repository root with Pillow installed. Keep the generated `f5-local.js` beside both pages and out of published bundles. Without it, the pages use bundled handbook entries where available and retain simulator names elsewhere.
+
+```sh
+python3 docs/refs/export_f5.py "/path/to/Slay the Spire 2.pck"
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.representation_probe --reuse
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.mechanism_probe --reuse
+```
+
 The strongest local type grouping appeared for attacks in the final reward-action tokens. Anger's five nearest neighbors were PrimalForce, Conflagration, TwinStrike, Spite and Bully, all attacks. The first two principal components explain 69.5% of the normalized final action variation. Several types overlap in the plot. The full-dimensional neighborhood calculation helps distinguish local patterns from apparent two-dimensional separation.
 
 | Card representation | Same type among five neighbors | Permutation p |
