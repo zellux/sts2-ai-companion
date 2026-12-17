@@ -116,3 +116,16 @@ Reassess at 600 using matched no-search development maps. If progress stalls, co
 ### Revised review horizon
 
 Round 750 replaces round 600 as the next formal review. About 50 flat rounds would give limited evidence of a plateau given the recent variation across 40-round windows. A local continuation job waits for the original process to exit and checks for the completed round 600 snapshot before resuming. Only the total round count changes. Keep the learning rate at 5e-6 and search disabled. Compare rounds 541–610, 611–680 and 681–750 alongside matched no-search development results before deciding on a learning-rate experiment.
+
+### Drawdown check through round 561
+
+For each round, take the mean of the last ten round-level cleared-floor means. Measure its fall from the highest such mean ending in the last 20 rounds, including the current round. This fell from 40.070 at 545 to 38.739 at 561, a 1.330-floor drawdown. The largest comparable drop for endpoints 320–541 was 0.638. These overlapping windows describe a historical extreme and do not establish a cause.
+
+| Training rounds | Mean cleared | Act 1 clears | Act 2 clears | Final Boss arrivals | Win given arrival | Victory | Mean KL | KL stops |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 542–551 | 39.918 | 4,678 | 3,393 | 3,105 | 24.73% | 768/5,120 (15.00%) | 0.01142 | 9/10 |
+| 552–561 | 38.739 | 4,591 | 3,133 | 2,818 | 27.68% | 780/5,120 (15.23%) | 0.00895 | 5/10 |
+
+Act 2 Boss arrivals fell from 4,336 to 4,162 and conditional wins fell from 78.25% to 75.28%. Together these account for 260 fewer Act 2 clears. The final fight win rate among survivors increased. Victories fell from 95 at 555 to 49 at 556, the largest one-round drop since 301, then recovered to 82 at 561. The standard deviation of round win rates fell from 2.35 to 2.04 percentage points comparing rounds 522–541 with 542–561, while the corresponding floor standard deviation rose from 0.74 to 0.81.
+
+Keep the planned training configuration. Recheck Act 2 survival and rolling floors over the next 20 rounds. If both remain depressed, compare the retained 540 and 560 checkpoints on identical maps before attributing the drop to optimizer settings. The formal review remains at 750.
