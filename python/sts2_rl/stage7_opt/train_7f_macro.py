@@ -212,6 +212,7 @@ def export_7f_macro_onnx(
     checkpoint_path: Path,
     out_dir: Path = ROOT / "experiments" / "stage7f_macro_package",
     n_snapshots: int = 80,
+    *, snapshots=None, stage="stage7f-cycle6-macro", protocol="run-v4-zero-blindspot-cycle6",
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
@@ -250,30 +251,33 @@ def export_7f_macro_onnx(
     )
     onnx.checker.check_model(onnx.load(str(onnx_path)))
 
-    seeds_doc = load_stage6_seeds()
-    snaps: list[dict[str, np.ndarray]] = []
-    with Combat() as eng:
-        for sd in seeds_doc["dev"][:15]:
-            if len(snaps) >= n_snapshots:
-                break
-            st = eng.run_reset(sd)
-            for _ in range(400):
+    if snapshots is not None:
+        snaps = snapshots
+    else:
+        seeds_doc = load_stage6_seeds()
+        snaps: list[dict[str, np.ndarray]] = []
+        with Combat() as eng:
+            for sd in seeds_doc["dev"][:15]:
                 if len(snaps) >= n_snapshots:
                     break
-                ph = st["phase"]
-                if ph in ("victory", "game_over", "stopped"):
-                    break
-                if ph == "combat":
-                    if not st["combat"].get("actions"):
+                st = eng.run_reset(sd)
+                for _ in range(400):
+                    if len(snaps) >= n_snapshots:
                         break
+                    ph = st["phase"]
+                    if ph in ("victory", "game_over", "stopped"):
+                        break
+                    if ph == "combat":
+                        if not st["combat"].get("actions"):
+                            break
+                        st = eng.run_step(0)
+                        continue
+                    acts = st.get("actions", [])
+                    if not acts:
+                        break
+                    if 1 < len(acts) <= spec["max_actions"]:
+                        snaps.append(enc.encode(st))
                     st = eng.run_step(0)
-                    continue
-                acts = st.get("actions", [])
-                if not acts:
-                    break
-                if 1 < len(acts) <= spec["max_actions"]:
-                    snaps.append(enc.encode(st))
-                st = eng.run_step(0)
 
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 1
@@ -307,8 +311,8 @@ def export_7f_macro_onnx(
     }
     sha256 = hashlib.sha256(onnx_path.read_bytes()).hexdigest()
     manifest = {
-        "protocol_version": "run-v4-zero-blindspot-cycle6",
-        "stage": "stage7f-cycle6-macro",
+        "protocol_version": protocol,
+        "stage": stage,
         "game_version": "sts2-0.111.0",
         "character": "Ironclad",
         "ascension": 0,
@@ -324,7 +328,7 @@ def export_7f_macro_onnx(
     }
     save_json(manifest, out_dir / "manifest.json")
     print(
-        f"Exported 7F Macro ONNX to {out_dir} ({onnx_path.stat().st_size / 1024:.0f} KB, "
+        f"Exported {stage} Macro ONNX to {out_dir} ({onnx_path.stat().st_size / 1024:.0f} KB, "
         f"top1={top1_ok}/{len(snaps)}, p95={parity['ort_cpu_latency_ms_p95']:.3f} ms)"
     )
     return manifest
