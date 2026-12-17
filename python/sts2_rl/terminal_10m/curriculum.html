@@ -41,6 +41,10 @@ article{background:var(--card);border:1px solid var(--line);padding:16px 18px;bo
 section.scroll{overflow-x:auto}
 svg{width:100%;min-width:520px;display:block}
 .grid2 svg{min-width:380px}
+#floors svg{min-width:0}
+#floor-controls{display:flex;gap:5px;flex-wrap:wrap}
+#floor-controls button{font-size:12px}
+#floor-summary{font-variant-numeric:tabular-nums;margin:4px 0 0}
 table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13.5px}
 td,th{text-align:right;padding:7px 8px;border-bottom:1px solid #edf2f0}
 th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
@@ -119,7 +123,14 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     <section class="scroll" id="rates"></section>
   </article>
   <article>
-    <h2>4. 楼层推进（中位到达 / 通过 / 平均 / 目标）</h2>
+    <div class="toolbar">
+      <h2 style="margin:0">4. 楼层推进</h2>
+      <div id="floor-controls" role="group" aria-label="楼层图范围">
+        <button data-mode="recent">近 30 轮</button>
+        <button data-mode="all">全部轮次</button>
+        <button data-mode="zero">全程从零起</button>
+      </div>
+    </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--teal)"></i>通过中位</span>
       <span><i class="dot" style="background:var(--orange)"></i>到达中位</span>
@@ -127,6 +138,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
       <span><i class="dash" style="border-color:var(--blue)"></i>本轮课程目标</span>
     </div>
     <section class="scroll" id="floors"></section>
+    <div class="mini-meta" id="floor-summary" aria-live="polite"></div>
   </article>
 </div>
 
@@ -376,7 +388,7 @@ function makePlot(containerId, plotRows, opts) {
   // X labels
   const step = Math.max(1, Math.ceil(plotRows.length / (opts.maxXTicks || 12)));
   plotRows.forEach((r, i) => {
-    if (i === 0 || i === plotRows.length - 1 || i % step === 0) {
+    if (i === 0 || i === plotRows.length - 1 || (i % step === 0 && plotRows.length - 1 - i >= step / 2)) {
       svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11.5" fill="#5b736e">R' + r.round + '</text>';
     }
   });
@@ -544,22 +556,55 @@ if (rows.length) {
   });
 }
 
-// 4. Floor progression
-if (rows.length) {
-  const maxFl = Math.ceil(Math.max(18, ...rows.map(r => Math.max(r.median_reached, r.mean_cleared, r.target > 0 ? r.target : 0))) / 2) * 2;
-  const hLines = [{ y: 17, color: '#c9a68b', label: '17F 一幕Boss' }];
-  if (maxFl >= 34) hLines.push({ y: 34, color: '#c9a68b', label: '34F 二幕Boss' });
-  makePlot('floors', rows, {
-    width: 540, height: 225, minY: 0, maxY: maxFl, unit: '层', maxXTicks: 8,
-    yTicks: [0, Math.round(maxFl / 2), maxFl],
-    hLines,
+// 4. Show raw per-round values. Keep the zero-based context available.
+function renderFloors(mode) {
+  const visible = mode === 'recent' ? rows.slice(-30) : rows;
+  const last = visible.at(-1);
+  const targets = visible.map(r => r.target > 0 ? r.target : null);
+  const means = visible.map(r => r.mean_cleared);
+  const reached = visible.map(r => r.median_reached);
+  const cleared = visible.map(r => r.median_cleared);
+  const values = [...means, ...reached, ...cleared, ...targets.filter(v => v !== null)];
+  const low = mode === 'zero' ? 0 : Math.max(0, Math.min(...values) - 0.25);
+  const high = Math.max(...values) + 0.25;
+  const tick = [0.5, 1, 2, 5, 10].find(t => high - low <= 6 * t) || 10;
+  const minY = Math.floor(low / tick) * tick;
+  const maxY = Math.ceil(high / tick) * tick;
+  const yTicks = [];
+  for (let y = minY; y <= maxY; y += tick) yTicks.push(y);
+  const compact = el('floors').clientWidth < 430;
+  const dense = visible.length > 50;
+  makePlot('floors', visible, {
+    width: compact ? 350 : 520, height: 244, minY, maxY, yTicks, unit: '层',
+    maxXTicks: compact ? 5 : 8,
     series: [
-      { name: '课程目标', values: rows.map(r => r.target > 0 ? r.target : null), color: '#285f99', width: 1.6, dash: '4 3', step: true, dots: false },
-      { name: '到达中位', values: rows.map(r => r.median_reached), color: '#b8551f', width: 2, r: 2.4 },
-      { name: '通过中位', values: rows.map(r => r.median_cleared), color: '#12786a', width: 2.2, r: 2.4 },
-      { name: '平均通过', values: rows.map(r => r.mean_cleared), color: '#1c343a', width: 2, r: 2.2 }
+      { name: '课程目标', values: targets, color: '#285f99', width: 1.6, dash: '4 3', step: true, dots: false },
+      { name: '到达中位', values: reached, color: '#b8551f', width: 1.8, step: true, r: dense ? 1 : 2 },
+      { name: '通过中位', values: cleared, color: '#12786a', width: 1.8, step: true, r: dense ? 1 : 2 },
+      { name: '平均通过', values: means, color: '#1c343a', width: 2.3, r: dense ? 1.6 : 3 }
     ]
   });
+  let streak = 1;
+  while (streak < rows.length && rows.at(-1 - streak).median_cleared === last.median_cleared) streak++;
+  el('floor-summary').textContent = 'R' + visible[0].round + '–' + last.round +
+    ' · 平均通过 ' + Math.min(...means).toFixed(2) + '–' + Math.max(...means).toFixed(2) +
+    ' 层，最新 ' + last.mean_cleared.toFixed(2) + ' 层 · 通过中位数连续 ' + streak +
+    ' 轮为 ' + last.median_cleared + ' 层';
+  for (const button of el('floor-controls').querySelectorAll('button')) {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+if (rows.length) {
+  let floorMode = 'recent';
+  for (const button of el('floor-controls').querySelectorAll('button')) {
+    button.onclick = () => { floorMode = button.dataset.mode; renderFloors(floorMode); };
+  }
+  window.addEventListener('resize', () => renderFloors(floorMode));
+  renderFloors(floorMode);
+} else {
+  el('floor-controls').replaceChildren();
 }
 
 // 5. Entropy & Explained Variance
