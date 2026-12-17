@@ -302,3 +302,33 @@ In 64 fresh synthetic Act 1 contexts, Cinder versus six other two-cost attacks r
 Frozen Egg normally upgrades Power rewards in the simulator. The extra arm mirrors that change in the observed offer, including competitors. Rage is a Skill. Upgrading competing Powers can change the choice even when the focal card stays unchanged. The observed discrepancy for Stoke warrants a separate gameplay test. These are selected examples from a synthetic distribution, with no combat rollouts or independent estimate of player benefit.
 
 Run `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.audit_preferences` with the retained tier 580 checkpoint and original atlas caches, then rebuild both HTML probes with `--reuse`. The pages attach results only when the checkpoint hash matches.
+
+### Cinder and Evil Eye in paired full runs
+
+**Question.** How much more does replacing a Defend with Evil Eye help when a Strike has already been replaced by Cinder? The outcome is an F5 victory in Ironclad A0 Overgrowth. This measures the interaction of two starter substitutions under a fixed policy. It differs from adding a free reward, from comparing the two cards with other cards of the same cost, and from the value of a forced combat sequence.
+
+**Design.** The [evaluation](../../python/sts2_rl/terminal_10m/factorial.py) replayed the greedy, search-free tier 580 opening for seeds F5GAMEPAIR0 through F5GAMEPAIR127 on the RTX 4090. It verified identical observations through the first map, then changed the first unupgraded Strike and/or Defend in place, preserving deck size and slot order. The offline bridge edits bypass acquisition hooks. No starting deck already contained either card. All later choices were free, including acquiring, removing and upgrading either card. Common starting seeds do not force identical draws or paths once actions diverge.
+
+Eight of 512 trajectories reached the 2,500-step cap, across seeds 37, 98 and 111. The main analysis omits all four arms of each affected seed. [Seed-level outcomes and intervals](f5_gameplay.json) use 125 complete blocks. The [report script](../../python/sts2_rl/terminal_10m/factorial_report.py) resamples whole seed blocks 20,000 times with replacement, using percentile intervals and bootstrap seed 580.
+
+| First map intervention | Act 1 cleared | Act 2 cleared | Mean floors cleared | Victories |
+|---|---:|---:|---:|---:|
+| Keep both starters | 93.6% | 71.2% | 41.29 | 23/125 (18.4%) |
+| Cinder for Strike | 95.2% | 73.6% | 41.96 | 27/125 (21.6%) |
+| Evil Eye for Defend | 96.0% | 78.4% | 42.91 | 26/125 (20.8%) |
+| Both substitutions | 96.8% | 76.8% | 42.88 | 30/125 (24.0%) |
+
+**Interpretation.** The combined arm gained 5.6 percentage points over baseline (95% paired interval −2.4 to +14.4). Evil Eye added exactly 3 net wins with Cinder and 3 without it. The additive victory interaction was 0.0 points (−9.6 to +10.4). The floor interaction was −0.704 floors (−2.792 to +1.344). Counting timeouts as non-victories gives 23, 27, 27 and 31 wins in all 128 blocks, again zero interaction. The uncertainty still allows meaningful synergy or interference. These runs cannot establish equivalence.
+
+In the combined arm, both cards appeared in hand together in 124 of 125 games, across 698 distinct floor and round combinations. The policy explicitly played Evil Eye after Cinder in the same round 44 times across 38 games. These counters omit automatic plays. Co-presence does not guarantee energy, useful incoming damage, survival of Evil Eye after random exhaust, or availability of a legal target. The sequence can also occur after drawing Evil Eye later in the round. Dividing the two counts would not estimate the fraction of feasible combos used.
+
+The earlier −0.1891 draft residual cannot be read as a negative victory interaction. Likewise, the near-zero matched draft contrast and zero observed victory interaction are insufficient to establish that F5 recognizes the mechanic. A sharper test would pair combat snapshots where both plays are legal and compare subsequent damage and survival under alternative first actions.
+
+```sh
+cargo build --release --locked
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.factorial target/f5_atlas/gameplay.json --batch 64
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.factorial_report target/f5_atlas/gameplay.json experiments/terminal_10m/f5_gameplay.json
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.mechanism_probe --reuse
+```
+
+The evaluation requires a fresh output path. The last step uses the original atlas caches and adds the gameplay panel only for the matching tier 580 replacement experiment.
