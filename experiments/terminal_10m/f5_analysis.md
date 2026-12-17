@@ -166,11 +166,13 @@ The [combat encoder](../../python/sts2_rl/stage2/encoder.py) omits monster kind 
 
 [Interactive atlas in the local worktree](../../target/f5_atlas/index.html) · [Numerical summary](f5_representation.json) · [Probe code](../../python/sts2_rl/terminal_10m/representation_probe.py)
 
+**Mobile viewing.** The [scrollable card guide](../../target/f5_atlas/cards.html) works without JavaScript. Each of 80 cards shows its three nearest neighbors and the two relics with the largest absolute mean preference shifts. Print with CSS page sizing for one card per PDF page. In the interactive pages, tap a point, card name or matrix cell to keep details open until dismissed.
+
 **Reading the illustrated atlas.** Hover or focus a point or name for the base effect. Select a heatmap cell to compare the card and relic side by side. The [mechanism comparison](../../target/f5_atlas/mechanisms.html) uses the same references for matrix labels, matched controls and relic scores. The heatmap measures changes in model preference. A high score alone does not establish a useful gameplay interaction.
 
 The local [reference library](../../docs/refs/README.md) export matched 80 cards and 122 relics by simulator ID. All 202 thumbnails decoded in Chromium. Chinese text comes from the installed game with [base values](../../docs/refs/f5_values.json) transcribed from Spireborn card and relic models. Review them after balance changes. The overlay describes unupgraded cards outside combat. Rebuilding both pages from the same caches preserved the SHA-256 hashes of both numerical summaries.
 
-To add the private overlay after the initial probes have populated the caches, run these commands from the repository root with Pillow installed. Keep the generated `f5-local.js` beside both pages and out of published bundles. Without it, the pages use bundled handbook entries where available and retain simulator names elsewhere.
+To add the private overlay after the initial probes have populated the caches, run these commands from the repository root with Pillow installed. Under the ignored `target/` directory, the generator embeds the private overlay in each interactive page. Keep these files and `f5-local.js` out of published bundles. Outside that directory, keep the overlay alongside the HTML. Without an overlay at build time, the pages use handbook entries where available and retain simulator names elsewhere.
 
 ```sh
 python3 docs/refs/export_f5.py "/path/to/Slay the Spire 2.pck"
