@@ -20,6 +20,8 @@ REPORT = EXP + "f5_analysis.md"
 # Never expose arbitrary working tree files, even under target/ or experiments/.
 ROUTES = {
     **{ATLAS + file: file for file in ("index.html", "mechanisms.html", "cards.html", "cards.pdf", "synergies.html", "synergies.csv")},
+    EXP+"f5_player.md": "玩家攻略与 F5 对照", EXP+"f5_player.json": "玩家攻略实验数据",
+    EXP+"f5_player.html": "玩家攻略对照",
     EXP+"f5_scan.md": "配对筛查方法与结果",
     REPORT: "F5 研究报告", EXP+"f5_boss_ablation.md": "Boss 信息消融实验",
     BOSS+"README.md": "Boss 搜索与蒸馏", BOSS+"paired_533.md": "搜索与贪心策略配对测试",
@@ -54,6 +56,7 @@ def page(title, body):
 
 def home():
     links = [
+        (EXP+"f5_player.html", "玩家攻略与 F5 · 实战对照", "删牌、选牌、第一处火堆和 Boss 状态，含同局分支结果"),
         (ATLAS+"synergies.html", "协同与冲突 · 全部组合", "16,080 个方向，筛选稳定偏好、条件冲突和反例，点按查看效果"),
         (ATLAS+"mechanisms.html", "机制与选牌", "比较初始、第 580 和 640 轮的偏好，点按卡牌查看效果"),
         (ATLAS+"index.html", "卡牌与遗物图谱", "同类聚集、近邻和卡牌 × 遗物热图"),

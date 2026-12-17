@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>玩家攻略与 F5 · 同局对照</title>
+<style>
+*{box-sizing:border-box}body{max-width:780px;margin:auto;background:#f1f5f7;color:#163349;font:16px/1.7 system-ui;padding:16px}a{color:#096964}
+section{padding:18px;background:white;border:1px solid #d4e1e6;border-radius:16px;margin:16px 0}
+h1{font-size:26px;margin:16px 0 0}h2{font-size:20px;line-height:1.45;margin:0 0 10px}p{margin:10px 0}
+small,summary{color:#456675}summary{cursor:pointer}b{color:#075d59}
+.row{margin:10px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.row span{float:right}i{display:block;background:#e3edef;height:9px;border-radius:5px;overflow:hidden}
+i:before{display:block;height:100%;width:var(--pct);background:var(--ink,#28778a);content:""}
+nav{display:flex;flex-wrap:wrap;gap:16px}hr{border:0;border-top:1px solid #dae4ea;margin:20px 0}
+</style><body>
+<nav><a href="/">← 报告首页</a><a href="f5_player.md">英文研究记录</a><a href="f5_player.json">汇总数据</a></nav>
+<h1>玩家攻略与 F5 的实战对照</h1>
+<small>铁甲战士 · A0 密林 · 第 700 轮 · 无搜索 · 512 局</small>
+<p>模型赢了 140 局（27.3%）。下方在同一批局面里只改一次决策，之后交还模型。攻略不少来自 A10 或较早版本，结论仅适用于这套策略和模拟器。</p>
+<section><h2>第一幕，钱先花在哪？</h2>
+<p><a href="https://www.gamersky.com/handbook/202603/2103102.shtml">DrZ</a> 建议先删防御，<a href="https://note.com/akasa_poke/n/n2a07fcc694f8?hl=en">Akasa</a> 倾向删打击，<a href="https://www.gamersky.com/handbook/202603/2105544.shtml">漅汐</a> 更愿意先买有用的牌和遗物。</p>
+<p>F5 有 1,850 次能付得起删牌费的商店访问，主动购买 <b>0 次</b>。取前 256 局的第一家付得起的商店，226 局可同时删基础打击或防御。</p>
+<small>四种选择的最终通关率 · 横条范围 0–35%</small>
+<div id="shop"></div>
+<p>删防御比删打击多赢 13 局，差值 +5.75 个百分点，95% 配对区间为 −0.44 到 +12.39。方向值得复查。免费删牌仍需另测。</p>
+<details><summary>强制付费后，模型自己会删什么？</summary>
+<p>38 次删打击，0 次删防御，其余 188 次选了其他牌，包括 24 次完美打击、19 次惊逃和 16 次燃烧。只比较两种基础牌，226 次都更想删打击。去掉两个手工删牌特征后，这个顺序保持不变。</p></details></section>
+<section><h2>选牌和敲牌，照做会更好吗？</h2>
+<p><b>第一次看到武装就拿</b>　第一幕 217 局中，模型原来一次都没拿。强制拿后 57 胜降到 43 胜，变化 −6.45 个百分点，区间 [−12.44, −0.46]。这条测试比<a href="https://gl.ali213.net/html/2026-3/1758113.html">攻略认可武装的过渡价值</a>更严格。</p>
+<p><b>首个火堆优先升级痛击</b>　限定模型本来就要升级、有痛击可选且没有上勾拳。315 局中原本只有 14 次选痛击。强制后 85 胜降到 72 胜，变化 −4.13 个百分点，区间 [−8.89, +0.95]。</p>
+<small>两组都没有显示照搬建议能提升胜率。后续如果围绕这些牌调整打法，结果可能不同。</small></section>
+<section><h2>哪些地方像玩家？</h2>
+<p><b>原始力量</b>　作为前期过渡，三幕的拿取率逐步下降。第三幕只遇到 10 次。</p>
+<div id="draft"></div>
+<p><b>走图</b>　第二、三幕，普通战斗和问号或火堆同时可选时，分别有 96.5%、94.5% 选择问号或火堆。第三幕有其他类型可选时，只挑了 4/317 次精英。</p>
+<p><b>牌组大小</b>　到最终 Boss 的 346 局，牌组中位数 28 张，仅 1 局不超过 20 张。战斗中消耗过后的循环速度还需另测。</p>
+<p><b>提前准备墨影幻灵</b>　同样 835 次有多段牌的奖励，只改变第一幕 Boss 身份。显示墨影幻灵时模型立刻选多段牌 449 次，显示另两位时分别是 421 和 409 次。方向符合<a href="https://note.com/kaede_ootsuki/n/nc5c0cb45b3b5?hl=en">玩家建议</a>，影响有限。</p></section>
+<section><h2>模型拿到了哪些战斗信息？</h2>
+<p><b>永世沙漏</b>　每打 6 张牌塞一张凋萎。引擎内部在倒数，模型看到的能力值在 3,772 个决策快照中始终是 6。</p>
+<p><b>女王</b>　2,933 个快照有束缚能力，但没有明确标出具体哪些手牌被绑定。模型仍能看见合法动作。</p>
+<p><b>墨影幻灵与 The Insatiable</b>　滑溜层数和沙坑倒计时都能读到变化。</p>
+<p><b>奖励界面</b>　9,805 个候选技能条目里，都缺少编码器要读的「是否给格挡」字段。模型仍能根据卡牌身份学习。</p>
+<small>快照会重复采自同一场战斗。以上缺口尚未测出各自造成多少胜率损失。</small></section>
+<script>
+function bars(id,items,max){
+ for(const [name,n,d] of items){
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML='<span>'+n+'/'+d+' · '+(100*n/d).toFixed(1)+'%</span>'+name+'<i style="--pct:'+100*n/d/max+'%"></i>';
+  document.getElementById(id).append(row);
+ }
+}
+bars('shop',[['正常购物',66,226],['付费删防御',59,226],['付费后模型选',50,226],['付费删打击',46,226]],.35);
+bars('draft',[['第一幕',62,65],['第二幕',40,55],['第三幕',1,10]],1);
+</script></body></html>
