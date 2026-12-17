@@ -188,6 +188,11 @@ def main():
             raise ValueError("pair check checkpoint mismatch")
         snapshots[stage]["pairs"] = checks[name]["pairs"]
     data = dict(cards=cards, stages=snapshots, groups=groups)
+    gameplay = Path(__file__).resolve().parents[3] / "experiments/terminal_10m/f5_gameplay.json"
+    if gameplay.exists():
+        report = json.loads(gameplay.read_text())
+        if report["checkpoint"] == archive["checkpoint"] and report["mode"] == "replace":
+            data["gameplay"] = {k: report[k] for k in ("blocks", "wins", "floor", "arms", "runs_with_sequence")}
     html = Path(__file__).with_name("mechanisms.html").read_text()
     (args.out / "mechanisms.html").write_text(with_refs(html, args.out, archive["checkpoint"]).replace("/*MECHANISMS*/", json.dumps(data, allow_nan=False)))
     for stats in groups.values():
