@@ -205,6 +205,14 @@ class MultiHeadF5Tests(unittest.TestCase):
             self.assertTrue(torch.allclose(p_f5.logits, p_eval.logits, atol=1e-6))
             self.assertEqual(val_eval.shape, (1,))
             self.assertTrue(torch.allclose(val_eval, logits_f5[:, -1].sigmoid(), atol=1e-6))
+            # Verify policy_episodes runs cleanly on evaluator-loaded 5-head checkpoints.
+            with Combat() as engine:
+                eval_runs = policy_episodes(
+                    [CurriculumEnv(engine, 5, {"S6TRB10": MULTI_HEAD}, {})],
+                    encoder, ["S6TRB10"], eval_model, device, greedy=True,
+                )
+            self.assertEqual(len(eval_runs), 1)
+            self.assertIsNone(eval_runs[0].choices[0].values)
 
     def test_multihead_collection_critic_warmup_and_joint_update(self):
         device = _device()

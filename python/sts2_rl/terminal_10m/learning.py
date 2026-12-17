@@ -173,7 +173,7 @@ def policy_episodes(
             break
         idx, seed = following
         advance(env, idx, _episode_steps(env, encoder, seed), None)
-    multi_head = model.num_value_heads > 1
+    multi_head = model.num_value_heads > 1 and model.value_logits
     while active:
         current = list(active.items())
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):

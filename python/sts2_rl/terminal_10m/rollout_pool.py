@@ -254,7 +254,7 @@ class ParallelCurriculumPool:
             if idxs:
                 active_conns.append((conn, idxs, obs_list))
 
-        multi_head = model.num_value_heads > 1
+        multi_head = model.num_value_heads > 1 and model.value_logits
         while active_conns:
             all_obs = []
             counts = []
