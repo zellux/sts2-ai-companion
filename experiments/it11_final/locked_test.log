@@ -1,0 +1,4 @@
+[It-09 Combat + It-10 Macro (Pure)             ] A1=91% A2=59% V=3 flr=38.81 deck=25.22 relics=10.40 | dA2=+0% [+0,+0] dV=+0% [+0,+0] | P95=0ms
+[It-09 Combat + It-11 Macro (Pure)             ] A1=85% A2=59% V=15 flr=37.47 deck=20.89 relics=11.29 | dA2=+0% [-13,+13] dV=+12% [+4,+20] | P95=0ms
+[It-09 Combat + It-10 Macro + Elite/Boss Search] A1=95% A2=65% V=9 flr=40.75 deck=25.58 relics=10.96 | dA2=+0% [+0,+0] dV=+0% [+0,+0] | P95=86ms
+[It-09 Combat + It-11 Macro + Elite/Boss Search] A1=88% A2=72% V=28 flr=40.14 deck=21.55 relics=12.39 | dA2=+7% [-5,+18] dV=+19% [+9,+29] | P95=83ms

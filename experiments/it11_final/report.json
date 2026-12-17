@@ -1,0 +1,237 @@
+{
+  "n": 100,
+  "macro_pkg": "experiments/it11_macro_package",
+  "rows": {
+    "It-09 Combat + It-10 Macro (Pure)": {
+      "n": 100,
+      "act1_clear_rate": 0.91,
+      "act2_clear_rate": 0.59,
+      "victory_rate": 0.03,
+      "victories": 3,
+      "avg_total_floor": 38.81,
+      "avg_deck_size": 25.22,
+      "avg_relics": 10.4,
+      "latency": {
+        "search_p95_ms": 0.0
+      },
+      "vs_it10_macro": {
+        "a1": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        },
+        "a2": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        }
+      },
+      "victory_seeds": [
+        "S6TST32",
+        "S6TST52",
+        "S6TST92"
+      ]
+    },
+    "It-09 Combat + It-11 Macro (Pure)": {
+      "n": 100,
+      "act1_clear_rate": 0.85,
+      "act2_clear_rate": 0.59,
+      "victory_rate": 0.15,
+      "victories": 15,
+      "avg_total_floor": 37.47,
+      "avg_deck_size": 20.89,
+      "avg_relics": 11.29,
+      "latency": {
+        "search_p95_ms": 0.0
+      },
+      "vs_it10_macro": {
+        "a1": {
+          "mean": -0.06,
+          "ci95_low": -0.14,
+          "ci95_high": 0.02,
+          "normal_ci95_low": -0.1379034782226822,
+          "normal_ci95_high": 0.017903478222682206,
+          "se": 0.03974667256259296,
+          "n": 100
+        },
+        "a2": {
+          "mean": 0.0,
+          "ci95_low": -0.13,
+          "ci95_high": 0.13,
+          "normal_ci95_low": -0.1276624336666702,
+          "normal_ci95_high": 0.1276624336666702,
+          "se": 0.06513389472789297,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.12,
+          "ci95_low": 0.04,
+          "ci95_high": 0.2,
+          "normal_ci95_low": 0.039837982242778514,
+          "normal_ci95_high": 0.20016201775722148,
+          "se": 0.04089898865164361,
+          "n": 100
+        }
+      },
+      "victory_seeds": [
+        "S6TST1",
+        "S6TST2",
+        "S6TST4",
+        "S6TST15",
+        "S6TST16",
+        "S6TST18",
+        "S6TST21",
+        "S6TST44",
+        "S6TST45",
+        "S6TST47",
+        "S6TST50",
+        "S6TST69",
+        "S6TST80",
+        "S6TST93",
+        "S6TST96"
+      ]
+    },
+    "It-09 Combat + It-10 Macro + Elite/Boss Search": {
+      "n": 100,
+      "act1_clear_rate": 0.95,
+      "act2_clear_rate": 0.65,
+      "victory_rate": 0.09,
+      "victories": 9,
+      "avg_total_floor": 40.75,
+      "avg_deck_size": 25.58,
+      "avg_relics": 10.96,
+      "latency": {
+        "search_p95_ms": 85.88640037924051
+      },
+      "vs_it10_macro": {
+        "a1": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        },
+        "a2": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "normal_ci95_low": 0.0,
+          "normal_ci95_high": 0.0,
+          "se": 0.0,
+          "n": 100
+        }
+      },
+      "victory_seeds": [
+        "S6TST9",
+        "S6TST16",
+        "S6TST19",
+        "S6TST21",
+        "S6TST26",
+        "S6TST32",
+        "S6TST76",
+        "S6TST80",
+        "S6TST94"
+      ]
+    },
+    "It-09 Combat + It-11 Macro + Elite/Boss Search": {
+      "n": 100,
+      "act1_clear_rate": 0.88,
+      "act2_clear_rate": 0.72,
+      "victory_rate": 0.28,
+      "victories": 28,
+      "avg_total_floor": 40.14,
+      "avg_deck_size": 21.55,
+      "avg_relics": 12.39,
+      "latency": {
+        "search_p95_ms": 82.98771220725028
+      },
+      "vs_it10_macro": {
+        "a1": {
+          "mean": -0.07,
+          "ci95_low": -0.13,
+          "ci95_high": -0.01,
+          "normal_ci95_low": -0.13386160541721953,
+          "normal_ci95_high": -0.006138394582780468,
+          "se": 0.03258245174347936,
+          "n": 100
+        },
+        "a2": {
+          "mean": 0.07,
+          "ci95_low": -0.05,
+          "ci95_high": 0.18,
+          "normal_ci95_low": -0.045720673794419034,
+          "normal_ci95_high": 0.18572067379441903,
+          "se": 0.05904116009919339,
+          "n": 100
+        },
+        "victory": {
+          "mean": 0.19,
+          "ci95_low": 0.09,
+          "ci95_high": 0.29,
+          "normal_ci95_low": 0.09074101623235377,
+          "normal_ci95_high": 0.28925898376764625,
+          "se": 0.05064233865696236,
+          "n": 100
+        }
+      },
+      "victory_seeds": [
+        "S6TST0",
+        "S6TST1",
+        "S6TST11",
+        "S6TST12",
+        "S6TST14",
+        "S6TST16",
+        "S6TST18",
+        "S6TST21",
+        "S6TST27",
+        "S6TST30",
+        "S6TST37",
+        "S6TST45",
+        "S6TST49",
+        "S6TST52",
+        "S6TST57",
+        "S6TST65",
+        "S6TST69",
+        "S6TST71",
+        "S6TST76",
+        "S6TST80",
+        "S6TST82",
+        "S6TST84",
+        "S6TST89",
+        "S6TST90",
+        "S6TST92",
+        "S6TST93",
+        "S6TST96",
+        "S6TST98"
+      ]
+    }
+  }
+}

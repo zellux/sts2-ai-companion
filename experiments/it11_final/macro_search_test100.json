@@ -1,0 +1,5953 @@
+{
+ "n": 100,
+ "prefix": "stage6-test",
+ "config": {
+  "top_b": 3,
+  "worlds": 12,
+  "horizon": 4,
+  "conf": 0.9,
+  "floor_w": 0.05,
+  "prior_w": 0.0,
+  "margin": 0.005,
+  "z": 1.5,
+  "batched": true,
+  "fast_features": true,
+  "value": ""
+ },
+ "reference": "pure:experiments/it11_macro_package",
+ "arms": {
+  "pure:experiments/it11_macro_package": {
+   "a1": 0.85,
+   "a2": 0.59,
+   "victory": 0.15,
+   "floor": 37.47,
+   "deck": 20.89,
+   "relics": 11.29
+  },
+  "search:experiments/it11_macro_package": {
+   "a1": 0.94,
+   "a2": 0.62,
+   "victory": 0.27,
+   "floor": 40.29,
+   "deck": 21.64,
+   "relics": 12.3,
+   "searched_per_run": 63.26,
+   "overrides_per_run": 5.79,
+   "search_secs_per_run": 18.080442028045653,
+   "a1_vs_pure": {
+    "mean": 0.09,
+    "ci95_low": 0.04,
+    "ci95_high": 0.15,
+    "normal_ci95_low": 0.03362579571212636,
+    "normal_ci95_high": 0.14637420428787362,
+    "se": 0.028762349126466143,
+    "n": 100
+   },
+   "a2_vs_pure": {
+    "mean": 0.03,
+    "ci95_low": -0.09,
+    "ci95_high": 0.15,
+    "normal_ci95_low": -0.0896769456208309,
+    "normal_ci95_high": 0.1496769456208309,
+    "se": 0.061059666133076985,
+    "n": 100
+   },
+   "victory_vs_pure": {
+    "mean": 0.12,
+    "ci95_low": 0.02,
+    "ci95_high": 0.22,
+    "normal_ci95_low": 0.018479789542608163,
+    "normal_ci95_high": 0.22152021045739184,
+    "se": 0.051796025743567266,
+    "n": 100
+   },
+   "floor_vs_pure": {
+    "mean": 2.82,
+    "ci95_low": 0.37,
+    "ci95_high": 5.4,
+    "normal_ci95_low": 0.310071150430955,
+    "normal_ci95_high": 5.329928849569045,
+    "se": 1.280575943657676,
+    "n": 100
+   }
+  }
+ },
+ "episodes": {
+  "pure:experiments/it11_macro_package": [
+   {
+    "seed": "S6TST0",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 45,
+    "deck": 22,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST1",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST2",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST3",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 19,
+    "relics": 6,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST4",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 15,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST5",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 9,
+    "deck": 13,
+    "relics": 2,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST6",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 24,
+    "deck": 16,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST7",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 17,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST8",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST9",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 22,
+    "deck": 18,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST10",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 14,
+    "deck": 16,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST11",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 20,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST12",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 17,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST13",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 40,
+    "deck": 24,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST14",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 19,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST15",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 19,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST16",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST17",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST18",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 20,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST19",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 7,
+    "deck": 13,
+    "relics": 2,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST20",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 32,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST21",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST22",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST23",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 17,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST24",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 42,
+    "deck": 27,
+    "relics": 17,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST25",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 18,
+    "relics": 9,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST26",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 23,
+    "deck": 17,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST27",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST28",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST29",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 27,
+    "deck": 18,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST30",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 18,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST31",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 24,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST32",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 13,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST33",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST34",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 21,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST35",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 8,
+    "deck": 11,
+    "relics": 2,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST36",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 43,
+    "deck": 23,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST37",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 17,
+    "relics": 9,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST38",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST39",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST40",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 12,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST41",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 19,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST42",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 16,
+    "relics": 4,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST43",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 25,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST44",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST45",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST46",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 22,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST47",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 20,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST48",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 20,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST49",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST50",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 17,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST51",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 13,
+    "relics": 3,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST52",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 28,
+    "relics": 19,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST53",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST54",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 9,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST55",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST56",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 40,
+    "deck": 25,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST57",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST58",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 17,
+    "relics": 6,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST59",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 16,
+    "relics": 6,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST60",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 16,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST61",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 20,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST62",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 43,
+    "deck": 22,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST63",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 28,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST64",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 24,
+    "deck": 14,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST65",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 22,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST66",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 27,
+    "deck": 19,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST67",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 26,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST68",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST69",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST70",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST71",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 21,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST72",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 15,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST73",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 19,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST74",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 25,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST75",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 24,
+    "deck": 18,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST76",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 20,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST77",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 39,
+    "deck": 19,
+    "relics": 12,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST78",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 12,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST79",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 21,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST80",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST81",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 9,
+    "deck": 14,
+    "relics": 4,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST82",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 21,
+    "relics": 7,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST83",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST84",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 13,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST85",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 40,
+    "deck": 20,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST86",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST87",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 20,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST88",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 14,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST89",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 21,
+    "relics": 15,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST90",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 40,
+    "deck": 23,
+    "relics": 10,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST91",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 16,
+    "relics": 6,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST92",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 18,
+    "relics": 9,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST93",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 11,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST94",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 31,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST95",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 42,
+    "deck": 23,
+    "relics": 16,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST96",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 18,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST97",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 13,
+    "relics": 5,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST98",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 17,
+    "relics": 6,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   },
+   {
+    "seed": "S6TST99",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 8,
+    "searched": 0,
+    "overrides": 0,
+    "search_secs": 0.0,
+    "by_phase": {}
+   }
+  ],
+  "search:experiments/it11_macro_package": [
+   {
+    "seed": "S6TST0",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 16,
+    "searched": 72,
+    "overrides": 6,
+    "search_secs": 21.02439856529236,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST1",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 15,
+    "searched": 47,
+    "overrides": 5,
+    "search_secs": 10.057609558105469,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST2",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 14,
+    "searched": 69,
+    "overrides": 8,
+    "search_secs": 18.813029050827026,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST3",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 27,
+    "deck": 19,
+    "relics": 8,
+    "searched": 45,
+    "overrides": 2,
+    "search_secs": 9.644398212432861,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST4",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 16,
+    "searched": 76,
+    "overrides": 8,
+    "search_secs": 19.87016773223877,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST5",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 16,
+    "relics": 13,
+    "searched": 86,
+    "overrides": 13,
+    "search_secs": 24.799554347991943,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST6",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 9,
+    "searched": 73,
+    "overrides": 7,
+    "search_secs": 15.838922500610352,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST7",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 8,
+    "searched": 47,
+    "overrides": 1,
+    "search_secs": 11.568220376968384,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST8",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 22,
+    "relics": 9,
+    "searched": 45,
+    "overrides": 2,
+    "search_secs": 13.203758955001831,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST9",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 9,
+    "searched": 50,
+    "overrides": 1,
+    "search_secs": 12.181122541427612,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST10",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 21,
+    "relics": 7,
+    "searched": 34,
+    "overrides": 2,
+    "search_secs": 10.078863620758057,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST11",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 16,
+    "searched": 76,
+    "overrides": 9,
+    "search_secs": 18.28742790222168,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST12",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 44,
+    "deck": 18,
+    "relics": 14,
+    "searched": 67,
+    "overrides": 4,
+    "search_secs": 16.41165781021118,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST13",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 21,
+    "relics": 10,
+    "searched": 52,
+    "overrides": 2,
+    "search_secs": 13.633646488189697,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST14",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 13,
+    "searched": 88,
+    "overrides": 4,
+    "search_secs": 23.994056940078735,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST15",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 27,
+    "deck": 19,
+    "relics": 6,
+    "searched": 43,
+    "overrides": 8,
+    "search_secs": 9.206903219223022,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST16",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 19,
+    "relics": 17,
+    "searched": 81,
+    "overrides": 7,
+    "search_secs": 25.01771855354309,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST17",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 21,
+    "relics": 12,
+    "searched": 51,
+    "overrides": 7,
+    "search_secs": 15.438008785247803,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST18",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 19,
+    "searched": 70,
+    "overrides": 6,
+    "search_secs": 17.98263645172119,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST19",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 12,
+    "searched": 73,
+    "overrides": 10,
+    "search_secs": 19.36168670654297,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST20",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 10,
+    "searched": 63,
+    "overrides": 5,
+    "search_secs": 16.159374237060547,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST21",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 14,
+    "searched": 70,
+    "overrides": 11,
+    "search_secs": 17.758959531784058,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST22",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 14,
+    "searched": 71,
+    "overrides": 8,
+    "search_secs": 24.1025710105896,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST23",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 17,
+    "relics": 5,
+    "searched": 29,
+    "overrides": 1,
+    "search_secs": 8.140243768692017,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST24",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 36,
+    "relics": 22,
+    "searched": 70,
+    "overrides": 6,
+    "search_secs": 17.231948852539062,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST25",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 11,
+    "searched": 55,
+    "overrides": 6,
+    "search_secs": 12.522175312042236,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST26",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 28,
+    "deck": 21,
+    "relics": 9,
+    "searched": 51,
+    "overrides": 3,
+    "search_secs": 15.504064321517944,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST27",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 14,
+    "searched": 77,
+    "overrides": 6,
+    "search_secs": 31.973499536514282,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST28",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 15,
+    "searched": 81,
+    "overrides": 5,
+    "search_secs": 35.006574392318726,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST29",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 14,
+    "searched": 67,
+    "overrides": 14,
+    "search_secs": 19.490158557891846,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST30",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 17,
+    "relics": 3,
+    "searched": 24,
+    "overrides": 2,
+    "search_secs": 7.833902359008789,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST31",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 9,
+    "searched": 71,
+    "overrides": 4,
+    "search_secs": 18.93866991996765,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST32",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 14,
+    "relics": 5,
+    "searched": 15,
+    "overrides": 1,
+    "search_secs": 5.2307024002075195,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST33",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 13,
+    "searched": 79,
+    "overrides": 5,
+    "search_secs": 33.62762999534607,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST34",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 23,
+    "relics": 11,
+    "searched": 70,
+    "overrides": 4,
+    "search_secs": 19.037655353546143,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST35",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 29,
+    "relics": 15,
+    "searched": 69,
+    "overrides": 5,
+    "search_secs": 22.738548040390015,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST36",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 9,
+    "searched": 49,
+    "overrides": 6,
+    "search_secs": 12.639142513275146,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST37",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 16,
+    "searched": 69,
+    "overrides": 4,
+    "search_secs": 16.648868799209595,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST38",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 17,
+    "relics": 7,
+    "searched": 41,
+    "overrides": 5,
+    "search_secs": 13.693520784378052,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST39",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 18,
+    "relics": 11,
+    "searched": 77,
+    "overrides": 11,
+    "search_secs": 24.306190967559814,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST40",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 11,
+    "relics": 16,
+    "searched": 86,
+    "overrides": 4,
+    "search_secs": 24.654239654541016,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ],
+     "treasure": [
+      4,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST41",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 12,
+    "searched": 79,
+    "overrides": 12,
+    "search_secs": 28.37340474128723,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST42",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 16,
+    "relics": 4,
+    "searched": 26,
+    "overrides": 2,
+    "search_secs": 7.117033243179321,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST43",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 24,
+    "relics": 9,
+    "searched": 41,
+    "overrides": 4,
+    "search_secs": 9.854189157485962,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST44",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 20,
+    "relics": 14,
+    "searched": 73,
+    "overrides": 10,
+    "search_secs": 16.38512635231018,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ],
+     "rest_site": [
+      5,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST45",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 18,
+    "relics": 7,
+    "searched": 41,
+    "overrides": 4,
+    "search_secs": 10.35305380821228,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST46",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 23,
+    "relics": 16,
+    "searched": 74,
+    "overrides": 2,
+    "search_secs": 19.786832809448242,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST47",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 19,
+    "relics": 10,
+    "searched": 77,
+    "overrides": 4,
+    "search_secs": 25.150121212005615,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST48",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 16,
+    "searched": 94,
+    "overrides": 9,
+    "search_secs": 32.9372284412384,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST49",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 12,
+    "searched": 72,
+    "overrides": 2,
+    "search_secs": 29.856094121932983,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST50",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 30,
+    "deck": 17,
+    "relics": 16,
+    "searched": 52,
+    "overrides": 1,
+    "search_secs": 12.60147762298584,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST51",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 11,
+    "searched": 90,
+    "overrides": 6,
+    "search_secs": 37.10883378982544,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST52",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 18,
+    "searched": 70,
+    "overrides": 6,
+    "search_secs": 26.90858221054077,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST53",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 24,
+    "relics": 15,
+    "searched": 58,
+    "overrides": 7,
+    "search_secs": 17.0126314163208,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST54",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 45,
+    "deck": 25,
+    "relics": 12,
+    "searched": 70,
+    "overrides": 7,
+    "search_secs": 19.46935486793518,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ],
+     "treasure": [
+      4,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST55",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 14,
+    "searched": 92,
+    "overrides": 9,
+    "search_secs": 22.436643600463867,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST56",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 15,
+    "searched": 88,
+    "overrides": 9,
+    "search_secs": 28.714335441589355,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST57",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 11,
+    "searched": 79,
+    "overrides": 6,
+    "search_secs": 23.805771827697754,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST58",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 16,
+    "searched": 72,
+    "overrides": 6,
+    "search_secs": 17.168699264526367,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ],
+     "rest_site": [
+      5,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST59",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 19,
+    "searched": 75,
+    "overrides": 9,
+    "search_secs": 19.976617097854614,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST60",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 11,
+    "searched": 68,
+    "overrides": 5,
+    "search_secs": 18.51716446876526,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST61",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 38,
+    "relics": 24,
+    "searched": 86,
+    "overrides": 4,
+    "search_secs": 26.187337636947632,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST62",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 16,
+    "searched": 73,
+    "overrides": 6,
+    "search_secs": 22.76530909538269,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST63",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 7,
+    "searched": 49,
+    "overrides": 3,
+    "search_secs": 19.020557165145874,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST64",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 24,
+    "deck": 20,
+    "relics": 5,
+    "searched": 33,
+    "overrides": 2,
+    "search_secs": 11.42213487625122,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST65",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 28,
+    "relics": 13,
+    "searched": 70,
+    "overrides": 7,
+    "search_secs": 20.822258949279785,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST66",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 10,
+    "searched": 76,
+    "overrides": 4,
+    "search_secs": 28.706889152526855,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST67",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 37,
+    "relics": 18,
+    "searched": 83,
+    "overrides": 8,
+    "search_secs": 26.799872875213623,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST68",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 19,
+    "relics": 10,
+    "searched": 48,
+    "overrides": 3,
+    "search_secs": 13.672046184539795,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ],
+     "treasure": [
+      4,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST69",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 31,
+    "deck": 23,
+    "relics": 13,
+    "searched": 50,
+    "overrides": 3,
+    "search_secs": 18.279741764068604,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST70",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 30,
+    "deck": 18,
+    "relics": 9,
+    "searched": 53,
+    "overrides": 5,
+    "search_secs": 11.005918025970459,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST71",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 46,
+    "deck": 21,
+    "relics": 17,
+    "searched": 86,
+    "overrides": 10,
+    "search_secs": 25.997586250305176,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST72",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 14,
+    "relics": 6,
+    "searched": 37,
+    "overrides": 2,
+    "search_secs": 7.9817516803741455,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ],
+     "rest_site": [
+      5,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST73",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 16,
+    "relics": 15,
+    "searched": 79,
+    "overrides": 6,
+    "search_secs": 29.55078959465027,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST74",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 16,
+    "relics": 11,
+    "searched": 45,
+    "overrides": 4,
+    "search_secs": 13.089425086975098,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST75",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 25,
+    "deck": 17,
+    "relics": 9,
+    "searched": 45,
+    "overrides": 5,
+    "search_secs": 8.425773859024048,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST76",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 19,
+    "searched": 75,
+    "overrides": 6,
+    "search_secs": 20.849823713302612,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST77",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 18,
+    "relics": 11,
+    "searched": 55,
+    "overrides": 3,
+    "search_secs": 16.02716088294983,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST78",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 28,
+    "deck": 15,
+    "relics": 7,
+    "searched": 45,
+    "overrides": 4,
+    "search_secs": 10.17588472366333,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST79",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 30,
+    "deck": 21,
+    "relics": 8,
+    "searched": 48,
+    "overrides": 3,
+    "search_secs": 13.13054633140564,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST80",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 18,
+    "searched": 82,
+    "overrides": 13,
+    "search_secs": 21.225653886795044,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST81",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 17,
+    "deck": 19,
+    "relics": 9,
+    "searched": 26,
+    "overrides": 4,
+    "search_secs": 7.868142127990723,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST82",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 23,
+    "relics": 7,
+    "searched": 41,
+    "overrides": 1,
+    "search_secs": 12.318612337112427,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ],
+     "treasure": [
+      4,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST83",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 12,
+    "searched": 76,
+    "overrides": 9,
+    "search_secs": 17.01049780845642,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST84",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 20,
+    "relics": 16,
+    "searched": 70,
+    "overrides": 6,
+    "search_secs": 12.599944114685059,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST85",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 40,
+    "deck": 18,
+    "relics": 11,
+    "searched": 73,
+    "overrides": 9,
+    "search_secs": 25.194312572479248,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST86",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 33,
+    "deck": 20,
+    "relics": 6,
+    "searched": 50,
+    "overrides": 3,
+    "search_secs": 15.101688385009766,
+    "by_phase": {
+     "map": [
+      43,
+      4
+     ],
+     "rewards": [
+      221,
+      18
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "shop": [
+      43,
+      4
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "ancient": [
+      12,
+      4
+     ],
+     "card_select": [
+      33,
+      1
+     ],
+     "rest_site": [
+      5,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST87",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 16,
+    "searched": 71,
+    "overrides": 8,
+    "search_secs": 22.954161882400513,
+    "by_phase": {
+     "ancient": [
+      17,
+      3
+     ],
+     "rewards": [
+      215,
+      16
+     ],
+     "map": [
+      52,
+      6
+     ],
+     "shop": [
+      41,
+      7
+     ],
+     "event": [
+      33,
+      4
+     ],
+     "card_select": [
+      45,
+      1
+     ],
+     "rest_site": [
+      16,
+      2
+     ],
+     "treasure": [
+      14,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST88",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 21,
+    "relics": 14,
+    "searched": 77,
+    "overrides": 8,
+    "search_secs": 22.43563985824585,
+    "by_phase": {
+     "ancient": [
+      12,
+      1
+     ],
+     "map": [
+      65,
+      9
+     ],
+     "rewards": [
+      215,
+      12
+     ],
+     "event": [
+      46,
+      8
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "shop": [
+      35,
+      4
+     ],
+     "treasure": [
+      9,
+      0
+     ],
+     "rest_site": [
+      9,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST89",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 22,
+    "relics": 14,
+    "searched": 62,
+    "overrides": 8,
+    "search_secs": 8.889962434768677,
+    "by_phase": {
+     "ancient": [
+      15,
+      2
+     ],
+     "map": [
+      53,
+      10
+     ],
+     "rewards": [
+      276,
+      17
+     ],
+     "event": [
+      42,
+      7
+     ],
+     "shop": [
+      43,
+      10
+     ],
+     "card_select": [
+      51,
+      1
+     ],
+     "treasure": [
+      17,
+      2
+     ],
+     "rest_site": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST90",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 24,
+    "relics": 14,
+    "searched": 93,
+    "overrides": 11,
+    "search_secs": 16.317156553268433,
+    "by_phase": {
+     "ancient": [
+      13,
+      4
+     ],
+     "map": [
+      62,
+      9
+     ],
+     "rewards": [
+      283,
+      12
+     ],
+     "event": [
+      34,
+      7
+     ],
+     "card_select": [
+      48,
+      5
+     ],
+     "shop": [
+      78,
+      7
+     ],
+     "treasure": [
+      14,
+      2
+     ],
+     "rest_site": [
+      9,
+      2
+     ]
+    }
+   },
+   {
+    "seed": "S6TST91",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 15,
+    "searched": 64,
+    "overrides": 9,
+    "search_secs": 20.61046552658081,
+    "by_phase": {
+     "rewards": [
+      214,
+      9
+     ],
+     "event": [
+      40,
+      5
+     ],
+     "card_select": [
+      47,
+      6
+     ],
+     "map": [
+      48,
+      6
+     ],
+     "shop": [
+      48,
+      5
+     ],
+     "ancient": [
+      6,
+      2
+     ],
+     "treasure": [
+      9,
+      1
+     ],
+     "rest_site": [
+      13,
+      0
+     ],
+     "bundles": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST92",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 35,
+    "deck": 20,
+    "relics": 13,
+    "searched": 55,
+    "overrides": 7,
+    "search_secs": 15.173633337020874,
+    "by_phase": {
+     "ancient": [
+      7,
+      2
+     ],
+     "rewards": [
+      201,
+      8
+     ],
+     "map": [
+      35,
+      6
+     ],
+     "event": [
+      23,
+      2
+     ],
+     "card_select": [
+      28,
+      4
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "rest_site": [
+      9,
+      1
+     ],
+     "shop": [
+      37,
+      7
+     ]
+    }
+   },
+   {
+    "seed": "S6TST93",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 11,
+    "searched": 78,
+    "overrides": 6,
+    "search_secs": 20.4270658493042,
+    "by_phase": {
+     "ancient": [
+      14,
+      1
+     ],
+     "card_select": [
+      46,
+      3
+     ],
+     "map": [
+      55,
+      5
+     ],
+     "rewards": [
+      227,
+      8
+     ],
+     "event": [
+      24,
+      4
+     ],
+     "shop": [
+      39,
+      7
+     ],
+     "treasure": [
+      13,
+      0
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "bundles": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "seed": "S6TST94",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 16,
+    "searched": 75,
+    "overrides": 11,
+    "search_secs": 19.350423097610474,
+    "by_phase": {
+     "map": [
+      66,
+      9
+     ],
+     "shop": [
+      42,
+      7
+     ],
+     "event": [
+      39,
+      5
+     ],
+     "rewards": [
+      234,
+      21
+     ],
+     "treasure": [
+      12,
+      1
+     ],
+     "ancient": [
+      7,
+      0
+     ],
+     "card_select": [
+      38,
+      3
+     ],
+     "rest_site": [
+      10,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST95",
+    "victory": false,
+    "a1": true,
+    "a2": false,
+    "floor": 28,
+    "deck": 20,
+    "relics": 14,
+    "searched": 43,
+    "overrides": 6,
+    "search_secs": 10.75079083442688,
+    "by_phase": {
+     "ancient": [
+      13,
+      3
+     ],
+     "map": [
+      58,
+      12
+     ],
+     "rewards": [
+      216,
+      22
+     ],
+     "shop": [
+      32,
+      3
+     ],
+     "treasure": [
+      10,
+      0
+     ],
+     "card_select": [
+      34,
+      0
+     ],
+     "event": [
+      41,
+      5
+     ],
+     "rest_site": [
+      14,
+      6
+     ]
+    }
+   },
+   {
+    "seed": "S6TST96",
+    "victory": false,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 26,
+    "relics": 12,
+    "searched": 67,
+    "overrides": 11,
+    "search_secs": 18.952353477478027,
+    "by_phase": {
+     "ancient": [
+      11,
+      0
+     ],
+     "card_select": [
+      46,
+      2
+     ],
+     "map": [
+      50,
+      6
+     ],
+     "rewards": [
+      241,
+      16
+     ],
+     "event": [
+      26,
+      1
+     ],
+     "rest_site": [
+      15,
+      0
+     ],
+     "shop": [
+      37,
+      7
+     ],
+     "treasure": [
+      4,
+      1
+     ]
+    }
+   },
+   {
+    "seed": "S6TST97",
+    "victory": false,
+    "a1": false,
+    "a2": false,
+    "floor": 14,
+    "deck": 17,
+    "relics": 6,
+    "searched": 15,
+    "overrides": 2,
+    "search_secs": 2.7342729568481445,
+    "by_phase": {
+     "rewards": [
+      232,
+      13
+     ],
+     "map": [
+      45,
+      9
+     ],
+     "event": [
+      37,
+      6
+     ],
+     "card_select": [
+      43,
+      2
+     ],
+     "rest_site": [
+      13,
+      2
+     ],
+     "treasure": [
+      10,
+      2
+     ],
+     "shop": [
+      47,
+      4
+     ],
+     "ancient": [
+      14,
+      5
+     ]
+    }
+   },
+   {
+    "seed": "S6TST98",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 27,
+    "relics": 19,
+    "searched": 77,
+    "overrides": 6,
+    "search_secs": 11.572381496429443,
+    "by_phase": {
+     "map": [
+      71,
+      10
+     ],
+     "rewards": [
+      302,
+      16
+     ],
+     "event": [
+      49,
+      6
+     ],
+     "shop": [
+      52,
+      6
+     ],
+     "rest_site": [
+      9,
+      0
+     ],
+     "treasure": [
+      12,
+      0
+     ],
+     "card_select": [
+      48,
+      2
+     ],
+     "ancient": [
+      12,
+      3
+     ]
+    }
+   },
+   {
+    "seed": "S6TST99",
+    "victory": true,
+    "a1": true,
+    "a2": true,
+    "floor": 48,
+    "deck": 25,
+    "relics": 15,
+    "searched": 75,
+    "overrides": 5,
+    "search_secs": 15.460612297058105,
+    "by_phase": {
+     "rewards": [
+      240,
+      28
+     ],
+     "card_select": [
+      70,
+      6
+     ],
+     "shop": [
+      43,
+      7
+     ],
+     "event": [
+      54,
+      7
+     ],
+     "map": [
+      67,
+      10
+     ],
+     "rest_site": [
+      15,
+      1
+     ],
+     "ancient": [
+      15,
+      1
+     ],
+     "treasure": [
+      7,
+      1
+     ]
+    }
+   }
+  ]
+ }
+}

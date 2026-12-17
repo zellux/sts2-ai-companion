@@ -1,0 +1,66 @@
+{
+  "protocol_version": "run-v4-zero-blindspot-cycle6",
+  "stage": "it11-search-distilled-macro",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "acts": [
+    "OVERGROWTH",
+    "HIVE",
+    "GLORY"
+  ],
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "fd60bfcca9147ea3a5f08cc2ee92fc14a9fe908362d222f22d5a883f65239036",
+  "tensor_spec": {
+    "state_dim": 264,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 24,
+    "max_potions": 3,
+    "max_actions": 48,
+    "action_feat_dim": 168
+  },
+  "input_names": [
+    "state_vec",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_relic_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/it11_macro/distill_v5_r5/last.pt",
+  "training_config": {
+    "stage": "it11-distill",
+    "init_mode": "cards_from_it08",
+    "seed": 0,
+    "combat_pkg": "experiments/it09_combat_package",
+    "init_ckpt": "experiments/it11_macro/distill_v4_r4/last.pt",
+    "total_timesteps": 120000,
+    "num_envs": 10,
+    "lr": 5e-05,
+    "ent_start": 0.025,
+    "ent_end": 0.005,
+    "state_hidden": 224,
+    "cand_hidden": 96,
+    "data": [
+      "experiments/it11_data/search_v5"
+    ],
+    "epochs": 4,
+    "beta": 1.0,
+    "override_w": 3.0,
+    "bs": 256
+  },
+  "dev_metrics": {},
+  "onnx_parity": {
+    "n_snapshots": 80,
+    "max_prob_abs_diff": 1.519918441772461e-06,
+    "max_value_abs_diff": 1.0728836059570312e-06,
+    "top1_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.10472943540662527,
+    "ort_cpu_latency_ms_p95": 0.13961440417915577
+  },
+  "note": "It-11 macro: It-10 macro + 5 rounds of expert iteration (fair macro rollout search with run-value leaves, distilled by CE + KL anchor). Round 5 frozen by the pre-registered rule (last round with a significant pure-victory gain; round 6 plateaued)."
+}
