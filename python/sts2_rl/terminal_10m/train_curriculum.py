@@ -175,9 +175,10 @@ def run(
     rollout_procs: int = 0,
     engines_per_proc: int = 16,
     bf16: bool = False,
+    keep_every: int = 0,
 ):
-    if rollout_procs < 0 or engines_per_proc < 1:
-        raise ValueError("rollout_procs must be non-negative and engines_per_proc must be positive")
+    if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
+        raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
     cfg = build_config(
         boss_gate=boss_gate, mixed=mixed, multi_head=multi_head, first_offset=first_offset, initial=initial,
         initial_target=initial_target, size=size, batch_size=batch_size, epochs=epochs,
@@ -362,6 +363,8 @@ def run(
                                 seconds=perf_counter() - start, **extra, **summary, **metrics, **vram(device)))
             state.update(target=following, victory_floor=ceiling, path=str(path))
             publish(f"第 {step} 轮已保存")
+            if keep_every > 0 and step > 1 and (step - 1) % keep_every != 0:
+                (out / f"tier-{step - 1:03d}.pt").unlink(missing_ok=True)
             print(json.dumps(batches[-1]), flush=True)
     publish("完成")
 
@@ -399,6 +402,8 @@ def main():
                         help="number of pipelined Combat engines per rollout process")
     parser.add_argument("--bf16", action="store_true",
                         help="use CUDA bfloat16 autocast, TF32 matmuls, and fused AdamW")
+    parser.add_argument("--keep-every", type=int, default=0,
+                        help="retain tier-NNN.pt every N rounds plus latest (0 keeps all)")
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
@@ -413,7 +418,8 @@ def main():
             gamma=args.gamma, gae_lambda=args.gae_lambda, victory_min_weight=args.victory_min_weight,
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
-            rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16)
+            rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
+            keep_every=args.keep_every)
 
 
 if __name__ == "__main__":
