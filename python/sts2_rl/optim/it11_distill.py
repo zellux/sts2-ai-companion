@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--override-w", type=float, default=3.0)
     ap.add_argument("--bs", type=int, default=256)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--init", type=Path, default=INIT, help="student warm start and KL anchor checkpoint")
     args = ap.parse_args()
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
@@ -78,7 +79,7 @@ def main():
     ovr = D["choice"] != D["pol"]
     print(f"decisions {len(D['pol'])} (net-controlled), overrides {ovr.mean():.3f}; train {len(tr)} val {len(va)}", flush=True)
 
-    ck = torch.load(INIT, map_location="cpu", weights_only=False)
+    ck = torch.load(args.init, map_location="cpu", weights_only=False)
     cfg = ck["config"]
     model = MacroCandidateActorCritic(ck["spec"], state_hidden=int(cfg["state_hidden"]), cand_hidden=int(cfg["cand_hidden"]))
     model.load_state_dict(ck["model_state_dict"])
@@ -135,8 +136,8 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     torch.save({"model_state_dict": model.state_dict(), "spec": ck["spec"],
-                "config": {**cfg, "stage": "it11-distill", "init_ckpt": str(INIT.relative_to(ROOT)),
-                           "data": [str(d) for d in args.data], **{k: v for k, v in vars(args).items() if k not in ("data", "out")}}},
+                "config": {**cfg, "stage": "it11-distill", "init_ckpt": str(args.init),
+                           "data": [str(d) for d in args.data], **{k: v for k, v in vars(args).items() if k not in ("data", "out", "init")}}},
                args.out / "last.pt")
     (args.out / "report.json").write_text(json.dumps({"args": {k: str(v) for k, v in vars(args).items()},
                                                       "n_train": len(tr), "n_val": len(va), "history": hist}, indent=1) + "\n")

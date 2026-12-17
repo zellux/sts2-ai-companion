@@ -24,17 +24,17 @@ PHASES = ["rewards", "shop", "ancient", "card_select", "map", "event", "rest_sit
 
 
 def _worker(args):
-    k, seeds, cfg, out = args
+    k, seeds, cfg, out, macro = args
     from combat import Combat
 
     from ..stage4.combat_policies import Stage2OnnxCombatPolicy
     from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
 
     cp = Stage2OnnxCombatPolicy(package_dir=COMBAT, conserve_potions=True)
-    mp = Cycle5OnnxMacroPolicy(MACRO)
+    mp = Cycle5OnnxMacroPolicy(Path(macro))
     runs, recs, run_of = [], [], []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(MACRO), RunValue(), MacroSearchConfig(**cfg))
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(), MacroSearchConfig(**cfg))
         for ri, s in enumerate(seeds):
             ms.records = []
             st = eng.run_reset(s)
@@ -87,12 +87,13 @@ def main():
     ap.add_argument("--shards", type=int, default=56)
     ap.add_argument("--worlds", type=int, default=12)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--macro", type=Path, default=MACRO, help="macro ONNX package used as search prior and rollout policy")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cfg = asdict(MacroSearchConfig(worlds=args.worlds))
-    (args.out / "config.json").write_text(json.dumps({**cfg, "n": args.n, "prefix": args.prefix}))
+    (args.out / "config.json").write_text(json.dumps({**cfg, "n": args.n, "prefix": args.prefix, "macro": str(args.macro)}))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
-    jobs = [(k, seeds[k::args.shards], cfg, args.out) for k in range(args.shards)
+    jobs = [(k, seeds[k::args.shards], cfg, args.out, str(args.macro)) for k in range(args.shards)
             if not (args.out / f"shard_{k}.npz").exists()]
     t0, nrec, nwin = time.time(), 0, 0
     with ProcessPoolExecutor(args.workers) as ex:

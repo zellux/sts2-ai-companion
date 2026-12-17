@@ -1,0 +1,8 @@
+pure:experiments/it11_macro/distill_v1_A/pkg: 7s
+search:experiments/it11_macro/distill_v1_A/pkg: 1221s
+pure:experiments/it11_macro/distill_v1_A/pkg {'a1': 0.9095, 'a2': 0.6024, 'victory': 0.081, 'floor': 39.1357, 'deck': 24.431, 'relics': 11.0452}
+search:experiments/it11_macro/distill_v1_A/pkg {'a1': 0.9238, 'a2': 0.6405, 'victory': 0.1548, 'floor': 40.0881, 'deck': 22.6619, 'relics': 11.4024, 'searched_per_run': 56.4024, 'overrides_per_run': 5.2429, 'search_secs_per_run': 38.3878}
+   da1 = +0.0143 [-0.0167, +0.0452]
+   da2 = +0.0381 [-0.0119, +0.0905]
+   dvictory = +0.0738 [+0.0333, +0.1143]
+   dfloor = +0.9524 [-0.1405, +2.0834]
