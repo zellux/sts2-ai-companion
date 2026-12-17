@@ -93,3 +93,5 @@ The two adjacent 40-round windows each contain 20,480 games. The shorter row iso
 | 516–522 | 39.34 | 90.26% | 64.23% | 57.73% | 28.18% | 583/3,584 (16.27%) | 5/7 | 73.7% |
 
 Training victories rose slightly despite fewer Act 1 clears and a lower mean floor. On the matched development panel, tier 520 won eight fewer games than tier 460. Final Boss arrivals fell from 104 to 91 and conditional wins fell from 29.81% to 25.27%. The paired change in overall victory was −4.44 percentage points (95% bootstrap interval −12.22 to +3.33 using the method above). The direction of generalization remains uncertain. Retain tier 460 as a comparator and expand both checkpoints to nine matched draws before selecting a replacement.
+
+The [Iteration 12 pilot](../it12_boss_distill/README.md) tested paired final Boss search and offline policy distillation from tier 520. None of the three students improved on the 30-entry probe panel.

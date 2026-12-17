@@ -1,0 +1,63 @@
+{
+  "checkpoint": "c89e2a35a2615e7a62584404525511e26d7a89bed34ec6c59411ed54f5c4f1ca",
+  "epochs": 12,
+  "lr": 2e-05,
+  "search": {
+    "budget": 3,
+    "worlds": 4,
+    "skip": 0,
+    "stride": 1
+  },
+  "train": {
+    "entries": 45,
+    "baseline": 11,
+    "teacher": {
+      "wins": 12,
+      "gained": 1,
+      "lost": 0
+    },
+    "roots": 135,
+    "invalid": 0,
+    "decisive": 11,
+    "changed": 2,
+    "before": {
+      "decisive_hits": 9,
+      "changed_hits": 0,
+      "mean_changed_probability": 1.0492309243659292e-08
+    },
+    "after": {
+      "decisive_hits": 9,
+      "changed_hits": 0,
+      "mean_changed_probability": 4.83984251786751e-07
+    }
+  },
+  "probe": {
+    "entries": 30,
+    "baseline": 7,
+    "teacher": {
+      "wins": 8,
+      "gained": 1,
+      "lost": 0
+    },
+    "roots": 90,
+    "invalid": 0,
+    "decisive": 10,
+    "changed": 7,
+    "before": {
+      "decisive_hits": 3,
+      "changed_hits": 0,
+      "mean_changed_probability": 0.05482354760169983
+    },
+    "after": {
+      "decisive_hits": 3,
+      "changed_hits": 0,
+      "mean_changed_probability": 0.05965322256088257
+    }
+  },
+  "student": {
+    "wins": 7,
+    "gained": 0,
+    "lost": 0
+  },
+  "student_sha256": "f31d69a57b19c4892b4f0fcb897dfdfac8fc19fefe554adfd83539899231541e"
+}
