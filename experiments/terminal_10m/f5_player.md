@@ -80,3 +80,27 @@ do
     .venv/bin/python -m sts2_rl.terminal_10m.player_audit "$task"
 done
 ```
+
+## P0 implementation and catch-up test plan
+
+The opt-in P0 input path exposes the visible Aeonglass countdown, per-card Bound status in the hand and play candidates, base block metadata on macro card candidates, a separate Plow threshold and ten power channels missed by the old vocabulary on this panel. Other unknown powers can still collide. The bridge reads existing engine data and leaves the game rules unchanged. The old power amounts and fallback channels remain intact. A distinct base_gains_block field avoids silently activating the inherited 7E heuristic on legacy checkpoints.
+
+The migration adds 15 numeric feature columns across four input projections (4,800 weights at width 320). It inserts zero columns before the embedding weights and similarly expands both AdamW moments. All existing weights, optimizer steps, sampling cursor, RNG states and historical metrics carry over. This keeps the old behavior at initialization up to numerical precision. New channels can receive gradients immediately. It does not guarantee effective use or specify a catch-up time.
+
+### Verification before any training comparison
+
+- Replayed F5PLAYER19, F5PLAYER107 and F5PLAYER104 with their original action prefixes. The first showed all countdown values 1 through 6. The second had 24 decisions with Bound hand cards. The third supplied a Plow state.
+- Tested a temporary round 727 migration in full precision on those three combat snapshots plus a real reward. Top actions matched on all four. Maximum absolute policy probability difference was 3.58e-7 and maximum value-logit difference 9.54e-7. A diagnostic backward pass gave nonzero gradients on countdown, hand binding, Plow and base block inputs. A disposable AdamW step succeeded. No production weights were updated.
+- Verified trainer resume at round 729 without further training in a separate temporary directory. Four BF16 parallel rollouts completed without truncation. All 60 terminal training tests passed. Release build and Stage 1 replay checks passed.
+
+### Using the migration later
+
+After the source run reaches the chosen stopping point, use a new destination directory. Keep the original as the control.
+
+```sh
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.migrate_p0 target/terminal_10m_f5 target/f5_p0
+```
+
+Resume train_curriculum with the source settings, the new output directory, a larger total round count and --p0. Use --p0 with terminal_10m.evaluate for migrated checkpoints. Legacy inference scripts must opt into RunEncoder(p0=True) before loading the expanded weights. No automatic switch or continuation is scheduled.
+
+At matched training budgets compare the unchanged and expanded policies on the same maps. Also rescore identical states with only the new inputs masked. Track policy changes near a Wither trigger and before committing to one Bound card. Measure combat outcomes from matched Boss entries alongside the whole-run win rate. A change in logits demonstrates sensitivity. A consistent gain in paired outcomes provides stronger evidence of useful adaptation.
