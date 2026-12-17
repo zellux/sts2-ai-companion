@@ -2,6 +2,8 @@
 
 Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
+See the [directed reward preference scan](f5_scan.md) for the round 678 follow-up.
+
 **Main finding.** In rounds 506–515, 57.34% of games cleared at least 47 floors. The median was 47 and the mean was 39.25. Losses to the first two Bosses accounted for 69.5% of that gap. The final Boss was the most frequent loss, yet beating it typically added only one cleared floor. Track victories alongside floors when comparing policies.
 
 ## Where runs ended
