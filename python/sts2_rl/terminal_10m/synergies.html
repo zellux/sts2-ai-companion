@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F5 · 协同与冲突</title>
+<style>
+*{box-sizing:border-box}body{background:#101922;color:#eff4f8;font:16px/1.55 system-ui;margin:auto;padding:16px;max-width:850px}
+a,.up{color:#6de1bc}.down{color:#ffa394}h1{font-size:26px;margin:16px 0 6px}p{margin:8px 0}
+small,.muted,details{color:#acc0d0;font-size:14px}details{padding:10px 0}summary{cursor:pointer}
+header{display:grid;gap:7px;grid-template-columns:1fr 1fr;position:sticky;top:0;background:#101922;padding:10px 0;z-index:2}
+input,select,button{font:inherit;background:#203140;color:inherit;border-radius:9px;border:1px solid #3a5366;padding:9px;min-width:0;cursor:pointer}
+input,header>div{grid-column:1/-1}button{min-height:44px}article{background:#192736;border:1px solid #293c4d;margin:10px 0;padding:12px;border-radius:13px}
+.pair{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;padding:0;background:none;gap:5px}
+.pair span{display:flex;align-items:center;gap:5px;flex:1;overflow-wrap:anywhere;text-align:left;font-weight:600}
+.pair strong{white-space:nowrap;font-variant-numeric:tabular-nums}img{max-width:54px;max-height:70px;object-fit:contain}
+.effects{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#111c26;border-radius:10px;padding:10px;white-space:pre-line}
+.effects img{display:block;max-width:100%;max-height:190px;margin:auto}.tag{color:#f6ce80}
+#more{width:100%} @media(max-width:580px){.pair span{flex-direction:column;text-align:center;font-size:14px}.pair strong{font-size:18px}article{padding:10px}body{padding:12px}}
+</style>
+<body>
+<a href="/">← 实验报告</a>　<a href="synergies.csv" download>下载全部 CSV</a>
+<h1>有了 A，还会选 B 吗？</h1>
+<p>F5 第 678 轮 · 第一幕 · 16,080 个方向</p>
+<p>左边是新增的牌或遗物，右边是奖励牌。数字是选右边那张牌的概率变化，单位为百分点。<b class="up">更偏好</b>和<b class="down">更回避</b>都不直接代表胜率。</p>
+<details><summary>筛选标准与局限</summary>
+<p>每批 254 个真实局面，排除已持有任一项或候选包含新增项的情况。在同一组三选一及跳过中，只改变持有项。主测随机组合，640 轮换候选复核，新局用 678 轮和原奖励中的两个对手复核。均为基础牌，蛋类同步升级。</p>
+<p>稳定变化要求三批各至少 80 个有效局面。主测变化至少 3 点、首选净变化同向至少 2 点、配对 t 检验经 BH 校正 q ≤ 0.05。两次复核各同向至少 1 点且首选净变化同向。</p>
+<p>同类对照为同局新增其他攻击、技能、能力或非蛋遗物的平均变化，各自只对比同类。扣除对照后，主测同向至少 2 点、复核各至少 1 点标为「同类对照后仍明显」。蛋类单列。只过初筛或未达标不代表没有协同。</p>
+<p>机制按部分卡牌和遗物效果人工标注，条件冲突可能随顺序、牌组改变。未标注不代表无关。未模拟拾取事件、战斗或通关。区间为未校正的单项 95% 配对区间。</p>
+</details>
+<button id="example">看打击木偶</button> <button id="reset">重置</button>
+<header>
+<input id="query" type="search" placeholder="搜中文或英文，两个名字用空格隔开" aria-label="搜索组合">
+<select id="scope" aria-label="范围"><option value="specific">同类对照后仍明显</option><option value="stable">全部稳定变化</option><option value="match">机制协同且更偏好</option><option value="clash">条件冲突且更回避</option><option value="against">与机制方向相反</option><option value="egg">蛋类稳定变化</option><option value="rule">全部机制标注</option><option value="all">全部组合</option></select>
+<select id="direction" aria-label="方向"><option value="0">双向 · 按幅度</option><option value="1">更偏好</option><option value="-1">更回避</option></select>
+<select id="type" aria-label="类型"><option value="">所有持有项</option><option value="card">卡牌 → 卡牌</option><option value="relic">遗物 → 卡牌</option></select>
+<select id="side" aria-label="搜索位置"><option value="both">搜索两侧</option><option value="left">只搜持有项</option><option value="right">只搜奖励牌</option></select>
+<div id="count" class="muted" aria-live="polite"></div>
+</header>
+<main></main><button id="more">再看 30 组</button>
+<script>
+/*LOCAL*/
+const rows=/*DATA*/;
+const $=id=>document.getElementById(id), main=document.querySelector('main'), refs=window.STSLocal;
+const label={specific:'同类对照后仍明显',broad:'稳定 · 同类对照较弱',egg:'稳定 · 蛋类',screen:'只过初筛',other:'未达标'};
+const fmt=v=>(v>0?'+':'')+v.toFixed(2);
+const text=k=>[k,refs[k].zh.name,refs[k].en.name].join(' ').toLowerCase();
+const index=Object.fromEntries(Object.keys(refs).map(k=>[k,text(k)]));
+let filtered,pos;
+function render(){
+ const terms=$('query').value.trim().toLowerCase().split(/\s+/),side=$('side').value,scope=$('scope').value;
+ const type=$('type').value,dir=+$('direction').value;
+ filtered=rows.filter(([x,y,t,m,,,,d])=>{
+  const stable=['specific','broad','egg'].includes(t);
+  const ok={stable,specific:t==='specific',egg:t==='egg',all:true,rule:!!m,
+    match:stable&&t!=='egg'&&m==='协同'&&d>0,clash:stable&&m==='条件冲突'&&d<0,
+    against:stable&&((m==='协同'&&d<0)||(m==='条件冲突'&&d>0))};
+  return ok[scope]&&(!type||type===refs[x].kind)&&(!dir||d*dir>0)&&terms.every(w=>
+   (side!=='right'&&index[x].includes(w))||(side!=='left'&&index[y].includes(w)));
+ }).sort((a,b)=>Math.abs(b[7])-Math.abs(a[7]));
+ $('count').textContent=filtered.length+' 组 · 点按查看两项效果和统计'+(filtered.length?'':'，试试「全部组合」');
+ pos=0;main.replaceChildren();more();
+}
+const pic=k=>'<img alt="" loading="lazy" src="'+refs[k].image+'">';
+function more(){
+ for(const [x,y,t,m,note,n,base,d,lo,hi,g,plus,minus,r,old,fresh,log,q] of filtered.slice(pos,pos+30)){
+  const el=document.createElement('article');
+  const item=k=>'<span>'+pic(k)+refs[k].zh.name+'</span>';
+  el.innerHTML='<button class="pair" aria-expanded="false">'+item(x)+' → '+item(y)+'<strong class="'+(d>0?'up':'down')+'">'+fmt(d)+'</strong></button>'+
+   '<p class="muted">'+label[t]+' · 新局 '+fmt(fresh)+' · 640 轮 '+fmt(old)+'</p>'+
+   (m?'<div><b class="tag">'+m+'</b>　'+note+'</div>':'')+
+   (x==='StrikeDummy'&&y==='Headbutt'?'<p>去掉同屏有打击牌的局面，仍下降 9.48 点。头槌本身不吃加成，尚无直接冲突证据。</p>':'');
+  el.querySelector('button').onclick=e=>{
+   const panel=el.querySelector('section');
+   e.currentTarget.setAttribute('aria-expanded',String(!panel));
+   if(panel){panel.remove();return}
+   const box=document.createElement('section');
+   box.innerHTML='<p>'+base.toFixed(2)+'% → '+(base+d).toFixed(2)+'% · '+n+' 局</p>'+
+    '<p>首选净变化 '+fmt(g)+' 点（改选 '+plus+'，放弃 '+minus+'）</p>'+
+    '<p class="muted">95% 区间 ['+fmt(lo)+', '+fmt(hi)+'] · q '+q.toPrecision(2)+
+    (r===null?'':'<br>扣除同类均值 '+fmt(r)+' 点')+'<br>相对跳过的平均对数赔率变化 '+fmt(log)+'</p>'+
+    '<div class="effects">'+[x,y].map(k=>'<div>'+pic(k)+'<b>'+refs[k].zh.name+'</b><p>'+refs[k].zh.effect+'</p></div>').join('')+'</div>';
+   el.append(box);
+  };
+  main.append(el);pos++;
+ }
+ $('more').hidden=pos>=filtered.length;
+}
+$('more').onclick=more;
+document.querySelectorAll('select').forEach(s=>s.onchange=render);
+$('query').oninput=()=>{if($('query').value)$('scope').value='all';render()};
+function reset(example){
+ document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+ $('query').value=example?'打击木偶':'';if(example)$('scope').value='stable';render();
+}
+$('example').onclick=()=>reset(true);$('reset').onclick=()=>reset(false);
+function openView(){
+ const view=location.hash.slice(1);
+ if(view==='dummy'){reset(true);return}
+ reset(false);
+ if([...$('scope').options].some(o=>o.value===view)){$('scope').value=view;render()}
+}
+window.onhashchange=openView;openView();
+</script></body></html>
