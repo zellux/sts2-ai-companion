@@ -1,0 +1,372 @@
+{
+  "checkpoint": "133900268199cdb5ba123ea040662b41fb4723842a06b3606db6c7f0378ecbc7",
+  "contexts": [
+    [
+      5,
+      65,
+      [
+        "Anger",
+        "ShrugItOff"
+      ]
+    ],
+    [
+      8,
+      46,
+      [
+        "Inflame",
+        "TwinStrike",
+        "PommelStrike"
+      ]
+    ],
+    [
+      10,
+      59,
+      [
+        "TrueGrit",
+        "BurningPact",
+        "FeelNoPain",
+        "BodySlam"
+      ]
+    ],
+    [
+      13,
+      34,
+      [
+        "Uppercut",
+        "Bloodletting",
+        "BattleTrance",
+        "Impervious"
+      ]
+    ]
+  ],
+  "card": {
+    "raw-0": {
+      "share": 0.315,
+      "chance": 0.34557,
+      "p": 0.846,
+      "variance": 0.1005
+    },
+    "projected-0": {
+      "share": 0.3075,
+      "chance": 0.34557,
+      "p": 0.9055,
+      "variance": 0.11339
+    },
+    "raw-20": {
+      "share": 0.315,
+      "chance": 0.34557,
+      "p": 0.846,
+      "variance": 0.10051
+    },
+    "projected-20": {
+      "share": 0.3125,
+      "chance": 0.34557,
+      "p": 0.877,
+      "variance": 0.11331
+    },
+    "delta-20": {
+      "share": 0.3375,
+      "chance": 0.34557,
+      "p": 0.611,
+      "variance": 0.13144
+    },
+    "raw-100": {
+      "share": 0.315,
+      "chance": 0.34557,
+      "p": 0.846,
+      "variance": 0.10055
+    },
+    "projected-100": {
+      "share": 0.31,
+      "chance": 0.34557,
+      "p": 0.8945,
+      "variance": 0.11319
+    },
+    "delta-100": {
+      "share": 0.3225,
+      "chance": 0.34557,
+      "p": 0.785,
+      "variance": 0.10285
+    },
+    "raw-300": {
+      "share": 0.3225,
+      "chance": 0.34557,
+      "p": 0.783,
+      "variance": 0.10063
+    },
+    "projected-300": {
+      "share": 0.3075,
+      "chance": 0.34557,
+      "p": 0.9085,
+      "variance": 0.11324
+    },
+    "delta-300": {
+      "share": 0.3375,
+      "chance": 0.34557,
+      "p": 0.607,
+      "variance": 0.09659
+    },
+    "raw-580": {
+      "share": 0.32,
+      "chance": 0.34557,
+      "p": 0.803,
+      "variance": 0.10082
+    },
+    "projected-580": {
+      "share": 0.3075,
+      "chance": 0.34557,
+      "p": 0.912,
+      "variance": 0.11386
+    },
+    "delta-580": {
+      "share": 0.3675,
+      "chance": 0.34557,
+      "p": 0.244,
+      "variance": 0.09715
+    },
+    "profile-580": {
+      "share": 0.43,
+      "chance": 0.34557,
+      "p": 0.0035,
+      "variance": 0.34698
+    },
+    "latent-580": {
+      "share": 0.465,
+      "chance": 0.34557,
+      "p": 0.0005,
+      "variance": 0.69526
+    }
+  },
+  "relic": {
+    "raw-0": {
+      "share": 0.22951,
+      "chance": 0.25051,
+      "p": 0.8265,
+      "variance": 0.08562
+    },
+    "projected-0": {
+      "share": 0.22295,
+      "chance": 0.25051,
+      "p": 0.895,
+      "variance": 0.10453
+    },
+    "raw-20": {
+      "share": 0.22951,
+      "chance": 0.25051,
+      "p": 0.826,
+      "variance": 0.08561
+    },
+    "projected-20": {
+      "share": 0.22295,
+      "chance": 0.25051,
+      "p": 0.8965,
+      "variance": 0.10452
+    },
+    "delta-20": {
+      "share": 0.24098,
+      "chance": 0.25051,
+      "p": 0.681,
+      "variance": 0.10573
+    },
+    "raw-100": {
+      "share": 0.22787,
+      "chance": 0.25051,
+      "p": 0.8515,
+      "variance": 0.08559
+    },
+    "projected-100": {
+      "share": 0.22459,
+      "chance": 0.25051,
+      "p": 0.879,
+      "variance": 0.10443
+    },
+    "delta-100": {
+      "share": 0.21639,
+      "chance": 0.25051,
+      "p": 0.94,
+      "variance": 0.09263
+    },
+    "raw-300": {
+      "share": 0.23279,
+      "chance": 0.25051,
+      "p": 0.7895,
+      "variance": 0.08557
+    },
+    "projected-300": {
+      "share": 0.22951,
+      "chance": 0.25051,
+      "p": 0.821,
+      "variance": 0.10457
+    },
+    "delta-300": {
+      "share": 0.21639,
+      "chance": 0.25051,
+      "p": 0.9345,
+      "variance": 0.08559
+    },
+    "raw-580": {
+      "share": 0.22787,
+      "chance": 0.25051,
+      "p": 0.8485,
+      "variance": 0.08554
+    },
+    "projected-580": {
+      "share": 0.23115,
+      "chance": 0.25051,
+      "p": 0.805,
+      "variance": 0.10439
+    },
+    "delta-580": {
+      "share": 0.22295,
+      "chance": 0.25051,
+      "p": 0.9,
+      "variance": 0.08385
+    },
+    "profile-580": {
+      "share": 0.25082,
+      "chance": 0.25051,
+      "p": 0.494,
+      "variance": 0.32131
+    },
+    "latent-580": {
+      "share": 0.21475,
+      "chance": 0.25051,
+      "p": 0.951,
+      "variance": 0.18418
+    }
+  },
+  "examples": [
+    {
+      "card": "Rage",
+      "relic": "FrozenEgg",
+      "scores": [
+        0.66379,
+        2.21316,
+        3.60609,
+        5.17373
+      ],
+      "mean": 2.9142
+    },
+    {
+      "card": "Rage",
+      "relic": "GamePiece",
+      "scores": [
+        0.58539,
+        2.57356,
+        3.29626,
+        4.51939
+      ],
+      "mean": 2.7436
+    },
+    {
+      "card": "Rage",
+      "relic": "BookOfFiveRings",
+      "scores": [
+        1.48029,
+        1.99539,
+        3.52468,
+        2.88296
+      ],
+      "mean": 2.4708
+    },
+    {
+      "card": "Cinder",
+      "relic": "CharonsAshes",
+      "scores": [
+        0.16359,
+        2.75934,
+        3.11239,
+        3.40307
+      ],
+      "mean": 2.3596
+    },
+    {
+      "card": "Hemokinesis",
+      "relic": "Mango",
+      "scores": [
+        1.66841,
+        0.27861,
+        3.08635,
+        2.97552
+      ],
+      "mean": 2.0022
+    },
+    {
+      "card": "Rampage",
+      "relic": "WarPaint",
+      "scores": [
+        1.00126,
+        2.19016,
+        3.72013,
+        0.90899
+      ],
+      "mean": 1.9551
+    },
+    {
+      "card": "Rage",
+      "relic": "Chandelier",
+      "scores": [
+        -1.37019,
+        -2.39246,
+        -2.6464,
+        -3.61908
+      ],
+      "mean": -2.507
+    },
+    {
+      "card": "MoltenFist",
+      "relic": "IceCream",
+      "scores": [
+        -4.13983,
+        -0.07605,
+        -2.69791,
+        -2.97061
+      ],
+      "mean": -2.4711
+    },
+    {
+      "card": "Taunt",
+      "relic": "RingingTriangle",
+      "scores": [
+        -3.10366,
+        -0.79302,
+        -2.37038,
+        -2.7017
+      ],
+      "mean": -2.2422
+    },
+    {
+      "card": "Rampage",
+      "relic": "HornCleat",
+      "scores": [
+        -0.99904,
+        -2.05791,
+        -3.23389,
+        -2.52886
+      ],
+      "mean": -2.2049
+    },
+    {
+      "card": "Rampage",
+      "relic": "Brimstone",
+      "scores": [
+        -1.22541,
+        -2.75835,
+        -1.19757,
+        -3.55389
+      ],
+      "mean": -2.1838
+    },
+    {
+      "card": "Inflame",
+      "relic": "FrozenEgg",
+      "scores": [
+        -0.18757,
+        -0.08778,
+        -3.28226,
+        -4.94457
+      ],
+      "mean": -2.1255
+    }
+  ]
+}

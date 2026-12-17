@@ -161,3 +161,40 @@ The [run encoder](../../python/sts2_rl/terminal_10m/observation.py) supplies eig
 | Action | 226 | Card, relic and potion where present |
 
 The [combat encoder](../../python/sts2_rl/stage2/encoder.py) omits monster kind even though the bridge emits it. Replacing all enemy kinds in the first captured Act 3 entry of shard 81000 left every feature and ID array unchanged. Replacing only boss_id with the unknown category changed the run group. The linear projection of a Boss one-hot supplies a learned identity vector. Ordinary enemy types lack this explicit identity channel. Deck and pile projections similarly learn card-specific columns separately from the hand lookup table.
+
+### Neighborhood and reward-response study at tier 580
+
+[Interactive atlas in the local worktree](../../target/f5_atlas/index.html) · [Numerical summary](f5_representation.json) · [Probe code](../../python/sts2_rl/terminal_10m/representation_probe.py)
+
+The strongest local type grouping appeared for attacks in the final reward-action tokens. Anger's five nearest neighbors were PrimalForce, Conflagration, TwinStrike, Spite and Bully, all attacks. The first two principal components explain 69.5% of the normalized final action variation. Several types overlap in the plot. The full-dimensional neighborhood calculation helps distinguish local patterns from apparent two-dimensional separation.
+
+| Card representation | Same type among five neighbors | Permutation p |
+|---|---:|---:|
+| Inherited F5 ID vectors | 31.5% | 0.846 |
+| Tier 580 ID vectors | 32.0% | 0.803 |
+| Hand projection of ID alone | 30.75% | 0.912 |
+| Change in ID vectors since F5 initialization | 36.75% | 0.244 |
+| Profile across relics | 43.0% | 0.0035 |
+| Final reward-action tokens | 46.5% | 0.0005 |
+
+The overall chance rate is 34.56%. Center each representation across objects, normalize rows and use cosine similarity excluding self. Each exploratory one-sided p value compares fixed neighbors with 1,999 random label permutations, with a plus-one correction and no multiplicity adjustment. PCA is for display only. Views are fitted independently. The 80 reward cards include 34 attacks, 28 skills and 18 powers.
+
+| Final action type | Same type among five neighbors | Random excluding self |
+|---|---:|---:|
+| Attack | 65.3% | 41.8% |
+| Skill | 39.3% | 34.2% |
+| Power | 22.2% | 21.5% |
+
+The policy receives card type explicitly. These results do not establish spontaneous discovery of card classes. Among the 122 common, uncommon, rare or shop relics, same-category neighbors made up 22.8% for ID vectors and 21.5% for final tokens against 25.1% chance. Rarity and shop source are weak proxies for function.
+
+#### Cross-object associations
+
+Instead of comparing independent lookup coordinates, hold the starter relic and offer fixed and substitute the second relic. For each of four constructed Act 1 contexts, rotate three-card offers with skip, padding the final offer with an earlier card excluded from scoring. This yields 9,760 card–relic combinations per context. Average the final normalized action tokens over relics and contexts, and the corresponding relic tokens over offers and contexts.
+
+For each offer take the log probability of the card minus that of skipping. Within each context subtract row and column means and add the grand mean. Average these residuals for the heatmap. Cluster rows and columns by average linkage on cosine distance. Examples with matching signs in all four contexts include Rage with FrozenEgg (+2.91), Cinder with CharonsAshes (+2.36), and Rage with Chandelier (−2.51). These examples were selected after inspecting the matrix. The probe changes visible relic identity without simulating acquisition effects, upgrades or subsequent fights. Scores measure relative model preferences and cannot establish gameplay synergy.
+
+To rebuild locally with the release bridge and retained F5 checkpoints, run the following from the repository root. The output is a standalone HTML file in `target/f5_atlas/index.html`.
+
+```sh
+PYTHONPATH=python OPENBLAS_NUM_THREADS=1 .venv/bin/python -m sts2_rl.terminal_10m.representation_probe
+```
