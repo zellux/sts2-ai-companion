@@ -413,7 +413,7 @@ def main():
     ap.add_argument("--json-features", action="store_true", help="batched, but combat inputs encoded in Python from JSON")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", nargs="+", default=["pure", "search"],
-                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>[@<value.pt>]; the first arm is the reference")
+                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>[@<value.pt>][#key=val,...]; the first arm is the reference")
     ap.add_argument("--shard", default=None, help="i/k: play only seeds i, i+k, i+2k, ... (merge shards with --merge)")
     ap.add_argument("--merge", nargs="+", type=Path, default=None, help="merge shard outputs into --out and exit")
     args = ap.parse_args()
@@ -429,9 +429,13 @@ def main():
     res = {}
     for arm in args.arms:
         kind, _, pkg = arm.partition(":")
+        pkg, _, over = pkg.partition("#")
         pkg, _, value = pkg.partition("@")
         search = kind == "search"
-        acfg = {**cfg, "value": value} if value else cfg
+        acfg = {**cfg, "value": value} if value else dict(cfg)
+        for kv in filter(None, over.split(",")):  # per-arm config overrides, e.g. #floor_w=0.3,horizon=8
+            k, _, v = kv.partition("=")
+            acfg[k] = type(MacroSearchConfig.__dataclass_fields__[k].default)(v)
         t0 = time.time()
         chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
         with ProcessPoolExecutor(args.workers) as ex:
