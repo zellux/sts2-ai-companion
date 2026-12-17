@@ -144,3 +144,20 @@ One possible explanation for the drawdown is a shift towards choices with a high
 The latest window recovered 62 Act 2 clears but only six additional final Boss arrivals. The 16 extra wins mainly reflect higher conditional success. Both early and late rates were higher at 532–541, so ordinary recovery from a dip remains plausible. Survivor selection can raise conditional wins without improving combat skill.
 
 At the 750 review, replay identical Boss entries across checkpoints to isolate combat play. Separately compare their pre-Boss policies on matched maps with a common frozen finisher. Count all maps in the latter comparison, including early losses. A sustained gain in full-run wins after early survival recovers would strengthen the hypothesis. Keep search off throughout.
+
+### Representation audit
+
+The [run encoder](../../python/sts2_rl/terminal_10m/observation.py) supplies eight token groups to the [Transformer](../../python/sts2_rl/terminal_10m/model.py). The F5 tier 560 checkpoint contains card (178 × 64), relic (305 × 64) and potion (50 × 64) lookup tables. Each includes padding and unknown rows. AdamW recorded 651,195 updates per table. This does not measure training coverage of individual items. Inventory or hand tokens and corresponding legal actions share the tables. Each group has its own learned projection to width 320 and a learned type vector. Eight layers of eight-head attention contextualize the tokens.
+
+| Group | Numeric inputs per token | Lookup inputs |
+|---|---:|---|
+| Run | 265, including deck frequencies and current Boss one-hot | None |
+| Combat | 157 | None |
+| Enemy | 149, including 8 combat scalars, 15 intent channels, 125 power channels and relative ID rank | None |
+| Hand | 33, including upgrade flag, previews and position | Card |
+| Pile | 181, including card frequencies and pile type | None |
+| Relic | 0 | Relic |
+| Potion | 1 slot feature | Potion |
+| Action | 226 | Card, relic and potion where present |
+
+The [combat encoder](../../python/sts2_rl/stage2/encoder.py) omits monster kind even though the bridge emits it. Replacing all enemy kinds in the first captured Act 3 entry of shard 81000 left every feature and ID array unchanged. Replacing only boss_id with the unknown category changed the run group. The linear projection of a Boss one-hot supplies a learned identity vector. Ordinary enemy types lack this explicit identity channel. Deck and pile projections similarly learn card-specific columns separately from the hand lookup table.
