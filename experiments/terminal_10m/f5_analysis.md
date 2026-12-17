@@ -269,3 +269,36 @@ This qualitative review of STS2 guides and player reports distinguishes the smal
 [Pact's End](https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2%3APact%27s_End) needs three cards already exhausted. One mass exhaust effect can supply the entire threshold, so counting unique IDs alone misstates the difficulty. [Untapped's guide](https://sts2.untapped.gg/en/characters/ironclad) recommends flexible early picks and mixing packages. A long list of compatible cards is not proof that every member is necessary.
 
 For F5, retain pairwise probes and add factorial comparisons. Fix a Juggernaut offer and vary FiendFire and FeelNoPain independently with matched replacements. Compute the interaction as the both-present score minus each single-present score plus the neither-present score. Repeat with a fourth component switched on and off to separate joint effects from independent triggers. Evaluate log odds and realized returns separately. The [bridge](../../src/main.rs) exports relic kinds, and the [combat encoder](../../python/sts2_rl/stage2/encoder.py) includes exhaust count but omits RainbowRing's per-turn card-type counters. Check observability before attributing missed combinations to insufficient model capacity.
+
+### Audit of negative atlas scores at tier 580
+
+A negative cell cannot establish that two mechanics conflict. The original card matrix compares centered policy responses with shuffled pairs. The relic heatmap centers both axes across four offers per card and swaps the observed relic identity without applying its acquisition or reward hooks. Neither measures the change in run victories. The following [paired audit](f5_preference_audit.json) uses the same checkpoint. All 80 reward cards and 122 relics were present in the encoder vocabulary.
+
+**Cinder and Evil Eye.** Cinder deals 18 damage and exhausts a random card in hand. Playing Evil Eye later that turn grants 16 instead of 8 Block if it survives. Both base cards together cost three energy. This conditional interaction can coexist with weak evidence for drafting the pair.
+
+| Same eight original contexts, Cinder in deck and Evil Eye on offer | Mean score | Positive contexts |
+|---|---:|---:|
+| Replace each other two-cost attack with Cinder, holding the offer fixed. Measure log odds of Evil Eye versus skip. | +0.1840 | 8/8 |
+| Keep the same comparison after subtracting row and column means, excluding duplicates | −0.0726 | 3/8 |
+| Compare the centered cell against random type and cost matches at both ends, as displayed | −0.1891 | 0/8 |
+
+The first reversal occurs when subtracting the overall tendency to take rewards. The final comparison changes the candidate as well. Different candidates in the original sweep often faced different competing offers.
+
+In 64 fresh synthetic Act 1 contexts, Cinder versus six other two-cost attacks raised Evil Eye log odds against skip by 0.1555 on average (60 positive). The mean change in policy probability was +0.35 percentage points (14 positive). Subtracting the change for other one-cost skills facing the same two competitors left +0.00029 log odds (34 positive). The controls include other exhaust cards such as Fiend Fire. This test does not isolate the value of exhaust itself. Adding Cinder versus leaving the deck one card shorter changed Evil Eye probability by −0.07 percentage points and yielded one extra greedy pick. These estimands have different baselines.
+
+**Selected relic checks.** Each row uses 64 paired synthetic states. Keep the starting relic, deck and reward identities fixed within a pair. Change the second relic from absent to present. Probability refers to the model distribution over three cards and skip. Greedy counts use the largest logit. The first column uses the old four-context score in different units.
+
+| Relic and candidate | Old centered score | Mean probability change (pp) | Net greedy picks |
+|---|---:|---:|---:|
+| Charon's Ashes and Cinder | +2.360 | +4.84 | +2 |
+| Charon's Ashes and Burning Pact | −0.200 | −0.003 | 0 |
+| Charon's Ashes and Stoke | −1.194 | −12.44 | −7 |
+| Strike Dummy and Twin Strike | +1.167 | +7.21 | +4 |
+| Frozen Egg and Inflame, identity only | −2.126 | +3.17 | +2 |
+| Frozen Egg and Inflame, upgrade every offered Power | −2.126 | +14.98 | +9 |
+| Frozen Egg and Rage, identity only | +2.914 | +5.34 | +4 |
+| Frozen Egg and Rage, upgrade every offered Power | +2.914 | −0.68 | 0 |
+
+Frozen Egg normally upgrades Power rewards in the simulator. The extra arm mirrors that change in the observed offer, including competitors. Rage is a Skill. Upgrading competing Powers can change the choice even when the focal card stays unchanged. The observed discrepancy for Stoke warrants a separate gameplay test. These are selected examples from a synthetic distribution, with no combat rollouts or independent estimate of player benefit.
+
+Run `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.audit_preferences` with the retained tier 580 checkpoint and original atlas caches, then rebuild both HTML probes with `--reuse`. The pages attach results only when the checkpoint hash matches.

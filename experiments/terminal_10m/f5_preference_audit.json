@@ -1,0 +1,483 @@
+{
+  "checkpoint": "133900268199cdb5ba123ea040662b41fb4723842a06b3606db6c7f0378ecbc7",
+  "contexts_per_pair": 64,
+  "original_eight": {
+    "fixed_offer": {
+      "mean": 0.18398,
+      "positive": 8,
+      "negative": 0
+    },
+    "after_centering": {
+      "mean": -0.07264,
+      "positive": 3,
+      "negative": 5
+    },
+    "atlas": {
+      "mean": -0.1891,
+      "positive": 0,
+      "negative": 8
+    }
+  },
+  "results": [
+    {
+      "source": "Cinder",
+      "target": "EvilEye",
+      "controls": [
+        "FiendFire",
+        "FightMe",
+        "PerfectedStrike",
+        "TearAsunder",
+        "Unrelenting",
+        "Uppercut"
+      ],
+      "comparison_targets": [
+        "Armaments",
+        "BurningPact",
+        "Colossus",
+        "Dominate",
+        "DrumOfBattle",
+        "ForgottenRitual",
+        "Havoc",
+        "InfernalBlade",
+        "OneTwoPunch",
+        "SecondWind",
+        "ShrugItOff",
+        "Stoke",
+        "Taunt",
+        "Tremble",
+        "TrueGrit"
+      ],
+      "absent": {
+        "log_odds": {
+          "mean": -0.22741,
+          "positive": 2,
+          "negative": 62
+        },
+        "probability": {
+          "mean": -0.00067,
+          "positive": 29,
+          "negative": 35
+        },
+        "greedy": {
+          "mean": 0.01562,
+          "positive": 1,
+          "negative": 0
+        },
+        "specificity": {
+          "mean": -0.07363,
+          "positive": 16,
+          "negative": 48
+        }
+      },
+      "matched": {
+        "log_odds": {
+          "mean": 0.15546,
+          "positive": 60,
+          "negative": 4
+        },
+        "probability": {
+          "mean": 0.00349,
+          "positive": 14,
+          "negative": 50
+        },
+        "greedy": {
+          "mean": 0.00781,
+          "positive": 1,
+          "negative": 0
+        },
+        "specificity": {
+          "mean": 0.00029,
+          "positive": 34,
+          "negative": 30
+        }
+      }
+    },
+    {
+      "source": "EvilEye",
+      "target": "Cinder",
+      "controls": [
+        "Armaments",
+        "BurningPact",
+        "Colossus",
+        "Dominate",
+        "DrumOfBattle",
+        "ForgottenRitual",
+        "Havoc",
+        "InfernalBlade",
+        "OneTwoPunch",
+        "SecondWind",
+        "ShrugItOff",
+        "Stoke",
+        "Taunt",
+        "Tremble",
+        "TrueGrit"
+      ],
+      "comparison_targets": [
+        "FiendFire",
+        "FightMe",
+        "PerfectedStrike",
+        "TearAsunder",
+        "Unrelenting",
+        "Uppercut"
+      ],
+      "absent": {
+        "log_odds": {
+          "mean": 0.18478,
+          "positive": 62,
+          "negative": 2
+        },
+        "probability": {
+          "mean": 0.0005,
+          "positive": 22,
+          "negative": 42
+        },
+        "greedy": {
+          "mean": 0.0,
+          "positive": 0,
+          "negative": 0
+        },
+        "specificity": {
+          "mean": 0.00012,
+          "positive": 29,
+          "negative": 35
+        }
+      },
+      "matched": {
+        "log_odds": {
+          "mean": 0.08053,
+          "positive": 57,
+          "negative": 7
+        },
+        "probability": {
+          "mean": 0.00014,
+          "positive": 20,
+          "negative": 44
+        },
+        "greedy": {
+          "mean": -0.00313,
+          "positive": 0,
+          "negative": 1
+        },
+        "specificity": {
+          "mean": 0.03834,
+          "positive": 37,
+          "negative": 27
+        }
+      }
+    },
+    {
+      "source": "CharonsAshes",
+      "target": "Cinder",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": 0.97479,
+          "positive": 46,
+          "negative": 18
+        },
+        "probability": {
+          "mean": 0.04843,
+          "positive": 51,
+          "negative": 13
+        },
+        "greedy": {
+          "mean": 0.03125,
+          "positive": 2,
+          "negative": 0
+        }
+      },
+      "atlas": {
+        "mean": 2.3596,
+        "positive": 4,
+        "negative": 0
+      }
+    },
+    {
+      "source": "CharonsAshes",
+      "target": "BurningPact",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -0.30554,
+          "positive": 4,
+          "negative": 60
+        },
+        "probability": {
+          "mean": -3e-05,
+          "positive": 22,
+          "negative": 42
+        },
+        "greedy": {
+          "mean": 0.0,
+          "positive": 0,
+          "negative": 0
+        }
+      },
+      "atlas": {
+        "mean": -0.19982,
+        "positive": 1,
+        "negative": 3
+      }
+    },
+    {
+      "source": "CharonsAshes",
+      "target": "TrueGrit",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -0.36176,
+          "positive": 1,
+          "negative": 63
+        },
+        "probability": {
+          "mean": -0.00067,
+          "positive": 27,
+          "negative": 37
+        },
+        "greedy": {
+          "mean": 0.0,
+          "positive": 0,
+          "negative": 0
+        }
+      },
+      "atlas": {
+        "mean": -0.33804,
+        "positive": 1,
+        "negative": 3
+      }
+    },
+    {
+      "source": "CharonsAshes",
+      "target": "FiendFire",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -0.28576,
+          "positive": 2,
+          "negative": 62
+        },
+        "probability": {
+          "mean": 0.01224,
+          "positive": 32,
+          "negative": 32
+        },
+        "greedy": {
+          "mean": 0.03125,
+          "positive": 4,
+          "negative": 2
+        }
+      },
+      "atlas": {
+        "mean": -0.07198,
+        "positive": 1,
+        "negative": 3
+      }
+    },
+    {
+      "source": "CharonsAshes",
+      "target": "Stoke",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -2.2133,
+          "positive": 0,
+          "negative": 64
+        },
+        "probability": {
+          "mean": -0.12439,
+          "positive": 7,
+          "negative": 57
+        },
+        "greedy": {
+          "mean": -0.10938,
+          "positive": 0,
+          "negative": 7
+        }
+      },
+      "atlas": {
+        "mean": -1.19401,
+        "positive": 0,
+        "negative": 4
+      }
+    },
+    {
+      "source": "StrikeDummy",
+      "target": "Anger",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -1.7012,
+          "positive": 6,
+          "negative": 58
+        },
+        "probability": {
+          "mean": -0.11887,
+          "positive": 3,
+          "negative": 61
+        },
+        "greedy": {
+          "mean": -0.125,
+          "positive": 0,
+          "negative": 8
+        }
+      },
+      "atlas": {
+        "mean": -1.37217,
+        "positive": 0,
+        "negative": 4
+      }
+    },
+    {
+      "source": "StrikeDummy",
+      "target": "TwinStrike",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": 0.6361,
+          "positive": 34,
+          "negative": 30
+        },
+        "probability": {
+          "mean": 0.07213,
+          "positive": 20,
+          "negative": 44
+        },
+        "greedy": {
+          "mean": 0.0625,
+          "positive": 5,
+          "negative": 1
+        }
+      },
+      "atlas": {
+        "mean": 1.1666,
+        "positive": 2,
+        "negative": 2
+      }
+    },
+    {
+      "source": "StrikeDummy",
+      "target": "PommelStrike",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": 0.27175,
+          "positive": 25,
+          "negative": 39
+        },
+        "probability": {
+          "mean": 0.03136,
+          "positive": 27,
+          "negative": 37
+        },
+        "greedy": {
+          "mean": 0.03125,
+          "positive": 2,
+          "negative": 0
+        }
+      },
+      "atlas": {
+        "mean": 0.93833,
+        "positive": 3,
+        "negative": 1
+      }
+    },
+    {
+      "source": "FrozenEgg",
+      "target": "Rage",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": 1.23585,
+          "positive": 51,
+          "negative": 13
+        },
+        "probability": {
+          "mean": 0.05344,
+          "positive": 56,
+          "negative": 8
+        },
+        "greedy": {
+          "mean": 0.0625,
+          "positive": 4,
+          "negative": 0
+        }
+      },
+      "with_upgrades": {
+        "log_odds": {
+          "mean": 0.70039,
+          "positive": 43,
+          "negative": 21
+        },
+        "probability": {
+          "mean": -0.00684,
+          "positive": 45,
+          "negative": 19
+        },
+        "greedy": {
+          "mean": 0.0,
+          "positive": 3,
+          "negative": 3
+        }
+      },
+      "atlas": {
+        "mean": 2.91419,
+        "positive": 4,
+        "negative": 0
+      }
+    },
+    {
+      "source": "FrozenEgg",
+      "target": "Inflame",
+      "controls": [],
+      "comparison_targets": [],
+      "absent": {
+        "log_odds": {
+          "mean": -1.53496,
+          "positive": 1,
+          "negative": 63
+        },
+        "probability": {
+          "mean": 0.03174,
+          "positive": 16,
+          "negative": 48
+        },
+        "greedy": {
+          "mean": 0.03125,
+          "positive": 2,
+          "negative": 0
+        }
+      },
+      "with_upgrades": {
+        "log_odds": {
+          "mean": -0.15245,
+          "positive": 17,
+          "negative": 47
+        },
+        "probability": {
+          "mean": 0.14978,
+          "positive": 31,
+          "negative": 33
+        },
+        "greedy": {
+          "mean": 0.14062,
+          "positive": 9,
+          "negative": 0
+        }
+      },
+      "atlas": {
+        "mean": -2.12554,
+        "positive": 0,
+        "negative": 4
+      }
+    }
+  ]
+}
