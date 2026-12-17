@@ -332,3 +332,40 @@ PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.mechanism_probe --reu
 ```
 
 The evaluation requires a fresh output path. The last step uses the original atlas caches and adds the gameplay panel only for the matching tier 580 replacement experiment.
+
+### What the zero difference measures
+
+The marginal victory change for Evil Eye was +2.4 percentage points in both arms (20.8% minus 18.4%, and 24.0% minus 21.6%). This is a local comparison of four probabilities. It does not assume an unlimited sequence of additive gains. Preserving the marginal gain could indicate complementarity if comparable unrelated cards usually show diminishing returns. We have no empirical estimate of that reference distribution here.
+
+Let p0, pA and pB denote the observed baseline and single substitutions, q = 1 − p, and odds(p) = p / q. The [sensitivity analysis](f5_gameplay.json) recomputes each benchmark in each paired bootstrap draw.
+
+| Benchmark | Predicted joint victory rate | Observed minus prediction (pp) | Paired 95% interval (pp) |
+|---|---:|---:|---:|
+| Add the two local changes in probability | 24.00% | 0.00 | −9.60 to +10.40 |
+| Multiply relative failure rates, 1 − qA qB / q0 | 23.91% | +0.09 | −9.35 to +10.43 |
+| Multiply odds ratios, joint odds = odds(pA) odds(pB) / odds(p0) | 24.29% | −0.29 | −12.50 to +10.23 |
+
+The failure benchmark compounds reductions in remaining failures. The odds benchmark compounds changes in log odds. Neither benchmark defines mechanistic independence. The point estimates are close relative to sampling error. The [paired outcomes](f5_gameplay.json) include nine seeds won only by the joint arm and five won only by the baseline. Equal net gains can conceal large differences in individual runs. Trajectories can diverge after the intervention.
+
+### Combat order on the same saved state
+
+The [combat experiment](../../python/sts2_rl/terminal_10m/combat_pair.py) replayed the 128 dual-substitution openings with the same frozen greedy F5 policy. It saved the first qualifying decision per floor with both cards legal and enough energy for their listed costs. There were 599 decisions from 127 seeds. Two source runs reached the full-run step limit later. All 2,995 diagnostic branches finished. The engine cloned the original draw order and random state. Decisions used visible observations only. The policy selected the highest-scoring legal target for Cinder. Forced sequences tried the same second card and target immediately. If unavailable, control reverted to the policy. The unforced arm could choose any action. These are local interventions, with no lookahead used by the playing policy.
+
+| Intervention | Combat wins out of 599 | Mean HP at next round or fight end | Mean final combat HP |
+|---|---:|---:|---:|
+| Free policy | 576 | 71.20 | 65.79 |
+| Force only Cinder first | 574 | 70.82 | 65.22 |
+| Force only Evil Eye first | 575 | 71.41 | 65.65 |
+| Attempt Cinder then Evil Eye | 573 | 71.85 | 65.34 |
+| Attempt Evil Eye then Cinder | 574 | 70.87 | 64.30 |
+
+The [combat results](f5_combat_pair.json) use paired, opportunity-weighted differences and 10,000 bootstrap resamples clustered by run. Attempting Cinder then Evil Eye preserved 1.05 more final HP on average than the reverse order (95% interval +0.64 to +1.44). Versus the free policy the same sequence changed final HP by −0.45 (−1.05 to +0.14). Forcing only the first action changed the comparison. Cinder first versus Evil Eye first yielded −0.43 final HP (−0.96 to +0.10). An order advantage therefore does not justify forcing Cinder as a general rule.
+
+Evil Eye appeared in the exhaust pile after Cinder in 112 cases. Cinder immediately won 109 fights. Both orders were immediately legal in 374 cases. In this selected subset, Cinder then Evil Eye yielded +1.91 final HP versus the reverse. In the 112 exhaust cases the difference was −0.33. These subsets depend on branch outcomes and cannot be selected by the policy in advance. The free policy opened with Cinder 112 times, including 61 immediate wins. When Evil Eye remained immediately legal after a freely chosen Cinder, the policy played it next in 26 of 36 cases. This behavior is consistent with exploiting the interaction, but does not establish that the model learned the underlying rule.
+
+Run the commands below with a fresh output path, then regenerate the mechanism view with the existing caches.
+
+```sh
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.combat_pair target/f5_atlas/combat_pair.json
+PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.combat_pair_report target/f5_atlas/combat_pair.json experiments/terminal_10m/f5_combat_pair.json
+```
