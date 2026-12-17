@@ -16,7 +16,41 @@ BOSS_ACT2 = -102
 ARRIVE_ACT2 = -202
 ARRIVE_ACT3 = -203
 MIXED = -400  # Batch label only. A game always has exactly one concrete goal.
+MULTI_HEAD = -500  # Batch label for F5: every full game supervises all 5 natural milestones.
 MIX_GOALS = (BOSS_ACT1, ARRIVE_ACT2, BOSS_ACT2, ARRIVE_ACT3)
+MILESTONE_GOALS = (BOSS_ACT1, ARRIVE_ACT2, BOSS_ACT2, ARRIVE_ACT3, VICTORY)
+MILESTONE_NAMES = ("boss_act1", "arrive_act2", "boss_act2", "arrive_act3", "victory")
+
+
+def milestone_weights(batches: list[dict], victory_min_weight: float = 0.25) -> list[float]:
+    """Adaptive per-head advantage weights: sqrt(p*(1-p)) + decline, with a Victory floor."""
+    if not 0.0 <= victory_min_weight < 1.0:
+        raise ValueError("victory_min_weight must be in [0, 1)")
+    raw = []
+    specs = (
+        ("boss_passes", 0),
+        ("boss_arrivals", 1),
+        ("boss_passes", 1),
+        ("boss_arrivals", 2),
+        ("wins", None),
+    )
+    for key, idx in specs:
+        rates = [
+            ((b[key][idx] if idx is not None else b[key]) + 1) / (b["size"] + 2)
+            for b in batches[-10:]
+        ]
+        recent = rates[-5:] or [0.5]
+        p = sum(recent) / len(recent)
+        earlier = rates[:-5]
+        decline = max(0.0, sum(earlier) / len(earlier) - p) if earlier else 0.0
+        raw.append(sqrt(p * (1.0 - p)) + decline)
+    total = sum(raw)
+    weights = [w / total for w in raw]
+    if victory_min_weight > 0.0 and weights[-1] < victory_min_weight:
+        other_sum = sum(weights[:-1])
+        scale = (1.0 - victory_min_weight) / other_sum if other_sum > 0 else 0.0
+        weights = [w * scale for w in weights[:-1]] + [victory_min_weight]
+    return weights
 
 
 def mixed_assignment(batches: list[dict], size: int, seed: int) -> list[int]:
@@ -82,6 +116,7 @@ class Progress:
     victory_floor: int | None = None
     arrivals: list[int] = field(default_factory=list)
     passes: list[int] = field(default_factory=list)
+    milestone_hits: list[int | None] = field(default_factory=lambda: [None] * len(MILESTONE_GOALS))
 
     def observe(self, before, result: Transition, step: int, target: int):
         after = result.state
@@ -107,8 +142,19 @@ class Progress:
                     self.passes.append(act)
         if phase == "victory":
             self.victory_floor = floor
+        # Record first completion step for every natural milestone independently of target.
+        milestone_done = (
+            1 in self.passes or phase == "victory",
+            2 in self.arrivals or phase == "victory",
+            2 in self.passes or phase == "victory",
+            3 in self.arrivals or phase == "victory",
+            phase == "victory",
+        )
+        for i, done in enumerate(milestone_done):
+            if done and self.milestone_hits[i] is None:
+                self.milestone_hits[i] = step
         act_goal = boss_act(target)
-        if target == VICTORY:
+        if target in (VICTORY, MULTI_HEAD):
             passed = False
         elif target in (ARRIVE_ACT2, ARRIVE_ACT3):
             passed = (-target - 200) in self.arrivals

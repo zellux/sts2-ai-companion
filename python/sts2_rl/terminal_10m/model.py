@@ -9,9 +9,21 @@ from .observation import RunEncoder, TokenBatch
 
 
 class RunTransformer(nn.Module):
-    def __init__(self, encoder: RunEncoder, width: int = 320, layers: int = 8, heads: int = 8):
+    def __init__(
+        self,
+        encoder: RunEncoder,
+        width: int = 320,
+        layers: int = 8,
+        heads: int = 8,
+        num_value_heads: int = 1,
+        value_logits: bool = False,
+    ):
         super().__init__()
+        if num_value_heads < 1:
+            raise ValueError("num_value_heads must be positive")
         self.groups = encoder.groups
+        self.num_value_heads = num_value_heads
+        self.value_logits = value_logits
         embedding_dim = 64
         self.embeddings = nn.ModuleDict({
             name: nn.Embedding(size, embedding_dim, padding_idx=0)
@@ -31,7 +43,7 @@ class RunTransformer(nn.Module):
         ])
         self.norm = nn.LayerNorm(width)
         self.policy_head = nn.Linear(width, 1)
-        self.value_head = nn.Linear(width, 1)
+        self.value_head = nn.Linear(width, num_value_heads)
 
     def forward(self, batch: dict[str, TokenBatch]) -> tuple[Categorical, torch.Tensor]:
         tokens = []
@@ -52,5 +64,9 @@ class RunTransformer(nn.Module):
         candidates = sequence[:, -action_mask.shape[1]:]
         logits = self.policy_head(candidates).squeeze(-1).float()
         policy = Categorical(logits=logits.masked_fill(~action_mask, -torch.inf))
-        value = self.value_head(sequence[:, 0]).squeeze(-1).float().sigmoid()
-        return policy, value
+        values = self.value_head(sequence[:, 0]).float()
+        if self.value_logits:
+            return policy, values
+        if values.shape[1] == 1:
+            return policy, values[:, 0].sigmoid()
+        return policy, values[:, -1].sigmoid()

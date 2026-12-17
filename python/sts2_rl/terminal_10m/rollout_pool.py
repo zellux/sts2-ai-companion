@@ -254,6 +254,7 @@ class ParallelCurriculumPool:
             if idxs:
                 active_conns.append((conn, idxs, obs_list))
 
+        multi_head = model.num_value_heads > 1
         while active_conns:
             all_obs = []
             counts = []
@@ -262,18 +263,35 @@ class ParallelCurriculumPool:
                 counts.append(len(obs_list))
             batch_obs = collate(all_obs, device)
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                policy, value = model(batch_obs)
-                actions = policy.logits.argmax(dim=-1) if greedy else policy.sample()
-                choices = torch.stack((actions, policy.log_prob(actions), value), dim=1).tolist()
-
-            pos = 0
-            for (conn, idxs, obs_list), cnt in zip(active_conns, counts, strict=True):
-                sub_choices = choices[pos:pos + cnt]
-                pos += cnt
-                conn.send([int(c[0]) for c in sub_choices])
-                for idx, obs, (a, lp, v) in zip(idxs, obs_list, sub_choices, strict=True):
-                    obs_by_idx[idx].append(obs)
-                    choices_by_idx[idx].append(Choice(int(a), lp, v))
+                policy, raw_value = model(batch_obs)
+            actions = policy.logits.argmax(dim=-1) if greedy else policy.sample()
+            log_probs = policy.log_prob(actions)
+            if multi_head:
+                probs = raw_value.sigmoid() if model.value_logits else raw_value
+                a_list = actions.tolist()
+                lp_list = log_probs.tolist()
+                v_list = probs.tolist()
+                pos = 0
+                for (conn, idxs, obs_list), cnt in zip(active_conns, counts, strict=True):
+                    sub_a = a_list[pos:pos + cnt]
+                    sub_lp = lp_list[pos:pos + cnt]
+                    sub_v = v_list[pos:pos + cnt]
+                    pos += cnt
+                    conn.send([int(a) for a in sub_a])
+                    for idx, obs, a, lp, pv in zip(idxs, obs_list, sub_a, sub_lp, sub_v, strict=True):
+                        obs_by_idx[idx].append(obs)
+                        choices_by_idx[idx].append(Choice(int(a), lp, pv[-1], tuple(pv)))
+            else:
+                value = raw_value.squeeze(-1).sigmoid() if model.value_logits else raw_value
+                choices = torch.stack((actions, log_probs, value), dim=1).tolist()
+                pos = 0
+                for (conn, idxs, obs_list), cnt in zip(active_conns, counts, strict=True):
+                    sub_choices = choices[pos:pos + cnt]
+                    pos += cnt
+                    conn.send([int(c[0]) for c in sub_choices])
+                    for idx, obs, (a, lp, v) in zip(idxs, obs_list, sub_choices, strict=True):
+                        obs_by_idx[idx].append(obs)
+                        choices_by_idx[idx].append(Choice(int(a), lp, v))
 
             next_conns = []
             for conn, prev_idxs, _ in active_conns:
@@ -295,9 +313,16 @@ class ParallelCurriculumPool:
             for off in range(0, len(tail_obs_list), step_chunk):
                 sub = tail_obs_list[off:off + step_chunk]
                 with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                    _, vals = model(collate([t for _, t in sub], device))
-                for (ep, _), val in zip(sub, vals.tolist(), strict=True):
-                    ep.bootstrap = val
+                    _, raw_vals = model(collate([t for _, t in sub], device))
+                if multi_head:
+                    probs = raw_vals.sigmoid() if model.value_logits else raw_vals
+                    for (ep, _), pv in zip(sub, probs.tolist(), strict=True):
+                        ep.bootstrap_values = list(pv)
+                        ep.bootstrap = pv[-1]
+                else:
+                    vals = raw_vals.squeeze(-1).sigmoid() if model.value_logits else raw_vals
+                    for (ep, _), val in zip(sub, vals.tolist(), strict=True):
+                        ep.bootstrap = val
 
         episodes = [completed[i] for i in range(len(seeds))]
         progress = [records[s] for s in seeds]
