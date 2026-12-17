@@ -942,7 +942,7 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 
 The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
 
-[Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state) · [F · Random initialization and adaptive floor goals](#f--learning-from-scratch-with-a-floor-curriculum)
+[Jump to Advantage & GAE study note](#study-note-advantage-and-gae-generalized-advantage-estimation) · [Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state) · [F · Random initialization and adaptive floor goals](#f--learning-from-scratch-with-a-floor-curriculum)
 
 ## From One Forward Pass to a Full-Run PPO Update
 
@@ -969,6 +969,60 @@ The positive advantage means the run that sampled Rest turned out much better th
 2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
 
 Both tracks use PPO. In **Handcrafted Reward**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
+
+## Study Note: Advantage and GAE (Generalized Advantage Estimation)
+
+### 1. What is Advantage? ("How much better than expected was this move?")
+
+$$A(s_t, a_t) = Q(s_t, a_t) - V(s_t)$$
+
+- **$V(s_t)$ (the Critic baseline)**: from the current board state, what is our average chance of winning under the current policy?
+- **$Q(s_t, a_t)$**: what is our chance of winning *after specifically taking action $a_t$*?
+
+Why not train directly on the final win/loss return $G \in \{0, 1\}$ without subtracting $V(s_t)$? Compare two Slay the Spire 2 situations:
+
+| Situation | Critic baseline $V(s)$ | Run outcome $G$ | Advantage $G - V(s)$ | Intuitive update |
+| --- | ---: | ---: | ---: | --- |
+| High-roll deck (4 energy + strong scaling), sloppy Strike | 0.85 | 1 (Win) | **+0.15** | Mild credit — the deck was already favored |
+| High-roll deck, threw the run | 0.85 | 0 (Loss) | **−0.85** | Strong penalty — blew a winning position |
+| Weak deck, clutch line pulls off an upset | 0.05 | 1 (Win) | **+0.95** | Strong reinforcement — beat the odds |
+| Weak deck, lost as expected | 0.05 | 0 (Loss) | **−0.05** | Tiny penalty — don't over-punish an already doomed state |
+
+Subtracting an accurate baseline separates **how good the move was** from **how lucky or strong the starting state already was**. Conversely, if the Critic is inaccurate — as in F4, where a single goal-blind value head tried to predict a mixture of 4 hidden goals (`Act 1 Boss` at 82% vs `Arrive Act 3` at 16%) and got `explained_variance ≈ −0.55` — subtracting a broken baseline *adds* variance instead of removing it.
+
+### 2. TD Error ($\delta_t$): catching good and bad moves immediately
+
+The building block of temporal-difference learning is the **1-step TD residual**:
+
+$$\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
+
+In a terminal-reward STS2 run, intermediate steps have $r_t = 0$, so $\delta_t \approx \gamma V(s_{t+1}) - V(s_t)$. In plain language: **"Right after I took this action, did my estimated win chance jump up or crash?"**
+
+- Before a campfire, $V(s_t) = 30\%$. After Smithing a key card, $V(s_{t+1}) = 34\%$ $\implies \delta_t \approx +4\%$ (immediate positive feedback).
+- Against a Boss, forgetting to block a 40-damage hit drops win chance from $45\%$ to $12\%$ $\implies \delta_t \approx -33\%$ (caught red-handed immediately, instead of waiting 200 steps for the eventual death).
+
+### 3. Pure Monte Carlo vs 1-Step TD vs GAE
+
+| Estimator | Formula | Bias / Variance trade-off | Practical impact in 400-step STS2 runs |
+| --- | --- | --- | --- |
+| **Pure Monte Carlo (MC)** *(F1–F4 `learning.py`)* | $G_t - V(s_t) = \sum_{l=0}^{T-t-1} \delta_{t+l}$ *(for $\gamma=1$)* | Zero bias (trusts only real outcome), **highest variance** | An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3's sparse-horizon erosion). |
+| **1-Step TD** | $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ | **Lowest variance**, high bias if Critic is wrong | Pinpoints the exact turn a mistake happened, but fails badly whenever $V(s)$ is noisy. |
+| **GAE ($\gamma, \lambda$)** | $\hat{A}_t = \sum_{l=0}^{T-t-1} (\gamma\lambda)^l \delta_{t+l}$ | Smooth **bias–variance dial** controlled by $\lambda \in [0, 1]$ | Credits the next ~12–20 steps heavily (a full fight or nearby floors) while letting $V(s_{t+k})$ carry long-horizon value smoothly. |
+
+Computing GAE backward from the end of a trajectory is a one-line recurrence:
+
+```python
+# Backward pass from t = T - 1 down to 0
+gae = 0.0
+for t in reversed(range(T)):
+    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
+    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
+    advantages[t] = gae
+```
+
+- **$\gamma$ (discount factor, e.g. `0.996`)** sets the **horizon radius** ($\approx \frac{1}{1-\gamma} = 250$ steps): far enough to connect Act 1/2 deckbuilding to Act 3 outcomes without slamming 400-step-away noise at 100% weight onto floor 1.
+- **$\lambda$ (GAE smoothing, e.g. `0.95`)** interpolates between 1-step TD ($\lambda = 0$) and Monte Carlo ($\lambda = 1$). With $\gamma = 0.996, \lambda = 0.95$, each future step decays by $\gamma\lambda \approx 0.946$ (half-life ~12–13 decisions).
+- **Why Critic warmup comes first (F5 lesson)**: because $\delta_t$ uses $V(s)$ as the step-by-step referee, enabling GAE on a freshly initialized Critic (`explained_variance ≤ 0`) injects garbage signals into the policy. Running 1–2 rounds of Critic-only warmup until `explained_variance` turns clearly positive turns GAE into a sharp turn-by-turn win-rate radar.
 
 ## Terminal-reward Transformer v1
 
