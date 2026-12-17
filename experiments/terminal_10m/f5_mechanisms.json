@@ -1,0 +1,553 @@
+{
+  "checkpoints": {
+    "0": "a521d60823a5c2abbf78f6525ff2d6e8955c89d511498a0dc8ff09a60f28df90",
+    "580": "133900268199cdb5ba123ea040662b41fb4723842a06b3606db6c7f0378ecbc7"
+  },
+  "groups": {
+    "Exhaust": {
+      "0": {
+        "raw": {
+          "observed": -2.245889362859956e-05,
+          "expected": -0.013589291285384822,
+          "excess": 0.013566832391756222,
+          "p": 0.0805
+        },
+        "latent": {
+          "observed": 0.3893528894845512,
+          "expected": -0.00932060831826031,
+          "excess": 0.3986734978028115,
+          "p": 0.0001
+        },
+        "residual": {
+          "observed": -0.004115232822200394,
+          "expected": -0.014449734922893077,
+          "excess": 0.010334502100692682,
+          "p": 0.2178
+        },
+        "response": {
+          "observed": -0.03917430174553486,
+          "expected": 0.005540115520652308,
+          "excess": -0.04471441726618716,
+          "p": 0.9946
+        }
+      },
+      "580": {
+        "raw": {
+          "observed": -2.3553160553868638e-05,
+          "expected": -0.013650443055035634,
+          "excess": 0.013626889894481766,
+          "p": 0.0791
+        },
+        "latent": {
+          "observed": 0.46096147251076314,
+          "expected": -0.004279852511154817,
+          "excess": 0.46524132502191795,
+          "p": 0.0001
+        },
+        "residual": {
+          "observed": -0.002923466847532212,
+          "expected": -0.015977342782953236,
+          "excess": 0.013053875935421023,
+          "p": 0.1909
+        },
+        "response": {
+          "observed": -0.08210779554509248,
+          "expected": -0.008412113907267304,
+          "excess": -0.07369568163782518,
+          "p": 0.9934
+        }
+      },
+      "profile": {
+        "observed": 0.14389807599833487,
+        "expected": 0.008275387230822927,
+        "excess": 0.13562268876751193,
+        "p": 0.0028
+      },
+      "relic": {
+        "name": "CharonsAshes",
+        "observed": 0.06157388888888889,
+        "expected": 0.04977711773955173,
+        "excess": 0.011796771149337165,
+        "p": 0.4547,
+        "scores": {
+          "Brand": -0.1762,
+          "BurningPact": -0.1998,
+          "Cinder": 2.3596,
+          "FiendFire": -0.072,
+          "Havoc": -0.2661,
+          "SecondWind": 0.3676,
+          "Stoke": -1.194,
+          "Thrash": 0.073,
+          "TrueGrit": -0.338
+        }
+      },
+      "sources": [
+        "Brand",
+        "BurningPact",
+        "Cinder",
+        "FiendFire",
+        "Havoc",
+        "SecondWind",
+        "Stoke",
+        "Thrash",
+        "TrueGrit"
+      ],
+      "targets": [
+        "AshenStrike",
+        "DarkEmbrace",
+        "DrumOfBattle",
+        "EvilEye",
+        "FeelNoPain",
+        "HowlFromBeyond",
+        "PactsEnd"
+      ],
+      "contexts": [
+        -0.10662,
+        -0.04907,
+        -0.11156,
+        -0.07267,
+        -0.06946,
+        -0.09719,
+        -0.06844,
+        -0.01456
+      ]
+    },
+    "Strength": {
+      "0": {
+        "raw": {
+          "observed": -0.012561577024587867,
+          "expected": -0.011758006734226193,
+          "excess": -0.0008035702903616739,
+          "p": 0.5136
+        },
+        "latent": {
+          "observed": -0.04103487309347929,
+          "expected": -0.012066078748249236,
+          "excess": -0.02896879434523006,
+          "p": 0.8802
+        },
+        "residual": {
+          "observed": -0.020701377884183268,
+          "expected": -0.011088022889333277,
+          "excess": -0.009613354994849992,
+          "p": 0.6852
+        },
+        "response": {
+          "observed": -0.009436833086468676,
+          "expected": -0.007934141694114098,
+          "excess": -0.001502691392354578,
+          "p": 0.5377
+        }
+      },
+      "580": {
+        "raw": {
+          "observed": -0.012651834443419583,
+          "expected": -0.011818750278635702,
+          "excess": -0.0008330841647838805,
+          "p": 0.514
+        },
+        "latent": {
+          "observed": 0.019897221120309304,
+          "expected": -0.014204798807183297,
+          "excess": 0.0341020199274926,
+          "p": 0.1289
+        },
+        "residual": {
+          "observed": -0.02659661987090849,
+          "expected": -0.018381258100686776,
+          "excess": -0.008215361770221714,
+          "p": 0.7048
+        },
+        "response": {
+          "observed": -0.011861168602787343,
+          "expected": -0.025807997549769847,
+          "excess": 0.013946828946982504,
+          "p": 0.2752
+        }
+      },
+      "profile": {
+        "observed": -0.014971017682731846,
+        "expected": -0.010783247305952894,
+        "excess": -0.004187770376778952,
+        "p": 0.5335
+      },
+      "relic": {
+        "name": "Brimstone",
+        "observed": -0.34725599999999995,
+        "expected": -0.31911004900490053,
+        "excess": -0.028145950995099422,
+        "p": 0.5633,
+        "scores": {
+          "Conflagration": -0.3913,
+          "Dismantle": -0.7781,
+          "ExpectAFight": 0.6985,
+          "FiendFire": -0.5848,
+          "Spite": -1.0253,
+          "SwordBoomerang": -1.5093,
+          "TearAsunder": 0.8249,
+          "Thrash": -0.522,
+          "TwinStrike": -0.1311,
+          "Whirlwind": -0.0541
+        }
+      },
+      "sources": [
+        "Brand",
+        "DemonForm",
+        "Dominate",
+        "FightMe",
+        "Inflame",
+        "Rupture",
+        "SetupStrike"
+      ],
+      "targets": [
+        "Conflagration",
+        "Dismantle",
+        "ExpectAFight",
+        "FiendFire",
+        "Spite",
+        "SwordBoomerang",
+        "TearAsunder",
+        "Thrash",
+        "TwinStrike",
+        "Whirlwind"
+      ],
+      "contexts": [
+        -0.04661,
+        0.06558,
+        0.05026,
+        0.03055,
+        0.03056,
+        -0.04604,
+        -0.0225,
+        0.04978
+      ]
+    },
+    "Block": {
+      "0": {
+        "raw": {
+          "observed": -0.01916520507703789,
+          "expected": -0.014877033010044845,
+          "excess": -0.004288172066993046,
+          "p": 0.731
+        },
+        "latent": {
+          "observed": 0.12596162448186424,
+          "expected": 0.12453439537485328,
+          "excess": 0.0014272291070109577,
+          "p": 0.4232
+        },
+        "residual": {
+          "observed": -0.013365158779001053,
+          "expected": -0.013216600291054953,
+          "excess": -0.00014855848794610022,
+          "p": 0.4134
+        },
+        "response": {
+          "observed": 0.0036581718991709547,
+          "expected": -0.015420624745416429,
+          "excess": 0.019078796644587386,
+          "p": 0.0475
+        }
+      },
+      "580": {
+        "raw": {
+          "observed": -0.018703110092379623,
+          "expected": -0.014800762525745813,
+          "excess": -0.0039023475666338098,
+          "p": 0.7086
+        },
+        "latent": {
+          "observed": 0.3687902405659226,
+          "expected": 0.16825768379947276,
+          "excess": 0.20053255676644982,
+          "p": 0.0375
+        },
+        "residual": {
+          "observed": -0.0026308655642952867,
+          "expected": -0.013665655358802735,
+          "excess": 0.011034789794507447,
+          "p": 0.1599
+        },
+        "response": {
+          "observed": -0.09068672103264093,
+          "expected": -0.02951020619733953,
+          "excess": -0.0611765148353014,
+          "p": 0.987
+        }
+      },
+      "profile": {
+        "observed": 0.07363927292964957,
+        "expected": 0.05436278974033043,
+        "excess": 0.01927648318931914,
+        "p": 0.2695
+      },
+      "relic": {
+        "name": "ParryingShield",
+        "observed": -0.126615,
+        "expected": -0.12393960119449446,
+        "excess": -0.0026753988055055467,
+        "p": 0.5055,
+        "scores": {
+          "Armaments": -0.3618,
+          "BloodWall": -0.4307,
+          "Colossus": 0.2143,
+          "CrimsonMantle": -0.9266,
+          "EvilEye": -0.8362,
+          "ExpectAFight": -0.2481,
+          "FeelNoPain": 0.0446,
+          "FlameBarrier": 0.1004,
+          "Impervious": -0.5483,
+          "IronWave": -0.4586,
+          "Rage": 1.16,
+          "SecondWind": 0.0097,
+          "ShrugItOff": -0.303,
+          "StoneArmor": 0.5769,
+          "Taunt": 0.4942,
+          "TrueGrit": -0.5127
+        }
+      },
+      "sources": [
+        "Armaments",
+        "BloodWall",
+        "Colossus",
+        "CrimsonMantle",
+        "EvilEye",
+        "ExpectAFight",
+        "FeelNoPain",
+        "FlameBarrier",
+        "Impervious",
+        "IronWave",
+        "Rage",
+        "SecondWind",
+        "ShrugItOff",
+        "StoneArmor",
+        "Taunt",
+        "TrueGrit"
+      ],
+      "targets": [
+        "Barricade",
+        "BodySlam",
+        "Juggernaut",
+        "Unmovable"
+      ],
+      "contexts": [
+        -0.03311,
+        -0.0759,
+        -0.06863,
+        -0.04222,
+        -0.06911,
+        -0.09152,
+        -0.03748,
+        -0.07144
+      ]
+    },
+    "HP loss": {
+      "0": {
+        "raw": {
+          "observed": -0.03182415293069714,
+          "expected": -0.01539705606143516,
+          "excess": -0.016427096869261977,
+          "p": 0.8919
+        },
+        "latent": {
+          "observed": -0.07974490443099974,
+          "expected": -0.021807389047713704,
+          "excess": -0.05793751538328604,
+          "p": 0.9246
+        },
+        "residual": {
+          "observed": -0.056799793162407276,
+          "expected": -0.020959603351203414,
+          "excess": -0.03584018981120386,
+          "p": 0.9927
+        },
+        "response": {
+          "observed": -0.009968608820432143,
+          "expected": 0.010826582512262985,
+          "excess": -0.020795191332695126,
+          "p": 0.8152
+        }
+      },
+      "580": {
+        "raw": {
+          "observed": -0.031866702976904755,
+          "expected": -0.015444194491289892,
+          "excess": -0.016422508485614863,
+          "p": 0.8924
+        },
+        "latent": {
+          "observed": -0.062193019171262534,
+          "expected": -0.034048346388108,
+          "excess": -0.028144672783154537,
+          "p": 0.6373
+        },
+        "residual": {
+          "observed": -0.05103059631877859,
+          "expected": -0.009489678668902844,
+          "excess": -0.04154091764987575,
+          "p": 0.9696
+        },
+        "response": {
+          "observed": -0.010973049160648044,
+          "expected": 0.01152795216178132,
+          "excess": -0.022501001322429364,
+          "p": 0.7561
+        }
+      },
+      "profile": {
+        "observed": -0.014148221727597587,
+        "expected": 0.005170179488249912,
+        "excess": -0.0193184012158475,
+        "p": 0.6047
+      },
+      "relic": {
+        "name": "SelfFormingClay",
+        "observed": 0.146564375,
+        "expected": 0.005005182330733066,
+        "excess": 0.14155919266926692,
+        "p": 0.1066,
+        "scores": {
+          "BloodWall": 0.1145,
+          "Bloodletting": -0.1378,
+          "Brand": 0.0025,
+          "Breakthrough": 0.1384,
+          "CrimsonMantle": 0.3746,
+          "Hemokinesis": 0.2024,
+          "Inferno": 0.1132,
+          "Offering": 0.3647
+        }
+      },
+      "sources": [
+        "BloodWall",
+        "Bloodletting",
+        "Brand",
+        "Breakthrough",
+        "CrimsonMantle",
+        "Hemokinesis",
+        "Inferno",
+        "Offering"
+      ],
+      "targets": [
+        "Rupture",
+        "Spite",
+        "TearAsunder"
+      ],
+      "contexts": [
+        -0.01619,
+        -0.00304,
+        -0.01904,
+        -0.01568,
+        -0.00204,
+        -0.03339,
+        -0.08185,
+        -0.00878
+      ]
+    },
+    "Energy": {
+      "0": {
+        "raw": {
+          "observed": -0.0004623649614754488,
+          "expected": 0.002880494104497288,
+          "excess": -0.003342859065972737,
+          "p": 0.6171
+        },
+        "latent": {
+          "observed": 0.08088701238182007,
+          "expected": 0.05591580410139356,
+          "excess": 0.02497120828042651,
+          "p": 0.2954
+        },
+        "residual": {
+          "observed": -0.004278109382587043,
+          "expected": -0.0032184554922084353,
+          "excess": -0.001059653890378608,
+          "p": 0.4826
+        },
+        "response": {
+          "observed": -0.010111030980438572,
+          "expected": 0.012568539558312558,
+          "excess": -0.02267957053875113,
+          "p": 0.8049
+        }
+      },
+      "580": {
+        "raw": {
+          "observed": 0.00012854239547709944,
+          "expected": 0.00329638779565482,
+          "excess": -0.0031678454001777203,
+          "p": 0.6098
+        },
+        "latent": {
+          "observed": 0.12826303196119263,
+          "expected": 0.07946761275852762,
+          "excess": 0.048795419202665,
+          "p": 0.2865
+        },
+        "residual": {
+          "observed": -0.006150848830574025,
+          "expected": -0.0024548007508404445,
+          "excess": -0.0036960480797335804,
+          "p": 0.5617
+        },
+        "response": {
+          "observed": -0.03948330489756815,
+          "expected": -0.009515368698003332,
+          "excess": -0.029967936199564817,
+          "p": 0.7751
+        }
+      },
+      "profile": {
+        "observed": -0.0036370860547996235,
+        "expected": 0.012630391249382446,
+        "excess": -0.01626747730418207,
+        "p": 0.7844
+      },
+      "relic": {
+        "name": "IceCream",
+        "observed": -0.03482166666666667,
+        "expected": -0.03482166666666666,
+        "excess": -6.938893903907228e-18,
+        "p": 0.9151,
+        "scores": {
+          "Barricade": 0.2475,
+          "Bludgeon": 0.1714,
+          "Cascade": -0.3097,
+          "DemonForm": -0.1282,
+          "ExpectAFight": -0.7506,
+          "HowlFromBeyond": 0.3712,
+          "Mangle": -0.9963,
+          "Stomp": 0.9505,
+          "Whirlwind": 0.1307
+        }
+      },
+      "sources": [
+        "Bloodletting",
+        "DrumOfBattle",
+        "ForgottenRitual",
+        "Offering",
+        "Pyre"
+      ],
+      "targets": [
+        "Barricade",
+        "Bludgeon",
+        "Cascade",
+        "DemonForm",
+        "ExpectAFight",
+        "HowlFromBeyond",
+        "Mangle",
+        "Stomp",
+        "Whirlwind"
+      ],
+      "contexts": [
+        -0.05665,
+        -0.05146,
+        -0.04001,
+        -0.02591,
+        -0.02631,
+        -0.04219,
+        -0.00018,
+        0.00296
+      ]
+    }
+  }
+}

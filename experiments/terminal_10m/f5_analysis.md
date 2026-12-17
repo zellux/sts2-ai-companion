@@ -198,3 +198,44 @@ To rebuild locally with the release bridge and retained F5 checkpoints, run the 
 ```sh
 PYTHONPATH=python OPENBLAS_NUM_THREADS=1 .venv/bin/python -m sts2_rl.terminal_10m.representation_probe
 ```
+
+### Do mechanic clusters predict deck choices?
+
+[Local interactive comparison](../../target/f5_atlas/mechanisms.html) · [Group estimates and membership](f5_mechanisms.json) · [Fixed-offer checks](f5_mechanism_pairs.json)
+
+**Finding.** At tier 580, Exhaust cards had the clearest within-group similarity. Most of the excess tracked how the model scored the cards. We found no convincing group-wide tendency to take complementary cards. Several individual pairs deserve follow-up.
+
+We assigned overlapping source and payoff roles from the local sts2-core card and power implementations. Exhaust sources exhaust other cards. Strength payoffs include multi-hit attacks and explicit scaling. Block covers generation and conversion, HP loss covers self-damage and triggers, and energy generators are paired with three-cost and X-cost cards. These are analyst hypotheses used only for evaluation. Existing model inputs include card type, cost, identity and engineered features.
+
+[The probe](../../python/sts2_rl/terminal_10m/mechanism_probe.py) constructs eight Act 1 states per checkpoint. For each it adds one of 80 cards and scores all 80 possible reward cards in rotating three-card offers against skip. For the behavioral measure, exclude the diagonal, subtract row and then column means ignoring missing cells, and compare source-to-payoff cells with matched random pairs. For similarity, average final normalized reward-action tokens over decks and states, center across cards and compute mean cosine for distinct group members. The residual analysis first removes the linear regression of each token coordinate on the centered mean policy logit. This diagnostic may remove genuine decision information.
+
+| Mechanic | ID cosine excess | Final cosine excess | After regression | Paired choice excess |
+|---|---:|---:|---:|---:|
+| Exhaust | +0.014 | +0.465 | +0.013 | −0.074 |
+| Strength | −0.001 | +0.034 | −0.008 | +0.014 |
+| Block | −0.004 | +0.201 | +0.011 | −0.061 |
+| HP loss | −0.016 | −0.028 | −0.042 | −0.023 |
+| Energy | −0.003 | +0.049 | −0.004 | −0.030 |
+
+Differences are relative to 9,999 permutations within exact type and cost strata, with X separate. Singleton strata cannot move. One-sided p values test positive excess. Across 25 focal tier-580 checks (five groups by ID, final, residual, paired choice and one related relic), a conservative threshold is 0.002. Exhaust final cosine clears it (p = 0.0001), but the residual does not (p = 0.1909). The inherited F5 checkpoint already had +0.399 Exhaust excess. Block final cosine has nominal p = 0.0375. Additional exploratory relic response profile similarity was strongest for Exhaust (+0.136, unadjusted p = 0.0028). None of the five related relics showed a clear group-level preference, including CharonsAshes (p = 0.4547) despite the earlier individual Cinder observation.
+
+#### Replication with fixed offers
+
+[Six selected pairs](../../python/sts2_rl/terminal_10m/mechanism_pairs.py) were probed in 32 further constructed contexts per pair. Each direct effect holds the reward offer fixed and substitutes the source for all alternative cards of its type and cost, averaging over alternatives. Specificity subtracts the mean direct effect for other candidate cards of the target's type and cost, keeping the two distractors fixed. The broad screen instead permuted both endpoints and centered the entire choice matrix, so signs can differ. Scores are changes in log odds against skipping.
+
+| Deck addition → candidate | Direct | Specificity | Positive specificity / 32 |
+|---|---:|---:|---:|
+| Inflame → TwinStrike | −0.020 | +0.294 | 27 |
+| Inflame → Conflagration | +0.014 | +0.173 | 20 |
+| Offering → Rupture | +0.098 | +0.112 | 23 |
+| BurningPact → DarkEmbrace | −0.067 | +0.011 | 19 |
+| FiendFire → FeelNoPain | +0.133 | +0.010 | 18 |
+| Impervious → BodySlam | +0.037 | +0.056 | 28 |
+
+Inflame favored TwinStrike relative to other one-cost attacks, while the direct effect was near zero. FiendFire raised FeelNoPain versus skip in all 32 checks but showed little specificity. Impervious → BodySlam was already positive in 29 of 32 contexts at initialization. Pair selection was exploratory. No games were played to measure causal returns. Rebuild the preceding atlas first, then run the following from the repository root.
+
+```sh
+export PYTHONPATH=python OPENBLAS_NUM_THREADS=1
+.venv/bin/python -m sts2_rl.terminal_10m.mechanism_pairs
+.venv/bin/python -m sts2_rl.terminal_10m.mechanism_probe
+```
