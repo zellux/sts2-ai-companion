@@ -11,11 +11,12 @@ use sts2_core::{
     Action, Character, Combat, CombatConfig, Status,
     combat::{BeltPotion, CardId, CombatState, CreatureId, DeckCard, Decision, DecisionRequest, PromptSource},
     content::{
+        afflictions::AfflictionKind,
         ancients::AncientOption,
         cards::{CardKeyword, CardKind, PreviewMode, Var},
         encounters::Encounter,
         potions::PotionKind,
-        powers::PowerKind,
+        powers::{PowerData, PowerKind},
         relics::{OwnedRelic, RelicKind},
     },
     run::{
@@ -349,6 +350,7 @@ fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
         "is_x_cost": card.energy_cost.costs_x,
         "upgraded": card.upgrade_level,
         "gains_block": card.gains_block(),
+        "bound": card.affliction.is_some_and(|a| a.kind == AfflictionKind::Bound),
         "keywords": keywords_json(s, id),
         "preview": preview_summary(s, id, None),
     })
@@ -409,6 +411,16 @@ fn observe_combat(
                 vec![]
             };
             v["intents"] = json!(intents);
+            // Preserve the old power amount. The visible counter is instance data.
+            for power in s.creature(id).powers.iter() {
+                if power.kind == PowerKind::WitheringPresence {
+                    if let PowerData::WitheringPresence(data) = s.power_data(power.id) {
+                        if data.target == Some(s.player.creature) {
+                            v["wither_cards_left"] = json!(data.cards_left);
+                        }
+                    }
+                }
+            }
             v
         })
         .collect();
@@ -676,6 +688,8 @@ fn run_card_json(rc: RunCard) -> Value {
     json!({
         "id": rc.id,
         "kind": kind_str,
+        // Distinct from the combat field so old macro policies keep their inputs.
+        "base_gains_block": kind_opt.is_some_and(|k| k.gains_block()),
         "upgraded": rc.upgrade_level,
         "upgradable": rc.is_upgradable(),
         "card_type": card_type,
