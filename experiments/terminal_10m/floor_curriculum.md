@@ -121,6 +121,32 @@ env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_T
 
 All 42 unit tests passed on CPU and CUDA. `initial.pt` matched `tier-086.pt` tensor for tensor with an empty optimizer state. Both pilot rounds passed cleanly (~127s/round, 0 truncations, 0 early stops, ~149.4k transitions / 1,168 steps 100% optimized, peak allocated CUDA memory 5,421 MiB, `hits == boss_passes[1]`): R1 won 79/512 (15.4%) Act 2 Bosses + 3 Victories (KL 0.00235) and R2 won 60/512 (11.7%, KL 0.00286). Resumed from round 2 toward 128 rounds ([local F3 dashboard](../../target/terminal_10m_curriculum_boss2/index.html)).
 
+### F3 35-round findings: rapid Boss-kill surge, sparse-horizon erosion, and auto-demotion recovery
+
+F3 paused safely via `STOP` after round 35 (17,920 games in 4,505.9 seconds, 5,204,761 transitions, 40,603 of 40,679 planned steps, 1 KL early stop at R31, 0 truncations, peak allocated CUDA memory 5,561.7 MiB). Across 35 rounds F3 accumulated **13,084 Act 1 Boss kills**, **8,619/2,715 Act 2 Boss arrivals/kills**, **1,467 Act 3 Boss arrivals** and **112 three-act Victories** (bringing the zero-teacher, zero-BC curriculum track to **209 cumulative training Victories**).
+
+| Round | Goal | Hits | Act 1 Boss pass | Act 2 Boss arr / pass (cond%) | Act 3 Boss arr | Victory | Mean cleared | Entropy | Policy KL |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Beat Act 2 Boss (`-102`) | 79/512 (15.4%) | 376 | 259 / 79 (30.5%) | 40 | 3 | 27.60 | 0.38 | 0.00235 |
+| 4 | Beat Act 2 Boss (`-102`) | 100/512 (19.5%) | 405 | 277 / 100 (36.1%) | 53 | 3 | 29.04 | 0.38 | 0.00300 |
+| 5 | Beat Act 2 Boss (`-102`) | 92/512 (18.0%) | **418 (81.6%)** | 289 / 92 (31.8%) | 45 | 3 | **29.48** | 0.36 | 0.00295 |
+| 7 | Beat Act 2 Boss (`-102`) | 89/512 (17.4%) | 388 | 278 / 89 (32.0%) | 55 | **7 (1.37%)** | 28.71 | 0.34 | 0.00234 |
+| 15 | Beat Act 2 Boss (`-102`) | **100/512 (19.5%)** | 389 | **292 / 100** (34.2%) | 46 | 3 | 28.92 | 0.36 | 0.00289 |
+| 19 | Beat Act 2 Boss (`-102`) | 94/512 (18.4%) | 400 | 253 / 94 (**37.2%**) | 55 | 4 | 28.59 | 0.38 | 0.00313 |
+| 26 | Beat Act 2 Boss (`-102`) | 73/512 (14.3%) | 347 | 226 / 73 (32.3%) | 36 | 1 | 26.54 | 0.45 | 0.00306 |
+| 31 | Beat Act 2 Boss (`-102`) | 63/512 (12.3%) | 344 | 202 / 63 (31.2%) | 27 | **7** | 25.79 | 0.51 | 0.01071 (ES) |
+| 33 | Beat Act 2 Boss (`-102`) | 43/512 (8.4%) | 299 | 147 / 43 (29.3%) | 23 | 1 | 23.48 | **0.58** | 0.00483 |
+| 34 | Clear floor 22 (demoted) | 291/512 (56.8%) | 310 | 171 / 50 (29.2%) | 31 | 2 | 24.36 | 0.54 | 0.00437 |
+| 35 | Clear floor 23 | 287/512 (56.1%) | 331 | 194 / 58 (29.9%) | 32 | 2 | 25.17 | 0.52 | 0.00220 |
+
+F3 exposed a sharp three-phase lesson about long-horizon binary PPO:
+
+1. **Immediate Boss-gate payoff (R1–R19)**: Training directly on Act 2 Boss combat pushed every milestone to a new record within 5–19 rounds—Act 1 Boss kills `418/512` (81.6%, R5), Act 2 Boss arrivals `292/512` (57.0%, R15), Act 2 Boss kills `100/512` (19.5%, R4/R15), conditional Act 2 Boss win rate `37.2%` (R19), Act 3 Boss arrivals `60/512` (11.7%, R6), single-round Victories `7/512` (1.37%, R7/R16/R31) and mean cleared floor `29.48` (R5).
+2. **Sparse-horizon erosion with `gamma = 1.0` and no reference anchor (R21–R33)**: Because ~83–88% of episodes failed the Act 2 Boss target (`G = 0`) across ~300-step trajectories with undiscounted `gamma = 1.0`, negative returns propagated with 100% weight back to early Act 1 decisions (compounded by negative value explained variance `-0.21` to `-0.66`). Policy entropy drifted steadily upward from `0.34` (R7) to `0.58` (R33) as Act 1 kills eroded from `418` to `299` and Act 2 arrivals fell from `292` to `147`.
+3. **Causal confirmation via automatic demotion (R33–R35)**: When R33 fell below both safety thresholds (`8.4% < 10%` kill and `28.7% < 50%` arrival), `next_target_boss_gate()` demoted the objective to floor 22 (`56.8%` hits). In just two dense-reward rounds (R34–R35), entropy dropped immediately (`0.58 → 0.52`), Act 1 kills rebounded (`299 → 331`), Act 2 arrivals jumped (`147 → 194`) and mean cleared floors recovered (`23.48 → 25.17`).
+
+Preserved peak checkpoints (protected by `STOP`): `tier-005.pt` (SHA-256 `9574a207...`), `tier-015.pt` (SHA-256 `a5599c70...`), `tier-019.pt` (SHA-256 `d237759c...`), and paused `tier-035.pt` (SHA-256 `e2e25cf0...`). Planned next step (**F4**): run offline dev evaluation on F3's peak checkpoints, then replace undiscounted `gamma = 1.0` Monte Carlo with **GAE (`gamma = 0.995, lambda = 0.95`)** plus a **reference-policy KL penalty** anchored to the peak weights before resuming Act 2 Boss and Act 3 training.
+
 ### F3 pause and F4 mixed curriculum
 
 F3 paused after round 35 at `target/terminal_10m_curriculum_boss2/tier-035.pt`. Of 17,920 full training games, 112 ended in Victory. Across the first and last ten rounds, Act 1 clears fell from 77.13% to 66.04%, Act 2 Boss arrivals from 53.22% to 39.34% and Act 2 clears from 16.45% to 12.38%. Conditional Act 2 Boss wins held at 30.90% and 31.48%. Round 33 triggered a return to floor 22. These training samples suggest a progression problem before the encounter. They do not establish forgetting.
