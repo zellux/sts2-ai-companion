@@ -87,14 +87,19 @@ def main():
     ap.add_argument("--shards", type=int, default=56)
     ap.add_argument("--worlds", type=int, default=12)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--only", default="", help="comma-separated shard ids or ranges (e.g. 28-41) to run on this machine")
     ap.add_argument("--macro", type=Path, default=MACRO, help="macro ONNX package used as search prior and rollout policy")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cfg = asdict(MacroSearchConfig(worlds=args.worlds))
     (args.out / "config.json").write_text(json.dumps({**cfg, "n": args.n, "prefix": args.prefix, "macro": str(args.macro)}))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
+    only = set()
+    for part in filter(None, args.only.split(",")):
+        a, _, b = part.partition("-")
+        only.update(range(int(a), int(b or a) + 1))
     jobs = [(k, seeds[k::args.shards], cfg, args.out, str(args.macro)) for k in range(args.shards)
-            if not (args.out / f"shard_{k}.npz").exists()]
+            if not (args.out / f"shard_{k}.npz").exists() and (not only or k in only)]
     t0, nrec, nwin = time.time(), 0, 0
     with ProcessPoolExecutor(args.workers) as ex:
         for i, (a, b) in enumerate(ex.map(_worker, jobs)):
