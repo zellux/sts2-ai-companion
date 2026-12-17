@@ -20,7 +20,11 @@ from . import checkpoint
 from .curriculum import (
     CurriculumEnv,
     FIRST_FIGHT,
-    MIXED, MIX_GOALS, mixed_assignment,
+    MILESTONE_GOALS,
+    MILESTONE_NAMES,
+    MIXED, MIX_GOALS, MULTI_HEAD,
+    milestone_weights,
+    mixed_assignment,
     next_target,
     next_target_boss_gate,
     parse_target,
@@ -28,7 +32,13 @@ from .curriculum import (
 )
 from .curve import write
 from .env import TrainingSeeds
-from .learning import TrainingBatch, policy_episodes, update
+from .learning import (
+    MultiHeadTrainingBatch,
+    TrainingBatch,
+    policy_episodes,
+    update,
+    update_multihead,
+)
 from .model import RunTransformer
 from .observation import RunEncoder
 from .rollout_pool import ParallelCurriculumPool
@@ -50,15 +60,25 @@ def build_config(
     *,
     boss_gate: bool = False,
     mixed: bool = False,
+    multi_head: bool = False,
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
     size: int | None = None,
     batch_size: int | None = None,
+    epochs: int | None = None,
     seed_prefix: str | None = None,
     boss_arrive_promote: float | None = None,
     boss_pass_promote: float | None = None,
     boss_exit: float | None = None,
+    gamma: float = 0.996,
+    gae_lambda: float = 0.95,
+    victory_min_weight: float = 0.25,
+    critic_warmup_rounds: int = 2,
+    critic_warmup_lr: float = 1e-4,
+    critic_warmup_epochs: int = 1,
+    value_coef: float = 0.5,
+    vf_clip: float = 0.25,
 ) -> dict:
     cfg = dict(CONFIG)
     if first_offset is not None:
@@ -71,6 +91,10 @@ def build_config(
         if batch_size < 1:
             raise ValueError("batch_size must be positive")
         cfg["batch_size"] = batch_size
+    if epochs is not None:
+        if epochs < 1:
+            raise ValueError("epochs must be positive")
+        cfg["epochs"] = epochs
     if seed_prefix is not None:
         if not seed_prefix.strip():
             raise ValueError("seed_prefix must be non-empty")
@@ -90,9 +114,31 @@ def build_config(
     elif any(v is not None for v in (boss_arrive_promote, boss_pass_promote, boss_exit)):
         raise ValueError("boss threshold overrides require --boss-gate")
     if mixed:
-        if boss_gate or initial_target != FIRST_FIGHT or cfg["size"] < len(MIX_GOALS):
-            raise ValueError("mixed mode requires at least four games and no single target or gate")
+        if boss_gate or multi_head or initial_target != FIRST_FIGHT or cfg["size"] < len(MIX_GOALS):
+            raise ValueError("mixed mode requires at least four games and no single target, gate, or multi-head")
         cfg.update(arm="F4", mixed_goals=list(MIX_GOALS))
+    if multi_head:
+        if boss_gate or mixed or initial_target != FIRST_FIGHT:
+            raise ValueError("multi-head mode cannot be combined with single target, boss-gate, or mixed mode")
+        if not 0.0 < gamma <= 1.0 or not 0.0 <= gae_lambda <= 1.0:
+            raise ValueError("gamma must be in (0, 1] and gae_lambda in [0, 1]")
+        if not 0.0 <= victory_min_weight < 1.0:
+            raise ValueError("victory_min_weight must be in [0, 1)")
+        if critic_warmup_rounds < 0 or critic_warmup_lr <= 0 or critic_warmup_epochs < 1 or value_coef <= 0 or vf_clip < 0:
+            raise ValueError("invalid critic warmup, value_coef, or vf_clip settings")
+        cfg.update(
+            arm="F5",
+            multi_head_goals=list(MILESTONE_GOALS),
+            num_value_heads=len(MILESTONE_GOALS),
+            gamma=gamma,
+            gae_lambda=gae_lambda,
+            victory_min_weight=victory_min_weight,
+            critic_warmup_rounds=critic_warmup_rounds,
+            critic_warmup_lr=critic_warmup_lr,
+            critic_warmup_epochs=critic_warmup_epochs,
+            value_coef=value_coef,
+            vf_clip=vf_clip,
+        )
     if initial is not None:
         cfg["initial_path"] = str(initial)
         cfg["initial_sha256"] = hashlib.sha256(initial.read_bytes()).hexdigest()
@@ -107,15 +153,25 @@ def run(
     *,
     boss_gate: bool = False,
     mixed: bool = False,
+    multi_head: bool = False,
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
     size: int | None = None,
     batch_size: int | None = None,
+    epochs: int | None = None,
     seed_prefix: str | None = None,
     boss_arrive_promote: float | None = None,
     boss_pass_promote: float | None = None,
     boss_exit: float | None = None,
+    gamma: float = 0.996,
+    gae_lambda: float = 0.95,
+    victory_min_weight: float = 0.25,
+    critic_warmup_rounds: int = 2,
+    critic_warmup_lr: float = 1e-4,
+    critic_warmup_epochs: int = 1,
+    value_coef: float = 0.5,
+    vf_clip: float = 0.25,
     rollout_procs: int = 0,
     engines_per_proc: int = 16,
     bf16: bool = False,
@@ -123,13 +179,18 @@ def run(
     if rollout_procs < 0 or engines_per_proc < 1:
         raise ValueError("rollout_procs must be non-negative and engines_per_proc must be positive")
     cfg = build_config(
-        boss_gate=boss_gate, mixed=mixed, first_offset=first_offset, initial=initial,
-        initial_target=initial_target, size=size, batch_size=batch_size,
+        boss_gate=boss_gate, mixed=mixed, multi_head=multi_head, first_offset=first_offset, initial=initial,
+        initial_target=initial_target, size=size, batch_size=batch_size, epochs=epochs,
         seed_prefix=seed_prefix, boss_arrive_promote=boss_arrive_promote,
         boss_pass_promote=boss_pass_promote, boss_exit=boss_exit,
+        gamma=gamma, gae_lambda=gae_lambda, victory_min_weight=victory_min_weight,
+        critic_warmup_rounds=critic_warmup_rounds, critic_warmup_lr=critic_warmup_lr,
+        critic_warmup_epochs=critic_warmup_epochs, value_coef=value_coef, vf_clip=vf_clip,
     )
     if mixed:
         initial_target = MIXED
+    elif multi_head:
+        initial_target = MULTI_HEAD
     torch.set_num_threads(1)
     torch.manual_seed(cfg["init_seed"])
     split = (TrainingSeeds(prefix=cfg["seed_prefix"], unbounded=True)
@@ -141,7 +202,11 @@ def run(
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
     encoder = RunEncoder()
-    model = RunTransformer(encoder).to(device)
+    model = RunTransformer(
+        encoder,
+        num_value_heads=cfg.get("num_value_heads", 1),
+        value_logits=multi_head,
+    ).to(device)
     if initial is not None:
         checkpoint.load_weights(initial, model)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], fused=bf16)
@@ -186,7 +251,11 @@ def run(
             offset = first + (step - 1) * size
             target = state["target"]
             seeds = [split.at(offset + i) for i in range(size)]
-            goals = mixed_assignment(batches, size, cfg["init_seed"]) if mixed else [target] * size
+            goals = (
+                mixed_assignment(batches, size, cfg["init_seed"]) if mixed
+                else [MULTI_HEAD] * size if multi_head
+                else [target] * size
+            )
             assigned = dict(zip(seeds, goals, strict=True))
             publish(f"第 {step} 轮自然对局中")
             torch.cuda.reset_peak_memory_stats(device)
@@ -199,25 +268,62 @@ def run(
                 runs = policy_episodes(envs, encoder, seeds, model, device, bf16=bf16)
                 progress = [records[s] for s in seeds]
             summary = collection_summary(runs, perf_counter() - start)
-            prefixes = [training_prefix(r, p) for r, p in zip(runs, progress, strict=True)]
             rows = summary.pop("episodes")
-            for row, p, prefix in zip(rows, progress, prefixes, strict=True):
-                row.update(asdict(p), target=assigned[row["seed"]], prefix_steps=len(prefix.choices),
-                           goal_reward=int(p.hit is not None))
-            write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
-            data = TrainingBatch.build(prefixes, ppo=True)
-            del runs, prefixes
-            publish(f"第 {step} 轮更新中")
-            metrics = update(model, optimizer, data, device, batch_size=cfg["batch_size"],
-                             epochs=cfg["epochs"], ppo=True, entropy_coef=cfg["entropy_coef"],
-                             target_kl=cfg["target_kl"], bf16=bf16)
-            del data
+            if multi_head:
+                for row, p, run_ep in zip(rows, progress, runs, strict=True):
+                    row.update(
+                        asdict(p),
+                        target=MULTI_HEAD,
+                        prefix_steps=len(run_ep.choices),
+                        goal_reward=int(p.victory_floor is not None),
+                    )
+                write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
+                data = MultiHeadTrainingBatch.build(
+                    runs, progress,
+                    num_heads=cfg["num_value_heads"],
+                    gamma=cfg["gamma"],
+                    gae_lambda=cfg["gae_lambda"],
+                )
+                del runs
+                is_warmup = step <= cfg["critic_warmup_rounds"]
+                weights = milestone_weights(batches, cfg["victory_min_weight"])
+                publish(f"第 {step} 轮{'Critic预热中' if is_warmup else '更新中'}")
+                metrics = update_multihead(
+                    model, optimizer, data, device,
+                    head_weights=weights,
+                    batch_size=cfg["batch_size"],
+                    epochs=cfg["critic_warmup_epochs"] if is_warmup else cfg["epochs"],
+                    entropy_coef=cfg["entropy_coef"],
+                    value_coef=cfg["value_coef"],
+                    vf_clip=cfg["vf_clip"],
+                    target_kl=cfg["target_kl"],
+                    bf16=bf16,
+                    critic_only=is_warmup,
+                    critic_warmup_lr=cfg["critic_warmup_lr"],
+                )
+                del data
+            else:
+                prefixes = [training_prefix(r, p) for r, p in zip(runs, progress, strict=True)]
+                for row, p, prefix in zip(rows, progress, prefixes, strict=True):
+                    row.update(asdict(p), target=assigned[row["seed"]], prefix_steps=len(prefix.choices),
+                               goal_reward=int(p.hit is not None))
+                write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
+                data = TrainingBatch.build(prefixes, ppo=True)
+                del runs, prefixes
+                publish(f"第 {step} 轮更新中")
+                metrics = update(model, optimizer, data, device, batch_size=cfg["batch_size"],
+                                 epochs=cfg["epochs"], ppo=True, entropy_coef=cfg["entropy_coef"],
+                                 target_kl=cfg["target_kl"], bf16=bf16)
+                del data
             ceiling = min((p.victory_floor for p in progress if p.victory_floor is not None),
                           default=state["victory_floor"])
             if state["victory_floor"] is not None:
                 ceiling = min(state["victory_floor"], ceiling)
             extra = {}
-            if mixed:
+            if multi_head:
+                following = MULTI_HEAD
+                extra["value_heads"] = list(MILESTONE_NAMES)
+            elif mixed:
                 following = MIXED
                 extra["mix"] = [
                     dict(goal=g, count=goals.count(g),
@@ -241,8 +347,12 @@ def run(
             path = out / f"tier-{step:03d}.pt"
             checkpoint.save(path, model, optimizer, device, next_seed=offset + size, updates=step,
                             settings=dict(cfg, next_target=following, victory_floor=ceiling))
+            hits = (
+                sum(p.victory_floor is not None for p in progress) if multi_head
+                else sum(p.hit is not None for p in progress)
+            )
             batches.append(dict(round=step, first=offset, games=step * size, size=size,
-                                target=target, next_target=following, hits=sum(p.hit is not None for p in progress),
+                                target=target, next_target=following, hits=hits,
                                 first_wins=sum(p.first_win is not None for p in progress),
                                 median_reached=median_low(p.reached for p in progress),
                                 median_cleared=median_low(p.cleared for p in progress),
@@ -261,16 +371,28 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--multi-head", action="store_true",
+                        help="F5: 5-head BCE milestone critic with per-head GAE and full-game Victory training")
     parser.add_argument("--boss-gate", action="store_true")
     parser.add_argument("--initial", type=Path, default=None)
     parser.add_argument("--first-offset", type=int, default=None)
     parser.add_argument("--initial-target", type=parse_target, default=FIRST_FIGHT)
     parser.add_argument("--size", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=None)
+    parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--seed-prefix", type=str, default=None)
     parser.add_argument("--boss-arrive-promote", type=float, default=None)
     parser.add_argument("--boss-pass-promote", type=float, default=None)
     parser.add_argument("--boss-exit", type=float, default=None)
+    parser.add_argument("--gamma", type=float, default=0.996)
+    parser.add_argument("--gae-lambda", type=float, default=0.95)
+    parser.add_argument("--victory-min-weight", type=float, default=0.25)
+    parser.add_argument("--critic-warmup-rounds", type=int, default=2)
+    parser.add_argument("--critic-warmup-lr", type=float, default=1e-4)
+    parser.add_argument("--critic-warmup-epochs", type=int, default=1)
+    parser.add_argument("--value-coef", type=float, default=0.5)
+    parser.add_argument("--vf-clip", type=float, default=0.25,
+                        help="logit-space PPO value clipping radius during joint multi-head updates (0 disables)")
     parser.add_argument("--rollout-procs", type=int, default=0,
                         help="spawn N CPU rollout processes (0 uses single-process legacy loop)")
     parser.add_argument("--engines-per-proc", type=int, default=16,
@@ -283,11 +405,14 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.out, args.rounds, boss_gate=args.boss_gate, mixed=args.mixed, first_offset=args.first_offset,
-            initial=args.initial, initial_target=args.initial_target,
-            size=args.size, batch_size=args.batch_size, seed_prefix=args.seed_prefix,
+        run(args.out, args.rounds, boss_gate=args.boss_gate, mixed=args.mixed, multi_head=args.multi_head,
+            first_offset=args.first_offset, initial=args.initial, initial_target=args.initial_target,
+            size=args.size, batch_size=args.batch_size, epochs=args.epochs, seed_prefix=args.seed_prefix,
             boss_arrive_promote=args.boss_arrive_promote,
             boss_pass_promote=args.boss_pass_promote, boss_exit=args.boss_exit,
+            gamma=args.gamma, gae_lambda=args.gae_lambda, victory_min_weight=args.victory_min_weight,
+            critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
+            critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16)
 
 

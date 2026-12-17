@@ -196,16 +196,18 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
+const isF5 = cfg.arm === 'F5';
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 const el = id => document.getElementById(id);
-const label = t => t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关' : '通过第 ' + t + ' 层';
-const shortLabel = t => t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
+const label = t => t === -500 ? '5头全里程碑' : t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关(击败三幕Boss)' : '通过第 ' + t + ' 层';
+const shortLabel = t => t === -500 ? '5头F5' : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
 const pct = (a, b) => b ? (100 * a / b) : 0;
 const fmtPct = v => v.toFixed(1) + '%';
 const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
 
 function promoteRule(target) {
+  if (isF5) return {pct:null, text:'5头自然里程碑 + GAE'};
   if (mixed) return {pct:null, text:'混合目标'};
   if (target === -1) return { pct: null, text: '最终目标（三幕通关）' };
   if (target === -101 || target === -102) {
@@ -216,7 +218,45 @@ function promoteRule(target) {
   return { pct: p, text: p + '% 自动升级线' };
 }
 
-if (mixed) {
+if (isF5) {
+  document.title = el('title').textContent = 'F5 组 · 5头BCE Critic + GAE 实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  const panel = el('mixed-panel');
+  panel.hidden = false;
+  panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
+  panel.querySelector('p').textContent = '每局完整对局同时监督 5 个独立头（BCEWithLogitsLoss，不截断后半局）；每头独立 GAE + 独立标准化后按未达成里程碑加权聚合。';
+  panel.querySelector('thead tr').innerHTML = '<th>里程碑头</th><th>优势权重</th><th>有效监督步</th><th>BCE Loss</th><th>解释方差 EV</th><th>本轮达成率</th><th>近五轮均值</th>';
+  el('promote-legend').parentElement.hidden = true;
+  el('stage-badge').previousElementSibling.textContent = '1. 三幕通关率进度';
+  el('btn-shift').hidden = true;
+  for (const id of ['rates','floors']) {
+    const p = el(id).closest('article');
+    p.querySelector('h2').textContent = id === 'rates' ? '3. 三幕通关率与首战胜率' : '4. 楼层推进';
+    p.querySelectorAll('.legend .dash').forEach(line => line.parentElement.hidden = true);
+  }
+  const f5Goals = [-101, -202, -102, -203, -1];
+  const f5Outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2], r=>r.wins];
+  const latest = rows.at(-1);
+  if (latest && Array.isArray(latest.head_explained_variance)) {
+    f5Goals.forEach((g, i) => {
+      const tr = el('mix-rows').insertRow();
+      const rate = r => pct(f5Outcomes[i](r), r.size);
+      const w = (latest.head_weights || [])[i];
+      const steps = (latest.head_valid_steps || [])[i];
+      const vl = (latest.head_value_loss || [])[i];
+      const ev = (latest.head_explained_variance || [])[i];
+      for (const v of [
+        label(g),
+        w != null ? (100 * w).toFixed(1) + '%' : '-',
+        steps != null ? steps.toLocaleString() : '-',
+        vl != null ? vl.toFixed(4) : '-',
+        ev != null ? ev.toFixed(3) : '-',
+        fmtPct(rate(latest)),
+        fmtPct(avg(rows.slice(-5).map(rate))),
+      ]) tr.insertCell().textContent = v;
+    });
+  }
+} else if (mixed) {
   document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
   el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
   el('mixed-panel').hidden = false;

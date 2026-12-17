@@ -44,7 +44,24 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1:
         raise ValueError("unsupported checkpoint format")
-    model.load_state_dict(payload["model"])
+    weights = dict(payload["model"])
+    saved = weights["value_head.weight"].shape[0]
+    current = model.value_head.out_features
+    if saved == 1 and current > 1:
+        # Warm-start F5 from a single-head checkpoint: load shared backbone + policy head strictly
+        # and keep the freshly initialized multi-head critic untouched.
+        weights.pop("value_head.weight")
+        weights.pop("value_head.bias")
+        missing, unexpected = model.load_state_dict(weights, strict=False)
+        if set(missing) != {"value_head.weight", "value_head.bias"} or unexpected:
+            raise RuntimeError(f"unexpected warm-start state_dict diff: missing={missing}, unexpected={unexpected}")
+        return
+    if saved != current:
+        # Evaluation/policy-only consumers adopt the checkpoint's value heads.
+        old = model.value_head
+        model.value_head = torch.nn.Linear(old.in_features, saved, device=old.weight.device)
+        model.num_value_heads = saved
+    model.load_state_dict(weights)
 
 
 def load(
