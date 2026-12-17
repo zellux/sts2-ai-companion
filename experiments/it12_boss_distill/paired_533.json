@@ -1,0 +1,160 @@
+{
+  "checkpoint": "19202aa92cf1b9d65f870eaf9834909483f619d45b65a5d761ab8abd4bf48822",
+  "worlds": 4,
+  "device": "NVIDIA GeForce RTX 4090",
+  "overall": {
+    "games": 500,
+    "baseline": 88,
+    "search": 92,
+    "gained": 7,
+    "lost": 3,
+    "mcnemar_exact_two_sided": 0.34375
+  },
+  "final_boss": {
+    "games": 329,
+    "baseline": 88,
+    "search": 92,
+    "gained": 7,
+    "lost": 3,
+    "mcnemar_exact_two_sided": 0.34375
+  },
+  "by_boss": {
+    "AEONGLASS_BOSS": {
+      "games": 113,
+      "baseline": 54,
+      "search": 54,
+      "gained": 2,
+      "lost": 2,
+      "mcnemar_exact_two_sided": 1.0
+    },
+    "QUEEN_BOSS": {
+      "games": 113,
+      "baseline": 18,
+      "search": 20,
+      "gained": 3,
+      "lost": 1,
+      "mcnemar_exact_two_sided": 0.625
+    },
+    "TEST_SUBJECT_BOSS": {
+      "games": 103,
+      "baseline": 16,
+      "search": 18,
+      "gained": 2,
+      "lost": 0,
+      "mcnemar_exact_two_sided": 0.5
+    }
+  },
+  "panels": [
+    {
+      "games": 100,
+      "baseline": 15,
+      "search": 17,
+      "gained": 2,
+      "lost": 0,
+      "mcnemar_exact_two_sided": 0.5
+    },
+    {
+      "games": 400,
+      "baseline": 73,
+      "search": 75,
+      "gained": 5,
+      "lost": 3,
+      "mcnemar_exact_two_sided": 0.7265625
+    }
+  ],
+  "mean_cleared": {
+    "baseline": 41.156,
+    "search": 41.164
+  },
+  "seconds": {
+    "prefix": 164.6596913190151,
+    "baseline": 12.758986993008875,
+    "search": 92.58560335499351
+  },
+  "truncations": {
+    "baseline": [
+      "IT12PAIR105",
+      "IT12PAIR136",
+      "IT12PAIR165",
+      "IT12PAIR232",
+      "IT12PAIR250",
+      "IT12PAIR267",
+      "IT12PAIR278",
+      "IT12PAIR372",
+      "IT12PAIR406",
+      "IT12PAIR441",
+      "IT12PAIR463",
+      "IT12PAIR496"
+    ],
+    "search": [
+      "IT12PAIR105",
+      "IT12PAIR136",
+      "IT12PAIR165",
+      "IT12PAIR232",
+      "IT12PAIR250",
+      "IT12PAIR267",
+      "IT12PAIR278",
+      "IT12PAIR372",
+      "IT12PAIR406",
+      "IT12PAIR441",
+      "IT12PAIR463",
+      "IT12PAIR496"
+    ]
+  },
+  "decisions": 1111,
+  "invalid": 0,
+  "changes": 48,
+  "changed_games": 41,
+  "flipped": [
+    {
+      "seed": "IT12PAIR63",
+      "boss": "QUEEN_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR87",
+      "boss": "QUEEN_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR114",
+      "boss": "AEONGLASS_BOSS",
+      "gained": false
+    },
+    {
+      "seed": "IT12PAIR268",
+      "boss": "AEONGLASS_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR284",
+      "boss": "TEST_SUBJECT_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR291",
+      "boss": "QUEEN_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR310",
+      "boss": "AEONGLASS_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR323",
+      "boss": "TEST_SUBJECT_BOSS",
+      "gained": true
+    },
+    {
+      "seed": "IT12PAIR326",
+      "boss": "AEONGLASS_BOSS",
+      "gained": false
+    },
+    {
+      "seed": "IT12PAIR379",
+      "boss": "QUEEN_BOSS",
+      "gained": false
+    }
+  ]
+}

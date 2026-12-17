@@ -77,3 +77,5 @@ After the pilot commands above, run the following once in the same shell.
 ```bash
 $py -m sts2_rl.optim.it12_recheck "$w" "$d" "$d/recheck.json"
 ```
+
+See the [tier 533 paired full-run evaluation](paired_533.md) for the subsequent 500-map comparison of inference search against greedy F5.
