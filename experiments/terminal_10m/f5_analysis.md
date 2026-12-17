@@ -1,6 +1,6 @@
 # F5 training progress, failure distribution and compute options
 
-Research notes for the Ironclad A0 report, 17 December 2026. The last training round included here is 515. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
+Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
 **Main finding.** In rounds 506–515, 57.34% of games cleared at least 47 floors. The median was 47 and the mean was 39.25. Losses to the first two Bosses accounted for 69.5% of that gap. The final Boss was the most frequent loss, yet beating it typically added only one cleared floor. Track victories alongside floors when comparing policies.
 
@@ -40,14 +40,15 @@ More games reached the final fight while win rates among arrivals stayed near 25
 
 ### Development split
 
-Both checkpoints used the same 60 Stage 6 development maps, sampled actions, draws 1–3, 16 workers and a 2,500-step limit. No run truncated.
+All three checkpoints used the same 60 Stage 6 development maps, sampled actions, draws 1–3, 16 workers and a 2,500-step limit. No run truncated.
 
 | Checkpoint | Games | Act 1 clears | Act 2 clears | Final Boss arrivals | Victories | Win given arrival |
 |---|---:|---:|---:|---:|---:|---:|
 | 380 | 180 | 150 | 102 | 89 | 26 (14.44%) | 29.21% |
 | 460 | 180 | 158 | 113 | 104 | 31 (17.22%) | 29.81% |
+| 520 | 180 | 155 | 102 | 91 | 23 (12.78%) | 25.27% |
 
-Victory increased by 2.78 percentage points. The paired 95% bootstrap interval spans −3.33 to +8.89 points. For each map, divide the difference in win counts by three. Resample the 60 differences together by map with replacement 10,000 times using NumPy default_rng(42), then take the 2.5th and 97.5th percentiles of the means. Evidence for a victory gain remains inconclusive.
+From 380 to 460, victory increased by 2.78 percentage points. The paired 95% bootstrap interval spans −3.33 to +8.89 points. For each map, divide the difference in win counts by three. Resample the 60 differences together by map with replacement 10,000 times using NumPy default_rng(42), then take the 2.5th and 97.5th percentiles of the means. Evidence for a victory gain remains inconclusive.
 
 ## Does the policy prepare for a known Boss?
 
@@ -79,4 +80,16 @@ Overlapping collection with updates introduces stale policies. Record versions a
 
 ## Data provenance
 
-The local F5 directory under `target/terminal_10m_f5/` contains `state.json` (batches indexed by round), `runs-506.json` through `runs-515.json` and `dev-tier-{380,460}-{1,2,3}.json`. Training rates use summed counts over each window. The aggregate JSON stores floor counts by outcome, indexed by cleared floor, and development win counts aligned with the ordered seed list. The [ablation records](f5_boss_ablation.json) are separate. No blind test results enter this report.
+The local F5 directory under `target/terminal_10m_f5/` contains `state.json` (batches indexed by round), `runs-506.json` through `runs-515.json` and `dev-tier-{380,460,520}-{1,2,3}.json`. Training rates use summed counts over each window. The aggregate JSON stores floor counts by outcome, indexed by cleared floor, and development win counts aligned with the ordered seed list. The [ablation records](f5_boss_ablation.json) are separate. No blind test results enter this report.
+
+## Follow-up through round 522
+
+The two adjacent 40-round windows each contain 20,480 games. The shorter row isolates new games since the floor study. It overlaps rounds 516–520 of the second window. All runs finished without truncation.
+
+| Rounds | Mean cleared | Act 1 clear | Act 2 clear | Final Boss arrival | Win given arrival | Victories | KL stops | Planned steps completed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 441–480 | 39.24 | 90.88% | 62.95% | 56.32% | 26.62% | 3,070 (14.99%) | 23/40 | 68.7% |
+| 481–520 | 39.11 | 89.59% | 63.41% | 56.99% | 27.43% | 3,202 (15.63%) | 23/40 | 72.0% |
+| 516–522 | 39.34 | 90.26% | 64.23% | 57.73% | 28.18% | 583/3,584 (16.27%) | 5/7 | 73.7% |
+
+Training victories rose slightly despite fewer Act 1 clears and a lower mean floor. On the matched development panel, tier 520 won eight fewer games than tier 460. Final Boss arrivals fell from 104 to 91 and conditional wins fell from 29.81% to 25.27%. The paired change in overall victory was −4.44 percentage points (95% bootstrap interval −12.22 to +3.33 using the method above). The direction of generalization remains uncertain. Retain tier 460 as a comparator and expand both checkpoints to nine matched draws before selecting a replacement.
