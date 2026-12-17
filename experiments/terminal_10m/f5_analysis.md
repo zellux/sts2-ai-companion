@@ -129,3 +129,18 @@ For each round, take the mean of the last ten round-level cleared-floor means. M
 Act 2 Boss arrivals fell from 4,336 to 4,162 and conditional wins fell from 78.25% to 75.28%. Together these account for 260 fewer Act 2 clears. The final fight win rate among survivors increased. Victories fell from 95 at 555 to 49 at 556, the largest one-round drop since 301, then recovered to 82 at 561. The standard deviation of round win rates fell from 2.35 to 2.04 percentage points comparing rounds 522–541 with 542–561, while the corresponding floor standard deviation rose from 0.74 to 0.81.
 
 Keep the planned training configuration. Recheck Act 2 survival and rolling floors over the next 20 rounds. If both remain depressed, compare the retained 540 and 560 checkpoints on identical maps before attributing the drop to optimizer settings. The formal review remains at 750.
+
+### Hypothesis — late-game improvement followed by early survival recovery
+
+One possible explanation for the drawdown is a shift towards choices with a higher late-game payoff and greater early risk. F5 combines milestone advantages in the policy update. A shift in which skills improve first could emerge without an explicit schedule.
+
+| Sampled rounds (5,120 games each) | Act 1 clear | Act 2 clear | Final Boss arrivals | Win given arrival | Victories |
+|---|---:|---:|---:|---:|---:|
+| 532–541 | 91.05% | 65.64% | 3,036 | 30.01% | 911 (17.79%) |
+| 542–551 | 91.37% | 66.27% | 3,105 | 24.73% | 768 (15.00%) |
+| 552–561 | 89.67% | 61.19% | 2,818 | 27.68% | 780 (15.23%) |
+| 562–571 | 90.59% | 62.40% | 2,824 | 28.19% | 796 (15.55%) |
+
+The latest window recovered 62 Act 2 clears but only six additional final Boss arrivals. The 16 extra wins mainly reflect higher conditional success. Both early and late rates were higher at 532–541, so ordinary recovery from a dip remains plausible. Survivor selection can raise conditional wins without improving combat skill.
+
+At the 750 review, replay identical Boss entries across checkpoints to isolate combat play. Separately compare their pre-Boss policies on matched maps with a common frozen finisher. Count all maps in the latter comparison, including early losses. A sustained gain in full-run wins after early survival recovers would strengthen the hypothesis. Keep search off throughout.
