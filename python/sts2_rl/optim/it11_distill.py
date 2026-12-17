@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--override-w", type=float, default=3.0)
     ap.add_argument("--bs", type=int, default=256)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--phase-w", default="", help="per-screen CE weight, e.g. map=5,rest_site=3")
     ap.add_argument("--init", type=Path, default=INIT, help="student warm start and KL anchor checkpoint")
     args = ap.parse_args()
     torch.manual_seed(args.seed)
@@ -77,6 +78,11 @@ def main():
     is_val = np.array([r in val_runs for r in D["run"]])
     tr, va = np.where(~is_val)[0], np.where(is_val)[0]
     ovr = D["choice"] != D["pol"]
+    from .it11_search_data import PHASES
+    pw = np.ones(len(ovr), np.float32)
+    for kv in filter(None, args.phase_w.split(",")):  # e.g. map=5,rest_site=3: extra CE weight per screen type
+        k, _, v = kv.partition("=")
+        pw[D["phase"] == PHASES.index(k)] = float(v)
     print(f"decisions {len(D['pol'])} (net-controlled), overrides {ovr.mean():.3f}; train {len(tr)} val {len(va)}", flush=True)
 
     ck = torch.load(args.init, map_location="cpu", weights_only=False)
@@ -104,7 +110,7 @@ def main():
                 logp = F.log_softmax(lg, -1)
                 tp = F.softmax(tl, -1)
                 kl = (tp * (F.log_softmax(tl, -1) - logp)).masked_fill(~b["action_mask"], 0).sum(-1)
-                w = torch.where(o, torch.full_like(kl, args.override_w), torch.ones_like(kl))
+                w = torch.where(o, torch.full_like(kl, args.override_w), torch.ones_like(kl)) * torch.from_numpy(pw[ii])
                 ce = -logp.gather(1, y[:, None]).squeeze(1)
                 loss = (w * ce).mean() + args.beta * kl.mean()
                 if train:
