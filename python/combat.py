@@ -89,6 +89,10 @@ class Combat:
         """Restore the run saved in `slot` and return its observation."""
         return self._request(op="run_load", slot=str(slot))
 
+    def run_deck_probe(self, edits):
+        """Offline map intervention. Each id appends a base card or replaces the supplied index."""
+        return self._request(op="run_deck_probe", edits=edits)
+
     def run_reseed(self, seed):
         """On the map only: re-randomize everything hidden about the future (fair macro search).
 

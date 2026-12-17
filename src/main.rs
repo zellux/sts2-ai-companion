@@ -1234,6 +1234,28 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             state.run = Some(RunSession { run: run.clone(), snapshot_id: *sid, swap: *swap });
             observe_run(state.run.as_ref().unwrap())
         }
+        // Offline factorial evaluations only. Edit a map snapshot without rolling rewards
+        // or firing acquisition hooks. Validate the entire edit before changing the deck.
+        Some("run_deck_probe") => {
+            let sess = state.run.as_mut().ok_or("run_reset first")?;
+            let edits = req["edits"].as_array().ok_or("expected edits array")?;
+            let mut deck = sess.run.state().deck.clone();
+            for edit in edits {
+                let id = edit["id"].as_str().ok_or("expected card id")?;
+                let card = Character::Ironclad.card_pool().iter()
+                    .find(|c| c.id == id && !c.multiplayer_only && CardKind::from_id(c.id).is_some())
+                    .ok_or("unknown Ironclad card")?;
+                if let Some(index) = edit.get("index") {
+                    let i = index.as_u64().ok_or("expected deck index")? as usize;
+                    *deck.get_mut(i).ok_or("invalid deck index")? = RunCard::new(card.id);
+                } else {
+                    deck.push(RunCard::new(card.id));
+                }
+            }
+            sess.run.loadout_state().map_err(|_| "deck probe requires map")?.deck = deck;
+            sess.snapshot_id += 1;
+            observe_run(sess)
+        }
         Some("run_reseed") => {
             // Only on the map (between rooms); elsewhere the caller steps on and retries.
             let seed = req["seed"].as_u64().unwrap_or(1);
@@ -1431,7 +1453,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             }
             Ok(json!({"branches": snapshots}))
         }
-        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, runs_fork, runs_step, features_init, combat_features, search_init, or search_step".into()),
+        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_deck_probe, run_reseed, runs_fork, runs_step, features_init, combat_features, search_init, or search_step".into()),
     }
 }
 
