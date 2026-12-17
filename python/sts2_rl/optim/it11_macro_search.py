@@ -45,6 +45,7 @@ class MacroSearchConfig:
     margin: float = 0.005     # override the policy only if the paired mean gain exceeds this ...
     z: float = 1.5            # ... and z standard errors (paired over the shared worlds)
     batched: bool = True      # run all B x K rollouts in lockstep (one engine request + one ONNX call per step)
+    fast_features: bool = True  # batched only: combat inputs encoded in Rust (bit-identical), no JSON round trip
 
 
 class RunValue:
@@ -173,6 +174,15 @@ class MacroSearch:
         """All (candidate, world) rollouts of `_rollout` in lockstep; returns [(val, leaf)] in `jobs` order."""
         eng, cp, rmp, cfg = self.eng, self.cp, self.rmp, self.cfg
         n = len(jobs)
+        fast = cfg.fast_features
+        if fast and getattr(cp, "_rows_dtype", None) is None:
+            cp.attach_engine(eng)
+
+        def step(cmds):
+            if fast:
+                return eng.runs_step_fast(cmds, conserve_potions=cp.conserve_potions)
+            return eng.runs_step(cmds), b""
+
         eng.runs_fork("root", n)
         first = []
         for ci, w in jobs:
@@ -180,14 +190,14 @@ class MacroSearch:
             if root_is_map:
                 cmd["reseed"] = wseeds[w]
             first.append(cmd)
-        sts = eng.runs_step(first)
+        sts, buf = step(first)
         reseeded = [bool(x.get("reseed_ok", False)) for x in sts]
         ctx = [_BranchMacroState() for _ in range(n)]
         res: list = [None] * n
         steps = [0] * n
         active = list(range(n))
         while active:
-            cmb, mac = [], []
+            cmb, mac, fst = [], [], []
             for i in active:
                 st = sts[i]
                 if steps[i] >= 3000:
@@ -201,7 +211,9 @@ class MacroSearch:
                     res[i] = (cfg.floor_w * float(st.get("total_floor", 0)) / 55.0, None)
                     continue
                 if ph == "combat":
-                    if not st["combat"].get("actions"):
+                    if "fast" in st:  # encodable combat state; its features are row st["fast"] of buf
+                        fst.append(i)
+                    elif not st["combat"].get("actions"):
                         res[i] = (0.0, None)
                     else:
                         cmb.append(i)
@@ -218,16 +230,19 @@ class MacroSearch:
                         res[i] = (None, st)  # leaf to be scored by V
                         continue
                 mac.append((i, cmd))
-            if not cmb and not mac:
+            if not cmb and not mac and not fst:
                 break
             cmds: list = [None] * n
+            if fst:
+                for i, a in zip(fst, cp.act_rows(buf, [sts[i]["fast"] for i in fst], [sts[i]["n_actions"] for i in fst])):
+                    cmds[i] = {"index": a}
             for i, a in zip(cmb, cp.act_batch([sts[i]["combat"] for i in cmb]) if cmb else []):
                 cmds[i] = {"index": a}
             if mac:
                 for (i, cmd), a in zip(mac, _macro_act_batch(rmp, [sts[i] for i, _ in mac], [ctx[i] for i, _ in mac])):
                     cmd["index"] = a
                     cmds[i] = cmd
-            new = eng.runs_step(cmds)
+            new, buf = step(cmds)
             active = [i for i in range(n) if cmds[i] is not None]
             for i in active:
                 sts[i] = new[i]
@@ -393,6 +408,7 @@ def main():
     ap.add_argument("--margin", type=float, default=0.005)
     ap.add_argument("--z", type=float, default=1.5)
     ap.add_argument("--sequential", action="store_true", help="one rollout at a time (pre-batching reference path)")
+    ap.add_argument("--json-features", action="store_true", help="batched, but combat inputs encoded in Python from JSON")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", nargs="+", default=["pure", "search"],
                     help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
@@ -403,7 +419,7 @@ def main():
         _merge(args.merge, args.out)
         return
     cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z,
-                                   batched=not args.sequential))
+                                   batched=not args.sequential, fast_features=not args.json_features))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
     if args.shard:
         si, sk = (int(x) for x in args.shard.split("/"))
