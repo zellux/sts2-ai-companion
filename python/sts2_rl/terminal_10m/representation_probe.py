@@ -8,6 +8,7 @@ import torch
 
 from combat import Combat
 from . import checkpoint
+from .atlas_refs import with_refs
 from .evaluate_boss import sha256
 from .model import RunTransformer
 from .observation import RunEncoder, collate
@@ -156,7 +157,7 @@ def export(root, cache, out):
                                          optimal_ordering=True)).tolist() for m in (a, a.T)]
     template = Path(__file__).with_name("representation.html").read_text()
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(template.replace("/*PROBE_DATA*/", json.dumps(data, separators=(",", ":"))))
+    (out / "index.html").write_text(with_refs(template, out).replace("/*PROBE_DATA*/", json.dumps(data, separators=(",", ":"))))
     report = {"checkpoint": data["checkpoint"], "contexts": data["contexts"]}
     for kind, views in data["views"].items():
         report[kind] = {key: {k: v[k] for k in ("share", "chance", "p", "variance")}

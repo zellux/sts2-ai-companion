@@ -8,6 +8,7 @@ import torch
 
 from combat import Combat
 from . import checkpoint
+from .atlas_refs import with_refs
 from .evaluate_boss import sha256
 from .model import RunTransformer
 from .observation import RunEncoder, collate
@@ -188,7 +189,7 @@ def main():
         snapshots[stage]["pairs"] = checks[name]["pairs"]
     data = dict(cards=cards, stages=snapshots, groups=groups)
     html = Path(__file__).with_name("mechanisms.html").read_text()
-    (args.out / "mechanisms.html").write_text(html.replace("/*MECHANISMS*/", json.dumps(data, allow_nan=False)))
+    (args.out / "mechanisms.html").write_text(with_refs(html, args.out).replace("/*MECHANISMS*/", json.dumps(data, allow_nan=False)))
     for stats in groups.values():
         del stats["cells"]
         for step in stages:
