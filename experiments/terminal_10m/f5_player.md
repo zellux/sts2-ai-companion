@@ -1,0 +1,82 @@
+# F5 and human Ironclad advice
+
+This is an audit of round 700 on Ironclad A0, Overgrowth, simulator version sts2-0.111.0. We used player guides to propose tests. Some guides target A10 and older patches. The tests measure how this policy behaves and what happens after one changed decision. They do not rank players or establish universal strategies.
+
+## Buying removal and choosing a target
+
+[DrZ](https://www.gamersky.com/handbook/202603/2103102.shtml) favors removing Defend. [Kaede Otsuki](https://note.com/kaede_ootsuki/n/nc5c0cb45b3b5?hl=en) explains why early damage matters specifically in Overgrowth and suggests deferring removal or cutting Defend. [Akasa](https://note.com/akasa_poke/n/n2a07fcc694f8?hl=en) generally cuts Strike, valuing Defend as potential exhaust fuel. [Chaoxi](https://www.gamersky.com/handbook/202603/2105544.shtml) prioritizes useful purchases before cuts.
+
+F5 bought zero removals across 1,850 distinct affordable shop floors (700, 664 and 486 by act). Only five non-shop remove selections were observed, including four Strikes. To separate demand for removal from target preference, we replayed the first affordable Act 1 shop in the first 256 seeds and required both unupgraded starters to be available. The same 226 states entered each arm.
+
+| First action at shop | Wins | Victory | Reached Act 2 |
+|---|---:|---:|---:|
+| Unrestricted shopping | 66 | 29.20% | 206 |
+| Buy removal and let policy choose target | 50 | 22.12% | 192 |
+| Buy removal and cut Strike | 46 | 20.35% | 210 |
+| Buy removal and cut Defend | 59 | 26.11% | 215 |
+
+With all removal targets available, the model chose Strike 38 times and Defend zero times. Its other 188 choices included Perfected Strike (24), Stampede (19) and Inflame (16). The best-scored unupgraded Strike outranked the best-scored unupgraded Defend in all 226 states. The inherited Cycle5 encoder has separate flags for Strike/curse removal and for removing Defend with Strikes remaining or few Defends. Zeroing just those two features changed five top card identities and left the 226 pairwise rankings intact. Other cues include card IDs and deck order. The ablation cannot rule out training-time influences.
+
+Defend over Strike gave 34 additional wins and lost 21 on other seeds, +5.75 percentage points (95% paired interval −0.44 to +12.39). Normal shopping over forced Defend gave +3.10 (−3.54 to +9.74), over forced Strike +8.85 (+2.66 to +15.04) and over policy-selected paid removal +7.08 (+0.89 to +13.27). The latter comparisons include the price and displaced purchases. A paid shop intervention cannot decide what to do with free removal. The model's behavior on a rarely visited selection screen warrants separate investigation.
+
+## Routes, rewards and deck construction
+
+[DrZ's A10 route](https://www.gamersky.com/handbook/202603/2103102.shtml) favors rest and unknown nodes late and aims for a small cycling deck. [mmmhpw](https://www.gamersky.com/handbook/202603/2102036.shtml) suggests considering one early elite, being cautious with the next one and securing area damage. These recommendations vary with difficulty and deck strength.
+
+| Observed choice or opportunity | Act 1 | Act 2 | Act 3 |
+|---|---:|---:|---:|
+| Rest or unknown when also offered a monster | 1128/1201 | 739/766 | 554/586 |
+| Elite with a different node type available | 162/516 | 46/439 | 4/317 |
+| Leave with card reward unclaimed | 804/3751 | 1046/3065 | 724/1937 |
+| Take a tracked area attack if offered | 318/943 | 158/731 | 96/504 |
+| Take Primal Force if offered | 62/65 | 40/55 | 1/10 |
+| Take Armaments if offered | 0/300 | 0/231 | 0/167 |
+| Take Whirlwind if offered | 0/93 | 2/91 | 0/57 |
+| Take Offering if offered | 83/83 | 47/47 | 11/13 |
+| Take Rupture if offered | 0/105 | 0/76 | 0/76 |
+
+Counts use the action that picked or left the reward, including Proceed. Claiming gold or using a potion first does not count as declining a card. Different competitors, upgrades and surviving decks vary by act. At the first Boss, 155/501 runs had selected no elite nodes, 228 one and 118 at least two. Exactly 250/501 carried a tracked area attack. The list covers Breakthrough, Conflagration, Howl from Beyond, Pact's End, Stomp, Thunderclap and Whirlwind. It excludes other sources of area damage. At the final Boss the median deck held 28 cards. Only 1/346 decks had at most 20. This measures permanent size, not effective cycling after exhaust.
+
+## Direct tests of draft and upgrade advice
+
+[The Ironclad card review](https://gl.ali213.net/html/2026-3/1758113.html) values Armaments and expects Primal Force to fall off after the first act. The latter is consistent with the observed trend, though Act 3 has only ten offers. We stress-tested taking the first Act 1 Armaments instead of F5's choice. This is stronger than the guide's qualitative endorsement. [Akasa's first-fire recommendation](https://note.com/akasa_poke/n/n2a07fcc694f8?hl=en) prioritizes Bash without Uppercut. We retained only first campfires where F5 chose to smith, Bash was available and Uppercut absent. Neither test changes future decisions by rule.
+
+| Intervention | Eligible runs | Already chosen | Unrestricted wins | Forced wins | Change in pp and 95% interval |
+|---|---:|---:|---:|---:|---:|
+| First Act 1 Armaments | 217 | 0 | 57 | 43 | −6.45 [−12.44, −0.46] |
+| First campfire Bash | 315 | 14 | 85 | 72 | −4.13 [−8.89, +0.95] |
+
+Armaments gained 15 wins and lost 29. Bash gained 26 and lost 39 (one forced timeout). Early survival was similar, with 195 versus 191 reaching Act 2 for Armaments and 293 versus 292 for Bash. The deck and subsequent behavior may be poorly suited to these cards. This does not test conditional drafting by a player who plans to upgrade Armaments, or a different combat policy. The data give no reason to enforce either suggestion on every eligible run.
+
+## Preparing for the visible Boss
+
+[Otsuki's Overgrowth advice](https://note.com/kaede_ootsuki/n/nc5c0cb45b3b5?hl=en) and the [Vantom mechanics guide](https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2%3AVantom) favor multiple hits to strip Slippery. At 835 real first-act decisions offering Twin Strike, Sword Boomerang, Conflagration, Thrash or Fight Me, we kept the hand of rewards, deck, map and other actions fixed. Changing only the upcoming Boss ID yielded 449 immediate multi-hit picks for Vantom (53.8%), 421 for Ceremonial Beast (50.4%) and 409 for the Kin (49.0%). In 43 states the multi-hit decision changed across IDs. Other actions may only delay a pick. The result supports modest situational preference. No win gain follows from this probe alone.
+
+## From engine state to observation
+
+We checked the active Rust simulation against the bridge, the Stage 2 combat encoder and the final F5 tensor. Counts below are decision snapshots, often many per fight. A visible input alone does not establish the policy's use of it.
+
+| Mechanic | Evidence and interpretation |
+|---|---|
+| Vantom and the Insatiable | Slippery stacks from 1 through 8 and Sandpit values from 1 through 10 were exposed. The encoder retained their magnitudes. |
+| Aeonglass | The [six-card Wither cycle](https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2%3AAeonglass) uses a separate cards_left counter. All 3,772 observations with WitheringPresence reported 6, even though 1,693 included Wither in hand. F5PLAYER19 shows the first six plays and Wither entering the hand with the same displayed value. The bridge exports the power amount, omitting the countdown. |
+| Queen | The player had ChainsOfBinding in 2,933 snapshots. The power has its own index, but none of the hands included an explicit Bound marker. The engine tracks an affliction per card. Only one of the Bound group can be played per turn. Hand order and the legal action list may supply indirect clues. |
+| Ceremonial Beast | The Plow threshold was 150 in 1,137 observations. Scaling by 10 and clipping to 5 compresses every value at or above 50 to the same input. A fixed threshold can still be learned from the Boss and HP. |
+| Unrecognized powers | Ten side/name combinations were absent from the power vocabulary. Their values share a fallback channel, including 633 Improvement and 24 OneTwoPunch player observations. Counts refer only to Boss combat. |
+| Block skills | The macro encoder tests gains_block for a block-skill feature. The bridge's run_card_json omits this key in all 9,805 offered skill entries counted here. Combat has a separate representation. Card identity still supplies information. |
+
+The missing countdown and per-card binding markers are representation gaps. We have no measured win loss attributable to either gap. Aeonglass was actually beaten 62/113 times, Queen 36/107 and Test Subject 42/126. Comparing those rates does not isolate the missing inputs. Prioritize reproducing the gaps on fixed snapshots, then test any future encoding change with compatible weights and matched episodes.
+
+## Scope and reproduction
+
+The [aggregate file](f5_player.json) includes input counts, reward denominators, checkpoint digest and paired outcomes. The policy played F5PLAYER0 through F5PLAYER511 greedily without search. It won 140/512 games. One 2,500-step timeout counts as a non-win. Branches replay the original action prefix and verify the action menu. Only the specified choice changes before returning control to F5. Future random draws and routes can diverge. Intervals are 10,000 paired seed bootstrap resamples with NumPy default_rng(42), exploratory and unadjusted for multiple comparisons. Nothing here estimates the potential of a policy retrained for a different strategy.
+
+Run from the repository root with the retained tier-700 checkpoint and the same simulator. Local traces stay under target/f5_player.
+
+```sh
+export PYTHONPATH=python
+for task in collect branches alternatives report
+do
+    .venv/bin/python -m sts2_rl.terminal_10m.player_audit "$task"
+done
+```

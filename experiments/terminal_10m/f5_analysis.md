@@ -2,6 +2,8 @@
 
 Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
+See the [human player advice audit](f5_player.md) for paired interventions and Boss input coverage.
+
 See the [round 700 plateau review](#plateau-review-through-round-700) for sampled windows and the 512-map greedy comparison.
 
 See the [directed reward preference scan](f5_scan.md) for the round 678 follow-up.

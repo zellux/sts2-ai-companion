@@ -1,0 +1,420 @@
+{
+  "weights": "76e8534ee39f4fbcc99cbed5f5716f821037656421754daec5b6a1743579b386",
+  "ends": {
+    "game_over": 371,
+    "victory": 140,
+    "step_limit": 1
+  },
+  "stages": [
+    {
+      "offers": 3751,
+      "skills": 4058,
+      "block_key": 0,
+      "skips": 804,
+      "probe": 2947,
+      "bash_available": 1096,
+      "bash_upgraded": 61,
+      "aoe_seen": 943,
+      "aoe_taken": 318,
+      "hidden_change": 40,
+      "wrong_change": 46,
+      "Rupture_seen": 105,
+      "Rupture_taken": 0,
+      "Armaments_seen": 300,
+      "Armaments_taken": 0,
+      "route_choice": 1201,
+      "route_quiet": 1128,
+      "route_monster": 17,
+      "hidden_other": 171,
+      "Breakthrough_seen": 284,
+      "Breakthrough_taken": 16,
+      "Whirlwind_seen": 93,
+      "Whirlwind_taken": 0,
+      "wrong_other": 81,
+      "elite_choice": 516,
+      "elite_taken": 162,
+      "Offering_seen": 83,
+      "Offering_taken": 83,
+      "PrimalForce_seen": 65,
+      "PrimalForce_taken": 62,
+      "remove_StrikeIronclad": 4,
+      "affordable_shops": 700
+    },
+    {
+      "offers": 3065,
+      "skips": 1046,
+      "probe": 2019,
+      "skills": 3611,
+      "block_key": 0,
+      "Whirlwind_seen": 91,
+      "Whirlwind_taken": 2,
+      "Armaments_seen": 231,
+      "Armaments_taken": 0,
+      "aoe_seen": 731,
+      "aoe_taken": 158,
+      "route_choice": 766,
+      "route_quiet": 739,
+      "route_monster": 5,
+      "hidden_other": 152,
+      "hidden_change": 25,
+      "wrong_change": 31,
+      "Rupture_seen": 76,
+      "Rupture_taken": 0,
+      "wrong_other": 152,
+      "elite_choice": 439,
+      "elite_taken": 46,
+      "Breakthrough_seen": 201,
+      "Breakthrough_taken": 28,
+      "bash_available": 421,
+      "bash_upgraded": 24,
+      "Offering_seen": 47,
+      "Offering_taken": 47,
+      "PrimalForce_seen": 55,
+      "PrimalForce_taken": 40,
+      "affordable_shops": 664
+    },
+    {
+      "offers": 1937,
+      "skips": 724,
+      "probe": 1213,
+      "skills": 2136,
+      "block_key": 0,
+      "Armaments_seen": 167,
+      "Armaments_taken": 0,
+      "route_choice": 586,
+      "route_quiet": 554,
+      "route_monster": 16,
+      "aoe_seen": 504,
+      "aoe_taken": 96,
+      "Breakthrough_seen": 170,
+      "Breakthrough_taken": 15,
+      "Whirlwind_seen": 57,
+      "Whirlwind_taken": 0,
+      "bash_available": 262,
+      "bash_upgraded": 16,
+      "Rupture_seen": 76,
+      "Rupture_taken": 0,
+      "elite_choice": 317,
+      "elite_taken": 4,
+      "wrong_other": 35,
+      "wrong_change": 13,
+      "Offering_seen": 13,
+      "Offering_taken": 11,
+      "hidden_change": 8,
+      "hidden_other": 17,
+      "PrimalForce_seen": 10,
+      "PrimalForce_taken": 1,
+      "remove_Unrelenting": 1,
+      "affordable_shops": 486
+    }
+  ],
+  "stats": {
+    "act1_elites_1": 228,
+    "act1_aoe": 250,
+    "act1_elites_0": 155,
+    "act1_elites_2": 101,
+    "act1_elites_3": 16,
+    "wither_in_hand": 1693,
+    "chains": 2933,
+    "bound_markers": 0,
+    "act1_elites_4": 1,
+    "boss3_deck_median": 28.0,
+    "boss3_deck_le20": 1,
+    "boss3_count": 346
+  },
+  "boss": {
+    "VANTOM_BOSS": {
+      "multi_seen": 296,
+      "multi_taken": 171,
+      "arrivals": 171
+    },
+    "CEREMONIAL_BEAST_BOSS": {
+      "multi_seen": 264,
+      "multi_taken": 137,
+      "arrivals": 163
+    },
+    "THE_KIN_BOSS": {
+      "multi_seen": 275,
+      "multi_taken": 131,
+      "arrivals": 167
+    },
+    "KAISER_CRAB_BOSS": {
+      "arrivals": 135
+    },
+    "KNOWLEDGE_DEMON_BOSS": {
+      "arrivals": 138
+    },
+    "THE_INSATIABLE_BOSS": {
+      "arrivals": 163
+    },
+    "TEST_SUBJECT_BOSS": {
+      "arrivals": 126,
+      "wins": 42
+    },
+    "AEONGLASS_BOSS": {
+      "arrivals": 113,
+      "wins": 62
+    },
+    "QUEEN_BOSS": {
+      "arrivals": 107,
+      "wins": 36
+    }
+  },
+  "amounts": {
+    "Slippery": {
+      "8": 249,
+      "7": 189,
+      "6": 236,
+      "5": 229,
+      "4": 278,
+      "3": 237,
+      "1": 241,
+      "2": 269
+    },
+    "Plow": {
+      "150": 1137
+    },
+    "Sandpit": {
+      "4": 1401,
+      "5": 663,
+      "3": 844,
+      "2": 301,
+      "1": 95,
+      "6": 131,
+      "7": 11,
+      "8": 5,
+      "9": 8,
+      "10": 7
+    },
+    "WitheringPresence": {
+      "6": 3772
+    },
+    "Intangible": {
+      "1": 1018
+    }
+  },
+  "unknown": {
+    "player/OneTwoPunch": 24,
+    "player/Gigantification": 9,
+    "player/Calamity": 84,
+    "player/LightningRod": 2,
+    "player/FreeSkill": 21,
+    "player/Improvement": 633,
+    "enemy/Strangle": 22,
+    "enemy/Poison": 5,
+    "player/RollingBoulder": 18,
+    "enemy/PiercingWail": 14
+  },
+  "chains_index": 64,
+  "vantom": {
+    "screens": 835,
+    "CEREMONIAL_BEAST_BOSS": 421,
+    "THE_KIN_BOSS": 409,
+    "VANTOM_BOSS": 449,
+    "any_switch": 55,
+    "multi_switch": 43
+  },
+  "branches": {
+    "n": 226,
+    "choices": {
+      "PerfectedStrike": 24,
+      "MoltenFist": 7,
+      "Stampede": 19,
+      "StrikeIronclad": 38,
+      "TwinStrike": 17,
+      "Inflame": 16,
+      "Havoc": 1,
+      "Guilty": 1,
+      "FightMe": 14,
+      "Thunderclap": 17,
+      "SetupStrike": 11,
+      "Taunt": 18,
+      "PommelStrike": 9,
+      "SpoilsMap": 1,
+      "Unrelenting": 14,
+      "Uppercut": 8,
+      "BattleTrance": 1,
+      "Inferno": 2,
+      "NeowsFury": 2,
+      "SwordBoomerang": 1,
+      "Hemokinesis": 2,
+      "Clumsy": 1,
+      "Dismantle": 1,
+      "Rage": 1
+    },
+    "strike": 226,
+    "masked_strike": 226,
+    "changed": 5,
+    "free_act2": 206,
+    "strike_end": {
+      "victory": 46,
+      "game_over": 180
+    },
+    "strike_act2": 210,
+    "defend_end": {
+      "game_over": 167,
+      "victory": 59
+    },
+    "defend_act2": 215,
+    "policy_end": {
+      "victory": 50,
+      "game_over": 176
+    },
+    "policy_act2": 192,
+    "wins": {
+      "free": 66,
+      "strike": 46,
+      "defend": 59,
+      "policy": 50
+    },
+    "defend_minus_strike": {
+      "gain": 34,
+      "loss": 21,
+      "delta": 5.752,
+      "ci": [
+        -0.442,
+        12.389
+      ]
+    },
+    "free_minus_defend": {
+      "gain": 33,
+      "loss": 26,
+      "delta": 3.097,
+      "ci": [
+        -3.54,
+        9.735
+      ]
+    },
+    "free_minus_strike": {
+      "gain": 38,
+      "loss": 18,
+      "delta": 8.85,
+      "ci": [
+        2.655,
+        15.044
+      ]
+    },
+    "free_minus_policy": {
+      "gain": 33,
+      "loss": 17,
+      "delta": 7.08,
+      "ci": [
+        0.885,
+        13.274
+      ]
+    },
+    "defend_minus_policy": {
+      "gain": 32,
+      "loss": 23,
+      "delta": 3.982,
+      "ci": [
+        -2.212,
+        10.619
+      ]
+    }
+  },
+  "Armaments": {
+    "n": 217,
+    "base": 57,
+    "baseline_act2": 195,
+    "forced_act2": 191,
+    "forced": 43,
+    "already": 0,
+    "gain": 15,
+    "loss": 29,
+    "delta": -6.452,
+    "ci": [
+      -12.442,
+      -0.461
+    ],
+    "endpoints": {
+      "game_over": 174,
+      "victory": 43
+    },
+    "original": {
+      "SetupStrike": 11,
+      "PommelStrike": 15,
+      "Breakthrough": 4,
+      "Anger": 10,
+      "PerfectedStrike": 13,
+      "InfernalBlade": 3,
+      "Inflame": 6,
+      "skip": 64,
+      "IronWave": 14,
+      "Bully": 2,
+      "Dismantle": 2,
+      "TwinStrike": 14,
+      "Uppercut": 6,
+      "Taunt": 4,
+      "Rampage": 2,
+      "MoltenFist": 10,
+      "Stampede": 3,
+      "Aggression": 1,
+      "Thunderclap": 2,
+      "Hemokinesis": 2,
+      "FightMe": 4,
+      "Stomp": 3,
+      "SwordBoomerang": 2,
+      "Feed": 1,
+      "CrimsonMantle": 1,
+      "Unrelenting": 5,
+      "Offering": 3,
+      "Headbutt": 2,
+      "Spite": 3,
+      "BattleTrance": 3,
+      "Conflagration": 1,
+      "Havoc": 1
+    }
+  },
+  "Bash": {
+    "n": 315,
+    "base": 85,
+    "baseline_act2": 293,
+    "forced_act2": 292,
+    "forced": 72,
+    "already": 14,
+    "gain": 26,
+    "loss": 39,
+    "delta": -4.127,
+    "ci": [
+      -8.889,
+      0.952
+    ],
+    "endpoints": {
+      "game_over": 242,
+      "victory": 72,
+      "step_limit": 1
+    },
+    "original": {
+      "TwinStrike": 23,
+      "PommelStrike": 9,
+      "MindBlast": 3,
+      "PerfectedStrike": 21,
+      "Bash": 14,
+      "Unrelenting": 42,
+      "SetupStrike": 39,
+      "FightMe": 32,
+      "Taunt": 18,
+      "UltimateStrike": 1,
+      "Inflame": 33,
+      "PrimalForce": 6,
+      "Stampede": 20,
+      "DramaticEntrance": 4,
+      "Fisticuffs": 1,
+      "Thunderclap": 28,
+      "Inferno": 3,
+      "Conflagration": 1,
+      "Peck": 2,
+      "Bully": 2,
+      "Anger": 1,
+      "MoltenFist": 4,
+      "NeowsFury": 2,
+      "Dismantle": 1,
+      "Breakthrough": 1,
+      "Finesse": 1,
+      "Hemokinesis": 1,
+      "Havoc": 1,
+      "CrimsonMantle": 1
+    }
+  }
+}
