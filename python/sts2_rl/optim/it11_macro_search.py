@@ -1,0 +1,264 @@
+"""Iteration 11: fair rollout search over macro decisions, with the learned run value at the leaves.
+
+At a macro decision (card reward, map / path, rest site, shop, Ancient, event) where the macro policy's
+top-1 probability is below `conf`, each of the top-B candidates is tried in K sampled futures:
+  run_load(root) -> [map root: run_reseed(world)] -> apply candidate -> play on with the current
+  combat + macro policies -> at the first map screen run_reseed(world) (if not done) -> stop after H
+  more floors, at the end of the act, or at the end of the run -> score the leaf.
+run_reseed replaces everything hidden about the future (rewards, shops, events, `?` rooms, encounter
+order, relic bags, combat RNG), so the search never sees the real future. Candidates share the K world
+seeds (common random numbers). Leaf score = P(victory) from the It-11 run-value net + floor_w * predicted
+final floor (/55); a finished run scores 1 (victory) or floor_w * floor / 55 (death).
+
+Evaluated as a whole-run arm vs the same policies without search on the same seeds.
+
+  PYTHONPATH=python .venv/bin/python -m sts2_rl.optim.it11_macro_search --n 200 --out experiments/it11_search/dev200.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+from ..eval import _paired_ci
+from ..protocol import ROOT
+
+COMBAT = ROOT / "experiments" / "it09_combat_package"
+MACRO = ROOT / "experiments" / "it10_macro_package"
+VALUE = ROOT / "experiments" / "it11_value" / "v1" / "value.pt"
+
+
+@dataclass
+class MacroSearchConfig:
+    top_b: int = 3
+    worlds: int = 8
+    horizon: int = 4          # floors to play after the decision before scoring the leaf
+    conf: float = 0.90        # search only when the policy's top-1 probability is below this
+    floor_w: float = 0.05     # weight of the predicted final floor (/55) next to P(victory)
+    prior_w: float = 0.0      # optional log-prior tie-breaker
+    margin: float = 0.005     # override the policy only if the paired mean gain exceeds this ...
+    z: float = 1.5            # ... and z standard errors (paired over the shared worlds)
+
+
+class RunValue:
+    def __init__(self, path: Path = VALUE):
+        import torch
+
+        from .it11_value_model import RunValueNet
+
+        ck = torch.load(path, map_location="cpu", weights_only=False)
+        self.net = RunValueNet(ck["spec"])
+        self.net.load_state_dict(ck["state_dict"])
+        self.net.eval()
+        self.torch = torch
+
+    def __call__(self, obs_list):
+        t = self.torch
+        with t.no_grad():
+            sv = t.from_numpy(np.stack([o["state_vec"] for o in obs_list]).astype(np.float32))
+            rel = t.from_numpy(np.stack([o["relic_ids"] for o in obs_list]).astype(np.int64))
+            pot = t.from_numpy(np.stack([o["potion_ids"] for o in obs_list]).astype(np.int64))
+            w, f = self.net(sv, rel, pot)
+            return t.sigmoid(w).numpy(), f.numpy()
+
+
+class MacroSearch:
+    def __init__(self, eng, cp, mp, rollout_mp, value: RunValue, cfg: MacroSearchConfig):
+        self.eng, self.cp, self.mp, self.rmp, self.value, self.cfg = eng, cp, mp, rollout_mp, value, cfg
+        self.searched = 0
+        self.overrides = 0
+        self.secs = 0.0
+        self.by_phase: dict[str, list[int]] = {}
+
+    def _policy_probs(self, st):
+        mp = self.mp
+        obs = mp.encoder.encode(st)
+        from ..stage7_opt.train_7e_macro import MACRO_OBS_KEYS
+
+        lg, _, _ = mp.session.run(None, {k: obs[k][None, :] for k in MACRO_OBS_KEYS})
+        lg = lg[0][: len(st["actions"])].astype(np.float64)
+        bad = mp.guard.mask(st)
+        if bad is not None:
+            lg[bad] = -1e9
+        p = np.exp(lg - lg.max())
+        return p / p.sum()
+
+    def _rollout(self, cand: int, world_seed: int, root_is_map: bool, root_floor: int, root_act: int):
+        eng, cp, rmp, cfg = self.eng, self.cp, self.rmp, self.cfg
+        st = eng.run_load("root")
+        rmp.reset_episode()
+        reseeded = False
+        if root_is_map:
+            reseeded = eng.run_reseed(world_seed)
+        st = eng.run_step(cand)
+        for _ in range(3000):
+            ph = st["phase"]
+            if ph == "victory":
+                return 1.0 + cfg.floor_w * 1.0, None
+            if ph in ("game_over", "stopped"):
+                return cfg.floor_w * float(st.get("total_floor", 0)) / 55.0, None
+            if ph == "combat":
+                c = st["combat"]
+                if not c.get("actions"):
+                    return 0.0, None
+                st = eng.run_step(cp.act(c))
+                continue
+            acts = st.get("actions") or []
+            if not acts:
+                return 0.0, None
+            if ph == "map":
+                if not reseeded:
+                    reseeded = eng.run_reseed(world_seed)
+                fl, act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
+                if fl - root_floor >= cfg.horizon or act > root_act:
+                    return None, st  # leaf to be scored by V
+            st = eng.run_step(rmp.act(st))
+        return 0.0, None
+
+    def act(self, st, run_seed: str) -> int:
+        acts = st.get("actions") or []
+        i_pol = self.mp.act(st)
+        if len(acts) <= 1 or st["phase"] in ("combat",):
+            return i_pol
+        try:
+            p = self._policy_probs(st)
+        except Exception:
+            return i_pol
+        if p.max() >= self.cfg.conf:
+            return i_pol
+        cands = [int(i) for i in np.argsort(-p)[: self.cfg.top_b] if p[i] > 1e-4 or i == i_pol]
+        if i_pol not in cands:
+            cands = [i_pol] + cands[: self.cfg.top_b - 1]
+        if len(cands) <= 1:
+            return i_pol
+        t0 = time.time()
+        eng = self.eng
+        eng.run_save("root")
+        root_is_map = st["phase"] == "map"
+        root_floor, root_act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
+        scores = np.zeros((len(cands), self.cfg.worlds))
+        leaves, where = [], []
+        for w in range(self.cfg.worlds):
+            ws = zlib.crc32(f"{run_seed}|{root_floor}|{st['phase']}|{w}".encode()) & 0x7FFFFFFF
+            for ci, c in enumerate(cands):
+                val, leaf = self._rollout(c, ws, root_is_map, root_floor, root_act)
+                if leaf is None:
+                    scores[ci, w] = val
+                else:
+                    leaves.append(self.mp.encoder.encode(leaf))
+                    where.append((ci, w))
+        if leaves:
+            pw, pf = self.value(leaves)
+            for (ci, w), a, b in zip(where, pw, pf):
+                scores[ci, w] = a + self.cfg.floor_w * b
+        q = scores.mean(1) + self.cfg.prior_w * np.log(np.maximum(p[cands], 1e-6))
+        ip = cands.index(i_pol)
+        best = int(np.argmax(q))
+        choice = i_pol
+        if best != ip:
+            d = scores[best] - scores[ip]
+            se = d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0.0
+            if d.mean() > self.cfg.margin and d.mean() > self.cfg.z * se:
+                choice = cands[best]
+        eng.run_load("root")
+        self.searched += 1
+        self.overrides += int(choice != i_pol)
+        rec = self.by_phase.setdefault(st["phase"], [0, 0])
+        rec[0] += 1
+        rec[1] += int(choice != i_pol)
+        self.secs += time.time() - t0
+        return choice
+
+
+def _play(args):
+    seeds, cfg, search = args
+    from combat import Combat
+
+    from ..stage4.combat_policies import Stage2OnnxCombatPolicy
+    from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
+
+    cp = Stage2OnnxCombatPolicy(package_dir=COMBAT, conserve_potions=True)
+    mp = Cycle5OnnxMacroPolicy(MACRO)
+    out = []
+    with Combat() as eng:
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(MACRO), RunValue(), MacroSearchConfig(**cfg)) if search else None
+        for s in seeds:
+            st = eng.run_reset(s)
+            mp.reset_episode()
+            s0, o0, t0 = (ms.searched, ms.overrides, ms.secs) if ms else (0, 0, 0.0)
+            for _ in range(5000):
+                ph = st["phase"]
+                if ph in ("victory", "game_over", "stopped"):
+                    break
+                if ph == "combat":
+                    c = st["combat"]
+                    if not c.get("actions"):
+                        break
+                    st = eng.run_step(cp.act(c))
+                    continue
+                if not st.get("actions"):
+                    break
+                st = eng.run_step(ms.act(st, s) if ms else mp.act(st))
+            won = st.get("phase") == "victory"
+            act = int(st.get("act_index", 0))
+            out.append({"seed": s, "victory": won, "a1": won or act >= 1, "a2": won or act >= 2,
+                        "floor": int(st.get("total_floor", 0)), "deck": len(st.get("deck", [])),
+                        "relics": len(st.get("relics", [])),
+                        "searched": (ms.searched - s0) if ms else 0, "overrides": (ms.overrides - o0) if ms else 0,
+                        "search_secs": (ms.secs - t0) if ms else 0.0,
+                        "by_phase": dict(ms.by_phase) if ms else {}})
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--prefix", default="S11MS")
+    ap.add_argument("--workers", type=int, default=14)
+    ap.add_argument("--top-b", type=int, default=3)
+    ap.add_argument("--worlds", type=int, default=8)
+    ap.add_argument("--horizon", type=int, default=4)
+    ap.add_argument("--conf", type=float, default=0.90)
+    ap.add_argument("--floor-w", type=float, default=0.05)
+    ap.add_argument("--margin", type=float, default=0.005)
+    ap.add_argument("--z", type=float, default=1.5)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z))
+    seeds = [f"{args.prefix}{i}" for i in range(args.n)]
+    res = {}
+    for arm, search in (("pure", False), ("search", True)):
+        t0 = time.time()
+        chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
+        with ProcessPoolExecutor(args.workers) as ex:
+            eps = [e for part in ex.map(_play, [(ch, cfg, search) for ch in chunks]) for e in part]
+        by = {e["seed"]: e for e in eps}
+        res[arm] = [by[s] for s in seeds]
+        print(f"{arm}: {time.time() - t0:.0f}s", flush=True)
+    rep = {"n": args.n, "prefix": args.prefix, "config": cfg, "arms": {}}
+    for arm, eps in res.items():
+        row = {m: float(np.mean([e[m] for e in eps])) for m in ("a1", "a2", "victory", "floor", "deck", "relics")}
+        if arm == "search":
+            row["searched_per_run"] = float(np.mean([e["searched"] for e in eps]))
+            row["overrides_per_run"] = float(np.mean([e["overrides"] for e in eps]))
+            row["search_secs_per_run"] = float(np.mean([e["search_secs"] for e in eps]))
+            for m in ("a1", "a2", "victory", "floor"):
+                row[f"{m}_vs_pure"] = _paired_ci(np.array([float(a[m]) - float(b[m]) for a, b in zip(eps, res["pure"])]))
+        rep["arms"][arm] = row
+        print(arm, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items() if not k.endswith("_vs_pure")}, flush=True)
+        for m in ("a1", "a2", "victory", "floor"):
+            c = row.get(f"{m}_vs_pure")
+            if c:
+                print(f"   d{m} = {c['mean']:+.4f} [{c['ci95_low']:+.4f}, {c['ci95_high']:+.4f}]", flush=True)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps({**rep, "episodes": res}, indent=1, default=float) + "\n")
+
+
+if __name__ == "__main__":
+    main()

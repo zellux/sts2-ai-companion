@@ -1,0 +1,8 @@
+pure: 7s
+search: 1139s
+pure {'a1': 0.9048, 'a2': 0.5548, 'victory': 0.05, 'floor': 38.35, 'deck': 24.8905, 'relics': 10.3714}
+search {'a1': 0.9286, 'a2': 0.6262, 'victory': 0.0905, 'floor': 39.8905, 'deck': 24.3095, 'relics': 11.0714, 'searched_per_run': 54.1976, 'overrides_per_run': 4.6619, 'search_secs_per_run': 35.322}
+   da1 = +0.0238 [-0.0048, +0.0524]
+   da2 = +0.0714 [+0.0190, +0.1214]
+   dvictory = +0.0405 [+0.0143, +0.0667]
+   dfloor = +1.5405 [+0.4809, +2.5905]
