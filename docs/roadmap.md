@@ -15,6 +15,8 @@ Verify    Real Match Snapshots → Stepwise Replay → Compare State, Mask, Tens
 - The model scores every candidate dynamically and masks padded slots with `-1e9` before softmax. Candidate overflow, unknown mechanics, or empty non-terminal action lists are logged and halt recommendations rather than silently truncating. The UI renders only the current snapshot and labels policy probabilities honestly (never as win rates).
 - Model packages bundle `model.onnx`, vocabularies, normalization scales, tensor specs, supported versions/scenarios, SHA-256 checksums, and parity test cases. Training checkpoints separately retain optimizer state, RNG state, config, and git revision.
 
+For a measured example of how historical rewards can restrict later search, see the [Act 1 card removal diagnostic](../experiments/it12_diag/removal_bias.md).
+
 <a id="m0"></a>
 ## M0 · Verify Simulator Viability
 
