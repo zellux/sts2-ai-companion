@@ -1,0 +1,82 @@
+# F5 training progress, failure distribution and compute options
+
+Research notes for the Ironclad A0 report, 17 December 2026. The last training round included here is 515. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
+
+**Main finding.** In rounds 506–515, 57.34% of games cleared at least 47 floors. The median was 47 and the mean was 39.25. Losses to the first two Bosses accounted for 69.5% of that gap. The final Boss was the most frequent loss, yet beating it typically added only one cleared floor. Track victories alongside floors when comparing policies.
+
+## Where runs ended
+
+We pooled 5,120 distinct training seeds across ten rounds of 512 games. All episodes terminated without truncation. These are sampled games from an evolving policy. The [progress tracker](../../python/sts2_rl/terminal_10m/curriculum.py) distinguishes reaching a floor from clearing it. A loss on floor 48 usually leaves 47 floors cleared. Some runs reach floor 50. We classified losses by final act and recorded Boss arrival, allowing for differences in floor numbering.
+
+| Outcome | Games | Share | Mean cleared | Contribution to gap from 47 |
+|---|---:|---:|---:|---:|
+| Act 1 before Boss | 110 | 2.15% | 9.41 | +0.808 |
+| Act 1 Boss | 398 | 7.77% | 16.00 | +2.410 |
+| Act 2 before Boss | 344 | 6.72% | 25.65 | +1.435 |
+| Act 2 Boss | 1,018 | 19.88% | 32.04 | +2.974 |
+| Act 3 before Boss | 317 | 6.19% | 42.22 | +0.296 |
+| Act 3 Boss | 2,166 | 42.30% | 47.04 | −0.019 |
+| Victory | 767 | 14.98% | 48.05 | −0.157 |
+
+Each contribution is the sum of (47 − cleared floors) for that group divided by 5,120. Together they give 47 − 39.2541. Only 57 games (1.11%) cleared fewer than ten floors. Removing all 110 pre-Boss Act 1 losses raises the mean to 39.91. The concentration of 2,121 runs at exactly 47 also makes the median insensitive to many improvements.
+
+As an illustration, moving half of each of the first two Boss loss groups to 47 clears would add 2.69 floors on average, reaching 41.95. This assumes the rescued games survive all intervening rooms. It is an arithmetic scenario, not an estimate of search effectiveness.
+
+## Training and matched evaluation
+
+F5 uses a shared 10.35M-parameter Transformer for combat and macro actions. Five value heads track Act 1 Boss clearance, Act 2 Boss arrival and clearance, Act 3 Boss arrival, and victory. The [trainer](../../python/sts2_rl/terminal_10m/train_curriculum.py) uses multi-head PPO with a minimum victory weight of 0.25, learning rate 5e-6, discount 0.996, GAE lambda 0.95 and target KL 0.01. Intermediate goals influence optimization, so the policy has more supervision than a single victory bit.
+
+| Training rounds | Act 1 clear | Act 2 clear | Final Boss arrival | Win given arrival | Victory | KL stops |
+|---|---:|---:|---:|---:|---:|---:|
+| 1–40 | 79.63% | 28.40% | 20.39% | 11.42% | 2.33% | 0/40 |
+| 201–240 | 86.90% | 45.65% | 39.03% | 22.43% | 8.75% | 23/40 |
+| 301–340 | 88.64% | 53.29% | 46.01% | 25.12% | 11.56% | 12/40 |
+| 341–380 | 88.47% | 57.93% | 50.25% | 25.70% | 12.92% | 13/40 |
+| 381–420 | 89.62% | 60.69% | 54.04% | 26.78% | 14.47% | 17/40 |
+| 421–460 | 90.74% | 62.80% | 56.07% | 26.24% | 14.71% | 23/40 |
+| 506–515 | 90.08% | 63.48% | 57.29% | 26.15% | 14.98% | 10/10 |
+
+More games reached the final fight while win rates among arrivals stayed near 25–27%. The composition of survivors changes across checkpoints. These rates alone cannot distinguish combat errors from weak decks or low entry HP. KL stops end the current PPO update early. Check the fraction of planned optimizer steps completed and compare 3e-6 against 5e-6 under equal compute before changing the baseline.
+
+### Development split
+
+Both checkpoints used the same 60 Stage 6 development maps, sampled actions, draws 1–3, 16 workers and a 2,500-step limit. No run truncated.
+
+| Checkpoint | Games | Act 1 clears | Act 2 clears | Final Boss arrivals | Victories | Win given arrival |
+|---|---:|---:|---:|---:|---:|---:|
+| 380 | 180 | 150 | 102 | 89 | 26 (14.44%) | 29.21% |
+| 460 | 180 | 158 | 113 | 104 | 31 (17.22%) | 29.81% |
+
+Victory increased by 2.78 percentage points. The paired 95% bootstrap interval spans −3.33 to +8.89 points. For each map, divide the difference in win counts by three. Resample the 60 differences together by map with replacement 10,000 times using NumPy default_rng(42), then take the 2.5th and 97.5th percentiles of the means. Evidence for a victory gain remains inconclusive.
+
+## Does the policy prepare for a known Boss?
+
+The [bridge](../../src/main.rs) exposes the current act's boss_id. The [macro encoder](../../python/sts2_rl/stage6/protocol.py) maps 12 encounters and an unknown category into the [run token](../../python/sts2_rl/terminal_10m/observation.py) used throughout the act.
+
+The [tier 433 ablation](f5_boss_ablation.md) used greedy actions on 60 maps. Real, hidden and incorrect identities yielded 9, 11 and 14 victories respectively. All arms restored the real identity at Boss entry. Changing the ID also affects ordinary combat before arrival. Each intervention directly changed only 4 of 711 matched card decisions, including zero of 163 in Act 3. Another 23 and 25 probes switched to other action types. Greedy choices can conceal probability shifts. The experiment provides little evidence of direct card adaptation and leaves the effect on wins uncertain.
+
+## Compute budget and hardware options
+
+Rounds 449–488 averaged 205,714 decisions and 65.93 seconds per 512 games on the i7-13700K and RTX 4090 host. Collection took 30.96 seconds. Batch preparation, PPO and other work took 34.97 seconds. That implies about 671,000 games per uninterrupted day. KL early stopping affected 20 of 40 rounds, so update cost can change materially.
+
+| Scenario | Seconds per round | Relative throughput |
+|---|---:|---:|
+| Measured local baseline | 65.93 | 1.00× |
+| Combined collection throughput 1.5× | 55.61 | 1.19× |
+| Combined collection throughput 2× | 50.45 | 1.31× |
+| Combined collection throughput 3× | 45.29 | 1.46× |
+| Ideal overlap with remote collection finishing within update time | 34.97 | 1.89× |
+
+Synchronous estimates use 34.97 + 30.96 / collection multiplier, excluding communication and stragglers. Neither Mac has been benchmarked. First measure local simulation and batched inference on the M4 Max Studio and M5 Pro laptop. The current trainer assumes CUDA. Keep PPO on the 4090, distribute a frozen policy each round, collect complete trajectories locally and balance seeds by measured throughput. A preliminary 352-decision random-policy probe used about 9.8 KB per serialized observation and 358 bytes after batch compression. Measure full trained trajectories before sizing the network.
+
+Overlapping collection with updates introduces stale policies. Record versions and behavior probabilities, measure policy drift and compare learning per hour against synchronous PPO. Evaluation and search are independent workloads for the Macs if synchronous collection gives little benefit.
+
+## Next experiments
+
+1. **Diagnose Boss losses.** Group by encounter, entry HP and deck. Replay identical entries with alternative combat actions. Separately branch earlier reward, shop and rest choices to test preparation. Include successful entries to measure regressions.
+2. **Measure inference-time scaling.** Freeze a checkpoint and compare direct actions with 4, 16, 64, 256 and 1,024 rollouts per selected decision. Sample unseen outcomes from player-visible information. Never expose the actual future draw order or events. Record latency, simulator steps, floor distribution and victories on matched maps. Re-evaluate the hand-tuned policy with and without search on the same panel before claiming parity.
+3. **Test whether search transfers to the policy.** Compare pure PPO, PPO with search distillation, and repeated search and distillation cycles at equal total compute. Evaluate each trained policy with search disabled and enabled. Search can provide training targets while a single learned policy still maps observations to actions. Keep hand-authored card preferences out of this comparison.
+
+## Data provenance
+
+The local F5 directory under `target/terminal_10m_f5/` contains `state.json` (batches indexed by round), `runs-506.json` through `runs-515.json` and `dev-tier-{380,460}-{1,2,3}.json`. Training rates use summed counts over each window. The aggregate JSON stores floor counts by outcome, indexed by cleared floor, and development win counts aligned with the ordered seed list. The [ablation records](f5_boss_ablation.json) are separate. No blind test results enter this report.
