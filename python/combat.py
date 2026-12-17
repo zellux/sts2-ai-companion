@@ -76,6 +76,21 @@ class Combat:
         """Apply an accepted action index in the active full run (combat or macro)."""
         return self._request(op="run_step", index=index)
 
+    def run_save(self, slot="0"):
+        """Keep a copy of the current run in a named slot (macro search fork)."""
+        return self._request(op="run_save", slot=str(slot))
+
+    def run_load(self, slot="0"):
+        """Restore the run saved in `slot` and return its observation."""
+        return self._request(op="run_load", slot=str(slot))
+
+    def run_reseed(self, seed):
+        """On the map only: re-randomize everything hidden about the future (fair macro search).
+
+        Returns True if applied, False if the run is not on the map.
+        """
+        return bool(self._request(op="run_reseed", seed=int(seed))["ok"])
+
     def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat", perfect=False):
         """Create determinized Information-Set branches for fair lookahead search.
 

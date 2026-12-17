@@ -26,6 +26,12 @@ use sts2_core::{
     },
 };
 
+use sts2_core::{
+    Rng,
+    rng::{PlayerRngSet, RunRngSet, RunRngType},
+    shuffle::unstable_shuffle,
+};
+
 const PROTOCOL_VERSION: &str = "combat-v1";
 const RUN_PROTOCOL_VERSION: &str = "run-v1";
 const GAME_VERSION: &str = "sts2-0.111.0";
@@ -51,6 +57,48 @@ struct BridgeState {
     combat: Option<Session>,
     run: Option<RunSession>,
     arena: Option<SearchArena>,
+    /// Saved copies of the run (macro search forks): slot name -> (run, snapshot id).
+    run_slots: HashMap<String, (Run, u64)>,
+}
+
+/// Fair macro-search fork: replace everything the player cannot know about the future with fresh
+/// randomness. Kept: `UpFront` (map layout) and everything already visible (deck, relics, gold,
+/// the current act's map and Boss). Reseeded: every other run stream (combat, `?` rooms, treasure,
+/// niche), the player's reward / shop / transform streams, the order of the not-yet-visited events,
+/// hallway and Elite encounters of this and later acts, and the order of both relic bags.
+fn reseed_hidden(s: &mut RunState, seed: u64) {
+    let mut fresh = RunRngSet::new(&format!("RESEED{seed}"));
+    fresh[RunRngType::UpFront].clone_from(&s.rng[RunRngType::UpFront]);
+    let base = fresh.seed();
+    s.rng = fresh;
+    s.player_rng = PlayerRngSet::for_slot(base, 0);
+    let mut r = Rng::named(base, "reseed_tails");
+    let cur = s.act_index;
+    for (i, set) in s.acts.iter_mut().enumerate() {
+        if i < cur {
+            continue;
+        }
+        let (ev, nm, el) = if i == cur {
+            (set.events_visited, set.normal_encounters_visited, set.elite_encounters_visited)
+        } else {
+            (0, 0, 0)
+        };
+        if ev < set.events.len() {
+            unstable_shuffle(&mut set.events[ev..], &mut r);
+        }
+        if nm < set.normal_encounters.len() {
+            unstable_shuffle(&mut set.normal_encounters[nm..], &mut r);
+        }
+        if el < set.elite_encounters.len() {
+            unstable_shuffle(&mut set.elite_encounters[el..], &mut r);
+        }
+    }
+    for (_, d) in s.shared_relic_bag.deques.iter_mut() {
+        unstable_shuffle(&mut d[..], &mut r);
+    }
+    for (_, d) in s.player_relic_bag.deques.iter_mut() {
+        unstable_shuffle(&mut d[..], &mut r);
+    }
 }
 
 fn card_by_name(name: &str) -> Option<CardKind> {
@@ -1059,6 +1107,31 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             state.run = Some(RunSession { run, snapshot_id: 0 });
             observe_run(state.run.as_ref().ok_or("run_reset failed")?)
         }
+        Some("run_save") => {
+            let slot = req["slot"].as_str().unwrap_or("0").to_string();
+            let sess = state.run.as_ref().ok_or("run_reset first")?;
+            state.run_slots.insert(slot, (sess.run.clone(), sess.snapshot_id));
+            Ok(json!({"ok": true}))
+        }
+        Some("run_load") => {
+            let slot = req["slot"].as_str().unwrap_or("0");
+            let (run, sid) = state.run_slots.get(slot).ok_or("unknown run slot")?;
+            state.run = Some(RunSession { run: run.clone(), snapshot_id: *sid });
+            observe_run(state.run.as_ref().unwrap())
+        }
+        Some("run_reseed") => {
+            // Only on the map (between rooms); elsewhere the caller steps on and retries.
+            let seed = req["seed"].as_u64().unwrap_or(1);
+            let sess = state.run.as_mut().ok_or("run_reset first")?;
+            let ok = match sess.run.loadout_state() {
+                Ok(s) => {
+                    reseed_hidden(s, seed);
+                    true
+                }
+                Err(_) => false,
+            };
+            Ok(json!({"ok": ok}))
+        }
         Some("run_step") => {
             let sess = state.run.as_mut().ok_or("run_reset first")?;
             let actions = accepted_run_actions(&sess.run);
@@ -1154,7 +1227,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             }
             Ok(json!({"branches": snapshots}))
         }
-        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, search_init, or search_step".into()),
+        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, search_init, or search_step".into()),
     }
 }
 
@@ -1163,6 +1236,7 @@ fn main() {
         combat: None,
         run: None,
         arena: None,
+        run_slots: HashMap::new(),
     };
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         let result = respond(&mut state, &line).unwrap_or_else(|e| json!({"error":e}));
