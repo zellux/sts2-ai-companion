@@ -47,12 +47,14 @@ def main() -> None:
     args = parser.parse_args()
     if args.workers < 1 or (args.teacher and args.workers != 1):
         parser.error("--workers must be positive and greater than one only for a student checkpoint")
+    if args.teacher and args.p0:
+        parser.error("--p0 requires --checkpoint")
     if args.teacher and args.sample:
         parser.error("--sample requires a student checkpoint")
 
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
-    encoder = RunEncoder()
+    encoder = RunEncoder(p0=args.p0)
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}
@@ -61,7 +63,7 @@ def main() -> None:
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
-        config.update(checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
+        config.update(p0=args.p0, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
 
     seeds, milestone_wins = load_split(args.split)
     start = perf_counter()

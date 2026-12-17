@@ -176,6 +176,7 @@ def run(
     engines_per_proc: int = 16,
     bf16: bool = False,
     keep_every: int = 0,
+    p0: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
@@ -202,13 +203,17 @@ def run(
     if bf16:
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
-    encoder = RunEncoder()
+    if p0:
+        if not multi_head or not (out / "state.json").exists():
+            raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
+        cfg["p0"] = True
+    encoder = RunEncoder(p0=p0)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
         value_logits=multi_head,
     ).to(device)
-    if initial is not None:
+    if initial is not None and not p0:
         checkpoint.load_weights(initial, model)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], fused=bf16)
     state_file = out / "state.json"
@@ -238,7 +243,7 @@ def run(
 
     with ExitStack() as stack:
         pool = (
-            stack.enter_context(ParallelCurriculumPool(rollout_procs, engines_per_proc, cfg["max_steps"]))
+            stack.enter_context(ParallelCurriculumPool(rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0))
             if rollout_procs > 0 else None
         )
         engines = [] if pool is not None else [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
@@ -374,6 +379,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")
     parser.add_argument("--multi-head", action="store_true",
                         help="F5: 5-head BCE milestone critic with per-head GAE and full-game Victory training")
     parser.add_argument("--boss-gate", action="store_true")
@@ -419,7 +425,7 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every)
+            keep_every=args.keep_every, p0=args.p0)
 
 
 if __name__ == "__main__":
