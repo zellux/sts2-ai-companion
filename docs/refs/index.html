@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STS2 · Reference library</title>
+<link rel="stylesheet" href="refs.css">
+<style>
+  body { background: #12171e; color: #f3ead9; font: 16px/1.6 system-ui; margin: 5vh auto; width: min(1040px,92%); }
+  h1 { font: 600 32px Georgia,serif; margin: 0; }
+  p,small,output { color: #abb9c8; }
+  button,input { font: inherit; color: inherit; background: #202932; border: 1px solid #47515f; border-radius: 6px; padding: 6px 12px; }
+  button { cursor: pointer; }
+  button:hover,button:focus-visible { border-color: #eac477; color: #eac477; }
+  #lang { float: right; }
+  input { width: min(100%,460px); box-sizing: border-box; margin: 0 12px 14px 0; }
+  main { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 10px; }
+  section { padding: 14px; display: flex; align-items: center; gap: 12px; background: #1b222c; border-radius: 8px; }
+  section > img, section > svg { width: 58px; height: 46px; object-fit: contain; border-radius: 5px; color: #8795a6; }
+  section div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  small { display: block; font-size: 12px; }
+  section button { font-size: 13px; }
+</style>
+<button id="lang">EN</button>
+<h1>STS2 · <span id="title"></span></h1>
+<p id="hint"></p>
+<input id="query" type="search"><output></output>
+<main></main>
+<script src="local.js"></script>
+<script src="refs.js"></script>
+<script>
+  const $ = selector => document.querySelector(selector);
+  let zh = true;
+  function render() {
+    const lang = zh ? "zh" : "en";
+    document.documentElement.lang = lang;
+    $("#lang").textContent = zh ? "EN" : "中文";
+    $("#title").textContent = zh ? "游戏词条库" : "Reference library";
+    $("#hint").textContent = zh ? "悬停或点按名称查看效果。复制 HTML 到已引入组件的文档中。" :
+      "Hover or tap a name for details. Copy HTML into a page that loads the component.";
+    $("#query").placeholder = zh ? "搜索名称、效果或 ID" : "Search names, effects or IDs";
+    $("#query").setAttribute("aria-label", $("#query").placeholder);
+    const q = $("#query").value.trim().toLowerCase();
+    const main = $("main");
+    main.replaceChildren();
+    for (const [key, raw] of Object.entries(STSRefs.entries)) {
+      if (!STSRefs.isGameEntityPill(key, raw)) continue;
+      const words = [key, raw.zh, raw.en, window.STSLocal?.[key]?.zh, window.STSLocal?.[key]?.en];
+      if (!JSON.stringify(words).toLowerCase().includes(q)) continue;
+      const row = document.createElement("section");
+      row.innerHTML = (STSRefs.thumbnail(key) || STSRefs.KIND_SVG[STSRefs.getTermKind(key, raw)]) +
+        '<div><span></span><small></small></div><button></button>';
+      const ref = row.querySelector("span");
+      ref.dataset.sts = key;
+      row.querySelector("small").textContent = raw[lang].cat + " · " + key;
+      const copy = row.querySelector("button");
+      copy.textContent = zh ? "复制" : "Copy";
+      copy.onclick = async () => {
+        const snippet = `<span data-sts="${key}"></span>`;
+        try {
+          await navigator.clipboard.writeText(snippet);
+          copy.textContent = zh ? "已复制" : "Copied";
+        } catch { prompt("HTML", snippet); }
+      };
+      main.append(row);
+    }
+    $("output").textContent = main.childElementCount + (zh ? " 个词条" : " entries");
+    STSRefs.mount(main);
+    STSRefs.refresh();
+  }
+  $("#lang").onclick = () => { zh = !zh; render(); };
+  $("#query").oninput = render;
+  render();
+</script>
+</html>

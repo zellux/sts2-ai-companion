@@ -1,0 +1,33 @@
+[data-sts][data-kind], #sts-ref-tip { --accent: #93cbbf; }
+[data-sts][data-kind=card], #sts-ref-tip[data-kind=card] { --accent: #f0ab86; }
+[data-sts][data-kind=relic], #sts-ref-tip[data-kind=relic] { --accent: #eac477; }
+[data-sts][data-kind=boss], #sts-ref-tip[data-kind=boss] { --accent: #d5afea; }
+[data-sts][data-kind=potion], #sts-ref-tip[data-kind=potion] { --accent: #8ccfe9; }
+[data-sts][data-kind] { cursor: help; }
+[data-sts].game-pill:not(.term) {
+  display: inline-flex; align-items: center; gap: .32em;
+  color: inherit; padding: 0 .42em; border-radius: .4em;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+[data-sts] .kind-icon { width: 1em; height: 1em; color: var(--accent); }
+[data-sts]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sts-ref-tip {
+  position: fixed; z-index: 2147483646; box-sizing: border-box;
+  width: min(322px, 100vw - 16px); max-height: calc(100dvh - 16px);
+  overflow: auto; padding: 16px 18px; border-radius: 12px;
+  background: linear-gradient(135deg, #28303c, #121722 75%);
+  border: 1px solid var(--accent); box-shadow: inset 0 0 0 4px #10141b, 0 9px 30px #080c1466;
+  color: #fff6e2; font: 15px/1.55 system-ui, sans-serif;
+  text-align: left; overflow-wrap: anywhere;
+}
+#sts-ref-tip small { color: var(--accent); font-weight: 650; letter-spacing: .08em; }
+#sts-ref-tip strong { display: block; font-size: 18px; line-height: 1.35; margin: 3px 0 12px; }
+#sts-ref-tip .kind-icon, #sts-ref-tip .sts-thumb {
+  float: right; width: 76px; height: 58px; object-fit: contain; border-radius: 6px; margin-left: 8px;
+}
+#sts-ref-tip .kind-icon { width: 40px; color: var(--accent); }
+#sts-ref-tip p { clear: both; margin: 0; white-space: pre-line; }
+#sts-ref-tip div, #sts-ref-tip footer { font-size: 13px; color: #ccd5e0; margin-top: 9px; }
+#sts-ref-tip footer { border-top: 1px solid #ffffff26; padding-top: 9px; color: #f0d599; }
+.gloss-card .sts-thumb { width: 42px; height: 34px; object-fit: contain; border-radius: 4px; }
