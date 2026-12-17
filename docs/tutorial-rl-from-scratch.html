@@ -6435,7 +6435,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
       <p>这条日志记录铁甲战士 A0 的<strong>终局奖励</strong>路线。三幕通关给 1，其余步骤给 0。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
 
-      <p><a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a> · <a href="#transformer-curriculum">F 组 · 随机初始化与自动楼层课程 →</a></p>
+      <p><a href="#transformer-advantage-gae">学习笔记 · Advantage 与 GAE →</a> · <a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a> · <a href="#transformer-curriculum">F 组 · 随机初始化与自动楼层课程 →</a></p>
 
       <h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
       <h3>同一局面，两种输出</h3>
@@ -6462,6 +6462,58 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>沿神经网络传梯度。</strong> 把保存的局面重新送进模型。PPO 比较同一动作的新旧概率，并通过裁剪限制单批样本推动策略的幅度。策略损失和价值预测损失的梯度都能传回共享 Transformer。优势越大，原始样本信号通常越强，最终更新还取决于整批样本、裁剪和学习率。</li>
       </ol>
       <p>两条路线都用 PPO。<strong>人工奖励设计</strong>路线的 7E 战斗模型按单场胜负、掉血和对敌伤害计分，7F 宏观模型在整局胜负之外还计入过幕、升级卡牌等信号。<strong>终局奖励</strong>路线用三幕最终结果训练共享 Transformer 的战斗和宏观决策。 <a href="#s7f-intro">7F 奖励规则</a></p>
+
+      <h2 id="transformer-advantage-gae">学习笔记 · Advantage（优势函数）与 <span class="term rl" data-term="GAE">GAE</span>（广义优势估计）</h2>
+      <h3>1. 什么是 Advantage？——“这一步比当前局面平均预期好多少”</h3>
+      <p>公式定义为 <code>A(s_t, a_t) = Q(s_t, a_t) − V(s_t)</code>：其中 <code>V(s_t)</code> 是 Critic 预测的<strong>基线（Baseline）</strong>，代表站在这个局面按当前平均水平能赢的概率；<code>Q(s_t, a_t)</code> 代表选了具体动作 <code>a_t</code> 后的真实胜率。</p>
+      <p>为什么不能直接拿最终输赢 <code>G ∈ {0, 1}</code> 更新策略，一定要减掉 <code>V(s_t)</code>？对比《杀戮尖塔 2》里两种局面就一目了然：</p>
+      <div class="table-wrap">
+        <table>
+          <caption>减掉基线 V(s) 前后的更新信号对比</caption>
+          <thead><tr><th scope="col">局面</th><th scope="col">Critic 基线 V(s)</th><th scope="col">整局回报 G</th><th scope="col">优势 G − V(s)</th><th scope="col">直觉含义</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">天胡局（4 费强构筑），随手瞎打一张打击</th><td class="num">0.85</td><td class="num">1（胜）</td><td class="num"><strong>+0.15</strong></td><td>只给微弱肯定——本来就稳赢，不夸歪</td></tr>
+            <tr><th scope="row">天胡局，失误打输了</th><td class="num">0.85</td><td class="num">0（负）</td><td class="num"><strong>−0.85</strong></td><td>重罚——把好局打飞了</td></tr>
+            <tr><th scope="row">天崩局，神操作极限翻盘</th><td class="num">0.05</td><td class="num">1（胜）</td><td class="num"><strong>+0.95</strong></td><td>大力强化——逆天改命</td></tr>
+            <tr><th scope="row">天崩局，意料之中输了</th><td class="num">0.05</td><td class="num">0（负）</td><td class="num"><strong>−0.05</strong></td><td>极轻惩罚——不冤枉已经很难救的局面</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout teal">
+        <strong>F4 里的真实教训：</strong>减基线的前提是 Critic 得猜得准。F4 里单头 Critic 看不到这局随机分配的目标是“过第一幕（82% 命中）”还是“到第三幕 Boss（16% 命中）”，导致 <span class="term rl" data-term="explained_var">explained_variance</span> 长期卡在 <code>−0.55</code>——拿一把歪掉的尺子去扣减，反而比不扣方差更大。
+      </div>
+
+      <h3>2. 单步 TD 误差 <code>δ_t</code>：当场抓现行的“胜率变化雷达”</h3>
+      <p>时序差分的核心积木是<strong>单步 TD 误差</strong>：<code>δ_t = r_t + γ · V(s_{t+1}) − V(s_t)</code>。在终局奖励的尖塔对局里，中间每步 <code>r_t = 0</code>，所以 <code>δ_t ≈ γ · V(s_{t+1}) − V(s_t)</code>，直觉翻译就是：<strong>“我做完这一步后，我的胜率预期瞬间涨了还是跌了？”</strong></p>
+      <ul>
+        <li><strong>营火锻造</strong>：敲牌前胜率预期 <code>30%</code>，敲完核心牌涨到 <code>34%</code> ⇒ <code>δ_t ≈ +4%</code>，当下就能收到正向反馈。</li>
+        <li><strong>Boss 战漏防</strong>：忘了格挡 40 点重击，残血后胜率从 <code>45%</code> 暴跌到 <code>12%</code> ⇒ <code>δ_t ≈ −33%</code>，<strong>当场抓现行</strong>，不必等到 200 步后死掉才算总账。</li>
+      </ul>
+
+      <h3>3. 纯蒙特卡洛 vs 单步 TD vs GAE：偏差与方差的平滑旋钮</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>三种优势估计方式在 400 步尖塔长局中的对比</caption>
+          <thead><tr><th scope="col">方法</th><th scope="col">公式</th><th scope="col">偏差 / 方差</th><th scope="col">在 STS2 长局中的实际表现</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">纯蒙特卡洛（MC）<br><small>F1–F4 <code>learning.py</code></small></th><td><code>G_t − V(s_t) = δ_t + δ_{t+1} + … + δ_{T−1}</code><br><small>（当 <code>γ=1</code>）</small></td><td><strong>零偏差</strong>，但方差爆炸</td><td>第一幕第 1 层的出牌，要为后面 399 步的抽牌运气与第三幕失误全部买单（F3 后期退化的根因）。</td></tr>
+            <tr><th scope="row">单步 TD</th><td><code>δ_t = r_t + γ V(s_{t+1}) − V(s_t)</code></td><td><strong>方差最低</strong>，但强依赖 Critic 准度</td><td>能精准定位失误回合，但只要 Critic 有偏差就会指鹿为马。</td></tr>
+            <tr><th scope="row"><span class="term rl" data-term="GAE">GAE</span>（广义优势估计）</th><td><code>Â_t = ∑ (γλ)^l · δ_{t+l}</code></td><td>用 <code>λ ∈ [0, 1]</code> 连续权衡偏差与方差</td><td>重点看清接下来 ~12–20 步的直接后果（整场战斗或紧邻几层），更远期价值由 <code>V(s_{t+k})</code> 平滑接住。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>从轨迹末尾往前递推，GAE 只需要一行核心公式 <code>Â_t = δ_t + γλ · Â_{t+1}</code>：</p>
+      <div class="code-wrap"><pre><code># 从轨迹最后一步 t = T - 1 往前递推到 0
+gae = 0.0
+for t in reversed(range(T)):
+    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
+    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
+    advantages[t] = gae</code></pre></div>
+      <ul>
+        <li><strong><code>γ</code>（折扣因子，如 <code>0.996</code>）</strong>管<strong>远期视野</strong>：有效视野约 <code>1 / (1 − γ) ≈ 250</code> 步，既能把后期构筑收益传回前中期，又不会把 400 步外的噪音 100% 砸回第 1 步。</li>
+        <li><strong><code>λ</code>（GAE 平滑系数，如 <code>0.95</code>）</strong>管<strong>权衡旋钮</strong>：<code>λ = 0</code> 退化为纯单步 TD，<code>λ = 1</code> 退化为纯蒙特卡洛（即 F4 写法）。<code>γ = 0.996, λ = 0.95</code> 时每往后一步乘 <code>0.946</code>，半衰期约 <strong>12–13 步</strong>。</li>
+        <li><strong>为什么 F5 必须先做 Critic Warmup 再开 GAE？</strong>因为 <code>δ_t</code> 直接把 Critic 当裁判；刚换上随机初始化的 5 头 Critic 时 <code>explained_variance ≤ 0</code>，先训 1–2 轮把 5 个头训正再开 GAE，才能避免“瞎眼裁判”污染已学好的策略。</li>
+      </ul>
 
       <h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
       <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
@@ -6600,7 +6652,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
       <p>The <strong>Terminal Reward</strong> track gives 1 for three-act Victory and 0 for every other step in Ironclad A0 runs. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
 
-      <p><a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a> · <a href="#en-transformer-curriculum">F · Random initialization and adaptive floor goals →</a></p>
+      <p><a href="#en-transformer-advantage-gae">Study Note · Advantage &amp; GAE →</a> · <a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a> · <a href="#en-transformer-curriculum">F · Random initialization and adaptive floor goals →</a></p>
 
       <h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
       <h3>One observation, two outputs</h3>
@@ -6627,6 +6679,58 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
       </ol>
       <p>Both tracks use PPO. In the <strong>Handcrafted Reward</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
+
+      <h2 id="en-transformer-advantage-gae">Study Note · Advantage and <span class="term rl" data-term="GAE">GAE</span> (Generalized Advantage Estimation)</h2>
+      <h3>1. What is Advantage? ("How much better than expected was this move?")</h3>
+      <p>Advantage is defined as <code>A(s_t, a_t) = Q(s_t, a_t) − V(s_t)</code>: <code>V(s_t)</code> is the Critic’s <strong>baseline</strong> (average win probability from this state under the current policy), while <code>Q(s_t, a_t)</code> is the win probability after specifically choosing action <code>a_t</code>.</p>
+      <p>Why subtract <code>V(s_t)</code> instead of training directly on win/loss <code>G ∈ {0, 1}</code>? Compare two Slay the Spire 2 scenarios:</p>
+      <div class="table-wrap">
+        <table>
+          <caption>How subtracting baseline V(s) reshapes the learning signal</caption>
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Critic baseline V(s)</th><th scope="col">Return G</th><th scope="col">Advantage G − V(s)</th><th scope="col">Intuitive update</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">High-roll deck (4 energy + scaling), sloppy Strike</th><td class="num">0.85</td><td class="num">1 (Win)</td><td class="num"><strong>+0.15</strong></td><td>Mild credit — the deck was already heavily favored</td></tr>
+            <tr><th scope="row">High-roll deck, threw the run</th><td class="num">0.85</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.85</strong></td><td>Heavy penalty — blew a winning position</td></tr>
+            <tr><th scope="row">Weak deck, clutch line pulls off an upset</th><td class="num">0.05</td><td class="num">1 (Win)</td><td class="num"><strong>+0.95</strong></td><td>Strong reinforcement — beat the odds</td></tr>
+            <tr><th scope="row">Weak deck, lost as expected</th><td class="num">0.05</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.05</strong></td><td>Tiny penalty — don’t over-punish a doomed state</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout teal">
+        <strong>Real lesson from F4:</strong> a baseline only helps if the Critic is accurate. In F4, a single goal-blind value head tried to predict a hidden mixture of 4 goals (<code>Act 1 Boss</code> at 82% vs <code>Arrive Act 3</code> at 16%), leaving <span class="term rl" data-term="explained_var">explained_variance</span> stuck around <code>−0.55</code> — subtracting a broken ruler actually <em>added</em> variance.
+      </div>
+
+      <h3>2. 1-Step TD Error <code>δ_t</code>: a turn-by-turn win-rate radar</h3>
+      <p>The core building block is the <strong>1-step TD residual</strong>: <code>δ_t = r_t + γ · V(s_{t+1}) − V(s_t)</code>. Because intermediate steps pay <code>r_t = 0</code> in terminal-reward STS2, <code>δ_t ≈ γ · V(s_{t+1}) − V(s_t)</code> — in plain English: <strong>“Right after this move, did my estimated win chance jump up or crash?”</strong></p>
+      <ul>
+        <li><strong>Campfire Smith</strong>: win chance rises from <code>30%</code> to <code>34%</code> after upgrading a key card ⇒ <code>δ_t ≈ +4%</code>, immediate positive credit.</li>
+        <li><strong>Unblocked Boss hit</strong>: forgetting to block a 40-damage attack drops win chance from <code>45%</code> to <code>12%</code> ⇒ <code>δ_t ≈ −33%</code>, caught red-handed on the exact turn instead of 200 steps later.</li>
+      </ul>
+
+      <h3>3. Pure Monte Carlo vs 1-Step TD vs GAE</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Comparison of advantage estimators over 400-step STS2 runs</caption>
+          <thead><tr><th scope="col">Estimator</th><th scope="col">Formula</th><th scope="col">Bias / Variance</th><th scope="col">Behavior in long STS2 runs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pure Monte Carlo (MC)<br><small>F1–F4 <code>learning.py</code></small></th><td><code>G_t − V(s_t) = δ_t + δ_{t+1} + … + δ_{T−1}</code><br><small>(for <code>γ=1</code>)</small></td><td><strong>Zero bias</strong>, highest variance</td><td>An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3’s erosion).</td></tr>
+            <tr><th scope="row">1-Step TD</th><td><code>δ_t = r_t + γ V(s_{t+1}) − V(s_t)</code></td><td><strong>Lowest variance</strong>, high bias if Critic errs</td><td>Pinpoints the exact blunder turn, but misleads the policy whenever <code>V(s)</code> is noisy.</td></tr>
+            <tr><th scope="row"><span class="term rl" data-term="GAE">GAE</span></th><td><code>Â_t = ∑ (γλ)^l · δ_{t+l}</code></td><td>Smooth bias–variance dial via <code>λ ∈ [0, 1]</code></td><td>Weights the next ~12–20 steps heavily (a full fight or nearby floors) while letting <code>V(s_{t+k})</code> carry longer-horizon value.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Computed backward from the end of an episode, GAE reduces to one recurrence line, <code>Â_t = δ_t + γλ · Â_{t+1}</code>:</p>
+      <div class="code-wrap"><pre><code># Backward pass from t = T - 1 down to 0
+gae = 0.0
+for t in reversed(range(T)):
+    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
+    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
+    advantages[t] = gae</code></pre></div>
+      <ul>
+        <li><strong><code>γ</code> (discount, e.g. <code>0.996</code>)</strong> controls <strong>horizon radius</strong> (<code>≈ 1 / (1 − γ) = 250</code> steps): long enough to link early deckbuilding to Act 3 outcomes without slamming 400-step-away noise at full weight onto floor 1.</li>
+        <li><strong><code>λ</code> (GAE smoothing, e.g. <code>0.95</code>)</strong> is the <strong>bias–variance knob</strong>: <code>λ = 0</code> is pure 1-step TD; <code>λ = 1</code> is pure Monte Carlo (F4). With <code>γ = 0.996, λ = 0.95</code>, each step decays by <code>0.946</code> (half-life ~<strong>12–13 decisions</strong>).</li>
+        <li><strong>Why Critic warmup precedes GAE in F5:</strong> <code>δ_t</code> uses the Critic as the turn-by-turn referee. On a freshly initialized 5-head Critic (<code>explained_variance ≤ 0</code>), running 1–2 rounds of Critic-only warmup until EV turns positive prevents a blind referee from corrupting an already strong policy.</li>
+      </ul>
 
       <h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
       <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
