@@ -12,17 +12,21 @@ class Combat:
     def __init__(self):
         self.process = subprocess.Popen(
             [str(ENGINE)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            text=True, encoding="utf-8",
         )
 
     def _request(self, **request):
-        print(json.dumps(request), file=self.process.stdin, flush=True)
+        self.process.stdin.write(json.dumps(request).encode("utf-8") + b"\n")
+        self.process.stdin.flush()
         line = self.process.stdout.readline()
         if not line:
             raise RuntimeError(f"engine exited: {self.process.wait()}")
         state = json.loads(line)
         if "error" in state:
             raise ValueError(state["error"])
+        nbin = state.get("bin")
+        if nbin:
+            # Raw feature rows follow the JSON line (features_init / runs_step fast / combat_features).
+            state["_bin"] = self.process.stdout.read(nbin)
         return state
 
     def list_encounters(self):
@@ -103,6 +107,21 @@ class Combat:
         when a reseed was requested.
         """
         return self._request(op="runs_step", cmds=list(cmds))["branches"]
+
+    def features_init(self, combat_protocol):
+        """Load the Rust combat-feature encoder; returns the bytes per encoded row."""
+        return int(self._request(op="features_init", combat_protocol=str(combat_protocol))["row_bytes"])
+
+    def combat_features(self, conserve_potions=False):
+        """Encode the active run's combat state in Rust: raw row bytes, or None if not encodable."""
+        r = self._request(op="combat_features", conserve_potions=bool(conserve_potions))
+        return r.get("_bin") if r["can_encode"] else None
+
+    def runs_step_fast(self, cmds, conserve_potions=False):
+        """runs_step where encodable combat states come back as {"phase": "combat", "fast": row,
+        "n_actions": n}; returns (branches, raw feature rows)."""
+        r = self._request(op="runs_step", cmds=list(cmds), fast={"conserve_potions": bool(conserve_potions)})
+        return r["branches"], r.get("_bin", b"")
 
     def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat", perfect=False):
         """Create determinized Information-Set branches for fair lookahead search.

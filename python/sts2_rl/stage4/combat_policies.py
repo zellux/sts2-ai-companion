@@ -16,7 +16,7 @@ from ..stage2.baselines import Stage2HeuristicPolicy
 from ..stage2.encoder import Stage2Encoder
 from ..stage2.env import OBS_KEYS
 from ..stage2.model import SetCandidateActorCritic
-from ..stage2.protocol import load_stage2_protocol
+from ..stage2.protocol import STAGE2_PROTOCOL_PATH, load_stage2_protocol
 
 
 def _should_mask_monster_potions(combat_state: dict[str, Any], hp_threshold: int = 35) -> bool:
@@ -90,6 +90,7 @@ class Stage2OnnxCombatPolicy:
             if not protocol_path.exists():
                 protocol_path = package_dir / manifest["protocol_file"]
         self.protocol = load_stage2_protocol(protocol_path) if protocol_path is not None else load_stage2_protocol()
+        self.protocol_path = protocol_path if protocol_path is not None else STAGE2_PROTOCOL_PATH
         self.encoder = Stage2Encoder(self.protocol)
         self.conserve_potions = conserve_potions
         onnx_path = package_dir / manifest["onnx_file"]
@@ -118,9 +119,8 @@ class Stage2OnnxCombatPolicy:
             return False
         return True
 
-    def infer(self, combat_state: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, float] | None:
-        if not self._can_encode(combat_state):
-            return None
+    def encode_masked(self, combat_state: dict[str, Any]) -> dict[str, np.ndarray]:
+        """Model inputs for one state, with the Monster-room potion mask when conserve_potions."""
         obs = self.encoder.encode(combat_state, validate=False)
         if self.conserve_potions and _should_mask_monster_potions(combat_state):
             mask = obs["action_mask"].copy()
@@ -129,6 +129,48 @@ class Stage2OnnxCombatPolicy:
                     mask[idx] = False
             if mask.any():
                 obs["action_mask"] = mask
+        return obs
+
+    def row_dtype(self) -> np.dtype:
+        """Packed layout of one Rust-encoded row (src/features.rs, CombatFeatures::write_to)."""
+        e = self.encoder
+        return np.dtype([
+            ("global_feats", "<f4", (e.global_dim,)),
+            ("enemy_feats", "<f4", (e.max_enemies, e.enemy_dim)),
+            ("enemy_mask", "?", (e.max_enemies,)),
+            ("hand_card_ids", "<i8", (e.max_hand,)),
+            ("hand_feats", "<f4", (e.max_hand, e.hand_feat_dim)),
+            ("hand_mask", "?", (e.max_hand,)),
+            ("pile_counts", "<f4", (3, e.num_cards)),
+            ("relic_ids", "<i8", (e.max_relics,)),
+            ("potion_ids", "<i8", (e.max_potions,)),
+            ("action_card_ids", "<i8", (e.max_actions,)),
+            ("action_potion_ids", "<i8", (e.max_actions,)),
+            ("action_feats", "<f4", (e.max_actions, e.action_feat_dim)),
+            ("action_mask", "?", (e.max_actions,)),
+        ])
+
+    def attach_engine(self, eng) -> None:
+        """Load the same protocol into the engine's Rust encoder (fast rollouts)."""
+        self._rows_dtype = self.row_dtype()
+        nbytes = eng.features_init(self.protocol_path)
+        if nbytes != self._rows_dtype.itemsize:
+            raise RuntimeError(f"Rust feature row is {nbytes} bytes, Python layout {self._rows_dtype.itemsize}")
+
+    def decode_rows(self, buf: bytes) -> np.ndarray:
+        return np.frombuffer(buf, dtype=self._rows_dtype)
+
+    def act_rows(self, buf: bytes, rows: list[int], n_actions: list[int]) -> list[int]:
+        """Greedy actions from Rust-encoded rows (already potion-masked by the engine), one ONNX call."""
+        self.total_decisions += len(rows)
+        arr = self.decode_rows(buf)[rows]
+        _, probs, _ = self.session.run(None, {k: np.ascontiguousarray(arr[k]) for k in OBS_KEYS})
+        return [int(np.argmax(probs[r][:n])) for r, n in enumerate(n_actions)]
+
+    def infer(self, combat_state: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, float] | None:
+        if not self._can_encode(combat_state):
+            return None
+        obs = self.encode_masked(combat_state)
         feed = {k: obs[k][None, :] for k in OBS_KEYS}
         logits, probs, val = self.session.run(None, feed)
         n = len(combat_state["actions"])
@@ -145,15 +187,7 @@ class Stage2OnnxCombatPolicy:
                 self.fallback_count += 1
                 out[j] = self.fallback.act(cs, None, self.fallback_rng)
                 continue
-            obs = self.encoder.encode(cs, validate=False)
-            if self.conserve_potions and _should_mask_monster_potions(cs):
-                mask = obs["action_mask"].copy()
-                for idx, act in enumerate(cs.get("actions", [])):
-                    if act.get("type") == "potion":
-                        mask[idx] = False
-                if mask.any():
-                    obs["action_mask"] = mask
-            obs_rows.append(obs)
+            obs_rows.append(self.encode_masked(cs))
             rows.append(j)
         if rows:
             feed = {k: np.stack([o[k] for o in obs_rows], axis=0) for k in OBS_KEYS}
