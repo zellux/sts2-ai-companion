@@ -1,12 +1,21 @@
 """Run with PYTHONPATH=python .venv/bin/python -m unittest sts2_rl.terminal_10m.test_factorial."""
 import unittest
 
+import numpy as np
+
 from combat import Combat
 from .factorial import ARMS
-from .factorial_report import summarize
+from .factorial_report import benchmarks, summarize
 
 
 class FactorialTest(unittest.TestCase):
+    def test_bounded_benchmarks(self):
+        values = np.array([[1, 1, 1, 1], [0, 1, 0, 1], [0, 0, 1, 1], [0, 0, 0, 0]])
+        result = benchmarks(values, np.array([[0, 1, 2, 3]]))
+        self.assertAlmostEqual(result["relative_failure"]["expected"], 2 / 3)
+        self.assertAlmostEqual(result["odds"]["expected"], .75)
+        self.assertAlmostEqual(result["odds"]["gap"], 0.)
+
     def test_deck_snapshot(self):
         with Combat() as engine:
             s = engine.run_reset("F5GAMEPAIR0")

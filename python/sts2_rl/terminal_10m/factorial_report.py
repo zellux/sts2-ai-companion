@@ -1,11 +1,35 @@
 """Summarize four-arm run outcomes with paired seed-block percentile intervals."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 
 import numpy as np
 
 from .factorial import ARMS
+
+
+def benchmarks(values, indices):
+    """Compare bounded predictions on two scales, recalculating baselines in each bootstrap."""
+    def predictions(p):
+        base, a, b, both = p.T
+        loss = 1 - (1 - a) * (1 - b) / (1 - base)
+        numerator = a * b * (1 - base)
+        denom = numerator + base * (1 - a) * (1 - b)
+        return np.stack([loss, numerator / denom], axis=-1)
+
+    result = {"patterns": dict(Counter("".join(map(str, row)) for row in values))}
+    p = values.mean(0)
+    samples = values[indices].mean(1)
+    # Some very small test datasets have undefined odds or a zero baseline failure rate.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        expected = predictions(p)
+        gap = samples[:, 3, None] - predictions(samples)
+    for j, label in enumerate(["relative_failure", "odds"]):
+        if np.isfinite(expected[j]) and np.isfinite(gap[:, j]).all():
+            result[label] = dict(expected=float(expected[j]), gap=float(p[3] - expected[j]),
+                                 ci95=np.quantile(gap[:, j], [.025, .975]).tolist())
+    return result
 
 
 def summarize(data):
@@ -37,7 +61,8 @@ def summarize(data):
                        interaction=float(all_interactions.mean()),
                        truncations={s: {k: g["truncation"] for k, g in games[s].items()
                                         if g["truncation"]} for s in dropped})
-    return dict(capped=sensitivity, checkpoint=data["checkpoint"], mode=data["mode"], skipped=data["skipped"],
+    scales = benchmarks(np.array([[g["win"] for g in row] for row in rows]), indices)
+    return dict(benchmarks=scales, capped=sensitivity, checkpoint=data["checkpoint"], mode=data["mode"], skipped=data["skipped"],
                 dropped=dropped, blocks=len(rows), wins=metric(lambda g: g["win"]),
                 floor=metric(lambda g: g["floor"]),
                 act1=metric(lambda g: 1 in g["passes"]), act2=metric(lambda g: 2 in g["passes"]),
