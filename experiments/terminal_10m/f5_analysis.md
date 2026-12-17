@@ -239,3 +239,19 @@ export PYTHONPATH=python OPENBLAS_NUM_THREADS=1
 .venv/bin/python -m sts2_rl.terminal_10m.mechanism_pairs
 .venv/bin/python -m sts2_rl.terminal_10m.mechanism_probe
 ```
+
+### How many pieces does an Ironclad synergy require?
+
+This qualitative review of STS2 guides and player reports distinguishes the smallest useful interaction from the conditions for a reliable turn. The examples were checked against the local bridge's sts2-0.111.0 rules. Guides span patches and favor memorable interactions. They cannot establish population frequencies.
+
+| Pieces | Example | Mechanism and evidence |
+|---|---|---|
+| Two | Inflame and TwinStrike | Each hit benefits from Strength. The [Ironclad guide](https://playtested.guide/slay-the-spire-2/guides/ironclad-builds/) describes the general multi-hit benefit. |
+| Two | FiendFire and DarkEmbrace | The initial hand fuels damage and draws replacements. Newly drawn cards escape that original exhaust batch, as described in a [player timing discussion](https://www.reddit.com/r/slaythespire/comments/1v9b6ic/need_some_quick_guidance_i_have_fiend_fire/). |
+| Three | FiendFire, FeelNoPain and Juggernaut | Exhaust events generate Block, which triggers damage. [Players describe this chain](https://www.reddit.com/r/slaythespire/comments/1wi5qqq/what_synergies_have_you_discovered_that/) and the ordered Tremble, MoltenFist, Dominate conversion from Vulnerable to Strength. |
+| Four | FiendFire, FeelNoPain, DarkEmbrace and CharonsAshes | One exhaust event can pay out in Block, draw and area damage. This combines the pair above with effects in the [exhaust guide](https://dood.gg/zh/杀戮尖塔2/铁甲战士/套牌/消耗构筑/). Separate payoffs can each work without all four pieces. |
+| Four roles | RainbowRing plus an Attack, Skill and Power | All three types must be played in one turn for the relic bonus. The specific cards are interchangeable. See the [relic description](https://sts2.gg/zh/relics/rainbow-ring). |
+
+[Pact's End](https://slaythespire.wiki.gg/wiki/Slay_the_Spire_2%3APact%27s_End) needs three cards already exhausted. One mass exhaust effect can supply the entire threshold, so counting unique IDs alone misstates the difficulty. [Untapped's guide](https://sts2.untapped.gg/en/characters/ironclad) recommends flexible early picks and mixing packages. A long list of compatible cards is not proof that every member is necessary.
+
+For F5, retain pairwise probes and add factorial comparisons. Fix a Juggernaut offer and vary FiendFire and FeelNoPain independently with matched replacements. Compute the interaction as the both-present score minus each single-present score plus the neither-present score. Repeat with a fourth component switched on and off to separate joint effects from independent triggers. Evaluate log odds and realized returns separately. The [bridge](../../src/main.rs) exports relic kinds, and the [combat encoder](../../python/sts2_rl/stage2/encoder.py) includes exhaust count but omits RainbowRing's per-turn card-type counters. Check observability before attributing missed combinations to insufficient model capacity.
