@@ -71,6 +71,16 @@ class RunValue:
             return t.sigmoid(w).numpy(), f.numpy()
 
 
+def strip_swaps(st):
+    """The state without bridge "swap_potion" actions (listed last, so other indices are unchanged).
+
+    The macro policies never saw these actions; only `MacroSearch.act_cands` evaluates them."""
+    acts = st.get("actions") or []
+    if not acts or acts[-1].get("type") != "swap_potion":
+        return st
+    return dict(st, actions=[a for a in acts if a.get("type") != "swap_potion"])
+
+
 class _BranchMacroState:
     """Per-rollout macro-policy state: what rollout_mp.reset_episode() gives each sequential rollout."""
 
@@ -86,6 +96,7 @@ def _macro_act_batch(rmp, states, ctx) -> list[int]:
     """Same choices as Cycle5OnnxMacroPolicy.act per state (with per-branch guard / heuristic), one ONNX call."""
     from ..stage7_opt.train_7e_macro import MACRO_OBS_KEYS
 
+    states = [strip_swaps(st) for st in states]
     out = [0] * len(states)
     obs_rows, rows = [], []
     for j, (st, b) in enumerate(zip(states, ctx)):
@@ -168,7 +179,7 @@ class MacroSearch:
                 fl, act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
                 if fl - root_floor >= cfg.horizon or act > root_act:
                     return None, st  # leaf to be scored by V
-            st = eng.run_step(rmp.act(st))
+            st = eng.run_step(rmp.act(strip_swaps(st)))
         return 0.0, None
 
     def _rollouts_batched(self, jobs, cands, wseeds, root_is_map: bool, root_floor: int, root_act: int):
@@ -252,7 +263,16 @@ class MacroSearch:
                     reseeded[i] = bool(new[i].get("reseed_ok", False))
         return res
 
+    def act_cands(self, st, run_seed: str, i_ref: int, extra: list[int]) -> int:
+        """Search a fixed candidate set: the reference action `i_ref` and `extra` (e.g. potion swaps)."""
+        cands = [i_ref] + [i for i in extra if i != i_ref]
+        if len(cands) <= 1:
+            return i_ref
+        p = np.full(len(st["actions"]), 1.0 / len(st["actions"]))
+        return self._search(st, run_seed, cands, i_ref, p)
+
     def act(self, st, run_seed: str) -> int:
+        st = strip_swaps(st)
         acts = st.get("actions") or []
         i_pol = self.mp.act(st)
         if len(acts) <= 1 or st["phase"] in ("combat",):
@@ -268,6 +288,9 @@ class MacroSearch:
             cands = [i_pol] + cands[: self.cfg.top_b - 1]
         if len(cands) <= 1:
             return i_pol
+        return self._search(st, run_seed, cands, i_pol, p)
+
+    def _search(self, st, run_seed: str, cands: list[int], i_pol: int, p) -> int:
         t0 = time.time()
         eng = self.eng
         eng.run_save("root")
