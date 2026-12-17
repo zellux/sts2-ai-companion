@@ -4,10 +4,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMS = {
-    "A": "overnight", "B": "noentropy", "C": "kl", "D": "branches",
-    "E": "success_replay", "F": "curriculum", "F2": "curriculum_boss",
-    "F2-512": "curriculum_boss512", "F3": "curriculum_boss2", "F4": "mixed",
+    "F": "curriculum",
+    "F2": "curriculum_boss",
+    "F2-512": "curriculum_boss512",
+    "F3": "curriculum_boss2",
+    "F4": "mixed",
     "F5": "f5",
+}
+CONTEXT_ARMS = {
+    "A": "overnight",
+    "B": "noentropy",
+    "C": "kl",
+    "D": "branches",
+    "E": "success_replay",
 }
 
 
@@ -45,7 +54,25 @@ if __name__ == "__main__":
     for arm, directory in ARMS.items():
         path = ROOT / "target" / f"terminal_10m_{directory}" / "curve.json"
         curve = json.loads(path.read_text())
-        snapshot[arm] = rounds(curve, arm.startswith("F"), path.parent)
+        snapshot[arm] = rounds(curve, True, path.parent)
+    context = []
+    for arm, directory in CONTEXT_ARMS.items():
+        path = ROOT / "target" / f"terminal_10m_{directory}" / "curve.json"
+        c = json.loads(path.read_text())
+        rs = rounds(c, False, path.parent)
+        sizes = []
+        for r in rs:
+            if r[0] not in sizes:
+                sizes.append(r[0])
+        context.append({
+            "arm": arm,
+            "rounds": len(rs),
+            "sizes": " / ".join(str(s) for s in sizes),
+            "games": sum(r[0] for r in rs),
+            "wins": sum(r[1] for r in rs),
+            "truncations": sum(r[3] for r in rs),
+        })
+    snapshot["context"] = context
     snapshot["date"] = curve["updated"][:10]
     page = ROOT / "docs" / "training.html"
     before, after = page.read_text().split('<script id="snapshot" type="application/json">')
