@@ -120,8 +120,11 @@ def _macro_act_batch(rmp, states, ctx) -> list[int]:
 
 
 class MacroSearch:
+    swap_potions = False
+
     def __init__(self, eng, cp, mp, rollout_mp, value: RunValue, cfg: MacroSearchConfig):
         self.eng, self.cp, self.mp, self.rmp, self.value, self.cfg = eng, cp, mp, rollout_mp, value, cfg
+        self.record_encoder = mp.encoder
         self.searched = 0
         self.overrides = 0
         self.secs = 0.0
@@ -326,7 +329,7 @@ class MacroSearch:
                 choice = cands[best]
         eng.run_load("root")
         if self.records is not None:
-            self.records.append({"obs": self.mp.encoder.encode(st), "phase": st["phase"], "cands": cands,
+            self.records.append({"obs": self.record_encoder.encode(st), "phase": st["phase"], "cands": cands,
                                  "q": scores.mean(1), "se": scores.std(1, ddof=1) / np.sqrt(scores.shape[1]),
                                  "pol": i_pol, "choice": choice, "probs": p[cands], "net": self._net_controlled(st),
                                  "acts": [st["actions"][c] for c in cands]})

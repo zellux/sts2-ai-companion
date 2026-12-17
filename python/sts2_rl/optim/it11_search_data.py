@@ -13,6 +13,7 @@ import json
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,7 @@ from .it11_macro_search import COMBAT, MACRO, VALUE, MacroSearch, MacroSearchCon
 PHASES = ["rewards", "shop", "ancient", "card_select", "map", "event", "rest_site", "treasure", "bundles"]
 
 
-def _worker(args):
+def _worker(args, search_cls=MacroSearch):
     k, seeds, cfg, out, macro = args
     from combat import Combat
 
@@ -34,11 +35,11 @@ def _worker(args):
     mp = Cycle5OnnxMacroPolicy(Path(macro))
     runs, recs, run_of = [], [], []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
+        ms = search_cls(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
                          MacroSearchConfig(**cfg))
         for ri, s in enumerate(seeds):
             ms.records = []
-            st = eng.run_reset(s)
+            st = eng.run_reset(s, swap_potions=ms.swap_potions)
             mp.reset_episode()
             for _ in range(5000):
                 ph = st["phase"]
@@ -58,7 +59,7 @@ def _worker(args):
                          "act": int(st.get("act_index", 0)), "n_dec": len(ms.records)})
             recs += ms.records
             run_of += [ri] * len(ms.records)
-    B = 4
+    B = ms.record_encoder.max_actions if ms.swap_potions else 4
     arr = {key: np.stack([r["obs"][key] for r in recs]) for key in MACRO_OBS_KEYS}
     arr["state_vec"] = arr["state_vec"].astype(np.float16)
     arr["action_feats"] = arr["action_feats"].astype(np.float16)
@@ -69,7 +70,8 @@ def _worker(args):
     for i, r in enumerate(recs):
         n = len(r["cands"])
         cand[i, :n], q[i, :n], se[i, :n], pr[i, :n] = r["cands"], r["q"], r["se"], r["probs"]
-    np.savez_compressed(out / f"shard_{k}.npz", **arr, cand=cand, q=q, se=se, probs=pr,
+    tmp = out / f".partial_{k}.npz"
+    np.savez_compressed(tmp, **arr, cand=cand, q=q, se=se, probs=pr,
                         pol=np.array([r["pol"] for r in recs], np.int16),
                         choice=np.array([r["choice"] for r in recs], np.int16),
                         phase=np.array([PHASES.index(r["phase"]) if r["phase"] in PHASES else -1 for r in recs], np.int8),
@@ -77,13 +79,14 @@ def _worker(args):
                         acts_json=np.array([json.dumps(r["acts"]) for r in recs]),
                         run=np.array(run_of, np.int32))
     (out / f"runs_{k}.json").write_text(json.dumps(runs))
+    tmp.replace(out / f"shard_{k}.npz")
     return len(recs), sum(r["victory"] for r in runs)
 
 
-def main():
+def main(search_cls=MacroSearch, prefix="S11SD", macro=MACRO):
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=3000)
-    ap.add_argument("--prefix", default="S11SD")
+    ap.add_argument("--prefix", default=prefix)
     ap.add_argument("--workers", type=int, default=14)
     ap.add_argument("--shards", type=int, default=56)
     ap.add_argument("--worlds", type=int, default=12)
@@ -92,21 +95,27 @@ def main():
     ap.add_argument("--horizon", type=int, default=MacroSearchConfig.horizon)
     ap.add_argument("--value", default="", help="run-value checkpoint for the search leaves (default It-11 v1)")
     ap.add_argument("--only", default="", help="comma-separated shard ids or ranges (e.g. 28-41) to run on this machine")
-    ap.add_argument("--macro", type=Path, default=MACRO, help="macro ONNX package used as search prior and rollout policy")
+    ap.add_argument("--macro", type=Path, default=macro, help="macro ONNX package used as search prior and rollout policy")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cfg = asdict(MacroSearchConfig(worlds=args.worlds, value=args.value, floor_w=args.floor_w, horizon=args.horizon))
-    (args.out / "config.json").write_text(json.dumps({**cfg, "n": args.n, "prefix": args.prefix, "macro": str(args.macro)}))
+    config = {**cfg, "n": args.n, "prefix": args.prefix, "macro": str(args.macro)}
+    path = args.out / "config.json"
+    if search_cls.swap_potions:
+        config.update(shards=args.shards, swap_potions=True, conserve_potions=True)
+        if path.exists() and json.loads(path.read_text()) != config:
+            ap.error("Refusing to mix different search settings in one directory")
+    path.write_text(json.dumps(config))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
     only = set()
     for part in filter(None, args.only.split(",")):
         a, _, b = part.partition("-")
         only.update(range(int(a), int(b or a) + 1))
-    jobs = [(k, seeds[k::args.shards], cfg, args.out, str(args.macro)) for k in range(args.shards)
+    jobs = [(k, seeds[k::args.shards], cfg, args.out, str(args.macro)) for k in range(min(args.shards, args.n))
             if not (args.out / f"shard_{k}.npz").exists() and (not only or k in only)]
     t0, nrec, nwin = time.time(), 0, 0
     with ProcessPoolExecutor(args.workers) as ex:
-        for i, (a, b) in enumerate(ex.map(_worker, jobs)):
+        for i, (a, b) in enumerate(ex.map(partial(_worker, search_cls=search_cls), jobs)):
             nrec, nwin = nrec + a, nwin + b
             print(f"shard {i + 1}/{len(jobs)}: {nrec} decisions, {nwin} wins, {time.time() - t0:.0f}s", flush=True)
 
