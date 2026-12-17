@@ -31,6 +31,7 @@ from .env import TrainingSeeds
 from .learning import TrainingBatch, policy_episodes, update
 from .model import RunTransformer
 from .observation import RunEncoder
+from .rollout_pool import ParallelCurriculumPool
 from .train import collection_summary, vram
 
 CONFIG = dict(arm="F", init_seed=42, first_offset=12256, size=256, workers=32, max_steps=2500,
@@ -115,7 +116,12 @@ def run(
     boss_arrive_promote: float | None = None,
     boss_pass_promote: float | None = None,
     boss_exit: float | None = None,
+    rollout_procs: int = 0,
+    engines_per_proc: int = 16,
+    bf16: bool = False,
 ):
+    if rollout_procs < 0 or engines_per_proc < 1:
+        raise ValueError("rollout_procs must be non-negative and engines_per_proc must be positive")
     cfg = build_config(
         boss_gate=boss_gate, mixed=mixed, first_offset=first_offset, initial=initial,
         initial_target=initial_target, size=size, batch_size=batch_size,
@@ -131,11 +137,14 @@ def run(
     first, size = cfg["first_offset"], cfg["size"]
     split.at(first + rounds * size - 1)
     device = torch.device("cuda")
+    if bf16:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
     encoder = RunEncoder()
     model = RunTransformer(encoder).to(device)
     if initial is not None:
         checkpoint.load_weights(initial, model)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], fused=bf16)
     state_file = out / "state.json"
     state = dict(config=cfg, parameters=sum(p.numel() for p in model.parameters()),
                  batches=[], victory_floor=None, path=str(out / "initial.pt"), target=initial_target)
@@ -162,7 +171,11 @@ def run(
         print(now, status, len(batches), flush=True)
 
     with ExitStack() as stack:
-        engines = [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
+        pool = (
+            stack.enter_context(ParallelCurriculumPool(rollout_procs, engines_per_proc, cfg["max_steps"]))
+            if rollout_procs > 0 else None
+        )
+        engines = [] if pool is not None else [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
         while len(batches) < rounds:
             if (out / "STOP").exists():
                 publish("暂停")
@@ -173,16 +186,19 @@ def run(
             offset = first + (step - 1) * size
             target = state["target"]
             seeds = [split.at(offset + i) for i in range(size)]
-            records = {}
             goals = mixed_assignment(batches, size, cfg["init_seed"]) if mixed else [target] * size
             assigned = dict(zip(seeds, goals, strict=True))
-            envs = [CurriculumEnv(e, cfg["max_steps"], assigned, records) for e in engines]
             publish(f"第 {step} 轮自然对局中")
             torch.cuda.reset_peak_memory_stats(device)
             start = perf_counter()
-            runs = policy_episodes(envs, encoder, seeds, model, device)
+            if pool is not None:
+                runs, progress = pool.collect(seeds, assigned, model, device, bf16=bf16)
+            else:
+                records = {}
+                envs = [CurriculumEnv(e, cfg["max_steps"], assigned, records) for e in engines]
+                runs = policy_episodes(envs, encoder, seeds, model, device, bf16=bf16)
+                progress = [records[s] for s in seeds]
             summary = collection_summary(runs, perf_counter() - start)
-            progress = [records[s] for s in seeds]
             prefixes = [training_prefix(r, p) for r, p in zip(runs, progress, strict=True)]
             rows = summary.pop("episodes")
             for row, p, prefix in zip(rows, progress, prefixes, strict=True):
@@ -194,7 +210,7 @@ def run(
             publish(f"第 {step} 轮更新中")
             metrics = update(model, optimizer, data, device, batch_size=cfg["batch_size"],
                              epochs=cfg["epochs"], ppo=True, entropy_coef=cfg["entropy_coef"],
-                             target_kl=cfg["target_kl"])
+                             target_kl=cfg["target_kl"], bf16=bf16)
             del data
             ceiling = min((p.victory_floor for p in progress if p.victory_floor is not None),
                           default=state["victory_floor"])
@@ -255,6 +271,12 @@ def main():
     parser.add_argument("--boss-arrive-promote", type=float, default=None)
     parser.add_argument("--boss-pass-promote", type=float, default=None)
     parser.add_argument("--boss-exit", type=float, default=None)
+    parser.add_argument("--rollout-procs", type=int, default=0,
+                        help="spawn N CPU rollout processes (0 uses single-process legacy loop)")
+    parser.add_argument("--engines-per-proc", type=int, default=16,
+                        help="number of pipelined Combat engines per rollout process")
+    parser.add_argument("--bf16", action="store_true",
+                        help="use CUDA bfloat16 autocast, TF32 matmuls, and fused AdamW")
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
@@ -265,7 +287,8 @@ def main():
             initial=args.initial, initial_target=args.initial_target,
             size=args.size, batch_size=args.batch_size, seed_prefix=args.seed_prefix,
             boss_arrive_promote=args.boss_arrive_promote,
-            boss_pass_promote=args.boss_pass_promote, boss_exit=args.boss_exit)
+            boss_pass_promote=args.boss_pass_promote, boss_exit=args.boss_exit,
+            rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16)
 
 
 if __name__ == "__main__":

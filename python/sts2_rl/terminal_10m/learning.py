@@ -138,10 +138,12 @@ def policy_episodes(
     device: torch.device,
     *,
     greedy: bool = False,
+    bf16: bool = False,
 ) -> list[Episode]:
     """Advance independent runs together, batching each round of policy inference."""
     if not envs:
         raise ValueError("at least one environment is required")
+    use_bf16 = bf16 and device.type == "cuda"
     active = {}
     pending = iter(enumerate(seeds))
     completed = {}
@@ -171,7 +173,8 @@ def policy_episodes(
         advance(env, idx, _episode_steps(env, encoder, seed), None)
     while active:
         current = list(active.items())
-        policy, value = model(collate([item[2] for _, item in current], device))
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            policy, value = model(collate([item[2] for _, item in current], device))
         actions = policy.logits.argmax(dim=-1) if greedy else policy.sample()
         choices = torch.stack((actions, policy.log_prob(actions), value), dim=1).tolist()
         for (env, (idx, trajectory, _)), (action, log_prob, estimate) in zip(current, choices, strict=True):
@@ -181,7 +184,8 @@ def policy_episodes(
     limited = [episode for episode in episodes if episode.end.truncation == "step_limit"]
     for offset in range(0, len(limited), len(envs)):
         batch = limited[offset:offset + len(envs)]
-        _, values = model(collate([encoder.encode(episode.end.state) for episode in batch], device))
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+            _, values = model(collate([encoder.encode(episode.end.state) for episode in batch], device))
         for episode, value in zip(batch, values.tolist(), strict=True):
             episode.bootstrap = value
     return episodes
@@ -228,9 +232,10 @@ class TrainingBatch:
 
 
 @torch.no_grad()
-def probe_kl(model, probes) -> float:
+def probe_kl(model, probes, *, bf16: bool = False) -> float:
     """Mean KL(old || current) across the probe states, summing all legal actions."""
-    terms = [torch.distributions.kl_divergence(old, model(obs)[0]) for obs, old in probes]
+    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=bf16):
+        terms = [torch.distributions.kl_divergence(old, model(obs)[0]) for obs, old in probes]
     result = torch.cat(terms).mean().item()
     if not np.isfinite(result):
         raise RuntimeError("nonfinite policy KL")
@@ -251,9 +256,11 @@ def update(
     target_kl: float | None = None,
     reference: RunTransformer | None = None,
     kl_interval: int = 32,
+    bf16: bool = False,
 ) -> dict[str, float | int]:
     if target_kl is not None and (not ppo or not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1):
         raise ValueError("KL early stopping needs PPO, a positive threshold and a positive interval")
+    use_bf16 = bf16 and device.type == "cuda"
     mode = "PPO" if ppo else "BC"
     size = len(data.actions)
     if not size:
@@ -280,7 +287,8 @@ def update(
         with torch.no_grad():
             for offset in range(0, len(sample), batch_size):
                 obs = collate([data.observations[i] for i in sample[offset:offset + batch_size]], device)
-                policy_probes.append((obs, model(obs)[0]))
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                    policy_probes.append((obs, model(obs)[0]))
         diagnostics = dict(target_kl=target_kl, probe_count=len(sample), kl_interval=kl_interval,
                            advantage_std=float(deviation), planned_steps=epochs * ((size + batch_size - 1) // batch_size))
         variance = np.var(data.returns)
@@ -301,7 +309,8 @@ def update(
         for indices in torch.randperm(size).split(batch_size):
             obs = collate([data.observations[i] for i in indices.tolist()], device)
             indices = indices.to(device)
-            policy, value = model(obs)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                policy, value = model(obs)
             log_prob = policy.log_prob(actions[indices])
             entropy = policy.entropy().mean()
             value_error = F.mse_loss(value, returns[indices], reduction="none")
@@ -335,7 +344,7 @@ def update(
             metrics.append(torch.stack((actor_loss.detach(), value_loss.detach(), entropy.detach(), norm)))
             if policy_probes and len(metrics) % kl_interval == 0:
                 checked = len(metrics)
-                kl = probe_kl(model, policy_probes)
+                kl = probe_kl(model, policy_probes, bf16=use_bf16)
                 if kl >= target_kl:
                     stopped = checked < diagnostics["planned_steps"]
                     break
@@ -343,14 +352,15 @@ def update(
             break
     if policy_probes:
         if checked != len(metrics):
-            kl = probe_kl(model, policy_probes)
+            kl = probe_kl(model, policy_probes, bf16=use_bf16)
         approx, clipped = (torch.stack(drift).sum(0) / used).tolist()
         diagnostics.update(policy_kl=kl, early_stop=stopped, approx_kl=approx,
                            clip_fraction=clipped, optimized_transitions=used)
         if reference is not None:
             with torch.no_grad():
-                frozen = [(obs, reference(obs)[0]) for obs, _ in policy_probes]
-            diagnostics["reference_kl"] = probe_kl(model, frozen)
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                    frozen = [(obs, reference(obs)[0]) for obs, _ in policy_probes]
+            diagnostics["reference_kl"] = probe_kl(model, frozen, bf16=use_bf16)
     actor, value, entropy, grad_norm = torch.stack(metrics).mean(0).tolist()
     changes = {f"{name}_weight_change_max": (weight.detach() - before[name]).abs().max().item()
                for name, weight in probes.items()}

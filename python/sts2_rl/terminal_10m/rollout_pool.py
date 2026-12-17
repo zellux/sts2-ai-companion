@@ -1,0 +1,304 @@
+"""Multiprocess pipelined rollout pool for CurriculumEnv collection."""
+from __future__ import annotations
+
+from collections import Counter
+from contextlib import ExitStack
+import json
+import multiprocessing as mp
+from operator import index as op_index
+import os
+import traceback
+from typing import Any
+
+import torch
+
+from combat import Combat
+from .curriculum import CurriculumEnv, Progress
+from .env import legal_actions
+from .learning import Choice, Episode
+from .model import RunTransformer
+from .observation import RunEncoder, collate
+
+
+def _send_request(engine: Combat, request: dict[str, Any]) -> None:
+    engine.process.stdin.write(json.dumps(request).encode("utf-8") + b"\n")
+    engine.process.stdin.flush()
+
+
+def _recv_state(engine: Combat) -> dict[str, Any]:
+    line = engine.process.stdout.readline()
+    if not line:
+        raise RuntimeError(f"engine exited: {engine.process.wait()}")
+    state = json.loads(line)
+    if "error" in state:
+        raise ValueError(state["error"])
+    return state
+
+
+def _worker_main(conn, num_engines: int, max_steps: int) -> None:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    encoder = RunEncoder()
+    try:
+        with ExitStack() as stack:
+            engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
+            while True:
+                cmd = conn.recv()
+                if cmd is None:
+                    break
+                _, items, targets = cmd
+                records: dict[str, Progress] = {}
+                envs = [CurriculumEnv(e, max_steps, targets, records) for e in engines]
+                pending = iter(items)
+                active = []
+                finished = []
+
+                init_slots = []
+                for env in envs:
+                    nxt = next(pending, None)
+                    if nxt is None:
+                        break
+                    idx, seed = nxt
+                    env.target = env.targets[seed]
+                    env.steps = 0
+                    env.current = None
+                    _send_request(
+                        env.engine,
+                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                    )
+                    init_slots.append((env, idx, seed))
+
+                for env, idx, seed in init_slots:
+                    st = _recv_state(env.engine)
+                    tr = env._transition(st)
+                    env.current = tr
+                    env.progress = Progress(reached=tr.state["total_floor"])
+                    records[seed] = env.progress
+                    if not tr.done:
+                        obs = encoder.encode(tr.state)
+                        active.append([env, idx, seed, Counter(), 0, tr, obs])
+                    else:
+                        finished.append((idx, seed, tr, Counter(), 0, env.progress, None))
+
+                conn.send(("ok", ([slot[1] for slot in active], [slot[6] for slot in active], finished)))
+
+                while active:
+                    actions = conn.recv()
+                    if actions is None:
+                        return
+                    for slot, raw_action in zip(active, actions, strict=True):
+                        env = slot[0]
+                        action = op_index(raw_action)
+                        if not 0 <= action < len(legal_actions(env.current.state)):
+                            raise ValueError(f"illegal action index {action}")
+                        _send_request(env.engine, dict(op="run_step", index=action))
+
+                    next_active = []
+                    need_reset = []
+                    step_rewards = []
+                    finished = []
+                    for slot in active:
+                        env, idx, seed, phases, combat_exits, prev_tr, _ = slot
+                        st = _recv_state(env.engine)
+                        before = prev_tr.state
+                        env.steps += 1
+                        tr = env._transition(st)
+                        env.current = tr
+                        env.progress.observe(before, tr, env.steps, env.target)
+                        phase = before["phase"]
+                        phases[phase] += 1
+                        if phase == "combat" and tr.state["phase"] != "combat":
+                            combat_exits += 1
+                        step_rewards.append(tr.reward)
+                        if not tr.done:
+                            obs = encoder.encode(tr.state)
+                            slot[4] = combat_exits
+                            slot[5] = tr
+                            slot[6] = obs
+                            next_active.append(slot)
+                        else:
+                            tail_obs = encoder.encode(tr.state) if tr.truncation == "step_limit" else None
+                            finished.append((idx, seed, tr, phases, combat_exits, env.progress, tail_obs))
+                            nxt = next(pending, None)
+                            if nxt is not None:
+                                n_idx, n_seed = nxt
+                                env.target = env.targets[n_seed]
+                                env.steps = 0
+                                env.current = None
+                                _send_request(
+                                    env.engine,
+                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                                )
+                                need_reset.append((env, n_idx, n_seed))
+
+                    for env, n_idx, n_seed in need_reset:
+                        st = _recv_state(env.engine)
+                        tr = env._transition(st)
+                        env.current = tr
+                        env.progress = Progress(reached=tr.state["total_floor"])
+                        records[n_seed] = env.progress
+                        if not tr.done:
+                            obs = encoder.encode(tr.state)
+                            next_active.append([env, n_idx, n_seed, Counter(), 0, tr, obs])
+                        else:
+                            finished.append((n_idx, n_seed, tr, Counter(), 0, env.progress, None))
+
+                    active = next_active
+                    conn.send(("ok", (step_rewards, [slot[1] for slot in active], [slot[6] for slot in active], finished)))
+    except BaseException:
+        try:
+            conn.send(("error", traceback.format_exc()))
+        except OSError:
+            pass
+    finally:
+        conn.close()
+
+
+def _recv_checked(conn):
+    status, payload = conn.recv()
+    if status != "ok":
+        raise RuntimeError(f"rollout worker failed:\n{payload}")
+    return payload
+
+
+class ParallelCurriculumPool:
+    """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
+
+    def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500) -> None:
+        if procs < 1 or engines_per_proc < 1 or max_steps < 1:
+            raise ValueError("procs, engines_per_proc, and max_steps must be positive")
+        self.procs_count = procs
+        self.engines_per_proc = engines_per_proc
+        self.max_steps = max_steps
+        self._procs: list[mp.Process] = []
+        self._conns: list[Any] = []
+
+    def __enter__(self) -> ParallelCurriculumPool:
+        ctx = mp.get_context("spawn")
+        try:
+            for _ in range(self.procs_count):
+                parent, child = ctx.Pipe()
+                proc = ctx.Process(target=_worker_main, args=(child, self.engines_per_proc, self.max_steps))
+                proc.start()
+                child.close()
+                self._procs.append(proc)
+                self._conns.append(parent)
+        except BaseException:
+            self.close()
+            raise
+        return self
+
+    def close(self) -> None:
+        for conn in self._conns:
+            try:
+                conn.send(None)
+            except OSError:
+                pass
+            try:
+                conn.close()
+            except OSError:
+                pass
+        for proc in self._procs:
+            proc.join(timeout=5.0)
+            if proc.is_alive():
+                proc.terminate()
+                proc.join(timeout=2.0)
+        self._conns.clear()
+        self._procs.clear()
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    @torch.no_grad()
+    def collect(
+        self,
+        seeds: list[str],
+        targets: dict[str, int],
+        model: RunTransformer,
+        device: torch.device,
+        *,
+        bf16: bool = False,
+        greedy: bool = False,
+    ) -> tuple[list[Episode], list[Progress]]:
+        if not self._conns:
+            raise RuntimeError("pool is not open")
+        use_bf16 = bf16 and device.type == "cuda"
+        n_procs = len(self._conns)
+        chunks: list[list[tuple[int, str]]] = [[] for _ in range(n_procs)]
+        for idx, seed in enumerate(seeds):
+            chunks[idx % n_procs].append((idx, seed))
+
+        obs_by_idx: list[list] = [[] for _ in range(len(seeds))]
+        choices_by_idx: list[list[Choice]] = [[] for _ in range(len(seeds))]
+        rewards_by_idx: list[list[float]] = [[] for _ in range(len(seeds))]
+        completed: dict[int, Episode] = {}
+        records: dict[str, Progress] = {}
+        tail_obs_list: list[tuple[Episode, Any]] = []
+
+        for conn, chunk in zip(self._conns, chunks, strict=True):
+            if chunk:
+                sub_targets = {seed: targets[seed] for _, seed in chunk}
+                conn.send(("start", chunk, sub_targets))
+
+        active_conns = []
+        for conn, chunk in zip(self._conns, chunks, strict=True):
+            if not chunk:
+                continue
+            idxs, obs_list, finished = _recv_checked(conn)
+            for f_idx, f_seed, tr, phases, ce, prog, tail in finished:
+                records[f_seed] = prog
+                ep = Episode(f_seed, tr, obs_by_idx[f_idx], choices_by_idx[f_idx], rewards_by_idx[f_idx], phases, ce)
+                completed[f_idx] = ep
+                if tail is not None:
+                    tail_obs_list.append((ep, tail))
+            if idxs:
+                active_conns.append((conn, idxs, obs_list))
+
+        while active_conns:
+            all_obs = []
+            counts = []
+            for _, _, obs_list in active_conns:
+                all_obs.extend(obs_list)
+                counts.append(len(obs_list))
+            batch_obs = collate(all_obs, device)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                policy, value = model(batch_obs)
+                actions = policy.logits.argmax(dim=-1) if greedy else policy.sample()
+                choices = torch.stack((actions, policy.log_prob(actions), value), dim=1).tolist()
+
+            pos = 0
+            for (conn, idxs, obs_list), cnt in zip(active_conns, counts, strict=True):
+                sub_choices = choices[pos:pos + cnt]
+                pos += cnt
+                conn.send([int(c[0]) for c in sub_choices])
+                for idx, obs, (a, lp, v) in zip(idxs, obs_list, sub_choices, strict=True):
+                    obs_by_idx[idx].append(obs)
+                    choices_by_idx[idx].append(Choice(int(a), lp, v))
+
+            next_conns = []
+            for conn, prev_idxs, _ in active_conns:
+                step_rewards, idxs, obs_list, finished = _recv_checked(conn)
+                for idx, r in zip(prev_idxs, step_rewards, strict=True):
+                    rewards_by_idx[idx].append(r)
+                for f_idx, f_seed, tr, phases, ce, prog, tail in finished:
+                    records[f_seed] = prog
+                    ep = Episode(f_seed, tr, obs_by_idx[f_idx], choices_by_idx[f_idx], rewards_by_idx[f_idx], phases, ce)
+                    completed[f_idx] = ep
+                    if tail is not None:
+                        tail_obs_list.append((ep, tail))
+                if idxs:
+                    next_conns.append((conn, idxs, obs_list))
+            active_conns = next_conns
+
+        if tail_obs_list:
+            step_chunk = max(32, self.procs_count * self.engines_per_proc)
+            for off in range(0, len(tail_obs_list), step_chunk):
+                sub = tail_obs_list[off:off + step_chunk]
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                    _, vals = model(collate([t for _, t in sub], device))
+                for (ep, _), val in zip(sub, vals.tolist(), strict=True):
+                    ep.bootstrap = val
+
+        episodes = [completed[i] for i in range(len(seeds))]
+        progress = [records[s] for s in seeds]
+        return episodes, progress
