@@ -19,7 +19,8 @@ BOSS = "/experiments/it12_boss_distill/"
 REPORT = EXP + "f5_analysis.md"
 # Never expose arbitrary working tree files, even under target/ or experiments/.
 ROUTES = {
-    **{ATLAS + file: file for file in ("index.html", "mechanisms.html", "cards.html", "cards.pdf")},
+    **{ATLAS + file: file for file in ("index.html", "mechanisms.html", "cards.html", "cards.pdf", "synergies.html", "synergies.csv")},
+    EXP+"f5_scan.md": "配对筛查方法与结果",
     REPORT: "F5 研究报告", EXP+"f5_boss_ablation.md": "Boss 信息消融实验",
     BOSS+"README.md": "Boss 搜索与蒸馏", BOSS+"paired_533.md": "搜索与贪心策略配对测试",
     EXP+"floor_curriculum.md": "F–F5 训练记录", EXP+"adaptive_curve.md": "实验 A–C",
@@ -53,10 +54,12 @@ def page(title, body):
 
 def home():
     links = [
+        (ATLAS+"synergies.html", "协同与冲突 · 全部组合", "16,080 个方向，筛选稳定偏好、条件冲突和反例，点按查看效果"),
         (ATLAS+"mechanisms.html", "机制与选牌", "比较初始、第 580 和 640 轮的偏好，点按卡牌查看效果"),
         (ATLAS+"index.html", "卡牌与遗物图谱", "同类聚集、近邻和卡牌 × 遗物热图"),
         (ATLAS+"cards.pdf", "卡牌图册 · PDF", "80 页，每张牌一页，约 7 MB"),
         (ATLAS+"cards.html", "卡牌图册 · 网页", "直接向下翻阅，无需运行脚本"),
+        (EXP+"f5_scan.md", "协同与冲突 · 研究记录", "第 678 轮，配对筛查、同类对照与新局复核"),
         (REPORT, "F5 完整研究报告", "英文原文，含目录、实验方法和数据"),
         (REPORT+"#does-the-negative-score-imply-a-conflict", "负分意味着冲突吗？", "余烬与邪眼、燃烧与多段攻击、祭品与撕裂"),
         ("/docs/training.html", "训练快照", "查看仓库内保存的训练曲线"),
@@ -65,8 +68,8 @@ def home():
         (BOSS+"paired_533.md", "搜索对照实验", "第 533 轮整局配对评估"),
     ]
     body = '<h1>铁甲战士 · F5 实验报告</h1><small>A0　/　三幕　/　局域网只读</small>'
-    for i, (url, title, desc) in enumerate(links):
-        if i == 4:
+    for url, title, desc in links:
+        if url == EXP+"f5_scan.md":
             body += '<h2>研究记录</h2>'
         body += f'<a class="link" href="{url}">{title}<small>{desc}</small></a>'
     return page("F5 实验报告", body)
@@ -94,7 +97,7 @@ def content(route, mtime):
     else:
         path = ROOT / route[1:]
         data = path.read_bytes()
-        mime = {".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
+        mime = {".csv": "text/csv; charset=utf-8", ".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
         if path.suffix == ".md":
             data = render_report(route, data.decode())
         elif path.suffix == ".json":
