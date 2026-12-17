@@ -179,3 +179,30 @@ The two-round CUDA pilot verified all 1,024 assignments, seed offsets, prefix bo
 | 2 | 145 / 168 / 114 / 85 | 212 | 380 | 76 | 4 | 0.00202 | 1,825 | 5,438 |
 
 Both rounds had zero truncations. The six training victories are too few to judge generalization. The baseline evaluation ran concurrently with the first rollout, so the throughput numbers are descriptive.
+
+### F4 round 40 evaluation and continuation
+
+The first 40 rounds sampled 20,480 training games, with 196 Victories and no truncations. Across the first and last ten rounds, Act 1 clears rose from 3,875 to 3,974, Act 2 clears from 813 to 1,016, and Victories from 31 to 64 per 5,120 games.
+
+The matched evaluation used the same 60 Stage 6 development maps, sampled actions, 12 workers and a 2,500-step limit. The expanded panel includes the fixed panel. All reports matched the expected ordered map list, sampling seed and checkpoint hash. Round 40 SHA-256 was `eb343d1b1010f8d0ce5636d2b3132422afd6bd816ace0506154935489e942b7f`.
+
+| Panel | Checkpoint | Act 1 clears | Act 2 clears | Act 3 Boss arrivals | Victories | Step limits |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 180 | Initial | 131 | 26 | 11 | 2 | 0 |
+| 180 | Round 40 | 135 | 46 | 26 | 3 | 0 |
+| 540 | Initial | 389 | 70 | 41 | 9 | 0 |
+| 540 | Round 40 | 403 | 129 | 77 | 14 | 1 |
+
+Act 2 clears improved by 10.93 percentage points (paired 95% bootstrap interval +7.41 to +15.00). Victory improved by 0.93 points (0.00 to +2.04), with wins on six maps versus four. The latter interval includes zero. Resampling retained all nine draws per map for both checkpoints together (10,000 resamples, NumPy seed 42). Draw 9 on S6DEV39 reached the step cap in combat on floor 42 at round 40. It contributes an attempt and no Victory. The blind split remains sealed.
+
+Reproduce the comparison and resume to 100 total rounds from the same worktree.
+
+```bash
+d=target/terminal_10m_mixed
+for checkpoint in initial tier-040; do
+  for draw in 1 2 3 4 5 6 7 8 9; do
+    env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.evaluate --workers 12 --split dev --sample --seed "$draw" --checkpoint "$d/$checkpoint.pt" --out "$d/dev-$checkpoint-$draw.json"
+  done
+done
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_mixed --mixed --size 512 --batch-size 128 --seed-prefix S6TRB --first-offset 17920 --initial target/terminal_10m_curriculum_boss2/tier-020.pt --rounds 100
+```
