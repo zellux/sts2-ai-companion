@@ -6775,6 +6775,60 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>② 宏观构筑教学 · 留一法反事实归因（<code>0.15 ms × N</code>）：</strong>在 2 毫秒内测一遍“假装没有遗物 X / 假装卡组少 5 张 / 假装换个 Boss”，立刻量化出拉高这张牌评分的 Top-2 具体联动因素；</li>
         <li><strong>③ 表达层 · 轻量 LLM 解说翻译官：</strong>绝不让 LLM 自己算打牌（LLM 算尖塔会胡说八道），只把 RL + It-02 算出的铁证 JSON 交给 LLM 翻译成自然语言教学点评——实现 <strong>100% 职业级棋力 + 100% 人类可读因果教学</strong>！</li>
       </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="pb-perf"><span class="ch-num">RL Engineering Playbook · 06</span>性能优化记录：模拟吞吐为什么慢、怎么提速（It-11 工具链）</h2>
+      <p>
+        梯度训练本身只要几分钟，真正慢的是<strong>模拟</strong>：eval、搜索数据生成和宏观搜索（It-11 搜索每局约 <code>35 s</code>，是纯策略的约 <code>70×</code>；一份搜索数据集跑了约 <code>3 小时</code>）。下面每一步优化都有<strong>逐位一致门禁</strong>：决策、Q 值、整局结局必须和旧路径完全相同。
+      </p>
+
+      <h3>1. 一个决策步的时间都去哪了（改动前的实测）</h3>
+      <p>录下 10 局纯策略对局的 4,274 个引擎请求单独重放；Python 用 <code>cProfile</code>，bridge 用 macOS <code>sample</code>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>一步战斗决策的组成</th><th>耗时</th><th>占比</th></tr></thead>
+          <tbody>
+            <tr><td>游戏规则模拟（Rust 引擎）</td><td>~10–15 µs</td><td><strong>&lt; 5%</strong></td></tr>
+            <tr><td>Rust 构造并序列化 JSON 观测（约 5.5 KB）</td><td>~70 µs</td><td>~13%</td></tr>
+            <tr><td>管道往返 + 进程唤醒</td><td>~100 µs</td><td>~18%</td></tr>
+            <tr><td>Python <code>json.loads</code></td><td>~50 µs</td><td>~9%</td></tr>
+            <tr><td>Python 特征编码</td><td>~150–180 µs</td><td>~30%</td></tr>
+            <tr><td>ONNX Runtime 单样本推理</td><td>~140 µs</td><td>~25%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>“把 Python 改成 Rust 会更快吗？”</strong>引擎本来就是 Rust，规则模拟只占不到 5%。慢的是胶水：JSON、进程间通信、Python 编码和单样本推理。</li>
+        <li>ONNX 批量化：combat 模型 batch 1 时 <code>140 µs</code>，batch 24 时每样本 <code>62 µs</code>；macro 模型从 <code>93</code> 降到 <code>43 µs/样本</code>。</li>
+        <li>试过但无效：把 <code>println!</code> 改成一次性 <code>write_all</code>，速度不变（输出逐字节相同）。</li>
+      </ul>
+
+      <h3>2. 第一步：rollout 同步批量化（<code>runs_fork</code> / <code>runs_step</code>）</h3>
+      <ul>
+        <li>每个被搜索的宏观决策要跑 top-B × K = <code>3 × 8 = 24</code> 条 rollout，原来逐条串行，每步一次引擎请求、一次 ONNX。现在 bridge 把存档复制成 24 个分支（<code>runs_fork</code>），一次请求推进全部分支（<code>runs_step</code>，可逐分支 reseed）；Python 每步只做一次 combat 推理和一次 macro 推理。</li>
+        <li>每个分支有自己的 guard / heuristic 状态，与串行 rollout 每条调一次 <code>reset_episode()</code> 等价。</li>
+        <li><strong>一致性</strong>：169/169 个搜索决策完全相同，Q 值逐位相等，整局结局相同，两台机器都验证过。<code>--sequential</code> 保留旧路径。</li>
+        <li><strong>速度</strong>：空闲 M5 Pro 上搜索时间 <code>×1.35</code>，满载 M4 Max 上 <code>×1.8</code>。</li>
+      </ul>
+
+      <h3>3. 第二步：在 Rust 里编码 combat 特征（<code>src/features.rs</code>）</h3>
+      <ul>
+        <li>批量化之后 ONNX 几乎不耗时，JSON 和 Python 编码成了大头。现在 bridge 自己编码 combat 输入：在同一个观测上逐行移植 <code>Stage2Encoder</code>（含省药水掩码），并复刻 numpy 2 的舍入规则（f64 计算后一次舍入到 f32；对 float32 数组 <code>+=</code> 按 f32 累加，NEP 50）。</li>
+        <li><code>runs_step</code> 的 fast 模式对可编码的战斗状态只返回 <code>{phase: "combat", fast: 行号, n_actions}</code>，打包好的小端特征行紧跟在 JSON 行后面；Python 用 numpy 结构化 dtype 直接读取（启动时校验行字节数）。宏观决策和不可编码状态仍走完整 JSON。</li>
+        <li><strong>一致性门禁</strong>（<code>python/sts2_rl/perf/feature_parity.py</code>）：整局对局、战斗动作以 ε = 0.15 / 0.4 随机，逐位比较每个模型输入：<strong>71,263 个战斗状态，0 处差异</strong>。3 个种子的搜索：169 个决策、Q 值和结局全部相同。</li>
+        <li><strong>速度</strong>（M5 Pro，3 局的搜索时间）：串行 <code>29.1 s</code> → 批量 JSON <code>21.5 s</code> → <strong>批量 + Rust 特征 <code>13.7 s</code>（×2.13）</strong>。</li>
+      </ul>
+
+      <h3>4. 第三步：两台机器分片（<code>--shard</code> / <code>--merge</code>）</h3>
+      <ul>
+        <li>每局只依赖种子，互不相关：<code>it11_macro_search --shard i/k</code> 只跑种子 <code>i, i+k, …</code>，<code>--merge</code> 重新生成配对报告。24 局 pure + search 拆到 M4 Max 和 M5 Pro（18 核，48 GB）上跑，合并结果与单机完整跑完全一致。第二台机器直接用拷到同样路径的 arm64 二进制和 venv，无需安装；主机地址不进 git。</li>
+      </ul>
+
+      <h3>5. 还剩什么</h3>
+      <ul>
+        <li>bridge 现在大部分时间在空闲等 Python。剩下的开销：Python 宏观编码（约占搜索时间 20%）、宏观分支的 JSON、通过管道传送每行 <code>22.9 KB</code>、大部分是 0 的特征行，以及 Python 循环本身。下一步候选：只发送用到的动作行（或用共享内存），并用同样方法移植宏观编码器。</li>
+      </ul>
       </div>
 
       <div class="lang-pane" data-lang="en">
@@ -6865,6 +6919,60 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Why Not Merge from Scratch (15× Timescale Gap):</strong> A 3-Act run has ~900 combat steps vs ~65 macro steps. From scratch, a bad card pick on Floor 10 is separated from a Floor 30 death by 400 combat steps ($\gamma=0.995^{400}\approx 0.13$), crushing macro credit assignment.</li>
         <li><strong>Clean 3-Stage Architecture Policy:</strong> ① Keep <strong>strict separation</strong> while fixing big bottlenecks (deck bloat, 0% Smithing, Act 2/3 Boss mastery) for 1-second debuggability; ② Apply <strong>Joint End-to-End Fine-Tuning</strong> only after both brains are strong enough to hit the co-adaptation ceiling; ③ Condition a single model across Ascensions (A0–A10) per character, but keep <strong>separate weights per character class</strong> (shared code, zero cross-class gradient interference).</li>
         <li><strong>Explainable AI Coaching (Beyond Cold "+5% Win Rate"):</strong> Never let an LLM compute Spire plays. Instead, combine ① <strong>It-02 counterfactual rollout deltas</strong> (real HP/lethal/Sandpit differences 2–3 turns ahead), ② <strong>0.15 ms leave-one-out macro feature attribution</strong> (which specific relic/boss/deck-gap drove a card pick), and ③ a grounded <strong>LLM narrator</strong> that translates those verified simulation facts into crisp human coaching advice.</li>
+      </ul>
+
+      <hr class="ornament" />
+
+      <h2 id="en-pb-perf"><span class="ch-num">RL Engineering Playbook · 06</span>Performance Log: Why Simulation Was Slow and How We Sped It Up (It-11 Tooling)</h2>
+      <p>
+        Training updates take minutes; what is slow is <strong>simulation</strong>: evaluation, search-data generation and macro search (It-11 search costs about <code>35 s</code> per run, <code>~70×</code> a pure run; one search dataset took <code>~3 h</code>). Every step below is gated by <strong>bit-exact parity</strong>: same decisions, same Q values and same run outcomes as the old path.
+      </p>
+
+      <h3>1. Where a Decision Step's Time Goes (Profiled Before Any Change)</h3>
+      <p>We recorded 4,274 engine requests from 10 pure runs and replayed them alone; Python was profiled with <code>cProfile</code>, the bridge with macOS <code>sample</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part of one combat step</th><th>Time</th><th>Share</th></tr></thead>
+          <tbody>
+            <tr><td>Game rules (Rust engine)</td><td>~10–15 µs</td><td><strong>&lt; 5%</strong></td></tr>
+            <tr><td>Rust builds + serializes the JSON observation (~5.5 KB)</td><td>~70 µs</td><td>~13%</td></tr>
+            <tr><td>Pipe round trip + process wake-ups</td><td>~100 µs</td><td>~18%</td></tr>
+            <tr><td>Python <code>json.loads</code></td><td>~50 µs</td><td>~9%</td></tr>
+            <tr><td>Python feature encoder</td><td>~150–180 µs</td><td>~30%</td></tr>
+            <tr><td>ONNX Runtime, one sample</td><td>~140 µs</td><td>~25%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>"Would rewriting Python in Rust help?"</strong> The engine already is Rust and its rules are under 5% of a step. The cost is the glue: JSON, IPC, Python encoding and one-sample inference.</li>
+        <li>ONNX batching: the combat model takes <code>140 µs</code> at batch 1 and <code>62 µs/sample</code> at batch 24; the macro model goes from <code>93</code> to <code>43 µs/sample</code>.</li>
+        <li>Tried and dropped: one <code>write_all</code> per response instead of <code>println!</code> (no change, byte-identical output).</li>
+      </ul>
+
+      <h3>2. Step 1: Lockstep Batched Rollouts (<code>runs_fork</code> / <code>runs_step</code>)</h3>
+      <ul>
+        <li>A searched macro decision runs top-B × K = <code>3 × 8 = 24</code> rollouts, which used to run one after another (one engine request and one ONNX call per step each). Now the bridge copies the saved run into 24 branches (<code>runs_fork</code>) and steps them all in one request (<code>runs_step</code>, optional reseed per branch); Python makes one combat and one macro ONNX call per step.</li>
+        <li>Each branch keeps its own macro guard / heuristic state, exactly what <code>reset_episode()</code> gave each sequential rollout.</li>
+        <li><strong>Parity</strong>: 169/169 searched decisions identical, Q values equal to the last bit, same run outcomes, on both machines. <code>--sequential</code> keeps the old path.</li>
+        <li><strong>Speed</strong>: search time <code>×1.35</code> on an idle M5 Pro, <code>×1.8</code> on the fully loaded M4 Max.</li>
+      </ul>
+
+      <h3>3. Step 2: Combat Features Encoded in Rust (<code>src/features.rs</code>)</h3>
+      <ul>
+        <li>After batching, ONNX was nearly free and JSON plus the Python encoder dominated. The bridge now encodes the combat inputs itself: a line-by-line Rust port of <code>Stage2Encoder</code> (plus the conserve-potions mask) on the same observation, with numpy 2 rounding (f64 math rounded once to f32; <code>+=</code> into float32 arrays adds in f32, NEP 50).</li>
+        <li><code>runs_step</code> fast mode returns <code>{phase: "combat", fast: row, n_actions}</code> for encodable combat states and appends the packed little-endian rows after the JSON line; Python views them through a numpy structured dtype (row size checked against the engine at start-up). Macro decisions and non-encodable states still get full JSON.</li>
+        <li><strong>Parity gate</strong> (<code>python/sts2_rl/perf/feature_parity.py</code>): whole runs with ε-random combat actions (ε = 0.15 and 0.4), every model input compared bit for bit: <strong>71,263 combat states, 0 mismatches</strong>. Search on 3 seeds: the same 169 decisions, Q values and outcomes.</li>
+        <li><strong>Speed</strong> (M5 Pro, search time for 3 runs): sequential <code>29.1 s</code> → batched JSON <code>21.5 s</code> → <strong>batched Rust features <code>13.7 s</code> (×2.13)</strong>.</li>
+      </ul>
+
+      <h3>4. Step 3: Two Machines (<code>--shard</code> / <code>--merge</code>)</h3>
+      <ul>
+        <li>Runs depend only on their seed: <code>it11_macro_search --shard i/k</code> plays seeds <code>i, i+k, …</code> and <code>--merge</code> rebuilds the paired report. A 24-run pure + search eval split across the M4 Max and an M5 Pro (18 cores, 48 GB) merged to exactly the unsharded result. The second machine uses the same arm64 binary and venv copied to the same paths (no install); host addresses stay out of git.</li>
+      </ul>
+
+      <h3>5. What Is Left</h3>
+      <ul>
+        <li>The bridge now mostly waits on Python. Remaining cost: the Python macro encoder (~20% of search time), JSON for macro branches, piping <code>22.9 KB</code> mostly-zero feature rows, and the Python loop itself. Next candidates: send only the used action rows (or use shared memory), and port the macro encoder the same way.</li>
       </ul>
       </div>
       </section>

@@ -309,6 +309,45 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 4. **Online Inference Optimization**: Strip PyTorch/GPU via ONNX, pin single-threaded CPU ORT (`intra_op=1, inter_op=1`), run 10 warmup passes, enforce `snapshot_id` staleness clearing & fail-safe pauses on overflow/unknown versions, and gate every release with 120-snapshot parity checks.
 5. **Dual-Brain Architecture, Relic Learning & Explainable Coaching**: Ship just 2 ONNX models (Combat + Macro) plus a zero-weight search wrapper (`InfosetSearchPolicy` — Fast / Deep / Elite+Boss / Act-Adaptive are runtime flags on the same weights, never separate checkpoints). Keep strict separation of concerns during capability building (no leaky map topology inside Combat so debugging stays instant; avoids 400-step credit-assignment collapse of from-scratch unified merging). Relics are learned via shared `nn.Embedding(305, 24)` + DeepSets pooling + causal counterfactual trial-and-error (augmented with explicit semantic tags like `+1 Max Energy` for rare relics). For future in-game coaching explainability, pair grounded evidence from It-02 counterfactual rollouts + 0.15 ms leave-one-out macro feature attribution with an LLM narrator (never letting the LLM compute plays itself).
 
+
+## Performance Log: Simulation Throughput (Iteration 11 tooling)
+
+Training updates take minutes; what is slow is **simulation**: evaluation, search-data generation and macro search (It-11 search costs `~35 s` per run, `~70×` a pure run; one search dataset took `~3 h`). Every optimization below is gated by **bit-exact parity**: same decisions, same Q values, same run outcomes as the old path.
+
+### 1. Where a decision step's time goes (profiled before any change)
+Recorded 4,274 engine requests from 10 pure runs and replayed them alone; profiled Python with `cProfile` and the bridge with macOS `sample`.
+
+| Part of one combat step | Time | Share |
+| --- | ---: | ---: |
+| Game rules (Rust engine) | ~10–15 µs | **< 5%** |
+| Rust builds + serializes the JSON observation (~5.5 KB) | ~70 µs | ~13% |
+| Pipe round trip + process wake-ups | ~100 µs | ~18% |
+| Python `json.loads` | ~50 µs | ~9% |
+| Python feature encoder | ~150–180 µs | ~30% |
+| ONNX Runtime, one sample | ~140 µs | ~25% |
+
+- **"Rewrite Python in Rust?"** The engine already is Rust and its rules are `< 5%` of the step. The cost is the glue: JSON, IPC, Python encoding and one-sample inference.
+- ONNX batching: combat model `140 µs` at batch 1 → `62 µs/sample` at batch 24; macro `93 → 43 µs/sample`.
+- Tried and dropped: writing each response with a single `write_all` instead of `println!` (no change, byte-identical output).
+
+### 2. Step 1 — lockstep batched rollouts (`runs_fork` / `runs_step`)
+- A searched macro decision runs top-B × K = `3 × 8 = 24` rollouts. They used to run one after another (one engine request and one ONNX call per step each). Now all 24 advance together: the bridge copies the saved run into 24 branches (`runs_fork`) and steps them all in one request (`runs_step`, with optional reseed per branch); Python makes one combat and one macro ONNX call per step.
+- Each branch keeps its own macro guard / heuristic state (exactly what `reset_episode()` gave each sequential rollout).
+- **Parity**: 169/169 searched decisions identical, Q values equal to the last bit, same run outcomes, on both machines. `--sequential` keeps the old path.
+- **Speed**: search time `×1.35` on an idle M5 Pro, `×1.8` on the fully loaded M4 Max.
+
+### 3. Step 2 — combat features encoded in Rust (`src/features.rs`)
+- After batching, ONNX was nearly free; JSON + the Python encoder were most of the time. The bridge now encodes the combat inputs itself: a line-by-line Rust port of `Stage2Encoder` (+ the conserve-potions mask) applied to the same observation, with numpy-2 rounding (f64 math rounded once to f32; `+=` into float32 arrays adds in f32, NEP 50).
+- `runs_step` fast mode returns `{phase: "combat", fast: row, n_actions}` for encodable combat states and appends the packed little-endian rows after the JSON line; Python views them with a numpy structured dtype (row size checked against the engine at start-up). Macro decisions and non-encodable states still get full JSON.
+- **Parity gate** ([`perf/feature_parity.py`](../python/sts2_rl/perf/feature_parity.py)): whole runs with ε-random combat actions (ε = 0.15 and 0.4), every model input compared bit for bit: **71,263 combat states, 0 mismatches**. Search on 3 seeds: same 169 decisions, Q values and outcomes.
+- **Speed** (M5 Pro, search time for 3 runs): sequential `29.1 s` → batched JSON `21.5 s` → **batched Rust features `13.7 s` (×2.13)**.
+
+### 4. Step 3 — two machines (`--shard` / `--merge`)
+- Runs are independent per seed, so `it11_macro_search --shard i/k` plays seeds `i, i+k, …` and `--merge` rebuilds the paired report; a 24-run pure + search eval split across the M4 Max and an M5 Pro (18 cores, 48 GB) merged to exactly the unsharded result. The second machine runs the same arm64 binary and venv copied to the same paths (no install); host addresses stay out of git.
+
+### 5. What is left
+- The bridge is now mostly idle (waiting on Python). Remaining cost: the Python macro encoder (~20% of search time), JSON for macro branches, piping `22.9 KB` mostly-zero feature rows, and Python loop overhead. Next candidates: send only the used action rows (or shared memory), and port the macro encoder the same way.
+
 ---
 
 # Stage 3 · Live Companion (Read-Only C# Mod + Cross-Platform Avalonia Overlay)
