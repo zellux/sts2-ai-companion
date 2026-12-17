@@ -1,0 +1,69 @@
+{
+ "n": 982,
+ "arms": {
+  "pure": {
+   "spec": null,
+   "win": 0.659877800407332,
+   "secs": 2.4,
+   "per_boss": {
+    "KAISER_CRAB_BOSS": 0.4533762057877814,
+    "THE_INSATIABLE_BOSS": 0.6875,
+    "KNOWLEDGE_DEMON_BOSS": 0.8238805970149253
+   },
+   "lost_rounds": 6.068862275449102,
+   "lost_boss_hp_left": 112.74251497005989
+  },
+  "perfect": {
+   "spec": [
+    6,
+    1,
+    48,
+    true
+   ],
+   "win": 0.8268839103869654,
+   "secs": 42.2,
+   "per_boss": {
+    "KAISER_CRAB_BOSS": 0.6688102893890675,
+    "THE_INSATIABLE_BOSS": 0.8720238095238095,
+    "KNOWLEDGE_DEMON_BOSS": 0.9283582089552239
+   },
+   "lost_rounds": 5.58235294117647,
+   "lost_boss_hp_left": 161.40588235294118,
+   "vs_pure": {
+    "mean": 0.1670061099796334,
+    "ci95_low": 0.1446028513238289,
+    "ci95_high": 0.19042769857433808,
+    "normal_ci95_low": 0.14366569056907766,
+    "normal_ci95_high": 0.19034652939018912,
+    "se": 0.011908377250283531,
+    "n": 982
+   }
+  },
+  "perfect_full": {
+   "spec": [
+    99,
+    1,
+    400,
+    true
+   ],
+   "win": 0.8319755600814664,
+   "secs": 61.2,
+   "per_boss": {
+    "KAISER_CRAB_BOSS": 0.6816720257234726,
+    "THE_INSATIABLE_BOSS": 0.875,
+    "KNOWLEDGE_DEMON_BOSS": 0.9283582089552239
+   },
+   "lost_rounds": 5.490909090909091,
+   "lost_boss_hp_left": 165.03030303030303,
+   "vs_pure": {
+    "mean": 0.17209775967413443,
+    "ci95_low": 0.14867617107942974,
+    "ci95_high": 0.1955193482688391,
+    "normal_ci95_low": 0.14847673653859875,
+    "normal_ci95_high": 0.19571878280967012,
+    "se": 0.012051542416089637,
+    "n": 982
+   }
+  }
+ }
+}
