@@ -1,5 +1,7 @@
 # Terminal-reward Transformer v1 for Ironclad A0
 
+See the [F5 research report](f5_analysis.md) for training trends, failure distributions, Boss identity probes and compute options.
+
 ## Training data and model
 
 The simulator runs Ironclad A0 from Overgrowth through Hive and Glory. The smoke run sampled 16 trajectories from `S6TR0` through `S6TR15` with the 7E combat ONNX policy and 7F macro ONNX policy. It then ran two epochs of behavior cloning on their legal action labels. Completed teacher runs also supplied undiscounted value targets. PPO sampled the student's own actions on `S6TR10000` through `S6TR10007`. All collection and probes used the Stage 6 training namespace. The Stage 6 development and blind splits stayed outside the training seed generator.
