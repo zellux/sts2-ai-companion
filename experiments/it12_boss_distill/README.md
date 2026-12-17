@@ -14,7 +14,7 @@ Opening search covers the first three non-forced actions. Spaced search starts a
 
 ## Loss, update loop and debugging diary
 
-[Offline fitting](../../python/sts2_rl/optim/it12_distill.py) initializes each student from tier 520. It updates only the final Transformer block and policy head with full-batch AdamW. The objective adds cross-entropy weighted by absolute win-count difference (normalized by total weight) to mean KL from the frozen policy to the student across all valid roots. Ties only constrain drift. Gradient norm is clipped to 1. There is no PPO update or hand-coded combat reward in this pilot.
+[Offline fitting](../../python/sts2_rl/optim/it12_boss_distill.py) initializes each student from tier 520. It updates only the final Transformer block and policy head with full-batch AdamW. The objective adds cross-entropy weighted by absolute win-count difference (normalized by total weight) to mean KL from the frozen policy to the student across all valid roots. Ties only constrain drift. Gradient norm is clipped to 1. There is no PPO update or hand-coded combat reward in this pilot.
 
 Opening search yielded 124 ties in 135 training decisions. Spreading the budget yielded five changes but lost two training fights that the baseline won. After 12 updates at 2e-5 neither student adopted a changed training action. A diagnostic 96 updates at 1e-4 fit all 13 decisive spaced training labels, including all five changes. Mean probability of those five actions rose from 1.26% to 90.80%. On changed probe labels the mean fell from 7.43% to 3.73%.
 
@@ -54,9 +54,9 @@ for shard in 81000 81064; do
   $py -m sts2_rl.optim.it12_boss_search "$w" "$d/entries/$shard.json" "$d/spread-$shard.json" --stride 8 --skip 4 --budget 6
 done
 for arm in search spread; do
-  $py -m sts2_rl.optim.it12_distill "$w" "$d/$arm-81000.json" "$d/$arm-81064.json" "$d/entries/81064.json" "$d/$arm-student"
+  $py -m sts2_rl.optim.it12_boss_distill "$w" "$d/$arm-81000.json" "$d/$arm-81064.json" "$d/entries/81064.json" "$d/$arm-student"
 done
-$py -m sts2_rl.optim.it12_distill "$w" "$d/spread-81000.json" "$d/spread-81064.json" "$d/entries/81064.json" "$d/spread-fit-check" --epochs 96 --lr 0.0001
+$py -m sts2_rl.optim.it12_boss_distill "$w" "$d/spread-81000.json" "$d/spread-81064.json" "$d/entries/81064.json" "$d/spread-fit-check" --epochs 96 --lr 0.0001
 ```
 
 ## Single RTX 4090 follow-up — preference stability

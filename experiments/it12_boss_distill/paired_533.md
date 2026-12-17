@@ -35,7 +35,7 @@ export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 py=.venv/bin/python
 d=target/it12_eval
 w=$d/tier-533.pt
-$py -m sts2_rl.optim.it12_eval "$w" "$d/first-replay.json"
-$py -m sts2_rl.optim.it12_eval "$w" "$d/more-replay.json" --start 100 --count 400
+$py -m sts2_rl.optim.it12_boss_eval "$w" "$d/first-replay.json"
+$py -m sts2_rl.optim.it12_boss_eval "$w" "$d/more-replay.json" --start 100 --count 400
 $py -m sts2_rl.optim.it12_paired_report "$d/first-replay.json" "$d/more-replay.json"
 ```
