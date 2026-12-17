@@ -1,6 +1,8 @@
 //! One local JSON line per decision. The engine owns all rules and hidden state.
 //! Supports both Stage 1 (starter Ironclad normal combats) and Stage 2 (full Ironclad card/relic/
 //! potion pools, upgrades, Elites/Bosses, UsePotion, and Decision/ChooseCards prompts).
+mod features;
+
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::{self, BufRead};
@@ -61,6 +63,10 @@ struct BridgeState {
     run_slots: HashMap<String, (Run, u64)>,
     /// Lockstep macro-search rollouts: independent copies of a saved run, stepped in one request.
     run_branches: Vec<RunSession>,
+    /// Model-input encoder (Rust port of the Python Stage2Encoder), loaded by `features_init`.
+    combat_proto: Option<features::CombatProtocol>,
+    /// Raw little-endian feature rows written right after the JSON line (its "bin" field = length).
+    bin_out: Vec<u8>,
 }
 
 /// Fair macro-search fork: replace everything the player cannot know about the future with fresh
@@ -976,6 +982,19 @@ fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
     }
 }
 
+/// The `combat` observation of a run that is in combat (same as observe_run's "combat" field).
+fn run_combat_obs(sess: &RunSession) -> Result<Option<Value>, String> {
+    let s = sess.run.state();
+    if let RunDecision::Combat(combat) = sess.run.pending_decision() {
+        let (enc_id, room_str) = match s.room {
+            Room::Combat { room_type, encounter } => (encounter, room_type.name()),
+            _ => ("UNKNOWN_ENCOUNTER", "Monster"),
+        };
+        return observe_combat(combat, enc_id, room_str, sess.snapshot_id).map(Some);
+    }
+    Ok(None)
+}
+
 fn observe_run(sess: &RunSession) -> Result<Value, String> {
     let run = &sess.run;
     let s = run.state();
@@ -1160,6 +1179,14 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             if cmds.len() != state.run_branches.len() {
                 return Err("cmds length mismatch".into());
             }
+            // "fast": {"conserve_potions": bool} -> encodable combat states come back as
+            // {"phase": "combat", "fast": row, "n_actions": n} plus a feature row in the binary payload.
+            let fast = req.get("fast").filter(|f| f.is_object()).map(|_| ());
+            let conserve = req["fast"]["conserve_potions"].as_bool().unwrap_or(false);
+            if fast.is_some() && state.combat_proto.is_none() {
+                return Err("features_init first".into());
+            }
+            let mut rows = 0usize;
             let mut out = Vec::with_capacity(cmds.len());
             for (cmd, sess) in cmds.iter().zip(state.run_branches.iter_mut()) {
                 if cmd.is_null() {
@@ -1182,13 +1209,45 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     sess.run.apply(a).map_err(|e| format!("{e:?}"))?;
                     sess.snapshot_id += 1;
                 }
-                let mut obs = observe_run(sess)?;
+                let mut obs = Value::Null;
+                if let Some(proto) = fast.and(state.combat_proto.as_ref()) {
+                    if let Some(c) = run_combat_obs(sess)? {
+                        if proto.can_encode(&c) {
+                            let n = c["actions"].as_array().map_or(0, Vec::len);
+                            proto.encode(&c, conserve).write_to(&mut state.bin_out);
+                            obs = json!({"phase": "combat", "fast": rows, "n_actions": n});
+                            rows += 1;
+                        }
+                    }
+                }
+                if obs.is_null() {
+                    obs = observe_run(sess)?;
+                }
                 if let Some(ok) = reseed_ok {
                     obs["reseed_ok"] = json!(ok);
                 }
                 out.push(obs);
             }
-            Ok(json!({"branches": out}))
+            Ok(json!({"branches": out, "bin": state.bin_out.len(), "rows": rows}))
+        }
+        Some("features_init") => {
+            let path = req["combat_protocol"].as_str().ok_or("missing combat_protocol")?;
+            let proto = features::CombatProtocol::load(path)?;
+            let row_bytes = proto.row_bytes();
+            state.combat_proto = Some(proto);
+            Ok(json!({"ok": true, "row_bytes": row_bytes}))
+        }
+        Some("combat_features") => {
+            // Encode the active run's combat state (feature-parity checks).
+            let proto = state.combat_proto.as_ref().ok_or("features_init first")?;
+            let sess = state.run.as_ref().ok_or("run_reset first")?;
+            let c = run_combat_obs(sess)?.ok_or("run is not in combat")?;
+            if !proto.can_encode(&c) {
+                return Ok(json!({"can_encode": false, "bin": 0}));
+            }
+            let conserve = req["conserve_potions"].as_bool().unwrap_or(false);
+            proto.encode(&c, conserve).write_to(&mut state.bin_out);
+            Ok(json!({"can_encode": true, "bin": state.bin_out.len()}))
         }
         Some("search_init") => {
             let source = req["source"].as_str().unwrap_or("combat");
@@ -1276,7 +1335,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             }
             Ok(json!({"branches": snapshots}))
         }
-        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, runs_fork, runs_step, search_init, or search_step".into()),
+        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, runs_fork, runs_step, features_init, combat_features, search_init, or search_step".into()),
     }
 }
 
@@ -1287,9 +1346,18 @@ fn main() {
         arena: None,
         run_slots: HashMap::new(),
         run_branches: Vec::new(),
+        combat_proto: None,
+        bin_out: Vec::new(),
     };
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         let result = respond(&mut state, &line).unwrap_or_else(|e| json!({"error":e}));
         println!("{result}");
+        if !state.bin_out.is_empty() {
+            use std::io::Write;
+            let mut out = io::stdout().lock();
+            out.write_all(&state.bin_out).expect("stdout");
+            out.flush().expect("stdout");
+            state.bin_out.clear();
+        }
     }
 }
