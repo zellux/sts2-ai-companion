@@ -1,4 +1,4 @@
-"""From-scratch or warm-started PPO on one automatically selected binary objective per round."""
+"""From-scratch or warm-started PPO on one binary objective per game."""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,7 @@ from . import checkpoint
 from .curriculum import (
     CurriculumEnv,
     FIRST_FIGHT,
+    MIXED, MIX_GOALS, mixed_assignment,
     next_target,
     next_target_boss_gate,
     parse_target,
@@ -47,6 +48,7 @@ BOSS_GATE_DEFAULTS = dict(
 def build_config(
     *,
     boss_gate: bool = False,
+    mixed: bool = False,
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
@@ -86,6 +88,10 @@ def build_config(
                 cfg[key] = val
     elif any(v is not None for v in (boss_arrive_promote, boss_pass_promote, boss_exit)):
         raise ValueError("boss threshold overrides require --boss-gate")
+    if mixed:
+        if boss_gate or initial_target != FIRST_FIGHT or cfg["size"] < len(MIX_GOALS):
+            raise ValueError("mixed mode requires at least four games and no single target or gate")
+        cfg.update(arm="F4", mixed_goals=list(MIX_GOALS))
     if initial is not None:
         cfg["initial_path"] = str(initial)
         cfg["initial_sha256"] = hashlib.sha256(initial.read_bytes()).hexdigest()
@@ -99,6 +105,7 @@ def run(
     rounds: int,
     *,
     boss_gate: bool = False,
+    mixed: bool = False,
     first_offset: int | None = None,
     initial: Path | None = None,
     initial_target: int = FIRST_FIGHT,
@@ -110,11 +117,13 @@ def run(
     boss_exit: float | None = None,
 ):
     cfg = build_config(
-        boss_gate=boss_gate, first_offset=first_offset, initial=initial,
+        boss_gate=boss_gate, mixed=mixed, first_offset=first_offset, initial=initial,
         initial_target=initial_target, size=size, batch_size=batch_size,
         seed_prefix=seed_prefix, boss_arrive_promote=boss_arrive_promote,
         boss_pass_promote=boss_pass_promote, boss_exit=boss_exit,
     )
+    if mixed:
+        initial_target = MIXED
     torch.set_num_threads(1)
     torch.manual_seed(cfg["init_seed"])
     split = (TrainingSeeds(prefix=cfg["seed_prefix"], unbounded=True)
@@ -165,7 +174,9 @@ def run(
             target = state["target"]
             seeds = [split.at(offset + i) for i in range(size)]
             records = {}
-            envs = [CurriculumEnv(e, cfg["max_steps"], target, records) for e in engines]
+            goals = mixed_assignment(batches, size, cfg["init_seed"]) if mixed else [target] * size
+            assigned = dict(zip(seeds, goals, strict=True))
+            envs = [CurriculumEnv(e, cfg["max_steps"], assigned, records) for e in engines]
             publish(f"第 {step} 轮自然对局中")
             torch.cuda.reset_peak_memory_stats(device)
             start = perf_counter()
@@ -175,7 +186,7 @@ def run(
             prefixes = [training_prefix(r, p) for r, p in zip(runs, progress, strict=True)]
             rows = summary.pop("episodes")
             for row, p, prefix in zip(rows, progress, prefixes, strict=True):
-                row.update(asdict(p), target=target, prefix_steps=len(prefix.choices),
+                row.update(asdict(p), target=assigned[row["seed"]], prefix_steps=len(prefix.choices),
                            goal_reward=int(p.hit is not None))
             write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
             data = TrainingBatch.build(prefixes, ppo=True)
@@ -189,7 +200,16 @@ def run(
                           default=state["victory_floor"])
             if state["victory_floor"] is not None:
                 ceiling = min(state["victory_floor"], ceiling)
-            if boss_gate:
+            extra = {}
+            if mixed:
+                following = MIXED
+                extra["mix"] = [
+                    dict(goal=g, count=goals.count(g),
+                         hits=sum(r["goal_reward"] for r in rows if r["target"] == g),
+                         steps=sum(r["prefix_steps"] for r in rows if r["target"] == g))
+                    for g in MIX_GOALS
+                ]
+            elif boss_gate:
                 following = next_target_boss_gate(
                     progress,
                     target,
@@ -213,7 +233,7 @@ def run(
                                 mean_cleared=sum(p.cleared for p in progress) / size,
                                 boss_arrivals=[sum(a in p.arrivals for p in progress) for a in (1, 2, 3)],
                                 boss_passes=[sum(a in p.passes for p in progress) for a in (1, 2, 3)],
-                                seconds=perf_counter() - start, **summary, **metrics, **vram(device)))
+                                seconds=perf_counter() - start, **extra, **summary, **metrics, **vram(device)))
             state.update(target=following, victory_floor=ceiling, path=str(path))
             publish(f"第 {step} 轮已保存")
             print(json.dumps(batches[-1]), flush=True)
@@ -224,6 +244,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
+    parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
     parser.add_argument("--boss-gate", action="store_true")
     parser.add_argument("--initial", type=Path, default=None)
     parser.add_argument("--first-offset", type=int, default=None)
@@ -240,7 +261,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.out, args.rounds, boss_gate=args.boss_gate, first_offset=args.first_offset,
+        run(args.out, args.rounds, boss_gate=args.boss_gate, mixed=args.mixed, first_offset=args.first_offset,
             initial=args.initial, initial_target=args.initial_target,
             size=args.size, batch_size=args.batch_size, seed_prefix=args.seed_prefix,
             boss_arrive_promote=args.boss_arrive_promote,

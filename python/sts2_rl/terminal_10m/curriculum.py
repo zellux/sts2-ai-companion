@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from statistics import median_low
+from math import sqrt
+from random import Random
 
 from .env import FullRunEnv, Transition
 from .learning import Episode
@@ -11,6 +13,33 @@ FIRST_FIGHT = 0
 VICTORY = -1
 BOSS_ACT1 = -101
 BOSS_ACT2 = -102
+ARRIVE_ACT2 = -202
+ARRIVE_ACT3 = -203
+MIXED = -400  # Batch label only. A game always has exactly one concrete goal.
+MIX_GOALS = (BOSS_ACT1, ARRIVE_ACT2, BOSS_ACT2, ARRIVE_ACT3)
+
+
+def mixed_assignment(batches: list[dict], size: int, seed: int) -> list[int]:
+    """Use complete training outcomes, independent of the sampled prefix objective."""
+    if size < len(MIX_GOALS):
+        raise ValueError("mixed curriculum needs at least one game per goal")
+    weights = []
+    for key, index in (("boss_passes", 0), ("boss_arrivals", 1),
+                       ("boss_passes", 1), ("boss_arrivals", 2)):
+        rates = [(b[key][index] + 1) / (b["size"] + 2) for b in batches[-10:]]
+        recent = rates[-5:] or [0.5]
+        p = sum(recent) / len(recent)
+        earlier = rates[:-5]
+        decline = max(0., sum(earlier) / len(earlier) - p) if earlier else 0.
+        weights.append(sqrt(p * (1 - p)) + decline)
+    quotas = [(size - len(weights)) * w / sum(weights) for w in weights]
+    counts = [1 + int(q) for q in quotas]
+    order = sorted(range(len(weights)), key=lambda i: quotas[i] % 1, reverse=True)
+    for i in order[:size - sum(counts)]:
+        counts[i] += 1
+    goals = [goal for goal, n in zip(MIX_GOALS, counts, strict=True) for _ in range(n)]
+    Random(seed + len(batches)).shuffle(goals)
+    return goals
 
 
 def boss_goal(act: int) -> int:
@@ -81,6 +110,8 @@ class Progress:
         act_goal = boss_act(target)
         if target == VICTORY:
             passed = False
+        elif target in (ARRIVE_ACT2, ARRIVE_ACT3):
+            passed = (-target - 200) in self.arrivals
         elif act_goal is not None:
             passed = act_goal in self.passes
         else:
@@ -92,11 +123,12 @@ class Progress:
 class CurriculumEnv(FullRunEnv):
     def __init__(self, engine, max_steps, target, records):
         super().__init__(engine, max_steps)
-        self.target = target
+        self.targets = target
         self.records = records
 
     def reset(self, seed):
         result = super().reset(seed)
+        self.target = self.targets[seed] if isinstance(self.targets, dict) else self.targets
         self.progress = Progress(reached=result.state["total_floor"])
         self.records[seed] = self.progress
         return result
