@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from ..stage4.protocol import MACRO_OBS_KEYS
-from .it11_macro_search import COMBAT, MACRO, MacroSearch, MacroSearchConfig, RunValue
+from .it11_macro_search import COMBAT, MACRO, VALUE, MacroSearch, MacroSearchConfig, RunValue
 
 PHASES = ["rewards", "shop", "ancient", "card_select", "map", "event", "rest_site", "treasure", "bundles"]
 
@@ -34,7 +34,8 @@ def _worker(args):
     mp = Cycle5OnnxMacroPolicy(Path(macro))
     runs, recs, run_of = [], [], []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(), MacroSearchConfig(**cfg))
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
+                         MacroSearchConfig(**cfg))
         for ri, s in enumerate(seeds):
             ms.records = []
             st = eng.run_reset(s)
@@ -87,11 +88,12 @@ def main():
     ap.add_argument("--shards", type=int, default=56)
     ap.add_argument("--worlds", type=int, default=12)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--value", default="", help="run-value checkpoint for the search leaves (default It-11 v1)")
     ap.add_argument("--only", default="", help="comma-separated shard ids or ranges (e.g. 28-41) to run on this machine")
     ap.add_argument("--macro", type=Path, default=MACRO, help="macro ONNX package used as search prior and rollout policy")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    cfg = asdict(MacroSearchConfig(worlds=args.worlds))
+    cfg = asdict(MacroSearchConfig(worlds=args.worlds, value=args.value))
     (args.out / "config.json").write_text(json.dumps({**cfg, "n": args.n, "prefix": args.prefix, "macro": str(args.macro)}))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
     only = set()

@@ -46,6 +46,7 @@ class MacroSearchConfig:
     z: float = 1.5            # ... and z standard errors (paired over the shared worlds)
     batched: bool = True      # run all B x K rollouts in lockstep (one engine request + one ONNX call per step)
     fast_features: bool = True  # batched only: combat inputs encoded in Rust (bit-identical), no JSON round trip
+    value: str = ""           # run-value checkpoint for the leaves ("" = It-11 v1)
 
 
 class RunValue:
@@ -327,7 +328,8 @@ def _play(args):
     mp = Cycle5OnnxMacroPolicy(macro)
     out = []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(macro), RunValue(), MacroSearchConfig(**cfg)) if search else None
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(macro), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
+                         MacroSearchConfig(**cfg)) if search else None
         for s in seeds:
             st = eng.run_reset(s)
             mp.reset_episode()
@@ -411,7 +413,7 @@ def main():
     ap.add_argument("--json-features", action="store_true", help="batched, but combat inputs encoded in Python from JSON")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", nargs="+", default=["pure", "search"],
-                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
+                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>[@<value.pt>]; the first arm is the reference")
     ap.add_argument("--shard", default=None, help="i/k: play only seeds i, i+k, i+2k, ... (merge shards with --merge)")
     ap.add_argument("--merge", nargs="+", type=Path, default=None, help="merge shard outputs into --out and exit")
     args = ap.parse_args()
@@ -427,11 +429,13 @@ def main():
     res = {}
     for arm in args.arms:
         kind, _, pkg = arm.partition(":")
+        pkg, _, value = pkg.partition("@")
         search = kind == "search"
+        acfg = {**cfg, "value": value} if value else cfg
         t0 = time.time()
         chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
         with ProcessPoolExecutor(args.workers) as ex:
-            eps = [e for part in ex.map(_play, [(ch, cfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
+            eps = [e for part in ex.map(_play, [(ch, acfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
         by = {e["seed"]: e for e in eps}
         res[arm] = [by[s] for s in seeds]
         print(f"{arm}: {time.time() - t0:.0f}s", flush=True)
