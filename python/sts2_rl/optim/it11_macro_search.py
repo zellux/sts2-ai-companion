@@ -192,17 +192,18 @@ class MacroSearch:
 
 
 def _play(args):
-    seeds, cfg, search = args
+    seeds, cfg, search, macro = args
+    macro = Path(macro)
     from combat import Combat
 
     from ..stage4.combat_policies import Stage2OnnxCombatPolicy
     from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
 
     cp = Stage2OnnxCombatPolicy(package_dir=COMBAT, conserve_potions=True)
-    mp = Cycle5OnnxMacroPolicy(MACRO)
+    mp = Cycle5OnnxMacroPolicy(macro)
     out = []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(MACRO), RunValue(), MacroSearchConfig(**cfg)) if search else None
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(macro), RunValue(), MacroSearchConfig(**cfg)) if search else None
         for s in seeds:
             st = eng.run_reset(s)
             mp.reset_episode()
@@ -244,27 +245,33 @@ def main():
     ap.add_argument("--margin", type=float, default=0.005)
     ap.add_argument("--z", type=float, default=1.5)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--arms", nargs="+", default=["pure", "search"],
+                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
     args = ap.parse_args()
     cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
     res = {}
-    for arm, search in (("pure", False), ("search", True)):
+    for arm in args.arms:
+        kind, _, pkg = arm.partition(":")
+        search = kind == "search"
         t0 = time.time()
         chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
         with ProcessPoolExecutor(args.workers) as ex:
-            eps = [e for part in ex.map(_play, [(ch, cfg, search) for ch in chunks]) for e in part]
+            eps = [e for part in ex.map(_play, [(ch, cfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
         by = {e["seed"]: e for e in eps}
         res[arm] = [by[s] for s in seeds]
         print(f"{arm}: {time.time() - t0:.0f}s", flush=True)
-    rep = {"n": args.n, "prefix": args.prefix, "config": cfg, "arms": {}}
+    ref = args.arms[0]
+    rep = {"n": args.n, "prefix": args.prefix, "config": cfg, "reference": ref, "arms": {}}
     for arm, eps in res.items():
         row = {m: float(np.mean([e[m] for e in eps])) for m in ("a1", "a2", "victory", "floor", "deck", "relics")}
-        if arm == "search":
+        if arm.startswith("search"):
             row["searched_per_run"] = float(np.mean([e["searched"] for e in eps]))
             row["overrides_per_run"] = float(np.mean([e["overrides"] for e in eps]))
             row["search_secs_per_run"] = float(np.mean([e["search_secs"] for e in eps]))
+        if arm != ref:
             for m in ("a1", "a2", "victory", "floor"):
-                row[f"{m}_vs_pure"] = _paired_ci(np.array([float(a[m]) - float(b[m]) for a, b in zip(eps, res["pure"])]))
+                row[f"{m}_vs_pure"] = _paired_ci(np.array([float(a[m]) - float(b[m]) for a, b in zip(eps, res[ref])]))
         rep["arms"][arm] = row
         print(arm, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items() if not k.endswith("_vs_pure")}, flush=True)
         for m in ("a1", "a2", "victory", "floor"):
