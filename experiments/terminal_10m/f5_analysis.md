@@ -2,6 +2,8 @@
 
 Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
+See the [round 700 plateau review](#plateau-review-through-round-700) for sampled windows and the 512-map greedy comparison.
+
 See the [directed reward preference scan](f5_scan.md) for the round 678 follow-up.
 
 **Main finding.** In rounds 506–515, 57.34% of games cleared at least 47 floors. The median was 47 and the mean was 39.25. Losses to the first two Bosses accounted for 69.5% of that gap. The final Boss was the most frequent loss, yet beating it typically added only one cleared floor. Track victories alongside floors when comparing policies.
@@ -413,3 +415,44 @@ Reproduce with `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.prefe
 **Offering and Rupture.** Across 233 contexts at tier 640, adding Offering shifted Rupture by −0.022 pp and adding Rupture shifted Offering by +0.037 pp. Neither changed the greedy selection of the focal card. Rupture started near the probability floor (0.079%) and Offering near the ceiling (97.222%). Offering loses 6 HP in one event, so a base Rupture already in play grants one Strength from that event. The mechanical trigger alone does not determine whether either card should be drafted.
 
 Reproduce with `PYTHONPATH=python .venv/bin/python -m sts2_rl.terminal_10m.preference_controls` after collecting the preference states. The original cell also requires the tier 580 mechanism cache. Regenerate the mechanism page with `--reuse`.
+
+## Plateau review through round 700
+
+**Decision.** Keep 5e-6 and no search through the scheduled round 750 review. The average sampled policy improved over the previous 50 rounds. Within rounds 651–700, the win trend is close to flat but too noisy to establish a sustained plateau. The final ten rounds lost ground in both Act 2 survival and final Boss conversion.
+
+### Sampled training performance
+
+Each round contains 512 games on new seeds, collected before that round's update. The first four rows are consecutive non-overlapping windows. The last two split the final 20 rounds. One game at round 664 reached the 2,500-step limit alternating between rest and card selection and counts as a non-win.
+
+| Rounds | Mean cleared | Act 1 clear | Act 2 clear | Final Boss arrival | Win given arrival | Victory |
+|---|---:|---:|---:|---:|---:|---:|
+| 501–550 | 39.45 | 90.32% | 64.70% | 58.23% | 27.35% | 15.93% |
+| 551–600 | 39.33 | 90.89% | 63.60% | 57.00% | 27.78% | 15.84% |
+| 601–650 | 39.77 | 91.06% | 65.70% | 59.67% | 27.30% | 16.29% |
+| 651–700 | 40.18 | 91.29% | 67.89% | 62.30% | 30.12% | 18.77% |
+| 681–690 | 40.40 | 91.27% | 68.91% | 63.71% | 31.15% | 19.84% |
+| 691–700 | 39.95 | 91.09% | 66.62% | 61.33% | 28.76% | 17.64% |
+
+Between the last two full 50-round windows, wins increased from 4,170 to 4,804 per 25,600 games. The change was +2.48 percentage points (approximate 95% interval +1.16 to +3.79) and +0.41 cleared floors (+0.12 to +0.69). A symmetric decomposition of win rate as arrival times conversion assigns +0.75 points to reaching the Boss and +1.72 to winning given arrival. Each rate change is multiplied by the midpoint of the other rate. Different survivors, decks and entry HP may account for some of the conversion gain.
+
+Regressing round win rate on time gives +4.54 points per 100 rounds over 601–700, but just +0.23 per 100 over 651–700 (interval −5.20 to +5.66). The latter is a slope in common units, not a forecast. Intervals use normal approximations with Newey–West covariance and 10 lags on round-level observations. The window contrast uses a binary indicator for the second half. These are descriptive checks from one evolving run. The last 50 rounds had mean probe KL 0.00937 versus 0.00913 previously, KL stops in 54% versus 60% of rounds, and mean entropy 0.274 versus 0.288. No clear step-size instability is evident.
+
+### Matched no-search checkpoint evaluation
+
+The same 512 maps were used for each checkpoint, combining the 60 Stage 6 development maps with F5CHECK0 through F5CHECK451. The policy took the highest-probability action in full precision with 96 workers in two batches of 256. The latest weight at evaluation launch was round 697. A step limit counts as a non-win. This panel is separate from the sampled training windows.
+
+| Checkpoint | Act 2 reached | Act 3 reached | Final Boss arrivals | Victories | Win given arrival | Step limits |
+|---|---:|---:|---:|---:|---:|---:|
+| 610 | 486 | 386 | 369 | 111 (21.68%) | 30.08% | 1 |
+| 680 | 479 | 379 | 359 | 133 (25.98%) | 37.05% | 0 |
+| 697 | 491 | 391 | 371 | 123 (24.02%) | 33.15% | 0 |
+
+| Checkpoint comparison | New wins | Lost wins | Net change (pp) | Paired 95% interval (pp) | Both reached Boss | Wins there, earlier → later |
+|---|---:|---:|---:|---:|---:|---:|
+| 610 → 680 | 76 | 54 | +4.30 | [-0.20, +8.59] | 296 | 91 → 113 |
+| 610 → 697 | 67 | 55 | +2.34 | [-1.76, +6.64] | 304 | 96 → 103 |
+| 680 → 697 | 58 | 68 | -1.95 | [-6.25, +2.34] | 305 | 116 → 104 |
+
+Paired intervals use 10,000 map bootstrap replicates with NumPy default_rng(42) for each contrast. Every interval includes zero. The only timeout was F5CHECK114 at a rest site under round 610. The common-arrival subset controls for map identity but leaves decks and entry health free to vary. Checkpoint SHA-256 prefixes in table order are 58f0d8b43926, 0fb41c86d09d and e3bca1743010.
+
+Training continued during evaluation. Through round 704, the last 50 rounds averaged 40.15 cleared floors and 18.92% victories, versus 39.83 and 16.78% in the preceding 50. At round 750 compare 681–750 against 611–680 and repeat the matched panel. If sampled and greedy outcomes both stop improving, a controlled learning-rate comparison becomes worthwhile.
