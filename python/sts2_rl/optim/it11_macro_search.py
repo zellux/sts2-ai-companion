@@ -75,6 +75,7 @@ class MacroSearch:
         self.overrides = 0
         self.secs = 0.0
         self.by_phase: dict[str, list[int]] = {}
+        self.records: list[dict] | None = None  # set to [] to log searched decisions for distillation
 
     def _policy_probs(self, st):
         mp = self.mp
@@ -167,6 +168,10 @@ class MacroSearch:
             if d.mean() > self.cfg.margin and d.mean() > self.cfg.z * se:
                 choice = cands[best]
         eng.run_load("root")
+        if self.records is not None:
+            self.records.append({"obs": self.mp.encoder.encode(st), "phase": st["phase"], "cands": cands,
+                                 "q": scores.mean(1), "se": scores.std(1, ddof=1) / np.sqrt(scores.shape[1]),
+                                 "pol": i_pol, "choice": choice, "probs": p[cands]})
         self.searched += 1
         self.overrides += int(choice != i_pol)
         rec = self.by_phase.setdefault(st["phase"], [0, 0])
