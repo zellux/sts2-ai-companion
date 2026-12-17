@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F5 · 卡牌与遗物表示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#192939;font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#142a3c;color:white}main,.head{max-width:1330px;margin:auto;padding:20px 32px}.head,.bar,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head,.line{justify-content:space-between}
+.brand{font-size:20px;font-weight:700}.brand b{color:#66dfc8;margin-right:14px;font:700 17px monospace}button,select,input{font:inherit;border:1px solid #d4dce3;border-radius:7px;background:white;padding:7px 11px;max-width:100%;color:inherit}button,select{cursor:pointer}nav button{background:transparent;border:0;color:#c0d1dd}nav button.on{color:white;background:#345063}button:hover,select:hover{border-color:#4b7d8b}button.on{font-weight:650}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:3px 0 8px}h3{font-size:15px;margin:17px 0 8px}p{margin:4px 0 12px;color:#57697a}small,.muted{color:#637487;font-size:12px}label{font-size:13px;color:#55697b}select{margin-left:6px;color:#18364c}.bar{margin:18px 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:16px}.panel,details{border:1px solid #dfe5eb;background:#fff;border-radius:13px;padding:18px}.panel{min-width:0}
+#legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+svg{display:block;width:100%;overflow:visible}svg text{font:12px system-ui;fill:#52667b}svg .name{font:600 12px system-ui;fill:#20374a;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+#plot{position:relative;margin:12px 0}#tip{position:fixed;pointer-events:none;padding:7px 11px;border-radius:6px;background:#152f42;color:white;z-index:5;box-shadow:0 3px 14px #142a3c30}
+.kpi{font-weight:700;font-size:30px;line-height:1.35}hr{border:0;border-top:1px solid #e7ecf1;margin:14px 0}.track{border-radius:5px;background:#ecf0f5;height:7px;margin:4px 0 10px}.track div{height:100%;border-radius:5px}
+.near{display:flex;justify-content:space-between;width:100%;border:none;border-bottom:1px solid #edf0f4;border-radius:0;padding:7px 0;text-align:left;font-size:13px}.near:hover{background:#f5fafb}.near span{max-width:85%;overflow:hidden;text-overflow:ellipsis}.mini{color:#16665d;background:#e7f6f1;padding:4px 8px;border-radius:5px;font-size:12px}.hint{font-size:13px;line-height:1.65}
+canvas{width:100%;aspect-ratio:1.63;cursor:crosshair;display:block}.grad{width:155px;height:10px;background:linear-gradient(to right,#235db6,#f6f7fa,#bb3b22);border-radius:4px}
+details{margin-top:14px;color:#526476;line-height:1.8}summary{cursor:pointer;font-weight:600}summary+p{margin-top:12px}#bottom{font-size:12px;color:#5b6e82}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.head,main{padding:16px}.panel{padding:12px}.brand{font-size:17px}}
+</style>
+<header><div class="head"><div class="brand"><b>F5 / 580</b>卡牌与遗物表示</div><nav><button id="mapTab" class="on">01　同类聚集</button><button id="heatTab">02　卡牌 × 遗物</button></nav></div></header>
+<main>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="bar" id="controls"></div>
+<div class="grid"><section class="panel"><div class="line"><div id="legend"></div><small id="note"></small></div>
+<div id="plot"></div><div class="line" id="bottom"></div></section><aside id="side" class="panel"></aside></div>
+<details><summary>读图方法、实验条件和限制</summary>
+<p>散点图使用中心化、单位长度归一化后的 PCA。每张图独立拟合，坐标方向不能跨轮次比较。虚线连接完整向量中余弦相似度最高的五个近邻。随机基线按各类别数量精确计算，排除自身。p 值来自 1,999 次单侧标签置换，未做多重比较校正。卡牌类型是模型的显式输入，聚集不能单独证明模型学会了流派。初始指 F5 启动时继承的模型。遗物按目录稀有度和商店来源分组，无法代表其功能。</p>
+<p>原始向量为 64 维查表值。投影只保留身份向量在线性层的贡献。变化量相对继承的 F5 初始权重计算。最后一层为 320 维，取选牌动作和遗物在最终归一化后的表示，对模拟选择情境取平均。响应模式为每个对象在热图中的整行或整列。</p>
+<p>用铁甲战士第一幕的四组构造局面，固定燃烧之血并替换第二件遗物。每组随机排列 80 张普通、罕见、稀有候选牌，三选一或跳过。末组补一张，补位不计入。每组内的候选组合对所有遗物相同。模型分数为选该牌相对跳过的对数赔率，按局面扣除每张牌与每件遗物的平均效应，再加回总平均。只改观测，不执行获得遗物的即时效果。极端值来自大量组合筛选，不能当作胜率或因果收益。</p>
+<div id="contexts"></div></details>
+</main><div id="tip" hidden></div>
+<script>
+const data=/*PROBE_DATA*/;
+const $=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%', signed=x=>(x>0?'+':'')+x.toFixed(2);
+const colors={Attack:'#ce5140',Skill:'#2472c2',Power:'#098a73',Common:'#697e94',Uncommon:'#178f80',Rare:'#ad6bb4',Shop:'#c77d17'};
+const names={Attack:'攻击',Skill:'技能',Power:'能力',Common:'普通',Uncommon:'罕见',Rare:'稀有',Shop:'商店'};
+const types={latent:'最后一层 · 情境向量',raw:'原始 ID 向量',projected:'身份线性投影',delta:'相对初始权重的变化',profile:'选牌响应模式'};
+let kind='card',view='latent',step=580,focus='Anger',filter='',heat=false,ci=data.cards.findIndex(c=>c.kind==='Rage'),ri=data.relics.findIndex(r=>r.kind==='FrozenEgg'),ctx=-1;
+const type=o=>o.card_type||o.rarity, dot=t=>'<i class="dot" style="background:'+colors[t]+'"></i>';
+function select(id,label,values,current){
+ return '<label>'+label+'<select id="'+id+'">'+values.map(([v,t])=>'<option value="'+v+'" '+(v==current?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+}
+const list=a=>a.map((x,i)=>[i,x.kind]);
+function tip(e,text){
+ const t=$('tip');t.hidden=false;t.textContent=text;t.style.left=Math.min(innerWidth-t.offsetWidth-10,e.clientX+12)+'px';t.style.top=Math.min(innerHeight-48,e.clientY+15)+'px';
+}
+function valBar(label,val,color){return '<div class="line"><span>'+label+'</span><b>'+pct(val)+'</b></div><div class="track"><div style="width:'+pct(val)+';background:'+color+'"></div></div>'}
+function render(){
+ $('tip').hidden=true;$('mapTab').className=heat?'':'on';$('heatTab').className=heat?'on':'';
+ if(heat){matrix();return}
+ const a=data[kind+'s'], cats=[...new Set(a.map(type))], v=data.views[kind][view+'-'+step], idx=a.findIndex(x=>x.kind===focus);
+ $('title').textContent=kind==='card'?'攻击、技能、能力牌会聚在一起吗？':'同一稀有度的遗物会聚在一起吗？';
+ $('intro').textContent=(kind==='card'?'80 张铁甲战士奖励牌':'122 件遗物')+' · 每个点代表一个对象。点击看完整空间中的 5 个近邻，二维图会丢失部分距离信息。';
+ const steps=(view==='latent'||view==='profile')?[580]:[0,20,100,300,580].filter(x=>x||view!=='delta');
+ $('controls').innerHTML=select('kind','对象',[['card','卡牌'],['relic','遗物']],kind)+select('view','表示',Object.entries(types),view)+select('step','轮次',steps.map(x=>[x,x||'初始']),step)+select('filter','高亮',[['','全部'],...cats.map(t=>[t,names[t]])],filter)+select('focus','定位',list(a),idx);
+ $('kind').onchange=e=>{kind=e.target.value;focus=kind==='card'?'Anger':'FrozenEgg';filter='';render()};
+ $('view').onchange=e=>{view=e.target.value;if(!data.views[kind][view+'-'+step])step=580;render()};
+ $('step').onchange=e=>{step=+e.target.value;render()};
+ $('filter').onchange=e=>{filter=e.target.value;if(filter)focus=a.find(x=>type(x)===filter).kind;render()};
+ $('focus').onchange=e=>{focus=a[+e.target.value].kind;filter='';render()};
+ $('legend').innerHTML=cats.map(t=>'<span>'+dot(t)+names[t]+' '+a.filter(x=>type(x)===t).length+'</span>').join('');
+ $('note').textContent='PCA · 前两轴解释 '+pct(v.variance)+' 方差';
+ const near=v.nn[idx], xy=v.xy, xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);
+ const scale=Math.min(706/(Math.max(...xs)-Math.min(...xs)),426/(Math.max(...ys)-Math.min(...ys)));
+ const pts=xy.map(([x,y])=>[405+scale*(x-(Math.max(...xs)+Math.min(...xs))/2),243-scale*(y-(Math.max(...ys)+Math.min(...ys))/2)]);
+ let svg='<svg viewBox="0 0 810 490" role="img" aria-label="PCA 散点图">';
+ for(let i=0;i<9;i++)svg+='<path stroke="#edf1f4" d="M'+(25+i*95)+' 12v460"/>';
+ for(let i=0;i<6;i++)svg+='<path stroke="#edf1f4" d="M20 '+(22+i*89)+'h770"/>';
+ for(const i of near)svg+='<path d="M'+pts[idx].join(' ')+' L'+pts[i].join(' ')+'" stroke="#566b83" stroke-dasharray="4 4"/>';
+ const order=a.map((_,i)=>i).filter(i=>i!==idx).concat(idx);
+ for(const i of order){
+  const [x,y]=pts[i],t=type(a[i]),active=idx===i||near.includes(i);
+  if(active)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===idx?11:8)+'" fill="white" stroke="#284356" stroke-width="1.4"/>';
+  svg+='<circle data-i="'+i+'" style="cursor:pointer" cx="'+x+'" cy="'+y+'" r="'+(i===idx?8:5.7)+'" fill="'+colors[t]+'" opacity="'+(filter&&filter!==t?.12:.91)+'" stroke="white"/>';
+ }
+ const boxes=[];
+ for(const i of [idx,...near,...order]){
+  if(boxes.length>=14||boxes.some(b=>b.i===i)||filter&&type(a[i])!==filter)continue;
+  const [x,y]=pts[i],w=a[i].kind.length*7.5+8;
+  for(const [l,top] of [[x+12,y-9],[x-w-11,y-9],[x-w/2,y-31],[x-w/2,y+12]]){
+   if(l<1||l+w>809||top<1||top>466||boxes.some(b=>l<b.r&&l+w>b.l&&top<b.b&&top+19>b.t))continue;
+   if(i!==idx&&pts.some(([px,py])=>px>l-5&&px<l+w+5&&py>top-5&&py<top+22))continue;
+   boxes.push({i,l,r:l+w,t:top,b:top+19});
+   svg+='<text pointer-events="none" x="'+l+'" y="'+(top+13)+'" class="name">'+a[i].kind+'</text>';break
+  }
+ }
+ $('plot').innerHTML=svg+'</svg>';
+ for(const c of $('plot').querySelectorAll('circle[data-i]')){
+  const i=+c.dataset.i;
+  c.onmousemove=e=>tip(e,a[i].kind+' · '+names[type(a[i])]);c.onmouseleave=()=>$('tip').hidden=true;
+  c.onclick=()=>{focus=a[i].kind;filter='';render()};
+ }
+ $('bottom').innerHTML='<b>各类近邻同类率 / 随机</b>'+cats.map(t=>{
+  const ids=a.map((o,i)=>i).filter(i=>type(a[i])===t);
+  const hits=ids.flatMap(i=>v.nn[i]).filter(j=>type(a[j])===t).length;
+  return '<span>'+dot(t)+names[t]+'　'+pct(hits/(ids.length*5))+' / '+pct((ids.length-1)/(a.length-1))+'</span>';
+ }).join('');
+ $('side').innerHTML='<b>最近 5 个对象中的同类占比</b><div class="kpi">'+pct(v.share)+'</div>'+valBar('实际',v.share,'#0d8d77')+valBar('随机基线',v.chance,'#95a7bc')+'<p class="hint">置换检验 p = '+v.p+' · '+(v.p<.05?'同类更常相邻':'未观察到明显同类聚集')+'</p><hr><div class="line"><h2>'+focus+'</h2><span>'+dot(type(a[idx]))+names[type(a[idx])]+'</span></div><small>近邻 · 余弦相似度</small>'+near.map((j,r)=>'<button class="near" data-j="'+j+'"><span>'+dot(type(a[j]))+a[j].kind+'</span><b>'+v.cosine[idx][r].toFixed(3)+'</b></button>').join('')+'<button id="link" style="width:100%;margin-top:16px">查看与'+(kind==='card'?'遗物':'卡牌')+'的关联 →</button>';
+ for(const b of $('side').querySelectorAll('[data-j]'))b.onclick=()=>{focus=a[+b.dataset.j].kind;filter='';render()};
+ $('link').onclick=()=>{if(kind==='card')ci=idx;else ri=idx;heat=true;render()};
+}
+function matrix(){
+ const {cards,relics,effects,orders}=data,[rows,cols]=orders;
+ const scores=(i,j)=>effects.map(m=>m[i][j]);
+ const value=(i,j)=>ctx<0?scores(i,j).reduce((s,x)=>s+x/4,0):effects[ctx][i][j];
+ $('title').textContent='换一件遗物，哪些牌的相对偏好会改变？';
+ $('intro').textContent='每行一张牌，每列一件遗物。按响应模式聚类排序，相似的行列相邻。颜色表示模型选牌倾向的相对变化，不能推断实际胜率。';
+ $('controls').innerHTML=select('ci','卡牌',list(cards),ci)+select('ri','遗物',list(relics),ri)+select('ctx','局面',[[-1,'四组平均'],...data.contexts.map(([f,h],i)=>[i,'第 '+f+' 层 · '+h+' HP'])],ctx)+'<button id="back">返回卡牌散点图</button>';
+ $('ci').onchange=e=>{ci=+e.target.value;render()};$('ri').onchange=e=>{ri=+e.target.value;render()};$('ctx').onchange=e=>{ctx=+e.target.value;render()};
+ $('back').onclick=()=>{focus=cards[ci].kind;kind='card';filter='';heat=false;render()};
+ $('legend').innerHTML='<span>−1.5　偏好降低</span><div class="grad"></div><span>偏好升高　+1.5</span>';
+ $('note').textContent='80 张牌 × 122 件遗物';
+ $('plot').innerHTML='<canvas width="1952" height="1280" aria-label="卡牌遗物响应热图"></canvas>';
+ const c=$('plot').firstChild,g=c.getContext('2d');
+ rows.forEach((i,y)=>cols.forEach((j,x)=>{
+  const v=value(i,j),end=v>0?[187,59,34]:[35,93,182],k=Math.min(1,Math.abs(v)/1.5);
+  g.fillStyle='rgb('+end.map((n,t)=>Math.round(n*k+[246,247,250][t]*(1-k))).join(',')+')';g.fillRect(x*16,y*16,16,16)
+ }));
+ const x=cols.indexOf(ri)*16,y=rows.indexOf(ci)*16;
+ g.strokeStyle='#162a41';g.lineWidth=2;g.strokeRect(0,y,1952,16);g.strokeRect(x,0,16,1280);
+ g.strokeStyle='white';g.lineWidth=5;g.strokeRect(x-2,y-2,20,20);g.strokeStyle='#162a41';g.lineWidth=3;g.strokeRect(x-5,y-5,26,26);
+ const pos=e=>[rows[Math.min(79,Math.floor(80*e.offsetY/c.clientHeight))],cols[Math.min(121,Math.floor(122*e.offsetX/c.clientWidth))]];
+ c.onmousemove=e=>{const [i,j]=pos(e);tip(e,cards[i].kind+' × '+relics[j].kind+'　'+signed(value(i,j)))};
+ c.onmouseleave=()=>$('tip').hidden=true;c.onclick=e=>{[ci,ri]=pos(e);render()};
+ $('bottom').innerHTML='<span>悬停查看组合 · 点击锁定行列</span><span>双中心化对数赔率 · 超过 ±1.5 时颜色饱和</span>';
+ const rank=(items,score,attr)=>items.map((t,i)=>[t.kind,score(i),i]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4).map(([name,n,i])=>'<button class="near" data-'+attr+'="'+i+'"><span>'+name+'</span><b style="color:'+(n>0?'#b63c21':'#235db6')+'">'+signed(n)+'</b></button>').join('');
+ $('side').innerHTML='<b>'+cards[ci].kind+' × '+relics[ri].kind+'</b><div class="kpi" style="color:'+(value(ci,ri)>0?'#b63c21':'#235db6')+'">'+signed(value(ci,ri))+'</div><small>四个局面的相对偏好分数</small>'+
+ scores(ci,ri).map((n,i)=>'<div class="line"><span>第 '+data.contexts[i][0]+' 层</span><span style="width:48%;background:#eff2f6;height:8px"><span style="display:block;height:100%;width:'+Math.min(50,Math.abs(n)*9)+'%;margin-left:'+(n>0?50:50-Math.min(50,-n*9))+'%;background:'+(n>0?'#bb3b22':'#235db6')+'"></span></span><b>'+signed(n)+'</b></div>').join('')+
+ '<h3>这张牌变化最大的遗物</h3>'+rank(relics,j=>value(ci,j),'r')+'<h3>这件遗物影响最大的卡牌</h3>'+rank(cards,i=>value(i,ri),'c');
+ for(const b of $('side').querySelectorAll('button'))b.onclick=()=>{if(b.dataset.r)ri=+b.dataset.r;else ci=+b.dataset.c;render()};
+}
+$('contexts').innerHTML=data.contexts.map(([floor,hp,deck])=>'<div>第 '+floor+' 层 · '+hp+' HP · 初始牌组 + '+deck.join(' / ')+'</div>').join('');
+$('mapTab').onclick=()=>{heat=false;render()};$('heatTab').onclick=()=>{heat=true;render()};render()
+</script>
+</html>
