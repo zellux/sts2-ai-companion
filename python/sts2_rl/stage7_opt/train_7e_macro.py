@@ -146,15 +146,19 @@ class Cycle5OnnxMacroPolicy:
         self.guard.observe(run_state, idx)
         return idx
 
-    def _act(self, run_state: dict[str, Any]) -> int:
+    def _net_controlled(self, run_state: dict[str, Any]) -> bool:
         ph = run_state["phase"]
         acts = run_state.get("actions", [])
-        if (
+        return not (
             ph not in FULL_3ACT_PHASES
             or len(acts) <= 1
             or len(acts) > MAX_3ACT_ACTIONS
             or (ph == "rewards" and not any(a.get("type") == "pick_card" for a in acts))
-        ):
+        )
+
+    def _act(self, run_state: dict[str, Any]) -> int:
+        acts = run_state.get("actions", [])
+        if not self._net_controlled(run_state):
             return self.heuristic.act(run_state)
         obs = self.encoder.encode(run_state)
         logits, _, _ = self.session.run(None, {k: obs[k][None, :] for k in MACRO_OBS_KEYS})
