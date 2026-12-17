@@ -116,13 +116,19 @@ function showGameplay(){
  panel.hidden=!d || stage!=='580' || key!=='Exhaust';
  if(panel.hidden)return;
  const labels={base:'保留打击和防御',cinder:'仅换余烬',eye:'仅换邪眼',both:'两张都换'};
- const v=d.wins.interaction, pp=x=>sign(x*100,1);
+ const v=d.wins.interaction, pp=x=>sign(x*100,1), pct=x=>(100*x).toFixed(2)+"%";
  panel.innerHTML='<h2>整局实测 · '+ref('Cinder')+' × '+ref('EvilEye')+'</h2>'+
   '<p>'+d.blocks+' 个完整配对种子 · 开局事件后，用余烬换掉一张打击，用邪眼换掉一张防御。F5 第 580 轮贪心选牌和战斗，不加搜索。</p>'+
   '<div class="scroll"><table><tr><th>起始牌组</th><th>通关率</th><th>平均过层</th></tr>'+
   d.arms.map(k=>'<tr><td>'+labels[k]+'</td><td>'+(100*d.wins.means[k]).toFixed(1)+'%</td><td>'+d.floor.means[k].toFixed(2)+'</td></tr>').join('')+
-  '</table></div><p>两张一起换的额外通关收益为 <b>'+pp(v.mean)+' 个百分点</b>，95% 配对区间为 '+v.ci95.map(pp).join(' 到 ')+' 个百分点。</p>'+
-  '<small>计算方式为两张都换的通关率，减去两个单换组的通关率，再加回原组。双换组中有 '+d.runs_with_sequence+' 局在同回合先打余烬再打邪眼。整局结果包含后续选牌和路线变化。</small>';
+  '</table></div><p>没有余烬时，换入邪眼的通关率变化为 <b>'+pp(d.wins.eye_without_cinder.mean)+' 个百分点</b>；有余烬时为 <b>'+pp(d.wins.eye_with_cinder.mean)+' 个百分点</b>。</p>'+
+  '<p>两者相差 '+pp(v.mean)+' 个百分点，95% 配对区间为 '+v.ci95.map(pp).join(' 到 ')+' 个百分点。这个差值只衡量百分点的变化，不能判断两张牌是否存在协同。</p>'+
+  '<small>若两次换牌各自按比例降低剩余失败率，双换预期为 '+pct(d.benchmarks.relative_failure.expected)+'。若按胜算相乘，预期为 '+pct(d.benchmarks.odds.expected)+'。两者都接近观察值。</small>';
+ const c=d.combat;
+ if(!c)return;
+ const hp=c.all.order;
+ panel.innerHTML+='<h3>同一战斗存档 · 两种出牌顺序</h3><p>'+c.all.n+' 个局面中，有 '+c.counts.eye_exhausted+' 次先打余烬会消耗邪眼。保留这些局面，尝试余烬先手比尝试邪眼先手平均多保留 <b>'+hp.mean[1].toFixed(2)+' 点战后生命</b>（95% 区间 '+hp.low[1].toFixed(2)+' 到 '+hp.high[1].toFixed(2)+'）。</p>'+
+  '<p>战斗胜场：模型自由选择 '+c.all.wins[0]+'，先余烬再邪眼 '+c.all.wins[3]+'，先邪眼再余烬 '+c.all.wins[4]+'。第二张无法立即打出时由模型接手。</p>';
 }
 function render(){
  showGameplay();

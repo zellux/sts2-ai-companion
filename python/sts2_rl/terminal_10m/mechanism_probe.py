@@ -192,7 +192,12 @@ def main():
     if gameplay.exists():
         report = json.loads(gameplay.read_text())
         if report["checkpoint"] == archive["checkpoint"] and report["mode"] == "replace":
-            data["gameplay"] = {k: report[k] for k in ("blocks", "wins", "floor", "arms", "runs_with_sequence")}
+            data["gameplay"] = {k: report[k] for k in ("blocks", "wins", "floor", "arms", "benchmarks")}
+            combat = gameplay.with_name("f5_combat_pair.json")
+            if combat.exists():
+                checks = json.loads(combat.read_text())
+                if checks["checkpoint"] == report["checkpoint"]:
+                    data["gameplay"]["combat"] = checks
     html = Path(__file__).with_name("mechanisms.html").read_text()
     (args.out / "mechanisms.html").write_text(with_refs(html, args.out, archive["checkpoint"]).replace("/*MECHANISMS*/", json.dumps(data, allow_nan=False)))
     for stats in groups.values():
