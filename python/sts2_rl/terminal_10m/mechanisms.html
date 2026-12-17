@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F5 · 机制与选牌</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#182f42;font:14px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#142a3c;color:white}header div,main{max-width:1240px;padding:18px 26px;margin:auto}
+header b{font:700 17px monospace;letter-spacing:1px;color:#66dfc8;margin-right:16px}
+header span{font-size:19px;font-weight:650}a{color:#b8e5ed;float:right}
+h1,h2,h3,p{margin:0 0 6px}h1{font-size:25px}h2{font-size:19px}h3{font-size:16px}p,small{color:#586e80}small{font-size:12px}
+.box,details{background:white;border:1px solid #dbe3e9;border-radius:12px;padding:16px 20px;margin:14px 0}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:6px 12px;border-bottom:1px solid #e6ebf1;text-align:right}th{font-weight:500;color:#586e80;font-size:13px}th:first-child,td:first-child{text-align:left}
+button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #cfdae5;border-radius:7px;padding:5px 10px;background:#fff}
+button:hover,select:hover{border-color:#078572}
+#overview tr[data-k]{cursor:pointer}#overview tr[data-k]:hover,#overview tr.active{background:#e9f6f3}
+#overview tr.active td:first-child{box-shadow:inset 3px 0 #098978}
+#overview td:first-child{font-weight:650}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row .box{margin:0;min-width:0}
+svg{display:block;width:100%}svg text{font:12px system-ui;fill:#213a4d;stroke:white;stroke-width:3px;paint-order:stroke;pointer-events:none}
+circle{cursor:pointer}.mark{border-radius:50%;display:inline-block;width:10px;height:10px;margin-right:5px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:#162d41;color:white;border-radius:6px;padding:6px 10px;font-size:13px}
+#pairs td{padding:2px}#pairs button{border:1px solid transparent;width:100%;min-width:67px;border-radius:4px;font-size:13px}
+#pairs button.picked{border-color:#162d41;box-shadow:inset 0 0 0 1px #162d41}
+#pairs th{font-size:12px;text-align:center;padding:6px}
+#pairs td:first-child{font-size:13px;padding-right:10px}
+#strip{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#strip span{padding:5px 8px;border-radius:5px}
+#pair{margin-top:15px}summary{cursor:pointer;font-weight:bold}details p{margin-top:8px}
+@media(max-width:800px){.row{grid-template-columns:1fr}header div,main{padding:12px}.box{padding:13px}header a{float:none;display:block}}
+</style>
+<header><div><b>F5 / 580</b><span>机制与选牌</span><a href="index.html">卡牌与遗物图谱 ↗</a></div></header>
+<main>
+<h1>相似的牌，也会被一起选吗？</h1>
+<p>80 张奖励牌 · 5 组机制 · 8 个第一幕局面。选中一行，比较表示空间、选牌偏好和相关遗物。</p>
+<section class="box">
+<div class="line"><h2>机制内的相似度与选牌变化</h2><small>差值相对于同类型、同费用的随机组合 · 括号内为单侧 p 值</small></div>
+<div class="scroll"><table id="overview"></table></div>
+<small>前三列数值为余弦相似度差。最后一列为选牌相对跳过的对数赔率变化，正值代表更偏好配套牌。两种量纲不可直接比较。</small>
+</section>
+<div class="line" style="margin:16px 0 10px"><h2 id="chosen"></h2><div><i class="mark" style="background:#007f70"></i>提供机制　<i class="mark" style="background:#c6572d"></i>配套牌　<i class="mark" style="background:#cbd5df"></i>其他　<select id="stage"><option value="580">第 580 轮</option><option value="0">F5 初始</option></select></div></div>
+<div class="row" id="plots"></div>
+<section class="box">
+<div class="line"><h2>把一张牌加入牌组，下一张会更想选吗？</h2><small>蓝色降低 · 红色提高 · 点击方格看各局面</small></div>
+<p id="definition"></p>
+<div class="scroll"><table id="pairs"></table></div>
+<h3 id="pair"></h3><div id="strip"></div>
+<small id="legend"></small>
+</section>
+<section class="box"><h2>六对牌复核 · 另外 32 组局面</h2>
+<p>固定三张奖励选项，只把牌组中的一张同类同费牌换成左侧的牌。直接变化衡量目标牌相对跳过的变化；相对变化再扣除其他同类同费候选的平均变化。括号内为变化为正的局面数。</p>
+<div class="scroll"><table id="checks"></table></div>
+<small>点击一行查看对照牌。这里独立固定了候选，和上方同时置换配对两端的检验不同，方向可能变化。</small>
+<p id="controls"></p></section>
+<section class="box"><h2 id="relic"></h2><p id="reltext"></p><div id="values" class="line"></div></section>
+<details><summary>如何解释这些对照</summary>
+<p>机制由本地引擎的卡牌与能力规则标注，允许一张牌属于多组。分组只用于离线检验。每组包含提供机制和受益的牌，后者是待检验的候选搭配。所有比较均按卡牌类型和基础费用分层，X 费单列。单例层无法置换。</p>
+<p>每次置换在层内随机交换卡牌身份，共 9,999 次。表格为实测值减去置换平均值。单侧 p 值检验是否高于对照，未逐项校正。第 580 轮 5 组 × 5 项检验可参考保守阈值 0.002。单个配对只做观察。</p>
+<p>左图是平均选牌动作向量，右图先逐维回归掉平均动作分数的线性成分。两图分别居中、单位化后做 PCA，不可按相同坐标比较。扣除分数也可能同时移除有效的决策信息。</p>
+<p>每个局面固定牌组和奖励选项，轮流加入 80 张牌。计算每个候选相对于跳过的对数赔率，排除加入牌和候选牌相同的格子，按行再按列去均值。每格再减同类型、同费用随机配对的平均响应。分数衡量偏好，不是实际通关收益。</p>
+</details>
+</main><div id="tip" hidden></div>
+<script>
+const data=/*MECHANISMS*/;
+const $=id=>document.getElementById(id), labels={'Exhaust':'消耗','Strength':'力量','Block':'格挡','HP loss':'自伤','Energy':'能量'};
+const descriptions=['消耗其他牌 → 利用消耗事件或消耗堆','获得力量 → 多段攻击或力量加成','获得格挡 → 保留、放大或利用格挡','主动失去生命 → 利用失去生命的效果','增加能量 → 3 费或 X 费牌'];
+const sign=(v,n=3)=>(v>0?'+':'')+v.toFixed(n),fmt=t=>sign(t.excess)+' <small>('+t.p.toFixed(4)+')</small>';
+let key='Exhaust',stage='580',a=0,b=0;
+const group=()=>data.groups[key], keys=Object.keys(data.groups);
+function select(k){key=k;a=b=0;render()}
+function plot(mode){
+ const d=data.stages[stage],g=group(),xy=d[mode].xy;
+ const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]),scale=Math.min(440/(Math.max(...xs)-Math.min(...xs)),225/(Math.max(...ys)-Math.min(...ys)));
+ const pts=xy.map(([x,y])=>[270+scale*(x-(Math.max(...xs)+Math.min(...xs))/2),140-scale*(y-(Math.max(...ys)+Math.min(...ys))/2)]);
+ const rank=i=>g.sources.includes(data.cards[i].kind)?1:g.targets.includes(data.cards[i].kind)?2:0;
+ const order=pts.map((p,i)=>i).sort((i,j)=>rank(i)-rank(j));
+ let svg='<svg viewBox="0 0 540 280">';
+ for(let x=30;x<540;x+=80)svg+='<path stroke="#eff2f5" d="M'+x+' 8v264"/>';
+ for(let y=20;y<280;y+=60)svg+='<path stroke="#eff2f5" d="M10 '+y+'h520"/>';
+ for(const i of order){
+ const [x,y]=pts[i],t=rank(i);
+ svg+='<circle data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="'+(t?6:4.6)+'" fill="'+['#cbd5df','#007f70','#c6572d'][t]+'" stroke="white"/>';
+ }
+ const boxes=[];
+ for(const i of order.filter(rank)){
+  const [x,y]=pts[i],name=data.cards[i].kind,w=name.length*7+4;
+  for(const [l,t] of [[x+9,y-8],[x-w-9,y-8],[x-w/2,y-26],[x-w/2,y+9]]){
+   if(l<0||l+w>540||t<0||t>262||boxes.some(q=>l<q.r&&l+w>q.l&&t<q.b&&t+17>q.t))continue;
+   if(pts.some(([px,py],j)=>rank(j)&&px>l-5&&px<l+w+5&&py>t-5&&py<t+20))continue;
+   boxes.push({l,r:l+w,t,b:t+17});svg+='<text x="'+l+'" y="'+(t+12)+'">'+name+'</text>';break;
+  }
+ }
+ const stat=g[stage][mode];
+ return '<div class="box"><div class="line"><h3>'+(mode==='latent'?'最后一层动作向量':'扣除选牌分数后')+'</h3><small>相似度差 '+sign(stat.excess)+'</small></div>'+svg+'</svg><small>PCA 前两轴解释 '+(d[mode].variance*100).toFixed(1)+'% 方差 · 悬停看模型分数</small></div>'
+}
+function shade(x){return 'background:rgba('+(x>=0?'219,87,51':'42,119,196')+','+Math.min(.68,.045+Math.abs(x)*1.8)+')'}
+function highlight(){
+ const g=group(),x=g[stage].grid[a][b];
+ $('pair').textContent=g.sources[a]+' → '+g.targets[b]+'　'+sign(x);
+ $('strip').innerHTML=stage==='580'?g.cells.map((row,i)=>'<span style="'+shade(row[a][b])+'">'+(i+1)+'　'+sign(row[a][b],2)+'</span>').join(''):'';
+ $('legend').textContent=stage==='580'?'局面 1–8 · 每格为相对于同类型同费用对照的差值。':'初始模型仅展示八局面均值。';
+ document.querySelectorAll('#pairs button').forEach(e=>e.className=+e.dataset.a===a&&+e.dataset.b===b?'picked':'');
+}
+function render(){
+ const g=group();
+ $('overview').innerHTML='<tr><th>机制</th><th>原始 ID</th><th>最后一层</th><th>扣除选牌分数</th><th>配套选牌变化</th></tr>'+keys.map(k=>{
+ const t=data.groups[k][stage];return '<tr data-k="'+k+'" class="'+(key===k?'active':'')+'"><td>'+labels[k]+'</td>'+['raw','latent','residual','response'].map(m=>'<td>'+fmt(t[m])+'</td>').join('')+'</tr>'}).join('');
+ document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>select(e.dataset.k));
+ $('chosen').textContent=labels[key]+' · '+(g.sources.length+g.targets.length)+' 张牌';
+ $('plots').innerHTML=plot('latent')+plot('residual');
+ document.querySelectorAll('circle').forEach(e=>{
+ e.onmousemove=event=>{const i=+e.dataset.i,t=$('tip');t.hidden=false;t.textContent=data.cards[i].kind+' · 中心化分数 '+sign(data.stages[stage].preference[i],2);t.style.left=Math.min(innerWidth-t.offsetWidth-6,event.clientX+10)+'px';t.style.top=(event.clientY+10)+'px'};
+ e.onmouseleave=()=>$('tip').hidden=true;
+ });
+ $('definition').textContent='行：加入牌组的牌　列：奖励候选　·　'+descriptions[keys.indexOf(key)];
+ $('pairs').innerHTML='<tr><th></th>'+g.targets.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+g[stage].grid.map((row,i)=>'<tr><td>'+g.sources[i]+'</td>'+row.map((x,j)=>'<td><button data-a="'+i+'" data-b="'+j+'" style="'+shade(x)+'">'+sign(x,2)+'</button></td>').join('')+'</tr>').join('');
+ document.querySelectorAll('#pairs button').forEach(e=>e.onclick=()=>{a=+e.dataset.a;b=+e.dataset.b;highlight()});highlight();
+ const pairs=data.stages[stage].pairs;
+ $('checks').innerHTML='<tr><th>加入 → 候选</th><th>直接变化</th><th>相对变化</th></tr>'+pairs.map((p,i)=>'<tr data-index="'+i+'" style="cursor:pointer"><td>'+p.source+' → '+p.target+'</td>'+[p.fixed_offer,p.specificity].map(v=>'<td style="background:linear-gradient(to right,transparent 55%, '+(v.mean>0?'#fde7de':'#e6efff')+')">'+sign(v.mean)+'　('+v.positive+'/32)</td>').join('')+'</tr>').join('');
+ for(const row of document.querySelectorAll('[data-index]'))row.onclick=()=>{
+  const p=pairs[row.dataset.index];
+  $('controls').textContent='牌组对照：'+p.alternatives.join(' / ')+'。候选对照：'+p.comparison_cards.join(' / ');
+ };
+ $('controls').textContent='';
+ $('relic').textContent='第 580 轮遗物对照 · '+g.relic.name;
+ $('reltext').textContent='固定遗物后，这组牌相对匹配对照的平均差为 '+sign(g.relic.excess)+'（p = '+g.relic.p+'）。下方列出之前四局面热图中的相对分数，未减匹配对照。';
+ $('values').innerHTML=Object.entries(g.relic.scores).map(([n,v])=>'<span>'+n+' <b style="color:'+(v>0?'#bf4726':'#24639e')+'">'+sign(v,2)+'</b></span>').join('');
+}
+$('stage').onchange=e=>{stage=e.target.value;render()};render();
+</script></html>
