@@ -58,3 +58,22 @@ for arm in search spread; do
 done
 $py -m sts2_rl.optim.it12_distill "$w" "$d/spread-81000.json" "$d/spread-81064.json" "$d/entries/81064.json" "$d/spread-fit-check" --epochs 96 --lr 0.0001
 ```
+
+## Single RTX 4090 follow-up — preference stability
+
+The [recheck](../../python/sts2_rl/optim/it12_recheck.py) ran locally on one RTX 4090 alongside F5. All 19 changed choices from 16 distinct seeds reproduced their exact saved states. For each, both candidates faced the same 32 fresh determinized worlds, disjoint across decisions and from the original four worlds. The frozen tier 520 policy played each branch greedily. All 1,216 branch simulations completed. The [decision records](recheck.json) list baseline wins first and alternative wins second.
+
+| Original alternative advantage | Decisions | Still ahead | Tied | Reversed |
+|---|---:|---:|---:|---:|
+| 1 win in 4 | 12 | 8 | 2 | 2 |
+| 2 wins in 4 | 6 | 5 | 1 | 0 |
+| 4 wins in 4 | 1 | 1 | 0 | 0 |
+| All changed decisions | 19 | 14 | 3 | 2 |
+
+Both reversals started with a one-win margin. Several retained leads are only one or two wins in 32. This exploratory check conditions on a prior change and pools both pilot splits. It measures preference direction at individual states. It cannot estimate the impact of applying search across whole fights or establish a threshold for reliable labels. No probe outcomes were used to update weights. Keep the next training and evaluation runs on the local 4090.
+
+After the pilot commands above, run the following once in the same shell.
+
+```bash
+$py -m sts2_rl.optim.it12_recheck "$w" "$d" "$d/recheck.json"
+```
