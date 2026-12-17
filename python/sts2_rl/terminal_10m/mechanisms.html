@@ -21,6 +21,7 @@ button:hover,select:hover{border-color:#078572}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row .box{margin:0;min-width:0}
 svg{display:block;width:100%}svg text{font:12px system-ui;fill:#213a4d;stroke:white;stroke-width:3px;paint-order:stroke;pointer-events:none}
 circle{cursor:pointer}.mark{border-radius:50%;display:inline-block;width:10px;height:10px;margin-right:5px}
+#panelResults td,#panelResults th{padding:6px 3px;font-size:13px}#panelResults th{white-space:normal}#panelResults .ref img{width:32px;height:25px}
 #pairs td{padding:2px}#pairs button{border:1px solid transparent;width:100%;min-width:67px;border-radius:4px;font-size:13px}
 #pairs button.picked{border-color:#162d41;box-shadow:inset 0 0 0 1px #162d41}
 #pairs th{font-size:12px;text-align:center;padding:6px}
@@ -45,6 +46,7 @@ main .ref:hover{text-decoration:underline}
 <select aria-label="偏好测试轮次" id="prefStep"><option value="0">F5 初始</option><option value="580">第 580 轮</option><option selected value="640">第 640 轮</option></select></div>
 <p>同一局面、同一组三张候选牌加跳过。只改变牌组或遗物，比较模型给目标牌的平均概率。以下轮次选择只影响本节。</p>
 <div id="prefRows"></div>
+<div id="panelResults"></div>
 <small>256 个新种子的第一幕局面。目标牌为构造选项，另外两张来自原奖励。每行剔除已持有相关牌或遗物等局面。区间为按种子配对重采样的 95% 区间。概率升高也可能没有改变首选。</small>
 </section>
 <section class="box">
@@ -55,8 +57,8 @@ main .ref:hover{text-decoration:underline}
 <div class="line" style="margin:16px 0 10px"><h2 id="chosen"></h2><div><i class="mark" style="background:#007f70"></i>提供机制　<i class="mark" style="background:#c6572d"></i>配套牌　<i class="mark" style="background:#cbd5df"></i>其他　<select id="stage"><option value="580">第 580 轮</option><option value="0">F5 初始</option></select></div></div>
 <div class="row" id="plots"></div>
 <section class="box">
-<div class="line"><h2>扣除整体偏好后，这对牌比对照高多少？</h2><small>蓝色低于对照 · 红色高于对照 · 点击方格看各局面</small></div>
-<p id="definition"></p>
+<div class="line"><h2>原始探索分数 · 相对同费用和类型的配对</h2><small>蓝色低于对照 · 红色高于对照 · 点击方格看各局面</small></div>
+<p>这里的正负号不能判定协同或冲突。分数还包含单张牌对某类牌的整体偏好。</p><p id="definition"></p>
 <div class="scroll"><table id="pairs"></table></div>
 <h3 id="pair"></h3><div id="strip"></div>
 <small id="legend"></small><p id="audit"></p>
@@ -132,6 +134,24 @@ function showPreferences(){
    '<div>成为首选 '+t.up+' 次 · 失去首选 '+t.down+' 次</div><small>概率差区间 '+p.ci95.map(pp).join(' 到 ')+' 个百分点</small></article>';
  }).join('');
  STSRefs.mount($('prefRows'));
+ if(!data.controls)return;
+ const old=data.old_rank, panels=data.controls[$('prefStep').value];
+ const s=panels.strength, x=panels.exhaust, gap=s.specificity.swap;
+ const format=v=>sign(v,2);
+ const rows=(group,names)=>names.map(t=>{
+  const d=group.changes[t];
+  return '<tr><td>'+ref(t)+'</td><td>'+format(d.add.mean[1])+'</td><td>'+d.promoted+' / '+d.demoted+'</td></tr>';
+ }).join('');
+ const table=body=>'<div class="scroll"><table><tr><th>目标牌</th><th>变化 (百分点)</th><th>首选增 / 减</th></tr>'+body+'</table></div>';
+ const e=x.changes.EvilEye;
+ $('panelResults').innerHTML='<h3>余烬与邪眼 · 第 580 轮的负分从哪来？</h3>'+
+  '<p>原分 '+sign(old.value)+'，在 '+old.total+' 对同类牌中从低到高排第 '+old.rank_from_low+'。余烬对一费技能牌平均为 '+sign(old.row_mean)+'，两费攻击牌对邪眼平均为 '+sign(old.column_mean)+'。扣除两项并加回组均值，剩余 <b>'+sign(old.within_stratum_residual)+'</b>。这是同组内的相对值，不能换算成胜率。</p>'+
+  '<p>另取 '+x.n+' 个共同局面，按上方所选轮次复核。与其他五张不直接消耗手牌的两费攻击牌相比，换成余烬后，邪眼的平均选牌概率变化为 '+sign(e.swap.mean[1],3)+' 个百分点（95% 区间 '+sign(e.swap.low[1],3)+' 至 '+sign(e.swap.high[1],3)+'）。</p>'+
+  '<h3>加入燃烧后 · '+s.n+' 个共同局面</h3>'+
+  table(rows(s,s.targets))+'<p>前四张为固定多段攻击，后四张为单段攻击。用燃烧换掉岩石铠甲时，多段组比单段组平均多变化 '+format(gap.mean[1])+' 个百分点（95% 区间 '+format(gap.low[1])+' 至 '+format(gap.high[1])+'）。</p>'+
+  '<h3>祭品和撕裂 · '+panels.offering.n+' 个共同局面</h3>'+
+  '<p>加入祭品后选撕裂，以及加入撕裂后选祭品。</p>'+table(rows(panels.offering,['Rupture'])+rows(panels.rupture,['Offering']));
+ STSRefs.mount($('panelResults'));
 }
 $('prefStep').onchange=showPreferences;
 showPreferences();

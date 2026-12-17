@@ -195,6 +195,13 @@ def main():
         if paired["tier-580.pt"]["checkpoint"] == archive["checkpoint"]:
             data["preferences"] = {key: paired[name]["tests"] for key, name in
                                    (("0", "initial.pt"), ("580", "tier-580.pt"), ("640", "tier-640.pt"))}
+    controls = gameplay.with_name("f5_preference_controls.json")
+    if controls.exists() and "preferences" in data:
+        audit = json.loads(controls.read_text())
+        if all(audit[name]["checkpoint"] == paired[name]["checkpoint"] for name in paired):
+            data["controls"] = {key: audit[name]["tests"] for key, name in
+                                (("0", "initial.pt"), ("580", "tier-580.pt"), ("640", "tier-640.pt"))}
+            data["old_rank"] = audit["old"]
     if gameplay.exists():
         report = json.loads(gameplay.read_text())
         if report["checkpoint"] == archive["checkpoint"] and report["mode"] == "replace":
