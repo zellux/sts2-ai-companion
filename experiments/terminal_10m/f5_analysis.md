@@ -97,3 +97,18 @@ Training victories rose slightly despite fewer Act 1 clears and a lower mean flo
 The [Iteration 12 pilot](../it12_boss_distill/README.md) tested paired final Boss search and offline policy distillation from tier 520. None of the three students improved on the 30-entry probe panel.
 
 The [500-map inference evaluation](../it12_boss_distill/paired_533.md) compared frozen tier 533 with and without final Boss search. Search gained seven wins and lost three. The observed 0.8 percentage point gain remains inconclusive.
+
+## Learning-rate review through round 541
+
+The active arm is F5. The tier 540 AdamW parameter group and run configuration both specify 5e-6. The following non-overlapping windows each cover 20,480 sampled training games without inference search or truncation. The last row is a shorter overlapping check.
+
+| Rounds | Mean cleared | Final Boss arrivals | Win given arrival | Victories | KL stops | Planned steps completed |
+|---|---:|---:|---:|---:|---:|---:|
+| 421–460 | 39.18 | 11,483 (56.07%) | 26.24% | 3,013 (14.71%) | 23/40 | 69.32% |
+| 461–500 | 39.07 | 11,524 (56.27%) | 27.17% | 3,131 (15.29%) | 16/40 | 82.04% |
+| 501–540 | 39.32 | 11,795 (57.59%) | 27.99% | 3,302 (16.12%) | 28/40 | 60.24% |
+| 532–541 | 39.76 | 3,036 (59.30%) | 30.01% | 911/5,120 (17.79%) | 4/10 | 72.00% |
+
+The win trend supports keeping 5e-6 through round 600. Earlier Boss survival and final fight outcomes both contributed to the most recent 40-round gain. KL stops limit policy drift. Completing more optimizer steps can increase time per round and does not establish better learning. Mean probe KL fell from 0.01006 in rounds 501–540 to 0.00862 in the overlapping ten-round check. The latter is too short to establish a lasting change.
+
+Reassess at 600 using matched no-search development maps. If progress stalls, compare 5e-6 and 3e-6 from the same checkpoint with identical optimizer state, sampling settings and seed schedule. Report performance against both elapsed time and games. An initialization from weights alone resets AdamW moments and confounds this comparison. No learning-rate change was made.
