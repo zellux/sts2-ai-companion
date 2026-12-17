@@ -120,3 +120,36 @@ env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_T
 ```
 
 All 42 unit tests passed on CPU and CUDA. `initial.pt` matched `tier-086.pt` tensor for tensor with an empty optimizer state. Both pilot rounds passed cleanly (~127s/round, 0 truncations, 0 early stops, ~149.4k transitions / 1,168 steps 100% optimized, peak allocated CUDA memory 5,421 MiB, `hits == boss_passes[1]`): R1 won 79/512 (15.4%) Act 2 Bosses + 3 Victories (KL 0.00235) and R2 won 60/512 (11.7%, KL 0.00286). Resumed from round 2 toward 128 rounds ([local F3 dashboard](../../target/terminal_10m_curriculum_boss2/index.html)).
+
+### F3 pause and F4 mixed curriculum
+
+F3 paused after round 35 at `target/terminal_10m_curriculum_boss2/tier-035.pt`. Of 17,920 full training games, 112 ended in Victory. Across the first and last ten rounds, Act 1 clears fell from 77.13% to 66.04%, Act 2 Boss arrivals from 53.22% to 39.34% and Act 2 clears from 16.45% to 12.38%. Conditional Act 2 Boss wins held at 30.90% and 31.48%. Round 33 triggered a return to floor 22. These training samples suggest a progression problem before the encounter. They do not establish forgetting.
+
+F4 starts from F3 round 20, before the late decline (SHA-256 `95fc03401a0f2535219a4ad67a75100e5f7025197969370e088c8925ee16a8dd`). AdamW starts fresh. The first offset is 17,920 on the S6TRB training stream, beyond all 35 F3 batches. The model, optimizer settings, visible inputs, gamma 1, legal mask, KL stop and natural rollouts are unchanged. There is no teacher, replay or extra reward. Each game gets exactly one objective before collection.
+
+| Goal | Code | First successful decision |
+| --- | ---: | --- |
+| Clear Act 1 | -101 | Defeat the Act 1 Boss |
+| Reach Act 2 Boss | -202 | Enter Act 2 Boss combat |
+| Clear Act 2 | -102 | Defeat the Act 2 Boss |
+| Reach Act 3 Boss | -203 | Enter Act 3 Boss combat |
+
+The batch marker −400 never becomes a game objective. Only the first hit pays 1. Later decisions measure all milestones and real Victory without contributing to PPO. A loss before the goal pays 0. The shared policy and critic do not receive a goal token. The critic therefore estimates a mixture of success probabilities. Longer prefixes contribute more training decisions per game.
+
+Round 1 assigns 128 games per goal. For each milestone use all 512 training games to estimate the smoothed rate (hits + 1) / (games + 2). Let p be its mean over up to five recent rounds and q its mean over the preceding five when available. Allocate one game per goal, then distribute remaining slots by largest remainder proportional to sqrt(p × (1 − p)) + max(0, q − p), dropping the decline term when q is unavailable. This favors variable outcomes and revisits declining skills. The formula is an experimental choice. A deterministic shuffle seeded by 42 plus the number of completed rounds assigns goals before observing any new games.
+
+```bash
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_mixed --mixed --size 512 --batch-size 128 --seed-prefix S6TRB --first-offset 17920 --initial target/terminal_10m_curriculum_boss2/tier-020.pt --rounds 2
+env PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum --out target/terminal_10m_mixed --mixed --size 512 --batch-size 128 --seed-prefix S6TRB --first-offset 17920 --initial target/terminal_10m_curriculum_boss2/tier-020.pt --rounds 40
+```
+
+The [F4 dashboard](../../target/terminal_10m_mixed/index.html) separates assigned hits from outcomes across all games. The fixed development baseline uses 60 maps and policy seeds 1–3 with 12 workers. The starting checkpoint cleared Acts 1 and 2 in 131 and 26 of 180 runs, reached the Act 3 Boss 11 times and won twice. All 180 runs terminated naturally. No dev outcomes enter the allocator. Compare the four fixed milestone rates and real Victory at matched checkpoints because raw assigned success varies with the mix.
+
+The two-round CUDA pilot verified all 1,024 assignments, seed offsets, prefix boundaries and binary outcomes from the per-game logs. The initial tensors matched F3 round 20 and AdamW had no prior state. All 46 tests passed on CPU and with the CUDA test configuration. Round 3 resumed from `tier-002.pt` with the same allocation history and optimizer.
+
+| Round | Assigned games in table order | Hits | Act 1 clears | Act 2 clears | Victories | KL | New decisions/s | Peak CUDA MiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 128 / 128 / 128 / 128 | 191 | 385 | 67 | 2 | 0.00184 | 1,805 | 5,468 |
+| 2 | 145 / 168 / 114 / 85 | 212 | 380 | 76 | 4 | 0.00202 | 1,825 | 5,438 |
+
+Both rounds had zero truncations. The six training victories are too few to judge generalization. The baseline evaluation ran concurrently with the first rollout, so the throughput numbers are descriptive.
