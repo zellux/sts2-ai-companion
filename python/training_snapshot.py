@@ -7,6 +7,7 @@ ARMS = {
     "A": "overnight", "B": "noentropy", "C": "kl", "D": "branches",
     "E": "success_replay", "F": "curriculum", "F2": "curriculum_boss",
     "F2-512": "curriculum_boss512", "F3": "curriculum_boss2", "F4": "mixed",
+    "F5": "f5",
 }
 
 
