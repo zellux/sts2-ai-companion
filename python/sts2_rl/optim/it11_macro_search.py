@@ -415,6 +415,7 @@ def main():
     ap.add_argument("--arms", nargs="+", default=["pure", "search"],
                     help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>[@<value.pt>][#key=val,...]; the first arm is the reference")
     ap.add_argument("--shard", default=None, help="i/k: play only seeds i, i+k, i+2k, ... (merge shards with --merge)")
+    ap.add_argument("--test-seeds", action="store_true", help="play the locked 100 Stage 6 test seeds (ignores --n/--prefix)")
     ap.add_argument("--merge", nargs="+", type=Path, default=None, help="merge shard outputs into --out and exit")
     args = ap.parse_args()
     if args.merge:
@@ -423,6 +424,11 @@ def main():
     cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z,
                                    batched=not args.sequential, fast_features=not args.json_features))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
+    if args.test_seeds:
+        from ..stage6.protocol import load_stage6_seeds
+
+        seeds = list(load_stage6_seeds()["test"])
+        args.prefix = "stage6-test"
     if args.shard:
         si, sk = (int(x) for x in args.shard.split("/"))
         seeds = seeds[si::sk]
