@@ -52,3 +52,9 @@ export PYTHONPATH=python
 .venv/bin/python -m sts2_rl.terminal_10m.preference_scan --fresh --rounds 678
 .venv/bin/python -m sts2_rl.terminal_10m.preference_scan_report
 ```
+
+## Rupture as a potential blind spot
+
+At round 678, adding Offering moved Rupture from 0.03984% to 0.03585% across 244 eligible offers with no greedy switches. In reverse, Offering started at 92.197% and rose by 0.227 percentage points with one net switch. Offering exhausts after a single six-HP loss event. An active base Rupture grants one Strength from that event. Recurring loss sources provide a stronger diagnostic. Adding Crimson Mantle or Inferno also failed to raise Rupture's mean probability in either round 678 panel.
+
+Filtering the valid mask to the Rupture target and summing the greedy indicator across all added items gave zero selections in 49,813 primary comparisons and one in 49,787 fresh comparisons. The only selection was with Frozen Egg on F5SWEEP228, which upgrades Rupture. These comparisons reuse 254 states per panel and are not independent games. The strong baseline aversion suggests testing decks with multiple recurring HP-loss sources and testing combat order separately. The scan cannot establish whether the policy underestimates Rupture's run value or fails to exploit it in combat.
