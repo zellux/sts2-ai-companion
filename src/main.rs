@@ -59,6 +59,8 @@ struct BridgeState {
     arena: Option<SearchArena>,
     /// Saved copies of the run (macro search forks): slot name -> (run, snapshot id).
     run_slots: HashMap<String, (Run, u64)>,
+    /// Lockstep macro-search rollouts: independent copies of a saved run, stepped in one request.
+    run_branches: Vec<RunSession>,
 }
 
 /// Fair macro-search fork: replace everything the player cannot know about the future with fresh
@@ -1141,6 +1143,53 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             sess.snapshot_id += 1;
             observe_run(sess)
         }
+        Some("runs_fork") => {
+            // Replace all rollout branches with `n` copies of the run saved in `slot`.
+            let slot = req["slot"].as_str().unwrap_or("0");
+            let n = req["n"].as_u64().ok_or("missing n")?.min(4096) as usize;
+            let (run, sid) = state.run_slots.get(slot).ok_or("unknown run slot")?;
+            state.run_branches = (0..n).map(|_| RunSession { run: run.clone(), snapshot_id: *sid }).collect();
+            Ok(json!({"ok": true, "n": n}))
+        }
+        Some("runs_step") => {
+            // One command per branch: null (skip, returns null) or {"reseed"?: u64, "index"?: u64}.
+            // `reseed` is applied first (same rule as run_reseed: only on the map), then `index` is
+            // stepped (same rule as run_step); the branch is then observed. "reseed_ok" is added to the
+            // observation when a reseed was requested.
+            let cmds = req["cmds"].as_array().ok_or("missing cmds")?;
+            if cmds.len() != state.run_branches.len() {
+                return Err("cmds length mismatch".into());
+            }
+            let mut out = Vec::with_capacity(cmds.len());
+            for (cmd, sess) in cmds.iter().zip(state.run_branches.iter_mut()) {
+                if cmd.is_null() {
+                    out.push(Value::Null);
+                    continue;
+                }
+                let mut reseed_ok = None;
+                if let Some(seed) = cmd["reseed"].as_u64() {
+                    reseed_ok = Some(match sess.run.loadout_state() {
+                        Ok(s) => {
+                            reseed_hidden(s, seed);
+                            true
+                        }
+                        Err(_) => false,
+                    });
+                }
+                if let Some(idx) = cmd["index"].as_u64() {
+                    let actions = accepted_run_actions(&sess.run);
+                    let a = actions.get(idx as usize).ok_or("illegal run action index")?.clone();
+                    sess.run.apply(a).map_err(|e| format!("{e:?}"))?;
+                    sess.snapshot_id += 1;
+                }
+                let mut obs = observe_run(sess)?;
+                if let Some(ok) = reseed_ok {
+                    obs["reseed_ok"] = json!(ok);
+                }
+                out.push(obs);
+            }
+            Ok(json!({"branches": out}))
+        }
         Some("search_init") => {
             let source = req["source"].as_str().unwrap_or("combat");
             let (base_combat, enc_id, room_str): (&Combat, String, String) = if source == "run" {
@@ -1227,7 +1276,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             }
             Ok(json!({"branches": snapshots}))
         }
-        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, search_init, or search_step".into()),
+        _ => Err("expected list_encounters, list_catalog, reset, step, run_reset, run_step, run_save, run_load, run_reseed, runs_fork, runs_step, search_init, or search_step".into()),
     }
 }
 
@@ -1237,6 +1286,7 @@ fn main() {
         run: None,
         arena: None,
         run_slots: HashMap::new(),
+        run_branches: Vec::new(),
     };
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         let result = respond(&mut state, &line).unwrap_or_else(|e| json!({"error":e}));

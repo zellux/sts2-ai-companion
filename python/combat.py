@@ -91,6 +91,19 @@ class Combat:
         """
         return bool(self._request(op="run_reseed", seed=int(seed))["ok"])
 
+    def runs_fork(self, slot="0", n=1):
+        """Replace the lockstep rollout branches with `n` copies of the run saved in `slot`."""
+        return self._request(op="runs_fork", slot=str(slot), n=int(n))
+
+    def runs_step(self, cmds):
+        """Step rollout branches in one request.
+
+        cmds[i] is None (skip; returns None) or {"reseed": seed?, "index": i?}: reseed (map only, like
+        run_reseed) then step (like run_step). Returns one observation per branch; "reseed_ok" is set
+        when a reseed was requested.
+        """
+        return self._request(op="runs_step", cmds=list(cmds))["branches"]
+
     def search_init(self, candidates, *, worlds=4, seed_base=1, source="combat", perfect=False):
         """Create determinized Information-Set branches for fair lookahead search.
 
