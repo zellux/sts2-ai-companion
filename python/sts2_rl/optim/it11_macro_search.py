@@ -46,6 +46,7 @@ class MacroSearchConfig:
     z: float = 1.5            # ... and z standard errors (paired over the shared worlds)
     batched: bool = True      # run all B x K rollouts in lockstep (one engine request + one ONNX call per step)
     fast_features: bool = True  # batched only: combat inputs encoded in Rust (bit-identical), no JSON round trip
+    value: str = ""           # run-value checkpoint for the leaves ("" = It-11 v1)
 
 
 class RunValue:
@@ -70,6 +71,16 @@ class RunValue:
             return t.sigmoid(w).numpy(), f.numpy()
 
 
+def strip_swaps(st):
+    """The state without bridge "swap_potion" actions (listed last, so other indices are unchanged).
+
+    The macro policies never saw these actions; only `MacroSearch.act_cands` evaluates them."""
+    acts = st.get("actions") or []
+    if not acts or acts[-1].get("type") != "swap_potion":
+        return st
+    return dict(st, actions=[a for a in acts if a.get("type") != "swap_potion"])
+
+
 class _BranchMacroState:
     """Per-rollout macro-policy state: what rollout_mp.reset_episode() gives each sequential rollout."""
 
@@ -85,6 +96,7 @@ def _macro_act_batch(rmp, states, ctx) -> list[int]:
     """Same choices as Cycle5OnnxMacroPolicy.act per state (with per-branch guard / heuristic), one ONNX call."""
     from ..stage7_opt.train_7e_macro import MACRO_OBS_KEYS
 
+    states = [strip_swaps(st) for st in states]
     out = [0] * len(states)
     obs_rows, rows = [], []
     for j, (st, b) in enumerate(zip(states, ctx)):
@@ -108,8 +120,11 @@ def _macro_act_batch(rmp, states, ctx) -> list[int]:
 
 
 class MacroSearch:
+    swap_potions = False
+
     def __init__(self, eng, cp, mp, rollout_mp, value: RunValue, cfg: MacroSearchConfig):
         self.eng, self.cp, self.mp, self.rmp, self.value, self.cfg = eng, cp, mp, rollout_mp, value, cfg
+        self.record_encoder = mp.encoder
         self.searched = 0
         self.overrides = 0
         self.secs = 0.0
@@ -167,7 +182,7 @@ class MacroSearch:
                 fl, act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
                 if fl - root_floor >= cfg.horizon or act > root_act:
                     return None, st  # leaf to be scored by V
-            st = eng.run_step(rmp.act(st))
+            st = eng.run_step(rmp.act(strip_swaps(st)))
         return 0.0, None
 
     def _rollouts_batched(self, jobs, cands, wseeds, root_is_map: bool, root_floor: int, root_act: int):
@@ -251,7 +266,16 @@ class MacroSearch:
                     reseeded[i] = bool(new[i].get("reseed_ok", False))
         return res
 
+    def act_cands(self, st, run_seed: str, i_ref: int, extra: list[int]) -> int:
+        """Search a fixed candidate set: the reference action `i_ref` and `extra` (e.g. potion swaps)."""
+        cands = [i_ref] + [i for i in extra if i != i_ref]
+        if len(cands) <= 1:
+            return i_ref
+        p = np.full(len(st["actions"]), 1.0 / len(st["actions"]))
+        return self._search(st, run_seed, cands, i_ref, p)
+
     def act(self, st, run_seed: str) -> int:
+        st = strip_swaps(st)
         acts = st.get("actions") or []
         i_pol = self.mp.act(st)
         if len(acts) <= 1 or st["phase"] in ("combat",):
@@ -267,6 +291,9 @@ class MacroSearch:
             cands = [i_pol] + cands[: self.cfg.top_b - 1]
         if len(cands) <= 1:
             return i_pol
+        return self._search(st, run_seed, cands, i_pol, p)
+
+    def _search(self, st, run_seed: str, cands: list[int], i_pol: int, p) -> int:
         t0 = time.time()
         eng = self.eng
         eng.run_save("root")
@@ -302,7 +329,7 @@ class MacroSearch:
                 choice = cands[best]
         eng.run_load("root")
         if self.records is not None:
-            self.records.append({"obs": self.mp.encoder.encode(st), "phase": st["phase"], "cands": cands,
+            self.records.append({"obs": self.record_encoder.encode(st), "phase": st["phase"], "cands": cands,
                                  "q": scores.mean(1), "se": scores.std(1, ddof=1) / np.sqrt(scores.shape[1]),
                                  "pol": i_pol, "choice": choice, "probs": p[cands], "net": self._net_controlled(st),
                                  "acts": [st["actions"][c] for c in cands]})
@@ -327,7 +354,8 @@ def _play(args):
     mp = Cycle5OnnxMacroPolicy(macro)
     out = []
     with Combat() as eng:
-        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(macro), RunValue(), MacroSearchConfig(**cfg)) if search else None
+        ms = MacroSearch(eng, cp, mp, Cycle5OnnxMacroPolicy(macro), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
+                         MacroSearchConfig(**cfg)) if search else None
         for s in seeds:
             st = eng.run_reset(s)
             mp.reset_episode()
@@ -411,8 +439,9 @@ def main():
     ap.add_argument("--json-features", action="store_true", help="batched, but combat inputs encoded in Python from JSON")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", nargs="+", default=["pure", "search"],
-                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>; the first arm is the reference")
+                    help="pure | search | pure:<macro pkg dir> | search:<macro pkg dir>[@<value.pt>][#key=val,...]; the first arm is the reference")
     ap.add_argument("--shard", default=None, help="i/k: play only seeds i, i+k, i+2k, ... (merge shards with --merge)")
+    ap.add_argument("--test-seeds", action="store_true", help="play the locked 100 Stage 6 test seeds (ignores --n/--prefix)")
     ap.add_argument("--merge", nargs="+", type=Path, default=None, help="merge shard outputs into --out and exit")
     args = ap.parse_args()
     if args.merge:
@@ -421,17 +450,28 @@ def main():
     cfg = asdict(MacroSearchConfig(args.top_b, args.worlds, args.horizon, args.conf, args.floor_w, 0.0, args.margin, args.z,
                                    batched=not args.sequential, fast_features=not args.json_features))
     seeds = [f"{args.prefix}{i}" for i in range(args.n)]
+    if args.test_seeds:
+        from ..stage6.protocol import load_stage6_seeds
+
+        seeds = list(load_stage6_seeds()["test"])
+        args.prefix = "stage6-test"
     if args.shard:
         si, sk = (int(x) for x in args.shard.split("/"))
         seeds = seeds[si::sk]
     res = {}
     for arm in args.arms:
         kind, _, pkg = arm.partition(":")
+        pkg, _, over = pkg.partition("#")
+        pkg, _, value = pkg.partition("@")
         search = kind == "search"
+        acfg = {**cfg, "value": value} if value else dict(cfg)
+        for kv in filter(None, over.split(",")):  # per-arm config overrides, e.g. #floor_w=0.3,horizon=8
+            k, _, v = kv.partition("=")
+            acfg[k] = type(MacroSearchConfig.__dataclass_fields__[k].default)(v)
         t0 = time.time()
         chunks = [seeds[k::args.workers] for k in range(args.workers) if seeds[k::args.workers]]
         with ProcessPoolExecutor(args.workers) as ex:
-            eps = [e for part in ex.map(_play, [(ch, cfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
+            eps = [e for part in ex.map(_play, [(ch, acfg, search, pkg or str(MACRO)) for ch in chunks]) for e in part]
         by = {e["seed"]: e for e in eps}
         res[arm] = [by[s] for s in seeds]
         print(f"{arm}: {time.time() - t0:.0f}s", flush=True)

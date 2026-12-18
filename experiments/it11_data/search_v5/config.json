@@ -1,0 +1,1 @@
+{"top_b": 3, "worlds": 12, "horizon": 4, "conf": 0.9, "floor_w": 0.05, "prior_w": 0.0, "margin": 0.005, "z": 1.5, "batched": true, "fast_features": true, "value": "", "n": 3000, "prefix": "S11SH", "macro": "experiments/it11_macro/distill_v4_r4/pkg"}

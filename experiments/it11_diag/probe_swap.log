@@ -1,0 +1,11 @@
+victory 0.2298 -> 0.239 d=+0.0092 [+0.0027,+0.0158]
+a1 0.8608 -> 0.8638 d=+0.0030 [+0.0007,+0.0055]
+a2 0.6078 -> 0.6108 d=+0.0030 [-0.0017,+0.0077]
+floor 38.26 -> 38.3677 d=+0.1077 [+0.0135,+0.2020]
+searched_per_run 3.0105
+swaps_per_run 0.44483333333333336
+search_secs_per_run 1.643840315659841
+swaps_by_act {2: 1130, 0: 602, 1: 937}
+swaps_via {'buy_potion': 1114, 'claim_reward': 1555}
+dropped [('FirePotion', 156), ('AttackPotion', 155), ('PotionShapedRock', 151), ('ExplosiveAmpoule', 127), ('SkillPotion', 120), ('SpeedPotion', 113), ('DexterityPotion', 108), ('WeakPotion', 103), ('StrengthPotion', 101), ('FlexPotion', 97), ('Ashwater', 95), ('BlockPotion', 93), ('VulnerablePotion', 88), ('StableSerum', 84), ('EnergyPotion', 79), ('Fortifier', 78), ('GamblersBrew', 68), ('LiquidBronze', 68), ('ColorlessPotion', 62), ('PowerPotion', 60)]
+taken [('PowerPotion', 195), ('BloodPotion', 180), ('EnergyPotion', 150), ('ColorlessPotion', 148), ('SwiftPotion', 140), ('StrengthPotion', 116), ('BlockPotion', 115), ('SkillPotion', 105), ('WeakPotion', 100), ('FlexPotion', 96), ('SpeedPotion', 79), ('HeartOfIron', 76), ('RegenPotion', 75), ('VulnerablePotion', 74), ('RadiantTincture', 74), ('AttackPotion', 72), ('FirePotion', 70), ('FairyInABottle', 63), ('DexterityPotion', 60), ('CureAll', 55)]

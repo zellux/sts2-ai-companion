@@ -48,7 +48,7 @@ def batch(D, idx):
     return b
 
 
-def main():
+def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, validate=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -58,8 +58,12 @@ def main():
     ap.add_argument("--override-w", type=float, default=3.0)
     ap.add_argument("--bs", type=int, default=256)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--init", type=Path, default=INIT, help="student warm start and KL anchor checkpoint")
+    ap.add_argument("--phase-w", default="", help="per-screen CE weight, e.g. map=5,rest_site=3")
+    ap.add_argument("--init", type=Path, default=init, help="student warm start and KL anchor checkpoint")
     args = ap.parse_args()
+    if validate is not None:
+        for data in args.data:
+            validate(data)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
 
@@ -69,7 +73,8 @@ def main():
         for k, v in d.items():
             D[k].append(v + off if k == "run" else v)
         off += int(d["run"].max()) + 1
-    D = {k: np.concatenate(v) for k, v in D.items()}
+    D = {k: v[0] if len(v) == 1 else np.concatenate(v) for k, v in D.items()}
+    del Ds, d
     keep = np.where(D["net"])[0]
     D = {k: v[keep] for k, v in D.items()}
     runs = np.unique(D["run"])
@@ -77,9 +82,16 @@ def main():
     is_val = np.array([r in val_runs for r in D["run"]])
     tr, va = np.where(~is_val)[0], np.where(is_val)[0]
     ovr = D["choice"] != D["pol"]
+    from .it11_search_data import PHASES
+    pw = np.ones(len(ovr), np.float32)
+    for kv in filter(None, args.phase_w.split(",")):  # e.g. map=5,rest_site=3: extra CE weight per screen type
+        k, _, v = kv.partition("=")
+        pw[D["phase"] == PHASES.index(k)] = float(v)
     print(f"decisions {len(D['pol'])} (net-controlled), overrides {ovr.mean():.3f}; train {len(tr)} val {len(va)}", flush=True)
 
     ck = torch.load(args.init, map_location="cpu", weights_only=False)
+    if prepare is not None:
+        ck = prepare(ck)
     cfg = ck["config"]
     model = MacroCandidateActorCritic(ck["spec"], state_hidden=int(cfg["state_hidden"]), cand_hidden=int(cfg["cand_hidden"]))
     model.load_state_dict(ck["model_state_dict"])
@@ -100,11 +112,13 @@ def main():
             with torch.set_grad_enabled(train):
                 lg, _ = model.forward_dict(b)
                 with torch.no_grad():
-                    tl, _ = teacher.forward_dict(b)
+                    mask = b["action_mask"] if anchor_mask is None else anchor_mask(b)
+                    tl, _ = teacher.forward_dict(dict(b, action_mask=mask))
                 logp = F.log_softmax(lg, -1)
                 tp = F.softmax(tl, -1)
-                kl = (tp * (F.log_softmax(tl, -1) - logp)).masked_fill(~b["action_mask"], 0).sum(-1)
-                w = torch.where(o, torch.full_like(kl, args.override_w), torch.ones_like(kl))
+                anchor_logp = logp if anchor_mask is None else F.log_softmax(lg.masked_fill(~mask, -1e9), -1)
+                kl = (tp * (F.log_softmax(tl, -1) - anchor_logp)).masked_fill(~mask, 0).sum(-1)
+                w = torch.where(o, torch.full_like(kl, args.override_w), torch.ones_like(kl)) * torch.from_numpy(pw[ii])
                 ce = -logp.gather(1, y[:, None]).squeeze(1)
                 loss = (w * ce).mean() + args.beta * kl.mean()
                 if train:
@@ -136,11 +150,13 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     torch.save({"model_state_dict": model.state_dict(), "spec": ck["spec"],
-                "config": {**cfg, "stage": "it11-distill", "init_ckpt": str(args.init),
+                "config": {**cfg, "stage": stage, "init_ckpt": str(args.init),
                            "data": [str(d) for d in args.data], **{k: v for k, v in vars(args).items() if k not in ("data", "out", "init")}}},
                args.out / "last.pt")
     (args.out / "report.json").write_text(json.dumps({"args": {k: str(v) for k, v in vars(args).items()},
                                                       "n_train": len(tr), "n_val": len(va), "history": hist}, indent=1) + "\n")
+
+    return args
 
 
 if __name__ == "__main__":

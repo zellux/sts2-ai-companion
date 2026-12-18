@@ -12,3 +12,9 @@ experiments/**/*.zip
 **/.avalonia-build-tasks/
 desktop/publish/
 contracts/stage2_parity_120.json
+
+# local machine / operations notes (contain host addresses)
+/*.local.md
+
+# Optional thumbnails and translations from the local Steam install
+/docs/refs/local.js

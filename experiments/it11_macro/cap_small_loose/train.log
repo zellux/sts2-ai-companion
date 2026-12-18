@@ -1,0 +1,10 @@
+decisions 235959 (net-controlled), overrides 0.121; train 212473 val 23486
+epoch 0 {'loss': 1.036473587009414, 'kl': 0.0, 'acc_all': 0.8814187175338499, 'acc_override': 0.0, 'keep_policy_nonoverride': 0.9999516954883586}
+epoch 1 {'loss': 0.9546, 'kl': 0.0586, 'acc_all': 0.8245, 'acc_override': 0.2565, 'keep_policy_nonoverride': 0.9009}
+epoch 2 {'loss': 0.9443, 'kl': 0.0719, 'acc_all': 0.8279, 'acc_override': 0.2712, 'keep_policy_nonoverride': 0.9027}
+epoch 3 {'loss': 0.947, 'kl': 0.0792, 'acc_all': 0.819, 'acc_override': 0.2791, 'keep_policy_nonoverride': 0.8917}
+epoch 4 {'loss': 0.9409, 'kl': 0.0776, 'acc_all': 0.8277, 'acc_override': 0.2672, 'keep_policy_nonoverride': 0.9031}
+epoch 5 {'loss': 0.9393, 'kl': 0.0871, 'acc_all': 0.8251, 'acc_override': 0.2859, 'keep_policy_nonoverride': 0.8976}
+epoch 6 {'loss': 0.9417, 'kl': 0.089, 'acc_all': 0.8176, 'acc_override': 0.296, 'keep_policy_nonoverride': 0.8877}
+epoch 7 {'loss': 0.9437, 'kl': 0.1114, 'acc_all': 0.8151, 'acc_override': 0.3085, 'keep_policy_nonoverride': 0.8832}
+epoch 8 {'loss': 0.947, 'kl': 0.1074, 'acc_all': 0.815, 'acc_override': 0.2981, 'keep_policy_nonoverride': 0.8846}

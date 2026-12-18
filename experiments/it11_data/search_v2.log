@@ -1,0 +1,34 @@
+shard 1/56: 3138 decisions, 4 wins, 2159s
+shard 2/56: 6495 decisions, 14 wins, 2425s
+shard 3/56: 9522 decisions, 18 wins, 2425s
+shard 4/56: 12559 decisions, 25 wins, 2425s
+shard 5/56: 15383 decisions, 33 wins, 2425s
+shard 6/56: 18452 decisions, 38 wins, 2425s
+shard 7/56: 21721 decisions, 44 wins, 2425s
+shard 8/56: 24901 decisions, 52 wins, 2425s
+shard 9/56: 27919 decisions, 62 wins, 2425s
+shard 10/56: 31021 decisions, 71 wins, 2425s
+shard 11/56: 34206 decisions, 81 wins, 2425s
+shard 12/56: 37136 decisions, 86 wins, 2425s
+shard 13/56: 40153 decisions, 100 wins, 2425s
+shard 14/56: 43253 decisions, 106 wins, 2425s
+shard 15/56: 46367 decisions, 115 wins, 4020s
+shard 16/56: 49305 decisions, 126 wins, 4026s
+shard 17/56: 52526 decisions, 132 wins, 4282s
+shard 18/56: 55550 decisions, 137 wins, 4282s
+shard 19/56: 58586 decisions, 146 wins, 4282s
+shard 20/56: 61720 decisions, 151 wins, 4282s
+shard 21/56: 64893 decisions, 158 wins, 4282s
+shard 22/56: 68093 decisions, 169 wins, 4300s
+shard 23/56: 71288 decisions, 178 wins, 4408s
+shard 24/56: 74577 decisions, 188 wins, 4475s
+shard 25/56: 77553 decisions, 194 wins, 4475s
+shard 26/56: 80677 decisions, 201 wins, 4475s
+shard 27/56: 83849 decisions, 210 wins, 4475s
+shard 28/56: 87082 decisions, 221 wins, 4609s
+
+thread 'main' (44717529) panicked at /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library/std/src/io/stdio.rs:1168:9:
+failed printing to stdout: Broken pipe (os error 32)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+/Users/zellux/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

@@ -66,15 +66,16 @@ class Combat:
         """Use an index into the most recent state's actions list."""
         return self._request(op="step", index=index)
 
-    def run_reset(self, seed, *, character="Ironclad", ascension=0, act1="Overgrowth"):
-        """Start a full multi-act run at Neow / Act 1."""
-        return self._request(
-            op="run_reset",
-            seed=seed,
-            character=character,
-            ascension=ascension,
-            act1=act1,
-        )
+    def run_reset(self, seed, *, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=False):
+        """Start a full multi-act run at Neow / Act 1.
+
+        swap_potions: also list "swap_potion" actions (discard a held potion, then claim / buy a potion
+        a full belt cannot take), always after every other action, so the other indices are unchanged.
+        """
+        req = dict(op="run_reset", seed=seed, character=character, ascension=ascension, act1=act1)
+        if swap_potions:
+            req["swap_potions"] = True
+        return self._request(**req)
 
     def run_step(self, index):
         """Apply an accepted action index in the active full run (combat or macro)."""

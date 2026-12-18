@@ -1,0 +1,482 @@
+{
+  "n": 2000,
+  "ends": {
+    "victory": 450,
+    "game_over": 1550
+  },
+  "death_by_act_room": {
+    "A3/Boss": 570,
+    "A2/Boss": 271,
+    "A1/Boss": 171,
+    "A2/Monster": 159,
+    "A2/Elite": 104,
+    "A1/Elite": 103,
+    "A3/Monster": 82,
+    "A3/Elite": 67,
+    "A1/Monster": 23
+  },
+  "deadliest_encounters": [
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "QUEEN_BOSS",
+      "met": 338,
+      "lost": 216,
+      "loss_rate": 0.6390532544378699
+    },
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "TEST_SUBJECT_BOSS",
+      "met": 339,
+      "lost": 206,
+      "loss_rate": 0.6076696165191741
+    },
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "AEONGLASS_BOSS",
+      "met": 343,
+      "lost": 148,
+      "loss_rate": 0.4314868804664723
+    },
+    {
+      "act": "A2",
+      "room": "Boss",
+      "encounter": "KAISER_CRAB_BOSS",
+      "met": 465,
+      "lost": 147,
+      "loss_rate": 0.3161290322580645
+    },
+    {
+      "act": "A2",
+      "room": "Boss",
+      "encounter": "THE_INSATIABLE_BOSS",
+      "met": 509,
+      "lost": 94,
+      "loss_rate": 0.18467583497053044
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "THE_KIN_BOSS",
+      "met": 616,
+      "lost": 68,
+      "loss_rate": 0.11038961038961038
+    },
+    {
+      "act": "A1",
+      "room": "Elite",
+      "encounter": "PHROG_PARASITE_ELITE",
+      "met": 979,
+      "lost": 54,
+      "loss_rate": 0.05515832482124617
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "VANTOM_BOSS",
+      "met": 623,
+      "lost": 52,
+      "loss_rate": 0.08346709470304976
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "CEREMONIAL_BEAST_BOSS",
+      "met": 635,
+      "lost": 51,
+      "loss_rate": 0.08031496062992126
+    },
+    {
+      "act": "A2",
+      "room": "Elite",
+      "encounter": "DECIMILLIPEDE_ELITE",
+      "met": 531,
+      "lost": 47,
+      "loss_rate": 0.08851224105461393
+    },
+    {
+      "act": "A2",
+      "room": "Elite",
+      "encounter": "ENTOMANCER_ELITE",
+      "met": 532,
+      "lost": 39,
+      "loss_rate": 0.07330827067669173
+    },
+    {
+      "act": "A2",
+      "room": "Boss",
+      "encounter": "KNOWLEDGE_DEMON_BOSS",
+      "met": 466,
+      "lost": 30,
+      "loss_rate": 0.06437768240343347
+    },
+    {
+      "act": "A2",
+      "room": "Monster",
+      "encounter": "SPINY_TOAD_NORMAL",
+      "met": 475,
+      "lost": 30,
+      "loss_rate": 0.06315789473684211
+    },
+    {
+      "act": "A3",
+      "room": "Elite",
+      "encounter": "SOUL_NEXUS_ELITE",
+      "met": 249,
+      "lost": 28,
+      "loss_rate": 0.11244979919678715
+    },
+    {
+      "act": "A3",
+      "room": "Elite",
+      "encounter": "MECHA_KNIGHT_ELITE",
+      "met": 228,
+      "lost": 27,
+      "loss_rate": 0.11842105263157894
+    }
+  ],
+  "highest_loss_rate_encounters": [
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "QUEEN_BOSS",
+      "met": 338,
+      "lost": 216,
+      "loss_rate": 0.6390532544378699
+    },
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "TEST_SUBJECT_BOSS",
+      "met": 339,
+      "lost": 206,
+      "loss_rate": 0.6076696165191741
+    },
+    {
+      "act": "A3",
+      "room": "Boss",
+      "encounter": "AEONGLASS_BOSS",
+      "met": 343,
+      "lost": 148,
+      "loss_rate": 0.4314868804664723
+    },
+    {
+      "act": "A2",
+      "room": "Boss",
+      "encounter": "KAISER_CRAB_BOSS",
+      "met": 465,
+      "lost": 147,
+      "loss_rate": 0.3161290322580645
+    },
+    {
+      "act": "A2",
+      "room": "Boss",
+      "encounter": "THE_INSATIABLE_BOSS",
+      "met": 509,
+      "lost": 94,
+      "loss_rate": 0.18467583497053044
+    },
+    {
+      "act": "A3",
+      "room": "Elite",
+      "encounter": "MECHA_KNIGHT_ELITE",
+      "met": 228,
+      "lost": 27,
+      "loss_rate": 0.11842105263157894
+    },
+    {
+      "act": "A3",
+      "room": "Elite",
+      "encounter": "SOUL_NEXUS_ELITE",
+      "met": 249,
+      "lost": 28,
+      "loss_rate": 0.11244979919678715
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "THE_KIN_BOSS",
+      "met": 616,
+      "lost": 68,
+      "loss_rate": 0.11038961038961038
+    },
+    {
+      "act": "A2",
+      "room": "Elite",
+      "encounter": "DECIMILLIPEDE_ELITE",
+      "met": 531,
+      "lost": 47,
+      "loss_rate": 0.08851224105461393
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "VANTOM_BOSS",
+      "met": 623,
+      "lost": 52,
+      "loss_rate": 0.08346709470304976
+    },
+    {
+      "act": "A1",
+      "room": "Boss",
+      "encounter": "CEREMONIAL_BEAST_BOSS",
+      "met": 635,
+      "lost": 51,
+      "loss_rate": 0.08031496062992126
+    },
+    {
+      "act": "A2",
+      "room": "Elite",
+      "encounter": "ENTOMANCER_ELITE",
+      "met": 532,
+      "lost": 39,
+      "loss_rate": 0.07330827067669173
+    }
+  ],
+  "hp_loss_pct_per_won_fight": {
+    "A1/Boss": 39.9,
+    "A1/Elite": 17.2,
+    "A1/Monster": 6.2,
+    "A2/Boss": 40.5,
+    "A2/Elite": 19.0,
+    "A2/Monster": 13.0,
+    "A3/Boss": 57.0,
+    "A3/Elite": 25.5,
+    "A3/Monster": 12.1
+  },
+  "potions_used_per_fight": {
+    "A1/Boss": 1.18,
+    "A1/Elite": 1.58,
+    "A1/Monster": 0.06,
+    "A2/Boss": 1.52,
+    "A2/Elite": 1.75,
+    "A2/Monster": 0.21,
+    "A3/Boss": 1.96,
+    "A3/Elite": 2.06,
+    "A3/Monster": 0.24
+  },
+  "entry_A1": {
+    "hp": 80.0,
+    "max_hp": 80.0,
+    "deck": 10.0,
+    "gold": 99.0,
+    "n": 2000
+  },
+  "entry_A2": {
+    "hp": 44.0,
+    "max_hp": 84.0,
+    "deck": 17.1,
+    "gold": 266.1,
+    "n": 1703
+  },
+  "entry_A3": {
+    "hp": 45.2,
+    "max_hp": 87.3,
+    "deck": 21.0,
+    "gold": 228.3,
+    "n": 1169
+  },
+  "gold_at_death_avg": 156.5,
+  "gold_at_death_ge_150": 645,
+  "gold_at_death_ge_300": 193,
+  "macro_by_act": {
+    "A1": {
+      "rest": {
+        "HEAL": 3015,
+        "SMITH": 3152,
+        "DIG": 31
+      },
+      "heal_at_ge80pct_hp": 153,
+      "smith_below_50pct_hp": 2,
+      "card_reward_pick_rate": 0.709,
+      "top_picks": [
+        [
+          "Anger",
+          1010
+        ],
+        [
+          "Taunt",
+          945
+        ],
+        [
+          "ShrugItOff",
+          726
+        ],
+        [
+          "PommelStrike",
+          713
+        ],
+        [
+          "TwinStrike",
+          593
+        ],
+        [
+          "FightMe",
+          425
+        ],
+        [
+          "SwordBoomerang",
+          415
+        ],
+        [
+          "Uppercut",
+          396
+        ]
+      ],
+      "shop_actions": {
+        "buy_potion": 750,
+        "proceed": 2608,
+        "remove_card": 1074,
+        "buy_card": 1568,
+        "buy_relic": 646,
+        "use_potion": 166
+      },
+      "map_room_choices": {
+        "Monster": 8881,
+        "Unknown": 7213,
+        "RestSite": 6163,
+        "Elite": 2934,
+        "Shop": 2215,
+        "Treasure": 1945,
+        "Boss": 1874,
+        "None": 95
+      },
+      "elite_offered_choices": 3517,
+      "elite_taken": 2934
+    },
+    "A2": {
+      "rest": {
+        "HEAL": 2934,
+        "SMITH": 1710,
+        "KINDLE": 40,
+        "DIG": 36
+      },
+      "heal_at_ge80pct_hp": 372,
+      "smith_below_50pct_hp": 1,
+      "card_reward_pick_rate": 0.46,
+      "top_picks": [
+        [
+          "Anger",
+          572
+        ],
+        [
+          "Taunt",
+          442
+        ],
+        [
+          "Uppercut",
+          296
+        ],
+        [
+          "BattleTrance",
+          282
+        ],
+        [
+          "FightMe",
+          276
+        ],
+        [
+          "Inflame",
+          269
+        ],
+        [
+          "ShrugItOff",
+          264
+        ],
+        [
+          "Stampede",
+          228
+        ]
+      ],
+      "shop_actions": {
+        "buy_relic": 1314,
+        "remove_card": 1179,
+        "buy_card": 510,
+        "proceed": 2414,
+        "buy_potion": 1146,
+        "use_potion": 189
+      },
+      "map_room_choices": {
+        "Monster": 6828,
+        "Unknown": 5599,
+        "RestSite": 4604,
+        "Shop": 2109,
+        "Ancient": 1703,
+        "Elite": 1573,
+        "Treasure": 1557,
+        "Boss": 1440
+      },
+      "elite_offered_choices": 2606,
+      "elite_taken": 1573
+    },
+    "A3": {
+      "rest": {
+        "HEAL": 1798,
+        "SMITH": 1160,
+        "KINDLE": 90,
+        "COOK": 24,
+        "DIG": 29,
+        "LIFT": 1
+      },
+      "heal_at_ge80pct_hp": 330,
+      "smith_below_50pct_hp": 1,
+      "card_reward_pick_rate": 0.358,
+      "top_picks": [
+        [
+          "Anger",
+          318
+        ],
+        [
+          "Taunt",
+          194
+        ],
+        [
+          "FightMe",
+          172
+        ],
+        [
+          "BattleTrance",
+          162
+        ],
+        [
+          "Inflame",
+          157
+        ],
+        [
+          "Uppercut",
+          153
+        ],
+        [
+          "ShrugItOff",
+          134
+        ],
+        [
+          "PommelStrike",
+          127
+        ]
+      ],
+      "shop_actions": {
+        "buy_relic": 727,
+        "remove_card": 628,
+        "buy_potion": 995,
+        "proceed": 1764,
+        "use_potion": 125,
+        "buy_card": 271
+      },
+      "map_room_choices": {
+        "Monster": 4290,
+        "Unknown": 3785,
+        "RestSite": 2986,
+        "Shop": 1595,
+        "Ancient": 1169,
+        "Treasure": 1117,
+        "Boss": 1020,
+        "Elite": 730
+      },
+      "elite_offered_choices": 1723,
+      "elite_taken": 730
+    }
+  }
+}
