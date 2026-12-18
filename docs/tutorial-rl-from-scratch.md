@@ -8,7 +8,7 @@
 
 **Part I · End-to-end training** starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the [A–E background](tutorial-rl-from-scratch.html#view-early) to see how earlier attempts assigned credit across hundreds of decisions.
 
-**Part II · Modular training** covers [Foundation, Stages 1–6 with Stage 3 deferred](tutorial-rl-from-scratch.html#view-history), from individual fights to full runs. [Optimization, Iterations 1–11](tutorial-rl-from-scratch.html#view-stage7) covers handcrafted rewards, specialist policies, search and distillation. The [player log](tutorial-rl-from-scratch.html#view-playerlog) records how play changed.
+**Part II · Modular training** covers [Foundation, Stages 1–6 with Stage 3 deferred](tutorial-rl-from-scratch.html#view-history), from individual fights to full runs. [Optimization, Iterations 1–13](tutorial-rl-from-scratch.html#view-stage7) covers handcrafted rewards, specialist policies, search and distillation. The [player log](tutorial-rl-from-scratch.html#view-playerlog) records how play changed.
 
 ## F through F5 · The main training path
 
@@ -121,6 +121,12 @@ Later rounds favor milestones with variable results or falling success rates. Th
 
 ## F5 · Five heads and a shared policy
 
+### Where did Act 3 improve?
+
+In R781–800, 7,148 games reached Act 3, 6,607 reached its boss and 1,946 ended in victory. In R861–880 the counts were 7,276, 6,742 and 2,289. Boss arrival among Act 3 entrants barely moved from 92.43% to 92.66%. Wins among boss arrivals rose from 29.45% to 33.95%. Decks, health and boss mix may differ between these training windows, so the change cannot be attributed to combat decisions alone.
+
+In a separate R533 test, adding search only at the final boss moved greedy play from 88/500 to 92/500. This was inconclusive and is separate from the F5 training curve. [Paired test](../experiments/it12_boss_distill/paired_533.md)
+
 ## What can a loss teach the policy?
 
 An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are **1, 1, 1, 1, 0** for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.
@@ -151,7 +157,7 @@ The positive advantage means the run that sampled Rest turned out much better th
 1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
 2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
 
-Both tracks use PPO. In **Handcrafted Reward**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
+Earlier versions of both approaches used PPO. The modular 7E combat policy scored fight outcomes, HP loss and damage. The 7F macro policy also rewarded act clears and upgrades. It-11 and It-12 instead distilled search choices into the macro policy. In end-to-end PPO, A–E used only the final outcome. F5 combines advantages from five milestones to update one shared policy. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
 
 ## Study Note: Advantage and GAE (Generalized Advantage Estimation)
 
@@ -275,6 +281,8 @@ set -- 100 200 300 400 500 600 700 800
 
 
 # A–E · Early attempts
+
+F reset the weights and made the first goal attainable within a single fight. [F5 learns from multiple milestones](tutorial-rl-from-scratch.html#en-f5-detail).
 
 **A–E began from a policy warm-started with behavior cloning.** Teacher actions supplied cross-entropy targets during warmup. Later full-run PPO used the student's own games with a reward for victory. The five experiments explored how to keep learning when most returns were zero.
 
@@ -432,7 +440,7 @@ After the A0 milestone, a future experiment can start from random weights and pr
 
 # Part II · Modular training
 
-## Global Roadmap: 7 Stages & Player-First Strategy Overview
+## Global roadmap · Foundation and Optimization
 
 - **Capability progression**: Follow Stages 1–6 from [single-combat basics](tutorial-rl-from-scratch.html#stage1-overview) to the [live desktop advisor](tutorial-rl-from-scratch.html#stage3-overview) to [full 3-Act runs](tutorial-rl-from-scratch.html#stage6-overview).
 - **Win-rate progression**: Jump directly to [Stage 5 Act 1 clear ablations](tutorial-rl-from-scratch.html#s5-ch1), [Stage 6 3-Act baseline](tutorial-rl-from-scratch.html#s6-ch1), and [Iteration 1 Multi-Act fine-tuning](tutorial-rl-from-scratch.html#s7a-results). Standalone combat win rates and full 3-Act clear rates are always reported separately.
@@ -445,10 +453,10 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | **Active (Iterations 1–11 ✓)** | 🏆 **28/100 Victories · 72% Act 2 (It-11 + search) · Pure 15/100 Victories (It-11) · 97% Act 1 (It-09 + search) · Avg Floor 40.75 (It-10 + search)** | Numbered **Iterations 1, 2, 3…** (former Stage 7A–7G = Iterations 1–7), each run as a **Diagnose (`diagnose.py`) → Fix & Train → Verify** loop on the locked 300 Single Combat + 100 Full Run suites. | Each Iteration targets the #1 diagnosed bottleneck, applies a surgical fix, and measures the exact Δ on the same seeds (see table below). |
+| **Optimization · Iterations** | It-13 collecting data | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 and It-13 use development seeds. | Test potion swaps and alternative removals. |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Optimization Iterations (Iterations 1–11 · Diagnose → Fix → Verify)
+### Optimization · Iterations 1–13
 
 **Naming.** The project has two tracks. **Foundation** = Stages 1–6 (each adds a new capability; Stage 3 live copilot is deferred). **Optimization** = numbered Iterations (`Iteration N`, short `It-NN`), each a Diagnose → Fix → Verify loop that never ends. Iterations 1–7 were originally called Stage 7A–7G; code modules and experiment directories keep the old names (`python/sts2_rl/stage7_opt/`, `experiments/stage7g_*`) as history, and new work uses `python/sts2_rl/optim/it08_*` / `experiments/it08_*`.
 
@@ -465,11 +473,12 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | Iteration 9 (It-09) | — | Search Distillation & Combat-First Freeze |
 | Iteration 10 (It-10) | — | Deck × Relic Combinations, Act 3 Boss Potential & Oracle Ceiling |
 | Iteration 11 (It-11) | — | Macro Search & Run-Value Distillation |
-
+| Iteration 12 (It-12) | — | Potion swaps and card removal |
+| Iteration 13 (It-13) | — | Exploration on fixed trajectories |
 
 ### Key Metrics Across Iterations (same 100 locked blind seeds; pure / with the iteration's search)
 
-The wiki plots these as small-multiple line charts. The first four are "higher is better" and are measured every iteration; deck size and relic count are analysis metrics only.
+The Wiki plots the locked series through It-11. The first four are "higher is better" and are measured every iteration; deck size and relic count are analysis metrics only.
 
 | Iteration | Act 1 clear | Act 2 clear | Victories | Avg floor | Deck at run end | Relics at run end |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -503,11 +512,12 @@ The wiki plots these as small-multiple line charts. The first four are "higher i
 | **It-09 · Search Distillation & Combat-First Freeze** | **Done ✓** | 🏆 **Pure `91%` Act 1 / `49%` Act 2 / `5` Victories · Search `97%` Act 1 / `63%` Act 2 / Avg Floor `40.07` (new records)** | Combat ceiling (`69.9% → 80.0%`, worlds `K=24` beats depth); Act 3 Boss is deck strength; hard one-hot CE broke `7.5%` of non-overrides → 2 rounds of expert iteration (19,253 perturbed starts + `B=6, K=24, D=18` teacher + Boltzmann/MPO loss `q ∝ p_old · exp(Q/τ)`). | Pure Elite/Boss fights **`69.9% → 74.1%`** (`+10.8%` Act 2 Boss, `+5.0%` Act 3 Boss, Hallway `+0.3%`); frozen `experiments/it09_combat_package/` (`120/120`, `0.144 ms`). |
 | **It-10 · Deck × Relic Combinations & Oracle Ceiling** | **Done ✓** | 🏆 **Search `9/100` Victories (record) · Search Act 2 `65%` (record) · Pure Act 2 `59%`** | 1.15M-fight random deck/relic edits on real Boss starts: relics dominate single-item value (Crossbow `+27%`, Demon Form `+15%`); card+card combos `0`, card+relic interactions mostly negative on the logit scale (Strength sources stack sub-additively); Demon Form is worth `+9.3%` Victories when taken in Act 3 but the macro gives it `1%` probability → Act 3 Boss card potential on the frozen It-09 combat. | 2000 fresh runs: Victories `+0.7%` (3-seed mean; frozen seed `+1.9%` [+0.7, +3.1]), Act 2 `+2.9%`. **Clairvoyant search ceiling**: Act 3 Boss only `13.7% → 29.4%` (Act 2 Boss `66% → 83%`): the Act 3 wall is deck building, not combat play. |
 | **It-11 · Macro Search & Run-Value Distillation** | **Done ✓** | 🏆 **Pure `15/100` Victories (`5×`, CI `[+4, +20]`) · Search `28/100` Victories · Act 2 `72%` (records)** | Four iterations of diagnose → patch kept pure Victories at `~5%` → learned run value (AUC `0.74`; the PPO critic `0.47`), fair macro rollout search in reseeded futures (`B=3, K=12`, 4 floors, `V` leaves; `+4.05` Victories on 420 dev runs), then 5 rounds of expert iteration (CE to the search pick + KL anchor, `3,000` searched runs per round). | Pure Victories on fresh 3000-run sets `5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%`, plateau at round 6; Act 1 a few points lower (taking `83%` of Act 1 Elites pays back: banning them costs `−3.9` Victories). |
-| **It-12 (Next) · Act 3 Deck Power & the Distillation Gap** | Planned | — | Act 3 Boss is still `37%` of deaths; search on top of the frozen It-11 macro still adds `+6` Victories but the student copies only `~20%` of overrides. | Decide on a stronger student (features / capacity), Act 2 Boss-specific preparation, gold/potion economy. |
+| **It-12** | Round one evaluated | Potion swaps | Compare the same weights with swaps off and on. | 1,301 → 1,355 wins on 6,000 development seeds. |
+| **It-13** | Collecting | Exploration | Preserve encounter pools and vary candidates under a matched budget. | Evaluation pending. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
-No AI details here, only what happens at the table. All numbers come from the same fixed blind seeds (Ironclad, A0). "Thinking ahead" means simulating a few turns before playing a card (added in Iteration 2).
+No AI details here, only what happens at the table. It-11 uses the Ironclad A0 blind panel. The potion experiment uses a separate development panel. "Thinking ahead" means simulating a few turns before playing a card (added in Iteration 2).
 
 | Step | Learned | Bad habit before | Result |
 | --- | --- | --- | --- |
@@ -528,11 +538,15 @@ No AI details here, only what happens at the table. All numbers come from the sa
 | **Iteration 10 · What Makes an Act 3 Deck; Taking Demon Form Late** | • **Relics matter far more than single cards** at the Bosses: Crossbow adds `+27%` Act 3 Boss wins, Demon Form `+15%`, most cards `+2…5%`. • **Two cards together are not worth more than apart** (no combo among 18 classic Ironclad pairs); stacking two Strength sources (Demon Form + Brimstone) is worth clearly less than the sum. • **Demon Form should be taken late**: taken in Act 3 it adds `+9.3%` Victories per run, taken in Act 1 it costs Act 2 clears. • **Even an AI that sees the future** (knows every draw and enemy roll) only wins `29%` of Act 3 Boss fights with these decks (`83%` at the Act 2 Boss). | It gave Demon Form about 1% probability whenever offered and never took it; the Act 3 decks simply cannot beat the Act 3 Bosses, however well they are played. | 100 blind runs: with Elite/Boss thinking ahead **9 Victories** (best so far) and Act 2 `65%`; without lookahead Act 2 `59%`, Victories `3` (100 runs are too few to separate this from It-09).|
 | **Iteration 11 · Learning by Trying Out Futures** | • **Before each uncertain choice outside combat** (which card, which path, shop, rest, Ancient), it now tries its top 2–3 options in 12 freshly re-dealt futures (it never sees the real one), plays 4 floors ahead and judges where it stands. Then it practises copying those judgements until it plays that way without the lookahead. • **It takes Elites much more often** in Act 1 (83% of offered Elites, was 41%). It dies a bit more in Act 1, but the extra relics win more games later: forcing it to skip Act 1 Elites costs about 4 wins per 100 runs. • **Smaller decks, more relics**: about 21 cards (was 25) and one more relic at run end. • **Healing at high HP before the Boss is fine**: forcing Smith there made it worse. | It built decks that could not beat the Act 3 Bosses and won about 5 runs in 100 no matter what was patched. | 100 blind runs: **15 wins without any lookahead** (was 3), **28 wins with Elite/Boss thinking ahead** (was 9), Act 2 72% (best so far). |
 
-**How the AI plays today**: wins `15/100` blind runs on instinct alone and `28/100` when it thinks ahead in Elite/Boss fights; reaches Act 3 in `59–72%` of runs; plays Act 1 aggressively (takes most Elites for relics), keeps decks around 21 cards, removes Strikes, keeps potions for Bosses. Remaining bottleneck: **Act 3 Bosses** still cause over a third of deaths (the Boss is left at about half HP), and the lookahead over macro choices still finds about 6 more wins per 100 that the fast policy has not absorbed.
+### It-12 · Potion swaps and card removal
+
+A full belt now allows a potion swap. At removal screens three copies of Strike can crowd Defend out of search. A separate 6,000-game test changed only the first eligible Act 1 removal to Defend. It flipped 323 losses to wins and 275 wins to losses. That does not justify always removing Defend first.
+
+**It-11 on the blind panel** wins `15/100` blind runs on instinct alone and `28/100` when it thinks ahead in Elite/Boss fights; reaches Act 3 in `59–72%` of runs; plays Act 1 aggressively (takes most Elites for relics), keeps decks around 21 cards, removes Strikes, keeps potions for Bosses. Remaining bottleneck: **Act 3 Bosses** still cause over a third of deaths (the Boss is left at about half HP), and the lookahead over macro choices still finds about 6 more wins per 100 that the fast policy has not absorbed.
 
 ### Parallel Research Track
 
-The [Transformer Training Log](#transformer-training-log) follows the **Terminal Reward** track, which uses a shared 10.35M-parameter policy for Ironclad A0 combat and macro decisions. It records the terminal-reward CUDA smoke test, the first dev Victory after 256 behavior-cloning runs, and the 20% A0 Victory milestone. Open the [bilingual training log](tutorial-rl-from-scratch.html#view-transformer).
+The [end-to-end training log](tutorial-rl-from-scratch.html#view-transformer) separates A–E imitation experiments from F’s random initialization. F5 won 2,289 of 10,240 training games in R861–880 (22.35%).
 
 ---
 
@@ -745,6 +759,8 @@ $$\mathcal{L}_{\text{total}}(\theta) = \mathcal{L}_{\text{clip}}(\theta) + 0.5\,
 
 
 ## Performance Log: Simulation Throughput (Iteration 11 tooling)
+
+Record what one update produces. F5 updates a shared policy on 512 games. It-12 searches 3,000 games before distilling one macro policy. Track simulation counts, elapsed training time and independent evaluation results separately.
 
 Training updates take minutes; what is slow is **simulation**: evaluation, search-data generation and macro search (It-11 search costs `~35 s` per run, `~70×` a pure run; one search dataset took `~3 h`). Every optimization below is gated by **bit-exact parity**: same decisions, same Q values, same run outcomes as the old path.
 
@@ -1436,9 +1452,37 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 ## 5. ONNX Export Parity
 - It-11 Macro ([`experiments/it11_macro_package/model.onnx`](../experiments/it11_macro_package/model.onnx)): `1.09 MB`, `sha256=fd60bfcca914`, `80/80` Top-1 PyTorch↔ONNX (max prob diff `1.5e-6`), CPU P95 **`0.140 ms`**. Same It-07 tensor spec (drop-in replacement); source `experiments/it11_macro/distill_v5_r5/last.pt`. Combat unchanged (`experiments/it09_combat_package`).
 
-## 6. Next Target (Iteration 12)
+## 6. Open questions after It-11
 - **Act 3 deck power** is still the largest death cause (`37%` of r5 deaths, Boss left at `~47%` HP).
 - **Distillation gap**: search still adds `+6` Victories on top of r5 and the student copies only `~20%` of overrides; further rounds plateau. Closing it likely needs a stronger student (features or capacity), which is a decision about the "no model scaling" rule.
 - Cheap follow-ups: Act 2 Boss-specific preparation (Kaiser Crab), gold/potion economy (`~28%` of deaths with ≥ 200 gold unspent), the `< 60%` HP Elite guardrail.
 
 ---
+
+# Iteration 12 · Potion swaps and card removal
+
+## Training data and model
+
+Freeze It-09 combat and initialize the macro policy from It-11 round five. Search 3,000 S12SA games. With a full belt the model can decline the new potion or replace one it holds.
+
+## Architecture and updates
+
+The `run-v5-potion-swap` protocol exposes swaps to the macro network. Train for four epochs with triple cross-entropy weight on search overrides. KL anchors relative probabilities among old actions only. Validation agreement reached 80.63% overall and 13.17% on overrides.
+
+## Paired evaluation
+
+On 6,000 paired S12DEV seeds without search, It-11 won 1,333 (22.22%). It-12 won 1,301 (21.68%) with swaps disabled and 1,355 (22.58%) with swaps enabled. Holding weights fixed, swaps added 54 net wins or 0.90 percentage points (95% interval +0.23 to +1.53). The gain over It-11 was only 22 wins and its interval includes zero.
+
+## Replay and diagnosis
+
+Across 1,479 logged Act 1 removal searches where Strike and Defend were legal, 1,471 filled all three slots with Strikes. None compared Strike with Defend. A policy can restrict what its student sees through candidate ranking long after the old reward disappears.
+
+## ONNX export parity
+
+The candidate matched PyTorch’s top choice on 80 of 80 snapshots. Maximum absolute probability error was 9.24 × 10⁻⁷ and CPU P95 was 0.141 ms.
+
+[Training](../experiments/it12_macro/r1/report.json) · [Paired results](../experiments/it12_macro/r1/dev6000.json) · [Removal audit](../experiments/it12_diag/removal_bias.md) · [Manifest](../experiments/it12_macro/r1/pkg/manifest.json)
+
+# Iteration 13 · Exploration on fixed trajectories
+
+Collection is underway for 3,000 starts. First preserve the weak and regular encounter pools when reseeding. Then replay the same trajectories and let lower-ranked alternatives enter search. Match the number of candidate and world combinations, distill each arm separately and play both students and the original independently on 6,000 shared development seeds. Replay checks the controls. Win rates and ONNX parity are pending. [Experiment plan](../experiments/it13_diag/plan.md)

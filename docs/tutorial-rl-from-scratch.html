@@ -1668,7 +1668,7 @@
 <div class="lang-pane" data-lang="zh">
 <h2 id="tracks">第一部分 · F 系列从零训练</h2>
 <p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-early">A–E 早期尝试</a>里的失败尝试。</p>
-<p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–11）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
+<p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–13）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
 <p><a href="#view-comparison">比较迭代速度和通关率 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1731,7 +1731,7 @@
 <div class="lang-pane" data-lang="en">
 <h2 id="en-tracks">Part I · Training F from scratch</h2>
 <p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-early">A–E background</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
-<p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–11</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
+<p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–13</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
 <p><a href="#view-comparison">Compare training speed and win rates →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2339,12 +2339,12 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
-              <h3>持续优化迭代：把短板拆开逐项攻克（迭代 1–7）</h3>
+              <h3>持续优化 · 迭代 1–13</h3>
             </div>
-            <span class="stage-pill next">进行中 · 迭代 1–7 已完成 ✓</span>
+            <span class="stage-pill next">It-13 采集中</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            基础能力（Stage 1–6）补齐后，进入持续优化：按编号一轮轮迭代（迭代 1、2、3…，原 7A–7G 对应迭代 1–7），每轮都走 <strong>「法医体检（<code>diagnose.py</code>）→ 单点手术训练 → 锁定考卷验收」</strong> 的流程（A0 目标：二幕 ≥ 60%、三幕通关 ≥ 15%–20%），并在同一套 <strong>300 场单场 + 100 局三幕盲测</strong> 上严格量化净增益：
+            基础能力覆盖 Stage 1–6，Stage 3 实机助手暂缓。持续优化从 It-01 开始，原 Stage 7A–7G 对应 It-01–07。100 局三幕盲测记录到 It-11。此后先用配对开发集区分新动作和重新训练各自带来的变化。
           </p>
 
           <div class="subarea-grid">
@@ -2483,8 +2483,9 @@
               <p><strong>怎么改：</strong>用 3 万局模拟学整局价值函数 V（AUC 0.74，原 PPO critic 只有 0.47）；在宏观决策点把前 3 个选项放进 12 个“重新发牌”的未来里各打 4 层、用 V 打分（看不到真实未来），只在明显更好时改选；再把搜索的选择蒸馏回宏观网络，循环 5 轮（每轮 3,000 局）。</p>
               <p><strong>结果：</strong>新种子上纯策略通关 5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%，第 6 轮到顶。它学会了在一幕多打精英换遗物（禁止一幕打精英会少赢 3.9 个点）。剩下的墙：三幕 Boss 仍占 37% 的死亡，搜索还能多赢约 6 个点但学生学不进去。</p>
             </div>
+            <div class="subarea-card"><h4>It-12 → It-13</h4><p>It-12 开放药水替换后，固定模型权重，在 6,000 局中净增 54 胜。It-13 正在检查搜索是否给了不同删牌选择公平的比较机会。</p></div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">进入持续优化迭代：看迭代 1–11 完整战报与法医诊断 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">查看历次盲测、It-12 复测与 It-13 设计 →</div>
         </div>
 
         <div class="journey-card lab">
@@ -2493,7 +2494,7 @@
               <h3><a href="#view-transformer">大模型训练日志 · 共享 Transformer</a></h3>
             </div>
           </div>
-          <p><strong>终局奖励</strong>路线用一个 1,035 万参数的模型处理铁甲战士 A0 的战斗与宏观决策。完成 256 局行为克隆后，模型在 60 个开发集种子中首次通关三幕。</p>
+          <p>早期 A–E 从模仿学习起步。F 系列重新随机初始化，用同一个 1,035 万参数模型做战斗与宏观决策。F5 在 R861–880 的 10,240 局训练中通关 2,289 局（22.35%）。<a href="#view-comparison">查看冻结模型的同图复测</a></p>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -2721,12 +2722,12 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
-              <h3>Optimization Iterations: Fixing Weaknesses Case by Case (Iterations 1–7)</h3>
+              <h3>Optimization · Iterations 1–13</h3>
             </div>
-            <span class="stage-pill next">Active · Iterations 1–7 Done ✓</span>
+            <span class="stage-pill next">It-13 collecting data</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
-            With the Foundation (Stages 1–6) in place, the Optimization track runs as numbered Iterations (Iteration 1, 2, 3…; the former 7A–7G are Iterations 1–7), each a <strong>Diagnose (<code>diagnose.py</code>) → Surgical Fix &amp; Train → Locked Verify</strong> loop (target: Act 2 ≥ 60%, 3-Act Victory ≥ 15%–20%) on the exact same <strong>300 Single Combat + 100 Full Run</strong> suites:
+            Foundation covers Stages 1–6, with Stage 3 deferred. Optimization starts at It-01. Former Stages 7A–7G correspond to It-01–07. The 100-run blind series ends at It-11. Later experiments use paired development maps to separate the effects of new actions and retraining.
           </p>
 
           <div class="subarea-grid">
@@ -2865,8 +2866,9 @@
               <p><strong>Result:</strong> pure Victories on fresh runs 5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%, plateau at round 6. It learned to take more Act 1 Elites for relics (banning them costs 3.9 points). Remaining wall: Act 3 Bosses are 37% of deaths, and search still finds ~6 more Victories the student does not absorb.</p>
             </div>
           </div>
+            <div class="subarea-card"><h4>It-12 → It-13</h4><p>With weights fixed, enabling potion swaps added 54 net wins in 6,000 It-12 games. It-13 tests whether search gives alternative removals a fair comparison.</p></div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">Open Optimization Iterations: Iterations 1–11 Results &amp; Forensic X-Rays →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">View blind tests, the It-12 evaluation and the It-13 design →</div>
         </div>
 
         <div class="journey-card lab">
@@ -2875,7 +2877,7 @@
               <h3><a href="#view-transformer">Transformer Training Log</a></h3>
             </div>
           </div>
-          <p>The <strong>Terminal Reward</strong> track uses one 10.35M-parameter model for Ironclad A0 combat and macro decisions. After cloning 256 runs, it recorded its first three-act Victory on the 60-seed dev split.</p>
+          <p>A–E started with imitation. F started again with random weights and a shared 10.35M-parameter policy for combat and macro decisions. F5 won 2,289 of 10,240 training games in R861–880 (22.35%). <a href="#view-comparison">Compare frozen policies on shared maps</a></p>
         </div>
 
         <!-- Stage 3 (Deferred) -->
@@ -5197,7 +5199,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>持续优化迭代：把短板拆开，逐项 A/B 测真实增益</h2>
       <div class="trend-root" data-trend-lang="zh">
         <h3 id="s7-trends">关键指标随迭代的变化（同一组 100 局锁定盲测种子）</h3>
-        <p>每一轮迭代都在同一组 100 个锁定种子上跑完整三幕，下面 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
+        <p>图表截至 It-11，使用同一组 100 个锁定种子。It-12 和 It-13 共用另一批开发种子，单列在下文。图中 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -5220,6 +5222,8 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td>迭代 9 (It-09)</td><td>—</td><td>搜索蒸馏与战斗优先冻结</td></tr>
             <tr><td>迭代 10 (It-10)</td><td>—</td><td>卡牌×遗物组合、三幕 Boss 势函数与先知天花板</td></tr>
             <tr><td>迭代 11 (It-11)</td><td>—</td><td>宏观搜索与整局价值蒸馏</td></tr>
+            <tr><td><a href="#s7-next">It-12</a></td><td>—</td><td>药水替换与删牌偏好</td></tr>
+            <tr><td><a href="#s13-intro">It-13</a></td><td>—</td><td>固定轨迹下的探索对照</td></tr>
           </tbody>
         </table>
       </div>
@@ -6372,23 +6376,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <hr class="ornament" />
 
-      <ul>
-        <li><strong>数据与模型</strong>。在 Stage 6 训练种子上用 7E 战斗和 7F 宏观 ONNX 教师采集轨迹，行为克隆预热后再用学生自己的轨迹做 PPO。</li>
-        <li><strong>架构</strong>。8 层 Transformer 共 10,350,914 个参数，从可见局面预测动作和整局胜率。策略按模拟器的合法动作索引打分，并屏蔽批处理填充位。</li>
-        <li><strong>更新与排错</strong>。只有三幕胜利才给 1 分，其他步为 0，<code>γ=1</code>。跨战斗延续同一条轨迹；达到步数上限时用截断处可见局面的价值估计。CUDA 恢复与连续运行的检查点逐张量一致。</li>
-        <li><strong>测量与回放</strong>。RTX 4090 上，16 局教师轨迹和 8 局学生轨迹均未通关。学生采样每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。单独用教师复跑训练种子 <code>S6TR100</code>，前 507 步奖励为 0，最后一步为 1。<a href="../experiments/terminal_10m/summary.md">复现命令与完整报告</a></li>
-        <li><strong>ONNX 一致性</strong>。学生模型的 ONNX 导出和一致性验证待做，已验证 CUDA 下的 PyTorch 检查点保存与恢复。</li>
-      </ul>
-
-      <hr class="ornament" />
-
-      <h2 id="s7-next"><span class="ch-num">Next Iteration</span>下一步（迭代 12）：三幕牌组强度与蒸馏损耗</h2>
+<h2 id="s7-next">It-12 · 药水替换与删牌偏好</h2>
+<p><strong>数据与模型</strong>　冻结 It-09 战斗策略，从 It-11 第五轮宏观策略出发，在 3,000 局 S12SA 中搜索。药水栏满时，模型可以比较放弃新药水和替换已有药水。</p>
+<p><strong>架构与训练</strong>　新协议 <code>run-v5-potion-swap</code> 把替换动作交给宏观网络。训练 4 遍，搜索改选样本的交叉熵权重为 3，KL 只约束旧动作间的相对概率。验证集整体选对率为 80.63%，在搜索改选的样本上只有 13.17%。</p>
+<p><strong>同图复测</strong>　同一批 6,000 个 S12DEV 种子，不开搜索。It-11 通关 1,333 局（22.22%），It-12 禁用替换时 1,301 局（21.68%），启用后 1,355 局（22.58%）。固定 It-12 权重，开放替换净增 54 胜，提升 0.90 个百分点（95% 区间 +0.23 到 +1.53）。与 It-11 相比只净增 22 胜，区间跨零。</p>
+<p><strong>回放与排错</strong>　第一幕有 1,479 次已记录的删牌搜索可以同时选打击和防御，其中 1,471 次的三个候选全是打击。没有一次比较了打击与防御。即使去掉旧奖励，旧策略仍能通过候选排序限制学生看到的选择。</p>
+<p><strong>ONNX 一致性</strong>　候选包在 80 个快照上与 PyTorch 首选动作全部一致，概率最大绝对误差 9.24 × 10⁻⁷，CPU P95 为 0.141 毫秒。</p>
+<p><a href="../experiments/it12_macro/r1/report.json">训练</a> · <a href="../experiments/it12_macro/r1/dev6000.json">配对结果</a> · <a href="../experiments/it12_diag/removal_bias.md">删牌诊断</a> · <a href="../experiments/it12_macro/r1/pkg/manifest.json">模型清单</a></p>
+<h2 id="s13-intro">It-13 · 固定轨迹下的探索对照</h2>
+<p>正在采集 3,000 局。先修复搜索重置时弱敌与普通敌人混排的问题，再回放相同轨迹，给原先排在后面的候选机会。两组按候选动作与模拟世界的组合数匹配预算，分别蒸馏，再与原版在 6,000 个相同开发种子上独立对局。回放只能验证比较是否公平，胜率和 ONNX 一致性待测。 <a href="../experiments/it13_diag/plan.md">实验方案</a></p>
       <div class="roadmap-grid">
-        <div class="stage-card">
-          <div class="stage-head"><span class="stage-label">迭代 12 · 三幕牌组与蒸馏损耗</span><span class="stage-pill next">下一步</span></div>
-          <h4>两个剩下的大问题</h4>
-          <p>三幕 Boss 仍占 r5 死亡的 37%（输时 Boss 还剩约一半血）；在冻结的 It-11 宏观上再加宏观搜索仍能多赢约 6 局/百局，但学生只学到约 20% 的改选，后续轮次不再提升。缩小这个差距可能需要更强的学生（特征或容量），这关系到“暂不扩大模型”的约定。便宜的后续：按二幕 Boss（Kaiser Crab）备战、金币/药水经济（约 28% 的死亡手里还有 ≥ 200 金币）、血量 &lt; 60% 绕开精英的护栏。</p>
-        </div>
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
           <h4>接入真实客户端 + 3 层可解释 AI 教学模式</h4>
@@ -6398,10 +6395,10 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Case-by-Case Optimization Iterations (Locked 100 Blind 3-Act Seeds)</h2>
+      <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Optimization experiments and evaluation</h2>
       <div class="trend-root" data-trend-lang="en">
         <h3 id="en-s7-trends">Key Metrics Across Iterations (Same 100 Locked Blind Seeds)</h3>
-        <p>Every iteration plays full 3-Act runs on the same 100 locked seeds. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
+        <p>The chart ends at It-11. It-12 and It-13 use a separate development panel below. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -6424,6 +6421,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td>Iteration 9 (It-09)</td><td>—</td><td>Search Distillation &amp; Combat-First Freeze</td></tr>
             <tr><td>Iteration 10 (It-10)</td><td>—</td><td>Deck × Relic Combinations, Act 3 Boss Potential &amp; Oracle Ceiling</td></tr>
             <tr><td>Iteration 11 (It-11)</td><td>—</td><td>Macro Search &amp; Run-Value Distillation</td></tr>
+            <tr><td><a href="#en-s7-next">It-12</a></td><td>—</td><td>Potion swaps and card removal</td></tr>
+            <tr><td><a href="#en-s13-intro">It-13</a></td><td>—</td><td>Exploration on fixed trajectories</td></tr>
           </tbody>
         </table>
       </div>
@@ -6925,8 +6924,16 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>Weakness profile &amp; causal probes (2000 runs, It-10 vs r5):</strong> Act 3 Boss win 13.6% → 44.1% but still 37% of deaths (Boss left at ~47% HP). Act 1 Elites taken at 83% of offers (was 41%), Act 1 Elite deaths 23 → 103; <strong>banning Act 1 Elites costs −3.9 Victories</strong> [−5.1, −2.8], so the aggression pays. Forcing Smith instead of healing at ≥ 80% HP costs Act 2 −0.8: not a bug. Item values differ by Boss in Act 2 (128/402 items; Lizard Tail +0.95 logit vs Kaiser Crab, +0.21 vs Insatiable) but barely in Act 3; the macro's Boss one-hot changes only 1–5% of its picks.</li>
         <li><strong>Benchmarks (100 locked blind seeds, run once, It-09 combat):</strong> It-10 Macro Pure <code>91% / 59% / 3</code> → <strong>It-11 Macro Pure <code>85% / 59% / 15</code></strong> (deck 20.9, relics 11.3); It-10 Macro + Search <code>95% / 65% / 9</code> → <strong>It-11 Macro + Search <code>88% / 72% / 28</code></strong> (+19 [+9, +29], P95 83 ms); It-11 + macro search (pure combat) <code>94% / 62% / 27</code> (~18 s per run). The It-10 rows reproduce It-10 exactly.</li>
         <li><strong>ONNX parity:</strong> It-11 Macro (<code>experiments/it11_macro_package/model.onnx</code>, <code>1.09 MB</code>, <code>sha256=fd60bfcca914</code>, <code>80/80</code> Top-1, max prob diff 1.5e-6, <strong><code>0.140 ms</code></strong> CPU P95, same It-07 tensor spec); It-09 Combat unchanged.</li>
-        <li id="en-s7-next"><strong>Next (Iteration 12 · Act 3 Deck Power &amp; the Distillation Gap):</strong> Act 3 Bosses are still 37% of deaths, and macro search on top of the frozen It-11 macro still adds ~6 Victories per 100 that the student does not absorb (it copies ~20% of overrides; rounds plateau). Closing the gap likely needs a stronger student (features or capacity), a decision about the "no model scaling" rule. Cheap follow-ups: Act 2 Boss-specific preparation (Kaiser Crab), gold/potion economy (~28% of deaths hold ≥ 200 unspent gold), a &lt; 60% HP Elite guardrail.</li>
       </ul>
+<h2 id="en-s7-next">It-12 · Potion swaps and card removal</h2>
+<p><strong>Training data and model</strong>　Freeze It-09 combat and initialize the macro policy from It-11 round five. Search 3,000 S12SA games. With a full belt the model can decline the new potion or replace one it holds.</p>
+<p><strong>Architecture and updates</strong>　The <code>run-v5-potion-swap</code> protocol exposes swaps to the macro network. Train for four epochs with triple cross-entropy weight on search overrides. KL anchors relative probabilities among old actions only. Validation agreement reached 80.63% overall and 13.17% on overrides.</p>
+<p><strong>Paired evaluation</strong>　On 6,000 paired S12DEV seeds without search, It-11 won 1,333 (22.22%). It-12 won 1,301 (21.68%) with swaps disabled and 1,355 (22.58%) with swaps enabled. Holding weights fixed, swaps added 54 net wins or 0.90 percentage points (95% interval +0.23 to +1.53). The gain over It-11 was only 22 wins and its interval includes zero.</p>
+<p><strong>Replay and diagnosis</strong>　Across 1,479 logged Act 1 removal searches where Strike and Defend were legal, 1,471 filled all three slots with Strikes. None compared Strike with Defend. A policy can restrict what its student sees through candidate ranking long after the old reward disappears.</p>
+<p><strong>ONNX export parity</strong>　The candidate matched PyTorch’s top choice on 80 of 80 snapshots. Maximum absolute probability error was 9.24 × 10⁻⁷ and CPU P95 was 0.141 ms.</p>
+<p><a href="../experiments/it12_macro/r1/report.json">Training</a> · <a href="../experiments/it12_macro/r1/dev6000.json">Paired results</a> · <a href="../experiments/it12_diag/removal_bias.md">Removal audit</a> · <a href="../experiments/it12_macro/r1/pkg/manifest.json">Manifest</a></p>
+<h2 id="en-s13-intro">It-13 · Exploration on fixed trajectories</h2>
+<p>Collection is underway for 3,000 starts. First preserve the weak and regular encounter pools when reseeding. Then replay the same trajectories and let lower-ranked alternatives enter search. Match the number of candidate and world combinations, distill each arm separately and play both students and the original independently on 6,000 shared development seeds. Replay checks the controls. Win rates and ONNX parity are pending. <a href="../experiments/it13_diag/plan.md">Experiment plan</a></p>
       </div>
       </section>
 
@@ -6980,11 +6987,14 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <p>F3 组在第 35 轮暂停。对比最初和最后 10 轮，第二幕 Boss 到达率从 53.22% 降到 39.34%，到达后的胜率分别为 30.90% 和 31.48%。F4 从 F3 第 20 轮重新出发，在练后期战斗的同时复习前期运营。</p>
       <p>每轮开局前随机分配目标。首轮 512 局平均分成四组，各 128 局，分别练击败第一幕 Boss、到达第二幕 Boss、击败第二幕 Boss、到达第三幕 Boss。每局只在第一次达成指定目标时得 1 分。此后继续打完，只统计进度。实际三幕通关单列。</p>
       <p>后续只根据完整训练局调整分配。胜负都有、近期表现回落的目标会获得更多练习机会。每轮比例会变，跨轮比较要看全部对局的表现。固定开发集起点为第一幕通过 131/180、第二幕通过 26/180、三幕通关 2/180。</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 采样方法与实验记录</a> · <a href="../target/terminal_10m_mixed/index.html">F4 实时看板（本地）</a></p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 采样方法与实验记录</a> · <a href="../target/terminal_10m_mixed/index.html">F4 归档看板（本地）</a></p>
 
       <h2 id="f5-detail">F5 · 每局同时学习五个目标</h2>
 <p>假设铁甲战士在第三幕 Boss 战落败。只看终局，它和第一幕阵亡都得到 0。F4 每局抽一个训练目标，可能只用到“打过第一幕”这条信息。F5 用同一局监督五个价值头。这个例子的结果依次是 <strong>1、1、1、1、0</strong>，分别表示击败第一幕 Boss、抵达第二幕 Boss、击败第二幕 Boss、抵达第三幕 Boss、通关。模型仍要自己学该选哪张牌。</p>
 <p><strong>每轮 512 局。</strong> F5 从 F4 第 131 轮接续，保留共享的八层 Transformer 和策略头。先预热价值头两轮，用二元交叉熵学习各目标，再逐头计算 GAE（γ = 0.996，λ = 0.95），按动态权重合成优势，通关权重至少 25%。PPO 学习率为 0.000005，目标 KL 为 0.01。预热能减少新价值头在训练初期给策略的错误信号。</p>
+<h3>进第三幕以后，哪一步改善了？</h3>
+<p>R781–800 有 7,148 局进入第三幕，6,607 局见到首领，1,946 局获胜。R861–880 分别为 7,276、6,742 和 2,289 局。进幕后见到首领的比例只从 92.43% 升到 92.66%，见到首领后的通关率从 29.45% 升到 33.95%。两组训练局的牌组、血量和首领分布都可能不同，不能把全部提升归因于战斗出牌。</p>
+<p>早期 R533 的独立试验只在最终首领战加搜索，贪心策略从 88/500 提升到 92/500，证据不足。这个试验和 F5 训练曲线分开统计。 <a href="../experiments/it12_boss_distill/paired_533.md">复测记录</a></p>
 <p>下面从早期的二元终局奖励推导 PPO，再看 F5 为什么要引入 GAE。</p><h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
       <h3>同一局面，两种输出</h3>
       <p>模拟器先列出当前合法动作。战斗里，打哪张牌、选哪个目标都可以是不同候选。到了奖励界面，领取某件遗物才会出现在这一步的候选里。牌的抽取效果由模拟器结算。</p>
@@ -7009,7 +7019,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
         <li><strong>沿游戏时间线算回报。</strong> 采集时保存每步的局面、动作、旧策略概率、价值估计和环境奖励。等一批整局结束后，算出每一步的回报和优势。到步数上限时，使用最后可见局面的价值估计补上后续回报。</li>
         <li><strong>沿神经网络传梯度。</strong> 把保存的局面重新送进模型。PPO 比较同一动作的新旧概率，并通过裁剪限制单批样本推动策略的幅度。策略损失和价值预测损失的梯度都能传回共享 Transformer。优势越大，原始样本信号通常越强，最终更新还取决于整批样本、裁剪和学习率。</li>
       </ol>
-      <p>两条路线都用 PPO。<strong>人工奖励设计</strong>路线的 7E 战斗模型按单场胜负、掉血和对敌伤害计分，7F 宏观模型在整局胜负之外还计入过幕、升级卡牌等信号。<strong>终局奖励</strong>路线用三幕最终结果训练共享 Transformer 的战斗和宏观决策。 <a href="#s7f-intro">7F 奖励规则</a></p>
+      <p>两条路线早期都用过 PPO。分模块的 7E 战斗策略按胜负、掉血和伤害计分，7F 宏观策略还奖励过幕和升级。It-11 和 It-12 改用搜索结果蒸馏宏观策略。端到端 PPO 在 A–E 只看终局胜负，F5 则合并五个目标的优势估计，更新同一个共享策略。 <a href="#s7f-intro">7F 奖励规则</a></p>
 
       <h2 id="transformer-advantage-gae">学习笔记 · Advantage（优势函数）与 <span class="term rl" data-term="GAE">GAE</span>（广义优势估计）</h2>
       <h3>1. 什么是 Advantage？——“这一步比当前局面平均预期好多少”</h3>
@@ -7113,11 +7123,14 @@ for t in reversed(range(T)):
       <p>F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.</p>
       <p>Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.</p>
       <p>Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 sampling and results</a> · <a href="../target/terminal_10m_mixed/index.html">Local F4 dashboard</a></p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 sampling and results</a> · <a href="../target/terminal_10m_mixed/index.html">Local F4 archive</a></p>
 
       <h2 id="en-f5-detail">F5 · One run, five targets</h2>
 <p>An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are <strong>1, 1, 1, 1, 0</strong> for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.</p>
 <p><strong>Each round collects 512 runs.</strong> F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.</p>
+<h3>Where did Act 3 improve?</h3>
+<p>In R781–800, 7,148 games reached Act 3, 6,607 reached its boss and 1,946 ended in victory. In R861–880 the counts were 7,276, 6,742 and 2,289. Boss arrival among Act 3 entrants barely moved from 92.43% to 92.66%. Wins among boss arrivals rose from 29.45% to 33.95%. Decks, health and boss mix may differ between these training windows, so the change cannot be attributed to combat decisions alone.</p>
+<p>In a separate R533 test, adding search only at the final boss moved greedy play from 88/500 to 92/500. This was inconclusive and is separate from the F5 training curve. <a href="../experiments/it12_boss_distill/paired_533.md">Paired test</a></p>
 <p>The derivation below starts with the original binary terminal reward before introducing GAE.</p><h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
       <h3>One observation, two outputs</h3>
       <p>The simulator lists the legal actions for the current decision. A card and its target form a combat candidate. Taking a particular relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.</p>
@@ -7142,7 +7155,7 @@ for t in reversed(range(T)):
         <li><strong>Calculate returns along the game timeline.</strong> Save each observation, action, old action probability, value estimate and environment reward. After a batch of runs ends, compute per-step returns and advantages. At a live step cap, estimate the remaining return from the final visible observation.</li>
         <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
       </ol>
-      <p>Both tracks use PPO. In the <strong>Handcrafted Reward</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
+      <p>Earlier versions of both approaches used PPO. The modular 7E combat policy scored fight outcomes, HP loss and damage. The 7F macro policy also rewarded act clears and upgrades. It-11 and It-12 instead distilled search choices into the macro policy. In end-to-end PPO, A–E used only the final outcome. F5 combines advantages from five milestones to update one shared policy. <a href="#en-s7f-intro">7F reward rules</a></p>
 
       <h2 id="en-transformer-advantage-gae">Study Note · Advantage and <span class="term rl" data-term="GAE">GAE</span> (Generalized Advantage Estimation)</h2>
       <h3>1. What is Advantage? ("How much better than expected was this move?")</h3>
@@ -7208,7 +7221,7 @@ for t in reversed(range(T)):
 <li><strong>D</strong> 从同一个局面续打四次。最初 1,312 组里有 1,270 组四次全败。</li>
 <li><strong>E</strong> 专门回到自己赢过的局面。续打更容易出现胜负差异，固定开发集仍只赢了 7/180 局。</li>
 </ul>
-<p>到了 F，我们重新随机初始化，把第一个训练目标缩短到赢下一场战斗。</p><details class="archive"><summary>展开原始实验记录与续局示例</summary><h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
+<p>到了 F，我们重新随机初始化，把第一个训练目标缩短到赢下一场战斗。 <a href="#f5-detail">看 F5 怎样利用一局中的多次成功</a></p><details class="archive"><summary>展开原始实验记录与续局示例</summary><h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
       <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
       <p>学生 0/8 通关，采样为每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。CUDA 恢复与连续运行的检查点逐张量一致。另一次教师回放在 <code>S6TR100</code> 通关，前 507 步奖励为 0，最后一步为 1。学生模型的 ONNX 导出与一致性验证待做。 <a href="../experiments/terminal_10m/summary.md">冒烟报告与复现命令</a></p>
 
@@ -7299,7 +7312,7 @@ for t in reversed(range(T)):
 <li><strong>D</strong> replayed four continuations from a shared start. All four lost in 1,270 of the first 1,312 groups.</li>
 <li><strong>E</strong> revisited states from the agent's own wins. This produced more varied continuations, yet the fixed panel yielded only 7 wins in 180 games.</li>
 </ul>
-<p>F reset the weights and made the first training goal attainable within a single fight.</p><details class="archive"><summary>Original experiments and replay notes</summary><h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
+<p>F reset the weights and made the first training goal attainable within a single fight. <a href="#en-f5-detail">See how F5 learns from multiple milestones</a></p><details class="archive"><summary>Original experiments and replay notes</summary><h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
       <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
       <p>The student won 0/8 at 213–258 decisions/s. Behavior cloning peaked at 916 MiB of allocated GPU memory. CUDA resume matched the uninterrupted checkpoint tensor for tensor. A separate teacher replay won on <code>S6TR100</code>, with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. <a href="../experiments/terminal_10m/summary.md">Smoke report and reproduction commands</a></p>
 
@@ -7388,7 +7401,7 @@ for t in reversed(range(T)):
       <section class="wiki-view" data-view="playerlog">
       <div class="lang-pane" data-lang="zh">
       <h2 id="pl-intro"><span class="ch-num">玩家日志</span>AI 成长日志：每个阶段它在牌桌上学会了什么</h2>
-      <p>这一页不讲任何 AI 技术，只讲牌桌上的事：每个阶段 AI 学会了什么打法、改掉了什么坏习惯、战绩变化多少。数字都来自同一批固定的盲测种子（铁甲战士，A0）。</p>
+      <p>这一页不讲任何 AI 技术，只讲牌桌上的事：每个阶段 AI 学会了什么打法、改掉了什么坏习惯、战绩变化多少。It-11 的三幕成绩来自铁甲战士 A0 盲测，后面的药水实验另用开发集。</p>
       <div class="callout" style="margin:0.8rem 0 1.2rem;"><strong>怎么读：</strong>「学会了」是新本事；「以前的坏习惯」是这一步之前它真实犯过的错；「战绩」是同样考卷上的前后对比。“配合多算几步”指出牌前在脑子里模拟几回合（迭代 2 引入）。</div>
       <div class="roadmap-grid">
         <div class="stage-card done">
@@ -7504,13 +7517,15 @@ for t in reversed(range(T)):
           <p><strong>战绩：</strong>100 局盲测<strong>不靠算牌通关 15 局</strong>（以前 3 局）；配合精英/Boss 多算几步 <strong>通关 28 局</strong>（以前 9 局），二幕 72%（历史最好）。</p>
         </div>
       </div>
-      <h2 id="pl-now"><span class="ch-num">玩家日志</span>现在的 AI 是什么牌风？</h2>
+      <h2 id="pl-swaps">It-12 · 药水替换与删牌偏好</h2>
+<p>药水栏满了，可以换掉一瓶。删牌时，模型却可能把三张打击当成三个备选，根本没试过删防御。另一次 6,000 局试验只改第一幕首次符合条件的删牌，改删防御后有 323 局转胜、275 局转败。不能据此认定每局都该先删防御。 <a href="#s7-next">查看对照实验</a></p>
+<h2 id="pl-now"><span class="ch-num">玩家日志</span>It-11 在盲测里怎么打？</h2>
       <ul><li><strong>擅长：</strong>不靠算牌就能通关 15/100，精英/Boss 多算几步时 28/100；59–72% 的局能打进三幕；一幕打法激进（多打精英换遗物），牌组保持在约 21 张，会删打击、为 Boss 留药。</li><li><strong>短板：</strong>三幕 Boss 仍占三分之一以上的死亡（输时 Boss 还剩约一半血）；对宏观选择的前瞻搜索每 100 局还能多赢约 6 局，快速策略还没学进去。</li><li><strong>整体：</strong>100 局盲测加搜索通关 28 局、二幕 72%，均创历史新高。</li></ul>
       </div>
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-pl-intro"><span class="ch-num">Player Log</span>What the AI Learned, Stage by Stage</h2>
-      <p>No AI details here, only what happens at the table: the play patterns the AI picked up at each step, the bad habits it dropped, and how its results moved. All numbers come from the same fixed blind seeds (Ironclad, A0).</p>
+      <p>No AI details here, only what happens at the table: the play patterns the AI picked up at each step, the bad habits it dropped, and how its results moved. It-11 uses the Ironclad A0 blind panel. The potion experiment uses a separate development panel.</p>
       <div class="callout" style="margin:0.8rem 0 1.2rem;"><strong>How to read it:</strong> "Learned" is the new skill; "Bad habit before" is a real mistake it made before that step; "Result" compares the same test before and after. "Thinking ahead" means simulating a few turns before playing a card (added in Iteration 2).</div>
       <div class="roadmap-grid">
         <div class="stage-card done">
@@ -7626,7 +7641,9 @@ for t in reversed(range(T)):
           <p><strong>Result:</strong> 100 blind runs: <strong>15 Victories without any lookahead</strong> (was 3); <strong>28 Victories with Elite/Boss lookahead</strong> (was 9), Act 2 72% (best so far).</p>
         </div>
       </div>
-      <h2 id="en-pl-now"><span class="ch-num">Player Log</span>How Does the AI Play Today?</h2>
+      <h2 id="en-pl-swaps">It-12 · Potion swaps and card removal</h2>
+<p>A full belt now allows a potion swap. At removal screens three copies of Strike can crowd Defend out of search. A separate 6,000-game test changed only the first eligible Act 1 removal to Defend. It flipped 323 losses to wins and 275 wins to losses. That does not justify always removing Defend first. <a href="#en-s7-next">See the controls</a></p>
+<h2 id="en-pl-now"><span class="ch-num">Player Log</span>How did It-11 play on the blind seeds?</h2>
       <ul><li><strong>Strengths:</strong> wins 15/100 blind runs on instinct alone and 28/100 with Elite/Boss lookahead; reaches Act 3 in 59–72% of runs; plays Act 1 aggressively (takes most Elites for relics), keeps decks around 21 cards, removes Strikes and saves potions for Bosses.</li><li><strong>Weaknesses:</strong> Act 3 Bosses still cause over a third of deaths (the Boss is left at about half HP), and lookahead over macro choices still finds about 6 more wins per 100 that the fast policy has not absorbed.</li><li><strong>Overall:</strong> best blind results so far: 28/100 Victories and 72% Act 2 with lookahead.</li></ul>
       </div>
       </section>
@@ -7929,6 +7946,7 @@ for t in reversed(range(T)):
       <hr class="ornament" />
 
       <h2 id="pb-perf"><span class="ch-num">RL Engineering Playbook · 06</span>性能优化记录：模拟吞吐为什么慢、怎么提速（It-11 工具链）</h2>
+      <p>比较更新耗时前，先记录每轮的产出。F5 每轮用 512 局更新共享策略。It-12 先搜索 3,000 局，再蒸馏出一版宏观策略。分别记录模拟次数、训练时间和独立复测结果。 <a href="#view-comparison">实测耗时</a></p>
       <p>
         梯度训练本身只要几分钟，真正慢的是<strong>模拟</strong>：eval、搜索数据生成和宏观搜索（It-11 搜索每局约 <code>35 s</code>，是纯策略的约 <code>70×</code>；一份搜索数据集跑了约 <code>3 小时</code>）。下面每一步优化都有<strong>逐位一致门禁</strong>：决策、Q 值、整局结局必须和旧路径完全相同。
       </p>
@@ -8074,6 +8092,7 @@ for t in reversed(range(T)):
       <hr class="ornament" />
 
       <h2 id="en-pb-perf"><span class="ch-num">RL Engineering Playbook · 06</span>Performance Log: Why Simulation Was Slow and How We Sped It Up (It-11 Tooling)</h2>
+      <p>Record what one update produces. F5 updates a shared policy on 512 games. It-12 searches 3,000 games before distilling one macro policy. Track simulation counts, elapsed training time and independent evaluation results separately. <a href="#view-comparison">Measured times</a></p>
       <p>
         Training updates take minutes; what is slow is <strong>simulation</strong>: evaluation, search-data generation and macro search (It-11 search costs about <code>35 s</code> per run, <code>~70×</code> a pure run; one search dataset took <code>~3 h</code>). Every step below is gated by <strong>bit-exact parity</strong>: same decisions, same Q values and same run outcomes as the old path.
       </p>
@@ -9853,7 +9872,8 @@ for t in reversed(range(T)):
         [en ? "en-s9-intro" : "s9-intro", en ? "It-09 · Search distillation & combat freeze" : "迭代 9 · 搜索蒸馏与战斗冻结"],
         [en ? "en-s10-intro" : "s10-intro", en ? "It-10 · Deck × relic combinations & oracle" : "迭代 10 · 卡牌×遗物组合与先知天花板"],
         [en ? "en-s11-intro" : "s11-intro", en ? "It-11 · Macro search & run-value distillation" : "迭代 11 · 宏观搜索与整局价值蒸馏"],
-        [en ? "en-s7-next" : "s7-next", en ? "Next · It-12 Act 3 decks & distillation gap" : "下一步 · 迭代 12 三幕牌组与蒸馏损耗"],
+        [en ? "en-s7-next" : "s7-next", en ? "It-12 · Potion swaps and card removal" : "迭代 12 · 药水替换与删牌偏好"],
+        [en ? "en-s13-intro" : "s13-intro", en ? "It-13 · Exploration controls" : "迭代 13 · 探索对照"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();

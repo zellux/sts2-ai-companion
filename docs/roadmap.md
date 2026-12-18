@@ -2,6 +2,12 @@
 
 Progress is gated by explicit verification milestones. The scopes and numbers below define the baseline engineering plan and are refined as game versions, hardware throughput, and ablations evolve.
 
+## Training progress · 17 December 2026
+
+- **Foundation** covers Stages 1–6, with Stage 3 live integration deferred. The engineering milestones below track delivery separately.
+- **Optimization** uses numbered iterations. The blind comparison ends at [It-11](tutorial-rl-from-scratch.html#en-s11-intro). [It-12](tutorial-rl-from-scratch.html#en-s7-next) evaluated potion swaps on 6,000 development seeds. [It-13](../experiments/it13_diag/plan.md) is collecting trajectories for a controlled search experiment.
+- **End-to-end training** starts F from random weights. The [snapshot](training.html) covers 622,848 games through F5 R880. The [shared-map comparison](tutorial-rl-from-scratch.html#view-comparison) covers frozen checkpoints through R800.
+
 ## Two Deliverables, One Shared Decision Protocol
 
 ```text
