@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ATLAS = "/target/f5_atlas/"
 EXP = "/experiments/terminal_10m/"
 BOSS = "/experiments/it12_boss_distill/"
+LIVE = "/target/terminal_10m_f5/index.html"
 WIKI = "/docs/tutorial-rl-from-scratch.html"
 REPORT = EXP + "f5_analysis.md"
 # Never expose arbitrary working tree files, even under target/ or experiments/.
@@ -28,6 +29,7 @@ ROUTES = {
     BOSS+"README.md": "Boss 搜索与蒸馏", BOSS+"paired_533.md": "搜索与贪心策略配对测试",
     EXP+"floor_curriculum.md": "F–F5 训练记录", EXP+"adaptive_curve.md": "实验 A–C",
     EXP+"branch_sampling.md": "实验 D", EXP+"success_replay.md": "实验 E",
+    LIVE: "F5 实时训练",
     WIKI: "训练 Wiki",
     **{"/docs/refs/" + f: f for f in ("index.html", "refs.css", "refs.js")},
     EXP+"it11_comparison.json": "F5 与迭代 11 配对评估",
@@ -60,6 +62,7 @@ def page(title, body):
 
 def home():
     links = [
+        (LIVE, "F5 实时训练看板", "训练进程直接更新，完整曲线，每 60 秒自动刷新"),
         (WIKI, "训练 Wiki · 端到端主线", "F5 训练曲线、分模块训练历史与学习笔记"),
         (WIKI+"#view-comparison", "什么时候超过手调版？", "同一批 600 个种子，分别比较楼层与通关率"),
         (EXP+"f5_player.html", "玩家攻略与 F5 · 实战对照", "删牌、选牌、第一处火堆和 Boss 状态，含同局分支结果"),
@@ -108,7 +111,13 @@ def content(route, mtime):
         data = path.read_bytes()
         mime = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
                 ".csv": "text/csv; charset=utf-8", ".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
-        if route in (WIKI, "/docs/refs/index.html"):
+        if route == LIVE:
+            # Use the trainer's atomically replaced dashboard without serving its state or logs.
+            page = data.decode()
+            page = re.sub(r'<div><a href="curve.json">.*?</div>',
+                          '<div><a href="/">报告首页</a> · <a href="/docs/training.html">历史快照</a></div>', page)
+            data = page.encode()
+        elif route in (WIKI, "/docs/refs/index.html"):
             # The optional private game export stays outside the LAN allowlist.
             data = re.sub(rb'<script src="(?:refs/)?local.js"></script>', b"", data)
         elif path.suffix == ".md":

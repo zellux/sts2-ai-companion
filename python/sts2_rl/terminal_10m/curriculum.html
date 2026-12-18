@@ -164,14 +164,14 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 <article>
   <div class="toolbar">
-    <h2 style="margin:0">7. 每轮完整记录</h2>
+    <h2 style="margin:0">7. 逐轮记录</h2>
     <div>
-      <button id="btn-all" class="active">显示全部</button>
+      <button id="btn-all" class="active">最近 20 轮</button>
       <button id="btn-shift">只看目标切换与首末轮</button>
     </div>
   </div>
   <div class="muted" style="font-size:13px;margin-bottom:8px">
-    按轮次<b>倒序排列</b>：最上方为最新一轮，最下方<b>第 1 轮</b>为未训练的随机初始化基线。浅蓝行表示目标切换，浅黄行为第 1 轮基线。
+    默认显示最近 20 轮。切换到首末轮可查看第 1 轮基线。浅蓝行表示目标切换，浅黄行为第 1 轮基线。
   </div>
   <section class="scroll">
     <table>
@@ -228,7 +228,7 @@ if (isF5) {
   panel.querySelector('thead tr').innerHTML = '<th>里程碑头</th><th>优势权重</th><th>有效监督步</th><th>BCE Loss</th><th>解释方差 EV</th><th>本轮达成率</th><th>近五轮均值</th>';
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 三幕通关率进度';
-  el('btn-shift').hidden = true;
+  el('btn-shift').textContent = '只看首末轮';
   for (const id of ['rates','floors']) {
     const p = el(id).closest('article');
     p.querySelector('h2').textContent = id === 'rates' ? '3. 三幕通关率与首战胜率' : '4. 楼层推进';
@@ -262,7 +262,7 @@ if (isF5) {
   el('mixed-panel').hidden = false;
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
-  el('btn-shift').hidden = true;
+  el('btn-shift').textContent = '只看首末轮';
   for (const id of ['rates','floors']) {
     const panel = el(id).closest('article');
     panel.querySelector('h2').textContent = id === 'rates' ? '3. 混合达成率与首战胜率' : '4. 楼层推进';
@@ -687,7 +687,7 @@ let onlyShifts = false;
 function renderTable() {
   const tbody = el('rows');
   tbody.innerHTML = '';
-  const rev = [...rows].reverse();
+  const rev = (onlyShifts ? [...rows] : rows.slice(-20)).reverse();
   for (let idx = 0; idx < rev.length; idx++) {
     const r = rev[idx];
     const prev = rows[r.round - 2];
