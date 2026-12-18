@@ -12,7 +12,7 @@ The modular training history covers Foundation Stages 1–6 (Stage 3 live testin
 
 ## Play on macOS
 
-[Spire Coach for Apple Silicon](mod/SpireCoach/README.md) supports the Steam v0.111.1 build. It starts in advice mode and offers optional automatic card play and turn ending for a single Ironclad A0 Act 1 battle. This Python/Tk client and .NET 9 game adapter are separate from the read-only Stage 3 Avalonia project.
+[Spire Coach for Apple Silicon](mod/SpireCoach/README.md) supports the Steam v0.111.1 build. It starts in advice mode. Choose automatic control for a single battle or one standard single-player Ironclad A0 run, including visible rewards and route decisions. This Python/Tk client and .NET 9 game adapter are separate from the read-only Stage 3 Avalonia project.
 
 ## Current Capabilities
 
