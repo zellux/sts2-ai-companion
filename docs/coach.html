@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尖塔教练 · 侧栏预览</title>
+<link rel="stylesheet" href="refs/refs.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f3f1e9;background:radial-gradient(ellipse at 30% 30%,#203637,transparent 55%),#0c1218;font:15px/1.65 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,330px) minmax(0,380px);gap:8vw;justify-content:center;align-items:center;min-height:100vh;padding:36px 16px}
+small,footer,p{color:#a6b8bd}small,footer{font-size:12px}strong{color:#77e1c7}
+h1,h2,p{margin:0}h1{font:600 36px/1.4 serif;margin:12px 0}
+header,.line,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button{font:inherit;color:inherit;background:transparent;border:1px solid #334348;border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#203e3e;border-color:#539f95;color:#91f1d4}
+nav{margin:26px 0 16px;justify-content:start;flex-wrap:wrap}
+aside{align-self:center;background:#141d25;border:1px solid #37464e;border-radius:18px;box-shadow:0 24px 72px #0006;padding:18px;font-size:14px}
+header{padding-bottom:14px;border-bottom:1px solid #304049}
+header b{flex:1;font-size:16px}header button{font-size:12px}
+.stats{margin:14px 0;color:#bccbd0;font-variant-numeric:tabular-nums}
+.hero{background:linear-gradient(125deg,#21423f,#182c31);border:1px solid #407166;border-radius:12px;padding:16px}
+h2{font-size:24px;margin:6px 0}
+.gold{color:#ffcf88}
+section{margin-top:16px}
+section p{margin:6px 0 15px;color:#d4dddf}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #2b3842}
+.row button{font-size:12px}
+footer{margin-top:16px}
+.empty{padding:64px 8px;text-align:center}
+@media(max-width:720px){main{grid-template-columns:minmax(0,380px);gap:16px;padding-top:16px}h1{font-size:24px}nav{margin:12px 0}.intro{display:none}}
+</style>
+<main>
+<div>
+<strong>STS2　 /　 离线原型</strong>
+<h1>下一步，怎么选？</h1>
+<p class="intro">切换模拟器快照，查看本机模型的建议。点击「对比」看另一种打法，或切到精简模式，只留下一步提示。</p>
+<nav aria-label="演示场景">
+<button aria-pressed="true">战斗出牌</button><button>药水选牌</button><button>断开连接</button>
+</nav>
+<small id="source"></small>
+</div>
+<aside>
+<header>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#77e1c7" stroke-width="1.7"><path d="M3 21 12 2l9 19-9-5zM12 10v6"/></svg>
+<b>尖塔教练</b><small>只读演示</small><button id="mode">精简</button>
+</header>
+<div id="panel" aria-live="polite"></div>
+<footer><span>Stage 2　·　ONNX / CPU</span><span>离线快照</span></footer>
+</aside>
+</main>
+<script src="refs/refs.js"></script>
+<script>
+// Zero-based cases in contracts/stage2_parity_120.json. Teaching text is illustrative.
+const scenes = [
+ {id:1,hp:59,energy:1,intent:'敌方攻击 4',verb:'打出',target:'手牌第 2 张 → 唯一敌人（36 生命）',
+  why:'只剩 1 点能量。打击预览 6 点伤害，比另一张攻击牌多 2 点，但无法击杀。打完直接结束回合，你还要承受 4 点伤害。',
+  choices:[
+   ['StrikeIronclad','打击',66.6,'6 点伤害'],
+   ['Thunderclap','闪电霹雳',30.9,'4 点伤害，施加 1 层易伤。少打 2 点，且手里没有还能接上的零费攻击。'],
+   ['DefendIronclad','防御',2.5,'获得 5 点格挡，足够挡下这次 4 点攻击。如果想保住生命，可以放弃这次输出。']]},
+ {id:113,hp:74,energy:0,intent:'敌方施加负面效果',verb:'选择',target:'能力药水 · 最多选 1 张',
+  why:'打出后获得 2 点力量，后续攻击都能受益。敌人本轮没有攻击意图，可以先为后续回合增加伤害。',
+  choices:[
+   ['Inflame','燃烧',53.4,'打出后 +2 力量'],
+   ['FeelNoPain','无惧疼痛',36.7,'每消耗一张牌获得 3 点格挡。先检查牌组能否频繁消耗卡牌，再决定是否换取防守收益。'],
+   [null,'结束选择',5.3,'当前还没选牌。现在结束就放弃这次获得能力牌的机会。']]}
+];
+let scene=0, compact=false, compare=0;
+const panel=document.querySelector('#panel'), mode=document.querySelector('#mode');
+const buttons=[...document.querySelectorAll('nav button')];
+function card([key,name]){
+ return key ? `<span data-sts="${key}">${name}</span>` : name;
+}
+function render(){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===scene)));
+ const s=scenes[scene];
+ document.querySelector('#source').textContent=s ? '快照 #'+s.id+' · 模型实测排序 · 人工编写教学示例' : '模拟断线 · 旧建议和战斗数值一起清空';
+ mode.hidden=!s;
+ mode.textContent=compact?'教学':'精简';
+ if(!s){
+  panel.innerHTML='<div class="empty"><b>等待游戏连接</b><p>连接已断开，建议已清空。<br>收到新的决策快照后恢复。</p></div>';
+  return;
+ }
+ const [first,...rest]=s.choices;
+ panel.innerHTML=`
+ <div class="line stats"><span>生命 ${s.hp}/80</span><span>格挡 0</span><span class="gold">能量 ${s.energy}/3</span></div>
+ <div class="hero">
+ <div class="line"><strong>第 1 回合 · 建议</strong><span class="gold">${s.intent}</span></div>
+ <h2>${s.verb} ${card(first)}</h2>
+ <div>${s.target}</div>
+ </div>
+ ${compact?'':`<section>
+ <b>这一步的取舍</b><p>${s.why}</p>
+ <div class="line"><small>模型偏好 · 前三项，非胜率</small><strong>首选 ${first[2]}%</strong></div>
+ ${rest.map((a,i)=>`<div class="row"><div>${card(a)}</div><span>${a[2]}%</span><button aria-label="对比${a[1]}" aria-pressed="${compare===i+1}">${compare===i+1?'收起':'对比'}</button></div>${compare===i+1?`<p>${a[3]}</p>`:''}`).join('')}
+ </section>`}`;
+ STSRefs.mount(panel);
+ panel.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  compare=compare===i+1?0:i+1;
+  render();
+  panel.querySelectorAll('button')[i].focus();
+ });
+}
+buttons.forEach((b,i)=>b.onclick=()=>{scene=i;compare=0;render()});
+mode.onclick=()=>{compact=!compact;render()};
+render();
+</script>
+</html>
