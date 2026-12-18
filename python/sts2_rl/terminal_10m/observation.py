@@ -10,6 +10,7 @@ import torch
 from ..stage2.encoder import Stage2Encoder
 from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
+from . import history as events
 from .env import legal_actions
 from .p0 import EXTRA, append_visible
 
@@ -24,7 +25,9 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self, *, p0: bool = False) -> None:
+    def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False) -> None:
+        self.history = history
+        self.raw_cards = raw_cards
         self.p0 = p0
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
         self.combat = Stage2Encoder(protocol)
@@ -45,6 +48,11 @@ class RunEncoder:
             "action": (self.combat.action_feat_dim + self.macro.action_feat_dim + 1,
                        ("card", "relic", "potion")),
         }
+
+        if history:
+            action = self.groups.pop("action")
+            self.groups["history"] = (events.WIDTH, ("card", "potion"))
+            self.groups["action"] = action
 
         self.base_action_dim = self.groups["action"][0]
         if p0:
@@ -76,6 +84,11 @@ class RunEncoder:
             self.combat.max_hand = max(self.combat.protocol.max_hand, len(combat["hand"]))
             self.combat.max_enemies = max(self.combat.protocol.max_enemies, len(combat["enemies"]))
             enc = self.combat.encode(combat, validate=False)
+            if self.raw_cards:
+                # Preserve F5 column positions for migration, remove card-effect hints.
+                enc["hand_feats"][:, 3:13] = 0
+                enc["action_feats"][:, 11] = 0
+                enc["action_feats"][:, 13:26] = 0
             obs["combat"] = Tokens(enc["global_feats"][None, :])
             obs["pile"] = Tokens(np.concatenate((enc["pile_counts"], np.eye(3, dtype=np.float32)), axis=1))
             features[:, :combat_width] = enc["action_feats"]
@@ -112,6 +125,8 @@ class RunEncoder:
         obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
         if self.p0:
             append_visible(obs, combat, actions)
+        if self.history:
+            obs["history"] = Tokens(*events.tokens(state))
         return obs
 
 

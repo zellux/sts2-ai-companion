@@ -47,6 +47,14 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     weights = dict(payload["model"])
     saved = weights["value_head.weight"].shape[0]
     current = model.value_head.out_features
+    if "history" in model.groups and "projections.history.weight" not in weights:
+        if payload["settings"]["arm"] != "F5" or saved != current:
+            raise ValueError("history warm start requires matching F5 heads")
+        # The new group precedes action, whose type must keep the final row.
+        fresh = model.state_dict()
+        types = weights["token_types"]
+        weights["token_types"] = torch.cat((types[:-1], fresh["token_types"][-2:-1].cpu(), types[-1:]))
+        weights.update({k: v for k, v in fresh.items() if k.startswith(("projections.history.", "effect_head."))})
     if saved == 1 and current > 1:
         # Warm-start F5 from a single-head checkpoint: load shared backbone + policy head strictly
         # and keep the freshly initialized multi-head critic untouched.

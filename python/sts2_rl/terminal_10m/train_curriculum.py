@@ -8,6 +8,7 @@ from datetime import datetime
 import fcntl
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 from statistics import median_low
@@ -177,6 +178,10 @@ def run(
     bf16: bool = False,
     keep_every: int = 0,
     p0: bool = False,
+    history: bool = False,
+    raw_cards: bool = False,
+    aux_coef: float = 0.0,
+    device_name: str = "cuda",
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
@@ -199,7 +204,17 @@ def run(
              if "seed_prefix" in cfg else TrainingSeeds())
     first, size = cfg["first_offset"], cfg["size"]
     split.at(first + rounds * size - 1)
-    device = torch.device("cuda")
+    if not math.isfinite(aux_coef) or aux_coef < 0 or (aux_coef and not history):
+        raise ValueError("aux-coef must be finite, nonnegative and requires --history")
+    if raw_cards and not history:
+        raise ValueError("--raw-cards requires --history")
+    if history:
+        if not multi_head or p0:
+            raise ValueError("--history requires --multi-head without --p0")
+        cfg.update(arm="F5-history", history=True, raw_cards=raw_cards, aux_coef=aux_coef)
+    device = torch.device(device_name)
+    if bf16 and device.type != "cuda":
+        raise ValueError("--bf16 requires CUDA")
     if bf16:
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
@@ -207,7 +222,7 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
-    encoder = RunEncoder(p0=p0)
+    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -243,7 +258,9 @@ def run(
 
     with ExitStack() as stack:
         pool = (
-            stack.enter_context(ParallelCurriculumPool(rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0))
+            stack.enter_context(ParallelCurriculumPool(
+                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, history=history, raw_cards=raw_cards,
+            ))
             if rollout_procs > 0 else None
         )
         engines = [] if pool is not None else [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
@@ -264,7 +281,8 @@ def run(
             )
             assigned = dict(zip(seeds, goals, strict=True))
             publish(f"第 {step} 轮自然对局中")
-            torch.cuda.reset_peak_memory_stats(device)
+            if device.type == "cuda":
+                torch.cuda.reset_peak_memory_stats(device)
             start = perf_counter()
             if pool is not None:
                 runs, progress = pool.collect(seeds, assigned, model, device, bf16=bf16)
@@ -304,7 +322,7 @@ def run(
                     vf_clip=cfg["vf_clip"],
                     target_kl=cfg["target_kl"],
                     bf16=bf16,
-                    critic_only=is_warmup,
+                    critic_only=is_warmup, aux_coef=aux_coef,
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
                 del data
@@ -379,6 +397,10 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--history", action="store_true", help="include 32 recent combat decisions")
+    parser.add_argument("--raw-cards", action="store_true", help="mask combat card preview features")
+    parser.add_argument("--aux-coef", type=float, default=0.0, help="optional effect prediction weight")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")
     parser.add_argument("--multi-head", action="store_true",
                         help="F5: 5-head BCE milestone critic with per-head GAE and full-game Victory training")
@@ -425,7 +447,8 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0)
+            keep_every=args.keep_every, p0=args.p0, history=args.history,
+            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device)
 
 
 if __name__ == "__main__":

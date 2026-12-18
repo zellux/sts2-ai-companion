@@ -5,6 +5,7 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
+from .history import EFFECTS
 from .observation import RunEncoder, TokenBatch
 
 
@@ -45,7 +46,10 @@ class RunTransformer(nn.Module):
         self.policy_head = nn.Linear(width, 1)
         self.value_head = nn.Linear(width, num_value_heads)
 
-    def forward(self, batch: dict[str, TokenBatch]) -> tuple[Categorical, torch.Tensor]:
+        if encoder.history:
+            self.effect_head = nn.Linear(width, EFFECTS)
+
+    def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
         tokens = []
         masks = []
         for i, (name, (_, vocab)) in enumerate(self.groups.items()):
@@ -65,6 +69,9 @@ class RunTransformer(nn.Module):
         logits = self.policy_head(candidates).squeeze(-1).float()
         policy = Categorical(logits=logits.masked_fill(~action_mask, -torch.inf))
         values = self.value_head(sequence[:, 0]).float()
+        if chosen is not None:
+            selected = candidates[torch.arange(len(chosen), device=chosen.device), chosen]
+            return policy, values, self.effect_head(selected).float()
         if self.value_logits:
             return policy, values
         if values.shape[1] == 1:
