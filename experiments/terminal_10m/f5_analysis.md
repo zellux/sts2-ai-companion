@@ -2,6 +2,8 @@
 
 Research notes for the Ironclad A0 report, 17 December 2026. The floor study ends at round 515. The follow-up covers training through round 522. The [aggregate data](f5_analysis.json) preserve the floor histograms, training windows, checkpoint hashes and paired development outcomes.
 
+See the [fresh-map evaluation gap analysis](#does-the-evaluation-gap-imply-overfitting) for greedy versus sampled play at rounds 680 and 750.
+
 See the [round 750 review](#round-750-review) for the completed run, paired greedy evaluation and campfire loop diagnosis.
 
 See the [human player advice audit](f5_player.md) for paired interventions and Boss input coverage.
@@ -501,3 +503,27 @@ We repeated the round 700 review protocol for tier 750, keeping the old input sc
 All three paired victory intervals include zero. Tier 750 reached Act 2 on 25 fewer maps than 697 (−4.88 points, paired 95% interval −7.23 to −2.73). A CPU greedy replay confirmed repeated Smith then Cancel Selection on S6DEV8, F5CHECK114 and F5CHECK142 on floor 16 and F5CHECK332 on floor 29. All four hit the 2,500-step limit in the GPU evaluation and count as non-wins. Even crediting four hypothetical victories leaves 121/512, below both 697 and 680. This upper bound does not estimate how a corrected policy would perform.
 
 **Recommendation.** Continue the unchanged F5 control for another 100 rounds at 5e-6, with a check at 800 and a decision at 850. Keep 680 as an evaluation reference. Assess greedy Act 1 survival, timeouts and whole-run victories alongside sampled results. Use a fresh paired map panel before promoting a checkpoint. Keep any P0 comparison separate so changes in observed state do not confound the continuation. No training was started by this review.
+
+## Does the evaluation gap imply overfitting?
+
+The training log averages a changing, stochastic policy. A greedy checkpoint evaluation holds the policy fixed and always takes the largest action score. The comparison of 611–680 against 681–750 measures a change between two 35,840-game windows. A comparison of checkpoints 680 and 750 measures just the endpoints. The signs can differ even on one map distribution.
+
+The first 750 rounds use disjoint contiguous S6TRB seed labels from 85504 through 469503. Each batch is scored before using it for the update. The score listed at training round 750 therefore comes from checkpoint 749. Checkpoint 680 won 108/512 in the next training batch (681) and checkpoint 750 won 103/512 in batch 751. These were different maps. A decline of five wins is too small to establish a trend. This online measurement makes simple memorization of past seed labels a weak explanation. It does not rule out specialization to the simulator, its map distribution or sampled action selection.
+
+### Fresh matched-map check
+
+We reused neither the earlier evaluation seeds nor the training labels. Both original F5 checkpoints played F5GENERAL0 through F5GENERAL511, without search or P0. Each played once greedily and once with policy sampling. All four conditions used float32, the same 2,500-step cap, five parallel workers with 24 engines each, and two groups of 256. The sampling RNG was reset to 750680 for each checkpoint. Divergent batches can consume randomness differently. Pairing is by map only. Unlike this check, the training process uses BF16. Each percentage-point contrast subtracts 680 from 750. Intervals use 10,000 paired map resamples and NumPy default_rng(42).
+
+| Panel and action rule | Round 680 | Round 750 | Net change (pp) | 95% interval (pp) | Gained / lost wins |
+|---|---:|---:|---:|---:|---:|
+| Earlier 512, greedy | 133 (25.98%) | 117 (22.85%) | −3.13 | [−7.23, +0.98] | 50 / 66 |
+| Fresh 512, greedy | 137 (26.76%) | 115 (22.46%) | −4.30 | [−8.59, −0.19] | 49 / 71 |
+| Fresh 512, sampled | 104 (20.31%) | 115 (22.46%) | +2.15 | [−1.96, +6.45] | 67 / 56 |
+
+On fresh greedy maps the two policies each passed Act 1 in 471 games. They reached the final Boss 346 versus 341 times and won 39.60% versus 33.72% of those fights. On the 275 maps where both reached it, victory counts were 113 versus 102. Entry decks and health can still differ. Two additional tier 750 games, F5GENERAL1 and F5GENERAL320, timed out with over 1,200 rest-site decisions each.
+
+Across both greedy panels, tier 680 won 270/1,024 and tier 750 won 232/1,024. The paired difference was −3.71 points (bootstrap interval −6.64 to −0.78). The symmetric split attributes −0.67 points to fewer arrivals and −3.04 points to lower conversion. This is descriptive. The earlier panel helped select the comparison and must not be presented as a new confirmatory test. On fresh maps alone the two-sided exact discordant-pair test gives p = 0.055. The fresh result is near the conventional boundary and inference depends on the method. Even if all six timeouts became wins, they could recover at most six of the 38 missing victories.
+
+Under sampling on fresh maps, Act 1 passes were 457 versus 460, final arrivals 308 versus 310 and conditional victory 33.77% versus 37.10%. No sampled game timed out. Greedy minus sampled victory shrank from +6.45 points at 680 to zero at 750. The paired difference of those gaps was −6.45 points (95% bootstrap interval −12.50 to −0.39, resampling the four outcomes together per map). Each sampled arm has only one draw per map. The point estimates are consistent with a change in how well the top action represents the trained stochastic policy. They do not establish a particular cause, and the matching 115-win totals at 750 do not imply identical decisions.
+
+The clearest signal is a regression in greedy play relative to tier 680. The stochastic-policy comparison remains inconclusive. Neither comparison identifies a training versus held-out generalization gap. A seed-memorization test would require comparing previously trained and unseen maps with the same frozen policy, action rule and matched map mix. For checkpoint selection, track both action rules on identical maps and use additional sampled draws. Retain 680 as a greedy reference and separately track repeated campfire actions. No training settings changed in this audit.
