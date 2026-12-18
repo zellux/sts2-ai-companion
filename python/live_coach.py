@@ -193,6 +193,8 @@ class AutoCombat:
         self.session = None
         self.battle = None
         self.sent = None
+        self.sent_stamp = 0
+        self.sent_index = None
         self.ended_round = None
         self.ready_at = 0.0
 
@@ -226,8 +228,17 @@ class AutoCombat:
     def step(self, sock, state, index, stamp):
         token = state.get("token")
         if (not self.matches(state) or state["status"] not in ("play", "run")
-                or not token or token == self.sent or index is None or time.monotonic() < self.ready_at
+                or not token or index is None or time.monotonic() < self.ready_at
                 or not 0 <= time.time() * 1000 - stamp < 200):
+            return
+        # The bridge consumes a token before running its callback. A fresh
+        # observation still advertising that token is proof it was not consumed.
+        if token == self.sent:
+            if index == self.sent_index and stamp - self.sent_stamp >= 1000:
+                payload = json.dumps(dict(token=token, index=index, time=stamp)).encode()
+                sock.sendto(payload, state["peer"])
+                self.sent_stamp = stamp
+                print("retried unconsumed token", index, flush=True)
             return
         # Never repeat an end command on the old hand or an empty draw transition.
         if (state["status"] == "play" and self.ended_round is not None
@@ -240,6 +251,8 @@ class AutoCombat:
         payload = json.dumps(dict(token=token, index=index, time=stamp)).encode()
         sock.sendto(payload, state["peer"])
         self.sent = token
+        self.sent_stamp = stamp
+        self.sent_index = index
         if state["actions"][index]["type"] == "end":
             self.ended_round = (state.get("battle"), state["round"])
         print("sent", index, state["actions"][index], flush=True)

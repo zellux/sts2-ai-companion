@@ -63,6 +63,24 @@ class LiveCoachTest(unittest.TestCase):
             auto.observe(dict(s, **change))
             self.assertIsNone(auto.battle)
 
+    def test_retransmit_only_unconsumed_token_on_fresh_frame(self):
+        auto, sock = AutoCombat(), Mock()
+        state = dict(status="play", token="t", battle="b", peer=("127.0.0.1", 42000),
+                     actions=[{"type": "end"}], round=1, hand=[{}])
+        auto.arm(state)
+        auto.ready_at = 0
+        now = int(time.time()*1000)
+        self.assertTrue(auto.step(sock, state, 0, now))
+        auto.sent_stamp = now - 1500
+        auto.step(sock, state, 0, now-400)
+        auto.step(sock, dict(state, token=None), 0, now)
+        auto.step(sock, dict(state, token="other"), 0, now)
+        auto.step(sock, state, 1, now)
+        self.assertEqual(sock.sendto.call_count, 1)
+        self.assertIsNone(auto.step(sock, state, 0, now))
+        auto.step(sock, state, 0, now)
+        self.assertEqual(sock.sendto.call_count, 2)
+
     def test_stability_before_inference(self):
         gate = StableDecision()
         card = dict(status="play", battle="b", session="run", token="1", hand=["Strike"])
