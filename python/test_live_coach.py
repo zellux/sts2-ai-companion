@@ -6,7 +6,9 @@ import time
 import unittest
 from unittest.mock import Mock
 
-from live_coach import EN, ZH, ROOT, AutoCombat, Policy, describe, load_ui, receive, save_ui, stale_state
+from live_coach import (
+    EN, ZH, ROOT, AutoCombat, Policy, StableDecision, describe, load_ui, receive, save_ui, stale_state,
+)
 
 
 class LiveCoachTest(unittest.TestCase):
@@ -52,6 +54,23 @@ class LiveCoachTest(unittest.TestCase):
             auto.arm(s)
             auto.observe(dict(s, **change))
             self.assertIsNone(auto.battle)
+
+    def test_stability_before_inference(self):
+        gate = StableDecision()
+        card = dict(status="play", battle="b", session="run", token="1", hand=["Strike"])
+        more = dict(card, token="2", hand=["Strike", "Defend"])
+        self.assertEqual(gate.update(card, 100)["status"], "busy")
+        self.assertIsNone(gate.update(None, 100))
+        self.assertEqual(gate.update(more, 180)["status"], "busy")
+        self.assertEqual(gate.update(more, 260), more)
+        self.assertEqual(gate.update(more, 900)["status"], "busy")
+        self.assertEqual(gate.update({"status": "offline"}, 900)["status"], "offline")
+        self.assertEqual(gate.update(more, 980)["status"], "busy")
+        rewards = dict(status="run", token="3", session="run", actions=[{"type": "skip"}])
+        self.assertNotIn("actions", gate.update(rewards, 1060))
+        gold = dict(rewards, token="4", actions=[{"type": "reward"}])
+        self.assertNotIn("actions", gate.update(gold, 1140))
+        self.assertEqual(gate.update(gold, 1220), gold)
 
     def test_full_run(self):
         s = dict(status="run", token="a", session="one", battle=None, peer=("127.0.0.1", 41000),

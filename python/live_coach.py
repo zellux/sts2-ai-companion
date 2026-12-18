@@ -147,6 +147,24 @@ def receive(sock, last_time):
     return latest, last_time
 
 
+class StableDecision:
+    """Require two successive matching game observations before ranking a choice."""
+    def __init__(self):
+        self.pending = None
+        self.last_stamp = 0
+
+    def update(self, frame, stamp):
+        if frame is None:
+            return None
+        actionable = frame.get("status") in ("run", "play")
+        matched = self.pending == frame and 0 < stamp - self.last_stamp < 500
+        self.pending = frame if actionable else None
+        self.last_stamp = stamp
+        if actionable and not matched:
+            return {"status": "busy", "session": frame.get("session"), "battle": frame.get("battle")}
+        return frame
+
+
 def stale_state(current, elapsed_ms):
     # Rendering and resource loads can pause Godot frames. Immediately remove
     # actionable data, keeping only identity for a brief same-run reconnect.
@@ -186,7 +204,10 @@ class AutoCombat:
     def observe(self, state):
         if not self.matches(state) or state["status"] not in ("play", "run", "busy"):
             self.stop()
-        self.ready_at = max(self.ready_at, time.monotonic() + 0.6)
+        # The skip button can appear before the reward rows fade in.
+        only_skip = (state.get("screen") == "NRewardsScreen" and state.get("actions")
+                     and all(a["type"] == "skip" for a in state["actions"]))
+        self.ready_at = max(self.ready_at, time.monotonic() + (1.4 if only_skip else 0.6))
 
     def step(self, sock, state, index, stamp):
         token = state.get("token")
@@ -220,6 +241,7 @@ def main():
     sock.setblocking(False)
     policy = Policy()
     run_policy = RunPolicy()
+    stable = StableDecision()
     root = tk.Tk()
     icon = tk.PhotoImage(file=str(ROOT / "desktop/coach.png"))
     root.iconphoto(True, icon)
@@ -312,6 +334,7 @@ def main():
         elapsed = time.time() * 1000 - stamp
         if elapsed >= 500:
             state = stale_state(current, elapsed)
+        state = stable.update(state, stamp)
         if state is not None and state != current:
             current = state
             auto.observe(current)
