@@ -101,6 +101,33 @@ def render_report(route, source):
     return page(ROUTES[route], f'<details><summary>章节目录</summary>{md.toc}</details><article lang="en">{soup}</article>')
 
 
+def compact_live_page(page):
+    """Keep exact per-round inputs for trends, but omit unused training diagnostics."""
+    prefix, marker, rest = page.partition("const data = ")
+    encoded, end, suffix = rest.partition(";\n")
+    if not marker or not end or "if (data.fields" not in suffix:
+        return page
+    chart = json.loads(encoded)
+    rows = chart.get("training", [])
+    if chart["config"]["arm"] != "F5" or not rows:
+        return page
+
+    # All rounds feed the plots. Only the first and last 20 can appear in the table.
+    fields = ("round size target hits first_wins boss_arrivals boss_passes wins "
+              "median_reached median_cleared mean_cleared entropy explained_variance "
+              "policy_kl early_stop optimizer_steps planned_steps").split()
+    details = "games truncations optimized_transitions transitions actor_loss value_loss".split()
+    heads = "head_explained_variance head_weights head_valid_steps head_value_loss".split()
+    chart["training"] = [
+        [row.get(k) for k in fields + (details if i == 0 or i >= len(rows) - 20 else [])]
+        for i, row in enumerate(rows)
+    ]
+    chart["fields"] = fields + details
+    chart["heads"] = {k: rows[-1].get(k) for k in heads}
+    packed = json.dumps(chart, separators=(",", ":")).replace("<", r"\u003c")
+    return prefix + marker + packed + end + suffix
+
+
 @lru_cache(maxsize=48)
 def content(route, mtime):
     if route == "/":
@@ -113,7 +140,7 @@ def content(route, mtime):
                 ".csv": "text/csv; charset=utf-8", ".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
         if route == LIVE:
             # Use the trainer's atomically replaced dashboard without serving its state or logs.
-            page = data.decode()
+            page = compact_live_page(data.decode())
             page = re.sub(r'<div><a href="curve.json">.*?</div>',
                           '<div><a href="/">报告首页</a> · <a href="/docs/training.html">历史快照</a></div>', page)
             data = page.encode()

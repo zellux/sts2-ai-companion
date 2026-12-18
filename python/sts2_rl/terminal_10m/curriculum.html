@@ -199,6 +199,12 @@ const mixed = cfg.arm === 'F4';
 const isF5 = cfg.arm === 'F5';
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
+if (data.fields && rows.length) {
+  rows.forEach((values, i) => {
+    rows[i] = Object.fromEntries(values.map((v, j) => [data.fields[j], v]));
+  });
+  Object.assign(rows.at(-1), data.heads);
+}
 const el = id => document.getElementById(id);
 const label = t => t === -500 ? '5头全里程碑' : t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关(击败三幕Boss)' : '通过第 ' + t + ' 层';
 const shortLabel = t => t === -500 ? '5头F5' : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
@@ -332,7 +338,9 @@ if (last && first && curStage) {
   const totWin = rows.reduce((s, r) => s + r.wins, 0);
 
   el('promote-legend').textContent = rule.text;
-  el('stage-desc').innerHTML = mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
+  el('stage-desc').innerHTML = isF5
+    ? '全程图每 10 轮取一个点，首轮和最近 30 轮保留原值。累计、移动平均与趋势线均按完整逐轮数据计算。'
+    : mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
     ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
     : '只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。';
 
@@ -397,6 +405,8 @@ function makePlot(containerId, plotRows, opts) {
   const minY = opts.minY ?? 0, maxY = opts.maxY ?? 100;
   const spanY = Math.max(1e-9, maxY - minY);
   const xAt = i => padL + (plotRows.length === 1 ? iw / 2 : i * iw / (plotRows.length - 1));
+  // Sample only at draw time so x positions and statistics remain in real rounds.
+  const showPoint = i => !isF5 || i === 0 || i >= plotRows.length - 30 || plotRows[i].round % 10 === 0;
   const yAt = v => padT + ih - ((v - minY) / spanY) * ih;
 
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
@@ -448,6 +458,7 @@ function makePlot(containerId, plotRows, opts) {
       seg = [];
     };
     vals.forEach((v, i) => {
+      if (!showPoint(i)) return;
       if (v === null || Number.isNaN(v)) { flush(); return; }
       if (s.breakOnTarget && i > 0 && plotRows[i].target !== plotRows[i - 1].target) flush();
       if (s.step && seg.length) {
@@ -459,7 +470,7 @@ function makePlot(containerId, plotRows, opts) {
     flush();
     if (s.dots !== false) {
       vals.forEach((v, i) => {
-        if (v === null || Number.isNaN(v)) return;
+        if (!showPoint(i) || v === null || Number.isNaN(v)) return;
         const r = plotRows[i];
         const col = (s.dotColor && s.dotColor(r, i)) || s.color;
         const rad = (s.dotRadius && s.dotRadius(r, i)) || (s.r || 3);
