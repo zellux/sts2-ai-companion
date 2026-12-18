@@ -104,7 +104,7 @@ def _episode_steps(
         choice = yield state, observation
         result = env.step(choice.action)
         if encoder.history:
-            effects = history.advance(state, choice.action, result.state, observation["action"])
+            effects = encoder.advance(state, choice.action, result.state, observation)
             choice = replace(choice, outcome=effects)
         phase = state["phase"]
         phases[phase] += 1
@@ -492,7 +492,7 @@ class MultiHeadTrainingBatch:
 
             keep_idx = np.flatnonzero(keep)
             obs_all.extend(ep.observations[i] for i in keep_idx.tolist())
-            if "history" in obs_all[0]:
+            if "history" in obs_all[0] and "turn_combat" not in obs_all[0]:
                 outcomes.extend(ep.choices[i].outcome or (np.nan,) * history.EFFECTS for i in keep_idx)
             act_chunks.append(np.asarray([ep.choices[i].action for i in keep_idx.tolist()], dtype=np.int64))
             lp_chunks.append(np.asarray([ep.choices[i].log_prob for i in keep_idx.tolist()], dtype=np.float32))

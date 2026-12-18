@@ -25,7 +25,13 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False) -> None:
+    def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False,
+                 f6: bool = False) -> None:
+        self.f6 = f6
+        if f6:
+            if p0:
+                raise ValueError("F6 cannot use P0")
+            history = raw_cards = True
         self.history = history
         self.raw_cards = raw_cards
         self.p0 = p0
@@ -51,7 +57,11 @@ class RunEncoder:
 
         if history:
             action = self.groups.pop("action")
-            self.groups["history"] = (events.WIDTH, ("card", "potion"))
+            self.groups["history"] = (events.WIDTH + (events.TIME if f6 else 0), ("card", "potion"))
+            if f6:
+                for name in events.SNAPSHOTS:
+                    width, vocab = self.groups[name]
+                    self.groups["turn_" + name] = (width + events.TIME + 1, vocab)
             self.groups["action"] = action
 
         self.base_action_dim = self.groups["action"][0]
@@ -59,6 +69,9 @@ class RunEncoder:
             for key, count in EXTRA.items():
                 width, vocab = self.groups[key]
                 self.groups[key] = (width + count, vocab)
+
+    def advance(self, before, index, after, obs):
+        return events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
 
     def encode(self, state: dict[str, Any]) -> Observation:
         actions = legal_actions(state)
@@ -126,7 +139,13 @@ class RunEncoder:
         if self.p0:
             append_visible(obs, combat, actions)
         if self.history:
-            obs["history"] = Tokens(*events.tokens(state))
+            obs["history"] = Tokens(*events.tokens(state, f6=self.f6))
+        if self.f6:
+            saved = events.frames(state, obs)
+            now = combat["round"] if is_combat else 0
+            for name in events.SNAPSHOTS:
+                key = "turn_" + name
+                obs[key] = Tokens(*events.snapshot_tokens(saved, now, name, *self.groups[key]))
         return obs
 
 

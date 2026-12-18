@@ -15,7 +15,6 @@ import torch
 
 from combat import Combat
 from .curriculum import CurriculumEnv, Progress
-from .history import advance
 from .env import legal_actions
 from .learning import Choice, Episode
 from .model import RunTransformer
@@ -38,10 +37,11 @@ def _recv_state(engine: Combat) -> dict[str, Any]:
 
 
 def _worker_main(conn, num_engines: int, max_steps: int,
-                 p0: bool = False, history: bool = False, raw_cards: bool = False) -> None:
+                 p0: bool = False, history: bool = False, raw_cards: bool = False,
+                 f6: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards)
+    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -112,7 +112,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                         phases[phase] += 1
                         if phase == "combat" and tr.state["phase"] != "combat":
                             combat_exits += 1
-                        effects = advance(before, int(action), tr.state, obs["action"]) if history else None
+                        effects = encoder.advance(before, int(action), tr.state, obs) if encoder.history else None
                         step_rewards.append((tr.reward, effects))
                         if not tr.done:
                             obs = encoder.encode(tr.state)
@@ -169,7 +169,9 @@ class ParallelCurriculumPool:
     """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
-                 p0: bool = False, history: bool = False, raw_cards: bool = False) -> None:
+                 p0: bool = False, history: bool = False, raw_cards: bool = False,
+                 f6: bool = False) -> None:
+        self.f6 = f6
         self.p0 = p0
         self.history = history
         self.raw_cards = raw_cards
@@ -186,7 +188,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()

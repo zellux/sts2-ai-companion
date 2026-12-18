@@ -46,7 +46,7 @@ class RunTransformer(nn.Module):
         self.policy_head = nn.Linear(width, 1)
         self.value_head = nn.Linear(width, num_value_heads)
 
-        if encoder.history:
+        if encoder.history and not encoder.f6:
             self.effect_head = nn.Linear(width, EFFECTS)
 
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):

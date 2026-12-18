@@ -8,9 +8,43 @@ WINDOW = 32
 # round boundary, player HP delta, HP loss hits, then the five observed effects.
 WIDTH = 21
 EFFECTS = 5
+# Absolute round, rounds ago, current round, previous round.
+TIME = 4
+SNAPSHOTS = ("combat", "enemy", "hand")
 
 
-def advance(before, index, after, action_tokens):
+def time_features(turn, now):
+    return (turn / 10, (now - turn) / 10, turn == now, turn == now - 1)
+
+
+def frames(state, obs):
+    """First decision of each round, plus the last visible state before enemy resolution."""
+    saved = state.get("_frames", ())
+    if state["phase"] != "combat":
+        return ()
+    turn = state["combat"]["round"]
+    if not saved or saved[-1][0] != turn:
+        saved = (*saved, (turn, False, {name: obs[name] for name in SNAPSHOTS}))
+    return saved
+
+
+def snapshot_tokens(saved, now, name, width, vocab):
+    parts = [(turn, end, groups[name]) for turn, end, groups in saved if name in groups]
+    n = sum(len(group.features) for _, _, group in parts)
+    features = np.empty((n, width), np.float32)
+    ids = tuple(np.empty(n, np.int64) for _ in vocab)
+    offset = 0
+    for turn, end, group in parts:
+        span = slice(offset, offset + len(group.features))
+        features[span, :TIME + 1] = (*time_features(turn, now), end)
+        features[span, TIME + 1:] = group.features
+        for dest, src in zip(ids, group.ids, strict=True):
+            dest[span] = src
+        offset = span.stop
+    return features, ids
+
+
+def advance(before, index, after, action_tokens, *, turn_obs=None):
     """Record a resolved transition only on its successor. Return training targets separately."""
     if before["phase"] != "combat" or after["phase"] != "combat":
         return None
@@ -30,24 +64,39 @@ def advance(before, index, after, action_tokens):
              (*row[:5], row[10], row[-1], boundary,
               (b["player"]["hp"] - a["player"]["hp"]) / 20,
               (b["hp_loss_hits_this_combat"] - a["hp_loss_hits_this_combat"]) / 5, *effects))
+    if turn_obs is not None:
+        # Reuse already masked visible tokens. Never attach the successor to the source.
+        event = (*event, a["round"])
+        saved = frames(before, turn_obs)
+        if boundary:
+            saved = (*saved, (a["round"], True, {k: turn_obs[k] for k in ("combat", "enemy")}))
     after["_events"] = (*before.get("_events", ()), event)[-WINDOW:]
+    if turn_obs is not None:
+        first_turn = after["_events"][0][3]
+        after["_frames"] = tuple(frame for frame in saved if frame[0] >= first_turn)
+        return None  # F6 uses PPO alone.
     if boundary or any(new is None for _, new in pairs) or b["decision"] is not None or a["decision"] is not None:
         return None
     return effects
 
 
-def tokens(state):
+def tokens(state, *, f6=False):
     combat = state.get("combat")
     events = state.get("_events", ())
     n = len(events) + 1 if combat else 0
-    rows = np.zeros((n, WIDTH), np.float32)
+    rows = np.zeros((n, WIDTH + (TIME if f6 else 0)), np.float32)
     cards = np.zeros(n, np.int64)
     potions = np.zeros(n, np.int64)
     if combat:
         rows[0, :6] = (1, 0, combat["lost_hp_this_turn"], combat["hp_loss_hits_this_combat"] / 10,
                        combat["plays_this_turn"] / 10, combat["cards_drawn_this_combat"] / 50)
-        for i, (card, potion, features) in enumerate(events, 1):
+        if f6:
+            rows[0, WIDTH:] = time_features(combat["round"], combat["round"])
+        for i, event in enumerate(events, 1):
+            card, potion, features = event[:3]
+            if f6:
+                rows[i, WIDTH:] = time_features(event[3], combat["round"])
             cards[i], potions[i] = card, potion
             rows[i, 1] = (n - i) / WINDOW
-            rows[i, 6:] = features
+            rows[i, 6:WIDTH] = features
     return rows, (cards, potions)
