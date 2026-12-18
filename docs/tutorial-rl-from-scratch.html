@@ -2345,7 +2345,7 @@
               <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
               <h3>持续优化 · 迭代 1–13</h3>
             </div>
-            <span class="stage-pill next">It-13 采集中</span>
+            <span class="stage-pill done">It-13 已评估</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             基础能力覆盖 Stage 1–6，Stage 3 实机助手暂缓。持续优化从 It-01 开始，原 Stage 7A–7G 对应 It-01–07。100 局三幕盲测记录到 It-11。此后先用配对开发集区分新动作和重新训练各自带来的变化。
@@ -2487,9 +2487,9 @@
               <p><strong>怎么改：</strong>用 3 万局模拟学整局价值函数 V（AUC 0.74，原 PPO critic 只有 0.47）；在宏观决策点把前 3 个选项放进 12 个“重新发牌”的未来里各打 4 层、用 V 打分（看不到真实未来），只在明显更好时改选；再把搜索的选择蒸馏回宏观网络，循环 5 轮（每轮 3,000 局）。</p>
               <p><strong>结果：</strong>新种子上纯策略通关 5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%，第 6 轮到顶。它学会了在一幕多打精英换遗物（禁止一幕打精英会少赢 3.9 个点）。剩下的墙：三幕 Boss 仍占 37% 的死亡，搜索还能多赢约 6 个点但学生学不进去。</p>
             </div>
-            <div class="subarea-card"><h4>It-12 → It-13</h4><p>It-12 开放药水替换后，固定模型权重，在 6,000 局中净增 54 胜。It-13 正在检查搜索是否给了不同删牌选择公平的比较机会。</p></div>
+            <div class="subarea-card"><h4>It-12 → It-13</h4><p>It-12 开放药水替换后，固定模型权重，在 6,000 局中净增 54 胜。It-13 增加了删牌比较，未观察到胜率提升。</p></div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">查看历次盲测、It-12 复测与 It-13 设计 →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">查看历次盲测、It-12 复测与 It-13 结果 →</div>
         </div>
 
         <div class="journey-card lab">
@@ -2728,7 +2728,7 @@
               <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
               <h3>Optimization · Iterations 1–13</h3>
             </div>
-            <span class="stage-pill next">It-13 collecting data</span>
+            <span class="stage-pill done">It-13 evaluated</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Foundation covers Stages 1–6, with Stage 3 deferred. Optimization starts at It-01. Former Stages 7A–7G correspond to It-01–07. The 100-run blind series ends at It-11. Later experiments use paired development maps to separate the effects of new actions and retraining.
@@ -2870,9 +2870,9 @@
               <p><strong>Result:</strong> pure Victories on fresh runs 5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%, plateau at round 6. It learned to take more Act 1 Elites for relics (banning them costs 3.9 points). Remaining wall: Act 3 Bosses are 37% of deaths, and search still finds ~6 more Victories the student does not absorb.</p>
             </div>
           </div>
-            <div class="subarea-card"><h4>It-12 → It-13</h4><p>With weights fixed, enabling potion swaps added 54 net wins in 6,000 It-12 games. It-13 tests whether search gives alternative removals a fair comparison.</p></div>
+            <div class="subarea-card"><h4>It-12 → It-13</h4><p>With weights fixed, enabling potion swaps added 54 net wins in 6,000 It-12 games. It-13 broadened removal comparisons without a demonstrated gain in win rate.</p></div>
           </div>
-          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">View blind tests, the It-12 evaluation and the It-13 design →</div>
+          <div class="stage-cta" style="color:var(--accent); margin-top:12px;">View blind tests, the It-12 evaluation and the It-13 results →</div>
         </div>
 
         <div class="journey-card lab">
@@ -6388,7 +6388,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p><strong>ONNX 一致性</strong>　候选包在 80 个快照上与 PyTorch 首选动作全部一致，概率最大绝对误差 9.24 × 10⁻⁷，CPU P95 为 0.141 毫秒。</p>
 <p><a href="../experiments/it12_macro/r1/report.json">训练</a> · <a href="../experiments/it12_macro/r1/dev6000.json">配对结果</a> · <a href="../experiments/it12_diag/removal_bias.md">删牌诊断</a> · <a href="../experiments/it12_macro/r1/pkg/manifest.json">模型清单</a></p>
 <h2 id="s13-intro">It-13 · 固定轨迹下的探索对照</h2>
-<p>正在采集 3,000 局。先修复搜索重置时弱敌与普通敌人混排的问题，再回放相同轨迹，给原先排在后面的候选机会。两组按候选动作与模拟世界的组合数匹配预算，分别蒸馏，再与原版在 6,000 个相同开发种子上独立对局。回放只能验证比较是否公平，胜率和 ONNX 一致性待测。 <a href="../experiments/it13_diag/plan.md">实验方案</a></p>
+<p><strong>训练数据与方法</strong> · 两组都从 It-11 第 5 轮出发，使用 3,000 局 S12SA 轨迹。A 组在搜索时分开洗牌，保留弱怪和普通怪的出场顺序。B 组回放 A 组的局面，抽取不同候选并抽查高置信度决策。</p>
+<p><strong>架构与预算</strong> · 两组沿用 It-12 药水编码和 It-09 战斗模型。每组评估 829,545 个候选，每个候选模拟 12 个世界，共 9,954,540 次模拟。</p>
+<p><strong>训练与诊断</strong> · 训练 4 轮，使用加权硬标签交叉熵和 KL 正则。第一幕 688 次比较中，删防御有 578 次估值高于删打击，搜索最终选了 67 次。独立评估时，B 组在两种未升级牌都可删的 3,594 次机会中从未删防御。两批局面不同。</p>
+<p><strong>配对评估</strong> · 在 6,000 个 S12DEV 种子上开启换药、关闭搜索，It-12 通关 1,355 局（22.58%），A 组 1,302 局（21.70%），B 组 1,284 局（21.40%）。B 相比 A 新赢 492 局、新输 510 局，差值 −0.30 个百分点（95% 置信区间 −1.33 至 +0.72）。本次扩大探索未显示胜率提升。</p>
+<p><strong>ONNX 一致性</strong> · 两组各 80 个快照的首选动作均与 PyTorch 一致。两者均保留为实验候选。</p>
+<p><a href="../experiments/it13_macro/paired6000.json">配对结果</a> · <a href="../experiments/it13_diag/plan.md">实验方案</a></p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6937,7 +6942,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p><strong>ONNX export parity</strong>　The candidate matched PyTorch’s top choice on 80 of 80 snapshots. Maximum absolute probability error was 9.24 × 10⁻⁷ and CPU P95 was 0.141 ms.</p>
 <p><a href="../experiments/it12_macro/r1/report.json">Training</a> · <a href="../experiments/it12_macro/r1/dev6000.json">Paired results</a> · <a href="../experiments/it12_diag/removal_bias.md">Removal audit</a> · <a href="../experiments/it12_macro/r1/pkg/manifest.json">Manifest</a></p>
 <h2 id="en-s13-intro">It-13 · Exploration on fixed trajectories</h2>
-<p>Collection is underway for 3,000 starts. First preserve the weak and regular encounter pools when reseeding. Then replay the same trajectories and let lower-ranked alternatives enter search. Match the number of candidate and world combinations, distill each arm separately and play both students and the original independently on 6,000 shared development seeds. Replay checks the controls. Win rates and ONNX parity are pending. <a href="../experiments/it13_diag/plan.md">Experiment plan</a></p>
+<p><strong>Training data and method</strong> · Both arms started from It-11 round 5 and used 3,000 S12SA trajectories. A kept weak and regular encounters separate. B replayed A’s states, sampled distinct alternatives and audited high-confidence decisions.</p>
+<p><strong>Architecture and budget</strong> · Both kept the It-12 potion encoder and It-09 combat. Each arm evaluated 829,545 candidates in 12 worlds each, totaling 9,954,540 rollouts.</p>
+<p><strong>Updates and diagnosis</strong> · Four epochs used weighted hard-label cross-entropy and KL regularization. In 688 Act 1 comparisons, removing Defend scored above removing Strike 578 times. Search chose Defend 67 times. In independent play B never chose Defend in 3,594 decisions offering both unupgraded cards. These samples cover different states.</p>
+<p><strong>Paired evaluation</strong> · On 6,000 S12DEV seeds with swaps enabled and no search, It-12 won 1,355 games (22.58%), A won 1,302 (21.70%) and B won 1,284 (21.40%). B gained 492 wins and lost 510 against A. The difference was −0.30 percentage points (95% CI −1.33 to +0.72). Broader search did not establish a win-rate gain.</p>
+<p><strong>ONNX parity</strong> · Each student matched PyTorch’s first choice on 80 of 80 snapshots. Both remain experimental candidates.</p>
+<p><a href="../experiments/it13_macro/paired6000.json">Paired results</a> · <a href="../experiments/it13_diag/plan.md">Experiment plan</a></p>
       </div>
       </section>
 

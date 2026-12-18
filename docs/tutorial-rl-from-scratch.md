@@ -457,7 +457,7 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | It-13 collecting data | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 and It-13 use development seeds. | Test potion swaps and alternative removals. |
+| **Optimization · Iterations** | It-13 evaluated | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 and It-13 use development seeds. | Test potion swaps and alternative removals. |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
 ### Optimization · Iterations 1–13
@@ -517,7 +517,7 @@ The Wiki plots the locked series through It-11. The first four are "higher is be
 | **It-10 · Deck × Relic Combinations & Oracle Ceiling** | **Done ✓** | 🏆 **Search `9/100` Victories (record) · Search Act 2 `65%` (record) · Pure Act 2 `59%`** | 1.15M-fight random deck/relic edits on real Boss starts: relics dominate single-item value (Crossbow `+27%`, Demon Form `+15%`); card+card combos `0`, card+relic interactions mostly negative on the logit scale (Strength sources stack sub-additively); Demon Form is worth `+9.3%` Victories when taken in Act 3 but the macro gives it `1%` probability → Act 3 Boss card potential on the frozen It-09 combat. | 2000 fresh runs: Victories `+0.7%` (3-seed mean; frozen seed `+1.9%` [+0.7, +3.1]), Act 2 `+2.9%`. **Clairvoyant search ceiling**: Act 3 Boss only `13.7% → 29.4%` (Act 2 Boss `66% → 83%`): the Act 3 wall is deck building, not combat play. |
 | **It-11 · Macro Search & Run-Value Distillation** | **Done ✓** | 🏆 **Pure `15/100` Victories (`5×`, CI `[+4, +20]`) · Search `28/100` Victories · Act 2 `72%` (records)** | Four iterations of diagnose → patch kept pure Victories at `~5%` → learned run value (AUC `0.74`; the PPO critic `0.47`), fair macro rollout search in reseeded futures (`B=3, K=12`, 4 floors, `V` leaves; `+4.05` Victories on 420 dev runs), then 5 rounds of expert iteration (CE to the search pick + KL anchor, `3,000` searched runs per round). | Pure Victories on fresh 3000-run sets `5.6% → 9.8% → 13.0% → 17.1% → 20.4% → 23.5%`, plateau at round 6; Act 1 a few points lower (taking `83%` of Act 1 Elites pays back: banning them costs `−3.9` Victories). |
 | **It-12** | Round one evaluated | Potion swaps | Compare the same weights with swaps off and on. | 1,301 → 1,355 wins on 6,000 development seeds. |
-| **It-13** | Collecting | Exploration | Preserve encounter pools and vary candidates under a matched budget. | Evaluation pending. |
+| **It-13** | Done | Exploration | Matched-budget replay on 3,000 trajectories. | A 21.70%, B 21.40% on 6,000 dev seeds. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -1489,4 +1489,24 @@ The candidate matched PyTorch’s top choice on 80 of 80 snapshots. Maximum abso
 
 # Iteration 13 · Exploration on fixed trajectories
 
-Collection is underway for 3,000 starts. First preserve the weak and regular encounter pools when reseeding. Then replay the same trajectories and let lower-ranked alternatives enter search. Match the number of candidate and world combinations, distill each arm separately and play both students and the original independently on 6,000 shared development seeds. Replay checks the controls. Win rates and ONNX parity are pending. [Experiment plan](../experiments/it13_diag/plan.md)
+## Training data and method
+
+Both arms started from It-11 round 5 and used 3,000 S12SA trajectories. A kept weak and regular encounters separate. B replayed A’s states, sampled distinct alternatives and audited high-confidence decisions.
+
+## Architecture and budget
+
+Both kept the It-12 potion encoder and It-09 combat. Each arm evaluated 829,545 candidates in 12 worlds each, totaling 9,954,540 rollouts.
+
+## Updates and diagnosis
+
+Four epochs used weighted hard-label cross-entropy and KL regularization. In 688 Act 1 comparisons, removing Defend scored above removing Strike 578 times. Search chose Defend 67 times. In independent play B never chose Defend in 3,594 decisions offering both unupgraded cards. These samples cover different states.
+
+## Paired evaluation
+
+On 6,000 S12DEV seeds with swaps enabled and no search, It-12 won 1,355 games (22.58%), A won 1,302 (21.70%) and B won 1,284 (21.40%). B gained 492 wins and lost 510 against A. The difference was −0.30 percentage points (95% CI −1.33 to +0.72). Broader search did not establish a win-rate gain.
+
+## ONNX parity
+
+Each student matched PyTorch’s first choice on 80 of 80 snapshots. Both remain experimental candidates.
+
+[Plan](../experiments/it13_diag/plan.md) · [Coverage](../experiments/it13_data/explore/coverage.json) · [Paired results](../experiments/it13_macro/paired6000.json)
