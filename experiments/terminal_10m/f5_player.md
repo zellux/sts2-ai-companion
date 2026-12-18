@@ -103,6 +103,25 @@ Player skill is unknown. The [Fight Me! page](https://slaythespire.net/cards/fig
 | Bronze Scales | 205/1024 | 20.0% | — |
 | Lantern | 192/1024 | 18.8% | — |
 
+### Player essays and conditional drafting
+
+The [600-hour Ironclad discussion](https://www.reddit.com/r/slaythespire/comments/1xiajo8/ironclad_tier_list_as_a_600_hour_ironclad_one/) is a personal assessment. The author's reported 80% A10 win rate is unverified. The author favors exhaust and reliable draw, accepts an S rating for Burning Pact and explains why Pommel Strike can outperform Pillage. F5 took Pommel Strike 794/1,375 versus Pillage 67/521. It actively upgraded Pommel Strike in 164/1,335 opportunities. [dilidili50's A10 guide](https://www.gamersky.com/handbook/202603/2104455.shtml) likewise prioritizes removing cards during combat for short cycles. R1107 took Burning Pact 0/477, Second Wind 0/492, Stoke 2/317 and Fiend Fire 3/303. Together these observations warrant testing an entire exhaust package.
+
+[An A10 solo player's account](https://www.reddit.com/r/slaythespire/comments/1ulodtm/fight_me_an_underrated_card/) values immediate scaling from Fight Me! with multi-hit support. Other respondents cite multi-hit enemies and Act 2 elites as reasons for caution. [Yo-san's early-access guide](https://note.com/benukichi/n/nc9e60001accd) reports four wins and two losses climbing A7 through A10, values Offering and warns about Demon Form's setup turn. [A10 run reviews](https://www.reddit.com/r/slaythespire/comments/1tyad8e/any_sts2_a10_ironclad_tips/) suggest energy support for Demon Form and multi-hit attacks for Brimstone. F5 bought Brimstone in 84/84 affordable visits. Test whether the deck supports the purchase.
+
+The following rates reuse the 1,024 sampled games. Count successive Ancient selections to identify acts. Count earlier reward picks of that ID in the same run, excluding shops and events. This history does not establish current deck ownership. Later acts and repeat offers select different survivors and contexts.
+
+| Reward | Act 1 | Act 2 | Act 3 | No prior pick | One prior pick | At least two prior picks |
+|---|---:|---:|---:|---:|---:|---:|
+| Fight Me! | 209/214 | 162/164 | 105/109 | 383/390 | 75/78 | 18/19 |
+| Perfected Strike | 514/541 | 418/489 | 288/349 | 693/762 | 349/390 | 178/227 |
+| Unrelenting | 184/189 | 148/185 | 86/133 | 347/409 | 65/88 | 6/10 |
+| Offering | 148/156 | 118/123 | 24/29 | 258/271 | 30/35 | 2/2 |
+| Burning Pact | 0/186 | 0/170 | 0/121 | 0/477 | — | — |
+| Demon Form | 0/168 | 0/136 | 0/33 | 0/337 | — | — |
+
+These experiences span patches and difficulties. Compare matched A0 continuations for an exhaust enabler alone, a payoff alone and both together. Check early losses as well as completion. A weak continuation under the existing policy could reflect poor combat execution after drafting.
+
 ## R700 greedy audit
 
 This is an audit of round 700 on Ironclad A0, Overgrowth, simulator version sts2-0.111.0. We used player guides to propose tests. Some guides target A10 and older patches. The tests measure how this policy behaves and what happens after one changed decision. They do not rank players or establish universal strategies.
