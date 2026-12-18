@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Entities.Potions;
 
 namespace SpireCoach;
 
@@ -26,6 +27,8 @@ public static class Exporter
     private static readonly DecisionGate Gate = new();
     private static CombatState? combat;
     private static string? battle;
+    private static RunState? activeRun;
+    private static string? session;
     private static ulong next;
     private static string? version;
     private static string? error;
@@ -59,9 +62,9 @@ public static class Exporter
                 next = now + 500;
             }
             var data = JsonSerializer.SerializeToElement(snapshot);
-            var token = Gate.Update(Sender, moves.Count == 0 ? null : battle + data.GetRawText(), moves, now);
+            var token = Gate.Update(Sender, moves.Count == 0 ? null : session + battle + data.GetRawText(), moves, now);
             Sender.Send(JsonSerializer.SerializeToUtf8Bytes(new {
-                version, time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), snapshot = data, battle, token
+                version, time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), snapshot = data, session, battle, token
             }));
         }
         catch (SocketException) { /* Drop a frame instead of blocking the game. */ }
@@ -96,17 +99,33 @@ public static class Exporter
         if (version != "v0.111.1") return new {status = "version"};
         var cm = CombatManager.Instance;
         var rm = RunManager.Instance;
-        if (!cm.IsInProgress || cm.IsOverOrEnding)
+        var run = rm.DebugOnlyGetState();
+        if (run == null || !rm.IsInProgress || rm.IsCleaningUp || run.IsGameOver)
         {
             combat = null;
             battle = null;
-            return new {status = "idle"};
+            activeRun = null;
+            session = null;
+            return new {status = run?.IsGameOver == true ? "finished" : "idle"};
         }
-        var state = cm.DebugOnlyGetState();
-        var run = rm.DebugOnlyGetState();
-        if (state == null || run == null || rm.NetService.Type != NetGameType.Singleplayer ||
-            state.Players.Count != 1 || run.AscensionLevel != 0 || run.CurrentActIndex != 0 ||
-            state.Players[0].Character.GetType().Name != "Ironclad") return new {status = "unsupported"};
+        if (rm.NetService == null || run.Players.Count == 0) return new {status = "busy"};
+        if (rm.NetService.Type != NetGameType.Singleplayer || run.Players.Count != 1 ||
+            run.AscensionLevel != 0 || run.Players[0].Character.GetType().Name != "Ironclad")
+            return new {status="unsupported"};
+        if (!ReferenceEquals(activeRun, run))
+        {
+            activeRun = run;
+            session = Guid.NewGuid().ToString("N");
+        }
+        var state = cm.IsInProgress && !cm.IsOverOrEnding ? cm.DebugOnlyGetState() : null;
+        if (state == null)
+        {
+            combat = null;
+            battle = null;
+        }
+        var screen = new RunDecisions(run, moves).Read(state != null);
+        if (screen != null) return screen;
+        if (state == null || state.Players.Count != 1) return new {status="busy"};
         if (!ReferenceEquals(combat, state))
         {
             combat = state;
@@ -147,6 +166,21 @@ public static class Exporter
                 moves.Add(() => card.TryManualPlay(null));
             }
         }
+        foreach (var potion in p.Potions)
+        {
+            if (potion.IsQueued || potion.Usage is not (PotionUsage.CombatOnly or PotionUsage.AnyTime)) continue;
+            void Offer(Creature? target, int? id)
+            {
+                if (!potion.IsValidTarget(target)) return;
+                actions.Add(new {type="potion", slot=p.GetPotionSlotIndex(potion), target=id,
+                    potion_kind=potion.GetType().Name, label=potion.Title.GetFormattedText()});
+                moves.Add(() => { potion.EnqueueManualUse(target); return true; });
+            }
+            if (potion.TargetType == TargetType.AnyEnemy)
+                for (int j = 0; j < targets.Length; j++) Offer(targets[j], j + 1);
+            else if (potion.IsValidTarget(null)) Offer(null, null);
+            else Offer(me, null);
+        }
         actions.Add(new {type = "end"});
         moves.Add(() => {
             NCombatRoom.Instance.Ui.EndTurnButton.CallReleaseLogic();
@@ -154,7 +188,7 @@ public static class Exporter
         });
         static string[] Pile(CardPile pile) => pile.Cards.Select(c => c.GetType().Name).Order().ToArray();
         return new {
-            status = "play", room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
+            status = "play", act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
             hand = hand.Select(Card).ToArray(), actions,
