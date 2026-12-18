@@ -180,3 +180,18 @@ For the first window of each size, rotate four copy modes with preallocated dest
 The second window is an outlier. One row required 182 action slots. Only 1,560 of 48,048 slots were valid. The action group occupied 44.64 MB. The shuffled sample does not establish production frequency. The single buffer test excludes packing. Staging an extra host copy erased most of the benefit.
 
 Next measure live batch size, valid and padded action counts, worker wait, host collation and GPU event timings on an isolated replay. Test writing directly into reusable pinned buffers with completion events before reuse, or transferring valid actions and restoring identical padding on device. Preserve the same shapes, masks, action order, sampling calls and PPO permutation. Check exact parity and whole-round throughput before deployment.
+
+## One-batch PPO pipeline with a separate CUDA transfer stream
+
+The PPO permutation is available before the first minibatch of each epoch. A temporary prototype used a single background worker to prepare batch N+1 while the training thread processed batch N. In the two-stream variant the worker also queued nonblocking host-to-device copies on a separate CUDA stream. The compute stream waited on a per-batch completion event and recorded its use of the tensors so the allocator could not reuse them prematurely. Only input preparation moved ahead. Model evaluation and updates stayed in order.
+
+Each experiment used 22 R900 games (8,751 decisions, 69 optimizer steps), one BF16 epoch with batch size 128 on the shared RTX 4090. Restore the checkpoint and Torch RNG for each replay. After one baseline warmup, run ABC, CBA, BCA, ACB with A as the original update, B as background CPU preparation with main-stream copies and C as background preparation with independent-stream copies. Compare elapsed time including CPU preparation and final synchronization. The two experiments used separate baselines because concurrent training load varies.
+
+| Host preparation | Original (s) | Main-stream copies (s) | Separate stream (s) |
+| --- | ---: | ---: | ---: |
+| Copy assembled tensors into pinned memory | 2.706 | 2.628 | 2.742 |
+| Assemble directly in pinned tensors through NumPy views | 2.377 | 2.346 | 2.296 |
+
+The table reports medians of four timed passes per cell. All replays matched the corresponding reference metrics, optimizer state tensors, weights and CPU/CUDA Torch RNG at zero tolerance. Direct assembly with a separate stream reduced median update time by 3.4% against its original baseline and 2.1% against main-stream copies. Its individual timings ranged from 2.028 to 2.462 s. Shared GPU load and few repetitions limit confidence. The experiment measured elapsed time, without a kernel timeline to quantify actual overlap. With the R1017–1036 update fraction, 3.4% would translate to roughly 1.3% per round if sustained. No trainer change was enabled.
+
+During rollout the next observation of a given game depends on the action returned from inference. An independent opportunity is to prepare and copy ready worker slices while other workers finish the same step, preserving the full inference batch and row order. The final padded shape may depend on the last worker. Measure this wait and the cost of assembling slices before adopting it. Overlapping subsequent on-policy collection with the current PPO update would introduce stale weights.
