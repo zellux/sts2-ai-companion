@@ -6998,6 +6998,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <!-- ==================== VIEW: TRANSFORMER TRAINING ==================== -->
       <section class="wiki-view" data-view="transformer">
 <div class="lang-pane" data-lang="zh">
+<h2>F6 · 回合历史</h2>
+<p>F6 为最近 32 次战斗决策标记回合，记录每回合首次决策时的手牌、玩家状态和敌方意图，以及换回合前最后可见的双方状态。结算变化可能包含回合开始时触发的效果。F6 屏蔽卡牌效果预览，沿用五头 PPO，关闭辅助损失。已用 4 局 CPU 测试验证训练和断点恢复，GPU 正式训练与胜率评估尚未开始。 <a href="../experiments/terminal_10m/f6.md">训练日志</a></p>
 <h2>2026-12-18 · 战斗历史实验</h2>
 <p>F5-history 从 R1757 继续训练，加入最近 32 次战斗决策和四个计数信息。原有五个价值头继续预测各里程碑的折扣回报。可选的辅助头预测敌人掉血、格挡和能量变化、抽牌数及是否击杀。战斗结束后缺少结算帧的动作不计入辅助训练。三组各在 CPU 上更新一轮，保留预览时采到 811 步，屏蔽预览时两组各采到 824 步。辅助权重为 0.1 的组用了 337 个有效标签。胜率尚待评估。 <a href="../experiments/terminal_10m/f5_history.md">训练记录与复现</a></p>
 <h2 id="transformer-overview">F 系列 · 从随机初始化开始</h2><p>从楼层课程开始，逐步加入 Boss 目标和混合目标。<a href="#f5-loop">F5 五头训练</a> · <a href="#view-comparison">逐轮曲线</a></p><h2 id="transformer-curriculum">F 组 · 从零开始，按通过楼层自动调整训练目标</h2>
@@ -7136,6 +7138,8 @@ for t in reversed(range(T)):
 
 </div>
 <div class="lang-pane" data-lang="en">
+<h2>F6 · Turn history</h2>
+<p>F6 keeps the last 32 decisions in a fight and tags them by round. It records the opening hand, player state and enemy intents, plus the last visible player and enemy states before a round changes. Observed changes can include start-of-turn triggers. F6 masks card effect previews and keeps five-head PPO without an auxiliary loss. Four CPU games verified the training and resume paths. GPU training and win-rate evaluation are pending. <a href="../experiments/terminal_10m/f6.md">Training log</a></p>
 <h2>2026-12-18 · Combat history experiment</h2>
 <p>F5-history starts from R1757 and adds the last 32 combat decisions and four counters. The five value heads still estimate discounted milestone returns. The optional effect head predicts enemy HP loss, changes in block and energy, draws and kills. Combat exits without a final snapshot are excluded from supervision. One CPU update per variant covered 811 decisions with previews and 824 with previews masked. The masked run with auxiliary weight 0.1 used 337 labels. These checks leave win rates open. <a href="../experiments/terminal_10m/f5_history.md">Training log and reproduction</a></p>
 <h2 id="en-transformer-overview">F · Training from scratch</h2><p>Start with the floor curriculum, then follow boss gates and mixed goals. <a href="#en-f5-loop">F5 with five heads</a> · <a href="#view-comparison">Training curve</a></p><h2 id="en-transformer-curriculum">F · Learning From Scratch With a Floor Curriculum</h2>
