@@ -1,4 +1,5 @@
 """Windowed local consumer for the SpireCoach v0.111.1 game adapter."""
+import argparse
 import json
 from pathlib import Path
 import socket
@@ -14,7 +15,10 @@ LANGUAGE_FILE = ROOT / ".local/coach-language"
 EN = {
     "title": "Spire Coach",
     "pin": "Always on top",
-    "footer": "Read-only · Cards & end turn · Local CPU",
+    "auto": "Auto-play this combat",
+    "stop": "Stop auto-play",
+    "manual": "Manual control",
+    "footer": "Cards & end turn · Local CPU",
     "scope": "Ironclad · A0 · Act 1",
     "idle": "Connected · Waiting for combat",
     "busy": "Waiting for your turn",
@@ -33,7 +37,10 @@ EN = {
 ZH = {
     "title": "尖塔教练",
     "pin": "始终置顶",
-    "footer": "只读  ·  仅出牌与结束回合  ·  本机 CPU",
+    "auto": "自动打完本场战斗",
+    "stop": "停止自动战斗",
+    "manual": "已交还手动操作",
+    "footer": "仅出牌与结束回合  ·  本机 CPU",
     "scope": "铁甲战士 · A0 · 第一幕",
     "invalid": "数据异常，暂停建议",
     "end": "结束回合",
@@ -109,7 +116,7 @@ def receive(sock, last_time):
     latest = None
     for _ in range(64):
         try:
-            data = sock.recv(65535)
+            data, peer = sock.recvfrom(65535)
         except BlockingIOError:
             break
         try:
@@ -118,13 +125,58 @@ def receive(sock, last_time):
             if stamp <= last_time or not 0 <= time.time() * 1000 - stamp < 500:
                 continue
             latest = msg["snapshot"] if msg["version"] == "v0.111.1" else {"status": "version"}
+            if not isinstance(latest, dict):
+                latest = {"status": "error"}
+            if msg.get("battle") and peer[0] == ADDRESS[0]:
+                latest.update(battle=msg["battle"], token=msg.get("token"), peer=peer)
             last_time = stamp
         except (ValueError, KeyError, TypeError, RecursionError):
             continue
     return latest, last_time
 
 
+class AutoCombat:
+    """Arm one live fight only. Wait for a stable, unconsumed decision."""
+    def __init__(self):
+        self.battle = None
+        self.sent = None
+        self.ended_round = None
+        self.ready_at = 0.0
+
+    def arm(self, state):
+        if state.get("status") == "play" and state.get("token") and state.get("battle"):
+            if self.battle != state["battle"]:
+                self.ended_round = None
+            self.battle = state["battle"]
+            self.ready_at = time.monotonic() + 1.0
+
+    def observe(self, state):
+        if state.get("battle") != self.battle or state["status"] not in ("play", "busy"):
+            self.battle = None
+        self.ready_at = max(self.ready_at, time.monotonic() + 0.72)
+
+    def step(self, sock, state, index, stamp):
+        token = state.get("token")
+        if (not self.battle or self.battle != state.get("battle") or state["status"] != "play"
+                or not token or token == self.sent or index is None or time.monotonic() < self.ready_at
+                or not 0 <= time.time() * 1000 - stamp < 200):
+            return
+        # A transient play frame can arrive while the game is drawing the next hand.
+        if self.ended_round is not None and (
+                state["round"] <= self.ended_round or not state["hand"]):
+            return
+        payload = json.dumps(dict(token=token, index=index, time=stamp)).encode()
+        sock.sendto(payload, state["peer"])
+        self.sent = token
+        if state["actions"][index]["type"] == "end":
+            self.ended_round = state["round"]
+        print("sent", index, state["actions"][index], flush=True)
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--auto-current", action="store_true", help="Arm only the first live frame if playable")
+    args = parser.parse_args()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(ADDRESS)
     sock.setblocking(False)
@@ -134,7 +186,7 @@ def main():
     root.iconphoto(True, icon)
     badge = icon.subsample(18)
     ui = load_ui()
-    root.geometry("262x420-7+94")
+    root.geometry("262x465-7+94")
     root.minsize(255, 400)
     root.configure(bg="#131e26")
     toolbar = tk.Frame(root, bg="#131e26")
@@ -147,6 +199,10 @@ def main():
     pin.pack(side="left")
     switch = tk.Button(toolbar, font=("PingFang SC", 12))
     switch.pack(side="right")
+    auto = AutoCombat()
+    action = tk.Button(root, font=("PingFang SC", 13))
+    action.pack(fill="x", padx=12, pady=4)
+    choice = None
     labels = []
     for size, color in [(13, "#94b6bf"), (18, "#80efd0"), (13, "#ffcf88"),
                         (12, "#afc3ca"), (13, "#e1ecef")]:
@@ -161,6 +217,8 @@ def main():
     stamp = 0
 
     def render():
+        nonlocal choice
+        choice = None
         root.title(ui["title"])
         pin.configure(text=ui["pin"])
         switch.configure(text="English" if ui is ZH else "中文")
@@ -168,13 +226,19 @@ def main():
         try:
             status = current["status"]
             if status == "play":
-                lines = describe(current, policy.rank(current), ui)
+                ranking = policy.rank(current)
+                lines = describe(current, ranking, ui)
+                choice = ranking[0][0]
             else:
                 lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
             print(status, lines[1], flush=True)
         except Exception as exc:
             print(type(exc).__name__, str(exc)[:160], flush=True)
+            auto.battle = None
             lines = ("", ui["invalid"], "", "", "")
+        enabled = auto.battle or (choice is not None and current.get("token"))
+        action.configure(text=ui["stop" if auto.battle else "auto"],
+                         state="normal" if enabled else "disabled")
         for widget, text in zip(labels, lines):
             widget.configure(text=text)
 
@@ -187,6 +251,13 @@ def main():
         except OSError as exc:
             print(exc, flush=True)
 
+    def toggle_auto():
+        if auto.battle:
+            auto.battle = None
+        else:
+            auto.arm(current)
+        render()
+
     def tick():
         nonlocal current, stamp
         state, stamp = receive(sock, stamp)
@@ -194,9 +265,20 @@ def main():
             state = {"status": "offline"}
         if state is not None and state != current:
             current = state
+            auto.observe(current)
+            if args.auto_current:
+                args.auto_current = False
+                auto.arm(current)
+            render()
+        try:
+            auto.step(sock, current, choice, stamp)
+        except OSError as exc:
+            auto.battle = None
+            print(exc, flush=True)
             render()
         root.after(30, tick)
 
+    action.configure(command=toggle_auto)
     switch.configure(command=toggle)
     render()
     tick()

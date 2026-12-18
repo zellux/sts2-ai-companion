@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import Mock
 
-from live_coach import EN, ZH, ROOT, Policy, describe, load_ui, receive, save_ui
+from live_coach import EN, ZH, ROOT, AutoCombat, Policy, describe, load_ui, receive, save_ui
 
 
 class LiveCoachTest(unittest.TestCase):
@@ -28,19 +28,44 @@ class LiveCoachTest(unittest.TestCase):
             self.assertIn("Strike", lines[1])
             self.assertIn(end, lines[-1])
 
+    def test_auto(self):
+        auto, sock = AutoCombat(), Mock()
+        s = dict(status="play", token="a", battle="one", peer=("127.0.0.1", 41000),
+                 actions=[{"type": "end"}], round=1, hand=[])
+        now = int(time.time()*1000)
+        auto.step(sock, s, 0, now)
+        auto.arm(s)
+        auto.step(sock, s, 0, now)
+        auto.ready_at = 0
+        auto.step(sock, s, 0, now-800)
+        sock.sendto.assert_not_called()
+        auto.step(sock, s, 0, now)
+        auto.step(sock, s, 0, now)
+        auto.step(sock, dict(s, token="b"), 0, now)
+        auto.step(sock, dict(s, token="c", round=2), 0, now)
+        sock.sendto.assert_called_once()
+        auto.step(sock, dict(s, token="d", round=2, hand=[{}]), 0, now)
+        self.assertEqual(sock.sendto.call_count, 2)
+        auto.observe(dict(s, status="busy"))
+        self.assertEqual(auto.battle, "one")
+        for change in (dict(status="idle"), dict(status="manual"), dict(status="offline"), dict(battle="two")):
+            auto.arm(s)
+            auto.observe(dict(s, **change))
+            self.assertIsNone(auto.battle)
+
     def test_latest_only(self):
         now = int(time.time() * 1000)
 
         def frame(stamp, status, version="v0.111.1"):
-            return json.dumps(dict(time=stamp, snapshot=dict(status=status), version=version)).encode()
+            return json.dumps(dict(time=stamp, snapshot=dict(status=status), version=version)).encode(), ("127.0.0.1", 50000)
 
         sock = Mock()
-        sock.recv.side_effect = [b"bad", frame(now - 1000, "play"), BlockingIOError()]
+        sock.recvfrom.side_effect = [(b"bad", None), frame(now - 1000, "play"), BlockingIOError()]
         self.assertEqual(receive(sock, 0), (None, 0))
-        sock.recv.side_effect = [frame(now - 5, "play"), frame(now, "busy"),
+        sock.recvfrom.side_effect = [frame(now - 5, "play"), frame(now, "busy"),
                                  frame(now - 1, "play"), BlockingIOError()]
         self.assertEqual(receive(sock, 0), ({"status": "busy"}, now))
-        sock.recv.side_effect = [frame(now, "play", "unknown"), BlockingIOError()]
+        sock.recvfrom.side_effect = [frame(now, "play", "unknown"), BlockingIOError()]
         self.assertEqual(receive(sock, 0)[0], {"status": "version"})
 
     def test_rank_and_display(self):
