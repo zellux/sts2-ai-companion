@@ -246,6 +246,7 @@ fn start(req: &Value) -> Result<Session, String> {
     let mut cfg = CombatConfig::new(Character::Ironclad, &format!("W1S{seed}"), 0)
         .map_err(|e| format!("{e:?}"))?
         .with_encounter(encounter);
+    cfg.record_events = req["trace_damage"] == true;
     cfg.room_type = match entry.room {
         EncounterRoom::Monster => RoomType::Monster,
         EncounterRoom::Elite => RoomType::Elite,
@@ -1283,9 +1284,23 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 .as_u64()
                 .and_then(|n| actions.get(n as usize))
                 .ok_or("illegal action index")?;
+            let seen = sess.combat.events().len();
             sess.combat.apply(a.clone()).map_err(|e| format!("{e:?}"))?;
             sess.snapshot_id += 1;
-            observe(sess)
+            let mut result = observe(sess)?;
+            // Offline labels only. Keep these out of full runs and feature encoders.
+            if req["trace_damage"] == true {
+                let mut damage = Vec::new();
+                for event in &sess.combat.events()[seen..] {
+                    if let sts2_core::combat::Event::Damage { receiver, blocked, hp_lost, .. } = event {
+                        damage.push(json!({
+                            "receiver": receiver.0, "blocked": blocked, "hp_lost": hp_lost
+                        }));
+                    }
+                }
+                result["damage_events"] = json!(damage);
+            }
+            Ok(result)
         }
         Some("run_reset") => {
             let seed_str = if let Some(s) = req["seed"].as_str() {

@@ -7,6 +7,22 @@ from sts2_rl.terminal_10m.observation import RunEncoder
 
 
 class AttackPreviews(unittest.TestCase):
+    def test_damage_trace_is_opt_in_and_local_to_one_action(self):
+        with Combat() as env:
+            options = dict(deck=["TwinStrike", "StrikeIronclad"], no_relic=True)
+            state = env.reset(123, "CEREMONIAL_BEAST_BOSS", trace_damage=True, **options)
+            for card, hits in (("TwinStrike", 2), ("StrikeIronclad", 1)):
+                index = next(i for i, a in enumerate(state["actions"])
+                             if a["type"] == "play" and state["hand"][a["slot"]]["kind"] == card)
+                before = state["enemies"][0]
+                state = env.step(index)
+                events = state["damage_events"]
+                self.assertEqual(len(events), hits)
+                self.assertTrue(all(e["receiver"] == before["id"] for e in events))
+                self.assertEqual(sum(e["hp_lost"] for e in events), before["hp"] - state["enemies"][0]["hp"])
+            env.reset(123, "CEREMONIAL_BEAST_BOSS", **options)
+            self.assertNotIn("damage_events", env.step(0))
+
     def test_single_enemy_damage(self):
         encoder = RunEncoder().combat
         with Combat() as env:
