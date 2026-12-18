@@ -1,0 +1,11 @@
+{
+  "id": "SpireCoach",
+  "name": "Spire Coach",
+  "author": "STS2 Companion",
+  "description": "Read-only local combat advice for single-player Ironclad.",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": []
+}
