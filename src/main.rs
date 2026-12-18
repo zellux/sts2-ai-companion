@@ -98,7 +98,11 @@ fn reseed_hidden(s: &mut RunState, seed: u64) {
             unstable_shuffle(&mut set.events[ev..], &mut r);
         }
         if nm < set.normal_encounters.len() {
-            unstable_shuffle(&mut set.normal_encounters[nm..], &mut r);
+            // The opening weak encounters are guaranteed by the act, even after a fork.
+            let weak_left = set.act.weak_encounters.saturating_sub(nm);
+            let (weak, regular) = set.normal_encounters[nm..].split_at_mut(weak_left);
+            unstable_shuffle(weak, &mut r);
+            unstable_shuffle(regular, &mut r);
         }
         if el < set.elite_encounters.len() {
             unstable_shuffle(&mut set.elite_encounters[el..], &mut r);
@@ -109,6 +113,34 @@ fn reseed_hidden(s: &mut RunState, seed: u64) {
     }
     for (_, d) in s.player_relic_bag.deques.iter_mut() {
         unstable_shuffle(&mut d[..], &mut r);
+    }
+}
+
+#[test]
+fn reseed_preserves_hallway_pools_and_visited_prefixes() {
+    for act1 in [Act1::Overgrowth, Act1::Underdocks] {
+        let run = Run::new(Character::Ironclad, "WEAKPOOL", 0, UnlockState::all(), act1).unwrap();
+        let initial = run.state();
+        for (cur, act) in initial.acts.iter().enumerate() {
+            let boundary = act.act.weak_encounters;
+            for visited in [0, 1, boundary, boundary + 1, act.normal_encounters.len()] {
+                let mut state = initial.clone();
+                state.act_index = cur;
+                state.acts[cur].normal_encounters_visited = visited;
+                reseed_hidden(&mut state, 42);
+                assert_eq!(&state.acts[..cur], &initial.acts[..cur]);
+                assert_eq!(state.acts[cur].normal_encounters_visited, visited);
+                assert_eq!(
+                    &state.acts[cur].normal_encounters[..visited],
+                    &act.normal_encounters[..visited]
+                );
+                for set in &state.acts[cur..] {
+                    for (i, encounter) in set.normal_encounters.iter().enumerate() {
+                        assert_eq!(encounter.is_weak, i < set.act.weak_encounters);
+                    }
+                }
+            }
+        }
     }
 }
 
