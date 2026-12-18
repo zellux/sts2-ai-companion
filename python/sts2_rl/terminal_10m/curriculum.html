@@ -339,7 +339,7 @@ if (last && first && curStage) {
 
   el('promote-legend').textContent = rule.text;
   el('stage-desc').innerHTML = isF5
-    ? '全程图每 10 轮取一个点，首轮和最近 30 轮保留原值。累计、移动平均与趋势线均按完整逐轮数据计算。'
+    ? '全程曲线每 10 轮采样，保留首轮和最新一轮。圆点按图宽稀疏显示。累计、移动平均与趋势线均按完整逐轮数据计算。'
     : mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
     ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
     : '只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。';
@@ -406,7 +406,16 @@ function makePlot(containerId, plotRows, opts) {
   const spanY = Math.max(1e-9, maxY - minY);
   const xAt = i => padL + (plotRows.length === 1 ? iw / 2 : i * iw / (plotRows.length - 1));
   // Sample only at draw time so x positions and statistics remain in real rounds.
-  const showPoint = i => !isF5 || i === 0 || i >= plotRows.length - 30 || plotRows[i].round % 10 === 0;
+  const lastIndex = plotRows.length - 1;
+  const thin = isF5 && plotRows.length > 30;
+  const showPoint = i => !thin || i === 0 || i === lastIndex ||
+    (plotRows[i].round % 10 === 0 && lastIndex - i >= 5);
+  // Space markers independently of line vertices, reserving room for both endpoints.
+  const minGap = 10;
+  const dotStep = 10 * Math.max(1, Math.ceil(minGap * lastIndex / (10 * iw)));
+  const showDot = i => !thin || i === 0 || i === lastIndex ||
+    (plotRows[i].round % dotStep === 0 && xAt(i) - xAt(0) >= minGap &&
+     xAt(lastIndex) - xAt(i) >= minGap);
   const yAt = v => padT + ih - ((v - minY) / spanY) * ih;
 
   let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
@@ -470,7 +479,7 @@ function makePlot(containerId, plotRows, opts) {
     flush();
     if (s.dots !== false) {
       vals.forEach((v, i) => {
-        if (!showPoint(i) || v === null || Number.isNaN(v)) return;
+        if (!showPoint(i) || !showDot(i) || v === null || Number.isNaN(v)) return;
         const r = plotRows[i];
         const col = (s.dotColor && s.dotColor(r, i)) || s.color;
         const rad = (s.dotRadius && s.dotRadius(r, i)) || (s.r || 3);
