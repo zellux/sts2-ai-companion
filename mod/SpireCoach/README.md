@@ -50,3 +50,13 @@ For a paired simulator smoke test, build the bridge with `cargo build --release 
 ### Local smoke test
 
 With F5 update 1757, the paired test above produced 6 victories with search and 5 with greedy play on seeds F5COACH0 through F5COACH11. Search changed the original top choice 119 times across 4,105 non-forced decisions and evaluated 37,424 projected states. The median of per-run p95 decision times was about 32 ms on the test Mac. This small development sample checks integration and latency. It does not establish a reliable improvement in win rate.
+
+### Mac live verification, Steam v0.111.1
+
+The F5 update 1757 session started at the main menu as Ironclad A0, defeated Vantom and The Insatiable, and ended in defeat against the Queen. The client reported `finished` and issued no further actions. The client log across restarts recorded 213 card commands, three potion uses, 47 map choices, eight rest site choices and five purchases. The session also exercised gold, card rewards, chests, events, deck previews, upgrades and a potion card prompt.
+
+This was an integration run across builds. It included two game restarts with Continue to verify fixes for multi-card highlights and a foreground confirmation overlay. The coach also restarted for client updates, including a fix for a skipped card reward that stayed on the reward screen. The same room then yielded the remaining 16 gold and the client moved on. These counts include retries and do not measure uninterrupted performance. The final build has yet to complete a fresh three-act run without a restart or exercise the victory screen.
+
+### Windows portability
+
+All five C# source files share the game's managed mod entry point, Godot controls and loopback transport. The project defaults to .NET 9 AnyCPU. A win-x64 cross-build on the Mac compiled with CS8012 because the available game reference targets ARM64. Build against the matching Windows game assemblies for validation. Check the location of `release_info.json` relative to the loaded assembly, mod discovery, the F5 checkpoint path, Tk fonts and loopback reconnect on Windows. The Mac installer and Finder launcher are platform-specific. The earlier Windows read-only client does not contain this decision layer.
