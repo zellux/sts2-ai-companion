@@ -1,4 +1,5 @@
 """Compare the same two searched actions on B's Act 1 removal screens across students."""
+import argparse
 import json
 
 import numpy as np
@@ -38,6 +39,10 @@ def comparisons():
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--kl", action="store_true")
+    args = parser.parse_args()
+    arms = ("kl_f", "kl_g", "kl_h") if args.kl else ("soft_c", "soft_d", "soft_e")
     root = ROOT / "experiments/it13_macro"
     data, cols, val = comparisons()
     rows = np.arange(len(cols))[:, None]
@@ -70,10 +75,10 @@ def main():
         return average[:, 1] > average[:, 0]
 
     report = {}
-    for name in ("explore", "soft_c", "soft_d", "soft_e"):
+    for name in ("explore", *arms):
         path = root / name / "pkg"
         cfg = json.loads((path / "manifest.json").read_text())["training_config"]
-        if name == "explore":
+        if "tau" not in cfg:
             target = np.zeros_like(prior)
             target[rows[:, 0], data["choice"]] = 1
         else:
@@ -93,7 +98,8 @@ def main():
                                        with_kl_prefers_defend=int(combined_pref[mask].sum()),
                                        defend_ranked_above_strike=int((diff[mask] > 0).sum()),
                                        mean_pair_defend_probability=float((1 / (1 + np.exp(-diff[mask]))).mean()))
-    (root / "removal_pairs.json").write_text(json.dumps(report, indent=2) + "\n")
+    filename = "kl_removal_pairs.json" if args.kl else "removal_pairs.json"
+    (root / filename).write_text(json.dumps(report, indent=2) + "\n")
     print(report)
 
 

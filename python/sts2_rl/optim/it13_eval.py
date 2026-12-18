@@ -57,14 +57,16 @@ def main():
     group = ap.add_mutually_exclusive_group(required=True)
     group.add_argument("--fixed", type=Path)
     group.add_argument("--soft", nargs=3, type=Path, metavar=("C", "D", "E"))
+    group.add_argument("--kl", nargs=3, type=Path, metavar=("F", "G", "H"))
     ap.add_argument("--explore", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--n", type=int, default=6000)
     ap.add_argument("--workers", type=int, default=14)
     args = ap.parse_args()
-    if args.soft:
-        names = ["original", "explore", "soft_c", "soft_d", "soft_e"]
-        packages = [args.original, args.explore, *args.soft]
+    if args.soft or args.kl:
+        arms = ["kl_f", "kl_g", "kl_h"] if args.kl else ["soft_c", "soft_d", "soft_e"]
+        names = ["original", "explore", *arms]
+        packages = [args.original, args.explore, *(args.kl or args.soft)]
         pairs = [(arm, baseline) for arm in names[2:] for baseline in names[:2]]
     else:
         names = ["original", "fixed", "explore"]
