@@ -312,7 +312,12 @@ fn start(req: &Value) -> Result<Session, String> {
     })
 }
 
-fn preview_summary(s: &CombatState, card_id: CardId, target: Option<CreatureId>) -> Value {
+fn preview_summary(
+    s: &CombatState,
+    card_id: CardId,
+    target: Option<CreatureId>,
+    mode: PreviewMode,
+) -> Value {
     let mut damage: i64 = 0;
     let mut block: i64 = 0;
     let mut cards: i64 = 0;
@@ -324,18 +329,45 @@ fn preview_summary(s: &CombatState, card_id: CardId, target: Option<CreatureId>)
     let mut strength: i64 = 0;
 
     if s.in_progress {
-        for (var, val) in s.card_preview(card_id, target, PreviewMode::Normal) {
+        for (var, val) in s.card_preview(card_id, target, mode) {
             let n = i64::from(val.to_int_truncating());
             match var {
                 Var::Damage | Var::CalculatedDamage => damage = damage.max(n),
                 Var::Block | Var::CalculatedBlock => block = block.max(n),
                 Var::Cards => cards = cards.max(n),
                 Var::Energy => energy = energy.max(n),
-                Var::Repeat => repeat = repeat.max(n),
+                Var::Repeat | Var::Named("CalculatedHits") => repeat = repeat.max(n),
                 Var::HpLoss => hp_loss = hp_loss.max(n),
                 Var::Power(PowerKind::Vulnerable) => vulnerable = vulnerable.max(n),
                 Var::Power(PowerKind::Weak) => weak = weak.max(n),
                 Var::Power(PowerKind::Strength) => strength = strength.max(n),
+                _ => {}
+            }
+        }
+
+        // card_preview supplies display variables. These on-play rules determine
+        // which hits actually occur. Only project cards in the current hand.
+        if s.player.hand.contains(&card_id) {
+            match s.card(card_id).kind {
+                CardKind::TwinStrike | CardKind::Thrash => repeat = 2,
+                CardKind::Dismantle if target.is_some_and(|id| {
+                    s.creature(id).has_power(PowerKind::Vulnerable)
+                }) => repeat = 2,
+                CardKind::Spite if !s.lost_hp_this_turn(s.player.creature) => repeat = 1,
+                CardKind::FiendFire => {
+                    // The played card leaves hand before the other cards exhaust.
+                    let hits = s.player.hand.len().saturating_sub(1);
+                    if hits == 0 {
+                        damage = 0;
+                    }
+                    repeat = hits.max(1) as i64;
+                }
+                CardKind::PactsEnd => {
+                    if (s.player.exhaust.len() as i64) < cards {
+                        damage = 0;
+                    }
+                    cards = 0; // Exhaust threshold, not a draw.
+                }
                 _ => {}
             }
         }
@@ -384,7 +416,7 @@ fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
         "gains_block": card.gains_block(),
         "bound": card.affliction.is_some_and(|a| a.kind == AfflictionKind::Bound),
         "keywords": keywords_json(s, id),
-        "preview": preview_summary(s, id, None),
+        "preview": preview_summary(s, id, None, PreviewMode::Normal),
     })
 }
 
@@ -536,7 +568,7 @@ fn observe_combat(
                         "slot": slot,
                         "card_id": card.0,
                         "target": target.map(|id| id.0),
-                        "preview": preview_summary(s, card, target),
+                        "preview": preview_summary(s, card, target, PreviewMode::MultiCreatureTargeting),
                     })
                 }
                 Action::UsePotion { slot, target } => {
