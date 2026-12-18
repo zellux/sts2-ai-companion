@@ -1,0 +1,12 @@
+{
+  "baseline_candidates": 829545,
+  "candidates": 829545,
+  "eligible_high_conf": 66872,
+  "novel_actions": 49611,
+  "novel_winners": 2353,
+  "low_prior_actions": 13893,
+  "audited": 6681,
+  "audit_overrides": 258,
+  "new_act1_removal_pairs": 688,
+  "rollouts": 9954540
+}

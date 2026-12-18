@@ -1,0 +1,81 @@
+{
+  "n": 6000,
+  "prefix": "S12DEV",
+  "arms": {
+    "original": {
+      "sha256": "17c4b65ddb1aa51481c8f51087c69515cde0892a6068e9555d2b24723a1233fe",
+      "victories": 1355,
+      "rate": 0.22583333333333333,
+      "timeouts": 0,
+      "act1_removals": {
+        "opportunities": 3149,
+        "StrikeIronclad": 3143,
+        "Normality": 6
+      }
+    },
+    "fixed": {
+      "sha256": "3954311bbabc0fc2233bb9ccb96e4fc7603333737091d924a50b3274c0a70b84",
+      "victories": 1302,
+      "rate": 0.217,
+      "timeouts": 0,
+      "act1_removals": {
+        "opportunities": 3411,
+        "StrikeIronclad": 3401,
+        "Normality": 10
+      }
+    },
+    "explore": {
+      "sha256": "458957c427a8fd29043f806a89ef2fd263fe5eff91e6cc12f33b24707ff11a43",
+      "victories": 1284,
+      "rate": 0.214,
+      "timeouts": 0,
+      "act1_removals": {
+        "opportunities": 3594,
+        "StrikeIronclad": 3295,
+        "Normality": 11,
+        "Clumsy": 251,
+        "Guilty": 12,
+        "PrimalForce": 18,
+        "Doubt": 2,
+        "Debt": 4,
+        "Writhe": 1
+      }
+    }
+  },
+  "differences": {
+    "fixed_minus_original": {
+      "mean": -0.008833333333333334,
+      "ci95_low": -0.0205,
+      "ci95_high": 0.0026666666666666666,
+      "normal_ci95_low": -0.02027476648133661,
+      "normal_ci95_high": 0.0026080998146699418,
+      "se": 0.005837465891838406,
+      "n": 6000,
+      "gained": 587,
+      "lost": 640
+    },
+    "explore_minus_fixed": {
+      "mean": -0.003,
+      "ci95_low": -0.013333333333333334,
+      "ci95_high": 0.007166666666666667,
+      "normal_ci95_low": -0.013341015119365689,
+      "normal_ci95_high": 0.007341015119365689,
+      "se": 0.005276028122125352,
+      "n": 6000,
+      "gained": 492,
+      "lost": 510
+    },
+    "explore_minus_original": {
+      "mean": -0.011833333333333333,
+      "ci95_low": -0.023166666666666665,
+      "ci95_high": -0.0005,
+      "normal_ci95_low": -0.02328235718378561,
+      "normal_ci95_high": -0.00038430948288105567,
+      "se": 0.005841338699210346,
+      "n": 6000,
+      "gained": 579,
+      "lost": 650
+    }
+  },
+  "timeout_seeds": []
+}
