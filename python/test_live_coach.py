@@ -1,13 +1,33 @@
 """Run with .venv/bin/python python/test_live_coach.py."""
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import time
 import unittest
 from unittest.mock import Mock
 
-from live_coach import ROOT, Policy, describe, receive
+from live_coach import EN, ZH, ROOT, Policy, describe, load_ui, receive, save_ui
 
 
 class LiveCoachTest(unittest.TestCase):
+    def test_manual_language(self):
+        self.assertEqual(EN.keys(), ZH.keys())
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "coach-language"
+            self.assertIs(load_ui(path), EN)
+            for ui in (ZH, EN):
+                save_ui(ui, path)
+                self.assertIs(load_ui(path), ui)
+        state = dict(round=1, energy=1, player=dict(hp=32, block=5),
+                     hand=[dict(label="Strike")], enemies=[],
+                     actions=[dict(type="play", slot=0), dict(type="end")])
+        ranking = [(0, .8), (1, .2)]
+        for ui, slot, end in [(ZH, "第 1 张", "结束回合"), (EN, "Card 1", "End Turn")]:
+            lines = describe(state, ranking, ui)
+            self.assertIn(slot, lines[1])
+            self.assertIn("Strike", lines[1])
+            self.assertIn(end, lines[-1])
+
     def test_latest_only(self):
         now = int(time.time() * 1000)
 

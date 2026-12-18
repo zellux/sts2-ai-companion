@@ -10,7 +10,36 @@ from sts2_rl.stage2.encoder import Stage2Encoder
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDRESS = ("127.0.0.1", 47222)
-MESSAGES = {
+LANGUAGE_FILE = ROOT / ".local/coach-language"
+EN = {
+    "title": "Spire Coach",
+    "footer": "Read-only · Cards & end turn · Local CPU",
+    "scope": "Ironclad · A0 · Act 1",
+    "idle": "Connected · Waiting for combat",
+    "busy": "Waiting for your turn",
+    "unsupported": "Single-player Ironclad only · A0 · Act 1",
+    "error": "Read failed · Check game log",
+    "version": "Unsupported game version",
+    "offline": "Waiting for Spire Coach mod",
+    "invalid": "Invalid data · Advice paused",
+    "end": "End Turn",
+    "slot": "Card {slot} · {name}",
+    "target": " → {kind} ({hp} HP)",
+    "hud": "Turn {round} · Energy {energy} · HP {hp}",
+    "intent": "Incoming {incoming} · Block {block}",
+    "preference": "Policy {prob:.1%} · Not win rate",
+}
+ZH = {
+    "title": "尖塔教练",
+    "footer": "只读  ·  仅出牌与结束回合  ·  本机 CPU",
+    "scope": "铁甲战士 · A0 · 第一幕",
+    "invalid": "数据异常，暂停建议",
+    "end": "结束回合",
+    "slot": "第 {slot} 张 · {name}",
+    "target": " → {kind}（生命 {hp}）",
+    "hud": "第 {round} 回合   ·   能量 {energy}   ·   生命 {hp}",
+    "intent": "攻击意图合计 {incoming}   ·   格挡 {block}",
+    "preference": "模型偏好 {prob:.1%}  ·  非胜率",
     "idle": "已连接，等待战斗",
     "busy": "等待出牌阶段",
     "unsupported": "仅支持单人铁甲战士 A0 第一幕",
@@ -18,6 +47,18 @@ MESSAGES = {
     "version": "暂不支持此游戏版本",
     "offline": "等待 Spire Coach 插件",
 }
+
+
+def load_ui(path=LANGUAGE_FILE):
+    try:
+        return ZH if path.read_text().strip() == "zh" else EN
+    except OSError:
+        return EN
+
+
+def save_ui(ui, path=LANGUAGE_FILE):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("zh" if ui is ZH else "en")
 
 
 class Policy:
@@ -38,18 +79,18 @@ class Policy:
         return sorted(enumerate(probs[:len(state["actions"])]), key=lambda item: -item[1])[:3]
 
 
-def describe(state, ranking):
+def describe(state, ranking, ui=EN):
     def label(index):
         action = state["actions"][index]
         if action["type"] == "end":
-            return "结束回合"
+            return ui["end"]
         slot = action["slot"]
         card = state["hand"][slot]
         name = card.get("label") or card["kind"]
-        text = f"第 {slot + 1} 张 · {name}"
+        text = ui["slot"].format(slot=slot + 1, name=name)
         if action.get("target") is not None:
             enemy = next(e for e in state["enemies"] if e["id"] == action["target"])
-            text += f" → {enemy['kind']} ({enemy['hp']} HP)"
+            text += ui["target"].format(**enemy)
         return text
 
     player = state["player"]
@@ -57,9 +98,9 @@ def describe(state, ranking):
                    if i.get("attack") for hit, times in [i["attack"]])
     index, prob = ranking[0]
     others = "\n".join(f"{label(i)}   {p:.1%}" for i, p in ranking[1:])
-    return (f"第 {state['round']} 回合   ·   能量 {state['energy']}   ·   生命 {player['hp']}",
-            label(index), f"攻击意图合计 {incoming}   ·   格挡 {player['block']}",
-            f"模型偏好 {prob:.1%}  ·  非胜率", others)
+    return (ui["hud"].format(round=state["round"], energy=state["energy"], hp=player["hp"]),
+            label(index), ui["intent"].format(incoming=incoming, block=player["block"]),
+            ui["preference"].format(prob=prob), others)
 
 
 def receive(sock, last_time):
@@ -87,10 +128,12 @@ def main():
     sock.setblocking(False)
     policy = Policy()
     root = tk.Tk()
-    root.title("尖塔教练")
-    root.geometry("262x372-7+94")
-    root.minsize(255, 360)
+    ui = load_ui()
+    root.geometry("262x420-7+94")
+    root.minsize(255, 400)
     root.configure(bg="#131e26")
+    switch = tk.Button(root, font=("PingFang SC", 12))
+    switch.pack(anchor="e", padx=10, pady=(6, 0))
     labels = []
     for size, color in [(13, "#94b6bf"), (18, "#80efd0"), (13, "#ffcf88"),
                         (12, "#afc3ca"), (13, "#e1ecef")]:
@@ -98,35 +141,50 @@ def main():
                           font=("PingFang SC", size), wraplength=235)
         widget.pack(fill="x", padx=13, pady=7)
         labels.append(widget)
-    tk.Label(root, text="只读  ·  仅出牌与结束回合  ·  本机 CPU", bg="#131e26",
-             fg="#94b6bf", font=("PingFang SC", 11)).pack(side="bottom", pady=10)
-    previous = None
+    footer = tk.Label(root, bg="#131e26",
+             fg="#94b6bf", font=("PingFang SC", 11))
+    footer.pack(side="bottom", pady=10)
+    current = {"status": "offline"}
     stamp = 0
 
-    def tick():
-        nonlocal previous, stamp
+    def render():
+        root.title(ui["title"])
+        switch.configure(text="English" if ui is ZH else "中文")
+        footer.configure(text=ui["footer"])
         try:
-            state, stamp = receive(sock, stamp)
-            if time.time() * 1000 - stamp >= 500:
-                state = {"status": "offline"}
-            if state is None or state == previous:
-                return
-            status = state["status"]
+            status = current["status"]
             if status == "play":
-                lines = describe(state, policy.rank(state))
+                lines = describe(current, policy.rank(current), ui)
             else:
-                lines = ("尖塔教练   /   STS2", MESSAGES[status], "铁甲战士 · A0 · 第一幕", "", "")
-            previous = state
+                lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
             print(status, lines[1], flush=True)
         except Exception as exc:
-            previous = None
             print(type(exc).__name__, str(exc)[:160], flush=True)
-            lines = ("", "数据异常，暂停建议", "", "", "")
-        finally:
-            root.after(30, tick)
+            lines = ("", ui["invalid"], "", "", "")
         for widget, text in zip(labels, lines):
             widget.configure(text=text)
 
+    def toggle():
+        nonlocal ui
+        ui = EN if ui is ZH else ZH
+        render()
+        try:
+            save_ui(ui)
+        except OSError as exc:
+            print(exc, flush=True)
+
+    def tick():
+        nonlocal current, stamp
+        state, stamp = receive(sock, stamp)
+        if time.time() * 1000 - stamp >= 500:
+            state = {"status": "offline"}
+        if state is not None and state != current:
+            current = state
+            render()
+        root.after(30, tick)
+
+    switch.configure(command=toggle)
+    render()
     tick()
     root.mainloop()
 
