@@ -66,3 +66,28 @@ In an initial two-way test, splitting into four microbatches took 20.29 ms versu
 | Whole batch, including index construction | 9.28 | 0.00864 | 0.0625 |
 
 **Decision.** Keep the current trainer. Test a native producer that emits compact offsets as it writes observations, avoiding GPU-side index discovery. Prepared indices achieved 1.23× in this forward-only probe. The end-to-end gain remains unknown. BF16 outputs differ, so also check sampled outcomes, KL and optimizer trajectories before adoption. The serial update budget of 2.8 s divided by 978 optimizer steps is 2.86 ms per step, including backward and optimizer. Even the best median forward latency here exceeds that budget on a shared GPU. Repeat on an idle card and test a lower-cost student before committing to a full native rewrite.
+
+## First production change · Keep the layout and reduce collation overhead
+
+The [collator](../../python/sts2_rl/terminal_10m/observation.py) retains the original group widths, padding, masks, dtypes and ordering. Equal-length groups stack directly, ragged groups build the validity mask by broadcasting, and fresh host arrays transfer with nonblocking copies on the consuming stream. The trainer still uses the original Transformer, five heads, full minibatches, PPO and KL guard. The experimental compact layouts remain isolated.
+
+The [paired benchmark](../../python/sts2_rl/terminal_10m/benchmark_batch.py) restores R900 model weights, optimizer state and CPU/CUDA random states before each measurement. It uses the same F5BATCH seed block within a size, BF16, minibatches of 128, one epoch and the same initial milestone weights for both implementations. The order is original, new, new, original after a two-game warmup. Times below are means of the two measurements per implementation. The update column includes batch preparation. Training checkpoint I/O and dashboard publishing are excluded.
+
+| Games | Workers × engines | Collator | Collection (s) | Preparation and update (s) | Total (s) | Relative throughput |
+| ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| 32 | 4 × 8 | Original | 8.73 | 3.43 | 12.16 | 1.00× |
+| 32 | 4 × 8 | New | 6.47 | 3.59 | 10.06 | 1.21× |
+| 128 | 6 × 22 | Original | 13.78 | 16.89 | 30.67 | 1.00× |
+| 128 | 6 × 22 | New | 10.62 | 15.96 | 26.58 | 1.15× |
+
+The 32-game runs each collected 13,339 decisions and performed 105 optimizer steps. The 128-game runs each collected 54,079 decisions and performed 423 steps. Episode summaries, milestone progress, actions, old log probabilities, old values, training metrics and resulting model tensors matched exactly within each size. The main gain was in collection. Updates alone were slower in the smaller test. Both tests shared the RTX 4090 with active training, and neither measured the normal 512-game round. Do not extrapolate a production speedup from these timings.
+
+The next trainer launch loads this change automatically. Existing processes retain their imported code. New round logs record host wall time for preparation including summaries and publishing the update status (`prepare_s`), the optimizer routine (`update_s`), and checkpoint serialization and replacement (`checkpoint_s`). These fields supplement `collection_s` and `seconds`. There are no added device synchronization calls in the trainer. Review comparable rounds by decision count and optimizer steps.
+
+```sh
+export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export STS2_TERMINAL_TEST_DEVICE=cuda
+.venv/bin/python -m unittest sts2_rl.terminal_10m.test_batch
+.venv/bin/python -m sts2_rl.terminal_10m.benchmark_batch target/terminal_10m_f5/tier-900.pt
+.venv/bin/python -m sts2_rl.terminal_10m.benchmark_batch target/terminal_10m_f5/tier-900.pt --games 128 --procs 6 --engines 22
+```
