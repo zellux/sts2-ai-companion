@@ -42,17 +42,16 @@ def check_complete(data):
         raise ValueError("Unexpected training seeds")
 
 
-def main():
+def main(stage="it12-potion-distill", target_fn=None, extra_keys=(), argv=None):
     swap = PotionEncoder().swap
 
     def anchor_mask(batch):
         # The teacher never saw swaps. Only regularize relative odds of old actions.
         return batch["action_mask"] & (batch["action_feats"][:, :, swap] == 0)
 
-    stage = "it12-potion-distill"
     args = it11_distill.main(init=ROOT / "experiments/it11_macro/distill_v5_r5/last.pt",
                              prepare=warm_start, stage=stage, anchor_mask=anchor_mask,
-                             validate=check_complete)
+                             validate=check_complete, target_fn=target_fn, extra_keys=extra_keys, argv=argv)
     manifest = export_7f_macro_onnx(args.out / "last.pt", args.out / "pkg",
                                     snapshots=snapshots(args.data[0], swap),
                                     stage=stage, protocol="run-v5-potion-swap")

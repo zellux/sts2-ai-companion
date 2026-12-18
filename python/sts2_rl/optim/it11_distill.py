@@ -26,9 +26,9 @@ from ..stage5.model import MacroCandidateActorCritic
 INIT = ROOT / "experiments" / "it10_macro" / "cards_from_it08_seed_2" / "last.pt"
 
 
-def load_data(d: Path):
+def load_data(d: Path, extra_keys=()):
     parts = [np.load(p) for p in sorted(d.glob("shard_*.npz"))]
-    keys = list(MACRO_OBS_KEYS) + ["pol", "choice", "net", "phase", "run", "q", "se", "cand"]
+    keys = list(MACRO_OBS_KEYS) + ["pol", "choice", "net", "phase", "run", "q", "se", "cand"] + list(extra_keys)
     out, off = {k: [] for k in keys}, 0
     for p in parts:
         for k in keys:
@@ -48,7 +48,8 @@ def batch(D, idx):
     return b
 
 
-def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, validate=None):
+def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, validate=None,
+         target_fn=None, extra_keys=(), argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -60,14 +61,14 @@ def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, valida
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--phase-w", default="", help="per-screen CE weight, e.g. map=5,rest_site=3")
     ap.add_argument("--init", type=Path, default=init, help="student warm start and KL anchor checkpoint")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if validate is not None:
         for data in args.data:
             validate(data)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
 
-    Ds = [load_data(d) for d in args.data]
+    Ds = [load_data(d, extra_keys) for d in args.data]
     off, D = 0, {k: [] for k in Ds[0]}
     for d in Ds:
         for k, v in d.items():
@@ -77,6 +78,7 @@ def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, valida
     del Ds, d
     keep = np.where(D["net"])[0]
     D = {k: v[keep] for k, v in D.items()}
+    targets = target_fn(D, args) if target_fn else None
     runs = np.unique(D["run"])
     val_runs = set(rng.choice(runs, size=max(1, len(runs) // 10), replace=False).tolist())
     is_val = np.array([r in val_runs for r in D["run"]])
@@ -119,7 +121,10 @@ def main(init=INIT, prepare=None, stage="it11-distill", anchor_mask=None, valida
                 anchor_logp = logp if anchor_mask is None else F.log_softmax(lg.masked_fill(~mask, -1e9), -1)
                 kl = (tp * (F.log_softmax(tl, -1) - anchor_logp)).masked_fill(~mask, 0).sum(-1)
                 w = torch.where(o, torch.full_like(kl, args.override_w), torch.ones_like(kl)) * torch.from_numpy(pw[ii])
-                ce = -logp.gather(1, y[:, None]).squeeze(1)
+                if targets is None:
+                    ce = -logp.gather(1, y[:, None]).squeeze(1)
+                else:
+                    ce = -(torch.from_numpy(targets[ii]) * logp.masked_fill(~b["action_mask"], 0)).sum(-1)
                 loss = (w * ce).mean() + args.beta * kl.mean()
                 if train:
                     opt.zero_grad()
