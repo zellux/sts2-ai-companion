@@ -8,6 +8,7 @@ import tkinter as tk
 
 import onnxruntime as ort
 from sts2_rl.stage2.encoder import Stage2Encoder
+from coach_run import RunPolicy, describe_run
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDRESS = ("127.0.0.1", 47222)
@@ -16,13 +17,17 @@ EN = {
     "title": "Spire Coach",
     "pin": "Always on top",
     "auto": "Auto-play this combat",
+    "run": "Auto-play this run",
+    "stop_run": "Stop full run",
+    "finished": "Run finished",
+    "potion": "Use {name}",
     "stop": "Stop auto-play",
     "manual": "Manual control",
-    "footer": "Cards & end turn · Local CPU",
-    "scope": "Ironclad · A0 · Act 1",
+    "footer": "Combat & run decisions · Local CPU",
+    "scope": "Ironclad · A0",
     "idle": "Connected · Waiting for combat",
-    "busy": "Waiting for your turn",
-    "unsupported": "Single-player Ironclad only · A0 · Act 1",
+    "busy": "Waiting for the game",
+    "unsupported": "Single-player Ironclad only · A0",
     "error": "Read failed · Check game log",
     "version": "Unsupported game version",
     "offline": "Waiting for Spire Coach mod",
@@ -38,10 +43,14 @@ ZH = {
     "title": "尖塔教练",
     "pin": "始终置顶",
     "auto": "自动打完本场战斗",
+    "run": "全自动打完本局",
+    "stop_run": "停止整局托管",
+    "finished": "本局结束",
+    "potion": "使用 {name}",
     "stop": "停止自动战斗",
     "manual": "已交还手动操作",
-    "footer": "仅出牌与结束回合  ·  本机 CPU",
-    "scope": "铁甲战士 · A0 · 第一幕",
+    "footer": "战斗与局外决策  ·  本机 CPU",
+    "scope": "铁甲战士 · A0",
     "invalid": "数据异常，暂停建议",
     "end": "结束回合",
     "slot": "第 {slot} 张 · {name}",
@@ -50,7 +59,7 @@ ZH = {
     "intent": "攻击意图合计 {incoming}   ·   格挡 {block}",
     "preference": "模型偏好 {prob:.1%}  ·  非胜率",
     "idle": "已连接，等待战斗",
-    "busy": "等待出牌阶段",
+    "busy": "等待游戏结算",
     "unsupported": "仅支持单人铁甲战士 A0 第一幕",
     "error": "读取失败，请检查游戏日志",
     "version": "暂不支持此游戏版本",
@@ -94,9 +103,12 @@ def describe(state, ranking, ui=EN):
         if action["type"] == "end":
             return ui["end"]
         slot = action["slot"]
-        card = state["hand"][slot]
-        name = card.get("label") or card["kind"]
-        text = ui["slot"].format(slot=slot + 1, name=name)
+        if action["type"] == "potion":
+            text = ui["potion"].format(name=action.get("label") or action["potion_kind"])
+        else:
+            card = state["hand"][slot]
+            name = card.get("label") or card["kind"]
+            text = ui["slot"].format(slot=slot + 1, name=name)
         if action.get("target") is not None:
             enemy = next(e for e in state["enemies"] if e["id"] == action["target"])
             text += ui["target"].format(**enemy)
@@ -127,66 +139,93 @@ def receive(sock, last_time):
             latest = msg["snapshot"] if msg["version"] == "v0.111.1" else {"status": "version"}
             if not isinstance(latest, dict):
                 latest = {"status": "error"}
-            if msg.get("battle") and peer[0] == ADDRESS[0]:
-                latest.update(battle=msg["battle"], token=msg.get("token"), peer=peer)
+            if (msg.get("battle") or msg.get("session")) and peer[0] == ADDRESS[0]:
+                latest.update(session=msg.get("session"), battle=msg.get("battle"), token=msg.get("token"), peer=peer)
             last_time = stamp
         except (ValueError, KeyError, TypeError, RecursionError):
             continue
     return latest, last_time
 
 
+def stale_state(current, elapsed_ms):
+    # Rendering and resource loads can pause Godot frames. Immediately remove
+    # actionable data, keeping only identity for a brief same-run reconnect.
+    if elapsed_ms >= 12000 or not current.get("session"):
+        return {"status": "offline"}
+    return {"status": "busy", "session": current["session"], "battle": current.get("battle")}
+
+
 class AutoCombat:
-    """Arm one live fight only. Wait for a stable, unconsumed decision."""
+    """Keep combat-only and full-run grants separate and tied to live IDs."""
     def __init__(self):
+        self.session = None
         self.battle = None
         self.sent = None
         self.ended_round = None
         self.ready_at = 0.0
 
-    def arm(self, state):
-        if state.get("status") == "play" and state.get("token") and state.get("battle"):
-            if self.battle != state["battle"]:
-                self.ended_round = None
-            self.battle = state["battle"]
-            self.ready_at = time.monotonic() + 1.0
+    def stop(self):
+        self.battle = self.session = None
+        self.ended_round = None
+
+    def arm(self, state, full=False):
+        self.stop()
+        if not state.get("token"):
+            return
+        if full and state.get("status") in ("play", "run"):
+            self.session = state.get("session")
+        elif state.get("status") == "play":
+            self.battle = state.get("battle")
+        self.ready_at = time.monotonic() + 1
+
+    def matches(self, state):
+        if self.session:
+            return self.session == state.get("session")
+        return bool(self.battle) and self.battle == state.get("battle")
 
     def observe(self, state):
-        if state.get("battle") != self.battle or state["status"] not in ("play", "busy"):
-            self.battle = None
-        self.ready_at = max(self.ready_at, time.monotonic() + 0.72)
+        if not self.matches(state) or state["status"] not in ("play", "run", "busy"):
+            self.stop()
+        self.ready_at = max(self.ready_at, time.monotonic() + 0.6)
 
     def step(self, sock, state, index, stamp):
         token = state.get("token")
-        if (not self.battle or self.battle != state.get("battle") or state["status"] != "play"
+        if (not self.matches(state) or state["status"] not in ("play", "run")
                 or not token or token == self.sent or index is None or time.monotonic() < self.ready_at
                 or not 0 <= time.time() * 1000 - stamp < 200):
             return
-        # A transient play frame can arrive while the game is drawing the next hand.
-        if self.ended_round is not None and (
-                state["round"] <= self.ended_round or not state["hand"]):
+        # Never repeat an end command on the old hand or an empty draw transition.
+        if (state["status"] == "play" and self.ended_round is not None
+                and self.ended_round[0] == state.get("battle")
+                and (state["round"] <= self.ended_round[1] or
+                     (not state.get("phase_verified") and not state["hand"]))):
+            return
+        if state["status"] == "play" and not state.get("phase_verified") and not state["hand"] and self.session:
             return
         payload = json.dumps(dict(token=token, index=index, time=stamp)).encode()
         sock.sendto(payload, state["peer"])
         self.sent = token
         if state["actions"][index]["type"] == "end":
-            self.ended_round = state["round"]
+            self.ended_round = (state.get("battle"), state["round"])
         print("sent", index, state["actions"][index], flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--auto-current", action="store_true", help="Arm only the first live frame if playable")
+    parser.add_argument("--auto-run", action="store_true", help="Arm the currently observed run only")
     args = parser.parse_args()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(ADDRESS)
     sock.setblocking(False)
     policy = Policy()
+    run_policy = RunPolicy()
     root = tk.Tk()
     icon = tk.PhotoImage(file=str(ROOT / "desktop/coach.png"))
     root.iconphoto(True, icon)
     badge = icon.subsample(18)
     ui = load_ui()
-    root.geometry("262x465-7+94")
+    root.geometry("262x500-7+94")
     root.minsize(255, 400)
     root.configure(bg="#131e26")
     toolbar = tk.Frame(root, bg="#131e26")
@@ -202,6 +241,8 @@ def main():
     auto = AutoCombat()
     action = tk.Button(root, font=("PingFang SC", 13))
     action.pack(fill="x", padx=12, pady=4)
+    run_action = tk.Button(root, font=("PingFang SC", 13))
+    run_action.pack(fill="x", padx=12)
     choice = None
     labels = []
     for size, color in [(13, "#94b6bf"), (18, "#80efd0"), (13, "#ffcf88"),
@@ -229,14 +270,21 @@ def main():
                 ranking = policy.rank(current)
                 lines = describe(current, ranking, ui)
                 choice = ranking[0][0]
+            elif status == "run":
+                choice = run_policy.choose(current)
+                lines = describe_run(current, choice, ui is ZH)
             else:
                 lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
-            print(status, lines[1], flush=True)
+            print(status, current.get("screen", ""), lines[1], current.get("controls") or "", flush=True)
         except Exception as exc:
             print(type(exc).__name__, str(exc)[:160], flush=True)
-            auto.battle = None
+            auto.stop()
             lines = ("", ui["invalid"], "", "", "")
-        enabled = auto.battle or (choice is not None and current.get("token"))
+        ready = choice is not None and current.get("token")
+        run_enabled = auto.session or (not auto.battle and ready and current.get("session"))
+        run_action.configure(text=ui["stop_run" if auto.session else "run"],
+                             state="normal" if run_enabled else "disabled")
+        enabled = auto.battle or (not auto.session and ready and current["status"] == "play")
         action.configure(text=ui["stop" if auto.battle else "auto"],
                          state="normal" if enabled else "disabled")
         for widget, text in zip(labels, lines):
@@ -251,33 +299,35 @@ def main():
         except OSError as exc:
             print(exc, flush=True)
 
-    def toggle_auto():
-        if auto.battle:
-            auto.battle = None
+    def toggle_auto(full=False):
+        if auto.battle or auto.session:
+            auto.stop()
         else:
-            auto.arm(current)
+            auto.arm(current, full)
         render()
 
     def tick():
         nonlocal current, stamp
         state, stamp = receive(sock, stamp)
-        if time.time() * 1000 - stamp >= 500:
-            state = {"status": "offline"}
+        elapsed = time.time() * 1000 - stamp
+        if elapsed >= 500:
+            state = stale_state(current, elapsed)
         if state is not None and state != current:
             current = state
             auto.observe(current)
-            if args.auto_current:
-                args.auto_current = False
-                auto.arm(current)
+            if (args.auto_current or args.auto_run) and state.get("status") != "busy":
+                auto.arm(current, args.auto_run)
+                args.auto_current = args.auto_run = False
             render()
         try:
             auto.step(sock, current, choice, stamp)
         except OSError as exc:
-            auto.battle = None
+            auto.stop()
             print(exc, flush=True)
             render()
         root.after(30, tick)
 
+    run_action.configure(command=lambda: toggle_auto(True))
     action.configure(command=toggle_auto)
     switch.configure(command=toggle)
     render()

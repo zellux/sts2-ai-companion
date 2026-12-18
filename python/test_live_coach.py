@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import Mock
 
-from live_coach import EN, ZH, ROOT, AutoCombat, Policy, describe, load_ui, receive, save_ui
+from live_coach import EN, ZH, ROOT, AutoCombat, Policy, describe, load_ui, receive, save_ui, stale_state
 
 
 class LiveCoachTest(unittest.TestCase):
@@ -52,6 +52,27 @@ class LiveCoachTest(unittest.TestCase):
             auto.arm(s)
             auto.observe(dict(s, **change))
             self.assertIsNone(auto.battle)
+
+    def test_full_run(self):
+        s = dict(status="run", token="a", session="one", battle=None, peer=("127.0.0.1", 41000),
+                 actions=[{"type": "reward"}])
+        auto, sock = AutoCombat(), Mock()
+        auto.arm(s, full=True)
+        auto.ready_at = 0
+        auto.step(sock, s, 0, int(time.time()*1000))
+        sock.sendto.assert_called_once()
+        gap = stale_state(s, 800)
+        self.assertNotIn("token", gap)
+        auto.observe(gap)
+        auto.observe(dict(s, status="play", battle="new"))
+        self.assertEqual(auto.session, "one")
+        for change in (dict(session="two"), dict(status="manual"), dict(status="finished"),
+                       stale_state(s, 12000)):
+            auto.arm(s, full=True)
+            auto.observe(dict(s, **change))
+            self.assertIsNone(auto.session)
+        auto.arm(s)
+        self.assertFalse(auto.matches(s))
 
     def test_latest_only(self):
         now = int(time.time() * 1000)
