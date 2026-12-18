@@ -1,0 +1,147 @@
+"""Live adapter and single end-to-end policy/value network."""
+import os
+from pathlib import Path
+
+import torch
+
+from sts2_rl.terminal_10m.model import RunTransformer
+from sts2_rl.terminal_10m.observation import RunEncoder, collate
+from coach_run import MENU
+
+
+def checkpoint():
+    if path := os.environ.get("SPIRE_COACH_F5"):
+        return Path(path).expanduser()
+    root = Path(__file__).resolve().parents[1]
+    for folder in (root / "terminal-data", root / "target/terminal_10m_f5"):
+        files = list(folder.glob("tier-[0-9]*.pt"))
+        if files:
+            return max(files, key=lambda p: int(p.stem.split("-")[1]))
+    raise FileNotFoundError("Set SPIRE_COACH_F5 to a local F5 checkpoint")
+
+
+class F5:
+    def __init__(self):
+        torch.set_num_threads(3)
+        path = checkpoint()
+        data = torch.load(path, weights_only=True, map_location="cpu")
+        if data["format_version"] != 1 or data["settings"]["arm"] != "F5":
+            raise ValueError("Expected terminal_10m F5")
+        self.encoder = RunEncoder()
+        self.net = RunTransformer(self.encoder, num_value_heads=5).eval()
+        self.net.load_state_dict(data["model"])
+        print("End2End F5", path.name, "update", data["updates"], flush=True)
+
+    @torch.inference_mode()
+    def evaluate(self, states):
+        obs = [self.encoder.encode(s) for s in states]
+        policy, values = self.net(collate(obs, torch.device("cpu")))
+        if not (torch.isfinite(policy.probs).all() and torch.isfinite(values).all()):
+            raise ValueError("Invalid F5 prediction")
+        return [(p[:len(o["action"].features)], v)
+                for o, p, v in zip(obs, policy.probs.tolist(), values.tolist(), strict=True)]
+
+
+def macro_action(a, index, screen, phase):
+    t, k = a["type"], a["kind"]
+    f = a.get("features") or {}
+    if t == "travel":
+        return {"type": "choose_node", "point_type": k, **f}
+    if t == "event":
+        if phase == "ancient":
+            return dict(type="ancient_option", index=index, **f)
+        return dict(type="event_option", index=index, text_key=k,
+                    event_id=k.split(".")[0].title().replace("_", ""))
+    if t == "camp":
+        return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k)
+    if t == "choose":
+        if phase == "rewards":
+            return dict(type="pick_card", card_index=index, **f)
+        purpose = next((p for p in ("transform", "upgrade", "remove", "clone", "enchant")
+                        if p in screen.lower()), "other")
+        return dict(type="select_card", index=index, purpose=purpose, **f)
+    if t == "reward":
+        kind = k.removesuffix("Reward").lower()
+        return dict(type="claim_reward", reward_kind=kind,
+                    gold=int(a["label"]) if kind == "gold" else 0, **f)
+    if t == "buy":
+        action = {"NMerchantCard": "buy_card", "NMerchantRelic": "buy_relic",
+                  "NMerchantPotion": "buy_potion", "NMerchantCardRemoval": "remove_card"}[k]
+        return dict(type=action, slot=index, price=a["cost"], **f)
+    if t == "skip":
+        return dict(type="skip_reward", reward_kind="card")
+    if t == "relic":
+        return dict(type="take_relic", index=index, **f)
+    if t == "bundle":
+        return dict(type="select_bundle", index=index)
+    if t in ("proceed", "leave_shop"):
+        return dict(type="proceed")
+    raise ValueError(f"Unknown option {t}")
+
+
+class LiveAdapter:
+    def __init__(self):
+        self.shop = None
+
+    def prepare(self, state):
+        actions = state["actions"]
+        if state["status"] == "play":
+            indices = list(live_candidates(state))
+            combat = dict(state, actions=[actions[i] for i in indices])
+            combat.pop("run")
+            return dict(state["run"], phase="combat", actions=[], combat=combat), indices
+        screen = state["screen"]
+        types = [a["type"] for a in actions]
+        if screen == "StartRun":
+            if len(types) != 1 or types[0] not in MENU:
+                raise ValueError("Unsupported menu action")
+            return None, [0]
+        room = (state["session"], state["act"], state["floor"])
+        if screen == "NMerchantInventory":
+            self.shop = room
+        if "shop" in types:
+            return None, [types.index("proceed" if self.shop == room else "shop")]
+        if "confirm" in types:
+            return None, [types.index("confirm")]
+        indices = list(range(len(actions)))
+        if "reward" in types:
+            # The game's global skip abandons the entire reward screen.
+            indices = [i for i in indices if types[i] == "reward"]
+        if len(indices) == 1:
+            return None, indices
+        if screen == "NPlayerHand" and state.get("combat_view"):
+            options = [dict(type="choose_pick", card=a["features"]["card"]) for a in actions]
+            combat = dict(state["combat_view"], actions=options, decision={})
+            return dict(state["run"], phase="combat", actions=[], combat=combat), indices
+        if "travel" in types:
+            phase = "map"
+        elif "event" in types:
+            phase = "ancient" if any((a.get("features") or {}).get("relic_kind")
+                                     for a in actions) else "event"
+        elif "camp" in types:
+            phase = "rest_site"
+        elif "buy" in types or "leave_shop" in types:
+            phase = "shop"
+        elif "reward" in types or "Reward" in screen:
+            phase = "rewards"
+        elif "bundle" in types:
+            phase = "bundles"
+        elif "relic" in types:
+            phase = "treasure"
+        else:
+            phase = "card_select"
+        options = [macro_action(actions[i], j, screen, phase) for j, i in enumerate(indices)]
+        return dict(state["run"], phase=phase, actions=options), indices
+
+
+def live_candidates(state):
+    """Conservatively exclude explicit lethal costs without changing game indices."""
+    for index, action in enumerate(state["actions"]):
+        if action["type"] == "play" and state.get("session"):
+            card = state["hand"][action["slot"]]
+            preview = action.get("preview") or card.get("preview", {})
+            # Legacy snapshots may not include HpLoss. Hemokinesis always pays 2 before damage.
+            cost = preview.get("hp_loss", 2 if card["kind"] == "Hemokinesis" else 0)
+            if cost > 0 and cost >= state["player"]["hp"]:
+                continue
+        yield index
