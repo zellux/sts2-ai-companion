@@ -1,0 +1,82 @@
+{
+  "explore": {
+    "train": {
+      "n": 612,
+      "defend_q_higher": 513,
+      "mean_defend_target": 0.09640523046255112,
+      "target_prefers_defend": 59,
+      "with_kl_prefers_defend": 58,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.09401144087314606
+    },
+    "val": {
+      "n": 76,
+      "defend_q_higher": 65,
+      "mean_defend_target": 0.09210526198148727,
+      "target_prefers_defend": 7,
+      "with_kl_prefers_defend": 7,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.09454693645238876
+    }
+  },
+  "kl_f": {
+    "train": {
+      "n": 612,
+      "defend_q_higher": 513,
+      "mean_defend_target": 0.09640523046255112,
+      "target_prefers_defend": 59,
+      "with_kl_prefers_defend": 59,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.13840189576148987
+    },
+    "val": {
+      "n": 76,
+      "defend_q_higher": 65,
+      "mean_defend_target": 0.09210526198148727,
+      "target_prefers_defend": 7,
+      "with_kl_prefers_defend": 7,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.13770735263824463
+    }
+  },
+  "kl_g": {
+    "train": {
+      "n": 612,
+      "defend_q_higher": 513,
+      "mean_defend_target": 0.09640523046255112,
+      "target_prefers_defend": 59,
+      "with_kl_prefers_defend": 59,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.15874862670898438
+    },
+    "val": {
+      "n": 76,
+      "defend_q_higher": 65,
+      "mean_defend_target": 0.09210526198148727,
+      "target_prefers_defend": 7,
+      "with_kl_prefers_defend": 7,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.15737713873386383
+    }
+  },
+  "kl_h": {
+    "train": {
+      "n": 612,
+      "defend_q_higher": 513,
+      "mean_defend_target": 0.09640523046255112,
+      "target_prefers_defend": 59,
+      "with_kl_prefers_defend": 59,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.17202410101890564
+    },
+    "val": {
+      "n": 76,
+      "defend_q_higher": 65,
+      "mean_defend_target": 0.09210526198148727,
+      "target_prefers_defend": 7,
+      "with_kl_prefers_defend": 7,
+      "defend_ranked_above_strike": 0,
+      "mean_pair_defend_probability": 0.17018486559391022
+    }
+  }
+}

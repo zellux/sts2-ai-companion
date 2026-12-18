@@ -1,0 +1,96 @@
+{
+ "args": {
+  "data": "[PosixPath('experiments/it13_data/explore')]",
+  "out": "experiments/it13_macro/kl_f",
+  "epochs": "4",
+  "lr": "5e-05",
+  "beta": "0.3",
+  "override_w": "3.0",
+  "bs": "256",
+  "seed": "0",
+  "phase_w": "",
+  "init": "experiments/it11_macro/distill_v5_r5/last.pt"
+ },
+ "n_train": 159921,
+ "n_val": 17603,
+ "history": [
+  {
+   "epoch": 0,
+   "val": {
+    "loss": 2.765125458534283,
+    "kl": 0.0003572219502096058,
+    "acc_all": 0.7093109129125718,
+    "acc_override": 0.0074887668497254116,
+    "keep_policy_nonoverride": 0.7994230769230769
+   }
+  },
+  {
+   "epoch": 1,
+   "train": {
+    "loss": 1.4657663707552882,
+    "kl": 0.2860288199025969,
+    "acc_all": 0.7839933467149405,
+    "acc_override": 0.13368830871407306,
+    "keep_policy_nonoverride": 0.8637253869643046
+   },
+   "val": {
+    "loss": 1.3430457602087384,
+    "kl": 0.3356017910377049,
+    "acc_all": 0.8067374879281941,
+    "acc_override": 0.1597603594608088,
+    "keep_policy_nonoverride": 0.8898076923076923
+   }
+  },
+  {
+   "epoch": 2,
+   "train": {
+    "loss": 1.2602507418915476,
+    "kl": 0.3363011484129838,
+    "acc_all": 0.8130451910630874,
+    "acc_override": 0.17485400206114737,
+    "keep_policy_nonoverride": 0.8912919869432452
+   },
+   "val": {
+    "loss": 1.2789689049032449,
+    "kl": 0.3315247536409865,
+    "acc_all": 0.8102596148383798,
+    "acc_override": 0.18272591113330006,
+    "keep_policy_nonoverride": 0.8908333333333334
+   }
+  },
+  {
+   "epoch": 3,
+   "train": {
+    "loss": 1.2157601435382122,
+    "kl": 0.33604660266514097,
+    "acc_all": 0.8193357970497933,
+    "acc_override": 0.1947211725638383,
+    "keep_policy_nonoverride": 0.8959180091958864
+   },
+   "val": {
+    "loss": 1.2498867236192488,
+    "kl": 0.32009492984774546,
+    "acc_all": 0.822303016531273,
+    "acc_override": 0.17473789316025962,
+    "keep_policy_nonoverride": 0.905448717948718
+   }
+  },
+  {
+   "epoch": 4,
+   "train": {
+    "loss": 1.1874673370504845,
+    "kl": 0.33451253857464924,
+    "acc_all": 0.8265643661557894,
+    "acc_override": 0.19758387724722318,
+    "keep_policy_nonoverride": 0.9036818644484224
+   },
+   "val": {
+    "loss": 1.2256594208067928,
+    "kl": 0.3190979043346965,
+    "acc_all": 0.8215076975515537,
+    "acc_override": 0.200199700449326,
+    "keep_policy_nonoverride": 0.9012820512820513
+   }
+  }
+ ]
+}

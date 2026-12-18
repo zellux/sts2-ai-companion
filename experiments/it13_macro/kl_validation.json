@@ -1,0 +1,236 @@
+{
+  "all": {
+    "n": 17603,
+    "overrides": 2003,
+    "arms": {
+      "explore": {
+        "matched_search": 14144,
+        "matched_overrides": 299,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 14461,
+        "matched_overrides": 401,
+        "changed_from_b": 1290
+      },
+      "kl_g": {
+        "matched_search": 14384,
+        "matched_overrides": 446,
+        "changed_from_b": 1705
+      },
+      "kl_h": {
+        "matched_search": 14299,
+        "matched_overrides": 470,
+        "changed_from_b": 1999
+      }
+    }
+  },
+  "rewards": {
+    "n": 8810,
+    "overrides": 902,
+    "arms": {
+      "explore": {
+        "matched_search": 6833,
+        "matched_overrides": 121,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 7300,
+        "matched_overrides": 184,
+        "changed_from_b": 998
+      },
+      "kl_g": {
+        "matched_search": 7310,
+        "matched_overrides": 212,
+        "changed_from_b": 1277
+      },
+      "kl_h": {
+        "matched_search": 7272,
+        "matched_overrides": 230,
+        "changed_from_b": 1478
+      }
+    }
+  },
+  "shop": {
+    "n": 2025,
+    "overrides": 291,
+    "arms": {
+      "explore": {
+        "matched_search": 1567,
+        "matched_overrides": 32,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 1518,
+        "matched_overrides": 39,
+        "changed_from_b": 96
+      },
+      "kl_g": {
+        "matched_search": 1484,
+        "matched_overrides": 42,
+        "changed_from_b": 141
+      },
+      "kl_h": {
+        "matched_search": 1466,
+        "matched_overrides": 43,
+        "changed_from_b": 178
+      }
+    }
+  },
+  "ancient": {
+    "n": 505,
+    "overrides": 105,
+    "arms": {
+      "explore": {
+        "matched_search": 414,
+        "matched_overrides": 34,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 409,
+        "matched_overrides": 44,
+        "changed_from_b": 33
+      },
+      "kl_g": {
+        "matched_search": 406,
+        "matched_overrides": 44,
+        "changed_from_b": 36
+      },
+      "kl_h": {
+        "matched_search": 407,
+        "matched_overrides": 46,
+        "changed_from_b": 38
+      }
+    }
+  },
+  "card_select": {
+    "n": 1758,
+    "overrides": 183,
+    "arms": {
+      "explore": {
+        "matched_search": 1494,
+        "matched_overrides": 33,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 1459,
+        "matched_overrides": 34,
+        "changed_from_b": 48
+      },
+      "kl_g": {
+        "matched_search": 1450,
+        "matched_overrides": 35,
+        "changed_from_b": 65
+      },
+      "kl_h": {
+        "matched_search": 1441,
+        "matched_overrides": 36,
+        "changed_from_b": 80
+      }
+    }
+  },
+  "map": {
+    "n": 2428,
+    "overrides": 236,
+    "arms": {
+      "explore": {
+        "matched_search": 2141,
+        "matched_overrides": 21,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 2125,
+        "matched_overrides": 30,
+        "changed_from_b": 38
+      },
+      "kl_g": {
+        "matched_search": 2105,
+        "matched_overrides": 33,
+        "changed_from_b": 65
+      },
+      "kl_h": {
+        "matched_search": 2097,
+        "matched_overrides": 31,
+        "changed_from_b": 73
+      }
+    }
+  },
+  "event": {
+    "n": 1370,
+    "overrides": 232,
+    "arms": {
+      "explore": {
+        "matched_search": 1069,
+        "matched_overrides": 48,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 1034,
+        "matched_overrides": 57,
+        "changed_from_b": 59
+      },
+      "kl_g": {
+        "matched_search": 1018,
+        "matched_overrides": 66,
+        "changed_from_b": 96
+      },
+      "kl_h": {
+        "matched_search": 1008,
+        "matched_overrides": 69,
+        "changed_from_b": 122
+      }
+    }
+  },
+  "rest_site": {
+    "n": 704,
+    "overrides": 54,
+    "arms": {
+      "explore": {
+        "matched_search": 623,
+        "matched_overrides": 10,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 613,
+        "matched_overrides": 13,
+        "changed_from_b": 18
+      },
+      "kl_g": {
+        "matched_search": 608,
+        "matched_overrides": 14,
+        "changed_from_b": 25
+      },
+      "kl_h": {
+        "matched_search": 605,
+        "matched_overrides": 15,
+        "changed_from_b": 30
+      }
+    }
+  },
+  "bundles": {
+    "n": 3,
+    "overrides": 0,
+    "arms": {
+      "explore": {
+        "matched_search": 3,
+        "matched_overrides": 0,
+        "changed_from_b": 0
+      },
+      "kl_f": {
+        "matched_search": 3,
+        "matched_overrides": 0,
+        "changed_from_b": 0
+      },
+      "kl_g": {
+        "matched_search": 3,
+        "matched_overrides": 0,
+        "changed_from_b": 0
+      },
+      "kl_h": {
+        "matched_search": 3,
+        "matched_overrides": 0,
+        "changed_from_b": 0
+      }
+    }
+  }
+}
