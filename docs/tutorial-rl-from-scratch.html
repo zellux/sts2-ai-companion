@@ -2345,7 +2345,7 @@
               <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
               <h3>持续优化 · 迭代 1–13</h3>
             </div>
-            <span class="stage-pill done">It-13 已评估</span>
+            <span class="stage-pill done">It-14 已短测</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             基础能力覆盖 Stage 1–6，Stage 3 实机助手暂缓。持续优化从 It-01 开始，原 Stage 7A–7G 对应 It-01–07。100 局三幕盲测记录到 It-11。此后先用配对开发集区分新动作和重新训练各自带来的变化。
@@ -2728,7 +2728,7 @@
               <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
               <h3>Optimization · Iterations 1–13</h3>
             </div>
-            <span class="stage-pill done">It-13 evaluated</span>
+            <span class="stage-pill done">It-14 screened</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Foundation covers Stages 1–6, with Stage 3 deferred. Optimization starts at It-01. Former Stages 7A–7G correspond to It-01–07. The 100-run blind series ends at It-11. Later experiments use paired development maps to separate the effects of new actions and retraining.
@@ -5203,7 +5203,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>持续优化迭代：把短板拆开，逐项 A/B 测真实增益</h2>
       <div class="trend-root" data-trend-lang="zh">
         <h3 id="s7-trends">关键指标随迭代的变化（同一组 100 局锁定盲测种子）</h3>
-        <p>图表截至 It-11，使用同一组 100 个锁定种子。It-12 和 It-13 共用另一批开发种子，单列在下文。图中 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
+        <p>图表截至 It-11，使用同一组 100 个锁定种子。It-12 至 It-14 使用开发种子，单列在下文。图中 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -5228,6 +5228,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td>迭代 11 (It-11)</td><td>—</td><td>宏观搜索与整局价值蒸馏</td></tr>
             <tr><td><a href="#s7-next">It-12</a></td><td>—</td><td>药水替换与删牌偏好</td></tr>
             <tr><td><a href="#s13-intro">It-13</a></td><td>—</td><td>固定轨迹下的探索对照</td></tr>
+            <tr><td><a href="#s14-intro">It-14</a></td><td>—</td><td>在线更新短测</td></tr>
           </tbody>
         </table>
       </div>
@@ -6404,6 +6405,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>使用硬标签时，去掉 KL 后，612 个训练局面中目标偏向删防御的数量仅从 58 增至 59。76 个验证局面里有 65 个删防御的估值更高，但只有 7 个硬标签选择删防御。H 将删防御的平均二选一概率从 9.5% 提高至 17.0%，依然每次都把删打击排在前面。</p>
 <p>在相同的 6,000 个 S12DEV 种子上，F 通关 1,224 局（20.40%），G 通关 1,136 局（18.93%），H 通关 1,139 局（18.98%）。相对 B 的胜率差及配对 95% 置信区间依次为 −1.00 [−2.05, +0.10]、−2.47 [−3.57, −1.33]、−2.42 [−3.55, −1.25] 个百分点。无超时。第一幕两张未升级牌都可删时，三组均未删防御。各组 ONNX 与 PyTorch 首选动作均一致（80/80）。保留 It-12。</p>
 <p><a href="../experiments/it13_macro/kl6000.json">配对结果</a> · <a href="../experiments/it13_macro/kl_validation.json">分界面统计</a> · <a href="../experiments/it13_macro/kl_removal_pairs.json">删牌诊断</a></p>
+<h2 id="s14-intro">It-14 · 在线更新短测</h2>
+<p>三轮计划在 B 组第一批采集中止。两组均从 B 出发，复用 1,530 局的 94,752 次决策。后续模拟允许换药，固定使用 It-09 战斗模型和 It-11 价值网络。</p>
+<p>两组均只更新一次，每次训练 4 轮，使用加权硬标签交叉熵，KL 系数分别为 1 和 0.3。两组导出的 ONNX 模型在 80 个固定快照上与 PyTorch 首选动作全部一致。这次短测无法判断减弱约束后多轮训练能否恢复。</p>
+<p>在同一批 3,000 个开发集种子上关闭搜索，It-12 通关 673/3000 (22.43%)，B 通关 673/3000 (22.43%)，KL 为 1 时通关 624/3000 (20.80%)，KL 为 0.3 时通关 605/3000 (20.17%)。保留 It-12，结束本次实验。</p>
+<p><a href="../experiments/it14_screen/paired.json">评估结果</a></p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6417,7 +6423,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Optimization experiments and evaluation</h2>
       <div class="trend-root" data-trend-lang="en">
         <h3 id="en-s7-trends">Key Metrics Across Iterations (Same 100 Locked Blind Seeds)</h3>
-        <p>The chart ends at It-11. It-12 and It-13 use a separate development panel below. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
+        <p>The chart ends at It-11. It-12 through It-14 use development seeds below. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -6442,6 +6448,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td>Iteration 11 (It-11)</td><td>—</td><td>Macro Search &amp; Run-Value Distillation</td></tr>
             <tr><td><a href="#en-s7-next">It-12</a></td><td>—</td><td>Potion swaps and card removal</td></tr>
             <tr><td><a href="#en-s13-intro">It-13</a></td><td>—</td><td>Exploration on fixed trajectories</td></tr>
+            <tr><td><a href="#en-s14-intro">It-14</a></td><td>—</td><td>Short online KL screen</td></tr>
           </tbody>
         </table>
       </div>
@@ -6968,6 +6975,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>With hard labels, the number of training screens favoring Defend in the per-screen objective rose from 58 to just 59 out of 612 when KL was removed. Only seven of 76 validation labels chose Defend despite 65 higher Q estimates. H raised its mean two-action probability from 9.5% to 17.0% and still ranked Strike higher on every validation pair.</p>
 <p>On the same 6,000 S12DEV seeds, F won 1,224 games (20.40%), G won 1,136 (18.93%) and H won 1,139 (18.98%). Differences from B in percentage points with paired 95% intervals were −1.00 [−2.05, +0.10], −2.47 [−3.57, −1.33] and −2.42 [−3.55, −1.25]. No timeouts occurred. None removed Defend when both unupgraded cards were available in Act 1. Each export matched PyTorch on 80/80 snapshots. Retain It-12.</p>
 <p><a href="../experiments/it13_macro/kl6000.json">Paired evaluation</a> · <a href="../experiments/it13_macro/kl_validation.json">Screen breakdown</a> · <a href="../experiments/it13_macro/kl_removal_pairs.json">Removal diagnostics</a></p>
+<h2 id="en-s14-intro">It-14 · Short online KL screen</h2>
+<p>The original three-round run stopped during B’s first collection. Two students started from B and shared 1,530 runs (94,752 decisions). Both used swap-aware rollouts, frozen It-09 combat and the It-11 leaf value network.</p>
+<p>One update used four epochs of weighted hard-label cross-entropy with KL coefficients 1 and 0.3. Both exports matched PyTorch on 80/80 fixed snapshots. This short screen cannot determine whether a weaker anchor recovers over several rounds.</p>
+<p>On 3,000 shared development seeds without search, It-12 won 673/3000 (22.43%), B won 673/3000 (22.43%), KL 1 won 624/3000 (20.80%) and KL 0.3 won 605/3000 (20.17%). Retain It-12 and stop this experiment.</p>
+<p><a href="../experiments/it14_screen/paired.json">Results</a></p>
       </div>
       </section>
 
@@ -9962,6 +9974,7 @@ for t in reversed(range(T)):
         [en ? "en-s11-intro" : "s11-intro", en ? "It-11 · Macro search & run-value distillation" : "迭代 11 · 宏观搜索与整局价值蒸馏"],
         [en ? "en-s7-next" : "s7-next", en ? "It-12 · Potion swaps and card removal" : "迭代 12 · 药水替换与删牌偏好"],
         [en ? "en-s13-intro" : "s13-intro", en ? "It-13 · Exploration controls" : "迭代 13 · 探索对照"],
+        [en ? "en-s14-intro" : "s14-intro", en ? "It-14 · Online screen" : "迭代 14 · 在线更新短测"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();

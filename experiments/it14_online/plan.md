@@ -1,5 +1,9 @@
 # Iteration 14 · Three further rounds of online expert iteration
 
+## Stopped early
+
+The full schedule below was cancelled during B’s first collection. No F or H collection was started. Retain the original plan as a record. The replacement screen is documented in [It-14 short screen](../it14_screen/plan.md).
+
 ## Question
 
 Can a weaker KL anchor recover from the first-round loss and surpass the stronger anchor over three further updates? B, F and H start from the corresponding It-13 students (21.40%, 20.40% and 18.98% on S12DEV). Keep It-12 (22.58%) as the reference. These arms share historical initialization and selection biases. The experiment cannot establish that the influence of a historical reward has disappeared.
@@ -16,7 +20,7 @@ Each round uses 3,000 fresh common seeds S14R1-0 through S14R1-2999, then S14R2-
 - Report Act 1 removals with both unupgraded Strike and Defend available. Measure first-choice changes and average action entropy on the same 17,603 It-13 validation observations. Entropy includes identical card copies. Neither metric alone demonstrates stronger play.
 - Compare each search trajectory with its own parent playing without search on the same 3,000 collection seeds, before the update. Treat this as a search diagnostic, separate from student generalization.
 
-## Execution
+## Original execution (cancelled)
 
 Run from the repository root. The first command tests two short rounds in a separate directory. The second runs or resumes the full experiment. A file lock prevents concurrent writers. Completed shards are reused after configuration and parent hash checks. Every trained student must pass ONNX top-choice parity before the next stage.
 
