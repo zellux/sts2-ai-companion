@@ -108,3 +108,19 @@ F5 switched at the R935 checkpoint. Each window covers 65 rounds of 512 games (3
 | Mean floors cleared | 41.42 | 41.73 |
 
 Observed throughput rose 6.1% and collection throughput rose 5.4%. Optimizer work varied and the old window included concurrent benchmarking. These are sequential observations with changing policies. They cannot isolate a causal speed or strength gain. R951–1000 averaged 24.19% wins. At R1005, the last 20 rounds averaged 23.38%. The two capped runs in the new window reached 2,500 steps in card selection, S6TRB576539 in R960 and S6TRB590959 in R988. The terminal phase alone cannot establish a loop.
+
+## Further options with identical inputs and sampling
+
+R958–1007 averaged 54.84 s per round, including 31.75 s collecting 213,506 decisions, 21.35 s in the optimizer routine, 0.59 s preparing data and 0.15 s saving the checkpoint. With the current KL guard, the optimizer used 102,801 transitions on average. Prioritize the collection path. Preparing and saving together account for about 1.4% of round time.
+
+An exploratory BF16 inference probe used the eight R900 CPU games from the layout experiment. Shuffle observations with Python seed 42, pre-collate up to 24 full batches per size on the GPU, and reset Torch seed 111 before each pass. Compare the usual per-forward autocast scope with a scope spanning repeated forwards on frozen weights, disabling autocast during sampling. A separate variant combines action IDs, log probabilities and values into one FP32 transfer. The original three-copy variant also builds the same row lists for comparison. Timings below are median milliseconds per batch across four passes per configuration in each run, with the test order changed between runs. The active training job shared the GPU.
+
+| Batch | Current | Longer autocast scope | Combined return | Both |
+| ---: | ---: | ---: | ---: | ---: |
+| 32 | 7.14 / 6.84 | 6.84 / 6.59 | 8.86 / 7.27 | 7.43 / 6.73 |
+| 128 | 9.11 / 9.74 | 9.54 / 10.83 | 7.82 / 9.47 | 8.23 / 9.75 |
+| 264 | 28.37 / 24.78 | 26.97 / 22.60 | 28.20 / 23.89 | 25.24 / 26.26 |
+
+Sampled actions, selected action log probabilities, all five sigmoid values and final CUDA RNG states matched exactly within each size. These timings exclude collation, worker communication and updates. The cache scope helped the 264-row case but hurt at 128. Any such scope must end before parameters change. No variant is enabled in training.
+
+The same observations serialized in groups of 22 with ForkingPickler used about 9,504 bytes per decision under protocol 4 and 9,423 under protocol 5. At the observed collection volume the former represents roughly 2.03 GB of payload per round before pipe overhead. Protocol 5 alone cut payload by less than 1% and increased unpacking time in both passes. The next candidate is a packed numeric worker response with explicit lengths and offsets, retaining the same per-worker slots, row order, completion barrier and sampling calls. Separately test one-batch lookahead on the existing PPO permutation, discarding unused prefetched batches on KL stop. Require the same optimizer state, action traces, RNG state and final weights before rollout.
