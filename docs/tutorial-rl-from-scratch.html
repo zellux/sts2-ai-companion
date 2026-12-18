@@ -1602,15 +1602,17 @@
     .trend-root details { margin-top: 0.7rem; }
     .trend-root details summary { cursor: pointer; font-size: 0.86rem; color: var(--accent); }
 
-    .runplot { padding: 16px; background: var(--surface-alt); border-radius: 12px; }
-    .runplot button { font: inherit; font-size: 14px; border: 1px solid var(--border); padding: 6px 14px; border-radius: 18px; color: var(--text-strong); background: var(--surface); cursor:pointer; margin: 0 6px 8px 0; }
-    .runplot button[aria-pressed=true] { background:var(--text-strong); color: var(--surface); }
-    .runrow { display: grid; grid-template-columns: 68px 1fr 56px; align-items:center; gap: 4px; font: 13px/2 var(--mono); }
-    .runrow b { text-align:right; }
-    .runrow span:nth-child(2) { background: var(--border); border-radius:5px; }
-    .runrow i { display:block; height:10px; border-radius:5px; background:var(--accent); }
-    .runrow:nth-last-child(-n+3) i { background:var(--accent-2); }
-    .runrow:nth-last-child(3) { margin-top:10px; border-top:1px solid var(--border); padding-top:10px; }
+    .course { padding:12px; background:var(--surface-alt); border:1px solid var(--border); border-radius:14px; }
+    .course .controls,.course .series { display:flex; flex-wrap:wrap; gap:8px; }
+    .course .series { margin:14px 0; justify-content:space-between; font-size:13px; color:var(--accent); }
+    .course .series b+b { color:var(--accent-2); }
+    .course select { max-width:100%; font:inherit; font-size:14px; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px; }
+    .course svg, .course input { display:block; width:100%; touch-action:pan-y; accent-color:var(--accent); margin:0; }
+    .course text { fill:var(--text-muted); font:11px var(--mono); }
+    .course .gridline { stroke:var(--border); }
+    .course output { display:block; font:14px/1.7 var(--mono); margin:10px 0; }
+    .course .crossing { color:var(--accent-2); font-size:14px; }
+    .archive > summary { cursor:pointer; padding:12px 0; color:var(--accent); }
     @media (max-width:450px) { html[lang^=en] .stage-tabs-inner { font-size:clamp(10px,2.85vw,13px); } }
   </style>
 </head>
@@ -1624,7 +1626,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">端到端主线 · F5 R800</span>
+        <span id="topbar-status">端到端主线 · F → F5</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1644,14 +1646,14 @@
 
   <div class="hero-wrap" id="hero-wrap">
     <div class="lang-pane" data-lang="zh"><section class="hero">
-      <div class="hero-kicker">铁甲战士 A0 · F5 · R800</div>
+      <div class="hero-kicker">铁甲战士 A0 · F → F5</div>
       <h1>从第一张牌到第三幕 Boss</h1>
-      <p class="hero-sub">一个策略打完整局。累计训练 581,888 局后，平均走到了 41.22 层，600 局中通关 114 局。<a href="#view-comparison">和分模块版比一比 →</a></p>
+      <p class="hero-sub">第一轮只要求赢下首战，后来一局可以同时学习五个目标。<a href="#view-comparison">和分模块版比一比 →</a></p>
     </section></div>
     <div class="lang-pane" data-lang="en"><section class="hero">
-      <div class="hero-kicker">Ironclad A0 · F5 · R800</div>
+      <div class="hero-kicker">Ironclad A0 · F → F5</div>
       <h1>From the first card to the Act 3 boss</h1>
-      <p class="hero-sub">One policy plays the whole run. After 581,888 training runs it averaged floor 41.22 and won 114 of 600 games. <a href="#view-comparison">Compare with modular RL →</a></p>
+      <p class="hero-sub">From winning the first fight to learning five objectives in a single run. <a href="#view-comparison">Compare with modular RL →</a></p>
     </section></div>
   </div>
   <div class="page-grid">
@@ -1664,153 +1666,143 @@
       <!-- ==================== VIEW: OVERVIEW ==================== -->
       <section class="wiki-view active" data-view="overview">
 <div class="lang-pane" data-lang="zh">
-<h2 id="tracks">两条路线，先看整局</h2>
-<p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-transformer">训练日志</a>里的失败尝试。</p>
+<h2 id="tracks">第一部分 · F 系列从零训练</h2>
+<p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-early">A–E 早期尝试</a>里的失败尝试。</p>
 <p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–11）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
-<h2 id="f5-loop">一局没通关，能学到什么？</h2>
+<p><a href="#view-comparison">看全部轮次的曲线 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>累计轮次</th>
+<th>结束楼层</th>
+<th>整局通关</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F</td>
+<td>1–95</td>
+<td>18.58</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>96–169</td>
+<td>23.48</td>
+<td>0.10%</td>
+</tr>
+<tr>
+<td>F2-512</td>
+<td>170–255</td>
+<td>28.44</td>
+<td>0.40%</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>256–290</td>
+<td>27.72</td>
+<td>0.62%</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>291–421</td>
+<td>31.71</td>
+<td>1.73%</td>
+</tr>
+<tr>
+<td>F5 至 R813</td>
+<td>422–1,234</td>
+<td>41.68</td>
+<td>20.32%</td>
+</tr>
+</tbody>
+</table></div>
+<h3>F → F2 · 从走到 Boss 门口，到必须打赢</h3>
+<p>随机策略第一批 256 局就能赢下 238 场首战，第一轮 PPO 立刻有了正反例。接下来用上一批的中位通过楼层定目标。模型却在第 16 层附近停了 68 轮，因为走到 Boss 门口就能拿奖励。F2 把目标改成必须击败 Boss，并为升级和退回设置不同门槛，减少来回切换。</p>
+<h3>F2-512 → F3 · 扩大采样后，第二幕哪里出了问题？</h3>
+<p>每轮从 256 局扩到 512 局，小批量从 64 增至 128，模型推进到了第 32 层。F3 开始专练击败第二幕 Boss。对比首尾各十轮，抵达率从 53.22% 降到 39.34%，抵达后打赢的比例却一直在 31% 左右。更多失败发生在见到 Boss 之前。</p>
+<h3>F4 → F5 · 让每一局都能教会模型更多东西</h3>
+<p>F4 回到 F3 第 20 轮，把四种目标分配给不同对局。最后 20 轮，全部开局里有 25.98% 打过第二幕。F5 保留共享策略，让一场对局同时训练五个价值头，输了也能学到前几幕的成功。回退前多跑的 15 轮仍计入训练投入。</p><h2 id="f5-loop">一局没通关，能学到什么？</h2>
 <p>假设铁甲战士在第三幕 Boss 战落败。只看终局，它和第一幕阵亡都得到 0。F4 每局抽一个训练目标，可能只用到“打过第一幕”这条信息。F5 用同一局监督五个价值头。这个例子的结果依次是 <strong>1、1、1、1、0</strong>，分别表示击败第一幕 Boss、抵达第二幕 Boss、击败第二幕 Boss、抵达第三幕 Boss、通关。模型仍要自己学该选哪张牌。</p>
 <p><strong>每轮 512 局。</strong> F5 从 F4 第 131 轮接续，保留共享的八层 Transformer 和策略头。先预热价值头两轮，用二元交叉熵学习各目标，再逐头计算 GAE（γ = 0.996，λ = 0.95），按动态权重合成优势，通关权重至少 25%。PPO 学习率为 0.000005，目标 KL 为 0.01。预热能减少新价值头在训练初期给策略的错误信号。</p>
-<h2 id="f5-trend">训练局数与能力</h2>
-<p>以下每行取截至该轮的 50 轮在线采样，共 25,600 局。策略每轮都在变。结束楼层包含阵亡层。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>F5</th>
-<th>累计局数</th>
-<th>结束楼层</th>
-<th>通关率</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>R100</td>
-<td>223,488</td>
-<td>34.03</td>
-<td>3.64%</td>
-</tr>
-<tr>
-<td>R200</td>
-<td>274,688</td>
-<td>35.78</td>
-<td>7.46%</td>
-</tr>
-<tr>
-<td>R300</td>
-<td>325,888</td>
-<td>37.57</td>
-<td>9.96%</td>
-</tr>
-<tr>
-<td>R400</td>
-<td>377,088</td>
-<td>39.06</td>
-<td>13.64%</td>
-</tr>
-<tr>
-<td>R500</td>
-<td>428,288</td>
-<td>39.90</td>
-<td>15.12%</td>
-</tr>
-<tr>
-<td>R600</td>
-<td>479,488</td>
-<td>40.17</td>
-<td>15.84%</td>
-</tr>
-<tr>
-<td>R700</td>
-<td>530,688</td>
-<td>40.99</td>
-<td>18.77%</td>
-</tr>
-<tr>
-<td>R800</td>
-<td>581,888</td>
-<td>41.21</td>
-<td>19.11%</td>
-</tr>
-</tbody>
-</table></div>
-<p>累计投入包含 F、F2、F2-512、F3、F4 的 172,288 局，包括 F3 回退后弃用的 7,680 局。F5 又训练了 409,600 局。A–E 的早期实验和评估局单列。</p>
-<p><a href="training.html">逐轮曲线</a> · <a href="#view-comparison">固定模型对照</a> · <a href="#transformer-mixed">回看 F4</a></p>
+<h2 id="f5-trend">训练曲线</h2><p><a href="#view-comparison">逐轮对照</a> · <a href="training.html">训练快照</a> · <a href="../target/terminal_10m_f5/index.html">实时训练全页</a></p>
 </div>
 <div class="lang-pane" data-lang="en">
-<h2 id="en-tracks">Two ways to learn a full run</h2>
-<p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-transformer">training log</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
+<h2 id="en-tracks">Part I · Training F from scratch</h2>
+<p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-early">A–E background</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
 <p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–11</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
-<h2 id="en-f5-loop">What can a loss teach the policy?</h2>
-<p>An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are <strong>1, 1, 1, 1, 0</strong> for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.</p>
-<p><strong>Each round collects 512 runs.</strong> F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.</p>
-<h2 id="en-f5-trend">Performance over training</h2>
-<p>Each row covers 50 rounds of online sampling ending at the listed round, or 25,600 runs with changing weights. Ending floor includes the floor of death.</p>
+<p><a href="#view-comparison">Plot all rounds →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>F5</th>
-<th>Total runs</th>
+<th>Stage</th>
+<th>Rounds</th>
 <th>End floor</th>
-<th>Win rate</th>
+<th>Victories</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>R100</td>
-<td>223,488</td>
-<td>34.03</td>
-<td>3.64%</td>
+<td>F</td>
+<td>1–95</td>
+<td>18.58</td>
+<td>0.00%</td>
 </tr>
 <tr>
-<td>R200</td>
-<td>274,688</td>
-<td>35.78</td>
-<td>7.46%</td>
+<td>F2</td>
+<td>96–169</td>
+<td>23.48</td>
+<td>0.10%</td>
 </tr>
 <tr>
-<td>R300</td>
-<td>325,888</td>
-<td>37.57</td>
-<td>9.96%</td>
+<td>F2-512</td>
+<td>170–255</td>
+<td>28.44</td>
+<td>0.40%</td>
 </tr>
 <tr>
-<td>R400</td>
-<td>377,088</td>
-<td>39.06</td>
-<td>13.64%</td>
+<td>F3</td>
+<td>256–290</td>
+<td>27.72</td>
+<td>0.62%</td>
 </tr>
 <tr>
-<td>R500</td>
-<td>428,288</td>
-<td>39.90</td>
-<td>15.12%</td>
+<td>F4</td>
+<td>291–421</td>
+<td>31.71</td>
+<td>1.73%</td>
 </tr>
 <tr>
-<td>R600</td>
-<td>479,488</td>
-<td>40.17</td>
-<td>15.84%</td>
-</tr>
-<tr>
-<td>R700</td>
-<td>530,688</td>
-<td>40.99</td>
-<td>18.77%</td>
-</tr>
-<tr>
-<td>R800</td>
-<td>581,888</td>
-<td>41.21</td>
-<td>19.11%</td>
+<td>F5 through R813</td>
+<td>422–1,234</td>
+<td>41.68</td>
+<td>20.32%</td>
 </tr>
 </tbody>
 </table></div>
-<p>The first 172,288 runs cover F, F2, F2-512, F3 and F4, including 7,680 runs discarded on rollback. F5 adds 409,600. Earlier A–E trials and evaluation games are excluded.</p>
-<p><a href="training.html">Round-by-round charts</a> · <a href="#view-comparison">Frozen checkpoint comparison</a> · <a href="#en-transformer-mixed">Revisit F4</a></p>
+<h3>F → F2 · Getting through the boss</h3>
+<p>The random policy won 238 of 256 opening fights. That gave the first PPO update both wins and losses. Subsequent rounds targeted the previous batch's median cleared floor. The agent spent 68 rounds near floor 16 because reaching the boss could satisfy the objective. F2 required a kill and used separate thresholds to enter and leave the boss objective.</p>
+<h3>F2-512 → F3 · More data revealed a new problem</h3>
+<p>Doubling the batch from 256 to 512 games and the minibatch from 64 to 128 took the policy to floor 32. When F3 targeted the Act 2 boss, arrival fell from 53.22% to 39.34% between the first and last ten rounds. Win rate once there held near 31%. The loss came upstream.</p>
+<h3>F4 → F5 · Learn more from each run</h3>
+<p>F4 resumed from F3 round 20 and distributed four objectives across games. Its last 20 rounds cleared Act 2 in 25.98% of starts. F5 kept the shared policy and used five value heads so a loss late in the run could teach several earlier successes. The 15 discarded F3 rounds still count as training effort.</p><h2 id="en-f5-loop">What can a loss teach the policy?</h2>
+<p>An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are <strong>1, 1, 1, 1, 0</strong> for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.</p>
+<p><strong>Each round collects 512 runs.</strong> F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.</p>
+<h2 id="en-f5-trend">Training curves</h2><p><a href="#view-comparison">Compare by round</a> · <a href="training.html">Dashboard snapshot</a> · <a href="../target/terminal_10m_f5/index.html">Live F5 dashboard</a></p>
 </div>
 </section>
 <section class="wiki-view" data-view="comparison">
 <div class="lang-pane" data-lang="zh">
-<h2 id="matched">什么时候超过分模块策略？</h2>
+<h2 id="matched">F 系列什么时候领先？</h2>
+<div class="course">
+<div class="controls"><select aria-label="指标"><option>整局通关</option><option>第一幕</option><option>第二幕</option><option>第三幕</option><option>结束楼层</option><option>进入第三幕</option></select><select aria-label="横轴"><option>累计训练轮次</option><option>局数 · 蒸馏历史</option><option>局数 · 前 5 万局</option></select><select aria-label="It-11"><option>无搜索</option><option>默认搜索</option><option>搜索 H8</option></select></div>
+<div class="series"><b>━ F · 近 20 轮</b> <b>┅ It-11 · 分模块</b></div>
+<svg role="img" aria-label="F 系列什么时候领先？"></svg>
+<input type="range" min="0" aria-label="训练轮次">
+<output></output>
+<div class="crossing"></div>
+</div><p>拖动读数。各幕通过率按进入该幕的局数计算，整局通关率和进入第三幕的比例按全部开局计算。曲线汇总最近 20 轮，不足时用已有轮次。满 20 轮才标记首次超过。虚线是分模块版在 600 个开发种子上的固定成绩。训练曲线和基线使用不同地图，交点只表示趋势。</p><details class="archive"><summary>展开同种子复测与训练局数说明</summary>
 <p><strong>平均楼层先领先，通关率还没追上。</strong> 在这批地图上，R800 平均比无搜索版多走 3.37 层，但只赢了 114 局，对方赢了 139 局。F5 有 412 局进入第三幕，其中 27.7% 通关。无搜索版只有 350 局进入第三幕，其中 39.7% 通关。两组进入第三幕的牌组和血量可能不同，单凭这个差距无法定位到 Boss 战。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1845,7 +1837,7 @@
 <p><strong>无搜索对照</strong>　R300（累计 325,888 局）首次高出 0.46 层。R400（377,088 局）高出 1.72 层，区间为 +0.49 到 +2.97。相对默认搜索，直到 R600（479,488 局）区间才首次整体高于零。</p>
 <p>每 100 轮测一次。首次领先指首次观测到均值更高，第三列要求配对 95% 区间整体高于零。— 表示尚未观察到。单点领先可能回落，无法确定具体在哪一局反超。</p>
 <h2 id="matched-data">同一批 600 个种子</h2>
-<div class="runplot"><div><button type="button" aria-pressed="true">结束楼层</button><button type="button" aria-pressed="false">通关率</button></div><div><div class="runrow"><span>R100</span><span><i style="width:72.08%"></i></span><b>34.60</b></div><div class="runrow"><span>R200</span><span><i style="width:75.08%"></i></span><b>36.04</b></div><div class="runrow"><span>R300</span><span><i style="width:79.83%"></i></span><b>38.32</b></div><div class="runrow"><span>R400</span><span><i style="width:82.44%"></i></span><b>39.57</b></div><div class="runrow"><span>R500</span><span><i style="width:82.57%"></i></span><b>39.64</b></div><div class="runrow"><span>R600</span><span><i style="width:84.63%"></i></span><b>40.62</b></div><div class="runrow"><span>R700</span><span><i style="width:85.12%"></i></span><b>40.86</b></div><div class="runrow"><span>R800</span><span><i style="width:85.88%"></i></span><b>41.22</b></div><div class="runrow"><span>无搜索</span><span><i style="width:78.86%"></i></span><b>37.86</b></div><div class="runrow"><span>+ 搜索</span><span><i style="width:81.81%"></i></span><b>39.27</b></div><div class="runrow"><span>+ H8</span><span><i style="width:84.09%"></i></span><b>40.36</b></div></div><div hidden><div class="runrow"><span>R100</span><span><i style="width:10.95%"></i></span><b>3.83%</b></div><div class="runrow"><span>R200</span><span><i style="width:27.14%"></i></span><b>9.50%</b></div><div class="runrow"><span>R300</span><span><i style="width:41.43%"></i></span><b>14.50%</b></div><div class="runrow"><span>R400</span><span><i style="width:48.57%"></i></span><b>17.00%</b></div><div class="runrow"><span>R500</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R600</span><span><i style="width:38.10%"></i></span><b>13.33%</b></div><div class="runrow"><span>R700</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R800</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>无搜索</span><span><i style="width:66.19%"></i></span><b>23.17%</b></div><div class="runrow"><span>+ 搜索</span><span><i style="width:83.33%"></i></span><b>29.17%</b></div><div class="runrow"><span>+ H8</span><span><i style="width:83.81%"></i></span><b>29.33%</b></div></div></div><div class="table-wrap"><table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>策略</th>
@@ -1972,10 +1964,18 @@
 </tbody>
 </table></div>
 <p>从第二轮到第五轮，平均楼层下降，通关率却从 13.0% 升到 23.5%。只用楼层选模型，会错过这段进步。</p>
-<p><a href="../experiments/terminal_10m/it11_comparison.json">配对数据与区间</a> · <a href="#s11-intro">迭代 11 方法</a></p>
+<p><a href="../experiments/terminal_10m/it11_comparison.json">配对数据与区间</a> · <a href="#s11-intro">迭代 11 方法</a></p></details>
 </div>
 <div class="lang-pane" data-lang="en">
-<h2 id="en-matched">When does F5 pull ahead?</h2>
+<h2 id="en-matched">When does F pull ahead?</h2>
+<div class="course">
+<div class="controls"><select aria-label="Metric"><option>Run wins</option><option>Act 1</option><option>Act 2</option><option>Act 3</option><option>End floor</option><option>Reach Act 3</option></select><select aria-label="Axis"><option>All rounds</option><option>Games · It-11 history</option><option>Games · first 50k</option></select><select aria-label="It-11"><option>It-11 pure</option><option>Search</option><option>Horizon 8</option></select></div>
+<div class="series"><b>━ F · 20-round mean</b> <b>┅ It-11 · Modular</b></div>
+<svg role="img" aria-label="When does F pull ahead?"></svg>
+<input type="range" min="0" aria-label="Training round">
+<output></output>
+<div class="crossing"></div>
+</div><p>Drag to inspect a round. Act rates divide clears by entries into that act. Run wins and reaching Act 3 divide by all starts. The line pools up to 20 rounds and counts crossings only with a full window. The fixed reference uses 600 development seeds. Crossings describe trends across different maps.</p><details class="archive"><summary>Check against 600 shared seeds and view training budgets</summary>
 <p><strong>F5 pulls ahead on floor depth. The modular policy still wins more games.</strong> On these maps R800 ends 3.37 floors higher than pure It-11 on average, yet wins only 114 games against 139. F5 reached Act 3 in 412 runs and won 27.7% of those. Pure It-11 reached Act 3 in 350 runs and won 39.7% of those. Different entry decks and health can contribute to this gap, so it cannot isolate boss play.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2010,7 +2010,7 @@
 <p><strong>Against pure It-11</strong>, R300 (325,888 runs) first led by 0.46 floors. R400 (377,088 runs) led by 1.72 (+0.49 to +2.97). The first positive interval against default search came at R600 (479,488 runs).</p>
 <p>Checkpoints are spaced 100 rounds apart. The first higher mean and the first positive 95% paired interval can occur at different checks. A dash means no observed lead. A lead can reverse and the exact crossing game is unknown.</p>
 <h2 id="en-matched-data">600 shared seeds</h2>
-<div class="runplot"><div><button type="button" aria-pressed="true">End floor</button><button type="button" aria-pressed="false">Wins</button></div><div><div class="runrow"><span>R100</span><span><i style="width:72.08%"></i></span><b>34.60</b></div><div class="runrow"><span>R200</span><span><i style="width:75.08%"></i></span><b>36.04</b></div><div class="runrow"><span>R300</span><span><i style="width:79.83%"></i></span><b>38.32</b></div><div class="runrow"><span>R400</span><span><i style="width:82.44%"></i></span><b>39.57</b></div><div class="runrow"><span>R500</span><span><i style="width:82.57%"></i></span><b>39.64</b></div><div class="runrow"><span>R600</span><span><i style="width:84.63%"></i></span><b>40.62</b></div><div class="runrow"><span>R700</span><span><i style="width:85.12%"></i></span><b>40.86</b></div><div class="runrow"><span>R800</span><span><i style="width:85.88%"></i></span><b>41.22</b></div><div class="runrow"><span>Pure</span><span><i style="width:78.86%"></i></span><b>37.86</b></div><div class="runrow"><span>+ Search</span><span><i style="width:81.81%"></i></span><b>39.27</b></div><div class="runrow"><span>+ H8</span><span><i style="width:84.09%"></i></span><b>40.36</b></div></div><div hidden><div class="runrow"><span>R100</span><span><i style="width:10.95%"></i></span><b>3.83%</b></div><div class="runrow"><span>R200</span><span><i style="width:27.14%"></i></span><b>9.50%</b></div><div class="runrow"><span>R300</span><span><i style="width:41.43%"></i></span><b>14.50%</b></div><div class="runrow"><span>R400</span><span><i style="width:48.57%"></i></span><b>17.00%</b></div><div class="runrow"><span>R500</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R600</span><span><i style="width:38.10%"></i></span><b>13.33%</b></div><div class="runrow"><span>R700</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R800</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>Pure</span><span><i style="width:66.19%"></i></span><b>23.17%</b></div><div class="runrow"><span>+ Search</span><span><i style="width:83.33%"></i></span><b>29.17%</b></div><div class="runrow"><span>+ H8</span><span><i style="width:83.81%"></i></span><b>29.33%</b></div></div></div><div class="table-wrap"><table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Policy</th>
@@ -2137,7 +2137,7 @@
 </tbody>
 </table></div>
 <p>From round two to five the mean ending floor falls while the win rate rises from 13.0% to 23.5%. Selecting solely by floor depth would miss that improvement.</p>
-<p><a href="../experiments/terminal_10m/it11_comparison.json">Paired data and intervals</a> · <a href="#en-s11-intro">Iteration 11 method</a></p>
+<p><a href="../experiments/terminal_10m/it11_comparison.json">Paired data and intervals</a> · <a href="#en-s11-intro">Iteration 11 method</a></p></details>
 </div>
 </section>
 <section class="wiki-view" data-view="history">
@@ -6894,14 +6894,60 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 
       <!-- ==================== VIEW: TRANSFORMER TRAINING ==================== -->
       <section class="wiki-view" data-view="transformer">
-      <div class="lang-pane" data-lang="zh">
-      <h2 id="transformer-overview" style="margin-top:0.4rem;">A–F4 训练日志 · 从单一终局奖励开始</h2>
-      <p>这里从最早的单头基线讲起。当前主线见 <a href="#f5-loop">F5 五头训练</a>。</p>
-      <p>这条日志记录铁甲战士 A0 的<strong>终局奖励</strong>路线。三幕通关给 1，其余步骤给 0。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
+<div class="lang-pane" data-lang="zh">
+<h2 id="transformer-overview">F 系列 · 从随机初始化开始</h2><p>从楼层课程开始，逐步加入 Boss 目标和混合目标。<a href="#f5-loop">F5 五头训练</a> · <a href="#view-comparison">逐轮曲线</a></p><h2 id="transformer-curriculum">F 组 · 从零开始，按通过楼层自动调整训练目标</h2>
+      <p>A 到 E 组的整局 PPO 只为三幕通关给分。F 组改为每轮一个二元目标，把同一个 10,350,914 参数的 Transformer 随机初始化。没有教师、行为克隆、旧权重或分叉。每轮从头打 256 局训练种子，整轮目标固定。</p>
+      <p>第一轮只要求赢下首战。之后把上一轮每局通过的最高楼层从低到高排序，取第 128 个。没赢首战的局按 0 计算，最低目标仍是赢首战。如果至少 90% 的局都通过了中位楼层，下一轮再前进一层。商店、事件等非战斗楼层也算进度。不会为多打战斗或遇到 Boss 额外加分。</p>
+      <p>进房只算到达。赢下本层战斗、回到地图或进入更高楼层，才确认通过。只有 F 自己的训练局真正通关后，才记录终点楼层。课程目标达到这个上限时，必须由模拟器返回 Victory 才算成功。各幕 Boss 的到达、通过和整局通关分别统计。</p>
+      <p>第一次达标时结束训练轨迹，只发一次 1 分，达标前失败得 0 分。γ = 1，所以成功轨迹中每一步的回报都是 1。模拟器随后继续自然对局，只记录进度。例如首局第 31 步赢下首战，第 96 步失败，只有前 31 步进入 PPO 候选池。后续失败不会撤销首战奖励。PPO 仍在策略 KL 达到 0.01 时提前结束本轮更新。</p>
+      <p>随机模型在第一次更新前赢下 238/256 场首战，通过楼层中位数为 4（平均 4.00；仅 6/256 局靠踩非战斗格与 2–4 场小怪胜利通过 10–11 层）。训练到第 28 轮，通过中位数推进到 16 层（一幕 Boss 到达 141/256、击败 18/256）。</p>
+      <p>F 组在第 95 轮后安全暂停（共 24,320 局、0 截断；累计击败一幕 Boss 3,919 次、二幕 Boss 到/过 703/32 次、三幕 Boss 到达 9 次、0 次三幕通关）。但它从第 28 轮到第 95 轮<strong>连续 68 轮卡在 <code>target = 16</code></strong>：第 16 层是 Boss 前火堆，第 17 层才是一幕 Boss，踏进 Boss 房瞬间就给 1 分并截断轨迹，导致 PPO 从未在 Boss 战本身和进 Boss 前的留药/休整上计算梯度。到达率在第 78 轮最高冲到 228/256（89.1%，距 90% 仅差 3 局）后横盘在 80%–87%，一幕 Boss 击败率也横盘在 26%–35%（第 70 轮峰值 91/256）；且无状态的 <code>next_target()</code> 即使偶发越过 90%，下一轮波动回落也会立即把目标打回 16 层。</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F 组实验与复现</a> · <a href="../target/terminal_10m_curriculum/index.html">F 组实时看板（本地）</a></p>
 
-      <p><a href="#transformer-advantage-gae">学习笔记 · Advantage 与 GAE →</a> · <a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a> · <a href="#transformer-curriculum">F 组 · 随机初始化与自动楼层课程 →</a></p>
+      <h2 id="transformer-f2">F2 组 · Boss 关卡切入与防回退滞后课程</h2>
+      <p>F2 从 F 组第 95 轮保存的权重（<code>tier-095.pt</code>，重建空 AdamW 优化器，训练种子从不重叠的偏移量 36,576 续排）分叉，不硬编码任何楼层数，直接复用引擎的 <code>room == "Boss"</code> 到达与击败事件解决 Boss 前悬崖：</p>
+      <ul>
+        <li><strong>显式 Boss 关卡目标</strong>：处于普通楼层目标时，只要下一幕尚未出关的 Boss 满足<strong>到达率 ≥ 70% 或击败率 ≥ 20%</strong>，下一轮立即切入显式目标 <code>击败第 k 幕 Boss</code>（一幕 <code>-101</code>、二幕 <code>-102</code>、三幕即 <code>Victory = -1</code>）。只在真正击杀 Boss 那一步给 1 分，死在 Boss 房里得 0 分，迫使 PPO 同时优化 Boss 战和进房前准备。</li>
+        <li><strong>Boss 出关与滞后防回退</strong>：在 Boss 关卡停留至<strong>击败率 ≥ 50%</strong> 后出关进入下一幕中位数推进；普通楼层升级阈值从 90% 降为 <strong>75%</strong>；通过有状态滞后锁定当前目标，仅当达成率跌破 10%（Boss 关卡还需同时到达率 &lt; 50%）才允许回退。</li>
+      </ul>
+      <p>F2 从 <code>击败一幕 Boss</code>（每轮 256 局）起步后迅速打破平台：仅 21 轮一幕 Boss 击败率就从 54/256（21.1%）升至 137/256（53.5%）自动出关进入二幕（目标依次推进 <code>21 → 22 → 23</code>）。第 25 轮种子 <code>S6TR42831</code> 斩获纯无教师、无 BC 路线下的<strong>首次三幕通关（Victory）</strong>并自动学到终点楼层上限 48。前 74 轮（18,944 局、0 截断、0 早停）累计击败一幕 Boss 9,234 次（峰值 158/256 = 61.7%）、击败二幕 Boss 434 次（R74 峰值 19/256）、到达三幕 Boss 162 次（R74 峰值 8/256），共收获 <strong>8 次三幕通关</strong>（R25/45/51/55/56/68/72/74）。</p>
+      <p>F2 在第 74 轮安全暂停（留档 <code>tier-074.pt</code>），随后分叉升级为 <strong>F2-512（每轮 512 局 + minibatch 128）</strong>，从不重叠偏移量 55,520、目标 <code>通过第 23 层</code> 跑满全部 86 轮（44,032 局、1,073 万步、0 截断、0 早停）。课程一路推进 <code>23 → 24 → 26 → 27 → 29 → 30 → 32</code>（二幕 Boss 门口），累计击败一幕 Boss 30,695 次（峰值 402/512 = 78.5%）、击败二幕 Boss 4,232 次（R86 峰值 80/512 = 15.6%）、到达三幕 Boss 1,944 次（R69 峰值 45/512 = 8.8%），共收获 <strong>89 次三幕通关</strong>（R77 单轮最高 6 次）。</p>
+      <p>对最终检查点 <code>tier-086.pt</code> 在 60 张锁定开发图上做离线评测（0 截断），泛化几乎零过拟合：<strong>Greedy 一幕通关 54/60（90.0%，超过 BC256 的 51/60）</strong>、二幕 14/60、到三幕 Boss 7/60、Victory 0/60；<strong>扩展抽样 540 局一幕 405/540（75.0%）、二幕 84/540（15.6%）、到三幕 Boss 45/540（8.3%）、Victory 1/540</strong>。</p>
 
-      <h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
+      <h2 id="transformer-f3">F3 组 · 切入二幕 Boss 关卡与稀疏长程侵蚀复盘</h2>
+      <p>由于 F2-512 在第 32 层门口停留 27 轮、PPO 仍从未训练过二幕 Boss 战与第三幕，<strong>F3</strong> 从 <code>tier-086.pt</code> 分叉，启用不重叠扩展种子前缀 <code>S6TRB</code>，直接切入 <strong><code>击败二幕 Boss (-102)</code></strong> 并将后续 Boss 切入线放宽为「到达 ≥ 50% 或击败 ≥ 15%」。F3 共跑 35 轮（17,920 局、0 截断、累计 <strong>112 次三幕通关</strong>；整条零教师/零 BC 课程路线累计已达 <strong>209 次训练 Victory</strong>），在安全止损暂停前清晰暴露了三阶段动态：</p>
+      <div class="table-wrap"><table>
+        <caption>F3 关键节点 · 冲高 → 稀疏长程侵蚀 → 自动回退立刻反弹</caption>
+        <thead><tr><th scope="col">轮次</th><th scope="col">目标</th><th scope="col">一幕过</th><th scope="col">二幕到 / 过 (条件胜率)</th><th scope="col">三幕到</th><th scope="col">Victory</th><th scope="col">平均层</th><th scope="col">Entropy</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">R1</th><td>击败二幕 Boss</td><td class="num">376</td><td class="num">259 / 79 (30.5%)</td><td class="num">40</td><td class="num">3</td><td class="num">27.60</td><td class="num">0.38</td></tr>
+          <tr class="highlight"><th scope="row">R5</th><td>击败二幕 Boss</td><td class="num"><strong>418 (81.6%)</strong></td><td class="num">289 / 92 (31.8%)</td><td class="num">45</td><td class="num">3</td><td class="num"><strong>29.48</strong></td><td class="num">0.36</td></tr>
+          <tr class="highlight"><th scope="row">R15</th><td>击败二幕 Boss</td><td class="num">389</td><td class="num"><strong>292 / 100</strong> (34.2%)</td><td class="num">46</td><td class="num">3</td><td class="num">28.92</td><td class="num">0.36</td></tr>
+          <tr class="highlight"><th scope="row">R19</th><td>击败二幕 Boss</td><td class="num">400</td><td class="num">253 / 94 (<strong>37.2%</strong>)</td><td class="num">55</td><td class="num">4</td><td class="num">28.59</td><td class="num">0.38</td></tr>
+          <tr><th scope="row">R26</th><td>击败二幕 Boss</td><td class="num">347</td><td class="num">226 / 73 (32.3%)</td><td class="num">36</td><td class="num">1</td><td class="num">26.54</td><td class="num">0.45</td></tr>
+          <tr><th scope="row">R33</th><td>击败二幕 Boss</td><td class="num">299</td><td class="num">147 / 43 (29.3%)</td><td class="num">23</td><td class="num">1</td><td class="num">23.48</td><td class="num"><strong>0.58</strong></td></tr>
+          <tr><th scope="row">R34</th><td>通过第 22 层（回退）</td><td class="num">310</td><td class="num">171 / 50 (29.2%)</td><td class="num">31</td><td class="num">2</td><td class="num">24.36</td><td class="num">0.54</td></tr>
+          <tr><th scope="row">R35</th><td>通过第 23 层</td><td class="num"><strong>331</strong></td><td class="num"><strong>194 / 58</strong> (29.9%)</td><td class="num">32</td><td class="num">2</td><td class="num"><strong>25.17</strong></td><td class="num"><strong>0.52</strong></td></tr>
+        </tbody>
+      </table></div>
+      <ol>
+        <li><strong>切入即破全线纪录（R1–R19）</strong>：直接训练二幕 Boss 战仅 5–19 轮，各项指标全面刷新——一幕过 <strong>418/512（81.6%，R5）</strong>、二幕到/过 <strong>292/100（57.0% / 19.5%，R15）</strong>、见二幕 Boss 条件胜率 <strong>37.2%（R19）</strong>、三幕 Boss 到达 <strong>60/512（11.7%，R6）</strong>、单轮 Victory <strong>7/512（1.37%，R7/R16/R31）</strong>、平均通过 <strong>29.48 层（R5）</strong>。</li>
+        <li><strong>无折扣长程稀疏侵蚀（R21–R33）</strong>：在约 83%–88% 败局（<code>G = 0</code>）的 ~300 步长轨迹上，<code>γ = 1.0</code> 把第 33 层战败的负回报 100% 无折扣倒扣回第 1 层决策，叠加价值头 <code>EV</code> 为负（<code>-0.21 ~ -0.66</code>）且缺少参考策略 KL 锚点，导致策略熵一路反弹（<code>0.34 → 0.58</code>）、一幕与二幕基本盘持续被侵蚀（一幕过 <code>418 → 299</code>、二幕到 <code>292 → 147</code>）。</li>
+        <li><strong>自动回退给出直接因果证据（R33–R35）</strong>：R33 跌破保底线（击败 <code>8.4% &lt; 10%</code> 且到达 <code>28.7% &lt; 50%</code>）后自动退回第 22 层（达成率 56.8%），仅 2 轮（R34–R35）熵立刻回落至 <code>0.52</code>，一幕过反弹至 <code>331</code>、二幕到反弹至 <code>194</code>、平均层回升至 <code>25.17</code>。</li>
+      </ol>
+      <p>F3 峰值检查点（<code>tier-005.pt</code> / <code>tier-015.pt</code> / <code>tier-019.pt</code>）均完好留档。下一步（<strong>F4</strong>）计划先对 F3 峰值跑离线开发集评测，并引入 <strong>GAE（<code>γ = 0.995, λ = 0.95</code>）+ 参考策略 KL 约束</strong> 锚定前期能力，再从峰值重启二幕 Boss 与三幕通关训练。</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum">F2 / F3 完整实验记录</a> · <a href="../target/terminal_10m_curriculum_boss512/index.html">F2-512 归档看板（本地）</a> · <a href="../target/terminal_10m_curriculum_boss2/index.html">F3 归档看板（本地）</a></p>
+
+      <h2 id="transformer-mixed">F4 组 · 同一轮练四个目标，每局只练一个</h2>
+      <p>F3 组在第 35 轮暂停。对比最初和最后 10 轮，第二幕 Boss 到达率从 53.22% 降到 39.34%，到达后的胜率分别为 30.90% 和 31.48%。F4 从 F3 第 20 轮重新出发，在练后期战斗的同时复习前期运营。</p>
+      <p>每轮开局前随机分配目标。首轮 512 局平均分成四组，各 128 局，分别练击败第一幕 Boss、到达第二幕 Boss、击败第二幕 Boss、到达第三幕 Boss。每局只在第一次达成指定目标时得 1 分。此后继续打完，只统计进度。实际三幕通关单列。</p>
+      <p>后续只根据完整训练局调整分配。胜负都有、近期表现回落的目标会获得更多练习机会。每轮比例会变，跨轮比较要看全部对局的表现。固定开发集起点为第一幕通过 131/180、第二幕通过 26/180、三幕通关 2/180。</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 采样方法与实验记录</a> · <a href="../target/terminal_10m_mixed/index.html">F4 实时看板（本地）</a></p>
+
+      <h2 id="f5-detail">F5 · 每局同时学习五个目标</h2>
+<p>假设铁甲战士在第三幕 Boss 战落败。只看终局，它和第一幕阵亡都得到 0。F4 每局抽一个训练目标，可能只用到“打过第一幕”这条信息。F5 用同一局监督五个价值头。这个例子的结果依次是 <strong>1、1、1、1、0</strong>，分别表示击败第一幕 Boss、抵达第二幕 Boss、击败第二幕 Boss、抵达第三幕 Boss、通关。模型仍要自己学该选哪张牌。</p>
+<p><strong>每轮 512 局。</strong> F5 从 F4 第 131 轮接续，保留共享的八层 Transformer 和策略头。先预热价值头两轮，用二元交叉熵学习各目标，再逐头计算 GAE（γ = 0.996，λ = 0.95），按动态权重合成优势，通关权重至少 25%。PPO 学习率为 0.000005，目标 KL 为 0.01。预热能减少新价值头在训练初期给策略的错误信号。</p>
+<p>下面从早期的二元终局奖励推导 PPO，再看 F5 为什么要引入 GAE。</p><h2 id="transformer-ppo-credit">从一次推理到整局 PPO 更新</h2>
       <h3>同一局面，两种输出</h3>
       <p>模拟器先列出当前合法动作。战斗里，打哪张牌、选哪个目标都可以是不同候选。到了奖励界面，领取某件遗物才会出现在这一步的候选里。牌的抽取效果由模拟器结算。</p>
       <p>例如在营火，<strong>策略头</strong>可以给休息 30%、锻造 70%。训练时按这个分布抽一次，执行一个动作后重新观察。与此同时，<strong>价值头</strong>可能输出 <code>V(s)=5%</code>，表示从这个局面继续按当前策略玩，预计整局通关的概率。这个预期已经考虑了策略可能选择休息，也可能选择锻造。执行休息后，下一次推理会根据回血后的新局面重新估值。</p>
@@ -6979,7 +7025,152 @@ for t in reversed(range(T)):
         <li><strong>为什么 F5 必须先做 Critic Warmup 再开 GAE？</strong>因为 <code>δ_t</code> 直接把 Critic 当裁判；刚换上随机初始化的 5 头 Critic 时 <code>explained_variance ≤ 0</code>，先训 1–2 轮把 5 个头训正再开 GAE，才能避免“瞎眼裁判”污染已学好的策略。</li>
       </ul>
 
-      <h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
+
+</div>
+<div class="lang-pane" data-lang="en">
+<h2 id="en-transformer-overview">F · Training from scratch</h2><p>Start with the floor curriculum, then follow boss gates and mixed goals. <a href="#en-f5-loop">F5 with five heads</a> · <a href="#view-comparison">Training curve</a></p><h2 id="en-transformer-curriculum">F · Learning From Scratch With a Floor Curriculum</h2>
+      <p>A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.</p>
+      <p>Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.</p>
+      <p>Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.</p>
+      <p>At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.</p>
+      <p>Before any updates, the random policy won 238/256 first fights and cleared a median of four floors (mean 4.00; only 6/256 lucky runs cleared floors 10–11 via mostly noncombat rooms and 2–4 combat wins). By round 28, median cleared floors reached 16 with 141/256 Act 1 Boss arrivals and 18/256 kills.</p>
+      <p>Arm F paused safely after round 95 (24,320 games, zero truncations; 3,919 cumulative Act 1 Boss kills, 703/32 Act 2 Boss arrivals/kills, 9 Act 3 Boss arrivals, 0 Victories). However, it spent <strong>68 consecutive rounds (R28–R95) parked on <code>target = 16</code></strong>: floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss, so clearing floor 16 paid 1 upon entering the Boss room and truncated the PPO prefix before any Boss-combat decision. Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of 90%—and plateaued at 80–87%, while kills plateaued at 26–35% (peak 91/256 in round 70). Stateless <code>next_target()</code> would also roll back from 17 to 16 whenever arrival dipped below 90% before kills reached 50%.</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F experiment and reproduction</a> · <a href="../target/terminal_10m_curriculum/index.html">Local F dashboard</a></p>
+
+      <h2 id="en-transformer-f2">F2 · Boss-Gate and Hysteresis Curriculum</h2>
+      <p>F2 forks from Arm F’s round-95 weights (<code>tier-095.pt</code>, fresh AdamW optimizer, disjoint training seeds from offset 36,576) using engine <code>room == "Boss"</code> arrival/pass events rather than hardcoded floor numbers:</p>
+      <ul>
+        <li><strong>Explicit Boss-kill gates</strong>: While on an ordinary floor target, once the next unpassed Act <em>k</em> Boss reaches <strong>≥ 70% arrival or ≥ 20% defeat</strong>, promote directly to <code>Beat Act k Boss</code> (<code>-101</code> for Act 1, <code>-102</code> for Act 2, <code>VICTORY = -1</code> for Act 3). Only defeating the Boss pays 1; losing to the Boss pays 0, training both Boss combat and pre-Boss preparation.</li>
+        <li><strong>Graduation &amp; hysteresis</strong>: Hold the Boss gate until <strong>≥ 50% defeat</strong>, then resume Act <em>k</em>+1 median floor progression. Ordinary floors promote at <strong>≥ 75%</strong> instead of 90%. Stateful hysteresis keeps the current goal unless hit rate collapses below 10% (and Boss arrival below 50% on Boss gates).</li>
+      </ul>
+      <p>Starting on <code>Beat Act 1 Boss</code> at 256 games/round, F2 broke the plateau immediately: by round 21, Act 1 Boss kills rose from 54/256 (21.1%) to 137/256 (53.5%), graduating automatically into Act 2 (<code>21 → 22 → 23</code>). In round 25, seed <code>S6TR42831</code> achieved the <strong>first full three-act Victory</strong> on the zero-teacher, zero-BC curriculum track (learning <code>victory_floor = 48</code> automatically). Across 74 rounds (18,944 games, zero truncations, zero KL early stops), F2 logged 9,234 Act 1 Boss kills (peak 158/256 = 61.7%), 434 Act 2 Boss kills (peak 19/256 in R74), 162 Act 3 Boss arrivals (peak 8/256 in R74) and <strong>8 three-act Victories</strong> (rounds 25, 45, 51, 55, 56, 68, 72, 74).</p>
+      <p>F2 paused cleanly after round 74 (<code>tier-074.pt</code>) and scaled up to <strong>F2-512 (512 games/round, minibatch 128)</strong> across all 86 remaining fresh rounds (44,032 games, 10.73M transitions, zero truncations, zero KL early stops). Targets climbed <code>23 → 24 → 26 → 27 → 29 → 30 → 32</code> (Act 2 Boss door), logging 30,695 Act 1 Boss kills (peak 402/512 = 78.5%), 4,232 Act 2 Boss kills (peak 80/512 = 15.6% in R86), 1,944 Act 3 Boss arrivals (peak 45/512 = 8.8%) and <strong>89 three-act Victories</strong> (peak 6/512 in R77).</p>
+      <p>Offline evaluation of <code>tier-086.pt</code> on the 60 locked Stage 6 dev maps (zero truncations) matched training rates with virtually zero overfitting: <strong>greedy cleared Act 1 in 54/60 (90.0%, beating BC256 greedy 51/60)</strong>, Act 2 in 14/60, Act 3 Boss arrivals in 7/60 and 0/60 Victories; <strong>expanded sampled (540 draws) cleared Act 1 in 405/540 (75.0%), Act 2 in 84/540 (15.6%), reached Act 3 Boss 45/540 (8.3%) and won 1/540</strong>.</p>
+
+      <h2 id="en-transformer-f3">F3 · Act 2 Boss Gate and the Sparse-Horizon Erosion Lesson</h2>
+      <p>Because PPO stayed parked at floor 32 for 27 rounds and had still never trained on Act 2 Boss combat or Act 3, <strong>F3</strong> forked from <code>tier-086.pt</code> with an unbounded disjoint seed prefix (<code>S6TRB</code>), starting directly on <strong><code>Beat Act 2 Boss (-102)</code></strong> with relaxed Boss-gate entry thresholds (50% arrival or 15% defeat). Across 35 rounds before pausing safely via <code>STOP</code> (17,920 games, zero truncations, <strong>112 three-act Victories</strong>—reaching <strong>209 cumulative training Victories</strong> on the zero-teacher, zero-BC curriculum track), F3 exposed a clear three-phase dynamic:</p>
+      <div class="table-wrap"><table>
+        <caption>F3 milestones · Surge → sparse-horizon erosion → immediate recovery on demotion</caption>
+        <thead><tr><th scope="col">Round</th><th scope="col">Goal</th><th scope="col">Act 1 pass</th><th scope="col">Act 2 arr / pass (cond%)</th><th scope="col">Act 3 arr</th><th scope="col">Victory</th><th scope="col">Mean floor</th><th scope="col">Entropy</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">R1</th><td>Beat Act 2 Boss</td><td class="num">376</td><td class="num">259 / 79 (30.5%)</td><td class="num">40</td><td class="num">3</td><td class="num">27.60</td><td class="num">0.38</td></tr>
+          <tr class="highlight"><th scope="row">R5</th><td>Beat Act 2 Boss</td><td class="num"><strong>418 (81.6%)</strong></td><td class="num">289 / 92 (31.8%)</td><td class="num">45</td><td class="num">3</td><td class="num"><strong>29.48</strong></td><td class="num">0.36</td></tr>
+          <tr class="highlight"><th scope="row">R15</th><td>Beat Act 2 Boss</td><td class="num">389</td><td class="num"><strong>292 / 100</strong> (34.2%)</td><td class="num">46</td><td class="num">3</td><td class="num">28.92</td><td class="num">0.36</td></tr>
+          <tr class="highlight"><th scope="row">R19</th><td>Beat Act 2 Boss</td><td class="num">400</td><td class="num">253 / 94 (<strong>37.2%</strong>)</td><td class="num">55</td><td class="num">4</td><td class="num">28.59</td><td class="num">0.38</td></tr>
+          <tr><th scope="row">R26</th><td>Beat Act 2 Boss</td><td class="num">347</td><td class="num">226 / 73 (32.3%)</td><td class="num">36</td><td class="num">1</td><td class="num">26.54</td><td class="num">0.45</td></tr>
+          <tr><th scope="row">R33</th><td>Beat Act 2 Boss</td><td class="num">299</td><td class="num">147 / 43 (29.3%)</td><td class="num">23</td><td class="num">1</td><td class="num">23.48</td><td class="num"><strong>0.58</strong></td></tr>
+          <tr><th scope="row">R34</th><td>Clear floor 22 (demoted)</td><td class="num">310</td><td class="num">171 / 50 (29.2%)</td><td class="num">31</td><td class="num">2</td><td class="num">24.36</td><td class="num">0.54</td></tr>
+          <tr><th scope="row">R35</th><td>Clear floor 23</td><td class="num"><strong>331</strong></td><td class="num"><strong>194 / 58</strong> (29.9%)</td><td class="num">32</td><td class="num">2</td><td class="num"><strong>25.17</strong></td><td class="num"><strong>0.52</strong></td></tr>
+        </tbody>
+      </table></div>
+      <ol>
+        <li><strong>Immediate Boss-gate surge (R1–R19)</strong>: Direct gradients on Act 2 Boss combat broke every record within 5–19 rounds—Act 1 passes <strong>418/512 (81.6%, R5)</strong>, Act 2 arrivals/kills <strong>292/100 (57.0%/19.5%, R15)</strong>, conditional Act 2 Boss win rate <strong>37.2% (R19)</strong>, Act 3 Boss arrivals <strong>60/512 (11.7%, R6)</strong>, single-round Victories <strong>7/512 (1.37%, R7/R16/R31)</strong> and mean cleared floor <strong>29.48 (R5)</strong>.</li>
+        <li><strong>Undiscounted sparse-horizon erosion (R21–R33)</strong>: With ~83–88% of runs receiving <code>G = 0</code> over ~300-step trajectories, undiscounted <code>γ = 1.0</code> assigned 100% of late-Act-2 failure blame back to early Act 1 decisions—compounded by negative value explained variance (<code>-0.21</code> to <code>-0.66</code>) and no reference-KL anchor. Policy entropy drifted upward (<code>0.34 → 0.58</code>) while Act 1 kills eroded (<code>418 → 299</code>) and Act 2 arrivals fell (<code>292 → 147</code>).</li>
+        <li><strong>Causal confirmation via automatic demotion (R33–R35)</strong>: When R33 crossed both safety floors (<code>8.4% &lt; 10%</code> kill and <code>28.7% &lt; 50%</code> arrival), hysteresis demoted the goal to floor 22 (<code>56.8%</code> hits). Within two dense-reward rounds (R34–R35), entropy dropped back to <code>0.52</code> while Act 1 kills rebounded to <code>331</code>, Act 2 arrivals to <code>194</code> and mean cleared floor to <code>25.17</code>.</li>
+      </ol>
+      <p>Peak checkpoints (<code>tier-005.pt</code>, <code>tier-015.pt</code>, <code>tier-019.pt</code>) remain preserved. The planned next step (<strong>F4</strong>) evaluates these peaks on dev and introduces <strong>GAE (<code>γ = 0.995, λ = 0.95</code>) + reference-policy KL regularization</strong> to protect early-act mastery during sparse late-game training.</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum">F2 / F3 full notes</a> · <a href="../target/terminal_10m_curriculum_boss512/index.html">Local F2-512 archive</a> · <a href="../target/terminal_10m_curriculum_boss2/index.html">Local F3 archive</a></p>
+
+      <h2 id="en-transformer-mixed">F4 · One Objective per Game in a Mixed Curriculum</h2>
+      <p>F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.</p>
+      <p>Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.</p>
+      <p>Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.</p>
+      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 sampling and results</a> · <a href="../target/terminal_10m_mixed/index.html">Local F4 dashboard</a></p>
+
+      <h2 id="en-f5-detail">F5 · One run, five targets</h2>
+<p>An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are <strong>1, 1, 1, 1, 0</strong> for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.</p>
+<p><strong>Each round collects 512 runs.</strong> F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.</p>
+<p>The derivation below starts with the original binary terminal reward before introducing GAE.</p><h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
+      <h3>One observation, two outputs</h3>
+      <p>The simulator lists the legal actions for the current decision. A card and its target form a combat candidate. Taking a particular relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.</p>
+      <p>At a campfire, the <strong>policy head</strong> might assign 30% to Rest and 70% to Smith. During training, the agent samples one action, executes it and observes again. In the same forward pass, the <strong>value head</strong> might output <code>V(s)=5%</code>, the estimated chance of winning from this state while following the current policy. That estimate already accounts for the chance of choosing either action. After Rest, the next forward pass values the new state with the updated HP.</p>
+
+      <h3>Calculate the return and compare it with the prediction</h3>
+      <p>The simulator emits a reward at every step. In this experiment the final three-act Victory pays <code>1</code>, and every other step pays <code>0</code>. With <code>γ=1</code>, every decision in a completed winning run has return <code>G=1</code> and every decision in a completed loss has <code>G=0</code>. Giving rewards for floors or act clears would also make those outcomes part of the objective. Here we track them for diagnosis and train on the final Victory reward.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Two possible run outcomes after sampling Rest</caption>
+          <thead><tr><th scope="col">Run outcome</th><th scope="col">Original value estimate</th><th scope="col">Return G</th><th scope="col">Raw advantage G − V(s)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Victory</th><td class="num">0.05</td><td class="num">1</td><td class="num">+0.95</td></tr>
+            <tr><th scope="row">Loss</th><td class="num">0.05</td><td class="num">0</td><td class="num">−0.05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>+0.95</code> means the run that sampled Rest turned out much better than expected. Estimating the effect of Rest relative to Smith requires trying both in many similar situations and observing their long-run outcomes.</p>
+
+      <h3>The game timeline and the network are two separate paths</h3>
+      <ol>
+        <li><strong>Calculate returns along the game timeline.</strong> Save each observation, action, old action probability, value estimate and environment reward. After a batch of runs ends, compute per-step returns and advantages. At a live step cap, estimate the remaining return from the final visible observation.</li>
+        <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
+      </ol>
+      <p>Both tracks use PPO. In the <strong>Handcrafted Reward</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
+
+      <h2 id="en-transformer-advantage-gae">Study Note · Advantage and <span class="term rl" data-term="GAE">GAE</span> (Generalized Advantage Estimation)</h2>
+      <h3>1. What is Advantage? ("How much better than expected was this move?")</h3>
+      <p>Advantage is defined as <code>A(s_t, a_t) = Q(s_t, a_t) − V(s_t)</code>: <code>V(s_t)</code> is the Critic’s <strong>baseline</strong> (average win probability from this state under the current policy), while <code>Q(s_t, a_t)</code> is the win probability after specifically choosing action <code>a_t</code>.</p>
+      <p>Why subtract <code>V(s_t)</code> instead of training directly on win/loss <code>G ∈ {0, 1}</code>? Compare two Slay the Spire 2 scenarios:</p>
+      <div class="table-wrap">
+        <table>
+          <caption>How subtracting baseline V(s) reshapes the learning signal</caption>
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Critic baseline V(s)</th><th scope="col">Return G</th><th scope="col">Advantage G − V(s)</th><th scope="col">Intuitive update</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">High-roll deck (4 energy + scaling), sloppy Strike</th><td class="num">0.85</td><td class="num">1 (Win)</td><td class="num"><strong>+0.15</strong></td><td>Mild credit — the deck was already heavily favored</td></tr>
+            <tr><th scope="row">High-roll deck, threw the run</th><td class="num">0.85</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.85</strong></td><td>Heavy penalty — blew a winning position</td></tr>
+            <tr><th scope="row">Weak deck, clutch line pulls off an upset</th><td class="num">0.05</td><td class="num">1 (Win)</td><td class="num"><strong>+0.95</strong></td><td>Strong reinforcement — beat the odds</td></tr>
+            <tr><th scope="row">Weak deck, lost as expected</th><td class="num">0.05</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.05</strong></td><td>Tiny penalty — don’t over-punish a doomed state</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout teal">
+        <strong>Real lesson from F4:</strong> a baseline only helps if the Critic is accurate. In F4, a single goal-blind value head tried to predict a hidden mixture of 4 goals (<code>Act 1 Boss</code> at 82% vs <code>Arrive Act 3</code> at 16%), leaving <span class="term rl" data-term="explained_var">explained_variance</span> stuck around <code>−0.55</code> — subtracting a broken ruler actually <em>added</em> variance.
+      </div>
+
+      <h3>2. 1-Step TD Error <code>δ_t</code>: a turn-by-turn win-rate radar</h3>
+      <p>The core building block is the <strong>1-step TD residual</strong>: <code>δ_t = r_t + γ · V(s_{t+1}) − V(s_t)</code>. Because intermediate steps pay <code>r_t = 0</code> in terminal-reward STS2, <code>δ_t ≈ γ · V(s_{t+1}) − V(s_t)</code> — in plain English: <strong>“Right after this move, did my estimated win chance jump up or crash?”</strong></p>
+      <ul>
+        <li><strong>Campfire Smith</strong>: win chance rises from <code>30%</code> to <code>34%</code> after upgrading a key card ⇒ <code>δ_t ≈ +4%</code>, immediate positive credit.</li>
+        <li><strong>Unblocked Boss hit</strong>: forgetting to block a 40-damage attack drops win chance from <code>45%</code> to <code>12%</code> ⇒ <code>δ_t ≈ −33%</code>, caught red-handed on the exact turn instead of 200 steps later.</li>
+      </ul>
+
+      <h3>3. Pure Monte Carlo vs 1-Step TD vs GAE</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Comparison of advantage estimators over 400-step STS2 runs</caption>
+          <thead><tr><th scope="col">Estimator</th><th scope="col">Formula</th><th scope="col">Bias / Variance</th><th scope="col">Behavior in long STS2 runs</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Pure Monte Carlo (MC)<br><small>F1–F4 <code>learning.py</code></small></th><td><code>G_t − V(s_t) = δ_t + δ_{t+1} + … + δ_{T−1}</code><br><small>(for <code>γ=1</code>)</small></td><td><strong>Zero bias</strong>, highest variance</td><td>An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3’s erosion).</td></tr>
+            <tr><th scope="row">1-Step TD</th><td><code>δ_t = r_t + γ V(s_{t+1}) − V(s_t)</code></td><td><strong>Lowest variance</strong>, high bias if Critic errs</td><td>Pinpoints the exact blunder turn, but misleads the policy whenever <code>V(s)</code> is noisy.</td></tr>
+            <tr><th scope="row"><span class="term rl" data-term="GAE">GAE</span></th><td><code>Â_t = ∑ (γλ)^l · δ_{t+l}</code></td><td>Smooth bias–variance dial via <code>λ ∈ [0, 1]</code></td><td>Weights the next ~12–20 steps heavily (a full fight or nearby floors) while letting <code>V(s_{t+k})</code> carry longer-horizon value.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Computed backward from the end of an episode, GAE reduces to one recurrence line, <code>Â_t = δ_t + γλ · Â_{t+1}</code>:</p>
+      <div class="code-wrap"><pre><code># Backward pass from t = T - 1 down to 0
+gae = 0.0
+for t in reversed(range(T)):
+    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
+    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
+    advantages[t] = gae</code></pre></div>
+      <ul>
+        <li><strong><code>γ</code> (discount, e.g. <code>0.996</code>)</strong> controls <strong>horizon radius</strong> (<code>≈ 1 / (1 − γ) = 250</code> steps): long enough to link early deckbuilding to Act 3 outcomes without slamming 400-step-away noise at full weight onto floor 1.</li>
+        <li><strong><code>λ</code> (GAE smoothing, e.g. <code>0.95</code>)</strong> is the <strong>bias–variance knob</strong>: <code>λ = 0</code> is pure 1-step TD; <code>λ = 1</code> is pure Monte Carlo (F4). With <code>γ = 0.996, λ = 0.95</code>, each step decays by <code>0.946</code> (half-life ~<strong>12–13 decisions</strong>).</li>
+        <li><strong>Why Critic warmup precedes GAE in F5:</strong> <code>δ_t</code> uses the Critic as the turn-by-turn referee. On a freshly initialized 5-head Critic (<code>explained_variance ≤ 0</code>), running 1–2 rounds of Critic-only warmup until EV turns positive prevents a blind referee from corrupting an already strong policy.</li>
+      </ul>
+
+
+</div>
+</section>
+<section class="wiki-view" data-view="early">
+<div class="lang-pane" data-lang="zh">
+<h2 id="early">A–E · 模仿学习之后的五次尝试</h2><p><strong>A–E 都继承了行为克隆预训练的策略。</strong> 热启动时用教师的动作做交叉熵训练，后面的整局 PPO 用自己打出的对局，通关才有奖励。五次尝试都围绕同一个问题展开：一整批对局几乎全输时，模型还能从哪里学到东西？</p>
+<ul>
+<li><strong>A 和 B</strong> 分别尝试保留和移除熵奖励，两组都逐渐丢掉了早期战斗能力。</li>
+<li><strong>C</strong> 在 KL 达到 0.01 时提前停止更新。策略变化变小了，第 41 轮开发集仍只赢了 2/180 局。</li>
+<li><strong>D</strong> 从同一个局面续打四次。最初 1,312 组里有 1,270 组四次全败。</li>
+<li><strong>E</strong> 专门回到自己赢过的局面。续打更容易出现胜负差异，固定开发集仍只赢了 7/180 局。</li>
+</ul>
+<p>到了 F，我们重新随机初始化，把第一个训练目标缩短到赢下一场战斗。</p><details class="archive"><summary>展开原始实验记录与续局示例</summary><h2 id="s7-terminal-v1"><span class="ch-num">2026-12-15</span>终局奖励 v1 · CUDA 冒烟</h2>
       <p>在 Stage 6 训练种子上用 7E 战斗和 7F 宏观教师采集 16 局，行为克隆后用学生自己的 8 局轨迹跑两轮 PPO。只有三幕胜利给 1 分，其他步骤为 0，<code>γ=1</code>。回报跨战斗传递，达到步数上限时使用截断处可见局面的价值估计。</p>
       <p>学生 0/8 通关，采样为每秒 213–258 次决策，行为克隆峰值分配显存 916 MiB。CUDA 恢复与连续运行的检查点逐张量一致。另一次教师回放在 <code>S6TR100</code> 通关，前 507 步奖励为 0，最后一步为 1。学生模型的 ONNX 导出与一致性验证待做。 <a href="../experiments/terminal_10m/summary.md">冒烟报告与复现命令</a></p>
 
@@ -7059,145 +7250,18 @@ for t in reversed(range(T)):
 
       <p>E 组在第 12 轮后暂停，3,072 局整局训练中赢了 46 局。最后的扩展开发集通关 16/540，起点为 13/540，固定集两次都是 7/180。小幅回升还不足以确认整局能力提高。</p>
 
-      <h2 id="transformer-curriculum">F 组 · 从零开始，按通过楼层自动调整训练目标</h2>
-      <p>A 到 E 组的整局 PPO 只为三幕通关给分。F 组改为每轮一个二元目标，把同一个 10,350,914 参数的 Transformer 随机初始化。没有教师、行为克隆、旧权重或分叉。每轮从头打 256 局训练种子，整轮目标固定。</p>
-      <p>第一轮只要求赢下首战。之后把上一轮每局通过的最高楼层从低到高排序，取第 128 个。没赢首战的局按 0 计算，最低目标仍是赢首战。如果至少 90% 的局都通过了中位楼层，下一轮再前进一层。商店、事件等非战斗楼层也算进度。不会为多打战斗或遇到 Boss 额外加分。</p>
-      <p>进房只算到达。赢下本层战斗、回到地图或进入更高楼层，才确认通过。只有 F 自己的训练局真正通关后，才记录终点楼层。课程目标达到这个上限时，必须由模拟器返回 Victory 才算成功。各幕 Boss 的到达、通过和整局通关分别统计。</p>
-      <p>第一次达标时结束训练轨迹，只发一次 1 分，达标前失败得 0 分。γ = 1，所以成功轨迹中每一步的回报都是 1。模拟器随后继续自然对局，只记录进度。例如首局第 31 步赢下首战，第 96 步失败，只有前 31 步进入 PPO 候选池。后续失败不会撤销首战奖励。PPO 仍在策略 KL 达到 0.01 时提前结束本轮更新。</p>
-      <p>随机模型在第一次更新前赢下 238/256 场首战，通过楼层中位数为 4（平均 4.00；仅 6/256 局靠踩非战斗格与 2–4 场小怪胜利通过 10–11 层）。训练到第 28 轮，通过中位数推进到 16 层（一幕 Boss 到达 141/256、击败 18/256）。</p>
-      <p>F 组在第 95 轮后安全暂停（共 24,320 局、0 截断；累计击败一幕 Boss 3,919 次、二幕 Boss 到/过 703/32 次、三幕 Boss 到达 9 次、0 次三幕通关）。但它从第 28 轮到第 95 轮<strong>连续 68 轮卡在 <code>target = 16</code></strong>：第 16 层是 Boss 前火堆，第 17 层才是一幕 Boss，踏进 Boss 房瞬间就给 1 分并截断轨迹，导致 PPO 从未在 Boss 战本身和进 Boss 前的留药/休整上计算梯度。到达率在第 78 轮最高冲到 228/256（89.1%，距 90% 仅差 3 局）后横盘在 80%–87%，一幕 Boss 击败率也横盘在 26%–35%（第 70 轮峰值 91/256）；且无状态的 <code>next_target()</code> 即使偶发越过 90%，下一轮波动回落也会立即把目标打回 16 层。</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F 组实验与复现</a> · <a href="../target/terminal_10m_curriculum/index.html">F 组实时看板（本地）</a></p>
-
-      <h2 id="transformer-f2">F2 组 · Boss 关卡切入与防回退滞后课程</h2>
-      <p>F2 从 F 组第 95 轮保存的权重（<code>tier-095.pt</code>，重建空 AdamW 优化器，训练种子从不重叠的偏移量 36,576 续排）分叉，不硬编码任何楼层数，直接复用引擎的 <code>room == "Boss"</code> 到达与击败事件解决 Boss 前悬崖：</p>
-      <ul>
-        <li><strong>显式 Boss 关卡目标</strong>：处于普通楼层目标时，只要下一幕尚未出关的 Boss 满足<strong>到达率 ≥ 70% 或击败率 ≥ 20%</strong>，下一轮立即切入显式目标 <code>击败第 k 幕 Boss</code>（一幕 <code>-101</code>、二幕 <code>-102</code>、三幕即 <code>Victory = -1</code>）。只在真正击杀 Boss 那一步给 1 分，死在 Boss 房里得 0 分，迫使 PPO 同时优化 Boss 战和进房前准备。</li>
-        <li><strong>Boss 出关与滞后防回退</strong>：在 Boss 关卡停留至<strong>击败率 ≥ 50%</strong> 后出关进入下一幕中位数推进；普通楼层升级阈值从 90% 降为 <strong>75%</strong>；通过有状态滞后锁定当前目标，仅当达成率跌破 10%（Boss 关卡还需同时到达率 &lt; 50%）才允许回退。</li>
-      </ul>
-      <p>F2 从 <code>击败一幕 Boss</code>（每轮 256 局）起步后迅速打破平台：仅 21 轮一幕 Boss 击败率就从 54/256（21.1%）升至 137/256（53.5%）自动出关进入二幕（目标依次推进 <code>21 → 22 → 23</code>）。第 25 轮种子 <code>S6TR42831</code> 斩获纯无教师、无 BC 路线下的<strong>首次三幕通关（Victory）</strong>并自动学到终点楼层上限 48。前 74 轮（18,944 局、0 截断、0 早停）累计击败一幕 Boss 9,234 次（峰值 158/256 = 61.7%）、击败二幕 Boss 434 次（R74 峰值 19/256）、到达三幕 Boss 162 次（R74 峰值 8/256），共收获 <strong>8 次三幕通关</strong>（R25/45/51/55/56/68/72/74）。</p>
-      <p>F2 在第 74 轮安全暂停（留档 <code>tier-074.pt</code>），随后分叉升级为 <strong>F2-512（每轮 512 局 + minibatch 128）</strong>，从不重叠偏移量 55,520、目标 <code>通过第 23 层</code> 跑满全部 86 轮（44,032 局、1,073 万步、0 截断、0 早停）。课程一路推进 <code>23 → 24 → 26 → 27 → 29 → 30 → 32</code>（二幕 Boss 门口），累计击败一幕 Boss 30,695 次（峰值 402/512 = 78.5%）、击败二幕 Boss 4,232 次（R86 峰值 80/512 = 15.6%）、到达三幕 Boss 1,944 次（R69 峰值 45/512 = 8.8%），共收获 <strong>89 次三幕通关</strong>（R77 单轮最高 6 次）。</p>
-      <p>对最终检查点 <code>tier-086.pt</code> 在 60 张锁定开发图上做离线评测（0 截断），泛化几乎零过拟合：<strong>Greedy 一幕通关 54/60（90.0%，超过 BC256 的 51/60）</strong>、二幕 14/60、到三幕 Boss 7/60、Victory 0/60；<strong>扩展抽样 540 局一幕 405/540（75.0%）、二幕 84/540（15.6%）、到三幕 Boss 45/540（8.3%）、Victory 1/540</strong>。</p>
-
-      <h2 id="transformer-f3">F3 组 · 切入二幕 Boss 关卡与稀疏长程侵蚀复盘</h2>
-      <p>由于 F2-512 在第 32 层门口停留 27 轮、PPO 仍从未训练过二幕 Boss 战与第三幕，<strong>F3</strong> 从 <code>tier-086.pt</code> 分叉，启用不重叠扩展种子前缀 <code>S6TRB</code>，直接切入 <strong><code>击败二幕 Boss (-102)</code></strong> 并将后续 Boss 切入线放宽为「到达 ≥ 50% 或击败 ≥ 15%」。F3 共跑 35 轮（17,920 局、0 截断、累计 <strong>112 次三幕通关</strong>；整条零教师/零 BC 课程路线累计已达 <strong>209 次训练 Victory</strong>），在安全止损暂停前清晰暴露了三阶段动态：</p>
-      <div class="table-wrap"><table>
-        <caption>F3 关键节点 · 冲高 → 稀疏长程侵蚀 → 自动回退立刻反弹</caption>
-        <thead><tr><th scope="col">轮次</th><th scope="col">目标</th><th scope="col">一幕过</th><th scope="col">二幕到 / 过 (条件胜率)</th><th scope="col">三幕到</th><th scope="col">Victory</th><th scope="col">平均层</th><th scope="col">Entropy</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">R1</th><td>击败二幕 Boss</td><td class="num">376</td><td class="num">259 / 79 (30.5%)</td><td class="num">40</td><td class="num">3</td><td class="num">27.60</td><td class="num">0.38</td></tr>
-          <tr class="highlight"><th scope="row">R5</th><td>击败二幕 Boss</td><td class="num"><strong>418 (81.6%)</strong></td><td class="num">289 / 92 (31.8%)</td><td class="num">45</td><td class="num">3</td><td class="num"><strong>29.48</strong></td><td class="num">0.36</td></tr>
-          <tr class="highlight"><th scope="row">R15</th><td>击败二幕 Boss</td><td class="num">389</td><td class="num"><strong>292 / 100</strong> (34.2%)</td><td class="num">46</td><td class="num">3</td><td class="num">28.92</td><td class="num">0.36</td></tr>
-          <tr class="highlight"><th scope="row">R19</th><td>击败二幕 Boss</td><td class="num">400</td><td class="num">253 / 94 (<strong>37.2%</strong>)</td><td class="num">55</td><td class="num">4</td><td class="num">28.59</td><td class="num">0.38</td></tr>
-          <tr><th scope="row">R26</th><td>击败二幕 Boss</td><td class="num">347</td><td class="num">226 / 73 (32.3%)</td><td class="num">36</td><td class="num">1</td><td class="num">26.54</td><td class="num">0.45</td></tr>
-          <tr><th scope="row">R33</th><td>击败二幕 Boss</td><td class="num">299</td><td class="num">147 / 43 (29.3%)</td><td class="num">23</td><td class="num">1</td><td class="num">23.48</td><td class="num"><strong>0.58</strong></td></tr>
-          <tr><th scope="row">R34</th><td>通过第 22 层（回退）</td><td class="num">310</td><td class="num">171 / 50 (29.2%)</td><td class="num">31</td><td class="num">2</td><td class="num">24.36</td><td class="num">0.54</td></tr>
-          <tr><th scope="row">R35</th><td>通过第 23 层</td><td class="num"><strong>331</strong></td><td class="num"><strong>194 / 58</strong> (29.9%)</td><td class="num">32</td><td class="num">2</td><td class="num"><strong>25.17</strong></td><td class="num"><strong>0.52</strong></td></tr>
-        </tbody>
-      </table></div>
-      <ol>
-        <li><strong>切入即破全线纪录（R1–R19）</strong>：直接训练二幕 Boss 战仅 5–19 轮，各项指标全面刷新——一幕过 <strong>418/512（81.6%，R5）</strong>、二幕到/过 <strong>292/100（57.0% / 19.5%，R15）</strong>、见二幕 Boss 条件胜率 <strong>37.2%（R19）</strong>、三幕 Boss 到达 <strong>60/512（11.7%，R6）</strong>、单轮 Victory <strong>7/512（1.37%，R7/R16/R31）</strong>、平均通过 <strong>29.48 层（R5）</strong>。</li>
-        <li><strong>无折扣长程稀疏侵蚀（R21–R33）</strong>：在约 83%–88% 败局（<code>G = 0</code>）的 ~300 步长轨迹上，<code>γ = 1.0</code> 把第 33 层战败的负回报 100% 无折扣倒扣回第 1 层决策，叠加价值头 <code>EV</code> 为负（<code>-0.21 ~ -0.66</code>）且缺少参考策略 KL 锚点，导致策略熵一路反弹（<code>0.34 → 0.58</code>）、一幕与二幕基本盘持续被侵蚀（一幕过 <code>418 → 299</code>、二幕到 <code>292 → 147</code>）。</li>
-        <li><strong>自动回退给出直接因果证据（R33–R35）</strong>：R33 跌破保底线（击败 <code>8.4% &lt; 10%</code> 且到达 <code>28.7% &lt; 50%</code>）后自动退回第 22 层（达成率 56.8%），仅 2 轮（R34–R35）熵立刻回落至 <code>0.52</code>，一幕过反弹至 <code>331</code>、二幕到反弹至 <code>194</code>、平均层回升至 <code>25.17</code>。</li>
-      </ol>
-      <p>F3 峰值检查点（<code>tier-005.pt</code> / <code>tier-015.pt</code> / <code>tier-019.pt</code>）均完好留档。下一步（<strong>F4</strong>）计划先对 F3 峰值跑离线开发集评测，并引入 <strong>GAE（<code>γ = 0.995, λ = 0.95</code>）+ 参考策略 KL 约束</strong> 锚定前期能力，再从峰值重启二幕 Boss 与三幕通关训练。</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum">F2 / F3 完整实验记录</a> · <a href="../target/terminal_10m_curriculum_boss512/index.html">F2-512 归档看板（本地）</a> · <a href="../target/terminal_10m_curriculum_boss2/index.html">F3 归档看板（本地）</a></p>
-
-      <h2 id="transformer-mixed">F4 组 · 同一轮练四个目标，每局只练一个</h2>
-      <p>F3 组在第 35 轮暂停。对比最初和最后 10 轮，第二幕 Boss 到达率从 53.22% 降到 39.34%，到达后的胜率分别为 30.90% 和 31.48%。F4 从 F3 第 20 轮重新出发，在练后期战斗的同时复习前期运营。</p>
-      <p>每轮开局前随机分配目标。首轮 512 局平均分成四组，各 128 局，分别练击败第一幕 Boss、到达第二幕 Boss、击败第二幕 Boss、到达第三幕 Boss。每局只在第一次达成指定目标时得 1 分。此后继续打完，只统计进度。实际三幕通关单列。</p>
-      <p>后续只根据完整训练局调整分配。胜负都有、近期表现回落的目标会获得更多练习机会。每轮比例会变，跨轮比较要看全部对局的表现。固定开发集起点为第一幕通过 131/180、第二幕通过 26/180、三幕通关 2/180。</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 采样方法与实验记录</a> · <a href="../target/terminal_10m_mixed/index.html">F4 实时看板（本地）</a></p>
-
       <h2 id="transformer-self-pretraining">自主预热研究</h2>
-      <p>达到 A0 阶段目标后，再考虑从随机权重出发，用模型自己采集的轨迹做预热，例如预测下一步可见局面。输入保留可见游戏字段和合法动作，移除人工卡组评价特征。整局 PPO 继续只用三幕胜利奖励，并在相同开发集和模拟步数预算下与行为克隆基线比较。</p>
-      </div>
-
-      <div class="lang-pane" data-lang="en">
-      <h2 id="en-transformer-overview" style="margin-top:0.4rem;">A–F4 Training Log · Terminal Reward</h2>
-      <p>This log starts with the original single-head baseline. See <a href="#en-f5-loop">F5</a> for the current five-head policy.</p>
-      <p>The <strong>Terminal Reward</strong> track gives 1 for three-act Victory and 0 for every other step in Ironclad A0 runs. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
-
-      <p><a href="#en-transformer-advantage-gae">Study Note · Advantage &amp; GAE →</a> · <a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a> · <a href="#en-transformer-curriculum">F · Random initialization and adaptive floor goals →</a></p>
-
-      <h2 id="en-transformer-ppo-credit">From One Forward Pass to a Full-Run PPO Update</h2>
-      <h3>One observation, two outputs</h3>
-      <p>The simulator lists the legal actions for the current decision. A card and its target form a combat candidate. Taking a particular relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.</p>
-      <p>At a campfire, the <strong>policy head</strong> might assign 30% to Rest and 70% to Smith. During training, the agent samples one action, executes it and observes again. In the same forward pass, the <strong>value head</strong> might output <code>V(s)=5%</code>, the estimated chance of winning from this state while following the current policy. That estimate already accounts for the chance of choosing either action. After Rest, the next forward pass values the new state with the updated HP.</p>
-
-      <h3>Calculate the return and compare it with the prediction</h3>
-      <p>The simulator emits a reward at every step. In this experiment the final three-act Victory pays <code>1</code>, and every other step pays <code>0</code>. With <code>γ=1</code>, every decision in a completed winning run has return <code>G=1</code> and every decision in a completed loss has <code>G=0</code>. Giving rewards for floors or act clears would also make those outcomes part of the objective. Here we track them for diagnosis and train on the final Victory reward.</p>
-      <div class="table-wrap">
-        <table>
-          <caption>Two possible run outcomes after sampling Rest</caption>
-          <thead><tr><th scope="col">Run outcome</th><th scope="col">Original value estimate</th><th scope="col">Return G</th><th scope="col">Raw advantage G − V(s)</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Victory</th><td class="num">0.05</td><td class="num">1</td><td class="num">+0.95</td></tr>
-            <tr><th scope="row">Loss</th><td class="num">0.05</td><td class="num">0</td><td class="num">−0.05</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><code>+0.95</code> means the run that sampled Rest turned out much better than expected. Estimating the effect of Rest relative to Smith requires trying both in many similar situations and observing their long-run outcomes.</p>
-
-      <h3>The game timeline and the network are two separate paths</h3>
-      <ol>
-        <li><strong>Calculate returns along the game timeline.</strong> Save each observation, action, old action probability, value estimate and environment reward. After a batch of runs ends, compute per-step returns and advantages. At a live step cap, estimate the remaining return from the final visible observation.</li>
-        <li><strong>Backpropagate through the network.</strong> Run the saved observations through the model again. PPO compares each sampled action's new and old probabilities and clips the incentive to move too far on one batch. The policy loss and value prediction loss both send gradients into the shared Transformer. A larger raw advantage usually gives a stronger sample signal. The batch, clipping and learning rate govern the actual parameter update.</li>
-      </ol>
-      <p>Both tracks use PPO. In the <strong>Handcrafted Reward</strong> track, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. The <strong>Terminal Reward</strong> track trains the shared Transformer’s combat and macro decisions from the final three-act outcome. <a href="#en-s7f-intro">7F reward rules</a></p>
-
-      <h2 id="en-transformer-advantage-gae">Study Note · Advantage and <span class="term rl" data-term="GAE">GAE</span> (Generalized Advantage Estimation)</h2>
-      <h3>1. What is Advantage? ("How much better than expected was this move?")</h3>
-      <p>Advantage is defined as <code>A(s_t, a_t) = Q(s_t, a_t) − V(s_t)</code>: <code>V(s_t)</code> is the Critic’s <strong>baseline</strong> (average win probability from this state under the current policy), while <code>Q(s_t, a_t)</code> is the win probability after specifically choosing action <code>a_t</code>.</p>
-      <p>Why subtract <code>V(s_t)</code> instead of training directly on win/loss <code>G ∈ {0, 1}</code>? Compare two Slay the Spire 2 scenarios:</p>
-      <div class="table-wrap">
-        <table>
-          <caption>How subtracting baseline V(s) reshapes the learning signal</caption>
-          <thead><tr><th scope="col">Scenario</th><th scope="col">Critic baseline V(s)</th><th scope="col">Return G</th><th scope="col">Advantage G − V(s)</th><th scope="col">Intuitive update</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">High-roll deck (4 energy + scaling), sloppy Strike</th><td class="num">0.85</td><td class="num">1 (Win)</td><td class="num"><strong>+0.15</strong></td><td>Mild credit — the deck was already heavily favored</td></tr>
-            <tr><th scope="row">High-roll deck, threw the run</th><td class="num">0.85</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.85</strong></td><td>Heavy penalty — blew a winning position</td></tr>
-            <tr><th scope="row">Weak deck, clutch line pulls off an upset</th><td class="num">0.05</td><td class="num">1 (Win)</td><td class="num"><strong>+0.95</strong></td><td>Strong reinforcement — beat the odds</td></tr>
-            <tr><th scope="row">Weak deck, lost as expected</th><td class="num">0.05</td><td class="num">0 (Loss)</td><td class="num"><strong>−0.05</strong></td><td>Tiny penalty — don’t over-punish a doomed state</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="callout teal">
-        <strong>Real lesson from F4:</strong> a baseline only helps if the Critic is accurate. In F4, a single goal-blind value head tried to predict a hidden mixture of 4 goals (<code>Act 1 Boss</code> at 82% vs <code>Arrive Act 3</code> at 16%), leaving <span class="term rl" data-term="explained_var">explained_variance</span> stuck around <code>−0.55</code> — subtracting a broken ruler actually <em>added</em> variance.
-      </div>
-
-      <h3>2. 1-Step TD Error <code>δ_t</code>: a turn-by-turn win-rate radar</h3>
-      <p>The core building block is the <strong>1-step TD residual</strong>: <code>δ_t = r_t + γ · V(s_{t+1}) − V(s_t)</code>. Because intermediate steps pay <code>r_t = 0</code> in terminal-reward STS2, <code>δ_t ≈ γ · V(s_{t+1}) − V(s_t)</code> — in plain English: <strong>“Right after this move, did my estimated win chance jump up or crash?”</strong></p>
-      <ul>
-        <li><strong>Campfire Smith</strong>: win chance rises from <code>30%</code> to <code>34%</code> after upgrading a key card ⇒ <code>δ_t ≈ +4%</code>, immediate positive credit.</li>
-        <li><strong>Unblocked Boss hit</strong>: forgetting to block a 40-damage attack drops win chance from <code>45%</code> to <code>12%</code> ⇒ <code>δ_t ≈ −33%</code>, caught red-handed on the exact turn instead of 200 steps later.</li>
-      </ul>
-
-      <h3>3. Pure Monte Carlo vs 1-Step TD vs GAE</h3>
-      <div class="table-wrap">
-        <table>
-          <caption>Comparison of advantage estimators over 400-step STS2 runs</caption>
-          <thead><tr><th scope="col">Estimator</th><th scope="col">Formula</th><th scope="col">Bias / Variance</th><th scope="col">Behavior in long STS2 runs</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Pure Monte Carlo (MC)<br><small>F1–F4 <code>learning.py</code></small></th><td><code>G_t − V(s_t) = δ_t + δ_{t+1} + … + δ_{T−1}</code><br><small>(for <code>γ=1</code>)</small></td><td><strong>Zero bias</strong>, highest variance</td><td>An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3’s erosion).</td></tr>
-            <tr><th scope="row">1-Step TD</th><td><code>δ_t = r_t + γ V(s_{t+1}) − V(s_t)</code></td><td><strong>Lowest variance</strong>, high bias if Critic errs</td><td>Pinpoints the exact blunder turn, but misleads the policy whenever <code>V(s)</code> is noisy.</td></tr>
-            <tr><th scope="row"><span class="term rl" data-term="GAE">GAE</span></th><td><code>Â_t = ∑ (γλ)^l · δ_{t+l}</code></td><td>Smooth bias–variance dial via <code>λ ∈ [0, 1]</code></td><td>Weights the next ~12–20 steps heavily (a full fight or nearby floors) while letting <code>V(s_{t+k})</code> carry longer-horizon value.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Computed backward from the end of an episode, GAE reduces to one recurrence line, <code>Â_t = δ_t + γλ · Â_{t+1}</code>:</p>
-      <div class="code-wrap"><pre><code># Backward pass from t = T - 1 down to 0
-gae = 0.0
-for t in reversed(range(T)):
-    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
-    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
-    advantages[t] = gae</code></pre></div>
-      <ul>
-        <li><strong><code>γ</code> (discount, e.g. <code>0.996</code>)</strong> controls <strong>horizon radius</strong> (<code>≈ 1 / (1 − γ) = 250</code> steps): long enough to link early deckbuilding to Act 3 outcomes without slamming 400-step-away noise at full weight onto floor 1.</li>
-        <li><strong><code>λ</code> (GAE smoothing, e.g. <code>0.95</code>)</strong> is the <strong>bias–variance knob</strong>: <code>λ = 0</code> is pure 1-step TD; <code>λ = 1</code> is pure Monte Carlo (F4). With <code>γ = 0.996, λ = 0.95</code>, each step decays by <code>0.946</code> (half-life ~<strong>12–13 decisions</strong>).</li>
-        <li><strong>Why Critic warmup precedes GAE in F5:</strong> <code>δ_t</code> uses the Critic as the turn-by-turn referee. On a freshly initialized 5-head Critic (<code>explained_variance ≤ 0</code>), running 1–2 rounds of Critic-only warmup until EV turns positive prevents a blind referee from corrupting an already strong policy.</li>
-      </ul>
-
-      <h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
+      <p>达到 A0 阶段目标后，再考虑从随机权重出发，用模型自己采集的轨迹做预热，例如预测下一步可见局面。输入保留可见游戏字段和合法动作，移除人工卡组评价特征。整局 PPO 继续只用三幕胜利奖励，并在相同开发集和模拟步数预算下与行为克隆基线比较。</p></details>
+</div>
+<div class="lang-pane" data-lang="en">
+<h2 id="en-early">A–E · Learning after imitation</h2><p><strong>A–E began from a policy warm-started with behavior cloning.</strong> Teacher actions supplied cross-entropy targets during warmup. Later full-run PPO used the student's own games with a reward for victory. The five experiments explored how to keep learning when most returns were zero.</p>
+<ul>
+<li><strong>A and B</strong> tried training with and without an entropy bonus. The policy lost early combat skills in both cases.</li>
+<li><strong>C</strong> stopped an update early at a KL threshold of 0.01. The policy moved more slowly but won only 2 of 180 development games at round 41.</li>
+<li><strong>D</strong> replayed four continuations from a shared start. All four lost in 1,270 of the first 1,312 groups.</li>
+<li><strong>E</strong> revisited states from the agent's own wins. This produced more varied continuations, yet the fixed panel yielded only 7 wins in 180 games.</li>
+</ul>
+<p>F reset the weights and made the first training goal attainable within a single fight.</p><details class="archive"><summary>Original experiments and replay notes</summary><h2 id="en-s7-terminal-v1"><span class="ch-num">2026-12-15</span>Terminal Reward v1 · CUDA Smoke Test</h2>
       <p>The 7E combat and 7F macro teachers played 16 runs on Stage 6 training seeds. After behavior cloning, the student collected eight of its own runs for two PPO updates. Three-act Victory pays 1, all other steps pay 0, and <code>γ=1</code>. Returns carry across fights, and a live step cap bootstraps from the final visible observation.</p>
       <p>The student won 0/8 at 213–258 decisions/s. Behavior cloning peaked at 916 MiB of allocated GPU memory. CUDA resume matched the uninterrupted checkpoint tensor for tensor. A separate teacher replay won on <code>S6TR100</code>, with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. <a href="../experiments/terminal_10m/summary.md">Smoke report and reproduction commands</a></p>
 
@@ -7277,61 +7341,11 @@ for t in reversed(range(T)):
 
       <p>E stopped at round 12 with 46 wins in 3,072 full training games. The final development evaluation won 16/540 against 13/540 at baseline. Both fixed panels won 7/180. The small rebound leaves the effect on full-game success uncertain.</p>
 
-      <h2 id="en-transformer-curriculum">F · Learning From Scratch With a Floor Curriculum</h2>
-      <p>A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.</p>
-      <p>Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.</p>
-      <p>Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.</p>
-      <p>At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.</p>
-      <p>Before any updates, the random policy won 238/256 first fights and cleared a median of four floors (mean 4.00; only 6/256 lucky runs cleared floors 10–11 via mostly noncombat rooms and 2–4 combat wins). By round 28, median cleared floors reached 16 with 141/256 Act 1 Boss arrivals and 18/256 kills.</p>
-      <p>Arm F paused safely after round 95 (24,320 games, zero truncations; 3,919 cumulative Act 1 Boss kills, 703/32 Act 2 Boss arrivals/kills, 9 Act 3 Boss arrivals, 0 Victories). However, it spent <strong>68 consecutive rounds (R28–R95) parked on <code>target = 16</code></strong>: floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss, so clearing floor 16 paid 1 upon entering the Boss room and truncated the PPO prefix before any Boss-combat decision. Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of 90%—and plateaued at 80–87%, while kills plateaued at 26–35% (peak 91/256 in round 70). Stateless <code>next_target()</code> would also roll back from 17 to 16 whenever arrival dipped below 90% before kills reached 50%.</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md">F experiment and reproduction</a> · <a href="../target/terminal_10m_curriculum/index.html">Local F dashboard</a></p>
-
-      <h2 id="en-transformer-f2">F2 · Boss-Gate and Hysteresis Curriculum</h2>
-      <p>F2 forks from Arm F’s round-95 weights (<code>tier-095.pt</code>, fresh AdamW optimizer, disjoint training seeds from offset 36,576) using engine <code>room == "Boss"</code> arrival/pass events rather than hardcoded floor numbers:</p>
-      <ul>
-        <li><strong>Explicit Boss-kill gates</strong>: While on an ordinary floor target, once the next unpassed Act <em>k</em> Boss reaches <strong>≥ 70% arrival or ≥ 20% defeat</strong>, promote directly to <code>Beat Act k Boss</code> (<code>-101</code> for Act 1, <code>-102</code> for Act 2, <code>VICTORY = -1</code> for Act 3). Only defeating the Boss pays 1; losing to the Boss pays 0, training both Boss combat and pre-Boss preparation.</li>
-        <li><strong>Graduation &amp; hysteresis</strong>: Hold the Boss gate until <strong>≥ 50% defeat</strong>, then resume Act <em>k</em>+1 median floor progression. Ordinary floors promote at <strong>≥ 75%</strong> instead of 90%. Stateful hysteresis keeps the current goal unless hit rate collapses below 10% (and Boss arrival below 50% on Boss gates).</li>
-      </ul>
-      <p>Starting on <code>Beat Act 1 Boss</code> at 256 games/round, F2 broke the plateau immediately: by round 21, Act 1 Boss kills rose from 54/256 (21.1%) to 137/256 (53.5%), graduating automatically into Act 2 (<code>21 → 22 → 23</code>). In round 25, seed <code>S6TR42831</code> achieved the <strong>first full three-act Victory</strong> on the zero-teacher, zero-BC curriculum track (learning <code>victory_floor = 48</code> automatically). Across 74 rounds (18,944 games, zero truncations, zero KL early stops), F2 logged 9,234 Act 1 Boss kills (peak 158/256 = 61.7%), 434 Act 2 Boss kills (peak 19/256 in R74), 162 Act 3 Boss arrivals (peak 8/256 in R74) and <strong>8 three-act Victories</strong> (rounds 25, 45, 51, 55, 56, 68, 72, 74).</p>
-      <p>F2 paused cleanly after round 74 (<code>tier-074.pt</code>) and scaled up to <strong>F2-512 (512 games/round, minibatch 128)</strong> across all 86 remaining fresh rounds (44,032 games, 10.73M transitions, zero truncations, zero KL early stops). Targets climbed <code>23 → 24 → 26 → 27 → 29 → 30 → 32</code> (Act 2 Boss door), logging 30,695 Act 1 Boss kills (peak 402/512 = 78.5%), 4,232 Act 2 Boss kills (peak 80/512 = 15.6% in R86), 1,944 Act 3 Boss arrivals (peak 45/512 = 8.8%) and <strong>89 three-act Victories</strong> (peak 6/512 in R77).</p>
-      <p>Offline evaluation of <code>tier-086.pt</code> on the 60 locked Stage 6 dev maps (zero truncations) matched training rates with virtually zero overfitting: <strong>greedy cleared Act 1 in 54/60 (90.0%, beating BC256 greedy 51/60)</strong>, Act 2 in 14/60, Act 3 Boss arrivals in 7/60 and 0/60 Victories; <strong>expanded sampled (540 draws) cleared Act 1 in 405/540 (75.0%), Act 2 in 84/540 (15.6%), reached Act 3 Boss 45/540 (8.3%) and won 1/540</strong>.</p>
-
-      <h2 id="en-transformer-f3">F3 · Act 2 Boss Gate and the Sparse-Horizon Erosion Lesson</h2>
-      <p>Because PPO stayed parked at floor 32 for 27 rounds and had still never trained on Act 2 Boss combat or Act 3, <strong>F3</strong> forked from <code>tier-086.pt</code> with an unbounded disjoint seed prefix (<code>S6TRB</code>), starting directly on <strong><code>Beat Act 2 Boss (-102)</code></strong> with relaxed Boss-gate entry thresholds (50% arrival or 15% defeat). Across 35 rounds before pausing safely via <code>STOP</code> (17,920 games, zero truncations, <strong>112 three-act Victories</strong>—reaching <strong>209 cumulative training Victories</strong> on the zero-teacher, zero-BC curriculum track), F3 exposed a clear three-phase dynamic:</p>
-      <div class="table-wrap"><table>
-        <caption>F3 milestones · Surge → sparse-horizon erosion → immediate recovery on demotion</caption>
-        <thead><tr><th scope="col">Round</th><th scope="col">Goal</th><th scope="col">Act 1 pass</th><th scope="col">Act 2 arr / pass (cond%)</th><th scope="col">Act 3 arr</th><th scope="col">Victory</th><th scope="col">Mean floor</th><th scope="col">Entropy</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">R1</th><td>Beat Act 2 Boss</td><td class="num">376</td><td class="num">259 / 79 (30.5%)</td><td class="num">40</td><td class="num">3</td><td class="num">27.60</td><td class="num">0.38</td></tr>
-          <tr class="highlight"><th scope="row">R5</th><td>Beat Act 2 Boss</td><td class="num"><strong>418 (81.6%)</strong></td><td class="num">289 / 92 (31.8%)</td><td class="num">45</td><td class="num">3</td><td class="num"><strong>29.48</strong></td><td class="num">0.36</td></tr>
-          <tr class="highlight"><th scope="row">R15</th><td>Beat Act 2 Boss</td><td class="num">389</td><td class="num"><strong>292 / 100</strong> (34.2%)</td><td class="num">46</td><td class="num">3</td><td class="num">28.92</td><td class="num">0.36</td></tr>
-          <tr class="highlight"><th scope="row">R19</th><td>Beat Act 2 Boss</td><td class="num">400</td><td class="num">253 / 94 (<strong>37.2%</strong>)</td><td class="num">55</td><td class="num">4</td><td class="num">28.59</td><td class="num">0.38</td></tr>
-          <tr><th scope="row">R26</th><td>Beat Act 2 Boss</td><td class="num">347</td><td class="num">226 / 73 (32.3%)</td><td class="num">36</td><td class="num">1</td><td class="num">26.54</td><td class="num">0.45</td></tr>
-          <tr><th scope="row">R33</th><td>Beat Act 2 Boss</td><td class="num">299</td><td class="num">147 / 43 (29.3%)</td><td class="num">23</td><td class="num">1</td><td class="num">23.48</td><td class="num"><strong>0.58</strong></td></tr>
-          <tr><th scope="row">R34</th><td>Clear floor 22 (demoted)</td><td class="num">310</td><td class="num">171 / 50 (29.2%)</td><td class="num">31</td><td class="num">2</td><td class="num">24.36</td><td class="num">0.54</td></tr>
-          <tr><th scope="row">R35</th><td>Clear floor 23</td><td class="num"><strong>331</strong></td><td class="num"><strong>194 / 58</strong> (29.9%)</td><td class="num">32</td><td class="num">2</td><td class="num"><strong>25.17</strong></td><td class="num"><strong>0.52</strong></td></tr>
-        </tbody>
-      </table></div>
-      <ol>
-        <li><strong>Immediate Boss-gate surge (R1–R19)</strong>: Direct gradients on Act 2 Boss combat broke every record within 5–19 rounds—Act 1 passes <strong>418/512 (81.6%, R5)</strong>, Act 2 arrivals/kills <strong>292/100 (57.0%/19.5%, R15)</strong>, conditional Act 2 Boss win rate <strong>37.2% (R19)</strong>, Act 3 Boss arrivals <strong>60/512 (11.7%, R6)</strong>, single-round Victories <strong>7/512 (1.37%, R7/R16/R31)</strong> and mean cleared floor <strong>29.48 (R5)</strong>.</li>
-        <li><strong>Undiscounted sparse-horizon erosion (R21–R33)</strong>: With ~83–88% of runs receiving <code>G = 0</code> over ~300-step trajectories, undiscounted <code>γ = 1.0</code> assigned 100% of late-Act-2 failure blame back to early Act 1 decisions—compounded by negative value explained variance (<code>-0.21</code> to <code>-0.66</code>) and no reference-KL anchor. Policy entropy drifted upward (<code>0.34 → 0.58</code>) while Act 1 kills eroded (<code>418 → 299</code>) and Act 2 arrivals fell (<code>292 → 147</code>).</li>
-        <li><strong>Causal confirmation via automatic demotion (R33–R35)</strong>: When R33 crossed both safety floors (<code>8.4% &lt; 10%</code> kill and <code>28.7% &lt; 50%</code> arrival), hysteresis demoted the goal to floor 22 (<code>56.8%</code> hits). Within two dense-reward rounds (R34–R35), entropy dropped back to <code>0.52</code> while Act 1 kills rebounded to <code>331</code>, Act 2 arrivals to <code>194</code> and mean cleared floor to <code>25.17</code>.</li>
-      </ol>
-      <p>Peak checkpoints (<code>tier-005.pt</code>, <code>tier-015.pt</code>, <code>tier-019.pt</code>) remain preserved. The planned next step (<strong>F4</strong>) evaluates these peaks on dev and introduces <strong>GAE (<code>γ = 0.995, λ = 0.95</code>) + reference-policy KL regularization</strong> to protect early-act mastery during sparse late-game training.</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum">F2 / F3 full notes</a> · <a href="../target/terminal_10m_curriculum_boss512/index.html">Local F2-512 archive</a> · <a href="../target/terminal_10m_curriculum_boss2/index.html">Local F3 archive</a></p>
-
-      <h2 id="en-transformer-mixed">F4 · One Objective per Game in a Mixed Curriculum</h2>
-      <p>F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.</p>
-      <p>Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.</p>
-      <p>Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.</p>
-      <p><a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">F4 sampling and results</a> · <a href="../target/terminal_10m_mixed/index.html">Local F4 dashboard</a></p>
-
       <h2 id="en-transformer-self-pretraining">Pretraining from the Agent’s Own Runs</h2>
-      <p>After the A0 milestone, a future experiment can start from random weights and pretrain on trajectories generated by the agent, for example by predicting the next visible state. It uses visible game fields and legal actions, excluding handcrafted deck-quality features. Full-run PPO still uses only the Victory reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.</p>
-      </div>
-      </section>
-
-      <!-- ==================== VIEW: PLAYBOOK ==================== -->
+      <p>After the A0 milestone, a future experiment can start from random weights and pretrain on trajectories generated by the agent, for example by predicting the next visible state. It uses visible game fields and legal actions, excluding handcrafted deck-quality features. Full-run PPO still uses only the Victory reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.</p></details>
+</div>
+</section>
+<!-- ==================== VIEW: PLAYBOOK ==================== -->
       <!-- ==================== VIEW: PLAYER LOG ==================== -->
       <section class="wiki-view" data-view="playerlog">
       <div class="lang-pane" data-lang="zh">
@@ -8113,13 +8127,1264 @@ for t in reversed(range(T)):
   <link rel="stylesheet" href="refs/refs.css">
   <script src="refs/local.js"></script>
   <script src="refs/refs.js"></script>
+  <script id="course-data" type="application/json">
+{"baselines": [[600, 515, 350, 139, 37.855], [600, 531, 380, 175, 39.27], [600, 543, 406, 176, 40.36333333333334]], "distill": [[3000, 2767, 1663, 169, 38.627], [3000, 2777, 1798, 293, 39.537333333333336], [3000, 2757, 1899, 390, 39.92366666666667], [3000, 2707, 1892, 514, 39.39533333333333], [3000, 2668, 1813, 613, 38.693333333333335], [3000, 2591, 1788, 705, 38.154]],
+"series": {
+"F":[
+[256, 0, 0, 0, 5.004],
+[256, 0, 0, 0, 6.051],
+[256, 0, 0, 0, 6.688],
+[256, 0, 0, 0, 6.543],
+[256, 0, 0, 0, 7.227],
+[256, 0, 0, 0, 7.512],
+[256, 0, 0, 0, 7.648],
+[256, 0, 0, 0, 7.828],
+[256, 1, 0, 0, 8.082],
+[256, 0, 0, 0, 8.512],
+[256, 1, 0, 0, 9.105],
+[256, 0, 0, 0, 8.809],
+[256, 1, 0, 0, 9.656],
+[256, 1, 0, 0, 10.266],
+[256, 0, 0, 0, 10.699],
+[256, 1, 0, 0, 10.375],
+[256, 3, 0, 0, 11.746],
+[256, 2, 0, 0, 11.492],
+[256, 3, 0, 0, 11.656],
+[256, 4, 0, 0, 12.004],
+[256, 2, 0, 0, 12.09],
+[256, 6, 0, 0, 12.727],
+[256, 8, 0, 0, 13.324],
+[256, 6, 0, 0, 12.938],
+[256, 12, 0, 0, 13.746],
+[256, 16, 0, 0, 14.289],
+[256, 15, 0, 0, 14.41],
+[256, 18, 0, 0, 14.836],
+[256, 18, 0, 0, 14.805],
+[256, 24, 0, 0, 14.828],
+[256, 22, 0, 0, 14.473],
+[256, 13, 0, 0, 14.996],
+[256, 21, 0, 0, 14.848],
+[256, 36, 1, 0, 15.48],
+[256, 25, 1, 0, 15.266],
+[256, 31, 0, 0, 16.109],
+[256, 21, 0, 0, 15.551],
+[256, 40, 0, 0, 16.418],
+[256, 46, 0, 0, 16.566],
+[256, 45, 0, 0, 16.73],
+[256, 39, 0, 0, 16.445],
+[256, 34, 0, 0, 16.043],
+[256, 34, 0, 0, 15.871],
+[256, 48, 0, 0, 16.633],
+[256, 42, 0, 0, 16.363],
+[256, 55, 0, 0, 17.586],
+[256, 39, 0, 0, 16.82],
+[256, 44, 2, 0, 17.184],
+[256, 56, 0, 0, 17.484],
+[256, 65, 0, 0, 17.938],
+[256, 51, 1, 0, 17.199],
+[256, 46, 0, 0, 17.133],
+[256, 48, 0, 0, 17.672],
+[256, 50, 1, 0, 17.293],
+[256, 57, 0, 0, 18.008],
+[256, 65, 0, 0, 18.34],
+[256, 66, 1, 0, 18.336],
+[256, 73, 0, 0, 18.562],
+[256, 63, 1, 0, 18.172],
+[256, 56, 1, 0, 18.051],
+[256, 78, 0, 0, 19.016],
+[256, 87, 3, 0, 19.707],
+[256, 80, 0, 0, 19.348],
+[256, 66, 1, 0, 18.199],
+[256, 69, 1, 0, 18.734],
+[256, 61, 0, 0, 18.078],
+[256, 58, 1, 0, 18.316],
+[256, 65, 1, 0, 18.172],
+[256, 83, 0, 0, 19.262],
+[256, 91, 1, 0, 19.562],
+[256, 69, 1, 0, 18.535],
+[256, 79, 3, 0, 19.293],
+[256, 59, 0, 0, 18.105],
+[256, 57, 0, 0, 17.82],
+[256, 55, 0, 0, 17.555],
+[256, 61, 0, 0, 18.004],
+[256, 72, 0, 0, 18.828],
+[256, 76, 2, 0, 19.574],
+[256, 68, 0, 0, 18.184],
+[256, 68, 4, 0, 19.031],
+[256, 73, 0, 0, 18.801],
+[256, 62, 0, 0, 18.344],
+[256, 84, 0, 0, 19.188],
+[256, 63, 0, 0, 18.156],
+[256, 55, 1, 0, 17.961],
+[256, 67, 0, 0, 18.105],
+[256, 64, 0, 0, 18.258],
+[256, 71, 0, 0, 18.477],
+[256, 65, 1, 0, 18.445],
+[256, 76, 1, 0, 18.973],
+[256, 66, 1, 0, 18.426],
+[256, 69, 0, 0, 18.566],
+[256, 86, 0, 0, 19.09],
+[256, 67, 1, 0, 18.332],
+[256, 76, 0, 0, 18.758]
+],
+"F2":[
+[256, 54, 0, 0, 17.727],
+[256, 65, 1, 0, 18.465],
+[256, 67, 0, 0, 17.926],
+[256, 75, 2, 0, 18.641],
+[256, 70, 0, 0, 18.207],
+[256, 77, 2, 0, 19.215],
+[256, 83, 1, 0, 19.289],
+[256, 84, 4, 0, 19.973],
+[256, 99, 3, 0, 20.637],
+[256, 92, 1, 0, 19.773],
+[256, 102, 3, 0, 20.348],
+[256, 115, 2, 0, 20.883],
+[256, 107, 1, 0, 20.566],
+[256, 98, 1, 0, 19.84],
+[256, 107, 3, 0, 20.609],
+[256, 107, 3, 0, 20.613],
+[256, 108, 2, 0, 20.379],
+[256, 96, 3, 0, 20.285],
+[256, 107, 4, 0, 20.289],
+[256, 122, 1, 0, 20.844],
+[256, 137, 8, 0, 22.758],
+[256, 117, 2, 0, 20.824],
+[256, 128, 1, 0, 21.891],
+[256, 121, 6, 0, 21.277],
+[256, 139, 3, 1, 22.465],
+[256, 144, 6, 0, 22.898],
+[256, 144, 8, 0, 22.906],
+[256, 132, 2, 0, 22.148],
+[256, 116, 6, 0, 21.094],
+[256, 116, 4, 0, 20.973],
+[256, 98, 2, 0, 20.039],
+[256, 110, 5, 0, 20.84],
+[256, 118, 4, 0, 21.266],
+[256, 113, 3, 0, 21.508],
+[256, 128, 6, 0, 21.887],
+[256, 132, 5, 0, 22.074],
+[256, 140, 8, 0, 22.863],
+[256, 132, 10, 0, 22.648],
+[256, 132, 6, 0, 22.504],
+[256, 127, 5, 0, 22.305],
+[256, 146, 6, 0, 23.141],
+[256, 129, 5, 0, 21.941],
+[256, 147, 9, 0, 23.645],
+[256, 136, 4, 0, 22.695],
+[256, 141, 7, 1, 23.152],
+[256, 132, 7, 0, 22.551],
+[256, 137, 9, 0, 23.023],
+[256, 151, 6, 0, 23.844],
+[256, 156, 10, 0, 24.348],
+[256, 152, 6, 0, 23.465],
+[256, 155, 13, 1, 24.656],
+[256, 140, 10, 0, 23.281],
+[256, 152, 9, 0, 23.992],
+[256, 158, 16, 0, 24.43],
+[256, 138, 7, 1, 23.41],
+[256, 146, 8, 1, 23.496],
+[256, 137, 10, 0, 23.168],
+[256, 152, 12, 0, 24.215],
+[256, 130, 5, 0, 22.836],
+[256, 140, 4, 0, 23.242],
+[256, 137, 3, 0, 23.148],
+[256, 135, 10, 0, 23.059],
+[256, 131, 7, 0, 22.699],
+[256, 127, 9, 0, 22.586],
+[256, 153, 9, 0, 24.41],
+[256, 139, 10, 0, 23.148],
+[256, 155, 9, 0, 23.547],
+[256, 145, 12, 1, 23.762],
+[256, 142, 10, 0, 23.758],
+[256, 158, 9, 0, 24.129],
+[256, 148, 11, 0, 24.094],
+[256, 135, 7, 1, 22.902],
+[256, 143, 9, 0, 23.375],
+[256, 152, 19, 1, 24.633]
+],
+"F2-512":[
+[512, 294, 17, 0, 23.875],
+[512, 292, 16, 0, 23.283],
+[512, 310, 18, 0, 23.92],
+[512, 277, 21, 0, 23.588],
+[512, 314, 21, 0, 24.002],
+[512, 303, 17, 0, 23.879],
+[512, 310, 23, 0, 24.555],
+[512, 289, 20, 1, 23.855],
+[512, 304, 30, 1, 24.322],
+[512, 313, 21, 1, 24.42],
+[512, 323, 29, 0, 25.254],
+[512, 312, 41, 0, 24.973],
+[512, 311, 35, 1, 24.807],
+[512, 318, 30, 0, 25.217],
+[512, 329, 37, 1, 25.695],
+[512, 320, 32, 0, 25.225],
+[512, 326, 49, 2, 25.879],
+[512, 348, 44, 0, 26.457],
+[512, 321, 41, 1, 25.328],
+[512, 350, 38, 1, 26.311],
+[512, 344, 31, 0, 26.256],
+[512, 349, 43, 2, 26.047],
+[512, 364, 36, 0, 26.389],
+[512, 360, 45, 0, 26.779],
+[512, 362, 44, 0, 27.018],
+[512, 356, 51, 0, 26.74],
+[512, 339, 38, 1, 26.248],
+[512, 353, 48, 0, 26.918],
+[512, 334, 46, 3, 26.34],
+[512, 347, 41, 0, 26.375],
+[512, 351, 50, 0, 26.832],
+[512, 352, 33, 1, 26.57],
+[512, 331, 34, 1, 25.906],
+[512, 345, 45, 0, 26.396],
+[512, 337, 48, 2, 26.43],
+[512, 345, 51, 1, 26.699],
+[512, 359, 36, 3, 26.701],
+[512, 391, 47, 0, 27.885],
+[512, 369, 41, 2, 27.18],
+[512, 375, 57, 0, 28.117],
+[512, 361, 44, 1, 27.096],
+[512, 357, 49, 1, 26.768],
+[512, 373, 41, 1, 27.42],
+[512, 370, 46, 0, 27.113],
+[512, 358, 42, 2, 26.834],
+[512, 363, 54, 1, 27.635],
+[512, 374, 74, 0, 28.217],
+[512, 358, 51, 1, 27.07],
+[512, 365, 47, 1, 27.242],
+[512, 379, 57, 0, 27.734],
+[512, 356, 53, 0, 26.818],
+[512, 356, 65, 2, 27.162],
+[512, 375, 61, 0, 27.953],
+[512, 374, 52, 1, 27.695],
+[512, 372, 67, 2, 28.223],
+[512, 385, 58, 2, 28.182],
+[512, 382, 63, 0, 28.209],
+[512, 382, 55, 0, 27.945],
+[512, 393, 52, 0, 28.52],
+[512, 397, 66, 1, 29.514],
+[512, 381, 62, 0, 28.426],
+[512, 388, 66, 0, 28.584],
+[512, 379, 63, 1, 28.064],
+[512, 378, 68, 2, 28.225],
+[512, 383, 65, 4, 28.439],
+[512, 375, 61, 0, 27.912],
+[512, 370, 64, 0, 28.207],
+[512, 365, 54, 1, 27.67],
+[512, 383, 71, 4, 28.438],
+[512, 377, 56, 0, 27.92],
+[512, 359, 66, 2, 27.852],
+[512, 402, 62, 1, 28.668],
+[512, 379, 63, 1, 28.33],
+[512, 383, 62, 3, 28.232],
+[512, 377, 65, 2, 28.457],
+[512, 392, 50, 2, 28.27],
+[512, 387, 75, 6, 29.0],
+[512, 386, 65, 4, 28.383],
+[512, 373, 73, 0, 28.48],
+[512, 370, 53, 2, 27.895],
+[512, 388, 79, 5, 28.994],
+[512, 402, 72, 2, 29.303],
+[512, 394, 63, 0, 28.656],
+[512, 397, 74, 4, 28.949],
+[512, 377, 58, 1, 28.033],
+[512, 393, 80, 1, 29.156]
+],
+"F3":[
+[512, 376, 79, 3, 28.598],
+[512, 386, 60, 0, 28.506],
+[512, 386, 68, 2, 28.908],
+[512, 405, 100, 3, 30.033],
+[512, 418, 92, 3, 30.475],
+[512, 398, 90, 2, 29.906],
+[512, 388, 89, 7, 29.695],
+[512, 396, 79, 2, 29.035],
+[512, 396, 89, 6, 29.699],
+[512, 400, 96, 3, 30.029],
+[512, 401, 85, 5, 29.992],
+[512, 389, 87, 6, 29.002],
+[512, 405, 83, 1, 29.605],
+[512, 389, 77, 3, 29.379],
+[512, 389, 100, 3, 29.91],
+[512, 389, 81, 7, 29.158],
+[512, 362, 86, 3, 28.504],
+[512, 368, 90, 4, 29.016],
+[512, 400, 94, 4, 29.578],
+[512, 393, 94, 2, 29.535],
+[512, 400, 78, 3, 29.207],
+[512, 368, 60, 2, 27.766],
+[512, 372, 69, 4, 28.422],
+[512, 355, 79, 5, 28.232],
+[512, 374, 76, 3, 28.502],
+[512, 347, 73, 1, 27.535],
+[512, 360, 69, 3, 28.156],
+[512, 364, 74, 0, 27.705],
+[512, 353, 71, 2, 27.359],
+[512, 342, 74, 6, 26.709],
+[512, 344, 63, 7, 26.771],
+[512, 331, 59, 2, 26.186],
+[512, 299, 43, 1, 24.477],
+[512, 310, 50, 2, 25.354],
+[512, 331, 58, 2, 26.166]
+],
+"F4":[
+[512, 385, 67, 2, 28.539],
+[512, 380, 76, 4, 28.676],
+[512, 379, 91, 3, 28.963],
+[512, 401, 88, 2, 29.688],
+[512, 406, 91, 2, 29.566],
+[512, 396, 91, 2, 29.516],
+[512, 373, 65, 3, 28.217],
+[512, 389, 78, 5, 28.945],
+[512, 382, 87, 5, 28.852],
+[512, 384, 79, 3, 28.828],
+[512, 404, 76, 3, 29.605],
+[512, 370, 90, 1, 29.027],
+[512, 390, 81, 5, 29.156],
+[512, 377, 85, 11, 29.037],
+[512, 387, 104, 2, 29.658],
+[512, 389, 84, 7, 29.344],
+[512, 384, 81, 3, 28.885],
+[512, 401, 83, 3, 29.859],
+[512, 400, 89, 6, 30.023],
+[512, 390, 85, 4, 29.58],
+[512, 386, 98, 6, 29.967],
+[512, 401, 100, 6, 30.314],
+[512, 385, 81, 4, 29.223],
+[512, 388, 111, 7, 30.426],
+[512, 382, 106, 2, 29.754],
+[512, 397, 96, 5, 30.064],
+[512, 390, 115, 9, 30.199],
+[512, 395, 103, 3, 30.199],
+[512, 403, 116, 10, 30.67],
+[512, 399, 95, 4, 29.895],
+[512, 403, 104, 8, 30.625],
+[512, 387, 86, 3, 29.451],
+[512, 403, 93, 7, 30.156],
+[512, 398, 108, 6, 30.312],
+[512, 405, 106, 4, 30.762],
+[512, 400, 97, 8, 30.375],
+[512, 403, 120, 9, 31.035],
+[512, 406, 117, 6, 30.842],
+[512, 370, 79, 9, 28.443],
+[512, 399, 106, 4, 30.344],
+[512, 393, 110, 6, 30.227],
+[512, 403, 106, 6, 30.695],
+[512, 413, 96, 2, 30.301],
+[512, 398, 98, 9, 30.053],
+[512, 390, 98, 8, 30.094],
+[512, 380, 103, 6, 29.432],
+[512, 396, 100, 4, 29.949],
+[512, 400, 96, 4, 30.141],
+[512, 393, 108, 7, 30.172],
+[512, 393, 96, 5, 30.094],
+[512, 399, 117, 6, 30.725],
+[512, 386, 95, 3, 29.943],
+[512, 386, 101, 6, 29.639],
+[512, 382, 103, 4, 30.08],
+[512, 388, 98, 7, 29.742],
+[512, 382, 101, 6, 29.779],
+[512, 388, 102, 6, 29.891],
+[512, 401, 112, 10, 30.908],
+[512, 387, 97, 10, 30.021],
+[512, 392, 114, 8, 30.383],
+[512, 399, 118, 6, 30.768],
+[512, 401, 109, 6, 30.438],
+[512, 390, 114, 7, 30.543],
+[512, 391, 110, 2, 30.412],
+[512, 384, 105, 8, 30.098],
+[512, 396, 114, 4, 30.736],
+[512, 383, 91, 4, 29.602],
+[512, 401, 94, 8, 30.178],
+[512, 391, 102, 7, 30.275],
+[512, 372, 113, 14, 30.082],
+[512, 394, 119, 5, 30.76],
+[512, 417, 112, 4, 31.355],
+[512, 396, 130, 11, 31.178],
+[512, 413, 120, 8, 31.742],
+[512, 396, 112, 4, 30.686],
+[512, 406, 104, 6, 30.799],
+[512, 399, 116, 11, 30.922],
+[512, 402, 124, 5, 31.396],
+[512, 398, 117, 7, 30.926],
+[512, 407, 120, 12, 31.309],
+[512, 418, 131, 5, 32.004],
+[512, 418, 124, 6, 31.877],
+[512, 413, 142, 12, 31.99],
+[512, 399, 120, 7, 30.939],
+[512, 414, 121, 5, 31.352],
+[512, 409, 129, 10, 31.518],
+[512, 395, 127, 13, 31.066],
+[512, 404, 122, 7, 31.236],
+[512, 414, 125, 11, 31.947],
+[512, 411, 146, 11, 31.822],
+[512, 423, 141, 14, 32.531],
+[512, 401, 140, 8, 31.654],
+[512, 406, 137, 11, 31.859],
+[512, 414, 126, 5, 31.625],
+[512, 408, 133, 9, 31.828],
+[512, 416, 152, 10, 32.453],
+[512, 418, 136, 8, 32.191],
+[512, 410, 138, 18, 31.961],
+[512, 414, 139, 6, 32.16],
+[512, 414, 137, 11, 31.977],
+[512, 399, 129, 15, 31.143],
+[512, 425, 117, 6, 31.482],
+[512, 428, 144, 10, 32.584],
+[512, 412, 139, 8, 32.119],
+[512, 418, 137, 13, 32.113],
+[512, 415, 118, 6, 31.439],
+[512, 408, 125, 7, 31.215],
+[512, 416, 120, 11, 31.742],
+[512, 425, 140, 9, 32.205],
+[512, 413, 144, 8, 32.4],
+[512, 409, 123, 9, 31.588],
+[512, 430, 151, 10, 32.988],
+[512, 408, 134, 11, 31.414],
+[512, 406, 150, 6, 31.916],
+[512, 414, 121, 7, 31.521],
+[512, 409, 124, 8, 31.537],
+[512, 385, 113, 5, 30.381],
+[512, 418, 150, 10, 32.502],
+[512, 413, 135, 8, 32.115],
+[512, 398, 135, 7, 31.23],
+[512, 419, 139, 6, 32.201],
+[512, 423, 141, 14, 32.219],
+[512, 423, 136, 9, 32.318],
+[512, 401, 118, 11, 30.945],
+[512, 411, 131, 11, 31.572],
+[512, 410, 138, 9, 31.748],
+[512, 401, 126, 5, 31.061],
+[512, 401, 138, 13, 31.688],
+[512, 421, 113, 12, 31.381],
+[512, 413, 140, 4, 32.125],
+[512, 410, 127, 11, 31.367]
+],
+"F5":[
+[512, 409, 135, 9, 31.674],
+[512, 399, 143, 13, 31.689],
+[512, 407, 142, 8, 31.838],
+[512, 402, 133, 16, 31.615],
+[512, 399, 125, 14, 31.289],
+[512, 396, 140, 9, 31.494],
+[512, 403, 115, 8, 31.096],
+[512, 414, 139, 8, 32.031],
+[512, 407, 133, 14, 31.699],
+[512, 407, 135, 7, 32.045],
+[512, 395, 148, 12, 31.729],
+[512, 404, 155, 13, 32.723],
+[512, 423, 143, 11, 32.625],
+[512, 395, 151, 12, 32.186],
+[512, 408, 144, 12, 32.297],
+[512, 406, 139, 11, 32.139],
+[512, 405, 138, 11, 31.896],
+[512, 411, 128, 14, 31.645],
+[512, 393, 152, 13, 32.137],
+[512, 411, 127, 7, 31.803],
+[512, 404, 162, 16, 32.676],
+[512, 431, 142, 13, 32.85],
+[512, 416, 152, 9, 32.475],
+[512, 426, 153, 12, 32.936],
+[512, 423, 153, 14, 32.852],
+[512, 401, 135, 7, 31.715],
+[512, 413, 130, 13, 31.775],
+[512, 419, 151, 8, 32.844],
+[512, 413, 163, 6, 32.918],
+[512, 404, 157, 13, 32.607],
+[512, 391, 132, 9, 31.453],
+[512, 389, 152, 13, 32.156],
+[512, 419, 148, 16, 32.535],
+[512, 400, 165, 15, 32.752],
+[512, 396, 139, 15, 31.688],
+[512, 424, 162, 18, 33.41],
+[512, 406, 170, 16, 33.299],
+[512, 417, 174, 19, 33.525],
+[512, 406, 149, 8, 32.213],
+[512, 416, 163, 15, 33.443],
+[512, 425, 178, 20, 33.984],
+[512, 408, 174, 11, 33.242],
+[512, 410, 167, 22, 33.357],
+[512, 406, 160, 14, 32.725],
+[512, 411, 173, 19, 33.566],
+[512, 413, 149, 19, 32.852],
+[512, 406, 156, 14, 32.484],
+[512, 402, 157, 18, 32.51],
+[512, 416, 166, 14, 33.084],
+[512, 414, 167, 9, 33.354],
+[512, 413, 171, 14, 33.396],
+[512, 409, 159, 17, 32.967],
+[512, 398, 154, 14, 32.332],
+[512, 397, 162, 16, 32.482],
+[512, 408, 152, 13, 32.469],
+[512, 416, 179, 13, 33.68],
+[512, 409, 163, 22, 32.932],
+[512, 418, 155, 20, 33.314],
+[512, 403, 172, 19, 33.078],
+[512, 420, 166, 20, 33.594],
+[512, 422, 159, 19, 33.426],
+[512, 412, 181, 22, 33.889],
+[512, 426, 188, 22, 34.408],
+[512, 418, 176, 15, 33.803],
+[512, 435, 187, 16, 34.57],
+[512, 415, 180, 19, 33.623],
+[512, 425, 185, 26, 34.439],
+[512, 428, 183, 24, 34.441],
+[512, 417, 184, 24, 34.072],
+[512, 421, 188, 19, 34.291],
+[512, 429, 179, 19, 34.123],
+[512, 440, 213, 25, 35.666],
+[512, 434, 188, 18, 34.414],
+[512, 426, 178, 9, 34.258],
+[512, 426, 182, 16, 34.385],
+[512, 421, 191, 16, 34.555],
+[512, 437, 185, 22, 34.875],
+[512, 441, 197, 18, 35.299],
+[512, 438, 194, 31, 35.135],
+[512, 421, 180, 22, 33.998],
+[512, 414, 181, 20, 33.941],
+[512, 427, 199, 24, 34.748],
+[512, 432, 183, 22, 34.457],
+[512, 414, 183, 20, 33.949],
+[512, 432, 196, 25, 34.924],
+[512, 433, 185, 20, 34.75],
+[512, 423, 172, 27, 33.988],
+[512, 440, 177, 21, 34.555],
+[512, 431, 169, 14, 33.756],
+[512, 426, 175, 15, 33.947],
+[512, 423, 191, 19, 34.402],
+[512, 427, 178, 18, 33.863],
+[512, 430, 160, 18, 33.631],
+[512, 435, 162, 22, 34.059],
+[512, 434, 141, 12, 33.369],
+[512, 432, 167, 12, 34.148],
+[512, 428, 171, 8, 33.953],
+[512, 436, 175, 13, 34.445],
+[512, 431, 183, 13, 34.592],
+[512, 432, 171, 18, 34.252],
+[512, 424, 164, 8, 33.6],
+[512, 427, 173, 7, 34.096],
+[512, 435, 190, 9, 34.875],
+[512, 424, 196, 15, 34.66],
+[512, 426, 200, 14, 35.182],
+[512, 427, 191, 10, 34.725],
+[512, 425, 196, 20, 34.871],
+[512, 436, 217, 25, 35.854],
+[512, 433, 212, 25, 35.461],
+[512, 430, 212, 17, 35.475],
+[512, 422, 183, 28, 34.418],
+[512, 436, 207, 22, 35.457],
+[512, 433, 205, 25, 35.32],
+[512, 426, 180, 26, 34.266],
+[512, 435, 185, 16, 34.545],
+[512, 434, 194, 25, 34.971],
+[512, 429, 186, 24, 34.709],
+[512, 423, 186, 25, 34.531],
+[512, 432, 193, 27, 34.82],
+[512, 441, 196, 28, 35.232],
+[512, 443, 213, 31, 35.777],
+[512, 427, 200, 21, 34.998],
+[512, 426, 213, 28, 35.133],
+[512, 442, 212, 23, 35.738],
+[512, 449, 215, 26, 36.176],
+[512, 439, 219, 34, 36.033],
+[512, 445, 218, 28, 36.197],
+[512, 445, 200, 34, 35.461],
+[512, 446, 217, 33, 36.07],
+[512, 428, 205, 26, 34.6],
+[512, 446, 204, 32, 35.635],
+[512, 455, 230, 33, 36.537],
+[512, 445, 211, 40, 35.789],
+[512, 435, 196, 28, 35.021],
+[512, 430, 198, 22, 34.682],
+[512, 431, 204, 32, 35.197],
+[512, 433, 212, 26, 35.469],
+[512, 433, 192, 33, 34.76],
+[512, 441, 209, 32, 35.375],
+[512, 445, 228, 30, 36.289],
+[512, 432, 201, 32, 35.33],
+[512, 456, 187, 26, 35.385],
+[512, 456, 221, 42, 36.629],
+[512, 449, 214, 29, 36.08],
+[512, 444, 207, 29, 35.75],
+[512, 437, 208, 32, 35.357],
+[512, 425, 192, 31, 34.414],
+[512, 437, 193, 25, 34.971],
+[512, 413, 184, 34, 34.352],
+[512, 440, 216, 37, 35.779],
+[512, 444, 199, 33, 35.508],
+[512, 442, 199, 31, 35.258],
+[512, 429, 207, 32, 35.27],
+[512, 441, 220, 36, 36.064],
+[512, 423, 199, 44, 34.93],
+[512, 440, 224, 54, 36.471],
+[512, 429, 203, 30, 35.213],
+[512, 439, 238, 35, 36.602],
+[512, 416, 184, 29, 34.197],
+[512, 403, 172, 29, 33.262],
+[512, 423, 190, 29, 34.572],
+[512, 436, 197, 26, 35.107],
+[512, 440, 210, 34, 35.582],
+[512, 435, 203, 27, 35.191],
+[512, 443, 201, 33, 35.359],
+[512, 421, 183, 29, 34.033],
+[512, 437, 186, 42, 35.004],
+[512, 423, 197, 38, 34.48],
+[512, 427, 200, 47, 34.92],
+[512, 441, 217, 27, 35.914],
+[512, 439, 215, 39, 35.951],
+[512, 433, 221, 48, 35.959],
+[512, 441, 217, 29, 36.031],
+[512, 435, 211, 49, 35.553],
+[512, 442, 218, 41, 35.877],
+[512, 423, 208, 33, 35.143],
+[512, 447, 238, 38, 36.49],
+[512, 439, 212, 42, 35.738],
+[512, 442, 229, 32, 36.617],
+[512, 444, 224, 42, 36.232],
+[512, 441, 237, 43, 36.693],
+[512, 444, 205, 48, 35.555],
+[512, 435, 212, 27, 35.744],
+[512, 434, 215, 48, 35.562],
+[512, 450, 237, 42, 37.107],
+[512, 429, 233, 47, 36.197],
+[512, 437, 214, 40, 35.881],
+[512, 450, 234, 44, 36.943],
+[512, 445, 215, 36, 35.998],
+[512, 444, 222, 45, 36.127],
+[512, 453, 219, 41, 36.373],
+[512, 437, 213, 46, 35.752],
+[512, 448, 212, 32, 36.123],
+[512, 442, 236, 46, 36.629],
+[512, 454, 242, 46, 37.42],
+[512, 446, 232, 40, 36.855],
+[512, 455, 255, 51, 37.756],
+[512, 433, 216, 40, 35.574],
+[512, 440, 221, 33, 36.006],
+[512, 441, 221, 38, 35.963],
+[512, 432, 220, 46, 35.775],
+[512, 436, 224, 39, 36.021],
+[512, 443, 223, 38, 35.98],
+[512, 449, 217, 34, 36.115],
+[512, 439, 213, 30, 35.807],
+[512, 416, 209, 41, 34.975],
+[512, 429, 211, 40, 35.227],
+[512, 449, 246, 51, 36.992],
+[512, 440, 207, 39, 35.623],
+[512, 456, 243, 46, 37.418],
+[512, 449, 241, 40, 37.18],
+[512, 447, 238, 44, 36.691],
+[512, 450, 246, 50, 37.23],
+[512, 445, 235, 44, 36.418],
+[512, 439, 226, 39, 36.209],
+[512, 449, 246, 40, 37.115],
+[512, 459, 241, 43, 37.332],
+[512, 448, 228, 54, 36.645],
+[512, 439, 237, 47, 36.682],
+[512, 449, 222, 34, 36.303],
+[512, 443, 246, 50, 36.975],
+[512, 441, 222, 44, 36.281],
+[512, 446, 248, 46, 37.131],
+[512, 442, 241, 54, 36.717],
+[512, 452, 226, 50, 36.434],
+[512, 447, 243, 72, 36.941],
+[512, 442, 236, 51, 36.582],
+[512, 452, 247, 45, 37.352],
+[512, 442, 241, 53, 36.51],
+[512, 455, 249, 39, 37.547],
+[512, 447, 236, 46, 36.699],
+[512, 458, 235, 54, 37.139],
+[512, 452, 241, 45, 37.053],
+[512, 435, 219, 34, 35.936],
+[512, 453, 234, 46, 36.928],
+[512, 442, 239, 39, 36.799],
+[512, 442, 249, 46, 37.148],
+[512, 446, 237, 41, 36.826],
+[512, 451, 239, 50, 36.703],
+[512, 447, 249, 49, 37.201],
+[512, 459, 252, 48, 37.42],
+[512, 448, 235, 34, 36.662],
+[512, 443, 228, 34, 36.432],
+[512, 452, 233, 47, 37.01],
+[512, 440, 225, 32, 36.127],
+[512, 460, 255, 41, 37.816],
+[512, 436, 241, 42, 36.529],
+[512, 455, 264, 41, 37.957],
+[512, 451, 247, 40, 37.217],
+[512, 444, 227, 34, 36.467],
+[512, 456, 246, 41, 37.41],
+[512, 463, 245, 54, 37.607],
+[512, 444, 243, 26, 37.062],
+[512, 451, 224, 45, 36.668],
+[512, 448, 243, 45, 37.26],
+[512, 461, 265, 47, 38.025],
+[512, 453, 263, 44, 37.957],
+[512, 443, 251, 51, 37.24],
+[512, 444, 234, 37, 36.701],
+[512, 435, 221, 45, 36.002],
+[512, 439, 237, 52, 36.555],
+[512, 448, 244, 38, 37.168],
+[512, 444, 262, 42, 37.379],
+[512, 450, 271, 53, 37.838],
+[512, 447, 238, 49, 36.932],
+[512, 444, 260, 61, 37.512],
+[512, 457, 255, 63, 37.805],
+[512, 461, 273, 51, 38.52],
+[512, 440, 257, 61, 37.359],
+[512, 440, 249, 53, 37.033],
+[512, 448, 277, 57, 38.25],
+[512, 458, 260, 65, 37.951],
+[512, 443, 286, 57, 38.244],
+[512, 454, 243, 48, 37.365],
+[512, 448, 256, 55, 37.416],
+[512, 452, 256, 52, 37.566],
+[512, 446, 257, 51, 37.443],
+[512, 450, 259, 60, 37.748],
+[512, 446, 234, 53, 36.621],
+[512, 457, 281, 54, 38.871],
+[512, 448, 256, 49, 37.43],
+[512, 458, 267, 48, 38.156],
+[512, 442, 277, 50, 37.838],
+[512, 443, 267, 43, 37.516],
+[512, 443, 246, 42, 36.914],
+[512, 451, 275, 50, 38.043],
+[512, 452, 270, 49, 38.002],
+[512, 451, 279, 64, 38.176],
+[512, 442, 258, 52, 37.102],
+[512, 455, 245, 41, 37.438],
+[512, 446, 256, 45, 37.428],
+[512, 449, 252, 40, 37.391],
+[512, 461, 262, 63, 38.088],
+[512, 446, 258, 55, 37.531],
+[512, 448, 259, 47, 37.631],
+[512, 438, 263, 61, 37.371],
+[512, 455, 241, 48, 37.18],
+[512, 460, 265, 59, 37.963],
+[512, 455, 300, 68, 39.143],
+[512, 450, 286, 67, 38.432],
+[512, 451, 274, 64, 38.146],
+[512, 464, 257, 47, 37.885],
+[512, 446, 268, 52, 37.781],
+[512, 451, 261, 53, 37.471],
+[512, 452, 268, 64, 37.846],
+[512, 439, 272, 63, 37.713],
+[512, 446, 262, 53, 37.564],
+[512, 454, 299, 66, 38.91],
+[512, 459, 296, 74, 39.027],
+[512, 457, 277, 50, 38.354],
+[512, 453, 263, 50, 37.791],
+[512, 446, 251, 47, 37.186],
+[512, 451, 259, 47, 37.713],
+[512, 453, 265, 48, 37.916],
+[512, 462, 280, 57, 38.742],
+[512, 464, 290, 74, 39.027],
+[512, 451, 260, 54, 37.857],
+[512, 448, 265, 50, 37.945],
+[512, 458, 259, 59, 37.902],
+[512, 451, 292, 69, 38.604],
+[512, 452, 298, 66, 38.74],
+[512, 451, 275, 70, 37.936],
+[512, 451, 277, 62, 38.076],
+[512, 458, 274, 59, 38.318],
+[512, 463, 294, 56, 38.955],
+[512, 454, 299, 58, 39.039],
+[512, 449, 267, 75, 37.66],
+[512, 451, 271, 52, 38.033],
+[512, 457, 269, 52, 38.084],
+[512, 455, 256, 56, 37.527],
+[512, 462, 260, 50, 37.906],
+[512, 460, 237, 59, 37.199],
+[512, 451, 275, 67, 38.055],
+[512, 456, 265, 63, 37.869],
+[512, 450, 252, 57, 37.201],
+[512, 443, 266, 65, 37.578],
+[512, 455, 281, 63, 38.506],
+[512, 452, 290, 62, 38.693],
+[512, 454, 295, 70, 38.842],
+[512, 474, 295, 64, 39.553],
+[512, 454, 278, 65, 38.268],
+[512, 456, 272, 68, 38.127],
+[512, 455, 283, 60, 38.5],
+[512, 444, 278, 64, 37.812],
+[512, 441, 277, 43, 37.811],
+[512, 454, 292, 74, 38.734],
+[512, 453, 289, 37, 38.539],
+[512, 453, 290, 66, 38.699],
+[512, 456, 304, 66, 39.141],
+[512, 461, 312, 60, 39.605],
+[512, 454, 303, 51, 39.092],
+[512, 453, 286, 73, 38.652],
+[512, 456, 303, 62, 39.125],
+[512, 451, 269, 51, 37.949],
+[512, 442, 263, 53, 37.588],
+[512, 437, 273, 62, 37.418],
+[512, 446, 277, 67, 37.914],
+[512, 435, 308, 67, 38.516],
+[512, 460, 292, 61, 38.941],
+[512, 450, 297, 80, 38.863],
+[512, 457, 297, 80, 39.051],
+[512, 456, 301, 75, 39.068],
+[512, 448, 291, 68, 38.455],
+[512, 437, 287, 72, 38.049],
+[512, 456, 301, 72, 39.086],
+[512, 455, 307, 55, 39.117],
+[512, 455, 301, 80, 38.85],
+[512, 468, 316, 69, 39.836],
+[512, 465, 292, 71, 38.922],
+[512, 462, 298, 70, 39.133],
+[512, 448, 300, 78, 38.781],
+[512, 445, 306, 67, 38.844],
+[512, 457, 310, 58, 39.361],
+[512, 464, 306, 62, 39.605],
+[512, 456, 319, 69, 39.803],
+[512, 461, 335, 75, 40.398],
+[512, 463, 324, 86, 39.982],
+[512, 459, 337, 76, 40.367],
+[512, 442, 292, 59, 38.191],
+[512, 453, 299, 73, 38.865],
+[512, 465, 297, 61, 39.158],
+[512, 466, 313, 82, 39.801],
+[512, 466, 311, 75, 39.721],
+[512, 464, 303, 65, 39.316],
+[512, 460, 311, 73, 39.299],
+[512, 442, 293, 64, 38.291],
+[512, 443, 291, 72, 38.486],
+[512, 470, 302, 62, 39.588],
+[512, 456, 307, 78, 39.305],
+[512, 459, 304, 79, 39.391],
+[512, 453, 295, 78, 39.1],
+[512, 462, 317, 73, 40.014],
+[512, 453, 310, 80, 39.541],
+[512, 467, 310, 74, 39.734],
+[512, 466, 317, 64, 39.775],
+[512, 457, 310, 73, 39.65],
+[512, 452, 299, 73, 38.824],
+[512, 441, 309, 79, 38.922],
+[512, 439, 292, 73, 38.064],
+[512, 461, 306, 71, 39.414],
+[512, 460, 312, 82, 39.822],
+[512, 455, 297, 86, 38.834],
+[512, 453, 299, 92, 39.115],
+[512, 461, 317, 73, 39.555],
+[512, 440, 294, 59, 38.412],
+[512, 453, 315, 95, 39.357],
+[512, 466, 309, 74, 39.572],
+[512, 466, 305, 71, 39.527],
+[512, 459, 314, 89, 39.539],
+[512, 469, 319, 94, 40.076],
+[512, 468, 324, 79, 40.195],
+[512, 453, 324, 74, 39.771],
+[512, 460, 322, 64, 39.752],
+[512, 470, 322, 68, 40.266],
+[512, 465, 318, 51, 40.152],
+[512, 466, 339, 64, 40.6],
+[512, 458, 315, 67, 39.49],
+[512, 458, 322, 73, 40.053],
+[512, 474, 338, 79, 40.807],
+[512, 459, 328, 81, 40.107],
+[512, 462, 330, 73, 40.246],
+[512, 463, 336, 93, 40.48],
+[512, 453, 291, 64, 38.758],
+[512, 465, 316, 68, 39.846],
+[512, 460, 331, 78, 39.98],
+[512, 459, 314, 79, 39.768],
+[512, 464, 306, 74, 39.439],
+[512, 466, 334, 77, 40.416],
+[512, 460, 304, 69, 39.283],
+[512, 466, 317, 75, 40.16],
+[512, 480, 352, 92, 41.643],
+[512, 461, 330, 94, 40.137],
+[512, 472, 329, 73, 40.58],
+[512, 467, 318, 70, 39.992],
+[512, 465, 318, 64, 39.896],
+[512, 458, 302, 76, 39.172],
+[512, 464, 320, 79, 39.768],
+[512, 457, 316, 74, 39.553],
+[512, 454, 327, 63, 39.92],
+[512, 463, 326, 65, 40.025],
+[512, 459, 317, 74, 39.627],
+[512, 458, 316, 58, 39.83],
+[512, 479, 348, 82, 41.369],
+[512, 474, 320, 78, 40.381],
+[512, 465, 350, 92, 41.002],
+[512, 465, 325, 66, 40.145],
+[512, 467, 328, 89, 40.545],
+[512, 472, 326, 82, 40.373],
+[512, 479, 331, 80, 40.914],
+[512, 462, 302, 71, 39.439],
+[512, 461, 312, 79, 39.578],
+[512, 470, 291, 69, 39.316],
+[512, 455, 313, 71, 39.496],
+[512, 462, 306, 58, 39.49],
+[512, 458, 322, 76, 39.889],
+[512, 462, 332, 89, 40.191],
+[512, 475, 336, 88, 40.652],
+[512, 466, 310, 60, 39.516],
+[512, 468, 336, 79, 40.533],
+[512, 467, 323, 72, 40.094],
+[512, 467, 331, 81, 40.414],
+[512, 464, 330, 76, 40.209],
+[512, 458, 319, 66, 39.764],
+[512, 470, 330, 70, 40.398],
+[512, 463, 327, 72, 40.24],
+[512, 459, 351, 96, 40.885],
+[512, 476, 332, 83, 40.916],
+[512, 464, 313, 76, 39.75],
+[512, 469, 332, 93, 40.426],
+[512, 469, 318, 77, 39.924],
+[512, 472, 322, 88, 40.453],
+[512, 467, 324, 83, 40.299],
+[512, 455, 305, 62, 38.963],
+[512, 461, 300, 79, 39.371],
+[512, 468, 317, 71, 39.99],
+[512, 464, 312, 66, 39.754],
+[512, 470, 323, 77, 40.064],
+[512, 455, 307, 94, 39.158],
+[512, 460, 320, 77, 39.887],
+[512, 457, 336, 70, 40.326],
+[512, 468, 333, 81, 40.281],
+[512, 463, 324, 83, 40.121],
+[512, 463, 313, 68, 39.742],
+[512, 461, 332, 76, 40.33],
+[512, 452, 319, 73, 39.396],
+[512, 458, 318, 96, 39.699],
+[512, 457, 336, 90, 40.334],
+[512, 453, 319, 73, 39.756],
+[512, 460, 326, 98, 39.902],
+[512, 444, 305, 63, 39.025],
+[512, 454, 315, 73, 39.527],
+[512, 446, 304, 82, 39.084],
+[512, 455, 310, 75, 39.432],
+[512, 465, 328, 63, 40.137],
+[512, 455, 310, 58, 39.326],
+[512, 464, 329, 87, 40.166],
+[512, 452, 320, 80, 39.52],
+[512, 461, 324, 73, 39.941],
+[512, 453, 324, 87, 39.877],
+[512, 451, 327, 95, 39.695],
+[512, 458, 336, 98, 40.023],
+[512, 455, 339, 107, 40.156],
+[512, 452, 329, 85, 39.93],
+[512, 466, 342, 82, 40.559],
+[512, 455, 340, 81, 40.246],
+[512, 466, 332, 91, 40.451],
+[512, 455, 324, 76, 39.801],
+[512, 473, 331, 76, 40.734],
+[512, 461, 330, 58, 40.438],
+[512, 462, 328, 78, 40.176],
+[512, 449, 308, 78, 39.082],
+[512, 464, 327, 77, 40.102],
+[512, 456, 311, 65, 39.572],
+[512, 467, 330, 86, 40.494],
+[512, 459, 329, 82, 40.193],
+[512, 469, 321, 86, 40.139],
+[512, 460, 327, 76, 40.084],
+[512, 459, 333, 78, 40.121],
+[512, 463, 312, 79, 39.719],
+[512, 464, 341, 89, 40.674],
+[512, 465, 334, 80, 40.498],
+[512, 455, 334, 95, 40.018],
+[512, 456, 344, 95, 40.67],
+[512, 457, 335, 79, 40.396],
+[512, 460, 320, 72, 39.814],
+[512, 450, 317, 75, 39.303],
+[512, 461, 314, 60, 39.6],
+[512, 456, 307, 61, 39.23],
+[512, 469, 317, 75, 39.807],
+[512, 439, 309, 83, 38.82],
+[512, 462, 339, 81, 40.562],
+[512, 455, 334, 90, 40.105],
+[512, 460, 331, 84, 40.156],
+[512, 462, 348, 103, 40.701],
+[512, 461, 301, 78, 39.225],
+[512, 462, 346, 88, 40.816],
+[512, 469, 329, 103, 40.447],
+[512, 469, 349, 86, 41.148],
+[512, 471, 340, 93, 40.896],
+[512, 480, 347, 93, 41.469],
+[512, 473, 336, 93, 40.887],
+[512, 465, 338, 79, 40.775],
+[512, 465, 333, 74, 40.486],
+[512, 459, 335, 68, 40.387],
+[512, 480, 357, 74, 41.723],
+[512, 470, 341, 57, 40.744],
+[512, 464, 325, 84, 40.201],
+[512, 469, 332, 82, 40.564],
+[512, 472, 348, 74, 41.094],
+[512, 472, 353, 90, 41.328],
+[512, 462, 331, 86, 40.375],
+[512, 471, 332, 79, 40.529],
+[512, 460, 326, 78, 40.039],
+[512, 465, 311, 83, 39.793],
+[512, 462, 321, 95, 39.91],
+[512, 452, 290, 49, 38.576],
+[512, 451, 308, 73, 39.238],
+[512, 448, 317, 84, 39.367],
+[512, 459, 304, 79, 39.186],
+[512, 463, 294, 78, 39.057],
+[512, 460, 330, 82, 40.174],
+[512, 468, 348, 76, 40.879],
+[512, 462, 308, 76, 39.385],
+[512, 459, 312, 79, 39.447],
+[512, 474, 318, 81, 40.066],
+[512, 455, 319, 95, 39.746],
+[512, 464, 300, 67, 39.283],
+[512, 462, 320, 87, 39.863],
+[512, 466, 321, 71, 40.076],
+[512, 464, 329, 80, 40.152],
+[512, 464, 320, 84, 39.691],
+[512, 453, 287, 68, 38.361],
+[512, 471, 339, 83, 40.875],
+[512, 448, 297, 62, 38.557],
+[512, 462, 302, 69, 39.357],
+[512, 469, 322, 92, 40.051],
+[512, 467, 316, 85, 39.875],
+[512, 477, 355, 89, 41.385],
+[512, 479, 343, 95, 41.211],
+[512, 466, 336, 94, 40.615],
+[512, 482, 338, 86, 41.1],
+[512, 461, 326, 100, 40.174],
+[512, 472, 343, 94, 41.102],
+[512, 465, 324, 81, 40.215],
+[512, 470, 337, 93, 40.721],
+[512, 479, 336, 72, 40.83],
+[512, 475, 360, 110, 41.594],
+[512, 455, 329, 90, 40.086],
+[512, 469, 330, 93, 40.32],
+[512, 465, 331, 90, 40.498],
+[512, 464, 322, 80, 39.918],
+[512, 473, 335, 77, 40.875],
+[512, 462, 346, 97, 40.85],
+[512, 469, 337, 71, 40.773],
+[512, 469, 336, 79, 40.645],
+[512, 479, 343, 70, 41.07],
+[512, 459, 331, 74, 40.195],
+[512, 466, 348, 77, 40.928],
+[512, 472, 326, 59, 40.352],
+[512, 479, 347, 62, 41.365],
+[512, 463, 348, 72, 40.994],
+[512, 467, 320, 58, 40.252],
+[512, 469, 348, 58, 41.084],
+[512, 458, 331, 56, 40.336],
+[512, 476, 352, 73, 41.627],
+[512, 467, 352, 76, 41.318],
+[512, 475, 354, 98, 41.611],
+[512, 466, 328, 85, 40.436],
+[512, 469, 348, 90, 41.076],
+[512, 460, 335, 79, 40.484],
+[512, 475, 327, 83, 40.459],
+[512, 477, 336, 88, 40.746],
+[512, 471, 331, 100, 40.615],
+[512, 462, 339, 91, 40.561],
+[512, 460, 330, 74, 40.117],
+[512, 466, 321, 93, 40.082],
+[512, 453, 314, 87, 39.562],
+[512, 468, 322, 88, 40.283],
+[512, 461, 333, 64, 40.256],
+[512, 460, 330, 78, 40.084],
+[512, 475, 317, 72, 40.115],
+[512, 463, 343, 74, 40.473],
+[512, 465, 331, 79, 40.457],
+[512, 459, 342, 84, 40.4],
+[512, 472, 324, 100, 40.557],
+[512, 473, 333, 85, 40.615],
+[512, 467, 330, 106, 40.408],
+[512, 461, 316, 76, 39.643],
+[512, 466, 339, 86, 40.684],
+[512, 465, 342, 92, 40.857],
+[512, 464, 358, 85, 41.139],
+[512, 464, 338, 79, 40.787],
+[512, 463, 323, 75, 40.158],
+[512, 469, 348, 89, 41.15],
+[512, 468, 320, 87, 40.248],
+[512, 458, 354, 84, 40.943],
+[512, 467, 347, 81, 40.891],
+[512, 459, 345, 68, 40.605],
+[512, 464, 337, 80, 40.469],
+[512, 466, 350, 96, 41.262],
+[512, 462, 322, 84, 40.053],
+[512, 462, 337, 77, 40.418],
+[512, 464, 333, 84, 40.408],
+[512, 453, 317, 85, 39.496],
+[512, 473, 344, 96, 41.014],
+[512, 477, 345, 81, 41.207],
+[512, 471, 338, 89, 40.49],
+[512, 477, 345, 102, 41.145],
+[512, 471, 343, 105, 40.889],
+[512, 470, 358, 98, 41.59],
+[512, 467, 359, 104, 41.148],
+[512, 482, 356, 84, 41.771],
+[512, 478, 346, 80, 41.316],
+[512, 467, 347, 101, 41.027],
+[512, 473, 353, 98, 41.412],
+[512, 463, 345, 93, 40.732],
+[512, 461, 347, 102, 40.762],
+[512, 468, 345, 86, 40.914],
+[512, 472, 339, 95, 40.867],
+[512, 463, 336, 86, 40.557],
+[512, 477, 324, 103, 40.438],
+[512, 467, 349, 92, 40.986],
+[512, 476, 352, 94, 41.168],
+[512, 461, 346, 83, 40.506],
+[512, 466, 325, 83, 40.133],
+[512, 459, 349, 92, 40.721],
+[512, 465, 354, 83, 41.062],
+[512, 466, 342, 86, 40.764],
+[512, 456, 349, 101, 40.646],
+[512, 465, 348, 109, 40.939],
+[512, 458, 349, 109, 40.857],
+[512, 463, 350, 91, 41.119],
+[512, 462, 333, 89, 40.459],
+[512, 469, 335, 114, 40.725],
+[512, 474, 354, 108, 41.49],
+[512, 467, 359, 107, 41.258],
+[512, 460, 356, 96, 41.051],
+[512, 482, 374, 121, 42.275],
+[512, 469, 362, 110, 41.482],
+[512, 477, 358, 85, 41.393],
+[512, 476, 365, 108, 41.795],
+[512, 466, 345, 112, 41.055],
+[512, 470, 360, 98, 41.467],
+[512, 472, 358, 105, 41.521],
+[512, 473, 356, 103, 41.336],
+[512, 460, 355, 114, 41.131],
+[512, 471, 351, 102, 41.158],
+[512, 463, 339, 90, 40.752],
+[512, 457, 355, 92, 40.932],
+[512, 465, 344, 92, 40.859],
+[512, 446, 330, 85, 39.861],
+[512, 474, 358, 101, 41.5],
+[512, 470, 343, 101, 40.945],
+[512, 468, 364, 98, 41.416],
+[512, 471, 334, 93, 40.562],
+[512, 480, 347, 89, 41.588],
+[512, 468, 335, 84, 40.668],
+[512, 459, 322, 83, 39.826],
+[512, 463, 342, 80, 40.678],
+[512, 465, 336, 89, 40.643],
+[512, 462, 345, 108, 40.752],
+[512, 465, 347, 107, 40.912],
+[512, 464, 335, 98, 40.436],
+[512, 481, 343, 96, 41.258],
+[512, 477, 352, 91, 41.42],
+[512, 470, 363, 94, 41.604],
+[512, 475, 366, 99, 41.789],
+[512, 478, 345, 107, 41.354],
+[512, 480, 368, 99, 42.082],
+[512, 473, 364, 101, 41.68],
+[512, 466, 364, 111, 41.494],
+[512, 468, 362, 108, 41.48],
+[512, 484, 368, 106, 42.23],
+[512, 472, 355, 99, 41.471],
+[512, 473, 347, 104, 41.174],
+[512, 475, 350, 91, 41.369],
+[512, 479, 340, 89, 40.932],
+[512, 483, 365, 84, 41.967],
+[512, 472, 338, 94, 40.852],
+[512, 481, 338, 90, 41.268],
+[512, 471, 358, 98, 41.439],
+[512, 471, 349, 96, 41.217],
+[512, 464, 348, 103, 40.93],
+[512, 478, 349, 90, 41.426],
+[512, 482, 348, 94, 41.359],
+[512, 476, 356, 82, 41.504],
+[512, 480, 342, 105, 41.273],
+[512, 490, 371, 104, 42.578],
+[512, 479, 361, 106, 41.787],
+[512, 481, 379, 99, 42.641],
+[512, 487, 362, 86, 42.084],
+[512, 462, 346, 101, 40.895],
+[512, 478, 364, 126, 41.883],
+[512, 488, 354, 94, 41.74],
+[512, 483, 359, 89, 41.818],
+[512, 472, 338, 84, 40.842],
+[512, 475, 358, 105, 41.631],
+[512, 477, 337, 108, 41.016],
+[512, 483, 382, 107, 42.68],
+[512, 474, 380, 104, 42.305],
+[512, 475, 370, 111, 42.074],
+[512, 477, 359, 99, 41.955],
+[512, 472, 356, 83, 41.418],
+[512, 472, 362, 101, 41.752],
+[512, 468, 354, 88, 41.174],
+[512, 473, 348, 114, 41.271],
+[512, 469, 331, 88, 40.467],
+[512, 480, 354, 101, 41.719],
+[512, 473, 356, 106, 41.557],
+[512, 473, 344, 110, 41.113],
+[512, 465, 329, 103, 40.529],
+[512, 474, 345, 105, 40.885],
+[512, 478, 378, 99, 42.01],
+[512, 449, 331, 82, 39.926],
+[512, 462, 339, 103, 40.502],
+[512, 463, 323, 82, 40.086],
+[512, 466, 355, 76, 41.146],
+[512, 465, 347, 103, 40.934],
+[512, 464, 352, 89, 41.234],
+[512, 466, 348, 81, 40.918],
+[512, 455, 332, 96, 40.117],
+[512, 480, 354, 98, 41.664],
+[512, 467, 341, 100, 40.672],
+[512, 471, 340, 103, 40.875],
+[512, 465, 332, 93, 40.471],
+[512, 472, 352, 113, 41.408],
+[512, 470, 340, 95, 40.773],
+[512, 478, 348, 97, 41.311],
+[512, 476, 349, 91, 41.125],
+[512, 466, 349, 97, 41.162],
+[512, 462, 343, 110, 40.803],
+[512, 466, 346, 92, 40.781],
+[512, 457, 333, 104, 40.299],
+[512, 468, 351, 102, 40.982],
+[512, 470, 360, 102, 41.426],
+[512, 477, 370, 111, 42.018],
+[512, 470, 348, 107, 41.164],
+[512, 470, 343, 105, 41.203],
+[512, 481, 377, 114, 42.492],
+[512, 467, 356, 93, 41.219],
+[512, 475, 356, 106, 41.598],
+[512, 474, 355, 99, 41.373],
+[512, 475, 357, 102, 41.578],
+[512, 479, 366, 112, 42.029],
+[512, 483, 374, 113, 42.371],
+[512, 473, 356, 102, 41.34],
+[512, 470, 358, 93, 41.271],
+[512, 475, 349, 96, 41.367],
+[512, 468, 358, 85, 41.412],
+[512, 481, 358, 86, 41.799],
+[512, 458, 333, 69, 40.051],
+[512, 464, 348, 78, 41.07],
+[512, 467, 346, 76, 40.992],
+[512, 473, 357, 112, 41.604],
+[512, 466, 348, 86, 41.08],
+[512, 468, 366, 103, 41.654],
+[512, 483, 367, 99, 42.15],
+[512, 475, 375, 110, 42.055],
+[512, 470, 357, 115, 41.514],
+[512, 479, 364, 104, 41.969],
+[512, 472, 367, 112, 41.893],
+[512, 486, 355, 118, 41.99],
+[512, 464, 339, 93, 40.797],
+[512, 482, 363, 110, 42.133],
+[512, 474, 370, 108, 42.08],
+[512, 476, 379, 116, 42.428],
+[512, 478, 348, 112, 41.43],
+[512, 475, 373, 118, 42.236],
+[512, 461, 355, 108, 41.119],
+[512, 481, 347, 94, 41.518],
+[512, 470, 352, 77, 41.164],
+[512, 466, 356, 100, 41.342],
+[512, 473, 354, 86, 41.516]
+]
+}}
+</script>
   <script>
     // ==================== 0. I18N STRINGS & STATE ====================
     const UI_STR = {
       zh: {
         docTitle: "杀戮尖塔 2 · 端到端与分模块训练",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "端到端主线 · F5 R800",
+        topStatus: "端到端主线 · F → F5",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -8129,8 +9394,9 @@ for t in reversed(range(T)):
         nextDir: "下一篇 →",
         views: [
           { id: "overview", group: "home", label: "第一部分 · 端到端训练" },
-          { id: "transformer", group: "build", label: "训练日志 · A–F4" },
+          { id: "transformer", group: "build", label: "F → F5 · 训练细节" },
           { id: "comparison", group: "compare", label: "训练局数与能力对照" },
+          { id: "early", group: "build", label: "A–E · 早期尝试" },
           { id: "history", group: "results", label: "第二部分 · 分模块训练" },
           { id: "stage1", group: "results", label: "Stage 1 · 最小闭环" },
           { id: "stage2", group: "results", label: "Stage 2 · 复杂战斗" },
@@ -8196,7 +9462,7 @@ for t in reversed(range(T)):
       en: {
         docTitle: "Slay the Spire 2 · End-to-End and Modular RL",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "End-to-end RL · F5 R800",
+        topStatus: "End-to-end RL · F → F5",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -8206,8 +9472,9 @@ for t in reversed(range(T)):
         nextDir: "Next →",
         views: [
           { id: "overview", group: "home", label: "I · End-to-end RL" },
-          { id: "transformer", group: "build", label: "Training log · A–F4" },
+          { id: "transformer", group: "build", label: "F → F5 · Training details" },
           { id: "comparison", group: "compare", label: "Training runs and performance" },
+          { id: "early", group: "build", label: "A–E · Early attempts" },
           { id: "history", group: "results", label: "II · Modular RL" },
           { id: "stage1", group: "results", label: "Stage 1 · Minimal Loop" },
           { id: "stage2", group: "results", label: "Stage 2 · Complex Combat" },
@@ -8285,15 +9552,114 @@ for t in reversed(range(T)):
 
     // ==================== 1. MULTI-VIEW NAVIGATION & DYNAMIC TOC ====================
     const progressBar = document.getElementById("progress-bar");
-    document.querySelectorAll(".runplot").forEach(plot => {
-      const buttons = plot.querySelectorAll("button");
-      buttons.forEach((button, index) => button.addEventListener("click", () => {
-        buttons.forEach((item, i) => {
-          item.setAttribute("aria-pressed", String(i === index));
-          plot.children[i + 1].hidden = i !== index;
+    const courseData = JSON.parse(document.getElementById("course-data").textContent);
+    function buildCourse(root) {
+      const en = root.closest(".lang-pane").dataset.lang === "en";
+      const tr = (zh, english) => en ? english : zh;
+      const [metric, mode, opponent] = root.querySelectorAll("select");
+      const slider = root.querySelector("input");
+      const plot = root.querySelector("svg");
+      const output = root.querySelector("output");
+      const note = root.querySelector(".crossing");
+      const rows = [], totals = [0,0,0,0,0], boundaries = [];
+      for (const [arm, games] of Object.entries(courseData.series)) {
+        boundaries.push(rows.length + 1);
+        games.forEach(([n,a,b,w,f], i) => {
+          const values = [n,a,b,w,n*f];
+          values.forEach((v,j) => totals[j] += v);
+          const subtract = rows.at(-20)?.sum;
+          const pooled = totals.map((v,j) => v - (subtract?.[j] || 0));
+          pooled[4] /= pooled[0];
+          rows.push({arm, step:i+1, round:rows.length+1, sum:totals.slice(), window:pooled});
         });
-      }));
-    });
+      }
+      let cursor = rows.length-1, pick;
+      function render() {
+        const m = metric.selectedIndex, history = mode.selectedIndex > 0;
+        opponent.disabled = history;
+        root.querySelector(".series b+b").textContent = history
+          ? tr("━ It-11 · 蒸馏", "━ It-11 · Distillation")
+          : "┅ It-11 · " + opponent.selectedOptions[0].textContent;
+        const score = ([n,a,b,w,f]) => [100*w/n,100*a/n,a ? 100*b/a : null,b ? 100*w/b : null,f,100*b/n][m];
+        const fmt = n => n == null ? "—" : n.toFixed(2) + (m===4 ? "" : "%");
+        const target = score(courseData.baselines[opponent.selectedIndex]);
+        const end = mode.selectedIndex === 2 ? rows.findLastIndex(r => r.sum[0]<=50000) : rows.length-1;
+        const extent = history ? rows[end].sum[0] : end+1;
+        const seq = rows.slice(0,end+1).map(r => [history ? r.sum[0] : r.round,score(r.window)]);
+        const old = courseData.distill.map((d,i) => [30000+3000*i,score(d)]);
+        const W = Math.max(285, Math.round(root.clientWidth || 600)-24), H = W<450 ? 245 : 300;
+        const l=36, right=W-13, bottom=H-34;
+        const ymax = Math.max([40,100,100,100,48,100][m], ...seq.map(point => point[1] || 0));
+        const X = v => l+v/extent*(right-l), Y = v => bottom-v/ymax*(bottom-18);
+        const parts = [];
+        const line = (x,y,a,b,style) => parts.push(`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" ${style}/>`);
+        const label = (x,y,v,anchor="middle") => parts.push(`<text x="${x}" y="${y}" text-anchor="${anchor}">${v}</text>`);
+        for (let i=0; i<=4; i++) {
+          const val=ymax*i/4;
+          line(l,Y(val),right,Y(val),'class="gridline"');
+          label(l-5,Y(val)+4,Math.round(val)+(m===4?"":"%"),"end");
+          const tick=Math.round(extent*i/4);
+          label(X(tick),bottom+20,tick.toLocaleString("en-US"),i===4?"end":i===0?"start":"middle");
+        }
+        if (!history) {
+          const start = X(boundaries.at(-1));
+          parts.push(`<rect x="${start}" y="18" width="${right-start}" height="${bottom-18}" fill="var(--accent)" opacity=".055"/>`);
+          boundaries.slice(1).forEach(n => line(X(n),18,X(n),bottom,'class="gridline" stroke-dasharray="3 4"'));
+          label((l+start)/2,12,"F – F4");
+          label((start+right)/2,12,"F5");
+        }
+        function path(points, color) {
+          let path="", draw=false;
+          for (const [x,y] of points) {
+            if (y == null) { draw=false; continue; }
+            path+=(draw?"L":"M")+X(x).toFixed(2)+" "+Y(y).toFixed(2);
+            draw=true;
+          }
+          parts.push(`<path d="${path}" stroke="${color}" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`);
+        }
+        path(seq,"var(--accent)");
+        if (history) {
+          path(old,"var(--accent-2)");
+          old.forEach(([x,y]) => parts.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="var(--accent-2)"/>`));
+          note.textContent=tr("横轴为训练局数。绿色曲线只覆盖迭代 11 的局数，含价值模型 3 万局和五轮蒸馏。两条路线的起点不同。","Training games. The green line covers It-11 alone, including 30k value runs and five distillation rounds. The policies start from different weights.");
+        } else {
+          line(l,Y(target),right,Y(target),'stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="6 3"');
+          const cross=seq.findIndex(([x,y]) => x>=20 && y!=null && y>target);
+          if(cross>=0) {
+            const r=rows[cross];
+            parts.push(`<circle cx="${X(r.round)}" cy="${Y(seq[cross][1])}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`);
+            note.textContent=tr("首次超过基线","First above baseline")+" "+fmt(target)+" · "+tr("累计第 "+r.round+" 轮","Round "+r.round)+" · "+r.arm+" R"+r.step+" · "+r.sum[0].toLocaleString("en-US")+tr(" 局"," runs");
+          } else note.textContent=tr("尚未超过基线 ","No full window above ")+fmt(target);
+        }
+        parts.push('<g class="pointer"></g>');
+        plot.setAttribute("viewBox",`0 0 ${W} ${H}`);
+        plot.innerHTML=parts.join("");
+        slider.max=end;
+        pick = i => {
+          cursor=Math.min(end,Math.max(0,i));
+          slider.value=cursor;
+          const r=rows[cursor], [x,y]=seq[cursor];
+          plot.querySelector(".pointer").innerHTML=`<line x1="${X(x)}" y1="18" x2="${X(x)}" y2="${bottom}" stroke="currentColor" opacity=".5"/>`+
+            (y==null?"":`<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="var(--accent)"/>`);
+          output.textContent=tr("第 "+r.round+" 轮","Round "+r.round)+" · "+r.arm+" R"+r.step+" · "+r.sum[0].toLocaleString("en-US")+tr(" 局"," runs")+" · "+fmt(y);
+          if (history && x>=30000 && x<=45000) {
+            const j=Math.round((x-30000)/3000);
+            output.textContent+=" ｜ It-11 r"+j+" ("+old[j][0]+") "+fmt(old[j][1]);
+          }
+        };
+        plot.onpointermove=plot.onpointerdown=e=>{
+          const v=(e.clientX-plot.getBoundingClientRect().left-l)/(right-l)*extent;
+          pick(history ? seq.reduce((a,b,i)=>Math.abs(b[0]-v)<Math.abs(seq[a][0]-v)?i:a,0) : Math.round(v)-1);
+        };
+        pick(cursor);
+      }
+      slider.oninput=()=>pick(Number(slider.value));
+      metric.onchange=opponent.onchange=render;
+      mode.onchange=()=>{cursor=rows.length-1; render();};
+      new ResizeObserver(()=>{if (root.clientWidth) render();}).observe(root);
+      render();
+    }
+    document.querySelectorAll(".course").forEach(buildCourse);
     const heroWrap = document.getElementById("hero-wrap");
     const tocList = document.getElementById("toc-list");
     const tocTitle = document.getElementById("toc-title");
@@ -8329,10 +9695,9 @@ for t in reversed(range(T)):
         .filter(v => v.group === groupId)
         .map(v => ["view-" + v.id, v.label]);
       group("build-menu", en ? "End-to-end" : "端到端", [
-        [en ? "en-f5-loop" : "f5-loop", en ? "F5 · Learning from milestones" : "F5 · 里程碑学习"],
-        [en ? "en-f5-trend" : "f5-trend", en ? "F5 · Training curve" : "F5 · 训练曲线"],
+        [en ? "en-f-journey" : "f-journey", en ? "F → F5 · Curriculum" : "F → F5 · 阶段复盘"],
+        [en ? "en-f5-loop" : "f5-loop", en ? "F5 · Five objectives" : "F5 · 五个目标"],
         ...entries("build"),
-        [en ? "en-transformer-curriculum" : "transformer-curriculum", en ? "F · Curriculum" : "F · 课程学习"],
       ]);
       group("results-menu", en ? "Modular" : "分模块", [
         ...entries("results"),
@@ -8405,7 +9770,7 @@ for t in reversed(range(T)):
         const pane = sec.querySelector(`.lang-pane[data-lang="${currentLang}"]`);
         if (pane) root = pane;
       }
-      activeHeadings = root ? Array.from(root.querySelectorAll("h2[id]")) : [];
+      activeHeadings = root ? Array.from(root.querySelectorAll("h2[id]:not(.archive h2)")) : [];
       activeTocLinks = [];
       activeHeadings.forEach((h) => {
         const li = document.createElement("li");
@@ -8511,6 +9876,8 @@ for t in reversed(range(T)):
       if (target) {
         const lang = target.closest(".lang-pane")?.dataset.lang;
         if (lang && lang !== currentLang) setLang(lang);
+        const archive = target.closest(".archive");
+        if (archive) archive.open = true;
         const owner = target.closest(".wiki-view");
         if (owner) { switchView(owner.dataset.view, raw, false); return; }
       }

@@ -49,6 +49,43 @@ def rounds(curve, curriculum, folder):
     return result
 
 
+def comparison_data(snapshot):
+    """Keep the Wiki usable from file:// without fetching the dashboard or per-run logs."""
+    experiments = ROOT / "experiments"
+    paired = json.loads((experiments / "terminal_10m/it11_comparison.json").read_text())
+    archived = json.loads((ROOT / paired["source"]).read_text())["episodes"]
+
+    def counts(rows):
+        return [len(rows), sum(r["a1"] for r in rows), sum(r["a2"] for r in rows),
+                sum(r["victory"] for r in rows), sum(r["floor"] for r in rows) / len(rows)]
+
+    baselines = [counts(archived[key]) for key in paired["baseline_arms"].values()]
+    history = []
+    for i, name in enumerate(("1_A_confirm", "2_r2_confirm", "3_dev", "4_dev", "5_dev"), 1):
+        source = experiments / "it11_macro" / f"distill_v{name}3000.json"
+        arms = json.loads(source.read_text())["arms"]
+        if i == 1:
+            history.append(arms["pure"])
+        history.append(next(v for k, v in arms.items() if k.startswith("pure:") and f"v{i}_" in k))
+    distill = [[3000, *(round(row[k] * 3000) for k in ("a1", "a2", "victory")), row["floor"]]
+               for row in history]
+    series = {a: [[r[0], r[10], r[11], r[1], r[12]] for r in snapshot[a]] for a in ARMS}
+    return dict(series=series, baselines=baselines, distill=distill)
+
+
+def refresh_wiki(snapshot):
+    page = ROOT / "docs/tutorial-rl-from-scratch.html"
+    tag = '<script id="course-data" type="application/json">'
+    before, after = page.read_text().split(tag)
+    data = comparison_data(snapshot)
+    # Keep every round on its own line for small incremental diffs.
+    series = data.pop("series")
+    groups = [json.dumps(a) + ":[\n" + ",\n".join(json.dumps(r) for r in rows) + "\n]"
+              for a, rows in series.items()]
+    payload = json.dumps(data)[:-1] + ',\n"series": {\n' + ",\n".join(groups) + "\n}}"
+    page.write_text(before + tag + "\n" + payload + "\n" + after[after.index("</script>"):])
+
+
 if __name__ == "__main__":
     snapshot = {}
     for arm, directory in ARMS.items():
@@ -79,3 +116,4 @@ if __name__ == "__main__":
     payload = json.dumps(snapshot, separators=(",", ":"))
     page.write_text(before + '<script id="snapshot" type="application/json">' +
                     payload + after[after.index("</script>"):])
+    refresh_wiki(snapshot)
