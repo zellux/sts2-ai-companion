@@ -29,6 +29,7 @@ public static class Exporter
     private static CombatState? combat;
     private static string? battle;
     private static RunState? activeRun;
+    private static StartRun? launch;
     private static string? session;
     private static ulong next;
     private static string? version;
@@ -106,18 +107,26 @@ public static class Exporter
             combat = null;
             battle = null;
             activeRun = null;
-            session = null;
-            return new {status = run?.IsGameOver == true ? "finished" : "idle"};
+            if (run?.IsGameOver == true || rm.IsCleaningUp)
+            {
+                session = null;
+                launch = null;
+                return new {status = "finished"};
+            }
+            launch ??= new StartRun();
+            session = launch.Id;
+            return launch.Read(moves);
         }
-        if (rm.NetService == null || run.Players.Count == 0) return new {status = "busy"};
-        if (rm.NetService.Type != NetGameType.Singleplayer || run.Players.Count != 1 ||
-            run.AscensionLevel != 0 || run.Players[0].Character.GetType().Name != "Ironclad")
-            return new {status="unsupported"};
         if (!ReferenceEquals(activeRun, run))
         {
             activeRun = run;
-            session = Guid.NewGuid().ToString("N");
+            session = launch?.Loading == true ? launch.Id : Guid.NewGuid().ToString("N");
+            launch = null;
         }
+        if (rm.NetService == null || run.Players.Count == 0) return new {status = "busy"};
+        if (run.GameMode != GameMode.Standard || rm.NetService.Type != NetGameType.Singleplayer || run.Players.Count != 1 ||
+            run.AscensionLevel != 0 || run.Players[0].Character.GetType().Name != "Ironclad")
+            return new {status="unsupported"};
         var state = cm.IsInProgress && !cm.IsOverOrEnding ? cm.DebugOnlyGetState() : null;
         if (state == null)
         {
