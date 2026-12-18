@@ -1,0 +1,180 @@
+{
+  "n": 6000,
+  "prefix": "S12DEV",
+  "arms": {
+    "original": {
+      "sha256": "17c4b65ddb1aa51481c8f51087c69515cde0892a6068e9555d2b24723a1233fe",
+      "victories": 1355,
+      "rate": 0.22583333333333333,
+      "timeouts": 0,
+      "act1_removals": {
+        "opportunities": 3149,
+        "StrikeIronclad": 3143,
+        "Normality": 6
+      }
+    },
+    "explore": {
+      "sha256": "458957c427a8fd29043f806a89ef2fd263fe5eff91e6cc12f33b24707ff11a43",
+      "victories": 1284,
+      "rate": 0.214,
+      "timeouts": 0,
+      "act1_removals": {
+        "opportunities": 3594,
+        "StrikeIronclad": 3295,
+        "Normality": 11,
+        "Clumsy": 251,
+        "Guilty": 12,
+        "PrimalForce": 18,
+        "Doubt": 2,
+        "Debt": 4,
+        "Writhe": 1
+      }
+    },
+    "soft_c": {
+      "sha256": "137859fe5563ba715bc797c7b880012474ea3e63031758ddaa2b2e3d4145b219",
+      "victories": 991,
+      "rate": 0.16516666666666666,
+      "timeouts": 2,
+      "act1_removals": {
+        "opportunities": 3429,
+        "StrikeIronclad": 3143,
+        "Normality": 9,
+        "Clumsy": 196,
+        "PrimalForce": 17,
+        "Debt": 4,
+        "Guilty": 10,
+        "Peck": 5,
+        "PerfectedStrike": 9,
+        "Unrelenting": 28,
+        "PoorSleep": 1,
+        "FlashOfSteel": 1,
+        "DramaticEntrance": 1,
+        "Writhe": 2,
+        "Poke": 1,
+        "NeowsFury": 1,
+        "Doubt": 1
+      }
+    },
+    "soft_d": {
+      "sha256": "8f849cb8f435e284cea9126a5f5e012abde74c5b753298db2a0acd48ea75b88e",
+      "victories": 990,
+      "rate": 0.165,
+      "timeouts": 1,
+      "act1_removals": {
+        "opportunities": 3417,
+        "StrikeIronclad": 3177,
+        "Normality": 10,
+        "Clumsy": 190,
+        "PrimalForce": 16,
+        "Debt": 4,
+        "Guilty": 14,
+        "PoorSleep": 1,
+        "PerfectedStrike": 2,
+        "Writhe": 2,
+        "Doubt": 1
+      }
+    },
+    "soft_e": {
+      "sha256": "86b6c79dbcae6cddf3e63181cf39d93d555566ac5b23736b7a2d0730a1bb86fd",
+      "victories": 977,
+      "rate": 0.16283333333333333,
+      "timeouts": 3,
+      "act1_removals": {
+        "opportunities": 3444,
+        "Unrelenting": 50,
+        "StrikeIronclad": 3091,
+        "Normality": 8,
+        "Clumsy": 218,
+        "PrimalForce": 19,
+        "Debt": 4,
+        "Guilty": 13,
+        "Peck": 10,
+        "PerfectedStrike": 9,
+        "PoorSleep": 1,
+        "NeowsFury": 11,
+        "DramaticEntrance": 2,
+        "FlashOfSteel": 1,
+        "CollisionCourse": 1,
+        "Writhe": 2,
+        "Poke": 1,
+        "SeekerStrike": 1,
+        "Rend": 1,
+        "Doubt": 1
+      }
+    }
+  },
+  "differences": {
+    "soft_c_minus_original": {
+      "mean": -0.06066666666666667,
+      "ci95_low": -0.0725,
+      "ci95_high": -0.04866250000000006,
+      "normal_ci95_low": -0.07262525780807563,
+      "normal_ci95_high": -0.0487080755252577,
+      "se": 0.006101322010922941,
+      "n": 6000,
+      "gained": 499,
+      "lost": 863
+    },
+    "soft_c_minus_explore": {
+      "mean": -0.04883333333333333,
+      "ci95_low": -0.06,
+      "ci95_high": -0.03766666666666667,
+      "normal_ci95_low": -0.06010636436898272,
+      "normal_ci95_high": -0.037560302297683944,
+      "se": 0.005751546446759893,
+      "n": 6000,
+      "gained": 456,
+      "lost": 749
+    },
+    "soft_d_minus_original": {
+      "mean": -0.060833333333333336,
+      "ci95_low": -0.0725,
+      "ci95_high": -0.049,
+      "normal_ci95_low": -0.07267929095796631,
+      "normal_ci95_high": -0.04898737570870036,
+      "se": 0.006043855930935189,
+      "n": 6000,
+      "gained": 486,
+      "lost": 851
+    },
+    "soft_d_minus_explore": {
+      "mean": -0.049,
+      "ci95_low": -0.06,
+      "ci95_high": -0.03783333333333333,
+      "normal_ci95_low": -0.060239380979035716,
+      "normal_ci95_high": -0.03776061902096429,
+      "se": 0.005734378050528424,
+      "n": 6000,
+      "gained": 452,
+      "lost": 746
+    },
+    "soft_e_minus_original": {
+      "mean": -0.063,
+      "ci95_low": -0.07516666666666667,
+      "ci95_high": -0.051166666666666666,
+      "normal_ci95_low": -0.07483419483554664,
+      "normal_ci95_high": -0.05116580516445336,
+      "se": 0.006037854507931958,
+      "n": 6000,
+      "gained": 479,
+      "lost": 857
+    },
+    "soft_e_minus_explore": {
+      "mean": -0.051166666666666666,
+      "ci95_low": -0.0625,
+      "ci95_high": -0.03966666666666667,
+      "normal_ci95_low": -0.0624897649645214,
+      "normal_ci95_high": -0.03984356836881193,
+      "se": 0.005777090968293233,
+      "n": 6000,
+      "gained": 455,
+      "lost": 762
+    }
+  },
+  "timeout_seeds": [
+    "S12DEV990",
+    "S12DEV1866",
+    "S12DEV1909",
+    "S12DEV5440"
+  ]
+}

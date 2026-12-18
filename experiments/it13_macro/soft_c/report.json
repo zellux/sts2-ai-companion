@@ -1,0 +1,99 @@
+{
+ "args": {
+  "data": "[PosixPath('experiments/it13_data/explore')]",
+  "out": "experiments/it13_macro/soft_c",
+  "epochs": "4",
+  "lr": "5e-05",
+  "beta": "1.0",
+  "override_w": "3.0",
+  "bs": "256",
+  "seed": "0",
+  "phase_w": "",
+  "init": "experiments/it11_macro/distill_v5_r5/last.pt",
+  "tau": "0.005",
+  "alpha": "0.0",
+  "adaptive": "False"
+ },
+ "n_train": 159921,
+ "n_val": 17603,
+ "history": [
+  {
+   "epoch": 0,
+   "val": {
+    "loss": 3.9871540223442206,
+    "kl": 0.0003572219502096058,
+    "acc_all": 0.7093109129125718,
+    "acc_override": 0.0074887668497254116,
+    "keep_policy_nonoverride": 0.7994230769230769
+   }
+  },
+  {
+   "epoch": 1,
+   "train": {
+    "loss": 2.2292769424059014,
+    "kl": 0.2449645235064936,
+    "acc_all": 0.6781098167220065,
+    "acc_override": 0.14800183213099738,
+    "keep_policy_nonoverride": 0.7431048401249517
+   },
+   "val": {
+    "loss": 2.1394796947630295,
+    "kl": 0.24584408767493024,
+    "acc_all": 0.67556666477305,
+    "acc_override": 0.17224163754368446,
+    "keep_policy_nonoverride": 0.7401923076923077
+   }
+  },
+  {
+   "epoch": 2,
+   "train": {
+    "loss": 2.0949201355858817,
+    "kl": 0.24239398176928992,
+    "acc_all": 0.6733449640760125,
+    "acc_override": 0.18103744417725867,
+    "keep_policy_nonoverride": 0.7337053806465199
+   },
+   "val": {
+    "loss": 2.0987600595553015,
+    "kl": 0.24037802285080245,
+    "acc_all": 0.6652843265352497,
+    "acc_override": 0.1832251622566151,
+    "keep_policy_nonoverride": 0.7271794871794872
+   }
+  },
+  {
+   "epoch": 3,
+   "train": {
+    "loss": 2.0652195788338634,
+    "kl": 0.23499305382988814,
+    "acc_all": 0.673682630798957,
+    "acc_override": 0.19191572197412116,
+    "keep_policy_nonoverride": 0.7327506932013619
+   },
+   "val": {
+    "loss": 2.0767318242545536,
+    "kl": 0.2308052055186821,
+    "acc_all": 0.671987729364313,
+    "acc_override": 0.18622066899650525,
+    "keep_policy_nonoverride": 0.7343589743589743
+   }
+  },
+  {
+   "epoch": 4,
+   "train": {
+    "loss": 2.0468898361682366,
+    "kl": 0.2307933397543733,
+    "acc_all": 0.6756148348246946,
+    "acc_override": 0.2011908851482881,
+    "keep_policy_nonoverride": 0.7337825980134077
+   },
+   "val": {
+    "loss": 2.063632122760455,
+    "kl": 0.22630774310479915,
+    "acc_all": 0.6752826222802931,
+    "acc_override": 0.20119820269595606,
+    "keep_policy_nonoverride": 0.7361538461538462
+   }
+  }
+ ]
+}
