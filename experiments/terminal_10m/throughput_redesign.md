@@ -153,3 +153,30 @@ PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python \
 Mean collection time fell from 9.349 to 8.937 s (4.4%). Training shared the GPU and the unchanged PPO phase varied substantially. The combined timing excludes checkpoint I/O. Applying 4.4% to R1032's 36.92 s collection time would save about 1.6 s of 80.65 s. This projection needs verification at 512 games and 12 workers.
 
 All four passes matched on episode summaries, milestones, 36,210 actions, old log probabilities and values, returns, advantages, masks, metrics, optimizer state after 283 steps, model weights and Torch CPU/CUDA RNG states at zero tolerance. CPU tests also compare observation arrays, rewards and truncation bootstraps, including worker refills. The wire tests cover both standard and P0 inputs. A temporary CUDA run resumed a six-game multi-head checkpoint from the original transport with packing enabled. The single-head smoke test and all 66 terminal training tests passed.
+
+## GPU duty cycle and host copies
+
+On December 17, 2026 the live RTX 4090 reported PCIe Gen4 x16. The running trainer still used the original worker messages. Match one-second `nvidia-smi dmon -s put` samples to local training log timestamps, excluding transition seconds. Sampling has gaps. SM utilization measures activity over time and cannot measure useful FLOPs or identify individual stalls.
+
+| Round and phase | Local time | Samples | Mean SM busy | Mean power | Mean PCIe RX / TX (MB/s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| R1035 PPO | 21:29:08–13 | 6 | 71.2% | 278 W | 438 / 67 |
+| R1036 collection | 21:29:15–44 | 28 | 29.9% | 190 W | 305 / 75 |
+| R1037 PPO | 21:30:22–33 | 11 | 68.3% | 269 W | 360 / 18 |
+
+R1017–1036 averaged 30.94 s collecting and 20.93 s updating per 53.67 s round. KL stopped 15 of 20 updates early. R1036 used 96 steps in 2.39 s. The phase mix alone can depress average GPU activity. Concurrent experiments perturbed some rounds. The short samples give little evidence of sustained PCIe saturation, but can miss short bursts. The rollout loop waits for sampled actions on the host and then for all active workers before the next inference. These dependencies can leave gaps even on a fast bus.
+
+### Replay probes
+
+Shuffle 3,352 cached R900 observations with Python seed 42. Across 32 measured windows per size after four warmups, starting at (iteration × batch size) modulo (row count − batch size), median padded sizes were 3.49 MB for 128 and 7.45 MB for 264. Median CPU collation took 1.73 and 4.20 ms. Independently timed copies of 21 nonempty tensors to newly allocated device tensors including synchronization took 1.50 and 5.94 ms. Actual CUDA collation took 2.88 and 8.27 ms. These independent medians are not additive. The GPU was shared.
+
+For the first window of each size, rotate four copy modes with preallocated destinations, synchronize around each measurement and take medians over 40 trials per mode after four warmups. Times in ms.
+
+| Rows | MB | Pageable | Already pinned | Stage into pinned then copy | Single pinned buffer of equal size |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | 3.63 | 0.619 | 0.251 | 0.499 | 0.181 |
+| 264 | 46.72 | 6.550 | 2.004 | 6.482 | 1.938 |
+
+The second window is an outlier. One row required 182 action slots. Only 1,560 of 48,048 slots were valid. The action group occupied 44.64 MB. The shuffled sample does not establish production frequency. The single buffer test excludes packing. Staging an extra host copy erased most of the benefit.
+
+Next measure live batch size, valid and padded action counts, worker wait, host collation and GPU event timings on an isolated replay. Test writing directly into reusable pinned buffers with completion events before reuse, or transferring valid actions and restoring identical padding on device. Preserve the same shapes, masks, action order, sampling calls and PPO permutation. Check exact parity and whole-round throughput before deployment.
