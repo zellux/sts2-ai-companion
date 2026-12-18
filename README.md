@@ -12,7 +12,7 @@ The modular training history covers Foundation Stages 1–6 (Stage 3 live testin
 
 ## Play on macOS
 
-[Spire Coach for Apple Silicon](mod/SpireCoach/README.md) supports the Steam v0.111.1 build. It starts in advice mode. Choose automatic control for a single battle or one standard single-player Ironclad A0 run, including visible rewards and route decisions. This Python/Tk client and .NET 9 game adapter are separate from the read-only Stage 3 Avalonia project.
+[Spire Coach for Apple Silicon](mod/SpireCoach/README.md) supports the Steam v0.111.1 build. The [decision layer](python/coach_decision.py) uses one local end-to-end F5 checkpoint for combat and run choices. It compares visible continuations before recommending a move. It starts in advice mode. Choose automatic control for a single battle or one standard single-player Ironclad A0 run, including visible rewards and route decisions. This Python/Tk client and .NET 9 game adapter are separate from the read-only Stage 3 Avalonia project.
 
 ## Current Capabilities
 
@@ -24,7 +24,7 @@ The modular training history covers Foundation Stages 1–6 (Stage 3 live testin
 ## Technical Architecture
 
 - **Training**: Calls Spireborn's Rust `sts2-core` engine directly via a persistent NDJSON bridge (`src/main.rs` ↔ `python/combat.py`), wrapped in Gymnasium-style masked POMDP environments trained with custom PyTorch PPO + GAE.
-- **Deployment**: A read-only C# Mod streams visible state and legal actions over local loopback/pipe; the standalone desktop overlay runs CPU ONNX Runtime with zero Python or GPU dependencies.
+- **Deployment** has two clients. The current Mac coach uses Python, CPU PyTorch and a .NET 9 adapter. The earlier read-only Stage 3 overlay uses CPU ONNX Runtime and Avalonia.
 - **Verification**: Cross-runtime snapshot tests verify identical state encoding, action masks, and Top-3 action rankings between Python and C#.
 
 ## Running Offline Experiments

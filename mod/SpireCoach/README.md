@@ -1,6 +1,8 @@
 # Spire Coach on Apple Silicon
 
-The v0.111.1 adapter runs in the Steam game under .NET 9. The companion runs separately using the repository Python environment, Tk and CPU ONNX Runtime. This is an independent adapter from the earlier .NET 11 loopback demo.
+The v0.111.1 adapter runs in the Steam game under .NET 9. The companion runs separately using the repository Python environment, Tk and CPU PyTorch. This is an independent adapter from the earlier .NET 11 loopback demo.
+
+The coach needs the end-to-end terminal 10M F5 checkpoint. It loads the highest numbered `tier-*.pt` in `terminal-data/` or `target/terminal_10m_f5/` in that order. To pin a local file, set `SPIRE_COACH_F5` to its full path before launching. The client verifies the F5 arm and five-head network shape. Missing or incompatible weights stop startup. Keep checkpoints outside Git.
 
 1. With the game closed and .NET 9 SDK available, run `mod/SpireCoach/install-mac.sh`. For a nonstandard Steam library, set `STS2_APP` to the full path of SlayTheSpire2.app. The installer copies only the plugin and its manifest.
 2. Launch through Steam. Review the game's mod notice and enable Spire Coach. Restart if prompted. Check the active profile because the game can switch to separate modded saves.
@@ -24,10 +26,27 @@ The two automatic modes are mutually exclusive. Both can use potions. Full-run m
 
 The game adapter samples at most once every 80 ms. It waits for the action synchronizer's PlayPhase before offering combat actions. A player-side turn can still be drawing its opening hand. A fixed wait alone cannot distinguish that from a legal empty hand. The desktop waits for two matching observations before displaying advice. Changes invalidate prior recommendations. A gap of 500 ms clears all actions. A short load may resume the same run automatically, but a 12-second interruption disarms the coach.
 
-- **Combat** uses the Stage 2 ONNX model to rank legal card, potion and end-turn candidates. Percentages are policy preferences. The training distribution is Act 1. Later acts, unsupported card effects and conditional previews can reduce quality.
-- **Other choices** use the rules in [coach_run.py](../../python/coach_run.py). The adapter exposes actions on recognized reward, map, card selection, event, shop, rest and treasure screens. Special event minigames, new control types and unknown dialogs may require manual intervention. Rules do not provide win probabilities.
-- **Transport** uses UDP on 127.0.0.1 port 47222. Snapshots omit seed and draw order. An action names a current candidate by index. The game regenerates legal moves and checks a single-use token and a 300 ms freshness limit. This local protocol does not authenticate the application. Another local process binding the port while the coach is absent could receive snapshots and issue commands. Disable the mod for strictly unassisted play.
+### AI decisions
+
+[coach_f5.py](../../python/coach_f5.py) translates the visible deck, HP, gold, inventory, route, hand, enemy intents and legal choices to the training schema. The same F5 Transformer supplies the policy and final value head throughout the run. Menus, entering the shop once, confirmation and forced moves use UI logic. The client masks explicitly lethal card costs and prevents skipping the whole reward screen while collectible items remain. It preserves the original command indices.
+
+[coach_decision.py](../../python/coach_decision.py) computes one recommendation for both the window and automatic control. The percentages show original policy preferences. Search can rank a lower-probability action first. The window reports either the number of projected states and depth or the number of pair comparisons.
+
+- The search considers up to eight initial choices. It batches visible successor states through F5 and expands up to two continuations per child, with at most 24 states per level and three levels. It stops expanding after a soft 140 ms budget. Each level can finish after the budget.
+- The score combines the policy probability raised to 0.15 and the best observed change in value multiplied by six and clipped to ±0.35. A projected enemy wipe receives a larger bonus. These constants are engineering choices. They have no win-rate interpretation.
+- Combat projections update energy, cards, health, block, targets and some powers. Branches stop at a known draw boundary. Map branches compare visible connections. Some reward, deck and shop actions update inventory or gold in a copy. Hidden rooms, random outcomes, triggered effects, conditional damage and potion effects are incompletely modeled. Where no successor can be projected, the layer compares the leading action with alternatives on restricted candidate lists. With just two opaque choices this adds no information.
+- Only the first move is sent. The next move uses a fresh game observation. The search never executes speculative branches in the game or reads the seed, future draw order or private saves. Unrecognized dialogs and special event minigames may need manual intervention.
+
+### Transport
+
+The adapter sends JSON over UDP on 127.0.0.1 port 47222. Packets above 8,000 bytes use gzip. Snapshots omit seed and draw order. An action names a current candidate by index. The game regenerates legal moves and checks a single-use token and a 300 ms freshness limit. This local protocol does not authenticate the application. Another local process binding the port while the coach is absent could receive snapshots and issue commands. Disable the mod for strictly unassisted play.
 
 ## Verification
 
-Inspect `[SpireCoach]` entries in `~/Library/Application Support/SlayTheSpire2/logs/godot.log` and compare with the game's own action and reward records. Run `.venv/bin/python -m unittest discover -s python -p 'test_*coach*.py'` for offline checks. Model parity tests use the optional local Stage 2 fixture.
+Inspect `[SpireCoach]` entries in `~/Library/Application Support/SlayTheSpire2/logs/godot.log` and compare with the game's own action and reward records. Run `.venv/bin/python -m unittest discover -s python -p 'test_*coach*.py'` for offline checks. The F5 parity test requires a local checkpoint and the release combat bridge. It compares policy and value output for bridge states against the live adapter. Search tests also check that a projected two-card kill can override an end-turn preference.
+
+For a paired simulator smoke test, build the bridge with `cargo build --release --locked` and run `.venv/bin/python python/check_coach_search.py --seeds 12`. Each JSON line describes one run. The same seed is played once by greedy F5 and once with search. The simulator supplies its own legal actions and observations, bypassing the Mac UI. These results cannot establish the live game's win rate.
+
+### Local smoke test
+
+With F5 update 1757, the paired test above produced 6 victories with search and 5 with greedy play on seeds F5COACH0 through F5COACH11. Search changed the original top choice 119 times across 4,105 non-forced decisions and evaluated 37,424 projected states. The median of per-run p95 decision times was about 32 ms on the test Mac. This small development sample checks integration and latency. It does not establish a reliable improvement in win rate.
