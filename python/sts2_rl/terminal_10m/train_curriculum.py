@@ -300,7 +300,8 @@ def run(
                 envs = [CurriculumEnv(e, cfg["max_steps"], assigned, records) for e in engines]
                 runs = policy_episodes(envs, encoder, seeds, model, device, bf16=bf16)
                 progress = [records[s] for s in seeds]
-            summary = collection_summary(runs, perf_counter() - start)
+            collected = perf_counter()
+            summary = collection_summary(runs, collected - start)
             rows = summary.pop("episodes")
             if multi_head:
                 for row, p, run_ep in zip(rows, progress, runs, strict=True):
@@ -321,6 +322,7 @@ def run(
                 is_warmup = step <= cfg["critic_warmup_rounds"]
                 weights = milestone_weights(batches, cfg["victory_min_weight"])
                 publish(f"第 {step} 轮{'Critic预热中' if is_warmup else '更新中'}")
+                update_start = perf_counter()
                 metrics = update_multihead(
                     model, optimizer, data, device,
                     head_weights=weights,
@@ -334,6 +336,7 @@ def run(
                     critic_only=is_warmup, aux_coef=aux_coef,
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
+                updated = perf_counter()
                 del data
             else:
                 prefixes = [training_prefix(r, p) for r, p in zip(runs, progress, strict=True)]
@@ -344,9 +347,11 @@ def run(
                 data = TrainingBatch.build(prefixes, ppo=True)
                 del runs, prefixes
                 publish(f"第 {step} 轮更新中")
+                update_start = perf_counter()
                 metrics = update(model, optimizer, data, device, batch_size=cfg["batch_size"],
                                  epochs=cfg["epochs"], ppo=True, entropy_coef=cfg["entropy_coef"],
                                  target_kl=cfg["target_kl"], bf16=bf16)
+                updated = perf_counter()
                 del data
             ceiling = min((p.victory_floor for p in progress if p.victory_floor is not None),
                           default=state["victory_floor"])
@@ -378,8 +383,10 @@ def run(
             else:
                 following = next_target(progress, ceiling)
             path = out / f"tier-{step:03d}.pt"
+            save_start = perf_counter()
             checkpoint.save(path, model, optimizer, device, next_seed=offset + size, updates=step,
                             settings=dict(cfg, next_target=following, victory_floor=ceiling))
+            saved = perf_counter()
             hits = (
                 sum(p.victory_floor is not None for p in progress) if multi_head
                 else sum(p.hit is not None for p in progress)
@@ -392,6 +399,8 @@ def run(
                                 mean_cleared=sum(p.cleared for p in progress) / size,
                                 boss_arrivals=[sum(a in p.arrivals for p in progress) for a in (1, 2, 3)],
                                 boss_passes=[sum(a in p.passes for p in progress) for a in (1, 2, 3)],
+                                prepare_s=update_start - collected, update_s=updated - update_start,
+                                checkpoint_s=saved - save_start,
                                 seconds=perf_counter() - start, **extra, **summary, **metrics, **vram(device)))
             state.update(target=following, victory_floor=ceiling, path=str(path))
             publish(f"第 {step} 轮已保存")
