@@ -200,7 +200,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isF5 = cfg.arm === 'F5';
+const isFiveHead = ['F5', 'F6'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -211,13 +211,13 @@ if (data.fields && rows.length) {
 }
 const el = id => document.getElementById(id);
 const label = t => t === -500 ? '5头全里程碑' : t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关(击败三幕Boss)' : '通过第 ' + t + ' 层';
-const shortLabel = t => t === -500 ? '5头F5' : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
+const shortLabel = t => t === -500 ? '5头' + cfg.arm : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
 const pct = (a, b) => b ? (100 * a / b) : 0;
 const fmtPct = v => v.toFixed(1) + '%';
 const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
 
 function promoteRule(target) {
-  if (isF5) return {pct:null, text:'5头自然里程碑 + GAE'};
+  if (isFiveHead) return {pct:null, text:'5头自然里程碑 + GAE'};
   if (mixed) return {pct:null, text:'混合目标'};
   if (target === -1) return { pct: null, text: '最终目标（三幕通关）' };
   if (target === -101 || target === -102) {
@@ -228,9 +228,9 @@ function promoteRule(target) {
   return { pct: p, text: p + '% 自动升级线' };
 }
 
-if (isF5) {
-  document.title = el('title').textContent = 'F5 组 · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+if (isFiveHead) {
+  document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F6' ? '10.54M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
@@ -342,7 +342,7 @@ if (last && first && curStage) {
   const totWin = rows.reduce((s, r) => s + r.wins, 0);
 
   el('promote-legend').textContent = rule.text;
-  el('stage-desc').innerHTML = isF5
+  el('stage-desc').innerHTML = isFiveHead
     ? '全程曲线每 10 轮采样，保留首轮和最新一轮。圆点按图宽稀疏显示。累计、移动平均与趋势线均按完整逐轮数据计算。'
     : mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
     ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
@@ -411,7 +411,7 @@ function makePlot(containerId, plotRows, opts) {
   const xAt = i => padL + (plotRows.length === 1 ? iw / 2 : i * iw / (plotRows.length - 1));
   // Sample only at draw time so x positions and statistics remain in real rounds.
   const lastIndex = plotRows.length - 1;
-  const thin = isF5 && plotRows.length > 30;
+  const thin = isFiveHead && plotRows.length > 30;
   const showPoint = i => !thin || i === 0 || i === lastIndex ||
     (plotRows[i].round % 10 === 0 && lastIndex - i >= 5);
   // Space markers independently of line vertices, reserving room for both endpoints.

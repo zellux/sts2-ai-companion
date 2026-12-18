@@ -17,6 +17,9 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(json.dumps(chart), original)
         self.assertNotIn("unused", page)
         packed = dashboard_data(chart)
+        f6 = dashboard_data(dict(chart, config=dict(arm="F6")))
+        self.assertEqual(f6["training"], packed["training"])
+        self.assertEqual(f6["config"]["arm"], "F6")
         self.assertEqual(packed["heads"]["head_weights"], [22])
         decoded = [dict(zip(packed["fields"], r)) for r in packed["training"]]
         self.assertEqual([r["wins"] for r in decoded], list(range(1, 23)))
