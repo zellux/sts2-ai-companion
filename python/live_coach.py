@@ -130,12 +130,16 @@ def main():
     sock.setblocking(False)
     policy = Policy()
     root = tk.Tk()
+    icon = tk.PhotoImage(file=str(ROOT / "desktop/coach.png"))
+    root.iconphoto(True, icon)
+    badge = icon.subsample(18)
     ui = load_ui()
     root.geometry("262x420-7+94")
     root.minsize(255, 400)
     root.configure(bg="#131e26")
     toolbar = tk.Frame(root, bg="#131e26")
     toolbar.pack(fill="x", padx=8, pady=(6, 0))
+    tk.Label(toolbar, image=badge, bg="#131e26").pack(side="left")
     pinned = tk.BooleanVar(value=False)
     pin = tk.Checkbutton(toolbar, variable=pinned, bg="#131e26", fg="#80efd0",
                          font=("PingFang SC", 12),
