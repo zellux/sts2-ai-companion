@@ -12,8 +12,11 @@ from coach_decision import DecisionLayer
 from sts2_rl.terminal_10m.env import legal_actions
 
 
-def play(env, layer, seed, search):
-    state = env.run_reset(seed)
+def play(env, layer, seed, search, ascension=0):
+    state = env.run_reset(seed, ascension=ascension)
+    if state["ascension"] != ascension:
+        raise RuntimeError("Bridge returned the wrong ascension")
+    start_hp = state["hp"]
     changed = Counter()
     times = []
     projected = comparisons = 0
@@ -42,8 +45,13 @@ def play(env, layer, seed, search):
             times.append((perf_counter() - start) * 1000)
         state = env.run_step(index)
     else:
-        raise RuntimeError(f"Step limit reached for {seed}")
-    return dict(seed=seed, search=search, result=state["phase"], floor=state["total_floor"],
+        step = 2500
+        if state["phase"] not in ("victory", "game_over"):
+            return dict(seed=seed, search=search, ascension=ascension, start_hp=start_hp,
+                        act_index=state["act_index"], result="step_limit", floor=state["total_floor"],
+                        steps=step, last_phase=state["phase"], last_action=actions[index]["type"])
+    return dict(seed=seed, search=search, ascension=ascension, start_hp=start_hp,
+                act_index=state["act_index"], result=state["phase"], floor=state["total_floor"],
                 steps=step, decisions=len(times), changed=changed, projected=projected,
                 comparisons=comparisons, p95_ms=round(sorted(times)[int(.95 * len(times))], 1))
 
@@ -60,6 +68,8 @@ def main():
         for i in range(args.seeds):
             for search in (False, True):
                 row = play(env, layer, f"F5COACH{i}", search)
+                if row["result"] == "step_limit":
+                    raise RuntimeError(f"Step limit reached for {row['seed']}")
                 print(json.dumps(row), flush=True)
 
 
