@@ -11,6 +11,8 @@ import json
 import math
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 from statistics import median_low
 from time import perf_counter
 
@@ -185,7 +187,10 @@ def run(
     aux_coef: float = 0.0,
     device_name: str = "cuda",
     f6: bool = False,
+    probe_every: int = 0,
 ):
+    if probe_every < 0 or (probe_every and not f6):
+        raise ValueError("probe-every requires F6 and a nonnegative interval")
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
     if f6:
@@ -257,6 +262,19 @@ def run(
         checkpoint.save(out / "initial.pt", model, optimizer, device, next_seed=first, updates=0,
                         settings=dict(cfg, next_target=initial_target, victory_floor=None))
     batches = state["batches"]
+
+    def probe(step):
+        if not probe_every or (step > 1 and step % probe_every):
+            return
+        dest = out / "probes" / f"round-{step:04d}.json"
+        # A separate process isolates the diagnostic model, hooks and RNG from PPO.
+        subprocess.run([
+            sys.executable, "-m", "sts2_rl.terminal_10m.f6_probe", state["path"],
+            "--out", str(dest), "--device", str(device),
+        ], check=True)
+
+    if not batches:
+        probe(0)
 
     def publish(status):
         now = datetime.now().isoformat(timespec="seconds")
@@ -411,6 +429,7 @@ def run(
             if keep_every > 0 and step > 1 and (step - 1) % keep_every != 0:
                 (out / f"tier-{step - 1:03d}.pt").unlink(missing_ok=True)
             print(json.dumps(batches[-1]), flush=True)
+            probe(step)
     publish("完成")
 
 
@@ -457,6 +476,8 @@ def main():
                         help="use CUDA bfloat16 autocast, TF32 matmuls, and fused AdamW")
     parser.add_argument("--keep-every", type=int, default=0,
                         help="retain tier-NNN.pt every N rounds plus latest (0 keeps all)")
+    parser.add_argument("--probe-every", type=int, default=0,
+                        help="F6 offline linear probes at R0, R1 and every N updates (0 disables)")
     args = parser.parse_args()
     if args.rounds < 1:
         parser.error("rounds must be positive")
@@ -474,7 +495,7 @@ def main():
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
             keep_every=args.keep_every, p0=args.p0, history=args.history,
-            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6)
+            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every)
 
 
 if __name__ == "__main__":
