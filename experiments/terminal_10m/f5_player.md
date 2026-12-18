@@ -1,5 +1,110 @@
 # F5 and human Ironclad advice
 
+## R1107 sampled preferences
+
+Ironclad A0 Overgrowth, no search, 228 wins in 1,024 independent evaluation games. These are fresh trajectories from a frozen checkpoint. The historical round summaries lack offers. Use Torch seed 1107, BF16 sampling, five workers with 22 engines each, eight batches of 128 seeds named PICKS1107X0 through PICKS1107X1023. All games terminated. The R700 greedy study below uses a different protocol.
+
+See [all counts](f5_r1107_choices.csv). Card counts use resolved reward groups including skips and groups abandoned on proceed, deduplicating IDs per group. Ignore intervening potion and reward actions. There were 14,254 picks from 18,324 groups. Upgrade counts use explicit upgrade selections among legal card types, deduplicating copies. The 4,250 choices include events. End counts use all final card copies, including upgrades obtained by other means. Neow and later Ancient rates use offered options. Shop opportunities count each affordable relic once per run and floor. Held counts use final inventories across all outcomes. Ranked lists require 30 opportunities and omit Burning Blood.
+
+The external samples have different difficulty, version and population mixes. SlayTheSpire.net reports Ironclad picks when offered. Its upgrade denominator is unclear, so the final upgraded share is only a descriptive comparison. MetaBot pools characters for Neow. Neither comparison estimates a causal win benefit. The model strongly favors immediate Strength and Strike cards while almost never drafting several scaling and exhaust options. Test these divergences with paired continuations before changing training.
+
+
+### Card
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Fight Me | 476/487 | 97.7% | [21.9%](https://slaythespire.net/cards/fight-me-ironclad/) |
+| Offering | 290/308 | 94.2% | [48.8%](https://slaythespire.net/cards/offering-ironclad/) |
+| Conflagration | 282/311 | 90.7% | [35.6%](https://slaythespire.net/cards/conflagration-ironclad/) |
+| Perfected Strike | 1220/1379 | 88.5% | [27.4%](https://slaythespire.net/cards/perfected-strike-ironclad/) |
+| Unrelenting | 418/507 | 82.4% | [24.2%](https://slaythespire.net/cards/unrelenting-ironclad/) |
+| Uppercut | 426/530 | 80.4% | [26.9%](https://slaythespire.net/cards/uppercut-ironclad/) |
+| Inflame | 425/545 | 78.0% | [29.9%](https://slaythespire.net/cards/inflame-ironclad/) |
+| Stomp | 375/502 | 74.7% | [25.1%](https://slaythespire.net/cards/stomp-ironclad/) |
+| Primal Force | 232/313 | 74.1% | [18.9%](https://slaythespire.net/cards/primal-force-ironclad/) |
+| Dominate | 222/303 | 73.3% | [43.0%](https://slaythespire.net/cards/dominate-ironclad/) |
+| Demon Form | 0/337 | 0.0% | [46.8%](https://slaythespire.net/cards/demon-form-ironclad/) |
+| Burning Pact | 0/477 | 0.0% | [20.3%](https://slaythespire.net/cards/burning-pact-ironclad/) |
+| Shrug It Off | 57/1362 | 4.2% | [29.4%](https://slaythespire.net/cards/shrug-it-off-ironclad/) |
+
+### Up
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Relax | 32/40 | 80.0% | — |
+| Break | 73/99 | 73.7% | — |
+| Inflame | 311/505 | 61.6% | — |
+| Primal Force | 139/231 | 60.2% | — |
+| Dominate | 108/189 | 57.1% | — |
+| Thunderclap | 259/454 | 57.0% | — |
+| Stampede | 169/307 | 55.0% | — |
+| Fight Me | 318/588 | 54.1% | — |
+| Unrelenting | 220/519 | 42.4% | — |
+
+### End
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Inflame | 452/669 | 67.6% | [39.9%](https://slaythespire.net/cards/inflame-ironclad/) |
+| Thunderclap | 443/563 | 78.7% | [27.4%](https://slaythespire.net/cards/thunderclap-ironclad/) |
+| Fight Me | 423/684 | 61.8% | [53.0%](https://slaythespire.net/cards/fight-me-ironclad/) |
+| Stampede | 271/427 | 63.5% | [63.2%](https://slaythespire.net/cards/stampede-ironclad/) |
+| Perfected Strike | 728/1654 | 44.0% | [48.3%](https://slaythespire.net/cards/perfected-strike-ironclad/) |
+| Offering | 84/325 | 25.8% | [41.3%](https://slaythespire.net/cards/offering-ironclad/) |
+
+### Neow
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Stone Humidifier | 66/66 | 100.0% | [26.8%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+| Large Capsule | 104/111 | 93.7% | [43.9%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+| Cursed Pearl | 94/105 | 89.5% | [43.9%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+| Nutritious Oyster | 61/70 | 87.1% | [20.5%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+| Hefty Tablet | 0/117 | 0.0% | [63.2%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+| Dowsing Rod | 0/80 | 0.0% | [51.0%](https://metabot.gg/en/slay-the-spire-2/ancient/neow) |
+
+### Ancient
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Archaic Tooth | 142/142 | 100.0% | — |
+| Nutritious Soup | 104/104 | 100.0% | — |
+| Looming Fruit | 74/74 | 100.0% | — |
+| Crossbow | 70/70 | 100.0% | — |
+| Snecko Eye | 38/38 | 100.0% | — |
+| Paels Flesh | 96/101 | 95.0% | — |
+| Whispering Earring | 64/72 | 88.9% | — |
+
+### Shop
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Brimstone | 84/84 | 100.0% | — |
+| Bag Of Marbles | 73/75 | 97.3% | — |
+| Ornamental Fan | 36/38 | 94.7% | — |
+| Strike Dummy | 98/106 | 92.5% | — |
+| Self Forming Clay | 29/32 | 90.6% | — |
+| Pen Nib | 37/41 | 90.2% | — |
+| Gorget | 90/101 | 89.1% | — |
+| Anchor | 75/85 | 88.2% | — |
+| Vajra | 85/100 | 85.0% | — |
+| Happy Flower | 78/93 | 83.9% | — |
+
+### Held
+
+| Item | F5 | Rate | Players |
+|---|---:|---:|---:|
+| Gorget | 226/1024 | 22.1% | — |
+| Strike Dummy | 222/1024 | 21.7% | — |
+| Happy Flower | 218/1024 | 21.3% | — |
+| Vajra | 216/1024 | 21.1% | — |
+| Anchor | 213/1024 | 20.8% | — |
+| Bag Of Preparation | 210/1024 | 20.5% | — |
+| Bronze Scales | 205/1024 | 20.0% | — |
+| Lantern | 192/1024 | 18.8% | — |
+
+## R700 greedy audit
+
 This is an audit of round 700 on Ironclad A0, Overgrowth, simulator version sts2-0.111.0. We used player guides to propose tests. Some guides target A10 and older patches. The tests measure how this policy behaves and what happens after one changed decision. They do not rank players or establish universal strategies.
 
 ## Buying removal and choosing a target
