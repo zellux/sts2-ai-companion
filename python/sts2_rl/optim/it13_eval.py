@@ -54,20 +54,33 @@ def play(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--original", type=Path, default=ROOT / "experiments/it12_macro/r1/pkg")
-    ap.add_argument("--fixed", type=Path, required=True)
+    group = ap.add_mutually_exclusive_group(required=True)
+    group.add_argument("--fixed", type=Path)
+    group.add_argument("--soft", nargs=3, type=Path, metavar=("C", "D", "E"))
     ap.add_argument("--explore", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--n", type=int, default=6000)
     ap.add_argument("--workers", type=int, default=14)
     args = ap.parse_args()
-    packages = [args.original, args.fixed, args.explore]
+    if args.soft:
+        names = ["original", "explore", "soft_c", "soft_d", "soft_e"]
+        packages = [args.original, args.explore, *args.soft]
+        pairs = [(arm, baseline) for arm in names[2:] for baseline in names[:2]]
+    else:
+        names = ["original", "fixed", "explore"]
+        packages = [args.original, args.fixed, args.explore]
+        pairs = [("fixed", "original"), ("explore", "fixed"), ("explore", "original")]
     seeds = [f"S12DEV{i}" for i in range(args.n)]
     with ProcessPoolExecutor(args.workers) as pool:
-        jobs = [(packages, seeds[k::args.workers]) for k in range(min(args.n, args.workers))]
-        rows = dict(r for batch in pool.map(play, jobs) for r in batch)
+        jobs = [(packages, seeds[k:k + 50]) for k in range(0, len(seeds), 50)]
+        rows = {}
+        for batch in pool.map(play, jobs):
+            rows.update(batch)
+            if len(rows) % 500 == 0 or len(rows) == len(seeds):
+                print(f"{len(rows)}/{len(seeds)} paired seeds", flush=True)
     report = dict(n=args.n, prefix="S12DEV", arms={}, differences={})
     wins = {}
-    for i, name in enumerate(("original", "fixed", "explore")):
+    for i, name in enumerate(names):
         wins[name] = np.array([rows[s][i][0] for s in seeds])
         counts = Counter()
         for seed in seeds:
@@ -76,7 +89,7 @@ def main():
         report["arms"][name] = dict(sha256=manifest["onnx_sha256"], victories=int(wins[name].sum()),
                                     rate=float(wins[name].mean()), timeouts=counts.pop("timeouts", 0),
                                     act1_removals=dict(counts))
-    for a, b in [("fixed", "original"), ("explore", "fixed"), ("explore", "original")]:
+    for a, b in pairs:
         delta = wins[a] - wins[b]
         report["differences"][f"{a}_minus_{b}"] = dict(
             **_paired_ci(delta), gained=int((delta > 0).sum()), lost=int((delta < 0).sum()))
