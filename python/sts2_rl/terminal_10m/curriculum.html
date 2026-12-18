@@ -97,7 +97,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 <article>
   <div class="toolbar">
     <h2 style="margin:0">
-      <span>2. 固定里程碑 · Boss 到达 / 击败与通关率（自适应纵轴看斜率）</span>
+      <span>2. Boss 战胜率与各幕进度</span>
       <span id="boss-badges"></span>
     </h2>
     <div>
@@ -106,7 +106,11 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     </div>
   </div>
   <div class="muted" style="font-size:13px;margin-bottom:6px">
-    6 个固定里程碑拆成独立小图并自动放大纵轴区间，叠加<b>5 轮移动平均（实线）</b>与<b>线性趋势线（虚线）</b>，直接看出每个节点是在上升、横盘还是回落（均为更新前训练局）。
+    <b>Boss 战条件胜率</b> = 击败该幕 Boss 的局数 ÷ 进入该幕 Boss 战的局数。粗线按最近 10 轮合计，浅色点为单轮胜率。没有进入战斗时不计胜率。
+  </div>
+  <div class="grid3" id="boss-conditional"></div>
+  <div class="muted" style="font-size:13px;margin:16px 0 6px">
+    <b>全局到达率与通过率</b> 以所有开局为分母。实线为 5 轮移动平均，虚线为线性趋势。
   </div>
   <div class="grid3" id="boss-grid"></div>
 </article>
@@ -527,11 +531,66 @@ function linearTrend(vals) {
   return { slope, line: vals.map((_, i) => intercept + slope * i) };
 }
 
-// 2. Fixed milestones: 6 auto-zoomed small multiples with 5-round MA + linear trendline
+// Pool counts over the window, weighting each fight equally.
+function bossFightSeries(act) {
+  let wins = 0, fights = 0;
+  const single = [];
+  const rolling = rows.map((row, i) => {
+    const entered = row.boss_arrivals[act], passed = row.boss_passes[act];
+    single.push(entered ? pct(passed, entered) : null);
+    wins += passed;
+    fights += entered;
+    if (i >= 10) {
+      wins -= rows[i - 10].boss_passes[act];
+      fights -= rows[i - 10].boss_arrivals[act];
+    }
+    return fights ? pct(wins, fights) : null;
+  });
+  return { single, rolling, wins, fights };
+}
+
+function renderBossFights() {
+  const acts = ['第一幕', '第二幕', '第三幕'];
+  const colors = ['#12786a', '#73428f', '#146c43'];
+  const grid = el('boss-conditional');
+  grid.replaceChildren();
+  acts.forEach((name, act) => {
+    const { single, rolling, wins, fights } = bossFightSeries(act);
+    const id = 'boss-fight-' + (act + 1);
+    const rate = fights ? rolling.at(-1).toFixed(2) + '%' : '—';
+    const latest = single.at(-1) === null ? '—' : single.at(-1).toFixed(2) + '%';
+    grid.insertAdjacentHTML('beforeend',
+      '<div class="mini"><div class="mini-head"><span class="mini-title">' + name +
+      ' Boss 战胜率</span><span class="pill">近 ' + Math.min(10, rows.length) + ' 轮 ' + rate +
+      '</span></div><div class="mini-meta">击败 ' + wins + ' / 进入 ' + fights +
+      ' · R' + last.round + ' 单轮 ' + latest + '</div><div id="' + id + '"></div></div>');
+    const valid = single.concat(rolling).filter(v => v !== null);
+    if (!valid.length) {
+      el(id).textContent = '尚未进入该幕 Boss 战';
+      return;
+    }
+    const lo = Math.min(...valid), hi = Math.max(...valid);
+    const pad = Math.max(1, (hi - lo) * 0.12);
+    const minY = bossAutoScale ? Math.max(0, lo - pad) : 0;
+    const maxY = bossAutoScale ? Math.min(100, hi + pad) : 100;
+    makePlot(id, rows, {
+      width: 360, height: 155, minY, maxY, maxXTicks: 5, unit: '%',
+      yFmt: v => v.toFixed(maxY - minY < 10 ? 1 : 0) + '%',
+      series: [
+        { name: '单轮胜率', values: single, color: colors[act], width: 1, opacity: 0.3, r: 2,
+          tip: (r, v) => 'R' + r.round + ' · ' + name + ' Boss ' + r.boss_passes[act] +
+            '/' + r.boss_arrivals[act] + ' (' + v.toFixed(2) + '%)' },
+        { name: '近 10 轮胜率', values: rolling, color: colors[act], width: 2.6, r: 2.5 }
+      ]
+    });
+  });
+}
+
 let bossAutoScale = true;
 function renderBossGrid() {
   const grid = el('boss-grid');
   if (!rows.length) { grid.innerHTML = '<div class="muted" style="padding:12px 0">暂无数据</div>'; return; }
+  renderBossFights();
   const defs = [
     { id: 'ms-a1a', title: '一幕 Boss 到达率', color: '#12786a', get: r => pct(r.boss_arrivals[0], r.size), cnt: r => r.boss_arrivals[0] },
     { id: 'ms-a1p', title: '一幕 Boss 击败率', color: '#b8551f', get: r => pct(r.boss_passes[0], r.size), cnt: r => r.boss_passes[0] },
