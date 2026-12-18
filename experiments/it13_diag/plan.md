@@ -63,3 +63,21 @@ done
 "$py" -m sts2_rl.optim.it13_removal
 "$py" -m sts2_rl.optim.it13_eval --explore "$models/explore/pkg" --soft "$models/soft_c/pkg" "$models/soft_d/pkg" "$models/soft_e/pkg" --out "$models/soft6000.json"
 ```
+
+## Hard-label KL ablation
+
+Use the same hard labels and initialization as B. Set the KL coefficient to 0.3 for F, 0.1 for G and 0 for H. This tests the effect of the training penalty. Every arm still inherits the old weights, search candidate selection and the threshold for replacing a prior choice. Even H retains these sources of bias.
+
+Use paired win rate against B as the primary outcome. Repeat the It-12 control and check both baselines against the previous evaluation. Count timeouts as losses. The paired bootstrap intervals are nominal 95% intervals on the reused development seeds with one training seed. For each screen type, compare raw ONNX first choices against the hard labels and B on the same 17,603 validation decisions. Agreement measures imitation, which can diverge from win rate. The removal diagnostic uses the same two searched actions as in the soft-target experiment.
+
+```sh
+export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+py=.venv/bin/python
+models=experiments/it13_macro
+for spec in f:0.3 g:0.1 h:0; do
+  "$py" -m sts2_rl.optim.it12_distill --data experiments/it13_data/explore --out "$models/kl_${spec%:*}" --init experiments/it11_macro/distill_v5_r5/last.pt --beta "${spec#*:}"
+done
+"$py" -m sts2_rl.optim.it13_removal --kl
+"$py" -m sts2_rl.optim.it13_kl
+"$py" -m sts2_rl.optim.it13_eval --explore "$models/explore/pkg" --kl "$models/kl_f/pkg" "$models/kl_g/pkg" "$models/kl_h/pkg" --out "$models/kl6000.json"
+```

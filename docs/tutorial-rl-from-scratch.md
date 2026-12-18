@@ -1520,3 +1520,13 @@ On 612 Act 1 training screens, C’s target favored removing Defend over Strike 
 Across the same 6,000 development seeds, C won 991 games (16.52%), D won 990 (16.50%) and E won 977 (16.28%). The 2, 1 and 3 timeouts respectively counted as losses. All three trailed B by 4.88–5.12 percentage points and never removed Defend when both unupgraded cards were available in Act 1. Each matched PyTorch on 80/80 ONNX snapshots. Keep It-12.
 
 [Paired evaluation](../experiments/it13_macro/soft6000.json) · [Removal diagnostics](../experiments/it13_macro/removal_pairs.json)
+
+## Hard-label KL ablation
+
+F, G and H reused B’s hard labels, It-11 initialization and four epochs. Reducing the KL coefficient from 1 to 0.3, 0.1 and 0 raised agreement on 2,003 search overrides from 14.9% to 20.0%, 22.3% and 23.5%. Rewards accounted for 1,478 of H’s 1,999 changed decisions. Agreement fell in shops, events and map choices.
+
+With hard labels, the number of training screens favoring Defend in the per-screen objective rose from 58 to just 59 out of 612 when KL was removed. Only seven of 76 validation labels chose Defend despite 65 higher Q estimates. H raised its mean two-action probability from 9.5% to 17.0% and still ranked Strike higher on every validation pair.
+
+On the same 6,000 S12DEV seeds, F won 1,224 games (20.40%), G won 1,136 (18.93%) and H won 1,139 (18.98%). Differences from B in percentage points with paired 95% intervals were −1.00 [−2.05, +0.10], −2.47 [−3.57, −1.33] and −2.42 [−3.55, −1.25]. No timeouts occurred. None removed Defend when both unupgraded cards were available in Act 1. Each export matched PyTorch on 80/80 snapshots. Retain It-12.
+
+[Paired evaluation](../experiments/it13_macro/kl6000.json) · [Screen breakdown](../experiments/it13_macro/kl_validation.json) · [Removal diagnostics](../experiments/it13_macro/kl_removal_pairs.json)

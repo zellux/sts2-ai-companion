@@ -6399,6 +6399,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>第一幕 612 个训练局面中，考虑相同副本后，C 的软标签有 543 次更偏向删防御。把 KL 约束计入每个局面的最优解后，只剩 69 次。在 76 个验证局面中，只比较删防御和删打击，删防御的平均概率从 B 的 9.5% 上升到 C 的 21.8%，两组均未将删防御排在前面。</p>
 <p>在相同的 6,000 个开发集种子上，C 通关 991 局（16.52%），D 通关 990 局（16.50%），E 通关 977 局（16.28%）。各组分别有 2、1、3 局超时，均计负。三组胜率比 B 低 4.88–5.12 个百分点，第一幕两张未升级牌都可删时均未删过防御。各组 ONNX 与 PyTorch 首选动作均一致（80/80）。保留 It-12。</p>
 <p><a href="../experiments/it13_macro/soft6000.json">评估结果</a> · <a href="../experiments/it13_macro/removal_pairs.json">删牌诊断</a></p>
+<h3>硬标签下的 KL 对照</h3>
+<p>F、G、H 沿用 B 的硬标签、It-11 初始权重和 4 轮训练。KL 系数从 1 降至 0.3、0.1 和 0 后，模型在 2,003 个搜索改判的验证局面中，跟随改判的比例从 14.9% 升至 20.0%、22.3% 和 23.5%。H 相对 B 改变了 1,999 次选择，其中 1,478 次发生在奖励界面。商店、事件和地图的一致率均下降。</p>
+<p>使用硬标签时，去掉 KL 后，612 个训练局面中目标偏向删防御的数量仅从 58 增至 59。76 个验证局面里有 65 个删防御的估值更高，但只有 7 个硬标签选择删防御。H 将删防御的平均二选一概率从 9.5% 提高至 17.0%，依然每次都把删打击排在前面。</p>
+<p>在相同的 6,000 个 S12DEV 种子上，F 通关 1,224 局（20.40%），G 通关 1,136 局（18.93%），H 通关 1,139 局（18.98%）。相对 B 的胜率差及配对 95% 置信区间依次为 −1.00 [−2.05, +0.10]、−2.47 [−3.57, −1.33]、−2.42 [−3.55, −1.25] 个百分点。无超时。第一幕两张未升级牌都可删时，三组均未删防御。各组 ONNX 与 PyTorch 首选动作均一致（80/80）。保留 It-12。</p>
+<p><a href="../experiments/it13_macro/kl6000.json">配对结果</a> · <a href="../experiments/it13_macro/kl_validation.json">分界面统计</a> · <a href="../experiments/it13_macro/kl_removal_pairs.json">删牌诊断</a></p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6958,6 +6963,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>On 612 Act 1 training screens, C’s target favored removing Defend over Strike 543 times after accounting for identical copies. Including KL in the per-screen optimum reduced that count to 69. On 76 validation screens the mean two-action probability for Defend rose from 9.5% in B to 21.8% in C. Neither ranked it higher on any of those screens.</p>
 <p>Across the same 6,000 development seeds, C won 991 games (16.52%), D won 990 (16.50%) and E won 977 (16.28%). The 2, 1 and 3 timeouts respectively counted as losses. All three trailed B by 4.88–5.12 percentage points and never removed Defend when both unupgraded cards were available in Act 1. Each matched PyTorch on 80/80 ONNX snapshots. Keep It-12.</p>
 <p><a href="../experiments/it13_macro/soft6000.json">Evaluation</a> · <a href="../experiments/it13_macro/removal_pairs.json">Removal diagnostics</a></p>
+<h3>Hard-label KL ablation</h3>
+<p>F, G and H reused B’s hard labels, It-11 initialization and four epochs. Reducing the KL coefficient from 1 to 0.3, 0.1 and 0 raised agreement on 2,003 search overrides from 14.9% to 20.0%, 22.3% and 23.5%. Rewards accounted for 1,478 of H’s 1,999 changed decisions. Agreement fell in shops, events and map choices.</p>
+<p>With hard labels, the number of training screens favoring Defend in the per-screen objective rose from 58 to just 59 out of 612 when KL was removed. Only seven of 76 validation labels chose Defend despite 65 higher Q estimates. H raised its mean two-action probability from 9.5% to 17.0% and still ranked Strike higher on every validation pair.</p>
+<p>On the same 6,000 S12DEV seeds, F won 1,224 games (20.40%), G won 1,136 (18.93%) and H won 1,139 (18.98%). Differences from B in percentage points with paired 95% intervals were −1.00 [−2.05, +0.10], −2.47 [−3.57, −1.33] and −2.42 [−3.55, −1.25]. No timeouts occurred. None removed Defend when both unupgraded cards were available in Act 1. Each export matched PyTorch on 80/80 snapshots. Retain It-12.</p>
+<p><a href="../experiments/it13_macro/kl6000.json">Paired evaluation</a> · <a href="../experiments/it13_macro/kl_validation.json">Screen breakdown</a> · <a href="../experiments/it13_macro/kl_removal_pairs.json">Removal diagnostics</a></p>
       </div>
       </section>
 
