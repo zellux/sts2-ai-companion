@@ -23,6 +23,21 @@ class RunChoices(unittest.TestCase):
         state["actions"].pop()
         self.assertEqual(policy.prepare(state)[1], [0])
 
+    def test_skipped_card_reward_is_not_reopened(self):
+        adapter = LiveAdapter()
+        rewards = screen(("skip", "exit"), ("reward", "CardReward"), ("reward", "CardReward"))
+        rewards["actions"][1]["id"] = "a"
+        rewards["actions"][2]["id"] = "b"
+        cards = screen(("skip", "skip"), name="NCardRewardSelectionScreen")
+        adapter.on_sent(rewards, 1)
+        self.assertEqual(adapter.prepare(rewards)[1], [1, 2])
+        adapter.on_sent(cards, 0)
+        self.assertEqual(adapter.prepare(rewards)[1], [2])
+        rewards["actions"].pop()
+        self.assertEqual(adapter.prepare(rewards)[1], [0])
+        rewards["floor"] += 1
+        self.assertEqual(adapter.prepare(rewards)[1], [1])
+
     def test_launch_is_restricted_to_singleplayer(self):
         for step in ("solo", "standard", "ironclad", "a0", "embark", "resume"):
             state = screen((step, step), name="StartRun")

@@ -243,6 +243,7 @@ class AutoCombat:
         if state["actions"][index]["type"] == "end":
             self.ended_round = (state.get("battle"), state["round"])
         print("sent", index, state["actions"][index], flush=True)
+        return True
 
 
 def main():
@@ -356,7 +357,8 @@ def main():
                 args.auto_current = args.auto_run = False
             render()
         try:
-            auto.step(sock, current, choice, stamp)
+            if auto.step(sock, current, choice, stamp):
+                policy.adapter.on_sent(current, choice)
         except OSError as exc:
             auto.stop()
             print(exc, flush=True)

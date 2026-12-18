@@ -84,6 +84,22 @@ def macro_action(a, index, screen, phase):
 class LiveAdapter:
     def __init__(self):
         self.shop = None
+        self.open_reward = None
+        self.skipped = set()
+
+    def on_sent(self, state, index):
+        """Remember only a card reward the automation actually opened and skipped."""
+        if state.get("screen") not in ("NRewardsScreen", "NCardRewardSelectionScreen"):
+            return
+        a = state["actions"][index]
+        room = (state["session"], state["act"], state["floor"])
+        if state["screen"] == "NRewardsScreen":
+            self.open_reward = ((room, a["id"]) if a["type"] == "reward"
+                                and a["kind"] == "CardReward" and a.get("id") else None)
+        elif self.open_reward:
+            if a["type"] == "skip" and self.open_reward[0] == room:
+                self.skipped.add(self.open_reward)
+            self.open_reward = None
 
     def prepare(self, state):
         actions = state["actions"]
@@ -112,7 +128,13 @@ class LiveAdapter:
             indices.append(types.index("confirm"))
         elif "reward" in types:
             # The game's global skip abandons the entire reward screen.
-            indices = [i for i in indices if types[i] == "reward"]
+            indices = [i for i in indices if types[i] == "reward"
+                       and (room, actions[i].get("id")) not in self.skipped]
+            if not indices:
+                for exit_type in ("proceed", "skip"):
+                    if exit_type in types:
+                        return None, [types.index(exit_type)]
+                raise ValueError("Waiting for reward exit")
         if len(indices) == 1:
             return None, indices
         if screen == "NPlayerHand" and state.get("combat_view"):
