@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Events;
-using MegaCrit.Sts2.Core.Nodes.Ftue;
 using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.RestSite;
@@ -144,15 +143,8 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         var overlay = NOverlayStack.Instance?.Peek() as Node;
         var map = NMapScreen.Instance;
         Node? root;
-        // Never confirm account, settings, disconnect or abandon-run dialogs.
-        if (modal is NFtue tutorial && modal is not NAcceptTutorialsFtue)
-        {
-            root = tutorial;
-            foreach (var button in VisibleChildren<NFtueConfirmButton>(root))
-                Button(button, "confirm");
-            if (choices.Count == 0) return new {status="manual", screen=root.GetType().Name};
-        }
-        else if (modal != null)
+        // One-time tutorials, account prompts and menu confirmations stay manual.
+        if (modal != null)
             return new {status="manual", screen=modal.GetType().Name};
         else if (NCapstoneContainer.Instance?.InUse == true ||
                  NGame.Instance?.InspectCardScreen?.Visible == true ||
