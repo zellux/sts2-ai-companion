@@ -59,11 +59,19 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             Add(b, type, kind ?? b.GetType().Name, label ?? kind ?? type, b.ForceClick, features: features);
     }
 
+    private static bool GridDisabled(NCardHolder holder)
+    {
+        for (Node? n = holder.GetParent(); n != null; n = n.GetParent())
+            if (n is NCardGrid grid)
+                return grid.FocusBehaviorRecursive == Control.FocusBehaviorRecursiveEnum.Disabled;
+        return false;
+    }
+
     private void Cards(Node root)
     {
         foreach (var h in VisibleChildren<NCardHolder>(root))
         {
-            if (h.CardModel is not {} card || h.Hitbox?.IsEnabled != true ||
+            if (GridDisabled(h) || h.CardModel is not {} card || h.Hitbox?.IsEnabled != true ||
                 h.GetType().Name.StartsWith("NPreview") || !h.HasConnections(NCardHolder.SignalName.Pressed))
                 continue;
             // A highlighted grid card toggles off on the next press. Its holder
@@ -190,7 +198,23 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 name is "NChooseARelicSelection" or "NTreasureRoomRelicCollection";
             // These previews cover an enabled, still-visible grid. Only the
             // foreground button is actionable until the selection is committed.
-            if (name is "NDeckCardSelectScreen" or "NDeckTransformSelectScreen" &&
+            if (name == "NDeckUpgradeSelectScreen")
+            {
+                // OnCardClicked disables the grid but its holders still accept
+                // signals. A single smith and a multi-upgrade use separate previews.
+                var single = root.GetNodeOrNull<Control>("%UpgradeSinglePreviewContainer");
+                var multi = root.GetNodeOrNull<Control>("%UpgradeMultiPreviewContainer");
+                if (single == null || multi == null || (single.Visible && multi.Visible))
+                    return new {status="manual", screen=name};
+                if (single.Visible || multi.Visible)
+                {
+                    var active = single.Visible ? single : multi;
+                    if (active.GetNodeOrNull<NConfirmButton>("Confirm") is {} confirm)
+                        Button(confirm, "confirm");
+                }
+                else Cards(root);
+            }
+            else if (name is "NDeckCardSelectScreen" or "NDeckTransformSelectScreen" &&
                 root.GetNodeOrNull<Control>("%PreviewContainer") is {} preview && Visible(preview))
             {
                 foreach (var button in VisibleChildren<NConfirmButton>(preview))
