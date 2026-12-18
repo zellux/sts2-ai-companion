@@ -76,8 +76,18 @@ class RunChoices(unittest.TestCase):
                 state["actions"].pop()
                 self.assertEqual(LiveAdapter().prepare(state), (None, [0]))
 
+    def test_upgrade_preview_never_offers_the_grid_to_f5(self):
+        for position in (0, 6, 12):
+            choices = [("choose", "StrikeIronclad")] * 12
+            choices.insert(position, ("confirm", "ok"))
+            state = screen(*choices, name="NDeckUpgradeSelectScreen")
+            self.assertEqual(DecisionLayer(object()).decide(state).ranking, [(position, 1.)])
+        with self.assertRaises(ValueError):
+            LiveAdapter().prepare(screen(("confirm", "a"), ("confirm", "b"),
+                                         name="NDeckUpgradeSelectScreen"))
+
     def test_required_picks_do_not_offer_confirmation(self):
-        state = screen(("choose", "Bash"), ("choose", "StrikeIronclad"), name="NUpgrade")
+        state = screen(("choose", "Bash"), ("choose", "StrikeIronclad"), name="NDeckUpgradeSelectScreen")
         adapted, indices = LiveAdapter().prepare(state)
         self.assertEqual(indices, [0, 1])
         self.assertEqual([a["type"] for a in adapted["actions"]], ["select_card"] * 2)

@@ -119,6 +119,12 @@ class LiveAdapter:
             self.shop = room
         if "shop" in types:
             return None, [types.index("proceed" if self.shop == room else "shop")]
+        # Older bridges may include the grid behind an upgrade preview.
+        # Upgrade previews are final even when the hidden cards still look selectable.
+        if screen == "NDeckUpgradeSelectScreen" and "confirm" in types:
+            if types.count("confirm") != 1:
+                raise ValueError("Ambiguous upgrade preview")
+            return None, [types.index("confirm")]
         if "confirm" in types and "choose" not in types:
             return None, [types.index("confirm")]
         indices = list(range(len(actions)))
