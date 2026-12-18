@@ -8,6 +8,8 @@ using MegaCrit.Sts2.Core.Entities.Merchant;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Events;
+using MegaCrit.Sts2.Core.Nodes.Ftue;
+using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.RestSite;
 using MegaCrit.Sts2.Core.Nodes.Rewards;
@@ -142,9 +144,22 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         var overlay = NOverlayStack.Instance?.Peek() as Node;
         var map = NMapScreen.Instance;
         Node? root;
-        if (modal != null)
+        // Never confirm account, settings, disconnect or abandon-run dialogs.
+        if (modal is NFtue tutorial && modal is not NAcceptTutorialsFtue)
+        {
+            root = tutorial;
+            foreach (var button in VisibleChildren<NFtueConfirmButton>(root))
+                Button(button, "confirm");
+            if (choices.Count == 0) return new {status="manual", screen=root.GetType().Name};
+        }
+        else if (modal != null)
             return new {status="manual", screen=modal.GetType().Name};
-        if (map?.IsOpen == true)
+        else if (NCapstoneContainer.Instance?.InUse == true ||
+                 NGame.Instance?.InspectCardScreen?.Visible == true ||
+                 NGame.Instance?.InspectRelicScreen?.Visible == true ||
+                 NGame.Instance?.FeedbackScreen?.Visible == true)
+            return new {status="manual", screen="UserOverlay"};
+        else if (map?.IsOpen == true)
         {
             if (!map.IsTravelEnabled || map.IsTraveling) return new {status="busy"};
             root = map;
