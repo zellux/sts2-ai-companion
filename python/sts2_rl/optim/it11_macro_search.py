@@ -96,11 +96,13 @@ def _macro_act_batch(rmp, states, ctx) -> list[int]:
     """Same choices as Cycle5OnnxMacroPolicy.act per state (with per-branch guard / heuristic), one ONNX call."""
     from ..stage7_opt.train_7e_macro import MACRO_OBS_KEYS
 
-    states = [strip_swaps(st) for st in states]
+    native_swaps = getattr(rmp, "native_swaps", False)
+    if not native_swaps:
+        states = [strip_swaps(st) for st in states]
     out = [0] * len(states)
     obs_rows, rows = [], []
     for j, (st, b) in enumerate(zip(states, ctx)):
-        if MacroSearch._net_controlled(st):
+        if (rmp._net_controlled(st) if native_swaps else MacroSearch._net_controlled(st)):
             obs_rows.append(rmp.encoder.encode(st))
             rows.append(j)
         else:
@@ -182,7 +184,7 @@ class MacroSearch:
                 fl, act = int(st.get("total_floor", 0)), int(st.get("act_index", 0))
                 if fl - root_floor >= cfg.horizon or act > root_act:
                     return None, st  # leaf to be scored by V
-            st = eng.run_step(rmp.act(strip_swaps(st)))
+            st = eng.run_step(rmp.act(st if getattr(rmp, "native_swaps", False) else strip_swaps(st)))
         return 0.0, None
 
     def _rollouts_batched(self, jobs, cands, wseeds, root_is_map: bool, root_floor: int, root_act: int):

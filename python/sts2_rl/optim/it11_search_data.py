@@ -32,10 +32,11 @@ def _worker(args, search_cls=MacroSearch):
     from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
 
     cp = Stage2OnnxCombatPolicy(package_dir=COMBAT, conserve_potions=True)
-    mp = Cycle5OnnxMacroPolicy(Path(macro))
+    policy = getattr(search_cls, "policy_cls", Cycle5OnnxMacroPolicy)
+    mp = policy(Path(macro))
     runs, recs, run_of = [], [], []
     with Combat() as eng:
-        ms = search_cls(eng, cp, mp, Cycle5OnnxMacroPolicy(Path(macro)), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
+        ms = search_cls(eng, cp, mp, policy(Path(macro)), RunValue(Path(cfg["value"]) if cfg.get("value") else VALUE),
                          MacroSearchConfig(**cfg))
         for ri, s in enumerate(seeds):
             ms.records = []
@@ -55,8 +56,11 @@ def _worker(args, search_cls=MacroSearch):
                     break
                 st = eng.run_step(ms.act(st, s))
             won = st.get("phase") == "victory"
-            runs.append({"seed": s, "victory": won, "floor": int(st.get("total_floor", 0)),
-                         "act": int(st.get("act_index", 0)), "n_dec": len(ms.records)})
+            run = {"seed": s, "victory": won, "floor": int(st.get("total_floor", 0)),
+                   "act": int(st.get("act_index", 0)), "n_dec": len(ms.records)}
+            if getattr(ms, "track_timeouts", False):
+                run["timeout"] = st["phase"] not in ("victory", "game_over", "stopped")
+            runs.append(run)
             recs += ms.records
             run_of += [ri] * len(ms.records)
     B = ms.record_encoder.max_actions if ms.swap_potions else 4
@@ -99,7 +103,7 @@ def main(search_cls=MacroSearch, prefix="S11SD", macro=MACRO):
     ap.add_argument("--horizon", type=int, default=MacroSearchConfig.horizon)
     ap.add_argument("--value", default="", help="run-value checkpoint for the search leaves (default It-11 v1)")
     ap.add_argument("--only", default="", help="comma-separated shard ids or ranges (e.g. 28-41) to run on this machine")
-    ap.add_argument("--macro", type=Path, default=macro, help="macro ONNX package used as search prior and rollout policy")
+    ap.add_argument("--macro", type=Path, default=macro, required=macro is None, help="macro ONNX package used as search prior and rollout policy")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     cfg = asdict(MacroSearchConfig(worlds=args.worlds, value=args.value, floor_w=args.floor_w, horizon=args.horizon))
@@ -107,6 +111,8 @@ def main(search_cls=MacroSearch, prefix="S11SD", macro=MACRO):
     path = args.out / "config.json"
     if search_cls.swap_potions:
         config.update(shards=args.shards, swap_potions=True, conserve_potions=True)
+        if hasattr(search_cls, "metadata"):
+            config.update(search_cls.metadata(args.macro))
         if path.exists() and json.loads(path.read_text()) != config:
             ap.error("Refusing to mix different search settings in one directory")
     path.write_text(json.dumps(config))

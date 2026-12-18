@@ -1,0 +1,31 @@
+"""Continue a native swap-aware policy from its own latest checkpoint."""
+import hashlib
+import json
+
+from ..stage7_opt.train_7f_macro import export_7f_macro_onnx
+from . import it11_distill
+from .it12_distill import check_complete, snapshots
+from .it12_potions import PotionEncoder
+
+
+def main():
+    # Unlike It-12 initialization, all parents support swaps. Anchor all legal actions.
+    def validate(data):
+        check_complete(data)
+        if not json.loads((data / "config.json").read_text()).get("online"):
+            raise ValueError("Expected online search records")
+
+    args = it11_distill.main(stage="it14-online", validate=validate)
+    package = args.init.parent / "pkg"
+    parent = hashlib.sha256((package / "model.onnx").read_bytes()).hexdigest()
+    if any(json.loads((d / "config.json").read_text())["parent_sha256"] != parent for d in args.data):
+        raise ValueError("Search and training must use the same parent")
+    manifest = export_7f_macro_onnx(args.out / "last.pt", args.out / "pkg",
+                                    snapshots=snapshots(args.data[0], PotionEncoder().swap),
+                                    stage="it14-online", protocol="run-v5-potion-swap")
+    if manifest["onnx_parity"]["top1_match_rate"] != 1:
+        raise ValueError("ONNX top-1 mismatch")
+
+
+if __name__ == "__main__":
+    main()
