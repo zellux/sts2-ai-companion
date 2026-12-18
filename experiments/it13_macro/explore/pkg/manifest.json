@@ -1,0 +1,66 @@
+{
+  "protocol_version": "run-v5-potion-swap",
+  "stage": "it12-potion-distill",
+  "game_version": "sts2-0.111.0",
+  "character": "Ironclad",
+  "ascension": 0,
+  "acts": [
+    "OVERGROWTH",
+    "HIVE",
+    "GLORY"
+  ],
+  "onnx_file": "model.onnx",
+  "onnx_sha256": "458957c427a8fd29043f806a89ef2fd263fe5eff91e6cc12f33b24707ff11a43",
+  "tensor_spec": {
+    "state_dim": 264,
+    "num_cards": 178,
+    "num_relics": 305,
+    "num_potions": 50,
+    "max_relics": 24,
+    "max_potions": 3,
+    "max_actions": 48,
+    "action_feat_dim": 219
+  },
+  "input_names": [
+    "state_vec",
+    "relic_ids",
+    "potion_ids",
+    "action_card_ids",
+    "action_relic_ids",
+    "action_potion_ids",
+    "action_feats",
+    "action_mask"
+  ],
+  "source_checkpoint": "experiments/it13_macro/explore/last.pt",
+  "training_config": {
+    "stage": "it12-potion-distill",
+    "init_mode": "cards_from_it08",
+    "seed": 0,
+    "combat_pkg": "experiments/it09_combat_package",
+    "init_ckpt": "experiments/it11_macro/distill_v5_r5/last.pt",
+    "total_timesteps": 120000,
+    "num_envs": 10,
+    "lr": 5e-05,
+    "ent_start": 0.025,
+    "ent_end": 0.005,
+    "state_hidden": 224,
+    "cand_hidden": 96,
+    "data": [
+      "experiments/it13_data/explore"
+    ],
+    "epochs": 4,
+    "beta": 1.0,
+    "override_w": 3.0,
+    "bs": 256,
+    "phase_w": ""
+  },
+  "dev_metrics": {},
+  "onnx_parity": {
+    "n_snapshots": 80,
+    "max_prob_abs_diff": 1.0728836059570312e-06,
+    "max_value_abs_diff": 1.1920928955078125e-06,
+    "top1_match_rate": 1.0,
+    "ort_cpu_latency_ms_p50": 0.10874995496124029,
+    "ort_cpu_latency_ms_p95": 0.14151273062452668
+  }
+}
