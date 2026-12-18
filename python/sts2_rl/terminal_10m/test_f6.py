@@ -15,6 +15,26 @@ from .test_env import run_state
 
 
 class TurnTests(unittest.TestCase):
+    def test_twin_strike_keeps_upgrade_but_masks_damage_and_hits(self):
+        encoder = RunEncoder(f6=True)
+        with Combat() as engine:
+            combat = engine.reset(1, "SHRINKER_BEETLE_WEAK", deck=["TwinStrike+"], no_relic=True)
+        state = dict(run_state("combat"), combat=combat)
+        index = next(i for i, a in enumerate(combat["actions"]) if a["type"] == "play")
+        play = combat["actions"][index]
+        self.assertEqual(play["preview"]["repeat"], 2)
+        self.assertGreater(play["preview"]["damage"], 0)
+        before = encoder.encode(state)
+        self.assertEqual(before["hand"].features[0, 2], 1)
+        self.assertEqual(before["action"].features[index, 10], 1)
+        self.assertFalse(before["hand"].features[0, 3:13].any())
+        self.assertFalse(before["action"].features[index, 13:26].any())
+        for item in (combat["hand"][0], play):
+            item["preview"].update(damage=999, repeat=3)
+        after = encoder.encode(state)
+        for group in ("hand", "action", "turn_hand"):
+            np.testing.assert_array_equal(before[group].features, after[group].features)
+
     def test_opening_hand_and_enemy_resolution(self):
         encoder = RunEncoder(f6=True)
         with Combat() as engine:
