@@ -1,0 +1,68 @@
+# A tenfold target for single-GPU end-to-end training
+
+## Define the result before changing the trainer
+
+Use the [F5 R881–910 measurements](collection_throughput.md) on one RTX 4090. They average 512 games in 61.37 seconds of wall time, 212,688 decisions collected and about 125,100 optimized transitions. The two success criteria answer different questions.
+
+| Criterion | Baseline | Tenfold target |
+| --- | ---: | ---: |
+| Equivalent late-stage rollout and update work | ~30,000 games/hour | ~300,000 games/hour, 6.14 seconds per round |
+| Time to a predeclared held-out victory rate | Measure from a common initialization | At most one tenth of baseline time |
+
+Compare games of similar length and report decisions per second alongside games per hour. Shorter games due to early deaths, skipped PPO work or a changed KL threshold could all raise throughput. For the fixed-work test, replay the same minibatches and optimizer step count. For learning efficiency, run an independent old-policy control with the same evaluation schedule and hardware. Count data generation, teacher inference, distillation, updates and evaluation. Report any reused checkpoint and its original training cost separately.
+
+A serial 6.14-second budget could allocate 3.0 seconds to collection, 2.8 to updates and 0.34 to everything else. That means about 70,900 decisions/s and 44,700 optimized transitions/s. These are targets. Collection and training share a GPU, so overlapping both does not remove their combined compute demand. At the current 32.62 seconds of collection and 28.62 seconds of remaining work, even perfect overlap without any other speedup would give at most about 1.88×.
+
+## Replace the execution path while retaining the F5 learning rule
+
+1. **Keep game state inside Rust.** Run independent games in a native worker pool. Emit typed buffers for visible features, legal action IDs, offsets, terminal flags and milestone hits. Retain a slow reference bridge for replay. The existing Rust combat feature encoder covers part of the work. F5 also needs macro state, variable-length legal actions and target positions. Compare both paths on identical saved actions, including forced choices, shop prompts, boss changes and truncation. Reject any feature or legality mismatch.
+2. **Share packed observations.** Allocate bounded host buffers with explicit ownership and backpressure. Each request carries game ID, decision index, policy version and row offsets. Gather ready games without waiting for every worker. A GPU batch returns actions to Rust while keeping log probabilities, five values and offsets for learning. Use a per-game random stream to keep scheduling independent of the random draws. Validate that a slow or restarted worker cannot duplicate a transition.
+3. **Keep one policy version per collection.** Freeze weights for the 512 games. Overlap CPU stepping and GPU inference within that version. Refill finished slots and measure the drain at the end. Finish trajectories before computing milestone masks and per-head GAE. Use a compact trajectory store and bounded pinned staging. Measure memory first. If the round exceeds VRAM, stream chunks. Preserve complete episodes, clipping, KL checks and the original minibatch membership.
+4. **Make variable-length execution efficient.** Project only real tokens, pack each example into a contiguous sequence and preserve the run token and all legal action indices. Start with length buckets inside each minibatch and one reduction over the original batch. Test a variable-length attention path against it. Avoid cross-game attention. Benchmark fixed shapes and CUDA graphs after measuring launch overhead. The linked reference benchmark isolates the layout change.
+5. **Test a smaller network only if needed.** If measured GPU forward plus backward alone exceeds the round budget, test a shared 4-layer, width-192 student against the current 8-layer, width-320 network. The dense block arithmetic scales to about 18% at equal token count. This is a compute ratio. Actual speed and playing strength must be measured. Use current F5 soft policy targets plus milestone outcomes to initialize the student, then continue on-policy PPO. Keep the same visible inputs, legal actions and rewards. Include an equally sized PPO-only control. Do not charge the teacher cost to a different experiment and call the result a from-scratch speedup.
+
+## Validate the time-to-strength claim
+
+For a continuation experiment, start from a common earlier checkpoint and specify a target such as 20% A0 victories before launching. Verify the starting checkpoint is below target on a separate pilot panel. Use sampling at temperature one with no search, common evaluation maps and a fixed schedule. Use at least two consecutive qualifying evaluations, then confirm on an untouched panel. Compare multiple independent training seeds, report the distribution of elapsed times and flag runs that never qualify. Track Act 3 conversion, earlier survival, decision counts and truncation. Keep a separate random-initialization experiment for the full training claim.
+
+A system that processes four times as many comparable games per hour and needs 40% as many games could meet the tenfold time target. Neither multiplier has been demonstrated. If any advantage depends on stale policies, test explicit off-policy correction in a separate experiment. Do not silently reuse stale trajectories as ordinary on-policy PPO.
+
+## Layout prototype on frozen F5 R900
+
+The [benchmark](../../python/sts2_rl/terminal_10m/benchmark_layout.py) uses 24 CPU-sampled games on F5PERFBUDGET0–23 with eight environments, FP32 and Torch seed 900. The 10,191 decisions include 1,951 single-action states and zero truncations. Those states still supply value targets and advance the discount clock. Dropping them would change F5. A separate CPU microbenchmark using the same seeds measured about 9.5 kB per observation with protocol-4 pickle in groups of 22. At 70,900 decisions/s that would move about 674 MB/s before extra copies. This is an estimate of payload demand.
+
+Each minibatch keeps its 128 sampled decisions (including a short final batch). The prototype removes group-specific padding after input projections, sorts within that batch by total length, and applies the blocks to groups of at most 32. It restores the original row and action order.
+
+| Quantity across the sampled observations | Original | Prototype |
+| --- | ---: | ---: |
+| Valid tokens | 214,475 | 214,475 |
+| Token positions presented to the blocks | 937,702 | 343,623 |
+| Sequence length squared summed over examples | 124,970,012 | 24,830,239 |
+
+The layout reduces padded positions by 63.4% and the dense attention pair count by 80.1%. These are shape counts for shuffled update batches. The rollout batch distribution can differ. The theoretical minimum for block positions on this sample is 214,475, a 4.37× reduction. Projection, optimizer and simulator costs remain.
+
+The first five shuffled batches and the batch containing the longest example took 23.77 s in the original CPU forward pass and 7.16 s with the prototype, including dispatch and excluding input collation. The largest absolute differences were 1.08e-6 in action probabilities and 2.93e-6 in value logits (rounded up). This is one CPU timing pass with a deliberately long example. The small synthetic unit test also checks gradients. The production trainer does not import the prototype.
+
+Reproduce from the repository root with the local checkpoint and release simulator.
+
+```sh
+export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+.venv/bin/python -m unittest sts2_rl.terminal_10m.test_benchmark_layout
+.venv/bin/python -m sts2_rl.terminal_10m.benchmark_layout target/terminal_10m_f5/tier-900.pt
+.venv/bin/python -m sts2_rl.terminal_10m.benchmark_layout target/terminal_10m_f5/tier-900.pt --games 8 --gpu-probe
+```
+
+### RTX 4090 feasibility check
+
+The CUDA probe uses the first eight of those seed names and generates 3,352 decisions on the CPU. The input batches are already on the GPU. Each timing covers one BF16 forward pass with synchronization. The original F5 training job was active, so these are directional measurements with contention. The results exclude sampling, backpropagation, optimizer work and the simulator.
+
+In an initial two-way test, splitting into four microbatches took 20.29 ms versus 7.94 ms for the original median. This contradicts a prediction based on CPU timing alone. The split implementation has extra GPU dispatches and synchronization from dynamic indices. A second experiment keeps the whole minibatch together and gathers valid positions using an index plan, testing both precomputation and including plan construction.
+
+| Second probe, 18 timed calls per layout | Median forward ms | Max absolute action probability difference | Max absolute value logit difference |
+| --- | ---: | ---: | ---: |
+| Current padded batch | 7.28 | 0 | 0 |
+| Compact subgroups of 32 | 20.18 | 0.01300 | 0.0625 |
+| Whole batch, prepared indices | 5.90 | 0.00864 | 0.0625 |
+| Whole batch, including index construction | 9.28 | 0.00864 | 0.0625 |
+
+**Decision.** Keep the current trainer. Test a native producer that emits compact offsets as it writes observations, avoiding GPU-side index discovery. Prepared indices achieved 1.23× in this forward-only probe. The end-to-end gain remains unknown. BF16 outputs differ, so also check sampled outcomes, KL and optimizer trajectories before adoption. The serial update budget of 2.8 s divided by 978 optimizer steps is 2.86 ms per step, including backward and optimizer. Even the best median forward latency here exceeds that budget on a shared GPU. Repeat on an idle card and test a lower-cost student before committing to a full native rewrite.
