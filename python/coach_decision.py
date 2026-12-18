@@ -193,7 +193,7 @@ class DecisionLayer:
             for (i, child), (policy, value) in zip(frontier, results, strict=True):
                 c = child.get("combat")
                 bonus = max(-.35, min(.35, 6 * (value - base)))
-                if c and not c["enemies"]:
+                if c and state["combat"]["enemies"] and not c["enemies"]:
                     bonus = 2.0 - .05 * level
                 best[i] = max(best.get(i, -1.), bonus)
                 if level == 3 or (c and c["horizon"]):

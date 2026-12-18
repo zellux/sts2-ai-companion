@@ -29,6 +29,14 @@ class SearchTest(unittest.TestCase):
         self.assertIn(d.ranking[0][0], (0, 1))
         self.assertEqual(live, before)
 
+    def test_already_empty_targets_do_not_grant_a_kill_bonus(self):
+        live = position()
+        live["enemies"] = []
+        live["hand"] = [dict(kind="DefendIronclad", card_type="Skill", cost=1, preview=dict(block=5))]
+        live["actions"] = [dict(type="play", slot=0, target=None), dict(type="end")]
+        d = DecisionLayer(EndFirst()).decide(live)
+        self.assertEqual(d.ranking[0][0], 1)
+
     def test_no_fake_energy_or_reused_card(self):
         live = position()
         live["energy"] = 1
