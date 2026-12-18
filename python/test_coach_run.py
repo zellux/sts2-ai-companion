@@ -46,6 +46,13 @@ class RunChoices(unittest.TestCase):
         with self.assertRaises(ValueError):
             LiveAdapter().prepare(screen(("abandon", "abandon"), name="StartRun"))
 
+    def test_ancient_narration_is_not_a_choice(self):
+        adapter = LiveAdapter()
+        s = screen(("dialogue", "first"), ("dialogue", "next"), name="NEventRoom")
+        self.assertEqual(adapter.prepare(s), (None, [0]))
+        s = screen(("dialogue", "next"), ("event", "a"), ("event", "b"), name="NEventRoom")
+        self.assertEqual(adapter.prepare(s)[1], [1, 2])
+
     def test_room_choices(self):
         policy = LiveAdapter()
         state = screen(("travel", "Elite"), ("travel", "RestSite"), hp=10)

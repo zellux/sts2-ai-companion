@@ -127,7 +127,11 @@ class LiveAdapter:
             return None, [types.index("confirm")]
         if "confirm" in types and "choose" not in types:
             return None, [types.index("confirm")]
-        indices = list(range(len(actions)))
+        # Ancient narration can present multiple equivalent advance controls.
+        # Never encode narration as a relic or event choice.
+        indices = [i for i, t in enumerate(types) if t != "dialogue"]
+        if not indices:
+            return None, [types.index("dialogue")]
         if "confirm" in types:
             # Keep card indices independent of the position of the UI button.
             indices = [i for i, t in enumerate(types) if t == "choose"]
