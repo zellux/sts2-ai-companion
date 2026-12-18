@@ -54,6 +54,8 @@ def macro_action(a, index, screen, phase):
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
         return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k)
+    if t == "confirm":
+        return dict(type="confirm_select")
     if t == "choose":
         if phase == "rewards":
             return dict(type="pick_card", card_index=index, **f)
@@ -101,19 +103,27 @@ class LiveAdapter:
             self.shop = room
         if "shop" in types:
             return None, [types.index("proceed" if self.shop == room else "shop")]
-        if "confirm" in types:
+        if "confirm" in types and "choose" not in types:
             return None, [types.index("confirm")]
         indices = list(range(len(actions)))
-        if "reward" in types:
+        if "confirm" in types:
+            # Keep card indices independent of the position of the UI button.
+            indices = [i for i, t in enumerate(types) if t == "choose"]
+            indices.append(types.index("confirm"))
+        elif "reward" in types:
             # The game's global skip abandons the entire reward screen.
             indices = [i for i in indices if types[i] == "reward"]
         if len(indices) == 1:
             return None, indices
         if screen == "NPlayerHand" and state.get("combat_view"):
-            options = [dict(type="choose_pick", card=a["features"]["card"]) for a in actions]
+            options = [dict(type="choose_done") if types[i] == "confirm" else
+                       dict(type="choose_pick", card=actions[i]["features"]["card"])
+                       for i in indices]
             combat = dict(state["combat_view"], actions=options, decision={})
             return dict(state["run"], phase="combat", actions=[], combat=combat), indices
-        if "travel" in types:
+        if "confirm" in types:
+            phase = "card_select"
+        elif "travel" in types:
             phase = "map"
         elif "event" in types:
             phase = "ancient" if any((a.get("features") or {}).get("relic_kind")

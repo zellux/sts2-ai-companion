@@ -1,5 +1,6 @@
 import unittest
 
+from coach_decision import DecisionLayer, legal_actions
 from coach_f5 import LiveAdapter
 from coach_run import describe_run
 
@@ -36,8 +37,35 @@ class RunChoices(unittest.TestCase):
         self.assertEqual(policy.prepare(state)[0]["phase"], "map")
         state = screen(("camp", "REST"), ("camp", "SMITH"), hp=10)
         self.assertEqual(policy.prepare(state)[0]["actions"][0]["kind"], "HEAL")
-        state = screen(("choose", "StrikeIronclad"), ("confirm", "ok"))
-        self.assertEqual(policy.prepare(state)[1], [1])
+
+    def test_optional_picks_follow_model_and_preserve_button_indices(self):
+        class Prefer:
+            def __init__(self, kind):
+                self.kind = kind
+
+            def evaluate(self, states):
+                return [([float(a["type"] == self.kind) for a in legal_actions(s)], .1)
+                        for s in states]
+
+        for name, pick, done in (("NRewardsScreen", "select_card", "confirm_select"),
+                                 ("NPlayerHand", "choose_pick", "choose_done")):
+            with self.subTest(screen=name):
+                state = screen(("confirm", "ok"), ("choose", "Bash"), name=name)
+                state["combat_view"] = {"hand": []}
+                state["actions"][1]["features"] = {"card": {"kind": "Bash"}}
+                adapted, indices = LiveAdapter().prepare(state)
+                self.assertEqual(indices, [1, 0])
+                self.assertEqual([a["type"] for a in legal_actions(adapted)], [pick, done])
+                self.assertEqual(DecisionLayer(Prefer(pick)).decide(state).ranking[0][0], 1)
+                self.assertEqual(DecisionLayer(Prefer(done)).decide(state).ranking[0][0], 0)
+                state["actions"].pop()
+                self.assertEqual(LiveAdapter().prepare(state), (None, [0]))
+
+    def test_required_picks_do_not_offer_confirmation(self):
+        state = screen(("choose", "Bash"), ("choose", "StrikeIronclad"), name="NUpgrade")
+        adapted, indices = LiveAdapter().prepare(state)
+        self.assertEqual(indices, [0, 1])
+        self.assertEqual([a["type"] for a in adapted["actions"]], ["select_card"] * 2)
 
     def test_shop_does_not_reopen(self):
         policy = LiveAdapter()
