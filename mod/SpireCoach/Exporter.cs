@@ -10,6 +10,9 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace SpireCoach;
@@ -20,6 +23,9 @@ public static class Exporter
     private static readonly IPEndPoint Destination = new(IPAddress.Loopback, 47222);
     private static readonly Socket Sender = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp)
         { Blocking = false };
+    private static readonly DecisionGate Gate = new();
+    private static CombatState? combat;
+    private static string? battle;
     private static ulong next;
     private static string? version;
     private static string? error;
@@ -29,6 +35,7 @@ public static class Exporter
         using var info = JsonDocument.Parse(File.ReadAllText(
             Path.Combine(Path.GetDirectoryName(typeof(CardModel).Assembly.Location)!, "..", "release_info.json")));
         version = info.RootElement.GetProperty("version").GetString();
+        Sender.Connect(Destination);
         ((SceneTree)Engine.GetMainLoop()).ProcessFrame += Tick;
         GD.Print($"[SpireCoach] listening to frames on {version}");
     }
@@ -41,17 +48,21 @@ public static class Exporter
         try
         {
             object snapshot;
-            try { snapshot = Capture(); }
+            var moves = new List<Func<bool>>();
+            try { snapshot = Capture(moves); }
             catch (Exception ex)
             {
                 if (error != ex.Message) GD.PrintErr($"[SpireCoach] {ex}");
                 error = ex.Message;
+                moves.Clear();
                 snapshot = new { status = "error", reason = ex.GetType().Name };
                 next = now + 500;
             }
-            Sender.SendTo(JsonSerializer.SerializeToUtf8Bytes(new {
-                version, time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), snapshot
-            }), Destination);
+            var data = JsonSerializer.SerializeToElement(snapshot);
+            var token = Gate.Update(Sender, moves.Count == 0 ? null : battle + data.GetRawText(), moves, now);
+            Sender.Send(JsonSerializer.SerializeToUtf8Bytes(new {
+                version, time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), snapshot = data, battle, token
+            }));
         }
         catch (SocketException) { /* Drop a frame instead of blocking the game. */ }
         catch (Exception ex)
@@ -80,17 +91,27 @@ public static class Exporter
         };
     }
 
-    private static object Capture()
+    private static object Capture(List<Func<bool>> moves)
     {
         if (version != "v0.111.1") return new {status = "version"};
         var cm = CombatManager.Instance;
         var rm = RunManager.Instance;
-        if (!cm.IsInProgress || cm.IsOverOrEnding) return new {status = "idle"};
+        if (!cm.IsInProgress || cm.IsOverOrEnding)
+        {
+            combat = null;
+            battle = null;
+            return new {status = "idle"};
+        }
         var state = cm.DebugOnlyGetState();
         var run = rm.DebugOnlyGetState();
         if (state == null || run == null || rm.NetService.Type != NetGameType.Singleplayer ||
             state.Players.Count != 1 || run.AscensionLevel != 0 || run.CurrentActIndex != 0 ||
             state.Players[0].Character.GetType().Name != "Ironclad") return new {status = "unsupported"};
+        if (!ReferenceEquals(combat, state))
+        {
+            combat = state;
+            battle = Guid.NewGuid().ToString("N");
+        }
         var p = state.Players[0];
         var pc = p.PlayerCombatState;
         var me = p.Creature;
@@ -98,7 +119,11 @@ public static class Exporter
         if (pc == null || targets.Length == 0 || cm.IsStarting || cm.IsPaused || cm.PlayerActionsDisabled ||
             cm.EndingPlayerTurnPhaseOne || cm.EndingPlayerTurnPhaseTwo || !cm.IsPartOfPlayerTurn(p) ||
             cm.IsPlayerReadyToEndTurn(p) || rm.ActionExecutor.IsRunning || cm.IsExecutingCardOrPotionEffect(p) ||
-            NPlayerHand.Instance?.IsInCardSelection != false) return new {status = "busy"};
+            NPlayerHand.Instance?.IsInCardSelection != false || NCombatRoom.Instance?.Ui?.EndTurnButton == null) return new {status = "busy"};
+
+        if (NPlayerHand.Instance.InCardPlay || NPlayerHand.Instance.CurrentMode != NPlayerHand.Mode.Play ||
+            NOverlayStack.Instance?.ScreenCount > 0 || NModalContainer.Instance?.OpenModal != null)
+            return new {status = "manual"};
 
         var hand = pc.Hand.Cards;
         var actions = new List<object>();
@@ -110,12 +135,23 @@ public static class Exporter
             {
                 for (int j = 0; j < targets.Length; j++)
                     if (card.IsValidTarget(targets[j]))
+                    {
+                        var target = targets[j];
                         actions.Add(new {type = "play", slot = i, card_id = i, target = j + 1});
+                        moves.Add(() => card.TryManualPlay(target));
+                    }
             }
             else if (card.IsValidTarget(null))
+            {
                 actions.Add(new {type = "play", slot = i, card_id = i, target = (int?)null});
+                moves.Add(() => card.TryManualPlay(null));
+            }
         }
         actions.Add(new {type = "end"});
+        moves.Add(() => {
+            NCombatRoom.Instance.Ui.EndTurnButton.CallReleaseLogic();
+            return true;
+        });
         static string[] Pile(CardPile pile) => pile.Cards.Select(c => c.GetType().Name).Order().ToArray();
         return new {
             status = "play", room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
