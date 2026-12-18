@@ -2,6 +2,7 @@
 import hashlib
 import json
 
+from ..protocol import ROOT
 from ..stage7_opt.train_7f_macro import export_7f_macro_onnx
 from . import it11_distill
 from .it12_distill import check_complete, snapshots
@@ -20,8 +21,10 @@ def main():
     parent = hashlib.sha256((package / "model.onnx").read_bytes()).hexdigest()
     if any(json.loads((d / "config.json").read_text())["parent_sha256"] != parent for d in args.data):
         raise ValueError("Search and training must use the same parent")
+    # A fixed panel includes swaps even when a small trajectory sample has none.
+    panel = snapshots(ROOT / "experiments/it13_data/explore", PotionEncoder().swap)
     manifest = export_7f_macro_onnx(args.out / "last.pt", args.out / "pkg",
-                                    snapshots=snapshots(args.data[0], PotionEncoder().swap),
+                                    snapshots=panel,
                                     stage="it14-online", protocol="run-v5-potion-swap")
     if manifest["onnx_parity"]["top1_match_rate"] != 1:
         raise ValueError("ONNX top-1 mismatch")
