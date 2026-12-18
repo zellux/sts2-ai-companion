@@ -40,3 +40,26 @@ models=experiments/it13_macro
 ```
 
 Both new packages retain the It-12 architecture and protocol. The compatibility report in `fixed/dev6000.json` uses the legacy field names `it12_off` and `it12_on` for the fixed student. Use `paired6000.json` for direct arm comparisons.
+
+## Soft-target follow-up
+
+Reuse B's 159,921 training decisions and 17,603 validation decisions. Keep four epochs, seed 0, the It-11 round 5 initialization, KL coefficient 1 and CE weights of 3 on search overrides and 1 elsewhere. All arms normalize the student over legal actions. Only searched candidates receive target mass. This can penalize unsearched actions, including other copies of a searched card.
+
+- C uses softmax of Q divided by 0.005. The median top-two gap is 0.00424.
+- D adds 0.1 times the log of the logged candidate prior floored at 1e-6 to C's scores before softmax. This is an extra weak prior on top of the same KL anchor.
+- E replaces C's temperature with the square root of 0.005 squared plus twice the mean of squared candidate standard errors on that screen. This proxy omits covariance between estimates from the same simulated worlds.
+
+For the removal diagnostic, use the first searched Strike and Defend per Act 1 removal screen containing both, just as in the initial audit. Report training and validation separately. Normalize the two selected logits alone to measure relative preference. With CE target t, weight w, teacher distribution p and KL coefficient beta, the per-screen optimum is proportional to w t + beta p. Average the mass per action within identical encodings, since copies with identical inputs must share logits. The actual model shares parameters across screens and may disagree with this optimum. A higher search value does not establish a causal advantage.
+
+The primary comparison is each student against B on the same 6,000 S12DEV seeds. Also replay It-12. Bootstrap intervals are paired by seed and unadjusted for multiple comparisons. This is a reused development set and a single training seed.
+
+```sh
+export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+py=.venv/bin/python
+models=experiments/it13_macro
+for arm in c d e; do
+  "$py" -m sts2_rl.optim.it13_soft "$arm" --data experiments/it13_data/explore --out "$models/soft_$arm" --init experiments/it11_macro/distill_v5_r5/last.pt
+done
+"$py" -m sts2_rl.optim.it13_removal
+"$py" -m sts2_rl.optim.it13_eval --explore "$models/explore/pkg" --soft "$models/soft_c/pkg" "$models/soft_d/pkg" "$models/soft_e/pkg" --out "$models/soft6000.json"
+```

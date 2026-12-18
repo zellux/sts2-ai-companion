@@ -1510,3 +1510,13 @@ On 6,000 S12DEV seeds with swaps enabled and no search, It-12 won 1,355 games (2
 Each student matched PyTorch’s first choice on 80 of 80 snapshots. Both remain experimental candidates.
 
 [Plan](../experiments/it13_diag/plan.md) · [Coverage](../experiments/it13_data/explore/coverage.json) · [Paired results](../experiments/it13_macro/paired6000.json)
+
+## Soft-target follow-up
+
+Using B’s data, we varied the cross-entropy target for four epochs with the same KL anchor. C used softmax(Q / 0.005), D also weighted candidates by the logged prior raised to 0.1, and E raised the temperature using marginal standard errors. Of 177,524 decisions, 44,834 had a top-two Q gap below 0.000001. Near ties can spread target mass across actions even when search has little evidence for changing the policy.
+
+On 612 Act 1 training screens, C’s target favored removing Defend over Strike 543 times after accounting for identical copies. Including KL in the per-screen optimum reduced that count to 69. On 76 validation screens the mean two-action probability for Defend rose from 9.5% in B to 21.8% in C. Neither ranked it higher on any of those screens.
+
+Across the same 6,000 development seeds, C won 991 games (16.52%), D won 990 (16.50%) and E won 977 (16.28%). The 2, 1 and 3 timeouts respectively counted as losses. All three trailed B by 4.88–5.12 percentage points and never removed Defend when both unupgraded cards were available in Act 1. Each matched PyTorch on 80/80 ONNX snapshots. Keep It-12.
+
+[Paired evaluation](../experiments/it13_macro/soft6000.json) · [Removal diagnostics](../experiments/it13_macro/removal_pairs.json)

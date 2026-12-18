@@ -6394,6 +6394,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p><strong>配对评估</strong> · 在 6,000 个 S12DEV 种子上开启换药、关闭搜索，It-12 通关 1,355 局（22.58%），A 组 1,302 局（21.70%），B 组 1,284 局（21.40%）。B 相比 A 新赢 492 局、新输 510 局，差值 −0.30 个百分点（95% 置信区间 −1.33 至 +0.72）。本次扩大探索未显示胜率提升。</p>
 <p><strong>ONNX 一致性</strong> · 两组各 80 个快照的首选动作均与 PyTorch 一致。两者均保留为实验候选。</p>
 <p><a href="../experiments/it13_macro/paired6000.json">配对结果</a> · <a href="../experiments/it13_diag/plan.md">实验方案</a></p>
+<h3>软标签对照</h3>
+<p>复用 B 组数据，保留相同的 KL 约束，改变交叉熵目标并训练 4 轮。C 使用 softmax(Q / 0.005)，D 额外乘以旧策略概率的 0.1 次方后重新归一化，E 根据各动作估值的标准误提高温度。177,524 次决策中有 44,834 次前两名 Q 值之差小于 0.000001。即使搜索缺少支持改变策略的证据，近似平局的动作也可能分到相近的目标概率。</p>
+<p>第一幕 612 个训练局面中，考虑相同副本后，C 的软标签有 543 次更偏向删防御。把 KL 约束计入每个局面的最优解后，只剩 69 次。在 76 个验证局面中，只比较删防御和删打击，删防御的平均概率从 B 的 9.5% 上升到 C 的 21.8%，两组均未将删防御排在前面。</p>
+<p>在相同的 6,000 个开发集种子上，C 通关 991 局（16.52%），D 通关 990 局（16.50%），E 通关 977 局（16.28%）。各组分别有 2、1、3 局超时，均计负。三组胜率比 B 低 4.88–5.12 个百分点，第一幕两张未升级牌都可删时均未删过防御。各组 ONNX 与 PyTorch 首选动作均一致（80/80）。保留 It-12。</p>
+<p><a href="../experiments/it13_macro/soft6000.json">评估结果</a> · <a href="../experiments/it13_macro/removal_pairs.json">删牌诊断</a></p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6948,6 +6953,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p><strong>Paired evaluation</strong> · On 6,000 S12DEV seeds with swaps enabled and no search, It-12 won 1,355 games (22.58%), A won 1,302 (21.70%) and B won 1,284 (21.40%). B gained 492 wins and lost 510 against A. The difference was −0.30 percentage points (95% CI −1.33 to +0.72). Broader search did not establish a win-rate gain.</p>
 <p><strong>ONNX parity</strong> · Each student matched PyTorch’s first choice on 80 of 80 snapshots. Both remain experimental candidates.</p>
 <p><a href="../experiments/it13_macro/paired6000.json">Paired results</a> · <a href="../experiments/it13_diag/plan.md">Experiment plan</a></p>
+<h3>Soft-target follow-up</h3>
+<p>Using B’s data, we varied the cross-entropy target for four epochs with the same KL anchor. C used softmax(Q / 0.005), D also weighted candidates by the logged prior raised to 0.1, and E raised the temperature using marginal standard errors. Of 177,524 decisions, 44,834 had a top-two Q gap below 0.000001. Near ties can spread target mass across actions even when search has little evidence for changing the policy.</p>
+<p>On 612 Act 1 training screens, C’s target favored removing Defend over Strike 543 times after accounting for identical copies. Including KL in the per-screen optimum reduced that count to 69. On 76 validation screens the mean two-action probability for Defend rose from 9.5% in B to 21.8% in C. Neither ranked it higher on any of those screens.</p>
+<p>Across the same 6,000 development seeds, C won 991 games (16.52%), D won 990 (16.50%) and E won 977 (16.28%). The 2, 1 and 3 timeouts respectively counted as losses. All three trailed B by 4.88–5.12 percentage points and never removed Defend when both unupgraded cards were available in Act 1. Each matched PyTorch on 80/80 ONNX snapshots. Keep It-12.</p>
+<p><a href="../experiments/it13_macro/soft6000.json">Evaluation</a> · <a href="../experiments/it13_macro/removal_pairs.json">Removal diagnostics</a></p>
       </div>
       </section>
 
