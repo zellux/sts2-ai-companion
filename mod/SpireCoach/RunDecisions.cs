@@ -1,4 +1,6 @@
 using Godot;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes;
@@ -65,7 +67,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 h.GetType().Name.StartsWith("NPreview") || !h.HasConnections(NCardHolder.SignalName.Pressed))
                 continue;
             Add(h, "choose", card.GetType().Name, card.Title,
-                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = RunFeatures.Card(card)});
+                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = root is NPlayerHand ? Exporter.Card(card, choices.Count) : RunFeatures.Card(card)});
         }
     }
 
@@ -132,7 +134,10 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                         case "NAncientDialogueHitbox": Button(b, "dialogue"); break;
                         case "NTreasureButton": Button(b, "chest"); break;
                         case "NTreasureRoomRelicHolder":
-                        case "NRelicBasicHolder" when selection: Button(b, "relic"); break;
+                        case "NRelicBasicHolder" when selection:
+                            var relic = VisibleChildren<NRelic>(b).FirstOrDefault()?.Model;
+                            Button(b, "relic", features: new {relic_kind = relic?.GetType().Name});
+                            break;
                         case "NCardRewardAlternativeButton":
                         case "NChoiceSelectionSkipButton": Button(b, "skip"); break;
                     }
@@ -147,7 +152,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         }
     }
 
-    public object? Read(bool inCombat)
+    public object? Read(CombatState? combat)
     {
         var scene = NRun.Instance;
         if (scene == null) return new {status="busy"};
@@ -181,7 +186,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             if (root is NRewardsScreen || selection) Options(root, selection);
             else return new {status="manual", screen=name};
         }
-        else if (inCombat)
+        else if (combat != null)
         {
             if (NPlayerHand.Instance is not {IsInCardSelection:true} hand) return null;
             root = hand;
@@ -212,6 +217,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             screen = root.GetType().Name, act = run.CurrentActIndex + 1, floor = run.TotalFloor,
             hp = player.Creature.CurrentHp, max_hp = player.Creature.MaxHp, gold = player.Gold,
             run = RunFeatures.Snapshot(run), actions = choices,
+            combat_view = root is NPlayerHand && combat != null ? Exporter.View(run, combat, new()) : null,
             controls = choices.Count > 0 ? null : VisibleChildren<NClickableControl>(root)
                 .Where(b => b.IsEnabled).Select(b => b.GetType().Name).Distinct().Take(15).ToArray()
         };

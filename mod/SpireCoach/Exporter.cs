@@ -90,7 +90,7 @@ public static class Exporter
     private static object[] Powers(Creature c) => c.Powers.Where(p => p.IsVisible)
         .Select(p => new object[]{p.GetType().Name.Replace("Power", ""), p.Amount}).ToArray();
 
-    private static object Card(CardModel c, int id)
+    internal static object Card(CardModel c, int id)
     {
         int Value(string key, int fallback = 0) =>
             c.DynamicVars.TryGetValue(key, out var v) ? v.IntValue : fallback;
@@ -143,7 +143,7 @@ public static class Exporter
             combat = null;
             battle = null;
         }
-        var screen = new RunDecisions(run, moves).Read(state != null);
+        var screen = new RunDecisions(run, moves).Read(state);
         if (screen != null) return screen;
         if (state == null || state.Players.Count != 1) return new {status="busy"};
         if (!ReferenceEquals(combat, state))
@@ -207,12 +207,21 @@ public static class Exporter
             NCombatRoom.Instance.Ui.EndTurnButton.CallReleaseLogic();
             return true;
         });
+        return View(run, state, actions);
+    }
+
+    internal static object View(RunState run, CombatState state, List<object> actions)
+    {
+        var p = state.Players[0];
+        var pc = p.PlayerCombatState!;
+        var me = p.Creature;
+        var targets = state.HittableEnemies.ToArray();
         static string[] Pile(CardPile pile) => pile.Cards.Select(c => c.GetType().Name).Order().ToArray();
         return new {
             status = "play", run = RunFeatures.Snapshot(run), phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
-            hand = hand.Select(Card).ToArray(), actions,
+            hand = pc.Hand.Cards.Select(Card).ToArray(), actions,
             relics = p.Relics.Select(r => r.GetType().Name),
             potions = p.Potions.Select(b => new {kind = b.GetType().Name, slot = p.GetPotionSlotIndex(b)}),
             draw_count = pc.DrawPile.Cards.Count, discard_count = pc.DiscardPile.Cards.Count,

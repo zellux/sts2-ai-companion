@@ -29,7 +29,7 @@ internal static class RunFeatures
     }
 
     // Match the training bridge's breadth-first count of distinct visible descendants.
-    internal static object Route(MapPoint start)
+    internal static object Route(MapPoint start, bool expand = true)
     {
         var seen = new HashSet<MapPoint> {start};
         var queue = new Queue<(MapPoint, int)>();
@@ -50,6 +50,8 @@ internal static class RunFeatures
             }
         }
         return new {
+            type = "choose_node", point_type = start.PointType.ToString(),
+            children = expand ? start.Children.Select(child => Route(child, false)).ToArray() : null,
             col = start.coord.col, row = start.coord.row,
             lookahead = new {
                 monsters_4 = counts.GetValueOrDefault("Monster"), elites_4 = counts.GetValueOrDefault("Elite"),
