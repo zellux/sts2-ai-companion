@@ -12,8 +12,18 @@ from .it12_potions import PotionEncoder
 def main():
     # Unlike It-12 initialization, all parents support swaps. Anchor all legal actions.
     def validate(data):
-        check_complete(data)
-        if not json.loads((data / "config.json").read_text()).get("online"):
+        cfg = json.loads((data / "config.json").read_text())
+        if "subset_ids" in cfg:
+            ids = cfg["subset_ids"]
+            if not ids or set(data.glob("shard_*.npz")) != {data / f"shard_{k}.npz" for k in ids}:
+                raise ValueError("Incomplete screen subset")
+            for k in ids:
+                rows = json.loads((data / f"runs_{k}.json").read_text())
+                if [r["seed"] for r in rows] != [cfg["prefix"] + str(i) for i in range(k, cfg["n"], cfg["shards"])]:
+                    raise ValueError("Unexpected subset seeds")
+        else:
+            check_complete(data)
+        if not cfg.get("online"):
             raise ValueError("Expected online search records")
 
     args = it11_distill.main(stage="it14-online", validate=validate)

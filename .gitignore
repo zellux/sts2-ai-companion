@@ -25,3 +25,4 @@ contracts/stage2_parity_120.json
 /experiments/it14_online/*.log
 /experiments/it14_online/r*/*/data/
 /experiments/it14_online/r*/*/trained.json
+/experiments/it14_screen/data/
