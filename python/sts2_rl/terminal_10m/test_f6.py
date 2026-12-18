@@ -74,13 +74,13 @@ class TurnTests(unittest.TestCase):
         encoder = RunEncoder(f6=True)
         model = RunTransformer(encoder, width=32, layers=1, heads=4, num_value_heads=5, value_logits=True)
         self.assertFalse(hasattr(model, "effect_head"))
-        seeds = ["F6CHECK10", "F6CHECK11", "F6CHECK12"]
+        seeds = [f"F6CHECK{i}" for i in range(10, 18)]
         targets = dict.fromkeys(seeds, MULTI_HEAD)
         with Combat() as engine:
             env = CurriculumEnv(engine, 40, targets, {})
             serial = policy_episodes([env], encoder, seeds, model, device, greedy=True)
-        with ParallelCurriculumPool(1, 2, 40, f6=True) as pool:
-            runs, progress = pool.collect(seeds, targets, model, device, greedy=True)
+        with ParallelCurriculumPool(1, 8, 40, f6=True) as pool:
+            runs, progress = pool.collect(seeds, targets, model, device, greedy=True, packed=True)
         self.assertIsNone(MultiHeadTrainingBatch.build(runs, progress, num_heads=5).outcomes)
         for a, b in zip(serial, runs, strict=True):
             self.assertEqual([c.action for c in a.choices], [c.action for c in b.choices])
