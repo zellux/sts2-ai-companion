@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from coach_decision import DecisionLayer, legal_actions
+from coach_decision import DecisionLayer, candidates, legal_actions, run_child
 from coach_f5 import F5, checkpoint
 
 
@@ -44,6 +44,21 @@ class SearchTest(unittest.TestCase):
         d = DecisionLayer(EndFirst()).decide(live)
         self.assertEqual(d.ranking[0][0], 1)
         self.assertEqual(d.prior, 2)
+
+    def test_duplicates_leave_room_for_another_target(self):
+        live = position()
+        live["actions"].insert(2, dict(type="play", slot=0, target=2))
+        root = dict(phase="combat", combat=live)
+        self.assertEqual(candidates(root, [.6, .25, .1, .05], 2), [0, 2])
+
+    def test_deck_change_is_isolated(self):
+        card = dict(kind="Bash", upgraded=0, upgradable=True)
+        root = dict(deck=[card], gold=10)
+        action = dict(type="select_card", card=card)
+        upgraded = run_child(root, dict(action, purpose="upgrade"))
+        self.assertEqual(upgraded["deck"][0]["upgraded"], 1)
+        self.assertEqual(run_child(root, dict(action, purpose="remove"))["deck"], [])
+        self.assertEqual(root["deck"][0]["upgraded"], 0)
 
     def test_f5_live_encoding(self):
         try:

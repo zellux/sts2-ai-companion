@@ -102,6 +102,20 @@ def run_child(root, action):
         if slot is None:
             return None
         state["potions"].append(dict(kind=action["kind"], slot=slot))
+    elif t == "select_card" and action.get("purpose") in ("upgrade", "remove", "clone", "add"):
+        card = action["card"]
+        if action["purpose"] in ("clone", "add"):
+            state["deck"].append(card)
+        else:
+            match = next((c for c in state["deck"] if c["kind"] == card["kind"]
+                          and c["upgraded"] == card["upgraded"]), None)
+            if match is None:
+                return None
+            if action["purpose"] == "remove":
+                state["deck"].remove(match)
+            else:
+                match["upgraded"] += 1
+                match["upgradable"] = False
     elif t == "rest_option" and action["kind"] == "HEAL":
         state["hp"] = min(state["max_hp"], state["hp"] + int(.3 * state["max_hp"]))
     elif t == "claim_reward" and action["reward_kind"] == "gold":
@@ -127,18 +141,22 @@ def project(root, action):
     return run_child(root, action)
 
 
-def candidates(actions, probs, width):
-    # Include different targets and card effects before duplicate copies.
-    seen = set()
-    order = sorted(range(len(actions)), key=lambda i: -probs[i])
-    for i in order:
+def candidates(state, probs, width):
+    """Cover distinct visible plays first, filling spare slots with duplicate copies."""
+    actions = legal_actions(state)
+    seen, unique, duplicates = set(), [], []
+    for i in sorted(range(len(actions)), key=lambda i: -probs[i]):
         a = actions[i]
-        key = (a["type"], a.get("target"), a.get("signature", i))
-        if key not in seen:
-            seen.add(key)
-            yield i
-            if len(seen) >= width:
-                break
+        if a["type"] != "play":
+            unique.append(i)
+            continue
+        card = state["combat"]["hand"][a["slot"]]
+        preview = a.get("preview") or card.get("preview") or {}
+        key = (a.get("target"), card["kind"], card["cost"], card.get("upgraded"),
+               tuple(sorted(preview.items())))
+        (duplicates if key in seen else unique).append(i)
+        seen.add(key)
+    return (unique + duplicates)[:width]
 
 
 class DecisionLayer:
@@ -157,7 +175,7 @@ class DecisionLayer:
         (probs, base), = self.model.evaluate([state])
         actions = legal_actions(state)
         prior = max(range(len(actions)), key=probs.__getitem__)
-        roots = list(candidates(actions, probs, 8))
+        roots = candidates(state, probs, 8)
         # Temper saturated policy logits. Compare distinct alternatives even if the
         # network assigns virtually all mass to a single move.
         scores = [p ** .15 for p in probs]
@@ -183,7 +201,7 @@ class DecisionLayer:
                 options = legal_actions(child)
                 if len(options) <= 1:
                     continue
-                for j in candidates(options, policy, 2):
+                for j in candidates(child, policy, 2):
                     nxt = project(child, options[j])
                     if nxt is not None:
                         following.append((i, nxt))
