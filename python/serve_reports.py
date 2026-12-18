@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ATLAS = "/target/f5_atlas/"
 EXP = "/experiments/terminal_10m/"
 BOSS = "/experiments/it12_boss_distill/"
+WIKI = "/docs/tutorial-rl-from-scratch.html"
 REPORT = EXP + "f5_analysis.md"
 # Never expose arbitrary working tree files, even under target/ or experiments/.
 ROUTES = {
@@ -27,6 +28,9 @@ ROUTES = {
     BOSS+"README.md": "Boss 搜索与蒸馏", BOSS+"paired_533.md": "搜索与贪心策略配对测试",
     EXP+"floor_curriculum.md": "F–F5 训练记录", EXP+"adaptive_curve.md": "实验 A–C",
     EXP+"branch_sampling.md": "实验 D", EXP+"success_replay.md": "实验 E",
+    WIKI: "训练 Wiki",
+    **{"/docs/refs/" + f: f for f in ("index.html", "refs.css", "refs.js")},
+    EXP+"it11_comparison.json": "F5 与迭代 11 配对评估",
     "/docs/training.html": "训练快照",
     **{EXP+"f5_"+name+".json": name for name in (
         "analysis", "boss_ablation", "combat_pair", "gameplay", "mechanism_pairs",
@@ -56,6 +60,8 @@ def page(title, body):
 
 def home():
     links = [
+        (WIKI, "训练 Wiki · 端到端主线", "F5 训练曲线、分模块训练历史与学习笔记"),
+        (WIKI+"#view-comparison", "什么时候超过手调版？", "同一批 600 个种子，分别比较楼层与通关率"),
         (EXP+"f5_player.html", "玩家攻略与 F5 · 实战对照", "删牌、选牌、第一处火堆和 Boss 状态，含同局分支结果"),
         (ATLAS+"synergies.html", "协同与冲突 · 全部组合", "16,080 个方向，筛选稳定偏好、条件冲突和反例，点按查看效果"),
         (ATLAS+"mechanisms.html", "机制与选牌", "比较初始、第 580 和 640 轮的偏好，点按卡牌查看效果"),
@@ -100,8 +106,12 @@ def content(route, mtime):
     else:
         path = ROOT / route[1:]
         data = path.read_bytes()
-        mime = {".csv": "text/csv; charset=utf-8", ".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
-        if path.suffix == ".md":
+        mime = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+                ".csv": "text/csv; charset=utf-8", ".pdf": "application/pdf", ".json": "application/json"}.get(path.suffix, "text/html")
+        if route in (WIKI, "/docs/refs/index.html"):
+            # The optional private game export stays outside the LAN allowlist.
+            data = re.sub(rb'<script src="(?:refs/)?local.js"></script>', b"", data)
+        elif path.suffix == ".md":
             data = render_report(route, data.decode())
         elif path.suffix == ".json":
             data = json.dumps(json.loads(data), indent=2, ensure_ascii=False).encode()
