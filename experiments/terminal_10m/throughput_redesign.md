@@ -91,3 +91,20 @@ export STS2_TERMINAL_TEST_DEVICE=cuda
 .venv/bin/python -m sts2_rl.terminal_10m.benchmark_batch target/terminal_10m_f5/tier-900.pt
 .venv/bin/python -m sts2_rl.terminal_10m.benchmark_batch target/terminal_10m_f5/tier-900.pt --games 128 --procs 6 --engines 22
 ```
+
+## Production follow-up through R1000
+
+F5 switched at the R935 checkpoint. Each window covers 65 rounds of 512 games (33,280 starts). The round timer excludes the pause between versions. The decision rate divides total transitions by total collection time.
+
+| Metric | R871–935 | R936–1000 |
+| --- | ---: | ---: |
+| Mean seconds per round | 60.63 | 57.15 |
+| Mean collection seconds | 33.14 | 31.56 |
+| Decisions per collection second | 6,380 | 6,726 |
+| Mean optimizer steps | 915.52 | 897.12 |
+| Full updates without KL early stop | 16 | 14 |
+| Mean round seconds on full updates | 80.91 | 77.04 |
+| Online wins | 22.44% | 23.68% |
+| Mean floors cleared | 41.42 | 41.73 |
+
+Observed throughput rose 6.1% and collection throughput rose 5.4%. Optimizer work varied and the old window included concurrent benchmarking. These are sequential observations with changing policies. They cannot isolate a causal speed or strength gain. R951–1000 averaged 24.19% wins. At R1005, the last 20 rounds averaged 23.38%. The two capped runs in the new window reached 2,500 steps in card selection, S6TRB576539 in R960 and S6TRB590959 in R988. The terminal phase alone cannot establish a loop.
