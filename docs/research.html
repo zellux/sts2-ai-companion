@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端到端训练研究手册 · STS2</title>
+<link rel="stylesheet" href="refs/refs.css">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183433;--accent:#086153;--paper:#faf8f1;--line:#d9ded3;--muted:#536963;--orange:#b44c24}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.8 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.shell{height:100vh;height:100dvh;display:grid;grid-template-columns:255px 1fr}
+nav{background:#133c39;color:#f5f1de;padding:32px 16px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 21px/1.5 Georgia,serif;letter-spacing:.05em;padding:0 13px 18px}
+.brand small{display:block;color:#b4cdc1;font:12px/2 system-ui;letter-spacing:.15em}
+nav a{display:flex;align-items:center;gap:11px;color:#e6f0e9;text-decoration:none;font-size:15px;padding:10px 13px;border-radius:6px;white-space:nowrap}
+nav a span{color:#91b6a7;font:13px ui-monospace,monospace}
+nav a:hover{background:#215049}nav a[aria-current]{background:#f2e7c9;color:#163633;font-weight:650}
+nav a[aria-current] span{color:#855332}
+nav b{color:#9cbfb1;font-size:12px;letter-spacing:.14em;padding:18px 13px 3px}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 4%;font-size:13px;border-bottom:1px solid var(--line);color:var(--muted)}
+header strong{color:var(--accent)}header a,article a{color:var(--accent);text-underline-offset:4px}
+#reader{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+article{max-width:860px;padding:clamp(26px,4vw,60px) 5% 12vh;margin:auto}
+h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.35}
+h1{font-size:clamp(29px,3.6vw,44px);margin:10px 0 20px;letter-spacing:-.02em}
+h2{font-size:25px;margin:1.9em 0 .55em}
+article p{margin:13px 0}article small,figcaption{display:block;font-size:14px;color:var(--muted)}
+.kicker{font-size:12px;color:var(--orange);font-weight:700;letter-spacing:.13em}
+.lede{font-size:18px}.note{padding:15px 19px;background:#e4eee6;border-left:3px solid var(--accent);margin:24px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-top:24px;padding:16px 0;gap:12px}
+.stats strong{display:block;font:600 clamp(23px,3.3vw,36px)/1.3 Georgia,serif;color:var(--accent)}
+.stats span{color:var(--muted);font-size:14px}
+figure{margin:22px 0}figure svg,.snapshot{display:block;width:100%;height:auto}
+.range{display:flex;gap:14px;align-items:center;margin:8px 0}input{min-width:0;flex:1;accent-color:var(--accent)}
+output{font-size:14px;font-weight:600;color:var(--accent)}
+.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:6px 9px}td:first-child,th:first-child{text-align:left}
+.read{display:block;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);padding:17px 0}
+.read strong{display:block;color:var(--accent);font-size:18px}.read:hover strong{text-decoration:underline}
+.read strong:after{content:"→";float:right}.read:last-of-type{border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line);padding:15px 0}summary{cursor:pointer;font-weight:650;color:var(--accent)}
+li{margin:6px 0}iframe{width:100%;height:100%;display:block;border:0} [hidden]{display:none!important}
+:focus-visible{outline:3px solid #c98845;outline-offset:2px}
+@media(max-width:800px){
+.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{flex-direction:row;padding:9px;gap:3px;overflow-x:auto}
+nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{padding:6px 5%}
+.stats span,article small,figcaption,table{font-size:13px}article{padding:24px 5% 64px}.lede{font-size:17px}h2{font-size:22px}
+}
+@media print{nav,header,.range{display:none}.shell,main,#reader{display:block;overflow:visible;height:auto}article{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="研究目录">
+<div class="brand">STS2 · 研究手册<small>IRONCLAD　/　A0</small></div>
+<a href="#overview"><span>00</span>研究总览</a>
+<b>训练历程</b>
+<a href="#story"><span>01</span>从零训练的故事</a>
+<a href="#early"><span>02</span>早期实验与玩家经验</a>
+<b>模型行为</b>
+<a href="#patterns" data-src="../experiments/terminal_10m/f5_patterns.html"><span>03</span>最终战前的准备</a>
+<a href="#overnight" data-src="../experiments/terminal_10m/f5_overnight.html"><span>04</span>营火、药水和选牌</a>
+<a href="#skills" data-src="../experiments/terminal_10m/skill_history.html"><span>05</span>技能谱系与首战</a>
+<b>查证与复现</b>
+<a href="#evidence"><span>06</span>实验索引与数据</a>
+<a href="#dashboard" data-src="training.html"><span>07</span>历史看板 · R880</a>
+</nav>
+<main>
+<header><strong id="current">研究总览</strong><a id="separate" hidden target="_blank" rel="noopener">单独打开 ↗</a><span id="stamp">2026.12.18　·　F5 R1757</span></header>
+<div id="reader" tabindex="-1">
+<article id="overview">
+<div class="kicker">端到端强化学习　/　截至第 1,757 轮</div>
+<h1>通关率在上升，哪些打法在变？</h1>
+<p class="lede">同一个模型负责选路、抓牌和出牌。跑过近九十万局后，它更常打到最后一战，也更常赢下这一战。回到第一层，旧模型却能用更少的血赢下同一场战斗。</p>
+<div class="stats">
+<div><span>平均通过层数</span><strong>43.27</strong><span>R1203 时为 41.62</span></div>
+<div><span>到达最终 Boss</span><strong>76.61%</strong><span>此前为 69.38%</span></div>
+<div><span>整局通关率</span><strong>36.47%</strong><span>此前为 27.22%</span></div>
+</div>
+<figure>
+<svg id="curve" viewBox="0 0 680 190" role="img" aria-label="F5 各阶段最近 50 轮通关率，从 R50 的约 2.5% 上升到 R1757 的 36.47%"></svg>
+<label class="range">训练轮次<input type="range" id="round" min="0" step="1" aria-label="选择截至轮次"><b id="roundName"></b></label>
+<output id="numbers" for="round" aria-live="polite"></output>
+<figcaption>曲线显示训练通关率。每个点汇总截至该轮的 50 轮，共 25,600 局。训练中权重持续更新，不能直接当作冻结模型的评测成绩。</figcaption>
+</figure>
+<div class="note"><b>当前研究判断</b><br>先观察模型能自行探索到的行为如何演化。局部优势可能暂时消退，也可能再次出现。单次退步不足以证明永久遗忘，也不足以据此给训练添加局部奖励。</div>
+<h2>沿着三个问题读下去</h2>
+<a class="read" href="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
+<a class="read" href="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
+<a class="read" href="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
+<h2>接下来优先观察什么？</h2>
+<p><b>已经出现过的行为。</b> 固定七成血，模型在第 7 层和第 16 层的回血选择曾经很不一样。差距在 R580 一度接近消失，到了 R1300 又超过 85 个百分点。不同阶段的损失和训练样本可能让某类决策暂时更受重视，现有结果还不能确定机制。</p>
+<p><b>很少得到反馈的行为。</b> <span data-sts="BurningPact">燃烧契约</span>在 R1107 的 477 次机会和 R1757 的 83 次机会中都没被选中。两批地图不同，也没有覆盖每一轮。先确认模型是否仍有机会尝试，再考虑通用的探索方法。</p>
+<p><b>结果怎样才算改善？</b> 继续分开看各幕到达率、到达后胜率和整局通关率。用新的同图评测检查收益能否复现，同时记录推理方式和搜索预算。</p>
+<p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
+</article>
+<article id="story" hidden>
+<div class="kicker">开发博客　/　原文写于 R1203</div>
+<h1>用强化学习训练 AI 玩《杀戮尖塔 2》</h1>
+<p>一开始，我们想用一些自己玩游戏的经验，帮助 AI 更快地上手《杀戮尖塔 2》。</p>
+<p>一局游戏要做几百次决定。刚开始训练的时候，模型很难打通最简单的难度 A0。如果只在通关时给奖励，可能连续跑很多局，模型都得不到一次正反馈。</p>
+<p>我们从铁甲战士开始，先把一局游戏里的决策分成两类，分别训练了两个模型。</p>
+<h2>战斗模型和宏观模型</h2>
+<p>战斗模型负责每回合出什么牌、打哪个敌人。一场战斗结束后，除了输赢，我们还会看模型打出了多少伤害、损失了多少血量。这样即使最后没能通关，每场战斗也都能提供一些训练数据。</p>
+<p>宏观模型负责选路、抓牌、购物和营火休息等决策。这部分更难设计奖励。比如第一幕多打一个精英，可能会掉不少血，但拿到的遗物到了第二幕、第三幕还有用。我们很难提前定好，多少血值得换一件遗物。</p>
+<p>有些看起来比较简单的奖励，实际跑起来也会出问题。比如我们希望鼓励模型在营火升级卡牌，点「升级」给 0.06 分，取消选择扣 0.03 分。后来发现模型会反复点升级再取消，每次都能得到 0.03 分。我们把奖励改到卡牌实际升级之后才发放。</p>
+<p>类似的调整做了很多次。随着训练推进，我们也逐步删掉了一些人工奖励。有一段时间，模型已经能比较稳定地打过第一幕，但一批 A0 对局评估下来，还是一局都没能通关。</p>
+<p>后来这条路线也实现了通关，加上搜索之后又有一些提升。在这期间，我们并行尝试了另一种训练方式。</p>
+<h2>尝试端到端训练</h2>
+<p>2026 年 12 月 15 日，我们开始用同一个模型处理战斗和宏观决策。模型是一个一千多万参数的 Transformer。</p>
+<p>我们想看看，如果把人工经验的影响再减少一些，只用整局游戏的最终结果来训练，模型能学到什么程度。通关得 1 分，失败得 0 分。为了让模型在训练初期就有一定的通关机会，我们先让它模仿之前两个模型的决策，再用它自己打出来的对局继续训练。</p>
+<p>试了几种方案之后，最初担心的问题依然存在。模型偶尔能赢，但大多数对局都输了。第一幕就出局和打到第三幕最后一个 Boss 才输，给模型的反馈完全一样。</p>
+<p>接下来的一组实验我们叫它 F。我们去掉了模仿学习，从随机权重开始训练，同时把目标拆成了几个阶段。</p>
+<h2>从第一场战斗开始</h2>
+<p>F 的第一个目标是打赢第一场战斗。第一批 256 局里，随机初始化的模型就有 238 局达到了这个目标。接下来，我们用上一批对局通过楼层的中位数，作为下一批的训练目标。这样，模型能打得越远，训练目标也会跟着往后移。</p>
+<p>这套方法在第 16 层附近停了 68 轮。检查对局后发现，当时的目标只要求模型走到第一幕 Boss 面前，打赢这场战斗并没有额外收益。到了 F2，我们把这一阶段的目标改成了打赢 Boss。</p>
+<p>练到第二幕时，我们又发现，单独练习一个阶段可能会影响前面已经学会的部分。F3 集中训练第二幕 Boss，比较最初和最后各十轮，能走到这个 Boss 面前的对局从 53% 降到了 39%。在真正进入这场战斗的对局里，胜率一直在 31% 左右。</p>
+<p>从那以后，我们看训练曲线时，会把到达每一幕 Boss 的比例和到达之后的胜率分开看。</p>
+<h2>同时学习多个目标</h2>
+<p>为了兼顾前后几幕，F4 给每局游戏分配一个训练目标，有些局练第一幕，有些局练第二幕。这样做有一点可惜。一局游戏已经完整跑完了，训练时却只用到了其中一个目标的结果。</p>
+<p>到了现在的 F5，我们让同一个模型在做决策的同时，分别估计五个目标的达成概率。</p>
+<ol><li>打赢第一幕 Boss</li><li>到达第二幕 Boss</li><li>打赢第二幕 Boss</li><li>到达第三幕 Boss</li><li>最终通关</li></ol>
+<p>比如一局游戏打到第三幕 Boss 才输，前四项目标都完成了。这局游戏可以同时用来学习前面几幕的成功经验和最后一场的失败经验。至于哪张牌值得拿、哪件遗物值得买，我们没有单独给它们设定分值。</p>
+<p>12 月 18 日截这张图的时候，训练看板上显示的是第 1,203 轮。这个数字是从 F5 开始重新计的。加上从随机权重开始的 F 到 F4 的 421 轮，这条路线一共跑了 1,624 轮，约 78.8 万局。这里把 F3 后来回退的 15 轮也算进了训练开销，没算更早的模仿学习实验。</p>
+<p>下面只看 F5 这一段。每轮 512 局，模型按概率采样来做决定。表中列的是截至该轮最近 50 轮的平均通关率，独立评估的成绩另算。</p>
+<div class="table"><table>
+<tr><th>F5 训练轮次</th><th>A0 通关率</th></tr>
+<tr><td>50</td><td>2.5%</td></tr>
+<tr><td>250</td><td>8.5%</td></tr>
+<tr><td>500</td><td>15.1%</td></tr>
+<tr><td>750</td><td>19.4%</td></tr>
+<tr><td>1,000</td><td>24.2%</td></tr>
+<tr><td>1,100</td><td>22.0%</td></tr>
+<tr><td>1,140</td><td>24.6%</td></tr>
+<tr><td>1,203</td><td>27.2%</td></tr>
+</table></div>
+<a href="images/sts2-f5-r1203.png" target="_blank" rel="noopener"><img class="snapshot" src="images/sts2-f5-r1203.png" alt="F5 到第 1203 轮的分幕曲线，点击放大"></a>
+<small>图中六项比例都按全部开局计算。看板对比的是最初 5 轮和最近 5 轮，所以上图右下角的 28.3% 和表里最近 50 轮的 27.2% 略有差别。</small>
+<p>我平时看得最多的是右下角这条线，也就是从第一幕开始，一直打通三幕的概率。单看几十轮，经常有一段时间没什么进步，甚至还会往回掉。把这 1,203 轮放在一起看，整局通关率却还是近似线性地往上涨。按每轮的通关率拟合，平均每 100 轮提高约 1.9 个百分点。</p>
+<p>分开看，几条曲线的变化节奏很不一样。第一幕 Boss 到达率已经接近 99%，再往上走的空间很小了。第三幕 Boss 到达率则在第 1,000 轮前后走平了一段时间，后来有所回落，又涨了回来。</p>
+<p>有意思的是，比较第 1,000 轮和第 1,203 轮各自往前的 50 轮，能走到第三幕 Boss 面前的比例差不多，分别是 69.1% 和 69.4%。但在已经打到这场战斗的对局里，打赢的比例从 35.0% 提高到了 39.2%。这两个阶段整局通关率的差距，主要就出在最后这场战斗上。</p>
+<h2>模拟器和训练效率</h2>
+<p>这期间还有相当一部分时间花在了检查模拟器和优化训练流程上。</p>
+<p>比如我们曾经统计过一批进入第三幕的对局，发现 27 局里模型看到的每回合能量上限都是 3。按游戏规则，拿到某些遗物之后，上限应该会增加。后来查到，模拟器接口传给模型的一直是基础值。修复之后，才在记录里看到了上限为 4 和 5 的对局。</p>
+<p>训练速度也有不少优化空间。有一次在 RTX 4090 上测 F4，跑一轮 512 局用了 150 秒，其中 105 秒花在采集对局数据上。采集期间有一段时间，GPU 的平均利用率只有 14%。</p>
+<p>我们的模拟器用 Rust 写，训练用 Python 写。最初每出一张牌，模拟器都要把游戏状态转成 JSON，Python 解析之后再把它整理成模型需要的数组。单次开销很小，但 F5 后期每轮要做二十多万次决策，这部分时间就很可观了。</p>
+<p>在早期的战斗模型上，我们把一部分数据放到 Rust 里整理好，让 Python 通过 NumPy 直接读取。在 M5 Pro 上做的一次搜索测试中，结合批量处理，速度达到了原来串行版本的 2.13 倍。</p>
+<p>到了 F5，我们又用 NumPy 的批量操作替换了一部分逐条处理数据的 Python 循环。用同样的 128 局做对照，采集和训练的总时间从 30.7 秒降到 26.6 秒。我们也核对了这五万多次决策和训练后的模型权重，两次结果完全一致。</p>
+<p>接下来还想试试把几项工作分到三台电脑上。装有 4090 的主机继续训练，M4 Max 的 Mac Studio 和 M5 Pro 的 MacBook Pro 可以分担独立评估，或者从同一个存档出发，分别试一下抓不同的牌会有什么结果。这部分还没有实际测试。</p>
+<h2>目前的进展</h2>
+<p>最近我们用 F5 第 1,107 轮的模型单独跑了 1,024 局，统计它在奖励里看到每张牌时，有多大概率会拿。</p>
+<p><span data-sts="FightMe">与我一战！</span>出现了 487 次，模型拿了 476 次。<span data-sts="BurningPact">燃烧契约</span>出现了 477 次，模型一次都没拿。</p>
+<p>这只能说明在这批对局里，模型几乎没给一些牌尝试的机会。至于训练早期有没有试过，试过多少次，我们当时没有把每次抓牌的候选项都记下来。</p>
+<p>所以下一个阶段，我们想从抓牌开始，给训练加一点额外的探索（exploration）。比如一张牌最近几轮出现过很多次，模型却一次都没拿过，就适当提高它在训练中被选中的概率。等练了一段时间，再把这部分额外权重去掉，看看模型自己还会不会选它，整局的通关率有没有变化。</p>
+<p>让我有点意外的是，即使模型很少尝试其中一些牌，靠着它目前常用的打法，通关率也还在往上走。这也是我们暂时不急着改训练方式的原因。</p>
+<h2>看训练曲线时的一点感想</h2>
+<p>前面有一段时间，整局通关率在 15% 到 16% 左右徘徊。我当时以为模型可能已经练得差不多了。后来我们让它按原来的思路继续跑，通关率又慢慢涨了上去。</p>
+<p>那段时间我经常把每一幕的曲线分开看。当时能打到第三幕 Boss 的对局里，只有四分之一左右能赢。我注意到有一段时间，最后这场战斗的胜率在往上走，第一幕和第二幕的通过率却都在往下走。</p>
+<p>我把当时连续 75 轮的记录翻了出来，每 25 轮合在一起看。</p>
+<div class="table"><table>
+<tr><th>F5 训练轮次</th><th>第一幕通过率</th><th>第二幕通过率</th><th>第三幕 Boss 战胜率</th><th>整局通关率</th></tr>
+<tr><td>526–550</td><td>90.7%</td><td>71.7%</td><td>27.0%</td><td>15.8%</td></tr>
+<tr><td>551–575</td><td>90.0%</td><td>68.4%</td><td>27.7%</td><td>15.2%</td></tr>
+<tr><td>576–600</td><td>91.7%</td><td>71.5%</td><td>27.8%</td><td>16.5%</td></tr>
+</table></div>
+<p>前两幕的通过率分别按进入该幕的局数计算。第三幕 Boss 战胜率只算实际打到这场战斗的对局。整局通关率则算上了所有开局。</p>
+<p>我当时有个猜想，模型会不会开始更早地为第三幕做准备了？</p>
+<p>比如第一幕抓牌时，有一张牌拿了就能帮我少掉几滴血，另一张牌要等后面有了配合，打 Boss 时才更有用。如果我经常打到最后发现输出不够，下一局可能就愿意在前面冒一点险，先把后面需要的牌拿到手。等最后一场有把握了，再回头想办法，看看前两幕多掉的这些血能不能省回来。</p>
+<p>从这三段数据看，整局通关率先降了一点。接下来，前两幕的通过率又回升了，最后一场的胜率也保留了下来。</p>
+<p>当然，光看曲线还不知道模型有没有这么做。中间这 25 轮，能走到第三幕 Boss 面前的对局从 7,507 局减少到了 7,013 局。也许只是能坚持到最后的牌组本来就更强。那一点胜率变化也可能是随机波动。要验证这个猜想，我想拿前后几个阶段的模型，在同一个第一幕存档里看看它们会怎么选，再跟着打到最后。</p>
+<p>我觉得有意思的是，假如换成我自己玩，我大概会先想清楚上面这套理由，再有意识地调整打法。模型训练的时候，整个流程里没有哪一步要求它先想出这样一个计划。我们也没在第 550 轮告诉它，接下来可以牺牲一点第一幕的胜率，优先解决第三幕的问题。</p>
+<p>这一点让我想到达尔文讲的自然选择。一个种群里会出现各种差异，有些差异使个体更容易留下后代。经过很多代，整个种群就可能表现出很复杂的适应性。</p>
+<p>强化学习和生物进化的机制当然不同。在我们的训练里，程序按模型给出的概率做选择，同一个局面有时会走出不同的结果。训练时，再根据这些结果比原先预期的好多少或差多少，通过反向传播一点点调整模型的参数。下一次遇到类似的局面，各种选择的概率也就跟着变了。</p>
+<p>在我看来，两者有一点很像。单看每一步的变化，背后的机制都相对简单。这样的变化积累起来，最后却可能出现一些我们自己要想一阵子才能讲清楚的策略。这是这段时间看模型训练，我觉得最有意思的地方。</p>
+<p>回头看，这也让我想起 Rich Sutton 在 2019 年写的 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf" target="_blank" rel="noopener">《The Bitter Lesson》</a>。我对这篇文章的理解是，随着可用的算力增加，搜索和学习这类能持续利用更多计算的通用方法，往往能走得更远。</p>
+<p>最开始，我们花了很多时间，把自己玩游戏的经验写成一条条奖励规则。后来，更多时间花在了怎么让一局游戏同时提供几个阶段的反馈，怎么检查模型看到的信息对不对，以及怎么让同一台电脑每天多跑一些对局。我们对游戏的理解还是很有用，只是用到这些经验的地方慢慢变了。</p>
+<p>最近我发现自己看训练曲线时的心态也挺有意思。这段时间，我和 Codex 一起分析了不少模型打过的对局，讨论了很多可以试的想法。除了前面说的抓牌探索，我们还想过，能不能让模型在几个选项之间多模拟几次，再用模拟的结果教它下次怎么选。</p>
+<p>每次通关率连续几十轮没什么变化，我就开始琢磨，接下来先试哪个想法。可前面有过一次看起来到了平台期、后来又继续涨的经历，我总觉得还可以再等几十轮看看。等回头一看，通关率又上去了。</p>
+<p>我一方面挺想知道这些想法到底有没有用，另一方面也越来越想知道，如果就按现在的方式一直练下去，模型自己能打到什么水平。结果，想试的东西越攒越多，训练到现在，倒一直没舍得动它。</p>
+<p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
+</article>
+<article id="early" hidden>
+<div class="kicker">训练历程　/　早期实验</div>
+<h1>为什么换了训练目标？</h1>
+<p>很长一段时间，终局只有赢和输两种反馈。模型即便多打了一幕，最后只要输了，回报仍然一样。我们试过让它从同一个局面多打几遍，也试过专门回看成功经验。</p>
+<p>在重复续打实验的前 41 轮里，1,312 组局面中有 1,270 组连续四次全输，只有 34 组既赢过又输过。F 系列后来从随机权重重新出发，让前面的战斗也能给出有区分度的结果。</p>
+<h2>哪一段训练接到了下一段？</h2>
+<div class="table"><table>
+<tr><th>阶段</th><th>目标或变化</th></tr>
+<tr><td>F</td><td>第一战起步，按表现推进楼层</td></tr>
+<tr><td>F2 / F2b</td><td>把到达 Boss 改为打赢 Boss，扩大批量</td></tr>
+<tr><td>F3a / F3</td><td>专练第二幕 Boss，保留第 20 轮分叉</td></tr>
+<tr><td>F4</td><td>从 F3a 接续，每局分配一个目标</td></tr>
+<tr><td>F5</td><td>从 F4 第 131 轮接续，一局反馈五个目标</td></tr>
+</table></div>
+<small>F3 第 35 轮是后来回退的支线。F5 从 R0 重新计轮，R1757 对应这段训练的 899,584 局。</small>
+<h2>爬得更高，为什么赢得更少？</h2>
+<p>在 S11SC0–599 的 600 张共同地图上，R800 平均比不搜索的模块化 It-11 多走 3.37 层，通关却只有 114 局，对方赢了 139 局。R800 有 412 局进入第三幕，It-11 有 350 局；进入后通关的比例分别为 27.7% 和 39.7%。</p>
+<p>这组比较只覆盖到 R800。不能拿 R1757 的训练通关率和这里的 600 图成绩直接排名。</p>
+<h2>照玩家的经验改一步会怎样？</h2>
+<p>R700 在 512 张地图上用贪心策略、无搜索，赢了 140 局。模型有 1,850 次付得起删牌费用的商店访问，却从未主动购买删牌。于是我们取出 226 个既能删<span data-sts="StrikeIronclad">打击</span>、又能删<span data-sts="DefendIronclad">防御</span>的第一幕商店存档，改变第一个动作。</p>
+<div class="table"><table>
+<tr><th>第一个动作</th><th>到第二幕</th><th>最终通关</th></tr>
+<tr><td>正常购物</td><td>206</td><td>66 / 226</td></tr>
+<tr><td>付费删牌，模型选目标</td><td>192</td><td>50 / 226</td></tr>
+<tr><td>付费删<span data-sts="StrikeIronclad">打击</span></td><td>210</td><td>46 / 226</td></tr>
+<tr><td>付费删<span data-sts="DefendIronclad">防御</span></td><td>215</td><td>59 / 226</td></tr>
+</table></div>
+<p>强制付费会挤占其他购物预算。这只能说明当时的策略在这些存档上如何应对，无法回答免费删牌是否有用，也不能替人类玩家决定删哪张牌。</p>
+<h2>模型能看见什么？</h2>
+<p>在 R433 的 60 张开发地图上，进入 Boss 房前隐藏或替换 Boss 身份，都只在 711 个奖励局面中直接改变了 4 次选牌动作。这次测试没有测量不改变首选动作的概率变化。后来的实验开始固定局面，对照整个选择概率。</p>
+<p>到 R700，检查还发现模型看到的永世沙漏能力值没有反映实际倒计时。面对一项看似缺失的能力，先查模拟器状态、编码输入和合法动作，再讨论模型能否学会。</p>
+<p class="note">继续读<a href="#patterns">最终战前的准备</a>，看固定战斗模型、交换入场存档后发生了什么。</p>
+</article>
+<article id="evidence" hidden>
+<div class="kicker">资料室　/　原始报告及数据</div>
+<h1>从结论查到具体实验</h1>
+<p>阅读正文用左侧目录或手机顶部导航。这里按研究问题整理原始记录，文件链接单独打开。R 编号只指 F5 轮次。</p>
+<details open><summary>近期结果：入场准备、药水与技能谱系</summary>
+<ul>
+<li><a href="#patterns">R960 → R1220</a>　256 张匹配地图，141 张共同到达。每种最终战组合每图续打三次。另用 128 张新地图复查选牌等行为。</li>
+<li><a href="#overnight">R1220 → R1757</a>　192 张地图，113 张共同到达，每格每图一次。延迟用药另测 96 张地图。<a href="../experiments/terminal_10m/f5_overnight.json">逐图结果</a> · <a href="../experiments/terminal_10m/f5_potion_pilot/README.md">早期 16 图试跑</a></li>
+<li><a href="#skills">32 个检查点</a>　两组各 96 张地图，按题目条件筛选。另有 192 个首战和第一幕交接实验。<a href="../experiments/terminal_10m/skill_history.json">概率、区间和逐图结果</a></li>
+</ul>
+<p>前两篇中，128 图复查与 192 图评测都从 FBEHAV30000 开始，有地图重叠，不能合并当作独立样本。技能谱系第一组也是旧评测的子集。</p>
+</details>
+<details open><summary>早期研究：策略、搜索与玩家建议</summary>
+<ul>
+<li><a href="../experiments/terminal_10m/it11_comparison.json">It-11 与 F5 的 600 图对照</a> · <a href="tutorial-rl-from-scratch.md#when-does-f5-pull-ahead">比较方法</a></li>
+<li><a href="../experiments/terminal_10m/f5_analysis.md">失败楼层、表征和评测差异</a> · <a href="../experiments/terminal_10m/f5_boss_ablation.md">R433 隐藏 Boss 身份</a></li>
+<li><a href="../experiments/terminal_10m/f5_scan.md">卡牌和遗物的定向偏好扫描</a> · <a href="../experiments/terminal_10m/f5_player.md">R700 玩家建议实验</a> · <a href="../experiments/terminal_10m/f5_player.json">数据</a></li>
+</ul></details>
+<details><summary>训练过程：从终局奖励到楼层课程</summary>
+<ul>
+<li><a href="../experiments/terminal_10m/summary.md">模型、损失与模仿学习基线</a> · <a href="../experiments/terminal_10m/adaptive_curve.md">完整对局 PPO</a></li>
+<li><a href="../experiments/terminal_10m/a0_pool2k.md">A0 样本池</a> · <a href="../experiments/terminal_10m/a0_ppo_progress.md">训练进展</a> · <a href="../experiments/terminal_10m/a0_boss_ppo.md">Boss 训练</a></li>
+<li><a href="../experiments/terminal_10m/branch_sampling.md">D 多次续打</a> · <a href="../experiments/terminal_10m/success_replay.md">E 成功轨迹回放</a> · <a href="../experiments/terminal_10m/floor_curriculum.md">F 楼层课程</a></li>
+<li><a href="../experiments/terminal_10m/collection_throughput.md">4090 采集效率</a> · <a href="#dashboard">R880 历史看板</a></li>
+</ul></details>
+<details><summary>代码和版本</summary>
+<p><a href="../python/sts2_rl/terminal_10m/lineage_probe.py">营火与路线</a> · <a href="../python/sts2_rl/terminal_10m/skill_history.py">技能测试</a> · <a href="../python/sts2_rl/terminal_10m/skill_controls.py">特征对照</a> · <a href="../python/sts2_rl/terminal_10m/opening_turn.py">首战交接</a></p>
+<p>开发博客与截图来自训练分支 feat/terminal-10m 的 6fcbf48，原稿位于 docs/sts2-training-story.zh.md。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
+</details>
+</article>
+<iframe id="report" hidden title="研究报告"></iframe>
+</div>
+</main>
+</div>
+<script src="refs/local.js"></script>
+<script src="refs/refs.js"></script>
+<script>
+const series = [[50, 637, 5438, 31.443], [100, 931, 6862, 33.069], [150, 1305, 8035, 34.292], [200, 1911, 8998, 34.85], [250, 2186, 10025, 35.771], [300, 2551, 11104, 36.665], [350, 2970, 11913, 37.324], [400, 3491, 13200, 38.201], [450, 3787, 14309, 39.102], [500, 3872, 14366, 39.056], [550, 4077, 14908, 39.451], [600, 4054, 14592, 39.333], [650, 4170, 15275, 39.774], [700, 4804, 15948, 40.181], [750, 4958, 16316, 40.695], [800, 4892, 16195, 40.399], [850, 5471, 16935, 41.018], [900, 5702, 16946, 41.101], [950, 5669, 17480, 41.578], [1000, 6192, 17680, 41.725], [1050, 5854, 17372, 41.558], [1100, 5627, 17029, 41.18], [1150, 6377, 17394, 41.414], [1200, 6940, 17716, 41.589], [1203, 6969, 17762, 41.624], [1250, 7510, 18217, 42.044], [1300, 7777, 18425, 42.162], [1350, 7990, 18014, 41.728], [1400, 8351, 18694, 42.392], [1450, 8904, 18937, 42.651], [1500, 8623, 18755, 42.56], [1550, 8159, 18356, 42.258], [1600, 8479, 18769, 42.541], [1650, 9258, 19041, 42.809], [1700, 9547, 19649, 43.359], [1750, 9355, 19706, 43.367], [1757, 9337, 19611, 43.272]];
+const byId=id=>document.getElementById(id);
+const range=byId('round');
+range.max=series.length-1;
+range.value=range.max;
+const x=n=>48+(n-50)/1707*609;
+const y=v=>155-v*3.35;
+function plot(){
+ const [n,w,a,f]=series[Number(range.value)];
+ const path=series.map(([r,v])=>x(r)+','+y(v/256)).join(' ');
+ const grid=[0,10,20,30,40].map(v=>'<path stroke="#d8dcd2" d="M48 '+y(v)+'h609"/><text x="39" y="'+(y(v)+5)+'" text-anchor="end">'+v+'%</text>').join('');
+ const labels=[50,500,1000,1500,1757].map(r=>'<text x="'+x(r)+'" y="179" text-anchor="middle">'+r+'</text>').join('');
+ byId('curve').innerHTML='<g font-size="14" fill="#506962">'+grid+labels+'</g><polygon fill="#147667" opacity=".10" points="48,155 '+path+' 657,155"/><polyline points="'+path+'" stroke="#096458" stroke-width="3" fill="none"/><path d="M'+x(n)+' 21V155" stroke="#b44c24" stroke-dasharray="4 4"/><circle fill="#b44c24" cx="'+x(n)+'" cy="'+y(w/256)+'" r="5"/>';
+ byId('roundName').textContent='R'+n;
+ range.setAttribute('aria-valuetext','第 '+n+' 轮');
+ byId('numbers').textContent='R'+(n-49)+'–'+n+'　通关 '+(w/256).toFixed(2)+'%　到达最终战 '+(a/256).toFixed(2)+'%　到达后赢 '+(100*w/a).toFixed(2)+'%　平均过层 '+f.toFixed(2);
+}
+range.addEventListener('input',plot);
+plot();
+const links=[...document.querySelectorAll('nav a')];
+const frame=byId('report'), reader=byId('reader');
+function navigate(){
+ const link=links.find(a=>a.hash===location.hash)||links[0];
+ for(const a of links){
+  if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+ const label=link.lastChild.textContent;
+ document.title=label+' · STS2 研究手册';
+ byId('current').textContent=label;
+ for(const page of reader.querySelectorAll('article'))page.hidden='#'+page.id!==link.hash;
+ const src=link.dataset.src;
+ frame.hidden=!src;
+ byId('separate').hidden=!src;
+ byId('stamp').hidden=!!src;
+ if(src){
+  frame.title=label;
+  frame.src=src;
+  byId('separate').href=src;
+ }else frame.removeAttribute('src');
+ reader.scrollTop=0;
+ link.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(window.STSRefs)STSRefs.refresh();
+}
+for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
+ a.target='_blank';a.rel='noopener';
+}
+window.addEventListener('hashchange',navigate);
+navigate();
+</script>
+</body></html>
