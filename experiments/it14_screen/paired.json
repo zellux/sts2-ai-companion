@@ -1,0 +1,125 @@
+{
+  "n": 3000,
+  "prefix": "S12DEV",
+  "arms": {
+    "it12": {
+      "wins": 673,
+      "timeouts": 0,
+      "removals": {
+        "opportunities": 1588,
+        "StrikeIronclad": 1585,
+        "Normality": 3
+      },
+      "sha256": "17c4b65ddb1aa51481c8f51087c69515cde0892a6068e9555d2b24723a1233fe"
+    },
+    "b": {
+      "wins": 673,
+      "timeouts": 0,
+      "removals": {
+        "opportunities": 1813,
+        "StrikeIronclad": 1658,
+        "Normality": 6,
+        "Clumsy": 128,
+        "Guilty": 7,
+        "PrimalForce": 9,
+        "Doubt": 1,
+        "Debt": 3,
+        "Writhe": 1
+      },
+      "sha256": "458957c427a8fd29043f806a89ef2fd263fe5eff91e6cc12f33b24707ff11a43"
+    },
+    "b1": {
+      "wins": 624,
+      "timeouts": 0,
+      "removals": {
+        "opportunities": 1789,
+        "StrikeIronclad": 1627,
+        "Normality": 5,
+        "Clumsy": 138,
+        "PrimalForce": 5,
+        "Guilty": 4,
+        "Doubt": 1,
+        "Decay": 2,
+        "Debt": 3,
+        "Injury": 3,
+        "Writhe": 1
+      },
+      "sha256": "5920c721d32148d7386cd1bfa2f81dcf966be7bb684b52d16daab4d2c38fbbce"
+    },
+    "b03": {
+      "wins": 605,
+      "timeouts": 0,
+      "removals": {
+        "opportunities": 1773,
+        "StrikeIronclad": 1607,
+        "Normality": 5,
+        "Clumsy": 138,
+        "PrimalForce": 6,
+        "Guilty": 4,
+        "Doubt": 1,
+        "Decay": 2,
+        "Debt": 3,
+        "Injury": 6,
+        "Writhe": 1
+      },
+      "sha256": "90d84d9cfe876eb1dbb7e8b5636a44f57ed8551ae0afb3977fb56cf869d1ba34"
+    }
+  },
+  "differences": {
+    "b1_minus_it12": {
+      "mean": -0.01633333333333333,
+      "ci95_low": -0.03266666666666666,
+      "ci95_high": 0.0006666666666666666,
+      "normal_ci95_low": -0.03304663955349846,
+      "normal_ci95_high": 0.00037997288683179475,
+      "se": 0.008527197051104657,
+      "n": 3000,
+      "gained": 303,
+      "lost": 352
+    },
+    "b1_minus_b": {
+      "mean": -0.01633333333333333,
+      "ci95_low": -0.03266666666666666,
+      "ci95_high": 0.0003333333333333333,
+      "normal_ci95_low": -0.03271115213503641,
+      "normal_ci95_high": 4.448546836974959e-05,
+      "se": 0.00835603000086892,
+      "n": 3000,
+      "gained": 290,
+      "lost": 339
+    },
+    "b03_minus_it12": {
+      "mean": -0.02266666666666667,
+      "ci95_low": -0.03933333333333333,
+      "ci95_high": -0.006,
+      "normal_ci95_low": -0.03925507607352735,
+      "normal_ci95_high": -0.006078257259805989,
+      "se": 0.008463474187173817,
+      "n": 3000,
+      "gained": 289,
+      "lost": 357
+    },
+    "b03_minus_b": {
+      "mean": -0.02266666666666667,
+      "ci95_low": -0.03933333333333333,
+      "ci95_high": -0.006,
+      "normal_ci95_low": -0.03943428848601805,
+      "normal_ci95_high": -0.0058990448473152865,
+      "se": 0.008554909091505808,
+      "n": 3000,
+      "gained": 296,
+      "lost": 364
+    },
+    "b03_minus_b1": {
+      "mean": -0.006333333333333333,
+      "ci95_low": -0.02,
+      "ci95_high": 0.007,
+      "normal_ci95_low": -0.01989725306843452,
+      "normal_ci95_high": 0.007230586401767854,
+      "se": 0.0069203672117863204,
+      "n": 3000,
+      "gained": 206,
+      "lost": 225
+    }
+  }
+}
