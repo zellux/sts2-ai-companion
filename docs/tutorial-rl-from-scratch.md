@@ -556,6 +556,10 @@ A full belt now allows a potion swap. At removal screens three copies of Strike 
 
 The [end-to-end training log](tutorial-rl-from-scratch.html#view-transformer) separates A–E imitation experiments from F’s random initialization. F5 won 2,289 of 10,240 training games in R861–880 (22.35%).
 
+**2026-12-18 · [Combat history experiment](../experiments/terminal_10m/f5_history.md)**
+
+F5-history starts from R1757 and adds the last 32 combat decisions and four counters. The five value heads still estimate discounted milestone returns. The optional effect head predicts enemy HP loss, changes in block and energy, draws and kills. Combat exits without a final snapshot are excluded from supervision. One CPU update per variant covered 811 decisions with previews and 824 with previews masked. The masked run with auxiliary weight 0.1 used 337 labels. These checks leave win rates open.
+
 ---
 
 ## Stage 1 Overview: Training Data & Modeling Stack
