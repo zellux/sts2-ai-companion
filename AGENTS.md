@@ -6,6 +6,11 @@ This repository is the **Slay the Spire 2 (STS2) AI Companion** reinforcement le
 - **All local Markdown documentation must be written in English**, including `AGENTS.md`, `README.md`, `docs/*.md`, and `experiments/**/*.md`.
 - The interactive web Wiki ([docs/tutorial-rl-from-scratch.html](docs/tutorial-rl-from-scratch.html)) remains bilingual (Chinese / English toggle), with Chinese game terminology aligned to official STS2 Simplified Chinese (`zhs`) names.
 
+## Game Card References
+- Prefer the shared [STSRefs card preview](docs/refs/README.md) wherever cards appear in HTML, including blog posts, reports, tables, and interactive charts. Use the same localized card label and preview on hover, keyboard focus, and tap. In the Wiki, reuse the existing `data-term` integration.
+- Use `<span data-sts="Inflame">Inflame</span>` with the catalog key and a readable fallback. Call `STSRefs.mount(container)` after inserting dynamic content. For native dropdowns, show the selected card preview beside the control. In plain Markdown, use readable card names.
+- Extend the shared bilingual catalog for missing cards when possible. Keep private game exports out of commits and published bundles.
+
 ## Git Commit Discipline
 - **Commit proactively at reasonable granularity**: Whenever a logically independent, verified module, stage experiment, or documentation update is finished, **split and commit clean atomic commits proactively without waiting to be asked**.
 - **Split commits by responsibility**: Keep bridge/engine edits, contracts & environments, model & training code, evaluation reports & ONNX packages, and Wiki/docs updates in separate commits using clear conventional commit messages (`feat(...)`, `fix(...)`, `chore(...)`, `docs(...)`).
