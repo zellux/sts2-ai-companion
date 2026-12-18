@@ -124,3 +124,32 @@ An exploratory BF16 inference probe used the eight R900 CPU games from the layou
 Sampled actions, selected action log probabilities, all five sigmoid values and final CUDA RNG states matched exactly within each size. These timings exclude collation, worker communication and updates. The cache scope helped the 264-row case but hurt at 128. Any such scope must end before parameters change. No variant is enabled in training.
 
 The same observations serialized in groups of 22 with ForkingPickler used about 9,504 bytes per decision under protocol 4 and 9,423 under protocol 5. At the observed collection volume the former represents roughly 2.03 GB of payload per round before pipe overhead. Protocol 5 alone cut payload by less than 1% and increased unpacking time in both passes. The next candidate is a packed numeric worker response with explicit lengths and offsets, retaining the same per-worker slots, row order, completion barrier and sampling calls. Separately test one-batch lookahead on the existing PPO permutation, discarding unused prefetched batches on KL stop. Require the same optimizer state, action traces, RNG state and final weights before rollout.
+
+## Packed worker observations and PPO lookahead
+
+Each worker packs six or more active rows by token group. A lengths vector indexes the concatenated feature matrix and ID arrays. The parent reconstructs ordered NumPy views. Smaller batches retain the original list format. This reduces the number of objects serialized through the existing pipe. Seed allocation, synchronization, sampling, tensor dtypes and PPO remain unchanged. Parallel multi-head training uses packing by default on the next start. Pass `--no-packed-rollouts` to revert without migrating a checkpoint. Single-head training and standalone evaluation retain their defaults.
+
+A communication probe replayed real R900 observations through 12 worker pipes with 22 rows each for 40 exchanges (10,560 rows per pass, drawn repeatedly from a smaller set). Median elapsed time across three passes fell from 366 to 183 ms. This isolates packing, transport and reconstruction. It excludes simulation, inference and optimization.
+
+An exploratory eight-run comparison crossed packing with threaded PPO prefetch on 88 games per run. Mean collection fell from 9.744 to 9.126 s with packing. Mean batch preparation plus PPO rose from 10.040 to 10.269 s with prefetch. A second prototype prepared one batch on the main thread after queuing backward kernels. On a fixed 8,751-decision batch (69 updates, six measured passes per mode after warmup), median PPO time rose from 2.240 to 2.356 s. Both prototypes passed exact numerical checks. Neither prefetch implementation shipped.
+
+### Reproduce the final comparison
+
+Run on an RTX 4090 with the F5 R900 checkpoint. The benchmark warms up, then runs original, packed, packed and original, restoring the checkpoint and Torch RNG before each pass.
+
+```sh
+PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python \
+  -m sts2_rl.terminal_10m.benchmark_batch target/terminal_10m_f5/tier-900.pt \
+  --games 88 --procs 4 --engines 22 --pipeline
+```
+
+| Worker format | Collection (s) | Batch preparation and PPO (s) | Combined (s) |
+| --- | ---: | ---: | ---: |
+| Original | 8.762 | 11.260 | 20.022 |
+| Packed | 8.294 | 10.371 | 18.665 |
+| Packed | 9.580 | 10.933 | 20.513 |
+| Original | 9.936 | 13.585 | 23.521 |
+
+Mean collection time fell from 9.349 to 8.937 s (4.4%). Training shared the GPU and the unchanged PPO phase varied substantially. The combined timing excludes checkpoint I/O. Applying 4.4% to R1032's 36.92 s collection time would save about 1.6 s of 80.65 s. This projection needs verification at 512 games and 12 workers.
+
+All four passes matched on episode summaries, milestones, 36,210 actions, old log probabilities and values, returns, advantages, masks, metrics, optimizer state after 283 steps, model weights and Torch CPU/CUDA RNG states at zero tolerance. CPU tests also compare observation arrays, rewards and truncation bootstraps, including worker refills. The wire tests cover both standard and P0 inputs. A temporary CUDA run resumed a six-game multi-head checkpoint from the original transport with packing enabled. The single-head smoke test and all 66 terminal training tests passed.
