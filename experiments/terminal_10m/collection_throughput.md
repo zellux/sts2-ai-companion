@@ -16,3 +16,31 @@ nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format
 ```
 
 The bridge timer covers the entire synchronous request including Rust simulation, serialization, pipes and Python JSON decoding. The encoder timer covers Python observation construction for combat and macro decisions. The remainder includes trajectory bookkeeping, tensor collation, policy inference, sampling and synchronization. These are elapsed wall times. GPU work can overlap CPU work, so utilization cannot be added to the timer shares.
+
+## F5 on the same RTX 4090, rounds 881–910
+
+The running configuration used 12 rollout processes with 22 engines each, 512 games per round, BF16, TF32 enabled, fused AdamW, one PPO epoch and minibatches of 128. The active pool had 264 engine slots. The saved `workers=32` field applies to the fallback collector. These timings cover a later policy and longer trajectories than the F4 test above.
+
+| Measurement | Result |
+| --- | ---: |
+| Mean round timer | 61.25 s |
+| Collection | 32.62 s (53.3%) |
+| Remaining work including GAE, PPO and checkpoint | 28.62 s (46.7%) |
+| Wall time between starts of rounds 881 and 911, divided by 30 | 61.37 s |
+| Full runs per hour at that wall rate | ~30,000 |
+| Mean decisions collected per round | 212,688 |
+| Mean optimizer steps taken / planned | 977.5 / 1,662.1 |
+| Rounds ending early at the KL guard | 23 / 30 |
+| Mean round time with / without early stop | 55.55 / 79.97 s |
+
+The local sources are the training array in `target/terminal_10m_f5/curve.json` and timestamps in `run.log`. The fraction of collected transitions consumed by PPO was 58.82%, calculated as the sum of optimized transitions divided by total transitions. All trajectories still contribute to rollout statistics and batch preparation. Changing the KL target or the minibatch size can change learning dynamics. A short round alone is weak evidence of an engineering speedup.
+
+During round 911, device-wide one-second samples averaged 33.0% GPU utilization in collection (33 samples) and 68.0% in the update phase (23 samples). The observation window excluded the first 1.5 seconds after each status change. Device memory in use averaged about 8,550 MiB. These samples identify a phase worth profiling, without assigning the idle time to a specific operation.
+
+### First experiments
+
+1. Freeze F5 weights, seed block and precision. Time worker wait, observation transfer, padding, inference and action return separately. The current collector waits for all active workers on each decision wave. Test packed observations and reusable buffers before changing scheduling. Compare 12 × 22 against nearby worker configurations at similar total concurrency.
+2. Replay the same saved batch with identical minibatch order and optimizer state. The current collator constructs eight feature groups with separate masks and IDs. Test pinned staging buffers, fewer host-to-device copies and prefetch of the next minibatch. Compare outputs, losses, gradients, KL and stop step. Keep the safety checks.
+3. Compare collection decisions per second, update time per minibatch and total wall time across multiple rounds. If scheduling changes which games get which random draws, evaluate sampled policies on matched seeds and compare victories per training hour.
+
+A sensitivity calculation using the recorded timers gives 53.09 seconds per round if collection time falls by 25% with all other costs fixed. Reducing time in both phases by 20% would give 49.00 seconds. Both estimates require a benchmark to validate.
