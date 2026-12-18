@@ -158,23 +158,32 @@ class TokenBatch:
 
 def collate(observations: list[Observation], device: torch.device) -> dict[str, TokenBatch]:
     """Pad each group to the largest token count in this minibatch."""
+    def transfer(array: np.ndarray) -> torch.Tensor:
+        # The model consumes these tensors on the same stream. Each array is
+        # fresh and never mutated after enqueueing its copy.
+        return torch.from_numpy(array).to(device, non_blocking=True)
+
     batch = {}
     for name, first in observations[0].items():
         groups = [obs[name] for obs in observations]
-        length = max(len(group.features) for group in groups)
+        sizes = [len(group.features) for group in groups]
+        length = max(sizes)
         shape = (len(groups), length)
-        features = np.zeros((*shape, first.features.shape[-1]), dtype=np.float32)
-        ids = tuple(np.zeros(shape, dtype=np.int64) for _ in first.ids)
-        mask = np.zeros(shape, dtype=bool)
-        for i, group in enumerate(groups):
-            size = len(group.features)
-            features[i, :size] = group.features
-            mask[i, :size] = True
-            for padded, actual in zip(ids, group.ids, strict=True):
-                padded[i, :size] = actual
-        batch[name] = TokenBatch(
-            torch.as_tensor(features, device=device),
-            tuple(torch.as_tensor(values, device=device) for values in ids),
-            torch.as_tensor(mask, device=device),
-        )
+        width = first.features.shape[-1]
+        if min(sizes) == length:
+            # Common for run, combat and pile. A zero-length group is valid.
+            features = np.asarray([group.features for group in groups], dtype=np.float32)
+            ids = tuple(np.asarray(column, dtype=np.int64)
+                        for column in zip(*(group.ids for group in groups), strict=True))
+            mask = np.ones(shape, dtype=bool)
+        else:
+            features = np.zeros((*shape, width), dtype=np.float32)
+            ids = tuple(np.zeros(shape, dtype=np.int64) for _ in first.ids)
+            mask = np.arange(length) < np.asarray(sizes)[:, None]
+            for i, (group, size) in enumerate(zip(groups, sizes, strict=True)):
+                if width:
+                    features[i, :size] = group.features
+                for padded, actual in zip(ids, group.ids, strict=True):
+                    padded[i, :size] = actual
+        batch[name] = TokenBatch(transfer(features), tuple(map(transfer, ids)), transfer(mask))
     return batch
