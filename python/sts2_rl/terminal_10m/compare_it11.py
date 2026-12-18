@@ -86,6 +86,8 @@ def summarize(steps):
     report = dict(
         source=str(SOURCE),
         seeds="S11SC0..599",
+        baseline_arms=variants,
+        sampling=dict(temperature=1, torch_seed=110800, batch_size=200, max_steps=5000),
         metrics=["ending_floor", "wins_percent"],
         interval="paired delta, low, high (95% percentile bootstrap, 10000 draws per contrast)",
         baseline={n: v.mean(axis=0).round(5).tolist() for n, v in base.items()},
@@ -98,6 +100,7 @@ def summarize(steps):
             sha256=data["sha"],
             means=x.mean(axis=0).round(5).tolist(),
             paired={n: compare(x - v) for n, v in base.items()},
+            reached_act3=sum(r["victory"] or r["a2"] for r in data["rows"]),
             floors=x[:, 0].tolist(),
             win_indices=np.flatnonzero(x[:, 1]).tolist(),
         )
