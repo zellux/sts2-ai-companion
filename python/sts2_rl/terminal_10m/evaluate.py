@@ -41,6 +41,7 @@ def main() -> None:
     parser.add_argument("--split", choices=("dev", "test", "milestone"), default="dev")
     parser.add_argument("--workers", type=int, default=1, help="simulator workers for the student")
     parser.add_argument("--device", default="cuda", help="device for the student checkpoint")
+    parser.add_argument("--p0", action="store_true", help="use P0 inputs for legacy checkpoints")
     parser.add_argument("--sample", action="store_true", help="sample from the student instead of taking argmax")
     parser.add_argument("--seed", type=int, default=1, help="student sampling RNG seed")
     parser.add_argument("--max-steps", type=int, default=2500)
@@ -54,7 +55,12 @@ def main() -> None:
 
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
-    encoder = RunEncoder(p0=args.p0)
+    settings = {} if args.teacher else torch.load(
+        args.checkpoint, map_location="meta", weights_only=True
+    )["settings"]
+    f6 = settings.get("arm") == "F6"
+    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6,
+                         history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}
@@ -63,7 +69,7 @@ def main() -> None:
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
-        config.update(p0=args.p0, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
+        config.update(p0=encoder.p0, f6=f6, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
 
     seeds, milestone_wins = load_split(args.split)
     start = perf_counter()
