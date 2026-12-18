@@ -457,7 +457,7 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | It-14 screened | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 through It-14 use development seeds. | Test potion swaps and alternative removals. |
+| **Optimization · Iterations** | It-15 evaluated | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 through It-15 use development seeds. | Test potion swaps and alternative removals. |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
 ### Optimization · Iterations 1–13
@@ -480,6 +480,7 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | Iteration 12 (It-12) | — | Potion swaps and card removal |
 | Iteration 13 (It-13) | — | Exploration on fixed trajectories |
 | Iteration 14 (It-14) | — | Short online KL screen |
+| Iteration 15 (It-15) | — | Combat search and potion use |
 
 ### Key Metrics Across Iterations (same 100 locked blind seeds; pure / with the iteration's search)
 
@@ -520,6 +521,7 @@ The Wiki plots the locked series through It-11. The first four are "higher is be
 | **It-12** | Round one evaluated | Potion swaps | Compare the same weights with swaps off and on. | 1,301 → 1,355 wins on 6,000 development seeds. |
 | **It-13** | Done | Exploration | Matched-budget replay on 3,000 trajectories. | A 21.70%, B 21.40% on 6,000 dev seeds. |
 | **It-14** | Stopped | Online KL screen | One update on 1,530 runs from B. | 3,000 paired development seeds. |
+| **It-15** | Evaluated | Combat search | Fixed It-12 macro, It-09 combat. | 140, 182 and 192 wins on 600 paired development seeds. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -1542,3 +1544,13 @@ One update used four epochs of weighted hard-label cross-entropy with KL coeffic
 On 3,000 shared development seeds without search, It-12 won 673/3000 (22.43%), B won 673/3000 (22.43%), KL 1 won 624/3000 (20.80%) and KL 0.3 won 605/3000 (20.17%). Retain It-12 and stop this experiment.
 
 [Plan](../experiments/it14_screen/plan.md) · [Results](../experiments/it14_screen/paired.json)
+
+# Iteration 15 · Combat search and potion use
+
+Run the frozen It-12 macro with swaps and It-09 combat on 600 paired development seeds. The macro and combat policies share game state. The combat encoder sees current potions and room type but receives no future Boss ID or per-slot reservation signal.
+
+Pure play won 140 games, Boss search won 182 and Elite plus Boss search won 192. Both searches used three candidates, six worlds, depth 18 and the same HP penalty. Replay each searched encounter from its exact opening state with greedy combat to isolate local effects. No training, loss changes or ONNX exports were required.
+
+In 168 runs, delay the first voluntary Act 3 Elite potion until that fight ends. Among 143 pairs reaching the final Boss in both branches, mean inventory rose from 1.48 to 1.96. Fourteen losses became wins and sixteen wins became losses. This simple delay showed no clear gain. It leaves the value of context-dependent reservations open.
+
+[Design and replays](../experiments/it15_combat/README.md) · [Combat results](../experiments/it15_combat/report.json) · [Reservation probe](../experiments/it15_combat/reserve.json)

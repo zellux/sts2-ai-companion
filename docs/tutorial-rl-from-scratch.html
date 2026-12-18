@@ -2345,7 +2345,7 @@
               <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
               <h3>持续优化 · 迭代 1–13</h3>
             </div>
-            <span class="stage-pill done">It-14 已短测</span>
+            <span class="stage-pill done">It-15 已评估</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             基础能力覆盖 Stage 1–6，Stage 3 实机助手暂缓。持续优化从 It-01 开始，原 Stage 7A–7G 对应 It-01–07。100 局三幕盲测记录到 It-11。此后先用配对开发集区分新动作和重新训练各自带来的变化。
@@ -2728,7 +2728,7 @@
               <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
               <h3>Optimization · Iterations 1–13</h3>
             </div>
-            <span class="stage-pill done">It-14 screened</span>
+            <span class="stage-pill done">It-15 evaluated</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Foundation covers Stages 1–6, with Stage 3 deferred. Optimization starts at It-01. Former Stages 7A–7G correspond to It-01–07. The 100-run blind series ends at It-11. Later experiments use paired development maps to separate the effects of new actions and retraining.
@@ -5203,7 +5203,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
       <h2 id="s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>持续优化迭代：把短板拆开，逐项 A/B 测真实增益</h2>
       <div class="trend-root" data-trend-lang="zh">
         <h3 id="s7-trends">关键指标随迭代的变化（同一组 100 局锁定盲测种子）</h3>
-        <p>图表截至 It-11，使用同一组 100 个锁定种子。It-12 至 It-14 使用开发种子，单列在下文。图中 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
+        <p>图表截至 It-11，使用同一组 100 个锁定种子。It-12 至 It-15 使用开发种子，单列在下文。图中 4 个“越高越好”的指标每次都测；卡组大小和遗物数只是用来分析的指标，多或少本身不代表好坏。实线 = 纯策略（不搜索），虚线 = 该轮实际采用的搜索配置。鼠标悬停看具体数值。</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -5229,6 +5229,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td><a href="#s7-next">It-12</a></td><td>—</td><td>药水替换与删牌偏好</td></tr>
             <tr><td><a href="#s13-intro">It-13</a></td><td>—</td><td>固定轨迹下的探索对照</td></tr>
             <tr><td><a href="#s14-intro">It-14</a></td><td>—</td><td>在线更新短测</td></tr>
+            <tr><td><a href="#s15-intro">It-15</a></td><td>—</td><td>战斗搜索与用药</td></tr>
           </tbody>
         </table>
       </div>
@@ -6410,6 +6411,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>两组均只更新一次，每次训练 4 轮，使用加权硬标签交叉熵，KL 系数分别为 1 和 0.3。两组导出的 ONNX 模型在 80 个固定快照上与 PyTorch 首选动作全部一致。这次短测无法判断减弱约束后多轮训练能否恢复。</p>
 <p>在同一批 3,000 个开发集种子上关闭搜索，It-12 通关 673/3000 (22.43%)，B 通关 673/3000 (22.43%)，KL 为 1 时通关 624/3000 (20.80%)，KL 为 0.3 时通关 605/3000 (20.17%)。保留 It-12，结束本次实验。</p>
 <p><a href="../experiments/it14_screen/paired.json">评估结果</a></p>
+<h2 id="s15-intro">It-15 · 战斗搜索与用药</h2>
+<p>固定 It-12 宏观模型和 It-09 战斗模型，开启换药，在同一批 600 个开发集种子上评估。两者通过游戏状态交接。战斗模型知道当前药水和房间类型，但收不到未来 Boss 的身份或每个药水槽的保留意图。</p>
+<p>纯策略通关 140 局，只在 Boss 战搜索通关 182 局，精英和 Boss 战都搜索通关 192 局。两组搜索均使用 3 个候选、6 个模拟世界、18 步深度和相同的血量损失系数。每场搜索战斗另从完全相同的开局重放纯策略，以观察单场收益。本轮没有训练、修改损失函数或导出新模型。</p>
+<p>在 168 局中，第三幕精英战第一次想主动用药时，尝试把该瓶留到战斗结束。两条分支都到达最终 Boss 的 143 局中，平均库存从 1.48 瓶增至 1.96 瓶。14 局由输变赢，16 局由赢变输。统一留药未显示明确收益，按局面决定留哪瓶仍待验证。</p>
+<p><a href="../experiments/it15_combat/report.json">评估结果</a> · <a href="../experiments/it15_combat/reserve.json">留药实验</a></p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6423,7 +6429,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <h2 id="en-s7-overview" style="margin-top:0.4rem;"><span class="ch-num">Optimization · Iterations</span>Optimization experiments and evaluation</h2>
       <div class="trend-root" data-trend-lang="en">
         <h3 id="en-s7-trends">Key Metrics Across Iterations (Same 100 Locked Blind Seeds)</h3>
-        <p>The chart ends at It-11. It-12 through It-14 use development seeds below. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
+        <p>The chart ends at It-11. It-12 through It-15 use development seeds below. The four "higher is better" metrics below are measured every time; deck size and relic count are analysis metrics only: more or fewer is not good or bad by itself. Solid = pure policy (no search), dashed = the search setup that iteration shipped. Hover for values.</p>
         <div class="trend-mount"></div>
       </div>
       <div class="callout" style="margin:0.8rem 0 1rem;">
@@ -6449,6 +6455,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td><a href="#en-s7-next">It-12</a></td><td>—</td><td>Potion swaps and card removal</td></tr>
             <tr><td><a href="#en-s13-intro">It-13</a></td><td>—</td><td>Exploration on fixed trajectories</td></tr>
             <tr><td><a href="#en-s14-intro">It-14</a></td><td>—</td><td>Short online KL screen</td></tr>
+            <tr><td><a href="#en-s15-intro">It-15</a></td><td>—</td><td>Combat search and potion use</td></tr>
           </tbody>
         </table>
       </div>
@@ -6980,6 +6987,11 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>One update used four epochs of weighted hard-label cross-entropy with KL coefficients 1 and 0.3. Both exports matched PyTorch on 80/80 fixed snapshots. This short screen cannot determine whether a weaker anchor recovers over several rounds.</p>
 <p>On 3,000 shared development seeds without search, It-12 won 673/3000 (22.43%), B won 673/3000 (22.43%), KL 1 won 624/3000 (20.80%) and KL 0.3 won 605/3000 (20.17%). Retain It-12 and stop this experiment.</p>
 <p><a href="../experiments/it14_screen/paired.json">Results</a></p>
+<h2 id="en-s15-intro">It-15 · Combat search and potion use</h2>
+<p>Run the frozen It-12 macro with swaps and It-09 combat on 600 paired development seeds. The macro and combat policies share game state. The combat encoder sees current potions and room type but receives no future Boss ID or per-slot reservation signal.</p>
+<p>Pure play won 140 games, Boss search won 182 and Elite plus Boss search won 192. Both searches used three candidates, six worlds, depth 18 and the same HP penalty. Replay each searched encounter from its exact opening state with greedy combat to isolate local effects. No training, loss changes or ONNX exports were required.</p>
+<p>In 168 runs, delay the first voluntary Act 3 Elite potion until that fight ends. Among 143 pairs reaching the final Boss in both branches, mean inventory rose from 1.48 to 1.96. Fourteen losses became wins and sixteen wins became losses. This simple delay showed no clear gain. It leaves the value of context-dependent reservations open.</p>
+<p><a href="../experiments/it15_combat/report.json">Results</a> · <a href="../experiments/it15_combat/reserve.json">Reservation probe</a></p>
       </div>
       </section>
 
@@ -9975,6 +9987,7 @@ for t in reversed(range(T)):
         [en ? "en-s7-next" : "s7-next", en ? "It-12 · Potion swaps and card removal" : "迭代 12 · 药水替换与删牌偏好"],
         [en ? "en-s13-intro" : "s13-intro", en ? "It-13 · Exploration controls" : "迭代 13 · 探索对照"],
         [en ? "en-s14-intro" : "s14-intro", en ? "It-14 · Online screen" : "迭代 14 · 在线更新短测"],
+        [en ? "en-s15-intro" : "s15-intro", en ? "It-15 · Combat search" : "迭代 15 · 战斗搜索"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();
