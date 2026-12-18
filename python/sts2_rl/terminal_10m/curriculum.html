@@ -25,12 +25,15 @@ h2{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;align-items:cente
 article{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:14px 0}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px;margin:14px 0}
 .grid2 article{margin:0}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-top:10px}
+#boss-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.boss-act{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:12px;min-width:0}
+.boss-act h3{margin:0;padding:5px 10px;border-left:4px solid var(--act);background:#f3f7f6;color:var(--act);font-size:15px}
+@media(max-width:959px){#boss-grid{grid-template-columns:1fr;row-gap:22px}}
 .mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc}
 .mini-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
 .mini-title{font-weight:700;font-size:13.5px;color:var(--ink)}
 .mini-meta{font-size:12px;color:var(--muted);margin-bottom:4px}
-.mini svg{min-width:260px}
+.mini svg{min-width:0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
 .legend span[hidden]{display:none}
 .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -106,13 +109,10 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     </div>
   </div>
   <div class="muted" style="font-size:13px;margin-bottom:6px">
-    <b>Boss 战条件胜率</b> = 击败该幕 Boss 的局数 ÷ 进入该幕 Boss 战的局数。粗线按最近 10 轮合计，浅色点为单轮胜率。没有进入战斗时不计胜率。
+    <b>进入率与通过率</b> 按所有开局计算，实线为 5 轮移动平均，虚线为线性趋势。
+    <b>进战后胜率</b> 只统计进入该幕 Boss 战的对局，粗线为近 10 轮击败总数 ÷ 进入总数。
   </div>
-  <div class="grid3" id="boss-conditional"></div>
-  <div class="muted" style="font-size:13px;margin:16px 0 6px">
-    <b>全局到达率与通过率</b> 以所有开局为分母。实线为 5 轮移动平均，虚线为线性趋势。
-  </div>
-  <div class="grid3" id="boss-grid"></div>
+  <div id="boss-grid"></div>
 </article>
 
 <div class="grid2">
@@ -549,40 +549,34 @@ function bossFightSeries(act) {
   return { single, rolling, wins, fights };
 }
 
-function renderBossFights() {
-  const acts = ['第一幕', '第二幕', '第三幕'];
-  const colors = ['#12786a', '#73428f', '#146c43'];
-  const grid = el('boss-conditional');
-  grid.replaceChildren();
-  acts.forEach((name, act) => {
-    const { single, rolling, wins, fights } = bossFightSeries(act);
-    const id = 'boss-fight-' + (act + 1);
-    const rate = fights ? rolling.at(-1).toFixed(2) + '%' : '—';
-    const latest = single.at(-1) === null ? '—' : single.at(-1).toFixed(2) + '%';
-    grid.insertAdjacentHTML('beforeend',
-      '<div class="mini"><div class="mini-head"><span class="mini-title">' + name +
-      ' Boss 战胜率</span><span class="pill">近 ' + Math.min(10, rows.length) + ' 轮 ' + rate +
-      '</span></div><div class="mini-meta">击败 ' + wins + ' / 进入 ' + fights +
-      ' · R' + last.round + ' 单轮 ' + latest + '</div><div id="' + id + '"></div></div>');
-    const valid = single.concat(rolling).filter(v => v !== null);
-    if (!valid.length) {
-      el(id).textContent = '尚未进入该幕 Boss 战';
-      return;
-    }
-    const lo = Math.min(...valid), hi = Math.max(...valid);
-    const pad = Math.max(1, (hi - lo) * 0.12);
-    const minY = bossAutoScale ? Math.max(0, lo - pad) : 0;
-    const maxY = bossAutoScale ? Math.min(100, hi + pad) : 100;
-    makePlot(id, rows, {
-      width: 360, height: 155, minY, maxY, maxXTicks: 5, unit: '%',
-      yFmt: v => v.toFixed(maxY - minY < 10 ? 1 : 0) + '%',
-      series: [
-        { name: '单轮胜率', values: single, color: colors[act], width: 1, opacity: 0.3, r: 2,
-          tip: (r, v) => 'R' + r.round + ' · ' + name + ' Boss ' + r.boss_passes[act] +
-            '/' + r.boss_arrivals[act] + ' (' + v.toFixed(2) + '%)' },
-        { name: '近 10 轮胜率', values: rolling, color: colors[act], width: 2.6, r: 2.5 }
-      ]
-    });
+function renderBossFight(grid, name, act, color) {
+  const { single, rolling, wins, fights } = bossFightSeries(act);
+  const id = 'boss-fight-' + (act + 1);
+  const rate = fights ? rolling.at(-1).toFixed(2) + '%' : '—';
+  const latest = single.at(-1) === null ? '—' : single.at(-1).toFixed(2) + '%';
+  grid.insertAdjacentHTML('beforeend',
+    '<div class="mini"><div class="mini-head"><span class="mini-title">' + name +
+    ' Boss 进战后胜率</span><span class="pill">近 ' + Math.min(10, rows.length) + ' 轮 ' + rate +
+    '</span></div><div class="mini-meta">击败 ' + wins + ' / 进入 ' + fights +
+    ' · R' + last.round + ' 单轮 ' + latest + '</div><div id="' + id + '"></div></div>');
+  const valid = single.concat(rolling).filter(v => v !== null);
+  if (!valid.length) {
+    el(id).textContent = '尚未进入该幕 Boss 战';
+    return;
+  }
+  const lo = Math.min(...valid), hi = Math.max(...valid);
+  const pad = Math.max(1, (hi - lo) * 0.12);
+  const minY = bossAutoScale ? Math.max(0, lo - pad) : 0;
+  const maxY = bossAutoScale ? Math.min(100, hi + pad) : 100;
+  makePlot(id, rows, {
+    width: 360, height: 155, minY, maxY, maxXTicks: 5, unit: '%',
+    yFmt: v => v.toFixed(maxY - minY < 10 ? 1 : 0) + '%',
+    series: [
+      { name: '单轮胜率', values: single, color, width: 1, opacity: 0.3, r: 2,
+        tip: (r, v) => 'R' + r.round + ' · ' + name + ' Boss ' + r.boss_passes[act] +
+          '/' + r.boss_arrivals[act] + ' (' + v.toFixed(2) + '%)' },
+      { name: '近 10 轮胜率', values: rolling, color, width: 2.6, r: 2.5 }
+    ]
   });
 }
 
@@ -590,18 +584,31 @@ let bossAutoScale = true;
 function renderBossGrid() {
   const grid = el('boss-grid');
   if (!rows.length) { grid.innerHTML = '<div class="muted" style="padding:12px 0">暂无数据</div>'; return; }
-  renderBossFights();
-  const defs = [
-    { id: 'ms-a1a', title: '一幕 Boss 到达率', color: '#12786a', get: r => pct(r.boss_arrivals[0], r.size), cnt: r => r.boss_arrivals[0] },
-    { id: 'ms-a1p', title: '一幕 Boss 击败率', color: '#b8551f', get: r => pct(r.boss_passes[0], r.size), cnt: r => r.boss_passes[0] },
-    { id: 'ms-a2a', title: '二幕 Boss 到达率', color: '#285f99', get: r => pct(r.boss_arrivals[1], r.size), cnt: r => r.boss_arrivals[1] },
-    { id: 'ms-a2p', title: '二幕 Boss 击败率', color: '#73428f', get: r => pct(r.boss_passes[1], r.size), cnt: r => r.boss_passes[1] },
-    { id: 'ms-a3a', title: '三幕 Boss 到达率', color: '#0d6efd', get: r => pct(r.boss_arrivals[2], r.size), cnt: r => r.boss_arrivals[2] },
-    { id: 'ms-win', title: '三幕通关 Victory 率', color: '#146c43', get: r => pct(r.wins, r.size), cnt: r => r.wins }
-  ];
-  grid.innerHTML = defs.map(d => {
+  grid.replaceChildren();
+  const defs = [];
+  const colors = ['#12786a', '#73428f', '#285f99'];
+  ['第一幕', '第二幕', '第三幕'].forEach((name, act) => {
+    const color = colors[act];
+    const column = document.createElement('section');
+    column.className = 'boss-act';
+    column.style.setProperty('--act', color);
+    column.innerHTML = '<h3>' + name + '</h3>';
+    grid.append(column);
+    const entered = r => r.boss_arrivals[act];
+    const passed = r => act === 2 ? r.wins : r.boss_passes[act];
+    const arrival = { id: 'ms-a' + (act + 1) + 'a', title: name + ' Boss 进入率',
+      color, get: r => pct(entered(r), r.size), cnt: entered };
+    const clear = { id: act === 2 ? 'ms-win' : 'ms-a' + (act + 1) + 'p',
+      title: act === 2 ? '三幕通关率' : name + '通过率',
+      color, get: r => pct(passed(r), r.size), cnt: passed };
+    defs.push(arrival, clear);
+    column.insertAdjacentHTML('beforeend', milestoneCard(arrival));
+    renderBossFight(column, name, act, color);
+    column.insertAdjacentHTML('beforeend', milestoneCard(clear));
+  });
+
+  function milestoneCard(d) {
     const vals = rows.map(d.get);
-    const ma = movingAvg(vals, 5);
     const tr = linearTrend(vals);
     const slope10 = tr.slope * 10;
     const recent = avg(vals.slice(-5));
@@ -620,7 +627,7 @@ function renderBossGrid() {
       '<div class="mini-meta">前5轮 ' + early.toFixed(prec) + '% → 近5轮 <b>' + recent.toFixed(prec) + '%</b> (' + (delta >= 0 ? '+' : '') + delta.toFixed(prec) + 'pp) · 累计 ' + totalCnt.toLocaleString() + '</div>' +
       '<div id="' + d.id + '"></div>' +
     '</div>';
-  }).join('');
+  }
 
   for (const d of defs) {
     const vals = rows.map(d.get);
