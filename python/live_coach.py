@@ -13,6 +13,7 @@ ADDRESS = ("127.0.0.1", 47222)
 LANGUAGE_FILE = ROOT / ".local/coach-language"
 EN = {
     "title": "Spire Coach",
+    "pin": "Always on top",
     "footer": "Read-only · Cards & end turn · Local CPU",
     "scope": "Ironclad · A0 · Act 1",
     "idle": "Connected · Waiting for combat",
@@ -31,6 +32,7 @@ EN = {
 }
 ZH = {
     "title": "尖塔教练",
+    "pin": "始终置顶",
     "footer": "只读  ·  仅出牌与结束回合  ·  本机 CPU",
     "scope": "铁甲战士 · A0 · 第一幕",
     "invalid": "数据异常，暂停建议",
@@ -132,8 +134,15 @@ def main():
     root.geometry("262x420-7+94")
     root.minsize(255, 400)
     root.configure(bg="#131e26")
-    switch = tk.Button(root, font=("PingFang SC", 12))
-    switch.pack(anchor="e", padx=10, pady=(6, 0))
+    toolbar = tk.Frame(root, bg="#131e26")
+    toolbar.pack(fill="x", padx=8, pady=(6, 0))
+    pinned = tk.BooleanVar(value=False)
+    pin = tk.Checkbutton(toolbar, variable=pinned, bg="#131e26", fg="#80efd0",
+                         font=("PingFang SC", 12),
+                         command=lambda: root.attributes("-topmost", pinned.get()))
+    pin.pack(side="left")
+    switch = tk.Button(toolbar, font=("PingFang SC", 12))
+    switch.pack(side="right")
     labels = []
     for size, color in [(13, "#94b6bf"), (18, "#80efd0"), (13, "#ffcf88"),
                         (12, "#afc3ca"), (13, "#e1ecef")]:
@@ -149,6 +158,7 @@ def main():
 
     def render():
         root.title(ui["title"])
+        pin.configure(text=ui["pin"])
         switch.configure(text="English" if ui is ZH else "中文")
         footer.configure(text=ui["footer"])
         try:
