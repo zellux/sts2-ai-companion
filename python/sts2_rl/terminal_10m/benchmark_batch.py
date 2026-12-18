@@ -1,4 +1,4 @@
-"""Replay one F5 round with the old and new collators without modifying training state."""
+"""Compare F5 collation or pipeline variants without modifying training state."""
 
 import argparse
 import json
@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--games", type=int, default=32)
     parser.add_argument("--procs", type=int, default=4)
     parser.add_argument("--engines", type=int, default=8)
+    parser.add_argument("--pipeline", action="store_true", help="Compare original and packed worker messages")
     args = parser.parse_args()
     if min(args.games, args.procs, args.engines) < 1:
         parser.error("positive games, procs and engines required")
@@ -58,13 +59,17 @@ def main():
     with rollout_pool.ParallelCurriculumPool(args.procs, args.engines, 2500) as pool:
         checkpoint.load_weights(args.checkpoint, model)
         pool.collect(seeds[:2], targets, model, device, bf16=True)
-        for fn in (reference_collate, collate, collate, reference_collate):
+        if args.pipeline:
+            cases = [(collate, False), (collate, True)]
+        else:
+            cases = [(reference_collate, False), (collate, False)]
+        for fn, packed in cases + cases[::-1]:
             optimizer = torch.optim.AdamW(model.parameters(), lr=5e-6, fused=True)
             checkpoint.load(args.checkpoint, model, optimizer, device)
             with patch.object(rollout_pool, "collate", fn), patch.object(learning, "collate", fn):
                 torch.cuda.synchronize()
                 start = perf_counter()
-                games, progress = pool.collect(seeds, targets, model, device, bf16=True)
+                games, progress = pool.collect(seeds, targets, model, device, bf16=True, packed=packed)
                 torch.cuda.synchronize()
                 collected = perf_counter()
                 data = learning.MultiHeadTrainingBatch.build(games, progress, num_heads=5)
@@ -84,6 +89,7 @@ def main():
                 json.dumps(
                     dict(
                         method=fn.__name__,
+                        packed=packed,
                         decisions=len(data.actions),
                         steps=metrics["optimizer_steps"],
                         collect=collected - start,
@@ -99,7 +105,19 @@ def main():
                 data.actions,
                 data.old_log_probs,
                 data.old_values,
+                data.returns,
+                data.advantages,
+                data.masks,
                 metrics,
+                torch.get_rng_state(),
+                torch.cuda.get_rng_state(),
+                {
+                    idx: {
+                        key: value.cpu() if isinstance(value, torch.Tensor) else value
+                        for key, value in state.items()
+                    }
+                    for idx, state in optimizer.state_dict()["state"].items()
+                },
                 {k: v.cpu() for k, v in model.state_dict().items()},
             )
             if reference is None:
@@ -109,7 +127,7 @@ def main():
                     raise AssertionError("episode or milestone mismatch")
                 torch.testing.assert_close(result[2:], reference[2:], rtol=0, atol=0)
             del games, progress, data, optimizer, result
-    print("Exact rollout, metrics and weight parity across all four runs.")
+    print("Exact rollout, metrics, RNG, optimizer and weight parity across all runs.")
 
 
 if __name__ == "__main__":
