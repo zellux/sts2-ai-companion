@@ -15,6 +15,7 @@ using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Entities.Potions;
+using MegaCrit.Sts2.Core.Entities.Multiplayer;
 
 namespace SpireCoach;
 
@@ -135,7 +136,8 @@ public static class Exporter
         var pc = p.PlayerCombatState;
         var me = p.Creature;
         var targets = state.HittableEnemies.ToArray();
-        if (pc == null || targets.Length == 0 || cm.IsStarting || cm.IsPaused || cm.PlayerActionsDisabled ||
+        if (rm.ActionQueueSynchronizer.CombatState != ActionSynchronizerCombatState.PlayPhase ||
+            pc == null || targets.Length == 0 || cm.IsStarting || cm.IsPaused || cm.PlayerActionsDisabled ||
             cm.EndingPlayerTurnPhaseOne || cm.EndingPlayerTurnPhaseTwo || !cm.IsPartOfPlayerTurn(p) ||
             cm.IsPlayerReadyToEndTurn(p) || rm.ActionExecutor.IsRunning || cm.IsExecutingCardOrPotionEffect(p) ||
             NPlayerHand.Instance?.IsInCardSelection != false || NCombatRoom.Instance?.Ui?.EndTurnButton == null) return new {status = "busy"};
@@ -188,7 +190,7 @@ public static class Exporter
         });
         static string[] Pile(CardPile pile) => pile.Cards.Select(c => c.GetType().Name).Order().ToArray();
         return new {
-            status = "play", act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
+            status = "play", phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
             hand = hand.Select(Card).ToArray(), actions,
