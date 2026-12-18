@@ -1,4 +1,4 @@
-"""Rules for visible game choices with no combat policy equivalent."""
+"""Bilingual descriptions of visible run choices."""
 
 MENU = {
     "solo": ("Single player", "单人模式"), "resume": ("Continue saved run", "继续游戏"),
@@ -39,53 +39,6 @@ def describe_run(state, index, zh):
         label += f" ({a['cost']})"
     if zh:
         return (f"第 {state['act']} 幕 · 第 {state['floor']} 层", label,
-                f"生命 {state['hp']} · 金币 {state['gold']}", "规则建议", "")
+                f"生命 {state['hp']} · 金币 {state['gold']}", "", "")
     return (f"Act {state['act']} · Floor {state['floor']}", label,
-            f"HP {state['hp']} · Gold {state['gold']}", "Rule-based advice", "")
-
-
-class RunPolicy:
-    def __init__(self):
-        self.visited_shop = None
-
-    def choose(self, state):
-        if state["screen"] == "StartRun":
-            if len(state["actions"]) != 1 or state["actions"][0]["type"] not in MENU:
-                raise ValueError("Unsupported menu action")
-            return 0
-        room = (state.get("session"), state["act"], state["floor"])
-        if state["screen"] == "NMerchantInventory":
-            self.visited_shop = room
-        health = state["hp"] / max(1, state["max_hp"])
-
-        def score(a):
-            t, k = a["type"], a["kind"]
-            if t == "reward":
-                return {"GoldReward": 110, "RelicReward": 105, "PotionReward": 100}.get(k, 95)
-            if t == "shop":
-                return 0 if room == self.visited_shop else 80
-            if t == "buy":
-                return {"NMerchantRelic": 90, "NMerchantCardRemoval": 75,
-                        "NMerchantCard": 65 if len(state["deck"]) < 16 else 5,
-                        "NMerchantPotion": 6}.get(k, 0) - a["cost"] / 100
-            if t == "camp":
-                if "REST" in k.upper() or "HEAL" in k.upper():
-                    return 95 if health < .6 else 35
-                return 85 if "SMITH" in k.upper() else 50
-            if t == "travel":
-                return {"RestSite": 95 if health < .7 else 65, "Shop": 85 if state["gold"] >= 150 else 30,
-                        "Treasure": 100, "Elite": 38 if health > .8 else 5, "Monster": 60,
-                        "Unknown": 55}.get(k, 50)
-            if t == "choose":
-                if "Transform" in state["screen"] or state["screen"] == "NDeckCardSelectScreen":
-                    return 90 if k in ("StrikeIronclad", "DefendIronclad") else 40
-                if k in ("Inflame", "ShrugItOff", "PommelStrike", "Uppercut", "Whirlwind",
-                         "Offering", "DemonForm", "Impervious", "Immolate", "BattleTrance"):
-                    return 85
-                if "Reward" in state["screen"] and len(state["deck"]) >= 20:
-                    return 4
-                return 35 if k in ("StrikeIronclad", "DefendIronclad") else 60
-            return {"confirm": 120, "relic": 90, "chest": 85, "bundle": 80, "event": 70,
-                    "dialogue": 45, "leave_shop": 20, "proceed": 15, "skip": 10}.get(t, -1)
-
-        return max(range(len(state["actions"])), key=lambda i: score(state["actions"][i]))
+            f"HP {state['hp']} · Gold {state['gold']}", "", "")

@@ -7,9 +7,8 @@ import socket
 import time
 import tkinter as tk
 
-import onnxruntime as ort
-from sts2_rl.stage2.encoder import Stage2Encoder
-from coach_run import RunPolicy, describe_run
+from coach_decision import DecisionLayer
+from coach_run import describe_run
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDRESS = ("127.0.0.1", 47222)
@@ -24,7 +23,7 @@ EN = {
     "potion": "Use {name}",
     "stop": "Stop auto-play",
     "manual": "Manual control",
-    "footer": "Combat & run decisions · Local CPU",
+    "footer": "End2End F5 · Local CPU",
     "scope": "Ironclad · A0",
     "idle": "Connected · Waiting for combat",
     "busy": "Waiting for the game",
@@ -50,7 +49,7 @@ ZH = {
     "potion": "使用 {name}",
     "stop": "停止自动战斗",
     "manual": "已交还手动操作",
-    "footer": "战斗与局外决策  ·  本机 CPU",
+    "footer": "端到端 F5  ·  本机 CPU",
     "scope": "铁甲战士 · A0",
     "invalid": "数据异常，暂停建议",
     "end": "结束回合",
@@ -61,7 +60,7 @@ ZH = {
     "preference": "模型偏好 {prob:.1%}  ·  非胜率",
     "idle": "已连接，等待战斗",
     "busy": "等待游戏结算",
-    "unsupported": "仅支持单人铁甲战士 A0 第一幕",
+    "unsupported": "仅支持单人铁甲战士 A0",
     "error": "读取失败，请检查游戏日志",
     "version": "暂不支持此游戏版本",
     "offline": "等待 Spire Coach 插件",
@@ -78,40 +77,6 @@ def load_ui(path=LANGUAGE_FILE):
 def save_ui(ui, path=LANGUAGE_FILE):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("zh" if ui is ZH else "en")
-
-
-def live_candidates(state):
-    """Conservatively exclude explicit lethal costs without changing game indices."""
-    for index, action in enumerate(state["actions"]):
-        if action["type"] == "play" and state.get("session"):
-            card = state["hand"][action["slot"]]
-            preview = action.get("preview") or card.get("preview", {})
-            # Legacy snapshots may not include HpLoss. Hemokinesis always pays 2 before damage.
-            cost = preview.get("hp_loss", 2 if card["kind"] == "Hemokinesis" else 0)
-            if cost > 0 and cost >= state["player"]["hp"]:
-                continue
-        yield index
-
-
-class Policy:
-    def __init__(self):
-        self.encoder = Stage2Encoder()
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 1
-        self.model = ort.InferenceSession(
-            str(ROOT / "experiments/stage2_model_package/model.onnx"),
-            options, providers=["CPUExecutionProvider"])
-        self.keys = [x.name for x in self.model.get_inputs()]
-
-    def rank(self, state):
-        # The live envelope has its own version gate. Encode against the frozen training schema.
-        p = self.encoder.protocol
-        indices = list(live_candidates(state))
-        actions = [state["actions"][i] for i in indices]
-        obs = self.encoder.encode(dict(state, actions=actions, game_version=p.game_version,
-                                       protocol_version=p.protocol_version))
-        probs = self.model.run(None, {k: obs[k][None, :] for k in self.keys})[1][0]
-        return sorted(zip(indices, probs), key=lambda item: -item[1])[:3]
 
 
 def describe(state, ranking, ui=EN):
@@ -261,8 +226,7 @@ def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(ADDRESS)
     sock.setblocking(False)
-    policy = Policy()
-    run_policy = RunPolicy()
+    policy = DecisionLayer()
     stable = StableDecision()
     root = tk.Tk()
     icon = tk.PhotoImage(file=str(ROOT / "desktop/coach.png"))
@@ -301,8 +265,9 @@ def main():
     current = {"status": "offline"}
     stamp = 0
 
+    decision = None
     def render():
-        nonlocal choice
+        nonlocal choice, decision
         choice = None
         root.title(ui["title"])
         pin.configure(text=ui["pin"])
@@ -310,13 +275,25 @@ def main():
         footer.configure(text=ui["footer"])
         try:
             status = current["status"]
-            if status == "play":
-                ranking = policy.rank(current)
-                lines = describe(current, ranking, ui)
-                choice = ranking[0][0]
-            elif status == "run":
-                choice = run_policy.choose(current)
-                lines = describe_run(current, choice, ui is ZH)
+            if status in ("play", "run"):
+                if decision is None:
+                    decision = policy.decide(current)
+                ranking = decision.ranking
+                choice, prob = ranking[0]
+                if status == "play":
+                    lines = describe(current, ranking, ui)
+                else:
+                    lines = describe_run(current, choice, ui is ZH)
+                if decision.branches:
+                    if decision.depth:
+                        detail = (f"搜索 {decision.branches} 个局面 · 深度 {decision.depth}" if ui is ZH else
+                                  f"{decision.branches} states · depth {decision.depth}")
+                    else:
+                        detail = (f"候选比较 {decision.branches} 次" if ui is ZH else
+                                  f"{decision.branches} pair comparisons")
+                    lines = (*lines[:3], detail + "\n" + ui["preference"].format(prob=prob), lines[4])
+                elif status == "play":
+                    lines = (*lines[:3], "唯一可用动作" if ui is ZH else "Only legal action", "")
             else:
                 lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
             print(status, current.get("screen", ""), lines[1], current.get("controls") or "", flush=True)
@@ -351,16 +328,17 @@ def main():
         render()
 
     def tick():
-        nonlocal current, stamp
+        nonlocal current, stamp, decision
         state, stamp = receive(sock, stamp)
         elapsed = time.time() * 1000 - stamp
         if elapsed >= 500:
             state = stale_state(current, elapsed)
         state = stable.update(state, stamp)
         if state is not None and state != current:
+            decision = None
             current = state
             auto.observe(current)
-            if (args.auto_current or args.auto_run) and state.get("status") != "busy":
+            if (args.auto_current or args.auto_run) and state.get("status") not in ("busy", "idle", "offline"):
                 auto.arm(current, args.auto_run)
                 args.auto_current = args.auto_run = False
             render()

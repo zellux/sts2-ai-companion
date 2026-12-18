@@ -7,8 +7,9 @@ import time
 import unittest
 from unittest.mock import Mock
 
+from coach_f5 import live_candidates
 from live_coach import (
-    EN, ZH, ROOT, AutoCombat, Policy, StableDecision, describe, live_candidates, load_ui, receive, save_ui, stale_state,
+    EN, ZH, AutoCombat, StableDecision, describe, load_ui, receive, save_ui, stale_state,
 )
 
 
@@ -79,12 +80,6 @@ class LiveCoachTest(unittest.TestCase):
                            dict(kind="Offering", preview={"hp_loss": 6})],
                      actions=[dict(type="play", slot=i) for i in (0, 0, 1, 2)] + [dict(type="end")])
         self.assertEqual(list(live_candidates(state)), [2, 4])
-        policy = Policy.__new__(Policy)
-        policy.encoder = Mock()
-        policy.keys = []
-        policy.model = Mock()
-        policy.model.run.return_value = (None, [[.7, .3, 0, 0, 0]])
-        self.assertEqual(policy.rank(state), [(2, .7), (4, .3)])
         state["player"]["hp"] = 3
         self.assertEqual(list(live_candidates(state)), [0, 1, 2, 4])
 
@@ -126,25 +121,6 @@ class LiveCoachTest(unittest.TestCase):
         self.assertEqual(receive(sock, 0), ({"status": "busy"}, now))
         sock.recvfrom.side_effect = [frame(now, "play", "unknown"), BlockingIOError()]
         self.assertEqual(receive(sock, 0)[0], {"status": "version"})
-
-    def test_rank_and_display(self):
-        fixture = ROOT / "contracts/stage2_parity_120.json"
-        if not fixture.exists():
-            self.skipTest("Generate the local Stage 2 parity set first")
-        policy = Policy()
-        for case in json.loads(fixture.read_text())["cases"]:
-            state = case["raw_state"]
-            ranked = policy.rank(state)
-            self.assertEqual([i for i, _ in ranked],
-                             [a["action_index"] for a in case["expected"]["top3"]])
-            if state["status"] != "play":
-                continue
-            # The live exporter offers only play/end and stores previews on hand cards.
-            state["actions"] = [a for a in state["actions"] if a["type"] in ("play", "end")]
-            for a in state["actions"]:
-                a.pop("preview", None)
-            self.assertTrue(describe(state, policy.rank(state))[1])
-
 
 if __name__ == "__main__":
     unittest.main()
