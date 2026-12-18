@@ -90,7 +90,8 @@ public static class Exporter
             cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
             upgraded = c.CurrentUpgradeLevel, gains_block = Value("Block") > 0,
             keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
-            preview = new { damage = Value("Damage"), block = Value("Block"), cards = Value("Cards"),
+            preview = new { hp_loss = Value("HpLoss"), energy = Value("Energy"),
+                damage = Value("Damage"), block = Value("Block"), cards = Value("Cards"),
                 repeat = Value("Repeat", 1), vulnerable = Value("VulnerablePower"),
                 weak = Value("WeakPower"), strength = Value("StrengthPower") }
         };
