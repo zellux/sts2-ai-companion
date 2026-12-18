@@ -21,6 +21,14 @@ class RunChoices(unittest.TestCase):
         state["actions"].pop()
         self.assertEqual(policy.choose(state), 0)
 
+    def test_launch_is_restricted_to_singleplayer(self):
+        for step in ("solo", "standard", "ironclad", "a0", "embark", "resume"):
+            state = screen((step, step), name="StartRun")
+            self.assertEqual(RunPolicy().choose(state), 0)
+            self.assertTrue(describe_run(state, 0, True)[1])
+        with self.assertRaises(ValueError):
+            RunPolicy().choose(screen(("abandon", "abandon"), name="StartRun"))
+
     def test_room_choices(self):
         policy = RunPolicy()
         state = screen(("travel", "Elite"), ("travel", "RestSite"), hp=10)

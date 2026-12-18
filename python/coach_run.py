@@ -1,5 +1,10 @@
 """Rules for visible game choices with no combat policy equivalent."""
 
+MENU = {
+    "solo": ("Single player", "单人模式"), "resume": ("Continue saved run", "继续游戏"),
+    "standard": ("Standard run", "标准模式"), "ironclad": ("Ironclad", "铁甲战士"),
+    "a0": ("Set ascension to 0", "选择进阶 0"), "embark": ("Embark", "出发"),
+}
 LABELS = {
     "reward": ("Collect", "领取"), "proceed": ("Proceed", "继续"), "skip": ("Skip", "跳过"),
     "shop": ("Enter shop", "进入商店"), "leave_shop": ("Leave shop", "离开商店"),
@@ -21,6 +26,9 @@ NAMES = {
 def describe_run(state, index, zh):
     a = state["actions"][index]
     t, k = a["type"], a["kind"]
+    if state["screen"] == "StartRun":
+        return (("Main menu", "主菜单")[zh], MENU[t][zh], ("Ironclad · A0", "铁甲战士 · A0")[zh],
+                ("One run only", "仅托管一局")[zh], "")
     label = LABELS[t][zh]
     name = NAMES[k][zh] if k in NAMES else a["label"]
     if k == "GoldReward":
@@ -41,6 +49,10 @@ class RunPolicy:
         self.visited_shop = None
 
     def choose(self, state):
+        if state["screen"] == "StartRun":
+            if len(state["actions"]) != 1 or state["actions"][0]["type"] not in MENU:
+                raise ValueError("Unsupported menu action")
+            return 0
         room = (state.get("session"), state["act"], state["floor"])
         if state["screen"] == "NMerchantInventory":
             self.visited_shop = room
