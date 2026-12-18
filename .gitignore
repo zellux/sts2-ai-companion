@@ -18,3 +18,10 @@ contracts/stage2_parity_120.json
 
 # Optional thumbnails and translations from the local Steam install
 /docs/refs/local.js
+
+# Online expert iteration scratch data and resume markers
+/experiments/it14_smoke/
+/experiments/it14_online/lock
+/experiments/it14_online/*.log
+/experiments/it14_online/r*/*/data/
+/experiments/it14_online/r*/*/trained.json
