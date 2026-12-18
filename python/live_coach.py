@@ -106,6 +106,33 @@ def describe(state, ranking, ui=EN):
             ui["preference"].format(prob=prob), others)
 
 
+def describe_decision(state, decision, ui):
+    ranking = decision.ranking
+    choice, prob = ranking[0]
+    if state["status"] == "play":
+        lines = describe(state, ranking, ui)
+    else:
+        lines = describe_run(state, choice, ui is ZH)
+    if decision.branches:
+        if decision.depth:
+            detail = (f"搜索 {decision.branches} 个局面 · 深度 {decision.depth}" if ui is ZH else
+                      f"{decision.branches} states · depth {decision.depth}")
+        else:
+            detail = (f"候选比较 {decision.branches} 次" if ui is ZH else
+                      f"{decision.branches} pair comparisons")
+        lines = (*lines[:3], detail + "\n" + ui["preference"].format(prob=prob), lines[4])
+    elif state["status"] == "play":
+        lines = (*lines[:3], "唯一可用动作" if ui is ZH else "Only legal action", "")
+    if choice != decision.prior:
+        if state["status"] == "play":
+            prior = describe(state, [(decision.prior, 0.)], ui)[1]
+        else:
+            prior = describe_run(state, decision.prior, ui is ZH)[1]
+        change = "搜索改选 · 原首选 " if ui is ZH else "Search changed pick · Initial choice "
+        lines = (*lines[:4], change + prior)
+    return lines
+
+
 def receive(sock, last_time):
     latest = None
     for _ in range(64):
@@ -278,22 +305,8 @@ def main():
             if status in ("play", "run"):
                 if decision is None:
                     decision = policy.decide(current)
-                ranking = decision.ranking
-                choice, prob = ranking[0]
-                if status == "play":
-                    lines = describe(current, ranking, ui)
-                else:
-                    lines = describe_run(current, choice, ui is ZH)
-                if decision.branches:
-                    if decision.depth:
-                        detail = (f"搜索 {decision.branches} 个局面 · 深度 {decision.depth}" if ui is ZH else
-                                  f"{decision.branches} states · depth {decision.depth}")
-                    else:
-                        detail = (f"候选比较 {decision.branches} 次" if ui is ZH else
-                                  f"{decision.branches} pair comparisons")
-                    lines = (*lines[:3], detail + "\n" + ui["preference"].format(prob=prob), lines[4])
-                elif status == "play":
-                    lines = (*lines[:3], "唯一可用动作" if ui is ZH else "Only legal action", "")
+                choice = decision.ranking[0][0]
+                lines = describe_decision(current, decision, ui)
             else:
                 lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
             print(status, current.get("screen", ""), lines[1], current.get("controls") or "", flush=True)

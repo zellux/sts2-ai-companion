@@ -18,7 +18,7 @@ NAMES = {
     "PotionReward": ("Potion", "药水"), "RelicReward": ("Relic", "遗物"),
     "Monster": ("Monster", "怪物"), "Elite": ("Elite", "精英"), "Boss": ("Boss", "首领"),
     "RestSite": ("Rest site", "休息处"), "Shop": ("Shop", "商店"), "Unknown": ("Unknown", "未知"),
-    "Treasure": ("Treasure", "宝箱"), "REST": ("Rest", "休息"), "SMITH": ("Smith", "升级"),
+    "Treasure": ("Treasure", "宝箱"), "HEAL": ("Rest", "休息"), "REST": ("Rest", "休息"), "SMITH": ("Smith", "升级"),
     "NMerchantCardRemoval": ("Remove a card", "移除卡牌"),
 }
 

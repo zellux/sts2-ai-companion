@@ -8,8 +8,9 @@ import unittest
 from unittest.mock import Mock
 
 from coach_f5 import live_candidates
+from coach_decision import Decision
 from live_coach import (
-    EN, ZH, AutoCombat, StableDecision, describe, load_ui, receive, save_ui, stale_state,
+    EN, ZH, AutoCombat, StableDecision, describe, describe_decision, load_ui, receive, save_ui, stale_state,
 )
 
 
@@ -31,6 +32,11 @@ class LiveCoachTest(unittest.TestCase):
             self.assertIn(slot, lines[1])
             self.assertIn("Strike", lines[1])
             self.assertIn(end, lines[-1])
+            changed = Decision([(0, .2), (1, .8)], 11, 2, 1)
+            lines = describe_decision(dict(state, status="play"), changed, ui)
+            self.assertIn(slot, lines[1])
+            self.assertIn("11", lines[3])
+            self.assertIn(end, lines[4])
 
     def test_auto(self):
         auto, sock = AutoCombat(), Mock()
