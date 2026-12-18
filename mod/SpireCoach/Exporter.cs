@@ -156,10 +156,16 @@ public static class Exporter
         var me = p.Creature;
         var targets = state.HittableEnemies.ToArray();
         if (rm.ActionQueueSynchronizer.CombatState != ActionSynchronizerCombatState.PlayPhase ||
-            pc == null || targets.Length == 0 || cm.IsStarting || cm.IsPaused || cm.PlayerActionsDisabled ||
+            pc == null || cm.IsStarting || cm.IsPaused || cm.PlayerActionsDisabled ||
             cm.EndingPlayerTurnPhaseOne || cm.EndingPlayerTurnPhaseTwo || !cm.IsPartOfPlayerTurn(p) ||
             cm.IsPlayerReadyToEndTurn(p) || rm.ActionExecutor.IsRunning || cm.IsExecutingCardOrPotionEffect(p) ||
             NPlayerHand.Instance?.IsInCardSelection != false || NCombatRoom.Instance?.Ui?.EndTurnButton == null) return new {status = "busy"};
+
+        // A downed Test Subject respawns on the enemy turn. There are no
+        // hittable targets, but self cards and ending the turn remain legal.
+        if (targets.Length == 0 && (state.Enemies.Count == 0 ||
+            NCombatRoom.Instance.Ui.EndTurnButton.IsEnabled != true))
+            return new {status = "busy"};
 
         if (NPlayerHand.Instance.InCardPlay || NPlayerHand.Instance.CurrentMode != NPlayerHand.Mode.Play ||
             NOverlayStack.Instance?.ScreenCount > 0 || NModalContainer.Instance?.OpenModal != null)
