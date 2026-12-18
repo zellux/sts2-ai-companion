@@ -8,6 +8,10 @@ The modular training history covers Foundation Stages 1–6 (Stage 3 live testin
 
 [Terminal 10M training dashboard](docs/training.html) · Open the saved HTML locally for round metrics and strategy changes. Refresh the snapshot with `python3 python/training_snapshot.py` when all ten local training curves and per-round full-game logs are available.
 
+## Play on macOS
+
+[Spire Coach for Apple Silicon](mod/SpireCoach/README.md) supports the Steam v0.111.1 build. It starts in advice mode and offers optional automatic card play and turn ending for a single Ironclad A0 Act 1 battle. This Python/Tk client and .NET 9 game adapter are separate from the read-only Stage 3 Avalonia project.
+
 ## Current Capabilities
 
 - **Stage 1–2 (Combat RL)**: Ironclad A0 across starter decks and the full 85-card pool (with upgrades), 126 relics, 48 potions, mid-combat `Status::Decision` prompts, and Act 1 Elites & Bosses (`90.4%` blind win rate; `92.7%` Elites, `76.7%` Bosses).
