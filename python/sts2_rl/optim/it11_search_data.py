@@ -60,6 +60,10 @@ def _worker(args, search_cls=MacroSearch):
             recs += ms.records
             run_of += [ri] * len(ms.records)
     B = ms.record_encoder.max_actions if ms.swap_potions else 4
+    return write_shard(out, k, runs, recs, run_of, B)
+
+
+def write_shard(out, k, runs, recs, run_of, B):
     arr = {key: np.stack([r["obs"][key] for r in recs]) for key in MACRO_OBS_KEYS}
     arr["state_vec"] = arr["state_vec"].astype(np.float16)
     arr["action_feats"] = arr["action_feats"].astype(np.float16)
