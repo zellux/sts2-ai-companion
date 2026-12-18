@@ -188,7 +188,15 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             var name = root.GetType().Name;
             bool selection = root.GetType().Namespace?.EndsWith(".CardSelection") == true ||
                 name is "NChooseARelicSelection" or "NTreasureRoomRelicCollection";
-            if (root is NRewardsScreen || selection) Options(root, selection);
+            // These previews cover an enabled, still-visible grid. Only the
+            // foreground button is actionable until the selection is committed.
+            if (name is "NDeckCardSelectScreen" or "NDeckTransformSelectScreen" &&
+                root.GetNodeOrNull<Control>("%PreviewContainer") is {} preview && Visible(preview))
+            {
+                foreach (var button in VisibleChildren<NConfirmButton>(preview))
+                    Button(button, "confirm");
+            }
+            else if (root is NRewardsScreen || selection) Options(root, selection);
             else return new {status="manual", screen=name};
         }
         else if (combat != null)
