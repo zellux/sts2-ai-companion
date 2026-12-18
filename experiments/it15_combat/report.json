@@ -1,0 +1,901 @@
+{
+  "n": 600,
+  "prefix": "S12DEV",
+  "arms": {
+    "pure": {
+      "clears": [
+        488,
+        337,
+        140
+      ],
+      "act3_boss": {
+        "entries": 296,
+        "after_elite_use": 151,
+        "under_two": 120,
+        "under_two_after_elite_use": 90,
+        "empty": 33
+      },
+      "rooms": {
+        "1_Boss": {
+          "n": 546,
+          "wins": 488,
+          "hp_loss_wins": 33.15573770491803,
+          "entry_potions": 1.195970695970696,
+          "uses": 630
+        },
+        "1_Elite": {
+          "n": 921,
+          "wins": 878,
+          "hp_loss_wins": 16.337129840546698,
+          "entry_potions": 1.3702497285559174,
+          "uses": 1246
+        },
+        "1_Monster": {
+          "n": 3114,
+          "wins": 3103,
+          "hp_loss_wins": 5.80212697389623,
+          "entry_potions": 0.810854206807964,
+          "uses": 204
+        },
+        "2_Boss": {
+          "n": 405,
+          "wins": 337,
+          "hp_loss_wins": 35.4213649851632,
+          "entry_potions": 1.5851851851851853,
+          "uses": 605
+        },
+        "2_Elite": {
+          "n": 433,
+          "wins": 397,
+          "hp_loss_wins": 17.2367758186398,
+          "entry_potions": 1.7344110854503465,
+          "uses": 735
+        },
+        "2_Monster": {
+          "n": 2257,
+          "wins": 2210,
+          "hp_loss_wins": 11.859276018099548,
+          "entry_potions": 1.3132476739034116,
+          "uses": 517
+        },
+        "3_Boss": {
+          "n": 296,
+          "wins": 140,
+          "hp_loss_wins": 50.6,
+          "entry_potions": 1.9527027027027026,
+          "uses": 542
+        },
+        "3_Elite": {
+          "n": 225,
+          "wins": 207,
+          "hp_loss_wins": 22.342995169082126,
+          "entry_potions": 2.0533333333333332,
+          "uses": 439
+        },
+        "3_Monster": {
+          "n": 1475,
+          "wins": 1452,
+          "hp_loss_wins": 12.014462809917354,
+          "entry_potions": 1.6040677966101695,
+          "uses": 394
+        }
+      },
+      "replays": {},
+      "searched": 0,
+      "overrides": 0
+    },
+    "boss": {
+      "clears": [
+        507,
+        374,
+        182
+      ],
+      "act3_boss": {
+        "entries": 324,
+        "after_elite_use": 176,
+        "under_two": 138,
+        "under_two_after_elite_use": 105,
+        "empty": 44
+      },
+      "rooms": {
+        "1_Boss": {
+          "n": 546,
+          "wins": 507,
+          "hp_loss_wins": 32.16568047337278,
+          "entry_potions": 1.195970695970696,
+          "uses": 630
+        },
+        "1_Elite": {
+          "n": 921,
+          "wins": 878,
+          "hp_loss_wins": 16.337129840546698,
+          "entry_potions": 1.3702497285559174,
+          "uses": 1246
+        },
+        "1_Monster": {
+          "n": 3114,
+          "wins": 3103,
+          "hp_loss_wins": 5.80212697389623,
+          "entry_potions": 0.810854206807964,
+          "uses": 204
+        },
+        "2_Boss": {
+          "n": 421,
+          "wins": 374,
+          "hp_loss_wins": 33.711229946524064,
+          "entry_potions": 1.5819477434679334,
+          "uses": 629
+        },
+        "2_Elite": {
+          "n": 448,
+          "wins": 410,
+          "hp_loss_wins": 16.414634146341463,
+          "entry_potions": 1.7477678571428572,
+          "uses": 767
+        },
+        "2_Monster": {
+          "n": 2339,
+          "wins": 2291,
+          "hp_loss_wins": 11.845482322130074,
+          "entry_potions": 1.3099615220179563,
+          "uses": 530
+        },
+        "3_Boss": {
+          "n": 324,
+          "wins": 182,
+          "hp_loss_wins": 49.642857142857146,
+          "entry_potions": 1.9104938271604939,
+          "uses": 587
+        },
+        "3_Elite": {
+          "n": 269,
+          "wins": 237,
+          "hp_loss_wins": 22.835443037974684,
+          "entry_potions": 2.066914498141264,
+          "uses": 536
+        },
+        "3_Monster": {
+          "n": 1627,
+          "wins": 1609,
+          "hp_loss_wins": 11.852703542573026,
+          "entry_potions": 1.5968039336201598,
+          "uses": 412
+        }
+      },
+      "replays": {
+        "AEONGLASS_BOSS": {
+          "n": 103,
+          "greedy_wins": 62,
+          "searched_wins": 66,
+          "delta": {
+            "mean": 0.038834951456310676,
+            "ci95_low": -0.02912621359223301,
+            "ci95_high": 0.10679611650485436,
+            "normal_ci95_low": -0.02697607675060472,
+            "normal_ci95_high": 0.10464597966322607,
+            "se": 0.033577055207609896,
+            "n": 103,
+            "gained": 8,
+            "lost": 4
+          },
+          "both_won": 58,
+          "hp_saved_both_won": 2.4310344827586206,
+          "greedy_uses": 172,
+          "search_uses": 172
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 177,
+          "greedy_wins": 167,
+          "searched_wins": 171,
+          "delta": {
+            "mean": 0.022598870056497175,
+            "ci95_low": -0.005649717514124294,
+            "ci95_high": 0.05649717514124294,
+            "normal_ci95_low": -0.008632460639627727,
+            "normal_ci95_high": 0.05383020075262208,
+            "se": 0.015934352395982093,
+            "n": 177,
+            "gained": 6,
+            "lost": 2
+          },
+          "both_won": 165,
+          "hp_saved_both_won": 2.139393939393939,
+          "greedy_uses": 208,
+          "search_uses": 208
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 135,
+          "greedy_wins": 90,
+          "searched_wins": 107,
+          "delta": {
+            "mean": 0.1259259259259259,
+            "ci95_low": 0.06666666666666667,
+            "ci95_high": 0.1925925925925926,
+            "normal_ci95_low": 0.06609082436141353,
+            "normal_ci95_high": 0.1857610274904383,
+            "se": 0.03052811304311856,
+            "n": 135,
+            "gained": 18,
+            "lost": 1
+          },
+          "both_won": 89,
+          "hp_saved_both_won": 3.4269662921348316,
+          "greedy_uses": 220,
+          "search_uses": 220
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 126,
+          "greedy_wins": 120,
+          "searched_wins": 124,
+          "delta": {
+            "mean": 0.031746031746031744,
+            "ci95_low": 0.007936507936507936,
+            "ci95_high": 0.06349206349206349,
+            "normal_ci95_low": 0.0010105212583520068,
+            "normal_ci95_high": 0.06248154223371148,
+            "se": 0.015681382901877417,
+            "n": 126,
+            "gained": 4,
+            "lost": 0
+          },
+          "both_won": 120,
+          "hp_saved_both_won": 2.8916666666666666,
+          "greedy_uses": 157,
+          "search_uses": 157
+        },
+        "QUEEN_BOSS": {
+          "n": 122,
+          "greedy_wins": 51,
+          "searched_wins": 70,
+          "delta": {
+            "mean": 0.1557377049180328,
+            "ci95_low": 0.08196721311475409,
+            "ci95_high": 0.23770491803278687,
+            "normal_ci95_low": 0.08000229914029873,
+            "normal_ci95_high": 0.23147311069576687,
+            "se": 0.038640513151905136,
+            "n": 122,
+            "gained": 22,
+            "lost": 3
+          },
+          "both_won": 48,
+          "hp_saved_both_won": 3.8958333333333335,
+          "greedy_uses": 226,
+          "search_uses": 226
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 99,
+          "greedy_wins": 39,
+          "searched_wins": 46,
+          "delta": {
+            "mean": 0.0707070707070707,
+            "ci95_low": -0.010101010101010102,
+            "ci95_high": 0.15151515151515152,
+            "normal_ci95_low": -0.014892300325616878,
+            "normal_ci95_high": 0.15630644173975827,
+            "se": 0.04367314848606509,
+            "n": 99,
+            "gained": 13,
+            "lost": 6
+          },
+          "both_won": 33,
+          "hp_saved_both_won": -0.2727272727272727,
+          "greedy_uses": 189,
+          "search_uses": 189
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 160,
+          "greedy_wins": 136,
+          "searched_wins": 143,
+          "delta": {
+            "mean": 0.04375,
+            "ci95_low": -0.00625,
+            "ci95_high": 0.1,
+            "normal_ci95_low": -0.009380723886981975,
+            "normal_ci95_high": 0.09688072388698196,
+            "se": 0.0271075121872357,
+            "n": 160,
+            "gained": 13,
+            "lost": 6
+          },
+          "both_won": 130,
+          "hp_saved_both_won": 0.676923076923077,
+          "greedy_uses": 252,
+          "search_uses": 252
+        },
+        "THE_KIN_BOSS": {
+          "n": 185,
+          "greedy_wins": 157,
+          "searched_wins": 163,
+          "delta": {
+            "mean": 0.032432432432432434,
+            "ci95_low": 0.005405405405405406,
+            "ci95_high": 0.06486486486486487,
+            "normal_ci95_low": 0.0027527651502250346,
+            "normal_ci95_high": 0.06211209971463984,
+            "se": 0.015142687388881327,
+            "n": 185,
+            "gained": 7,
+            "lost": 1
+          },
+          "both_won": 156,
+          "hp_saved_both_won": 1.2756410256410255,
+          "greedy_uses": 230,
+          "search_uses": 230
+        },
+        "VANTOM_BOSS": {
+          "n": 184,
+          "greedy_wins": 164,
+          "searched_wins": 173,
+          "delta": {
+            "mean": 0.04891304347826087,
+            "ci95_low": 0.016304347826086956,
+            "ci95_high": 0.08695652173913043,
+            "normal_ci95_low": 0.014203483840894073,
+            "normal_ci95_high": 0.08362260311562766,
+            "se": 0.01770895899865653,
+            "n": 184,
+            "gained": 10,
+            "lost": 1
+          },
+          "both_won": 163,
+          "hp_saved_both_won": 1.8098159509202454,
+          "greedy_uses": 192,
+          "search_uses": 192
+        }
+      },
+      "searched": 16775,
+      "overrides": 2780
+    },
+    "both": {
+      "clears": [
+        519,
+        384,
+        192
+      ],
+      "act3_boss": {
+        "entries": 340,
+        "after_elite_use": 189,
+        "under_two": 146,
+        "under_two_after_elite_use": 114,
+        "empty": 43
+      },
+      "rooms": {
+        "1_Boss": {
+          "n": 554,
+          "wins": 519,
+          "hp_loss_wins": 31.94412331406551,
+          "entry_potions": 1.203971119133574,
+          "uses": 644
+        },
+        "1_Elite": {
+          "n": 930,
+          "wins": 899,
+          "hp_loss_wins": 14.977753058954393,
+          "entry_potions": 1.375268817204301,
+          "uses": 1263
+        },
+        "1_Monster": {
+          "n": 3136,
+          "wins": 3121,
+          "hp_loss_wins": 5.822492790772189,
+          "entry_potions": 0.8125,
+          "uses": 198
+        },
+        "2_Boss": {
+          "n": 442,
+          "wins": 384,
+          "hp_loss_wins": 32.817708333333336,
+          "entry_potions": 1.5656108597285068,
+          "uses": 656
+        },
+        "2_Elite": {
+          "n": 468,
+          "wins": 445,
+          "hp_loss_wins": 15.61123595505618,
+          "entry_potions": 1.7713675213675213,
+          "uses": 806
+        },
+        "2_Monster": {
+          "n": 2409,
+          "wins": 2355,
+          "hp_loss_wins": 11.648407643312101,
+          "entry_potions": 1.2872561228725612,
+          "uses": 525
+        },
+        "3_Boss": {
+          "n": 340,
+          "wins": 192,
+          "hp_loss_wins": 48.932291666666664,
+          "entry_potions": 1.8735294117647059,
+          "uses": 610
+        },
+        "3_Elite": {
+          "n": 280,
+          "wins": 260,
+          "hp_loss_wins": 20.53076923076923,
+          "entry_potions": 2.0285714285714285,
+          "uses": 553
+        },
+        "3_Monster": {
+          "n": 1674,
+          "wins": 1650,
+          "hp_loss_wins": 12.141818181818183,
+          "entry_potions": 1.560931899641577,
+          "uses": 393
+        }
+      },
+      "replays": {
+        "AEONGLASS_BOSS": {
+          "n": 113,
+          "greedy_wins": 65,
+          "searched_wins": 71,
+          "delta": {
+            "mean": 0.05309734513274336,
+            "ci95_low": -0.02654867256637168,
+            "ci95_high": 0.13274336283185842,
+            "normal_ci95_low": -0.031686219310781846,
+            "normal_ci95_high": 0.13788090957626858,
+            "se": 0.043256920634451634,
+            "n": 113,
+            "gained": 15,
+            "lost": 9
+          },
+          "both_won": 56,
+          "hp_saved_both_won": 0.9285714285714286,
+          "greedy_uses": 196,
+          "search_uses": 196
+        },
+        "BYGONE_EFFIGY_ELITE": {
+          "n": 333,
+          "greedy_wins": 320,
+          "searched_wins": 323,
+          "delta": {
+            "mean": 0.009009009009009009,
+            "ci95_low": 0.0,
+            "ci95_high": 0.021021021021021023,
+            "normal_ci95_low": -0.0011548912205617545,
+            "normal_ci95_high": 0.019172909238579772,
+            "se": 0.005185663382434063,
+            "n": 333,
+            "gained": 3,
+            "lost": 0
+          },
+          "both_won": 320,
+          "hp_saved_both_won": 0.709375,
+          "greedy_uses": 438,
+          "search_uses": 438
+        },
+        "BYRDONIS_ELITE": {
+          "n": 295,
+          "greedy_wins": 286,
+          "searched_wins": 288,
+          "delta": {
+            "mean": 0.006779661016949152,
+            "ci95_low": -0.006779661016949152,
+            "ci95_high": 0.020338983050847456,
+            "normal_ci95_low": -0.006508474576271186,
+            "normal_ci95_high": 0.02006779661016949,
+            "se": 0.006779661016949152,
+            "n": 295,
+            "gained": 3,
+            "lost": 1
+          },
+          "both_won": 285,
+          "hp_saved_both_won": 1.1508771929824562,
+          "greedy_uses": 401,
+          "search_uses": 401
+        },
+        "CEREMONIAL_BEAST_BOSS": {
+          "n": 179,
+          "greedy_wins": 171,
+          "searched_wins": 175,
+          "delta": {
+            "mean": 0.0223463687150838,
+            "ci95_low": 0.0,
+            "ci95_high": 0.05027932960893855,
+            "normal_ci95_low": -0.004348996888651792,
+            "normal_ci95_high": 0.04904173431881939,
+            "se": 0.013620084491701833,
+            "n": 179,
+            "gained": 5,
+            "lost": 1
+          },
+          "both_won": 170,
+          "hp_saved_both_won": 2.8058823529411763,
+          "greedy_uses": 211,
+          "search_uses": 211
+        },
+        "DECIMILLIPEDE_ELITE": {
+          "n": 151,
+          "greedy_wins": 137,
+          "searched_wins": 147,
+          "delta": {
+            "mean": 0.06622516556291391,
+            "ci95_low": 0.026490066225165563,
+            "ci95_high": 0.10596026490066225,
+            "normal_ci95_low": 0.026428833053190014,
+            "normal_ci95_high": 0.1060214980726378,
+            "se": 0.020304251280471378,
+            "n": 151,
+            "gained": 10,
+            "lost": 0
+          },
+          "both_won": 137,
+          "hp_saved_both_won": 3.8905109489051095,
+          "greedy_uses": 254,
+          "search_uses": 254
+        },
+        "ENTOMANCER_ELITE": {
+          "n": 162,
+          "greedy_wins": 140,
+          "searched_wins": 146,
+          "delta": {
+            "mean": 0.037037037037037035,
+            "ci95_low": 0.006172839506172839,
+            "ci95_high": 0.07407407407407407,
+            "normal_ci95_low": 0.00319056621942565,
+            "normal_ci95_high": 0.07088350785464842,
+            "se": 0.017268607560005807,
+            "n": 162,
+            "gained": 7,
+            "lost": 1
+          },
+          "both_won": 139,
+          "hp_saved_both_won": 1.2517985611510791,
+          "greedy_uses": 262,
+          "search_uses": 261
+        },
+        "INFESTED_PRISMS_ELITE": {
+          "n": 155,
+          "greedy_wins": 147,
+          "searched_wins": 152,
+          "delta": {
+            "mean": 0.03225806451612903,
+            "ci95_low": 0.0064516129032258064,
+            "ci95_high": 0.06451612903225806,
+            "normal_ci95_low": 0.004352253776946622,
+            "normal_ci95_high": 0.060163875255311444,
+            "se": 0.01423765854039919,
+            "n": 155,
+            "gained": 5,
+            "lost": 0
+          },
+          "both_won": 147,
+          "hp_saved_both_won": 1.435374149659864,
+          "greedy_uses": 292,
+          "search_uses": 291
+        },
+        "KAISER_CRAB_BOSS": {
+          "n": 145,
+          "greedy_wins": 98,
+          "searched_wins": 108,
+          "delta": {
+            "mean": 0.06896551724137931,
+            "ci95_low": 0.013793103448275862,
+            "ci95_high": 0.1310344827586207,
+            "normal_ci95_low": 0.012531146901711067,
+            "normal_ci95_high": 0.12539988758104756,
+            "se": 0.02879304609166747,
+            "n": 145,
+            "gained": 14,
+            "lost": 4
+          },
+          "both_won": 94,
+          "hp_saved_both_won": 5.340425531914893,
+          "greedy_uses": 245,
+          "search_uses": 245
+        },
+        "KNIGHTS_ELITE": {
+          "n": 98,
+          "greedy_wins": 92,
+          "searched_wins": 95,
+          "delta": {
+            "mean": 0.030612244897959183,
+            "ci95_low": 0.0,
+            "ci95_high": 0.07142857142857142,
+            "normal_ci95_low": -0.0036697873049129706,
+            "normal_ci95_high": 0.06489427710083134,
+            "se": 0.017490832756567425,
+            "n": 98,
+            "gained": 3,
+            "lost": 0
+          },
+          "both_won": 92,
+          "hp_saved_both_won": 4.945652173913044,
+          "greedy_uses": 188,
+          "search_uses": 188
+        },
+        "KNOWLEDGE_DEMON_BOSS": {
+          "n": 133,
+          "greedy_wins": 121,
+          "searched_wins": 127,
+          "delta": {
+            "mean": 0.045112781954887216,
+            "ci95_low": 0.0,
+            "ci95_high": 0.09022556390977443,
+            "normal_ci95_low": -0.0010279630965215406,
+            "normal_ci95_high": 0.09125352700629596,
+            "se": 0.023541196454800385,
+            "n": 133,
+            "gained": 8,
+            "lost": 2
+          },
+          "both_won": 119,
+          "hp_saved_both_won": 1.949579831932773,
+          "greedy_uses": 162,
+          "search_uses": 162
+        },
+        "MECHA_KNIGHT_ELITE": {
+          "n": 87,
+          "greedy_wins": 76,
+          "searched_wins": 77,
+          "delta": {
+            "mean": 0.011494252873563218,
+            "ci95_low": -0.034482758620689655,
+            "ci95_high": 0.05747126436781609,
+            "normal_ci95_low": -0.039115295042861147,
+            "normal_ci95_high": 0.06210380078998758,
+            "se": 0.025821197916543043,
+            "n": 87,
+            "gained": 3,
+            "lost": 2
+          },
+          "both_won": 74,
+          "hp_saved_both_won": 2.0675675675675675,
+          "greedy_uses": 171,
+          "search_uses": 171
+        },
+        "PHROG_PARASITE_ELITE": {
+          "n": 302,
+          "greedy_wins": 277,
+          "searched_wins": 288,
+          "delta": {
+            "mean": 0.03642384105960265,
+            "ci95_low": 0.013245033112582781,
+            "ci95_high": 0.059602649006622516,
+            "normal_ci95_low": 0.013348761283784823,
+            "normal_ci95_high": 0.05949892083542047,
+            "se": 0.01177299988562134,
+            "n": 302,
+            "gained": 12,
+            "lost": 1
+          },
+          "both_won": 276,
+          "hp_saved_both_won": 3.510869565217391,
+          "greedy_uses": 424,
+          "search_uses": 424
+        },
+        "QUEEN_BOSS": {
+          "n": 121,
+          "greedy_wins": 53,
+          "searched_wins": 68,
+          "delta": {
+            "mean": 0.12396694214876033,
+            "ci95_low": 0.049586776859504134,
+            "ci95_high": 0.2066115702479339,
+            "normal_ci95_low": 0.0457214919489496,
+            "normal_ci95_high": 0.20221239234857108,
+            "se": 0.039921148061127926,
+            "n": 121,
+            "gained": 20,
+            "lost": 5
+          },
+          "both_won": 48,
+          "hp_saved_both_won": 3.8333333333333335,
+          "greedy_uses": 215,
+          "search_uses": 215
+        },
+        "SOUL_NEXUS_ELITE": {
+          "n": 95,
+          "greedy_wins": 84,
+          "searched_wins": 88,
+          "delta": {
+            "mean": 0.042105263157894736,
+            "ci95_low": 0.010526315789473684,
+            "ci95_high": 0.08421052631578947,
+            "normal_ci95_low": 0.0015058990829064159,
+            "normal_ci95_high": 0.08270462723288305,
+            "se": 0.020713961262749145,
+            "n": 95,
+            "gained": 4,
+            "lost": 0
+          },
+          "both_won": 84,
+          "hp_saved_both_won": 3.75,
+          "greedy_uses": 193,
+          "search_uses": 194
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 106,
+          "greedy_wins": 47,
+          "searched_wins": 53,
+          "delta": {
+            "mean": 0.05660377358490566,
+            "ci95_low": -0.018867924528301886,
+            "ci95_high": 0.1320754716981132,
+            "normal_ci95_low": -0.016916920863414703,
+            "normal_ci95_high": 0.13012446803322603,
+            "se": 0.03751055839200019,
+            "n": 106,
+            "gained": 11,
+            "lost": 5
+          },
+          "both_won": 42,
+          "hp_saved_both_won": 5.833333333333333,
+          "greedy_uses": 199,
+          "search_uses": 199
+        },
+        "THE_INSATIABLE_BOSS": {
+          "n": 164,
+          "greedy_wins": 134,
+          "searched_wins": 149,
+          "delta": {
+            "mean": 0.09146341463414634,
+            "ci95_low": 0.036585365853658534,
+            "ci95_high": 0.14634146341463414,
+            "normal_ci95_low": 0.035712882718430025,
+            "normal_ci95_high": 0.14721394654986264,
+            "se": 0.028444148936589957,
+            "n": 164,
+            "gained": 19,
+            "lost": 4
+          },
+          "both_won": 130,
+          "hp_saved_both_won": 1.7769230769230768,
+          "greedy_uses": 249,
+          "search_uses": 249
+        },
+        "THE_KIN_BOSS": {
+          "n": 186,
+          "greedy_wins": 161,
+          "searched_wins": 167,
+          "delta": {
+            "mean": 0.03225806451612903,
+            "ci95_low": 0.005376344086021506,
+            "ci95_high": 0.06451612903225806,
+            "normal_ci95_low": 0.002736418318948799,
+            "normal_ci95_high": 0.06177971071330926,
+            "se": 0.015062064386316446,
+            "n": 186,
+            "gained": 7,
+            "lost": 1
+          },
+          "both_won": 160,
+          "hp_saved_both_won": 0.25625,
+          "greedy_uses": 235,
+          "search_uses": 235
+        },
+        "VANTOM_BOSS": {
+          "n": 189,
+          "greedy_wins": 174,
+          "searched_wins": 177,
+          "delta": {
+            "mean": 0.015873015873015872,
+            "ci95_low": -0.021164021164021163,
+            "ci95_high": 0.05291005291005291,
+            "normal_ci95_low": -0.01853823939468728,
+            "normal_ci95_high": 0.050284271140719025,
+            "se": 0.01755676289168528,
+            "n": 189,
+            "gained": 7,
+            "lost": 4
+          },
+          "both_won": 170,
+          "hp_saved_both_won": 2.2,
+          "greedy_uses": 198,
+          "search_uses": 198
+        }
+      },
+      "searched": 28515,
+      "overrides": 4311
+    }
+  },
+  "paired_clears": {
+    "boss_minus_pure": [
+      {
+        "mean": 0.03166666666666667,
+        "ci95_low": 0.015,
+        "ci95_high": 0.04833333333333333,
+        "normal_ci95_low": 0.014868755153619923,
+        "normal_ci95_high": 0.04846457817971342,
+        "se": 0.008570363016860585,
+        "n": 600,
+        "gained": 23,
+        "lost": 4
+      },
+      {
+        "mean": 0.06166666666666667,
+        "ci95_low": 0.035,
+        "ci95_high": 0.08833333333333333,
+        "normal_ci95_low": 0.03536515577753691,
+        "normal_ci95_high": 0.08796817755579642,
+        "se": 0.013419138208739672,
+        "n": 600,
+        "gained": 52,
+        "lost": 15
+      },
+      {
+        "mean": 0.07,
+        "ci95_low": 0.03833333333333333,
+        "ci95_high": 0.10166666666666667,
+        "normal_ci95_low": 0.03779026301920908,
+        "normal_ci95_high": 0.10220973698079093,
+        "se": 0.016433539275913737,
+        "n": 600,
+        "gained": 71,
+        "lost": 29
+      }
+    ],
+    "both_minus_pure": [
+      {
+        "mean": 0.051666666666666666,
+        "ci95_low": 0.03,
+        "ci95_high": 0.075,
+        "normal_ci95_low": 0.02915806215765605,
+        "normal_ci95_high": 0.07417527117567728,
+        "se": 0.011483981892352356,
+        "n": 600,
+        "gained": 40,
+        "lost": 9
+      },
+      {
+        "mean": 0.07833333333333334,
+        "ci95_low": 0.04666666666666667,
+        "ci95_high": 0.11166666666666666,
+        "normal_ci95_low": 0.04575103270511778,
+        "normal_ci95_high": 0.1109156339615489,
+        "se": 0.016623622769497734,
+        "n": 600,
+        "gained": 75,
+        "lost": 28
+      },
+      {
+        "mean": 0.08666666666666667,
+        "ci95_low": 0.05333333333333334,
+        "ci95_high": 0.12,
+        "normal_ci95_low": 0.05276993696928535,
+        "normal_ci95_high": 0.12056339636404799,
+        "se": 0.017294249845602714,
+        "n": 600,
+        "gained": 82,
+        "lost": 30
+      }
+    ],
+    "both_minus_boss": [
+      {
+        "mean": 0.02,
+        "ci95_low": 0.0,
+        "ci95_high": 0.04,
+        "normal_ci95_low": -9.014298848364008e-05,
+        "normal_ci95_high": 0.04009014298848364,
+        "se": 0.01025007295330798,
+        "n": 600,
+        "gained": 25,
+        "lost": 13
+      },
+      {
+        "mean": 0.016666666666666666,
+        "ci95_low": -0.013333333333333334,
+        "ci95_high": 0.04666666666666667,
+        "normal_ci95_low": -0.013623036984615693,
+        "normal_ci95_high": 0.046956370317949025,
+        "se": 0.015453930434327735,
+        "n": 600,
+        "gained": 48,
+        "lost": 38
+      },
+      {
+        "mean": 0.016666666666666666,
+        "ci95_low": -0.016666666666666666,
+        "ci95_high": 0.05,
+        "normal_ci95_low": -0.016325589441193344,
+        "normal_ci95_high": 0.04965892277452667,
+        "se": 0.016832783728500004,
+        "n": 600,
+        "gained": 56,
+        "lost": 46
+      }
+    ]
+  }
+}
