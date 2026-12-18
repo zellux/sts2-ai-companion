@@ -15,37 +15,96 @@ summary{cursor:pointer}#legend span{margin-right:20px;font-weight:600}#legend{mi
 #choices [aria-pressed=true]{background:#09665e;color:white}
 #contexts button{border:0;background:none;color:#09665e;text-decoration:underline;padding:0;margin:0}
 #contexts td:first-child{white-space:normal;min-width:150px}
+article{max-width:800px;margin:auto}
+article h2{font-size:clamp(21px,3vw,27px);margin:34px 0 12px}
+article h2 small{display:block;color:#a33e11;font-size:14px;letter-spacing:.06em;margin-bottom:8px}
+article p{margin:12px 0}article figure{margin:20px 0}
+article th,article td{padding:8px 6px}article th{white-space:normal}
+article .result{background:#d7ebe1;font-weight:700;color:#08534b}
+article button{font-size:14px;color:#09665e;background:transparent;margin:0 8px 6px 0}
+article figcaption{font-size:14px;color:#526361;margin-top:7px}
+article .lead{font-size:19px}article header{padding-bottom:4px}
+article .game-pill{line-height:1.45}
+#lookup{scroll-margin-top:20px}#bars tr:nth-child(11),#bars tr:nth-child(14){font-weight:bold}
+@media(max-width:600px){article table{font-size:13px}article th,article td{padding:7px 3px}article td:first-child{white-space:normal}article .lead{font-size:17px}article .game-pill{white-space:nowrap}}
 </style>
-<main><header><small>训练笔记　 /　铁甲战士 A0　 /　F → F5 · R1220</small>
+<main><article><header><small>训练笔记　 /　铁甲战士 A0　 /　F5 第 960 轮 → 第 1220 轮</small>
 <h1>通关率从 21.1% 升到 29.3%，进步在哪？</h1>
-<p>在相同的 256 张地图上，R960 和 R1220 各打了 256 局。打到最终 Boss 的比例只从 69.9% 升到 71.1%，但打到这里之后，战胜 Boss 的概率从 30.2% 升到 41.2%。</p></header>
-<div class="flex"><label>早期<select id="a"></select></label> → <label>后期<select id="b"></select></label><button id="prev">对比 R700 → R960</button><button id="last">恢复 R960 → R1220</button></div>
-<aside id="pair"></aside>
-<figure><table id="summary"></table></figure>
-<small>到达率和通关率以每版全部 256 局为分母，最终 Boss 战胜率只统计打到最终 Boss 的对局。即使两个版本在同一张地图都打到 Boss，入场时的牌组、遗物、药水和血量仍可能不同。表中的第二、三幕按抵达该幕先古之民计。F3 是旁支，F4 从 F3a 延续。</small>
-<h2>01　先走得更远，再把最后一战打赢</h2>
-<p>训练前 20 轮，平均清掉 30.9 层，到 R700 附近已达 40.2 层。R960 到 R1220 附近，平均只再多过 0.7 层，通关率却从 21.7% 升至 29.5%。很多局已经走到了最后一层，输赢只差一层。</p>
-<div id="legend"></div><figure id="plot"></figure>
-<input id="slider" aria-label="训练窗口结束轮次" type="range" min="20" max="1220" step="20" value="960">
-<div id="readout"></div>
-<small>每点汇总连续 20 轮、10,240 局训练，窗口互不重叠。拖动查看各幕进度。训练每轮换地图，曲线与上方固定地图评测独立。</small>
-<p>把曲线拖到 R980，通关率短暂冲到 25.4%，到 R1100 又回到 21.7%。固定地图上，R960 到 R980 的通关率从 21.1% 升到 23.0%，配对差值的 95% 区间为 −3.9 到 +7.8 个百分点。单看这次跃升，很容易高估某张牌的作用。</p>
-<h2>02　模型在哪些决定上改了主意？</h2>
+<p class="lead">让第 1220 轮的模型打到最终 Boss 门口，存档，再让 260 轮前的旧模型接手。结果，旧模型的胜率是 <strong>50.1%</strong>，新模型亲自打的胜率是 <strong>47.3%</strong>。</p>
+<p>两者的差距还不足以分出高下。真正拉开差距的是另一件事。<strong>同一个模型打最后一战，换谁负责前面三幕，胜率能差十几个百分点。</strong></p>
+<small>标题是两版在同样 256 张地图上的整局通关率。开头是双方都到达最终 Boss 的 141 张地图上的存档回放，每种组合每图打 3 次。</small></header>
+<h2><small>01　交换存档</small>让旧模型一路打到底，还是让它只打最后一战？</h2>
+<p>在这 141 张地图上，每张都有两份存档。Boss 相同，牌组、遗物、药水、血量和随机数状态各自保留。先看中间一列，把最后一战都交给旧模型。</p>
+<figure><table><tr><th>谁准备的存档<th>旧模型打 Boss<th>新模型打 Boss
+<tr><td>旧模型 R960<td>35.2%<td>35.9%
+<tr><td>新模型 R1220<td class="result">50.1%<td>47.3%
+<tr><td>换存档后的变化<td>+14.89 个百分点<td>+11.35 个百分点</table>
+<figcaption>换存档后两列的增幅分别为 14.89 和 11.35 个百分点，95% 区间分别为 +6.38 至 +23.65、+3.55 至 +19.39。沿行比较，只换打 Boss 的模型，两次差值的 95% 区间都包含零。差值按原始胜率计算。</figcaption></figure>
+<p>新模型进场时血更多吗？看全部自然到达的对局，平均血量反倒从 92.9 降到 91.4。牌组也没有变薄，平均从 29.3 张变成 29.9 张。要看出区别，得翻开牌组和药水栏。</p>
+<p><b>同样换存档，哪位 Boss 的胜率变化最大？</b></p>
+<p>固定由新模型战斗，换成新存档后，永世沙漏的胜率从 46.3% 升到 66.0%（54 张地图），实验体从 20.8% 升到 30.8%（53 张），女王两次都是 43.1%（34 张）。</p>
+<p>三组变化的配对 95% 区间依次为 +8.6 至 +31.5、−1.3 至 +21.4、−19.6 至 +20.6 个百分点。女王这组样本最少，无法确定准备对她没用。按 Boss 拆分属于事后探索。</p>
+<h2><small>02　选牌</small>牌组大小几乎没变，爱拿的能力牌却换了</h2>
+<p>第一幕结束时，旧模型平均有 18.6 张牌，新模型有 18.7 张。两者平均都只有 0.7 张能力牌。再看三幕中每张能力牌出现时被拿走的概率，两版的偏好几乎颠倒了。</p>
+<figure><table><tr><th>出现时拿走的比例<th>R960<th>R1220<th>另 128 张地图复测
+<tr><td><span data-sts="Hellraiser">地狱狂徒</span><td>3.8%<td class="result">50.6%<td>4.3% → 46.4%
+<tr><td><span data-sts="Inferno">狱火</span><td>31.8%<td class="result">6.9%<td>28.8% → 1.8%</table>
+<figcaption>三幕合计。地狱狂徒在原评测中分别出现 79、83 次，复测中出现 23、28 次。狱火对应 129、145 次和 52、55 次。两张牌不必同时出现。</figcaption></figure>
+<p><span data-sts="Inferno">狱火</span> 靠自己回合掉血触发群体伤害，<span data-sts="Hellraiser">地狱狂徒</span> 则能让抽到的打击牌自动打出去。新模型第一幕见到 <span data-sts="TwinStrike">双重打击</span> 时，拿牌率也从 63.5% 涨到了 83.0%。它多拿这种打击牌，是为了配合自动出牌吗？</p>
+<aside><b>没有地狱狂徒时，双重打击也更常见。</b> 在双方都进了最终 Boss、且两副牌都没有 <span data-sts="Hellraiser">地狱狂徒</span> 的 110 张地图上，带着 <span data-sts="TwinStrike">双重打击</span> 进场的比例仍从 60.9% 升到 80.0%。新地图里符合条件的 65 张也从 53.8% 升到 67.7%。</aside>
+<p>可见，这个变化也出现在没凑成组合的牌组里。至于单拿 <span data-sts="Hellraiser">地狱狂徒</span> 能提高多少通关率，74 张地图上的分叉实验估计为 +3.4 个百分点，95% 区间从 −4.7 到 +11.5，暂时没法下定论。</p>
+<button data-jump="draft:HELLRAISER">看地狱狂徒 13 版拿牌率 ↓</button><button data-jump="draft:INFERNO">看狱火 13 版拿牌率 ↓</button>
+<h2><small>03　升级</small>同样是群攻牌，一张升级率翻倍，一张减半</h2>
+<p><span data-sts="Thunderclap">闪电霹雳</span> 升级后提高基础伤害，<span data-sts="Conflagration">焚烧</span> 升级后多打一次。如果已经有力量，后者多出的那一次也能吃到力量加成。再看能给自己加力量的 <span data-sts="FightMe">与我一战！</span>，模型也更愿意升级它了。</p>
+<figure><table><tr><th>进入升级候选后被选中<th>R960<th>R1220<th>新地图复测
+<tr><td><span data-sts="Thunderclap">闪电霹雳</span><td>73.8%<td>34.5%<td>60.6% → 34.5%
+<tr><td><span data-sts="Conflagration">焚烧</span><td>17.5%<td>39.8%<td>25.5% → 52.6%
+<tr><td><span data-sts="FightMe">与我一战！</span><td>70.2%<td>90.2%<td>61.8% → 90.4%</table>
+<figcaption>每次明确选择升级时，只要候选里有该牌就计一次。原评测各行的机会数分别为 80 → 113、120 → 88、114 → 112。新地图分别为 33 → 55、47 → 38、55 → 52。</figcaption></figure>
+<p>这给了我一个具体猜想，模型可能更看重力量和多段伤害。不过，在两版全部到达最终 Boss 的牌组里（分别为 179 和 182 副），同时带着 <span data-sts="FightMe">与我一战！</span> 和 <span data-sts="Conflagration">焚烧</span> 的比例几乎没变（14.0% → 13.7%）。升级偏好变了，还看不出它在刻意凑这一对。</p>
+<button data-jump="upgrade:THUNDERCLAP">看闪电霹雳升级率 ↓</button><button data-jump="upgrade:CONFLAGRATION">看焚烧升级率 ↓</button>
+<h2><small>04　资源分配</small>第三幕拿牌更积极，掏钱买牌却更少</h2>
+<p>把第三幕的卡牌来源拆开看，同一个模型在两处做出了相反的调整。这个变化在新地图上也出现了。</p>
+<figure><table><tr><th>第三幕的选择<th>R960<th>R1220<th>新地图复测
+<tr><td>奖励中拿牌<td>59.7%<td class="result">70.9%<td>62.3% → 69.8%
+<tr><td>商店里买牌<td>39.1%<td class="result">30.1%<td>39.3% → 26.5%</table>
+<figcaption>第一行按结算的卡牌奖励菜单计，第二行按有卡可买的商店访问计。两行分别比较新旧模型，不能把两行直接相减。</figcaption></figure>
+<p>会不会是更爱拿 <span data-sts="TwinStrike">双重打击</span> 和 <span data-sts="PommelStrike">剑柄打击</span> 这两张牌，刚好把拿牌率推高了？把出现过其中任一张的第三幕菜单全部去掉，拿牌率依旧从 57.4% 升到 67.3%（810 和 875 次机会）。新地图上也从 60.0% 升到 67.1%。</p>
+<p>变化涉及更多卡牌。至于它是否有意省钱，还得把手头金币、售价和可买的东西固定下来再试。</p>
+<h2><small>05　药水</small>能喝的时候，它会等到第二回合吗？</h2>
+<p>只看首回合有药可用、整场也确实喝了药的 Boss 战。前两幕，模型越来越常等到后面再喝。到了最后一战，这种变化几乎消失了。</p>
+<figure><table><tr><th>首回合就用药<th>R960<th>R1220<th>新地图复测
+<tr><td>第一幕 Boss<td>91.4%<td>73.4%<td>90.5% → 70.1%
+<tr><td>第二幕 Boss<td>91.0%<td>75.7%<td>89.2% → 70.1%
+<tr><td>最终 Boss<td>88.4%<td>87.9%<td>87.3% → 84.1%</table></figure>
+<p>再看每场最终 Boss 战，实际用药从 0.99 瓶升到 1.53 瓶。把交叉回放里的新模型限制为不能主动喝药，新存档带来的优势从 11.35 缩小到 6.86 个百分点。</p>
+<aside>这次测试能确认的是，<b>换一份更好的入场存档，连旧模型也能受益。</b> 药水值得继续追查，但 4.49 个百分点的缩小幅度仍有不确定性（95% 区间 −1.18 至 +10.17）。禁用最后一战的药水，也回答不了前面哪一瓶值得省。</aside>
+</article>
+<h2 id="lookup">查数据　·　从一个选择看 13 版变化</h2>
+<p>选一项行为，对照每个版本的第三幕到达率、最终 Boss 战胜率和通关率。加粗的是本文比较的两个版本。</p>
 <div class="flex"><label>行为指标<select id="metric"></select></label><span id="preview"></span></div>
 <figure id="bars"></figure><small>每行代表 256 局。行为列给出比例或均值，括号内为分母。可选卡牌和遗物限于原审计中至少一组比较通过筛选的项目。小样本请谨慎解读。</small>
-<h2>03　三处值得回看的变化</h2>
-<p><b>F4 → R100　跳过奖励，少拿技能牌。</b> 跳牌率从 0.5% 涨到 20.3%，第一幕结束时平均少了 2.3 张牌，其中技能牌少了 1.8 张。有其他路可走时，第一幕选精英的比例从 36.8% 降至 4.3%。最终 Boss 到达率从 18.0% 升至 26.2%，通关率从 2.3% 升至 4.3%。</p>
-<p><b>R100 → R700　重新挑精英打。</b> 第一幕主动选精英回升至 34.8%，第三幕却只有 2.3%。第三幕到达率从 35.9% 升至 64.1%。同期，升级候选里有 <span data-sts="Inflame">燃烧</span> 时选它的比例从 13.8% 升至 68.3%。</p>
-<p><b>R960 → R1220　把药水用在不同的战斗里。</b> 有药可用的普通战中，用药率从 80.5% 降至 50.1%，各幕 Boss 战仍在 91% 左右。最终 Boss 每次入场平均实际用药从 0.99 瓶增至 1.53 瓶，入场平均血量反而从 92.9 降至 91.4。</p>
-<aside>在共同到达的 141 张地图上，固定 R1220 打手，换成 R1220 进场状态，胜率高 11.35 个百分点（95% 区间 +3.55 至 +19.39）。禁用主动药水后，优势缩小 4.49 个百分点，但区间跨零（−1.18 至 +10.17）。更好的入场状态有证据支持，药水贡献多少仍不确定。</aside>
-<h2>04　把一个决定拆成两种情境</h2>
-<p>同样是第一幕碰到精英，有时模型抢着打，有时它几乎总绕开。下面按另一条路通向哪里、卡牌从哪来、药水什么时候喝，把原来的平均值拆开。点击指标可查看 13 个模型的变化。</p>
+<h2>复测　·　同一个选择，换一批地图</h2>
 <div id="choices" class="flex"></div>
 <figure><table id="contexts"></table></figure>
 <div id="contextText"></div>
 <small>前两列为原评测，后两列为 Studio 新地图复测。百分比后的括号是符合条件的机会数。同一地图可出现多次机会。区间为新地图上 R1220 减 R960 的差值，单位为百分点。</small>
 <aside>新地图上，最终 Boss 到达率从 68.0% 升至 73.4%，通关率从 25.0% 升至 31.25%。通关率差的 95% 区间为 −3.12 至 +15.62 个百分点。几项行为变化在新地图上也能看到，但无法据此确定哪项让胜率提高了多少。</aside>
-<p><b>还有一个容易误读的信号。</b> 在所有放弃卡牌奖励的选择中，R100 只有 2.8% 直接离开奖励界面，R700 已达 96.7%。只统计显式点击“跳过”，会以为模型又开始什么都拿。这里把直接离开时没拿的卡牌奖励也计为跳牌。</p>
+<h2>附录　·　比较任意两个模型</h2>
+<div class="flex"><label>早期<select id="a"></select></label> → <label>后期<select id="b"></select></label><button id="prev">对比 R700 → R960</button><button id="last">恢复 R960 → R1220</button></div>
+<aside id="pair"></aside>
+<figure><table id="summary"></table></figure>
+<small>到达率和通关率以每版全部 256 局为分母，最终 Boss 战胜率只统计打到最终 Boss 的对局。即使两个版本在同一张地图都打到 Boss，入场时的牌组、遗物、药水和血量仍可能不同。表中的第二、三幕按抵达该幕先古之民计。F3 是旁支，F4 从 F3a 延续。</small>
+<h2>训练曲线　·　R980 的跃升维持了多久？</h2>
+<div id="legend"></div><figure id="plot"></figure>
+<input id="slider" aria-label="训练窗口结束轮次" type="range" min="20" max="1220" step="20" value="960">
+<div id="readout"></div>
+<small>每点汇总连续 20 轮、10,240 局训练，窗口互不重叠。拖动查看各幕进度。训练每轮换地图，曲线与上方固定地图评测独立。</small>
+<p>把曲线拖到 R980，通关率短暂冲到 25.4%，到 R1100 又回到 21.7%。固定地图上，R960 到 R980 的通关率从 21.1% 升到 23.0%，配对差值的 95% 区间为 −3.9 到 +7.8 个百分点。单看这次跃升，很容易高估某张牌的作用。</p>
+<details><summary>跳牌率怎么算？点“继续”也可能放弃一张牌</summary>
+<p>奖励里有三张牌。点“跳过”，或者一张都不选就直接点“继续”，结果都是没拿牌。两种都算跳牌。</p>
+<p>R700 一共有 4,331 次卡牌奖励，1,209 次没拿牌，所以跳牌率是 <b>27.9%</b>。其中 1,169 次直接离开，只有 40 次点了“跳过”。只数按钮会把跳牌率算成 0.9%。</p>
+<p>图表里的“跳牌时直接离开奖励界面”只看已经放弃的奖励。R100 是 21 / 739（2.8%），R700 是 1,169 / 1,209（96.7%）。这个数字描述操作方式。</p></details>
 <details><summary>复测设计与分母</summary>
 <p>复测使用 FBEHAV30000–30127，每个模型每张地图采样一次。Studio CPU FP32，无搜索，两批各 64 局，Torch 种子 64178、64179。原评测用 CUDA BF16。两个样本分开列出，避免把推理精度与地图差异混为一谈。按地图配对重采样 10,000 次。任一模型不足 30 张贡献地图时不显示区间。探索性筛选涉及多项比较，区间未作多重校正。</p>
 <p>岔路只计恰好两个可选节点。前瞻只计两个节点类型相同、仅一侧之后四步内可达指定地点的机会。商店按每局每层去重，买入率只计出现过相应购买动作的商店。首笔购买只计入店时卡牌和遗物都能买、且最终买了东西的商店。营火只计休息和升级都能选的机会。首回合用药率只计首回合有药可用且该战实际用过药的战斗。</p></details>
@@ -99,7 +158,15 @@ function bars(){
  return '<td style="background:linear-gradient(90deg,'+(m===k?'#f4d5bb':'#cde5db')+' '+(p.includes('%')?w:0)+'%,transparent 0)">'+p+(m===k?' ('+D.metrics[m][1][i]+')':'')
  }).join('')).join('')+'</table>'
 }
-$('metric').onchange=bars;bars()
+$('metric').onchange=bars
+$('metric').value='draft:HELLRAISER'
+bars()
+for(const link of document.querySelectorAll('[data-jump]'))link.onclick=()=>{
+ $('metric').value=link.dataset.jump
+ bars()
+ $('metric').focus({preventScroll:true})
+ $('lookup').scrollIntoView()
+}
 const X=r=>46+(r-20)*.69,Y=p=>280-3.2*p
 function draw(){
  let r=+$('slider').value,row=D.curve[r/20-1],svg='<svg viewBox="0 0 910 318">',legend=''
