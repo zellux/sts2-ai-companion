@@ -10,6 +10,7 @@ import os
 import traceback
 from typing import Any
 
+import numpy as np
 import torch
 
 from combat import Combat
@@ -17,7 +18,7 @@ from .curriculum import CurriculumEnv, Progress
 from .env import legal_actions
 from .learning import Choice, Episode
 from .model import RunTransformer
-from .observation import RunEncoder, collate
+from .observation import Observation, RunEncoder, Tokens, collate
 
 
 def _send_request(engine: Combat, request: dict[str, Any]) -> None:
@@ -35,6 +36,38 @@ def _recv_state(engine: Combat) -> dict[str, Any]:
     return state
 
 
+# One lengths vector per group. The feature matrix and every ID vector share
+# these offsets, including groups with zero feature columns (relics).
+_WireRows = list[Observation] | dict[str, tuple[list[int], np.ndarray, tuple[np.ndarray, ...]]]
+
+
+def _pack_observations(observations: list[Observation]) -> _WireRows:
+    """Send arrays per group instead of per row. Small tail batches use the original wire format."""
+    if len(observations) < 6:
+        return observations
+    packed = {}
+    for name in observations[0]:
+        groups = [obs[name] for obs in observations]
+        lengths = [len(g.features) for g in groups]
+        features = np.concatenate([g.features for g in groups])
+        ids = tuple(np.concatenate(column) for column in zip(*(g.ids for g in groups), strict=True))
+        packed[name] = (lengths, features, ids)
+    return packed
+
+
+def _unpack_observations(packed: _WireRows) -> list[Observation]:
+    if isinstance(packed, list):
+        return packed
+    rows: list[Observation] = [{} for _ in next(iter(packed.values()))[0]]
+    for name, (lengths, features, ids) in packed.items():
+        start = 0
+        for row, size in zip(rows, lengths, strict=True):
+            end = start + size
+            row[name] = Tokens(features[start:end], tuple(x[start:end] for x in ids) if ids else ())
+            start = end
+    return rows
+
+
 def _worker_main(conn, num_engines: int, max_steps: int, p0: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -46,7 +79,13 @@ def _worker_main(conn, num_engines: int, max_steps: int, p0: bool = False) -> No
                 cmd = conn.recv()
                 if cmd is None:
                     break
-                _, items, targets = cmd
+                _, items, targets, packed = cmd
+
+                def send_active(*prefix):
+                    rows = [slot[6] for slot in active]
+                    wire = _pack_observations(rows) if packed else rows
+                    conn.send(("ok", (*prefix, [slot[1] for slot in active], wire, finished)))
+
                 records: dict[str, Progress] = {}
                 envs = [CurriculumEnv(e, max_steps, targets, records) for e in engines]
                 pending = iter(items)
@@ -80,7 +119,7 @@ def _worker_main(conn, num_engines: int, max_steps: int, p0: bool = False) -> No
                     else:
                         finished.append((idx, seed, tr, Counter(), 0, env.progress, None))
 
-                conn.send(("ok", ([slot[1] for slot in active], [slot[6] for slot in active], finished)))
+                send_active()
 
                 while active:
                     actions = conn.recv()
@@ -144,7 +183,7 @@ def _worker_main(conn, num_engines: int, max_steps: int, p0: bool = False) -> No
                             finished.append((n_idx, n_seed, tr, Counter(), 0, env.progress, None))
 
                     active = next_active
-                    conn.send(("ok", (step_rewards, [slot[1] for slot in active], [slot[6] for slot in active], finished)))
+                    send_active(step_rewards)
     except BaseException:
         try:
             conn.send(("error", traceback.format_exc()))
@@ -158,7 +197,8 @@ def _recv_checked(conn):
     status, payload = conn.recv()
     if status != "ok":
         raise RuntimeError(f"rollout worker failed:\n{payload}")
-    return payload
+    *prefix, rows, finished = payload
+    return (*prefix, _unpack_observations(rows), finished)
 
 
 class ParallelCurriculumPool:
@@ -220,6 +260,7 @@ class ParallelCurriculumPool:
         *,
         bf16: bool = False,
         greedy: bool = False,
+        packed: bool = False,
     ) -> tuple[list[Episode], list[Progress]]:
         if not self._conns:
             raise RuntimeError("pool is not open")
@@ -239,7 +280,7 @@ class ParallelCurriculumPool:
         for conn, chunk in zip(self._conns, chunks, strict=True):
             if chunk:
                 sub_targets = {seed: targets[seed] for _, seed in chunk}
-                conn.send(("start", chunk, sub_targets))
+                conn.send(("start", chunk, sub_targets, packed))
 
         active_conns = []
         for conn, chunk in zip(self._conns, chunks, strict=True):

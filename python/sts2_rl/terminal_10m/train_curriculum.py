@@ -151,6 +151,7 @@ def run(
     out: Path,
     rounds: int,
     *,
+    packed_rollouts: bool = True,
     boss_gate: bool = False,
     mixed: bool = False,
     multi_head: bool = False,
@@ -267,7 +268,9 @@ def run(
             torch.cuda.reset_peak_memory_stats(device)
             start = perf_counter()
             if pool is not None:
-                runs, progress = pool.collect(seeds, assigned, model, device, bf16=bf16)
+                runs, progress = pool.collect(
+                    seeds, assigned, model, device, bf16=bf16, packed=multi_head and packed_rollouts,
+                )
             else:
                 records = {}
                 envs = [CurriculumEnv(e, cfg["max_steps"], assigned, records) for e in engines]
@@ -389,6 +392,8 @@ def main():
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
     parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")
+    parser.add_argument("--no-packed-rollouts", action="store_true",
+                        help="use original worker messages in parallel multi-head training")
     parser.add_argument("--multi-head", action="store_true",
                         help="F5: 5-head BCE milestone critic with per-head GAE and full-game Victory training")
     parser.add_argument("--boss-gate", action="store_true")
@@ -426,6 +431,7 @@ def main():
     with (args.out / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run(args.out, args.rounds, boss_gate=args.boss_gate, mixed=args.mixed, multi_head=args.multi_head,
+            packed_rollouts=not args.no_packed_rollouts,
             first_offset=args.first_offset, initial=args.initial, initial_target=args.initial_target,
             size=args.size, batch_size=args.batch_size, epochs=args.epochs, seed_prefix=args.seed_prefix,
             boss_arrive_promote=args.boss_arrive_promote,
