@@ -1669,7 +1669,7 @@
 <h2 id="tracks">第一部分 · F 系列从零训练</h2>
 <p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-early">A–E 早期尝试</a>里的失败尝试。</p>
 <p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–11）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
-<p><a href="#view-comparison">看全部轮次的曲线 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
+<p><a href="#view-comparison">比较迭代速度和通关率 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1711,10 +1711,10 @@
 <td>1.73%</td>
 </tr>
 <tr>
-<td>F5 至 R813</td>
-<td>422–1,234</td>
-<td>41.68</td>
-<td>20.32%</td>
+<td>F5 至 R880</td>
+<td>422–1,301</td>
+<td>41.82</td>
+<td>22.35%</td>
 </tr>
 </tbody>
 </table></div>
@@ -1732,7 +1732,7 @@
 <h2 id="en-tracks">Part I · Training F from scratch</h2>
 <p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-early">A–E background</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
 <p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–11</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
-<p><a href="#view-comparison">Plot all rounds →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
+<p><a href="#view-comparison">Compare training speed and win rates →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1774,10 +1774,10 @@
 <td>1.73%</td>
 </tr>
 <tr>
-<td>F5 through R813</td>
-<td>422–1,234</td>
-<td>41.68</td>
-<td>20.32%</td>
+<td>F5 through R880</td>
+<td>422–1,301</td>
+<td>41.82</td>
+<td>22.35%</td>
 </tr>
 </tbody>
 </table></div>
@@ -1794,7 +1794,8 @@
 </section>
 <section class="wiki-view" data-view="comparison">
 <div class="lang-pane" data-lang="zh">
-<h2 id="matched">F 系列什么时候领先？</h2>
+<h2 id="matched">F5 追得有多快？</h2>
+<p>截至 R880，F5 最近 10,240 局训练通关率为 22.35%，比 80 轮前高 3.35 个百分点。同图复测只到 R800。当时在相同的 600 张地图上，F5 通关率为 19.00%，It-11 无搜索版为 23.17%，默认搜索版为 29.17%。</p>
 <div class="course">
 <div class="controls"><select aria-label="指标"><option>整局通关</option><option>第一幕</option><option>第二幕</option><option>第三幕</option><option>结束楼层</option><option>进入第三幕</option></select><select aria-label="横轴"><option>轮次 · 固定基线</option><option selected>双曲线 · 训练局数</option><option>局数 · 前 5 万局</option></select><select aria-label="It-11"><option>无搜索</option><option>默认搜索</option><option>搜索 H8</option></select></div>
 <div class="series"><b>━ F · 近 20 轮</b> <b>┅ It-11 · 分模块</b></div>
@@ -1802,7 +1803,25 @@
 <input type="range" min="0" aria-label="训练轮次">
 <output></output>
 <div class="crossing"></div>
-</div><p>拖动读数。各幕通过率按进入该幕的局数计算，整局通关率和进入第三幕的比例按全部开局计算。曲线汇总最近 20 轮，不足时用已有轮次。满 20 轮才标记首次超过。双曲线图放大了 3 万到 4.5 万局这段。绿色实线连接 It-11 蒸馏前和五轮蒸馏后的评估，每次 3,000 局。虚线延续第五轮成绩。手调版从已训练的 It-10 开始计数，前期投入未知，不能据此比较从零训练效率。切换到「轮次 · 固定基线」可查看独立的 600 局对照。<a href="#s7-trends">查看前 11 次迭代的成绩</a></p><details class="archive"><summary>展开同种子复测与训练局数说明</summary>
+</div><p>拖动读数。各幕通过率按进入该幕的局数计算，整局通关率和进入第三幕的比例按全部开局计算。曲线汇总最近 20 轮，不足时用已有轮次。满 20 轮才标记首次超过。双曲线图放大了 3 万到 4.5 万局这段。绿色实线连接 It-11 蒸馏前和五轮蒸馏后的评估，每次 3,000 局。虚线延续第五轮成绩。手调版从已训练的 It-10 开始计数，前期投入未知，不能据此比较从零训练效率。切换到「轮次 · 固定基线」可查看独立的 600 局对照。<a href="#s7-trends">查看前 11 次迭代的成绩</a></p>
+<h3 id="pace">这 80 轮，进步出在哪里？</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>F5 训练轮次</th><th>进入第三幕</th><th>进入后通关</th><th>整局通关</th></tr></thead>
+<tbody>
+<tr><td>R781–800</td><td>69.80%</td><td>27.22%</td><td>19.00%</td></tr>
+<tr><td>R801–820</td><td>69.56%</td><td>29.45%</td><td>20.49%</td></tr>
+<tr><td>R821–840</td><td>70.95%</td><td>31.66%</td><td>22.46%</td></tr>
+<tr><td>R841–860</td><td>70.16%</td><td>29.83%</td><td>20.93%</td></tr>
+<tr><td>R861–880</td><td>71.05%</td><td>31.46%</td><td>22.35%</td></tr>
+</tbody></table></div>
+<p>每行统计连续 20 轮，各用一批新种子。进入第三幕的比例从 69.80% 升到 71.05%，进入后通关的比例从 27.22% 升到 31.46%。进步主要体现在后者，也可能与进幕时的牌组、血量有关。中间有回落，R880 窗口仍略低于 R840。</p>
+<h3>两边各用多久更新一次？</h3>
+<ul>
+<li><strong>端到端 PPO · RTX 4090</strong>　12 月 17 日从 16:43:21 保存 R800 到 18:09:47 保存 R880，F5 用 86 分 26 秒跑完 40,960 局。每 512 局更新一次战斗和宏观决策共享的策略，平均约 65 秒一轮。</li>
+<li><strong>分模块搜索与蒸馏 · M4 Max</strong>　It-12 第一轮采集 3,000 局用了 94 分 19 秒。搜索时每个候选动作可在 12 个模拟世界里向前推演 4 层。再训练 4 遍，合计约 95 分钟得到一版新宏观策略，战斗策略保持不变，另计评估时间。</li>
+</ul>
+<p>按每小时开局数算，这两台机器上 F5 约为分模块路线的 15 倍。这个倍数不计搜索内部的模拟，也不能换算成胜率提升速度。It-11 继承 It-10 权重，第一到第五轮蒸馏的通关率从 9.77% 升到 23.50%。随后<a href="../experiments/it12_macro/r1/dev6000.json">It-12 加入药水替换</a>，在 6,000 局配对评估中只比 It-11 高 0.37 个百分点（95% 区间 −0.83 到 +1.57）。要判断 F5 是否追平，还需冻结新模型，在同一批地图上复测。</p>
+<details class="archive"><summary>展开同种子复测与训练局数说明</summary>
 <p><strong>平均楼层先领先，通关率还没追上。</strong> 在这批地图上，R800 平均比无搜索版多走 3.37 层，但只赢了 114 局，对方赢了 139 局。F5 有 412 局进入第三幕，其中 27.7% 通关。无搜索版只有 350 局进入第三幕，其中 39.7% 通关。两组进入第三幕的牌组和血量可能不同，单凭这个差距无法定位到 Boss 战。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1967,7 +1986,8 @@
 <p><a href="../experiments/terminal_10m/it11_comparison.json">配对数据与区间</a> · <a href="#s11-intro">迭代 11 方法</a></p></details>
 </div>
 <div class="lang-pane" data-lang="en">
-<h2 id="en-matched">When does F pull ahead?</h2>
+<h2 id="en-matched">How fast is F5 closing the gap?</h2>
+<p>F5 won 22.35% of its last 10,240 training games through R880, up 3.35 percentage points in 80 rounds. The latest shared test is still R800. On the same 600 maps, F5 won 19.00%, pure It-11 won 23.17% and It-11 with default search won 29.17%.</p>
 <div class="course">
 <div class="controls"><select aria-label="Metric"><option>Run wins</option><option>Act 1</option><option>Act 2</option><option>Act 3</option><option>End floor</option><option>Reach Act 3</option></select><select aria-label="Axis"><option>Rounds · Fixed baseline</option><option selected>Training games · Both curves</option><option>Games · first 50k</option></select><select aria-label="It-11"><option>It-11 pure</option><option>Search</option><option>Horizon 8</option></select></div>
 <div class="series"><b>━ F · 20-round mean</b> <b>┅ It-11 · Modular</b></div>
@@ -1975,7 +1995,25 @@
 <input type="range" min="0" aria-label="Training round">
 <output></output>
 <div class="crossing"></div>
-</div><p>Drag to inspect a round. Act rates divide clears by entries into that act. Run wins and reaching Act 3 divide by all starts. The line pools up to 20 rounds and counts crossings only with a full window. The games axis magnifies 30k–45k. Green connects six 3,000-game evaluations before and after five It-11 distillation rounds. Dashes extend the frozen r5 score. It-11 starts with trained It-10 weights and excludes earlier costs, so sample efficiency from scratch is unknown. The rounds view uses a separate 600-game baseline. <a href="#en-s7-trends">Earlier iterations</a></p><details class="archive"><summary>Check against 600 shared seeds and view training budgets</summary>
+</div><p>Drag to inspect a round. Act rates divide clears by entries into that act. Run wins and reaching Act 3 divide by all starts. The line pools up to 20 rounds and counts crossings only with a full window. The games axis magnifies 30k–45k. Green connects six 3,000-game evaluations before and after five It-11 distillation rounds. Dashes extend the frozen r5 score. It-11 starts with trained It-10 weights and excludes earlier costs, so sample efficiency from scratch is unknown. The rounds view uses a separate 600-game baseline. <a href="#en-s7-trends">Earlier iterations</a></p>
+<h3 id="en-pace">What changed in 80 rounds?</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>F5 training</th><th>Reach Act 3</th><th>Win given Act 3</th><th>Win overall</th></tr></thead>
+<tbody>
+<tr><td>R781–800</td><td>69.80%</td><td>27.22%</td><td>19.00%</td></tr>
+<tr><td>R801–820</td><td>69.56%</td><td>29.45%</td><td>20.49%</td></tr>
+<tr><td>R821–840</td><td>70.95%</td><td>31.66%</td><td>22.46%</td></tr>
+<tr><td>R841–860</td><td>70.16%</td><td>29.83%</td><td>20.93%</td></tr>
+<tr><td>R861–880</td><td>71.05%</td><td>31.46%</td><td>22.35%</td></tr>
+</tbody></table></div>
+<p>Each row covers 20 rounds on fresh seeds. Act 3 entries rose only from 69.80% to 71.05%, while wins among entrants rose from 27.22% to 31.46%. Most of the gain came after reaching Act 3. Decks and health on entry may also have changed. R880 is still slightly below the R840 window.</p>
+<h3>How long does an update take?</h3>
+<ul>
+<li><strong>End-to-end PPO on the RTX 4090.</strong> From the R800 save at 16:43:21 to R880 at 18:09:47 on 17 December 2026, F5 played 40,960 games in 86 min 26 s. The shared policy updated every 512 games, about once per 65 seconds.</li>
+<li><strong>Search and distillation on the M4 Max.</strong> It-12 r1 spent 94 min 19 s collecting 3,000 games with search. Four epochs of distillation brought the time to a new macro policy to about 95 minutes, before evaluation. Each candidate could require 12 simulated worlds over four floors. Combat stayed fixed.</li>
+</ul>
+<p>F5 processes about 15 times as many starting seeds per hour on these machines. That ratio excludes internal search simulations and measures throughput only. It-11 inherited It-10 weights and improved from 9.77% to 23.50% across five distillation rounds. The next modular change, <a href="../experiments/it12_macro/r1/dev6000.json">It-12 with potion swaps</a>, gained just 0.37 points over It-11 on 6,000 paired maps (95% interval −0.83 to +1.57). A fresh paired evaluation of a frozen F5 policy is needed to judge parity.</p>
+<details class="archive"><summary>Check against 600 shared seeds and view training budgets</summary>
 <p><strong>F5 pulls ahead on floor depth. The modular policy still wins more games.</strong> On these maps R800 ends 3.37 floors higher than pure It-11 on average, yet wins only 114 games against 139. F5 reached Act 3 in 412 runs and won 27.7% of those. Pure It-11 reached Act 3 in 350 runs and won 39.7% of those. Different entry decks and health can contribute to this gap, so it cannot isolate boss play.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -9374,7 +9412,74 @@ for t in reversed(range(T)):
 [512, 481, 347, 94, 41.518],
 [512, 470, 352, 77, 41.164],
 [512, 466, 356, 100, 41.342],
-[512, 473, 354, 86, 41.516]
+[512, 473, 354, 86, 41.516],
+[512, 475, 357, 113, 41.678],
+[512, 472, 339, 102, 40.982],
+[512, 470, 353, 108, 41.336],
+[512, 470, 344, 108, 41.18],
+[512, 477, 360, 94, 41.73],
+[512, 467, 348, 110, 41.039],
+[512, 480, 364, 111, 42.027],
+[512, 474, 357, 88, 41.74],
+[512, 476, 370, 108, 42.207],
+[512, 483, 384, 118, 42.914],
+[512, 479, 359, 96, 42.043],
+[512, 472, 377, 152, 42.166],
+[512, 473, 366, 116, 41.84],
+[512, 476, 370, 118, 42.215],
+[512, 476, 372, 104, 42.1],
+[512, 470, 363, 111, 41.701],
+[512, 466, 349, 117, 41.219],
+[512, 474, 360, 117, 41.902],
+[512, 467, 354, 118, 41.373],
+[512, 472, 359, 101, 41.604],
+[512, 473, 348, 107, 41.361],
+[512, 471, 342, 109, 41.092],
+[512, 474, 357, 111, 41.732],
+[512, 476, 383, 139, 42.656],
+[512, 473, 369, 132, 42.104],
+[512, 476, 361, 117, 41.768],
+[512, 480, 365, 121, 42.002],
+[512, 468, 353, 112, 41.465],
+[512, 469, 366, 101, 41.854],
+[512, 485, 363, 92, 42.203],
+[512, 461, 354, 104, 41.057],
+[512, 483, 383, 112, 42.689],
+[512, 484, 383, 116, 42.748],
+[512, 485, 363, 91, 42.133],
+[512, 464, 352, 104, 41.246],
+[512, 491, 393, 125, 43.348],
+[512, 479, 364, 116, 42.094],
+[512, 472, 355, 117, 41.457],
+[512, 475, 349, 121, 41.492],
+[512, 464, 353, 101, 41.17],
+[512, 472, 364, 125, 41.875],
+[512, 468, 345, 87, 41.012],
+[512, 465, 344, 108, 41.074],
+[512, 479, 361, 111, 42.064],
+[512, 467, 342, 93, 40.912],
+[512, 468, 349, 100, 41.221],
+[512, 464, 348, 107, 41.096],
+[512, 478, 361, 99, 41.963],
+[512, 462, 341, 101, 40.801],
+[512, 474, 365, 90, 41.977],
+[512, 481, 367, 124, 42.125],
+[512, 483, 379, 133, 42.488],
+[512, 460, 359, 133, 41.354],
+[512, 477, 382, 121, 42.42],
+[512, 467, 361, 117, 41.479],
+[512, 473, 369, 112, 41.941],
+[512, 466, 361, 113, 41.373],
+[512, 480, 386, 123, 42.721],
+[512, 465, 351, 99, 40.848],
+[512, 484, 363, 128, 42.174],
+[512, 478, 371, 119, 42.146],
+[512, 463, 341, 93, 40.705],
+[512, 479, 375, 120, 42.326],
+[512, 476, 355, 114, 41.572],
+[512, 482, 362, 118, 42.033],
+[512, 481, 368, 114, 42.082],
+[512, 481, 359, 118, 41.846]
 ]
 }}
 </script>
@@ -9395,7 +9500,7 @@ for t in reversed(range(T)):
         views: [
           { id: "overview", group: "home", label: "第一部分 · 端到端训练" },
           { id: "transformer", group: "build", label: "F → F5 · 训练细节" },
-          { id: "comparison", group: "compare", label: "训练局数与能力对照" },
+          { id: "comparison", group: "compare", label: "迭代速度与通关率" },
           { id: "early", group: "build", label: "A–E · 早期尝试" },
           { id: "history", group: "results", label: "第二部分 · 分模块训练" },
           { id: "stage1", group: "results", label: "Stage 1 · 最小闭环" },
@@ -9473,7 +9578,7 @@ for t in reversed(range(T)):
         views: [
           { id: "overview", group: "home", label: "I · End-to-end RL" },
           { id: "transformer", group: "build", label: "F → F5 · Training details" },
-          { id: "comparison", group: "compare", label: "Training runs and performance" },
+          { id: "comparison", group: "compare", label: "Training speed and win rates" },
           { id: "early", group: "build", label: "A–E · Early attempts" },
           { id: "history", group: "results", label: "II · Modular RL" },
           { id: "stage1", group: "results", label: "Stage 1 · Minimal Loop" },

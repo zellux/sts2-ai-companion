@@ -21,7 +21,7 @@ Each stage below changes how the policy learns from a full run. The numbers are 
 | F2-512 | 170–255 | 28.44 | 0.40% |
 | F3 | 256–290 | 27.72 | 0.62% |
 | F4 | 291–421 | 31.71 | 1.73% |
-| F5 through R813 | 422–1,234 | 41.68 | 20.32% |
+| F5 through R880 | 422–1,301 | 41.82 | 22.35% |
 
 ### F → F2 · Getting through the boss
 
@@ -37,9 +37,34 @@ F4 resumed from F3 round 20 and distributed four objectives across games. Its la
 
 [Interactive training curve](tutorial-rl-from-scratch.html#view-comparison) · [Training dashboard](training.html)
 
-The default plot shows two measured curves against training games. It magnifies the interval from 30,000 to 45,000 games. F counts from random initialization. It-11 inherits It-10 weights and counts only its own 30,000 value runs and five batches of 3,000 searched runs. Its six points use separate 3,000-game evaluations. The observed curves do not intersect during their overlap. The dashed extension holds the frozen fifth result at 23.50% wins. Through F5 R813 the F curve has yet to reach that win rate. Mean floor first exceeded the frozen 38.154 at cumulative round 745 (338,176 runs). These observations cannot establish relative sample efficiency from scratch.
+## How fast is F5 closing the gap?
 
-The alternative rounds view uses a separate evaluation panel and counts all 15 rolled-back F3 rounds. Each point pools up to 20 rounds, with a full window required for the first crossing. Act clear rates use entrants to that act as their denominator. Victory and Act 3 reach rates use all starts. Against the fixed 600-game pure It-11 reference, Act 1 first crossed at round 563, ending floor at 730, Act 3 reach at 796 and conditional Act 2 at 837. Neither Act 3 conversion nor overall wins crossed through round 1,234. These are descriptive comparisons across different seeds. The games view shows the six measured It-11 milestones on their own incremental budget.
+F5 won 22.35% of its last 10,240 training games through R880, up 3.35 percentage points in 80 rounds. The latest shared test is still R800. On the same 600 maps, F5 won 19.00%, pure It-11 won 23.17% and It-11 with default search won 29.17%.
+
+### What changed in 80 rounds?
+
+| F5 training | Reach Act 3 | Win given Act 3 | Win overall |
+| --- | --- | --- | --- |
+| R781–800 | 69.80% | 27.22% | 19.00% |
+| R801–820 | 69.56% | 29.45% | 20.49% |
+| R821–840 | 70.95% | 31.66% | 22.46% |
+| R841–860 | 70.16% | 29.83% | 20.93% |
+| R861–880 | 71.05% | 31.46% | 22.35% |
+
+Each row covers 20 rounds on fresh seeds. Act 3 entries rose only from 69.80% to 71.05%, while wins among entrants rose from 27.22% to 31.46%. Most of the gain came after reaching Act 3. Decks and health on entry may also have changed. R880 is still slightly below the R840 window.
+
+### How long does an update take?
+
+- **End-to-end PPO on the RTX 4090.** From the R800 save at 16:43:21 to R880 at 18:09:47 on 17 December 2026, F5 played 40,960 games in 86 min 26 s. The shared policy updated every 512 games, about once per 65 seconds.
+- **Search and distillation on the M4 Max.** It-12 r1 spent 94 min 19 s collecting 3,000 games with search. Four epochs of distillation brought the time to a new macro policy to about 95 minutes, before evaluation. Each candidate could require 12 simulated worlds over four floors. Combat stayed fixed.
+
+F5 processes about 15 times as many starting seeds per hour on these machines. That ratio excludes internal search simulations and measures throughput only. It-11 inherited It-10 weights and improved from 9.77% to 23.50% across five distillation rounds. The next modular change, [It-12 with potion swaps](../experiments/it12_macro/r1/dev6000.json), gained just 0.37 points over It-11 on 6,000 paired maps (95% interval −0.83 to +1.57). A fresh paired evaluation of a frozen F5 policy is needed to judge parity.
+
+### Reading the interactive chart
+
+The default plot shows two measured curves against training games. It magnifies the interval from 30,000 to 45,000 games. F counts from random initialization. It-11 inherits It-10 weights and counts only its own 30,000 value runs and five batches of 3,000 searched runs. Its six points use separate 3,000-game evaluations. The observed curves do not intersect during their overlap. The dashed extension holds the frozen fifth result at 23.50% wins. Through F5 R880 the F curve has yet to reach that win rate. Mean floor first exceeded the frozen 38.154 at cumulative round 745 (338,176 runs). These observations cannot establish relative sample efficiency from scratch.
+
+The alternative rounds view uses a separate evaluation panel and counts all 15 rolled-back F3 rounds. Each point pools up to 20 rounds, with a full window required for the first crossing. Act clear rates use entrants to that act as their denominator. Victory and Act 3 reach rates use all starts. Against the fixed 600-game pure It-11 reference, Act 1 first crossed at round 563, ending floor at 730, Act 3 reach at 796 and conditional Act 2 at 837. Neither Act 3 conversion nor overall wins crossed through round 1,301. These are descriptive comparisons across different seeds. The games view shows the six measured It-11 milestones on their own incremental budget.
 
 ## F · Learning From Scratch With a Floor Curriculum
 
