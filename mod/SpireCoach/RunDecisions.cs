@@ -40,10 +40,10 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         }
     }
 
-    private void Add(Node node, string type, string kind, string label, Action execute, int cost = 0)
+    private void Add(Node node, string type, string kind, string label, Action execute, int cost = 0, object? features = null)
     {
         if (choices.Count >= 100) return;
-        choices.Add(new {type, kind, label, cost, id = node.GetInstanceId().ToString()});
+        choices.Add(new {type, kind, label, cost, features, id = node.GetInstanceId().ToString()});
         moves.Add(() => {
             GD.Print($"[SpireCoach] {type} {kind}");
             execute();
@@ -51,10 +51,10 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         });
     }
 
-    private void Button(NClickableControl b, string type, string? kind = null, string? label = null)
+    private void Button(NClickableControl b, string type, string? kind = null, string? label = null, object? features = null)
     {
         if (b.IsEnabled && Visible(b))
-            Add(b, type, kind ?? b.GetType().Name, label ?? kind ?? type, b.ForceClick);
+            Add(b, type, kind ?? b.GetType().Name, label ?? kind ?? type, b.ForceClick, features: features);
     }
 
     private void Cards(Node root)
@@ -65,7 +65,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 h.GetType().Name.StartsWith("NPreview") || !h.HasConnections(NCardHolder.SignalName.Pressed))
                 continue;
             Add(h, "choose", card.GetType().Name, card.Title,
-                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h));
+                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = RunFeatures.Card(card)});
         }
     }
 
@@ -83,7 +83,14 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 MerchantPotionEntry p => p.Model?.Title.GetFormattedText() ?? kind,
                 _ => kind
             };
-            Add(slot, "buy", kind, label, () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost);
+            Add(slot, "buy", kind, label, () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
+                entry switch {
+                    MerchantCardEntry c when c.CreationResult?.Card is {} card =>
+                        new {card = RunFeatures.Card(card), on_sale = c.IsOnSale},
+                    MerchantRelicEntry r => new {kind = r.Model?.GetType().Name},
+                    MerchantPotionEntry p => new {kind = p.Model?.GetType().Name},
+                    _ => null
+                });
         }
         foreach (var b in VisibleChildren<NClickableControl>(shop))
             if (b.GetType().Name == "NBackButton") Button(b, "leave_shop");
@@ -98,7 +105,12 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 case NRewardButton r when r.Reward is {} reward:
                     if (reward is PotionReward && !player.HasOpenPotionSlots) break;
                     Button(b, "reward", reward.GetType().Name,
-                        reward is GoldReward gold ? gold.Amount.ToString() : reward.GetType().Name);
+                        reward is GoldReward gold ? gold.Amount.ToString() : reward.GetType().Name,
+                        reward switch {
+                            PotionReward p => new {kind = p.Potion?.GetType().Name},
+                            RelicReward relic => new {kind = relic.Relic?.GetType().Name},
+                            _ => null
+                        });
                     break;
                 case NProceedButton proceed:
                     Button(b, proceed.IsSkip ? "skip" : "proceed");
@@ -106,7 +118,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 case NEventOptionButton e when e.Option is {IsLocked:false} opt:
                     if (opt.WillKillPlayer?.Invoke(player) != true)
                         Button(b, opt.IsProceed ? "proceed" : "event", opt.TextKey ?? "Event",
-                            opt.Title?.GetFormattedText());
+                            opt.Title?.GetFormattedText(), new {relic_kind = opt.Relic?.GetType().Name});
                     break;
                 case NRestSiteButton rest when rest.Option is {IsEnabled:true} option:
                     Button(b, "camp", option.OptionId);
@@ -158,7 +170,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             foreach (var point in VisibleChildren<NMapPoint>(map))
                 if (point.State == MapPointState.Travelable)
                     Add(point, "travel", point.Point.PointType.ToString(), point.Point.coord.ToString(),
-                        () => map.OnMapPointSelectedLocally(point));
+                        () => map.OnMapPointSelectedLocally(point), features: RunFeatures.Route(point.Point));
         }
         else if (overlay != null)
         {
@@ -199,7 +211,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             status = choices.Count > 0 ? "run" : "busy",
             screen = root.GetType().Name, act = run.CurrentActIndex + 1, floor = run.TotalFloor,
             hp = player.Creature.CurrentHp, max_hp = player.Creature.MaxHp, gold = player.Gold,
-            deck = player.Deck.Cards.Select(c => c.GetType().Name).ToArray(), actions = choices,
+            run = RunFeatures.Snapshot(run), actions = choices,
             controls = choices.Count > 0 ? null : VisibleChildren<NClickableControl>(root)
                 .Where(b => b.IsEnabled).Select(b => b.GetType().Name).Distinct().Take(15).ToArray()
         };

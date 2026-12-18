@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
@@ -65,9 +66,17 @@ public static class Exporter
             }
             var data = JsonSerializer.SerializeToElement(snapshot);
             var token = Gate.Update(Sender, moves.Count == 0 ? null : session + battle + data.GetRawText(), moves, now);
-            Sender.Send(JsonSerializer.SerializeToUtf8Bytes(new {
+            var packet = JsonSerializer.SerializeToUtf8Bytes(new {
                 version, time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), snapshot = data, session, battle, token
-            }));
+            });
+            if (packet.Length > 8000)
+            {
+                using var buffer = new MemoryStream();
+                using (var zip = new GZipStream(buffer, CompressionLevel.Fastest))
+                    zip.Write(packet);
+                packet = buffer.ToArray();
+            }
+            Sender.Send(packet);
         }
         catch (SocketException) { /* Drop a frame instead of blocking the game. */ }
         catch (Exception ex)
@@ -200,12 +209,12 @@ public static class Exporter
         });
         static string[] Pile(CardPile pile) => pile.Cards.Select(c => c.GetType().Name).Order().ToArray();
         return new {
-            status = "play", phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
+            status = "play", run = RunFeatures.Snapshot(run), phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
             hand = hand.Select(Card).ToArray(), actions,
             relics = p.Relics.Select(r => r.GetType().Name),
-            potions = p.Potions.Select(b => new {kind = b.GetType().Name}),
+            potions = p.Potions.Select(b => new {kind = b.GetType().Name, slot = p.GetPotionSlotIndex(b)}),
             draw_count = pc.DrawPile.Cards.Count, discard_count = pc.DiscardPile.Cards.Count,
             exhaust_count = pc.ExhaustPile.Cards.Count,
             draw_pile = Pile(pc.DrawPile), discard_pile = Pile(pc.DiscardPile), exhaust_pile = Pile(pc.ExhaustPile),

@@ -1,4 +1,5 @@
 """Run with .venv/bin/python python/test_live_coach.py."""
+import gzip
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -117,6 +118,9 @@ class LiveCoachTest(unittest.TestCase):
         sock = Mock()
         sock.recvfrom.side_effect = [(b"bad", None), frame(now - 1000, "play"), BlockingIOError()]
         self.assertEqual(receive(sock, 0), (None, 0))
+        raw, peer = frame(now, "busy")
+        sock.recvfrom.side_effect = [(gzip.compress(raw), peer), BlockingIOError()]
+        self.assertEqual(receive(sock, 0), ({"status": "busy"}, now))
         sock.recvfrom.side_effect = [frame(now - 5, "play"), frame(now, "busy"),
                                  frame(now - 1, "play"), BlockingIOError()]
         self.assertEqual(receive(sock, 0), ({"status": "busy"}, now))

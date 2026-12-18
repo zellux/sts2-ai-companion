@@ -1,6 +1,7 @@
 """Windowed local consumer for the SpireCoach v0.111.1 game adapter."""
 import argparse
 import json
+import zlib
 from pathlib import Path
 import socket
 import time
@@ -148,6 +149,11 @@ def receive(sock, last_time):
         except BlockingIOError:
             break
         try:
+            if data.startswith(b"\x1f\x8b"):
+                decoder = zlib.decompressobj(31)
+                data = decoder.decompress(data, 256 * 1024)
+                if not decoder.eof:
+                    continue
             msg = json.loads(data)
             stamp = msg["time"]
             if stamp <= last_time or not 0 <= time.time() * 1000 - stamp < 500:
@@ -158,7 +164,7 @@ def receive(sock, last_time):
             if (msg.get("battle") or msg.get("session")) and peer[0] == ADDRESS[0]:
                 latest.update(session=msg.get("session"), battle=msg.get("battle"), token=msg.get("token"), peer=peer)
             last_time = stamp
-        except (ValueError, KeyError, TypeError, RecursionError):
+        except (zlib.error, ValueError, KeyError, TypeError, RecursionError):
             continue
     return latest, last_time
 
