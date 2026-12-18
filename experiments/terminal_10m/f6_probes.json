@@ -1,0 +1,674 @@
+[
+  {
+    "round": 0,
+    "checkpoint_sha256": "2faf009b9364de1f5a5e8899fa5f0b31688f7543a749b3ae92d94c7b400df8ab",
+    "fit": 1432,
+    "holdout": {
+      "all": 712,
+      "blocked_target": 25,
+      "multi_hit": 161,
+      "repeat_play": 377,
+      "slippery_encounter": 278
+    },
+    "scores": {
+      "block_1": {
+        "all": {
+          "hp_mae": 4.030351151172151,
+          "blocked_mae": 0.3451933481553356,
+          "hits_mae": 0.17441558647302355,
+          "lethal_brier": 0.04540630574706511
+        },
+        "blocked_target": {
+          "hp_mae": 3.523528907821095,
+          "blocked_mae": 3.9257779579795913,
+          "hits_mae": 0.15668965608260346,
+          "lethal_brier": 0.08530248023686257
+        },
+        "multi_hit": {
+          "hp_mae": 6.72989807012395,
+          "blocked_mae": 0.30899177850455584,
+          "hits_mae": 0.3066950622953913,
+          "lethal_brier": 0.058050852209618746
+        },
+        "repeat_play": {
+          "hp_mae": 4.350395277940228,
+          "blocked_mae": 0.37513969975109857,
+          "hits_mae": 0.18552424819778365,
+          "lethal_brier": 0.05986815804816683
+        },
+        "slippery_encounter": {
+          "hp_mae": 5.83435427447697,
+          "blocked_mae": 0.20525989214906892,
+          "hits_mae": 0.2066960644050861,
+          "lethal_brier": 0.02189174493641523
+        }
+      },
+      "block_2": {
+        "all": {
+          "hp_mae": 4.405078364959803,
+          "blocked_mae": 0.332399074111165,
+          "hits_mae": 0.16167221728800915,
+          "lethal_brier": 0.04651139403654584
+        },
+        "blocked_target": {
+          "hp_mae": 4.042909283775446,
+          "blocked_mae": 3.9430081422029275,
+          "hits_mae": 0.18043053355068384,
+          "lethal_brier": 0.08348002669953576
+        },
+        "multi_hit": {
+          "hp_mae": 7.356277102797996,
+          "blocked_mae": 0.3011805769687761,
+          "hits_mae": 0.27076360934721894,
+          "lethal_brier": 0.0627091466212524
+        },
+        "repeat_play": {
+          "hp_mae": 4.362442905206053,
+          "blocked_mae": 0.3516378652628128,
+          "hits_mae": 0.17290736708214682,
+          "lethal_brier": 0.061403023962236215
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.690676681399929,
+          "blocked_mae": 0.21444783164611436,
+          "hits_mae": 0.18701386502389147,
+          "lethal_brier": 0.02417146898648432
+        }
+      },
+      "block_3": {
+        "all": {
+          "hp_mae": 4.551813576836758,
+          "blocked_mae": 0.3892344854135277,
+          "hits_mae": 0.1663342474418823,
+          "lethal_brier": 0.0479351941663166
+        },
+        "blocked_target": {
+          "hp_mae": 3.5872227925391824,
+          "blocked_mae": 3.884630551363109,
+          "hits_mae": 0.17618957763990953,
+          "lethal_brier": 0.0856359653115425
+        },
+        "multi_hit": {
+          "hp_mae": 7.5103610608219284,
+          "blocked_mae": 0.37250549639554276,
+          "hits_mae": 0.2735445497979262,
+          "lethal_brier": 0.06760358574576628
+        },
+        "repeat_play": {
+          "hp_mae": 4.5704095076176445,
+          "blocked_mae": 0.4120596603567124,
+          "hits_mae": 0.17606957659458589,
+          "lethal_brier": 0.06264923654777305
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.950551372073991,
+          "blocked_mae": 0.21652864905311925,
+          "hits_mae": 0.176813226547914,
+          "lethal_brier": 0.025393458886042018
+        }
+      },
+      "block_4": {
+        "all": {
+          "hp_mae": 4.492019690058117,
+          "blocked_mae": 0.3799482129494462,
+          "hits_mae": 0.1592438566239301,
+          "lethal_brier": 0.0484917917025561
+        },
+        "blocked_target": {
+          "hp_mae": 3.762189484534507,
+          "blocked_mae": 3.8927951462490973,
+          "hits_mae": 0.17804550052361826,
+          "lethal_brier": 0.08462271381082186
+        },
+        "multi_hit": {
+          "hp_mae": 7.42359237155594,
+          "blocked_mae": 0.37064407722516185,
+          "hits_mae": 0.269252225570541,
+          "lethal_brier": 0.06997670259666106
+        },
+        "repeat_play": {
+          "hp_mae": 4.512388493520849,
+          "blocked_mae": 0.39252431168805496,
+          "hits_mae": 0.16777515573150784,
+          "lethal_brier": 0.06536478084352125
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.859649341850865,
+          "blocked_mae": 0.2057967733901345,
+          "hits_mae": 0.16878455279874507,
+          "lethal_brier": 0.026391374517482226
+        }
+      },
+      "block_5": {
+        "all": {
+          "hp_mae": 4.4785519529124205,
+          "blocked_mae": 0.38444896926804895,
+          "hits_mae": 0.1647585232777729,
+          "lethal_brier": 0.049656442858897795
+        },
+        "blocked_target": {
+          "hp_mae": 3.5759412613547763,
+          "blocked_mae": 3.931462198100486,
+          "hits_mae": 0.18052312659946612,
+          "lethal_brier": 0.08302071118509145
+        },
+        "multi_hit": {
+          "hp_mae": 7.398236012086128,
+          "blocked_mae": 0.3634027686547608,
+          "hits_mae": 0.28496577534389245,
+          "lethal_brier": 0.0692510326685617
+        },
+        "repeat_play": {
+          "hp_mae": 4.553753017411602,
+          "blocked_mae": 0.3980434740753881,
+          "hits_mae": 0.17822197698240458,
+          "lethal_brier": 0.06689775687883509
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.942662499332027,
+          "blocked_mae": 0.2066294426231197,
+          "hits_mae": 0.1776273813066915,
+          "lethal_brier": 0.02752943376137916
+        }
+      },
+      "block_6": {
+        "all": {
+          "hp_mae": 4.5383365659462935,
+          "blocked_mae": 0.37278645132345994,
+          "hits_mae": 0.16627302240401104,
+          "lethal_brier": 0.050039455572812815
+        },
+        "blocked_target": {
+          "hp_mae": 3.8750705979555637,
+          "blocked_mae": 3.9687263877736485,
+          "hits_mae": 0.18173719399630842,
+          "lethal_brier": 0.090427656499815
+        },
+        "multi_hit": {
+          "hp_mae": 7.5848048357856745,
+          "blocked_mae": 0.3450039292110702,
+          "hits_mae": 0.3041660496393287,
+          "lethal_brier": 0.069386001990556
+        },
+        "repeat_play": {
+          "hp_mae": 4.633234528974999,
+          "blocked_mae": 0.38159590042922714,
+          "hits_mae": 0.1842213198989417,
+          "lethal_brier": 0.06769287010895748
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.082970144950508,
+          "blocked_mae": 0.19456588357853802,
+          "hits_mae": 0.18538739464096082,
+          "lethal_brier": 0.028681233335369608
+        }
+      },
+      "block_7": {
+        "all": {
+          "hp_mae": 4.430706730405321,
+          "blocked_mae": 0.3794409849197129,
+          "hits_mae": 0.17172608923441202,
+          "lethal_brier": 0.050525893291712996
+        },
+        "blocked_target": {
+          "hp_mae": 3.7995269729162224,
+          "blocked_mae": 3.927835187477177,
+          "hits_mae": 0.19027311580314843,
+          "lethal_brier": 0.0913861319828917
+        },
+        "multi_hit": {
+          "hp_mae": 7.506551420911034,
+          "blocked_mae": 0.34249679916129744,
+          "hits_mae": 0.3149920729838372,
+          "lethal_brier": 0.06816612564446907
+        },
+        "repeat_play": {
+          "hp_mae": 4.58682921464298,
+          "blocked_mae": 0.3916588722723814,
+          "hits_mae": 0.193005217052749,
+          "lethal_brier": 0.06869207720304929
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.789195012051751,
+          "blocked_mae": 0.21025692737845514,
+          "hits_mae": 0.18925965891181692,
+          "lethal_brier": 0.02884584839456711
+        }
+      },
+      "block_8": {
+        "all": {
+          "hp_mae": 4.469219248310711,
+          "blocked_mae": 0.37102906969706717,
+          "hits_mae": 0.16718756532560472,
+          "lethal_brier": 0.051023119630253855
+        },
+        "blocked_target": {
+          "hp_mae": 3.7116861081892387,
+          "blocked_mae": 3.937499610175298,
+          "hits_mae": 0.19575378020777162,
+          "lethal_brier": 0.08474149873734815
+        },
+        "multi_hit": {
+          "hp_mae": 7.47806505266192,
+          "blocked_mae": 0.3407859181437956,
+          "hits_mae": 0.3086822563597135,
+          "lethal_brier": 0.06613243870918442
+        },
+        "repeat_play": {
+          "hp_mae": 4.513495794608873,
+          "blocked_mae": 0.38331192845304957,
+          "hits_mae": 0.18118930723409693,
+          "lethal_brier": 0.0701038072230585
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.080308863070023,
+          "blocked_mae": 0.18658044909173058,
+          "hits_mae": 0.1772918116572252,
+          "lethal_brier": 0.02996894692061942
+        }
+      },
+      "final": {
+        "all": {
+          "hp_mae": 4.522453382702416,
+          "blocked_mae": 0.36593352376086746,
+          "hits_mae": 0.16833725752768405,
+          "lethal_brier": 0.05112331531642165
+        },
+        "blocked_target": {
+          "hp_mae": 3.732238718764321,
+          "blocked_mae": 3.9409616559393275,
+          "hits_mae": 0.19551383819968113,
+          "lethal_brier": 0.08674076564446663
+        },
+        "multi_hit": {
+          "hp_mae": 7.507813493573339,
+          "blocked_mae": 0.33344788671353254,
+          "hits_mae": 0.3121359843631365,
+          "lethal_brier": 0.0651753629563427
+        },
+        "repeat_play": {
+          "hp_mae": 4.554237952961695,
+          "blocked_mae": 0.3746670525481953,
+          "hits_mae": 0.18199096772758952,
+          "lethal_brier": 0.0693384187822921
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.152772788718912,
+          "blocked_mae": 0.17788096897893577,
+          "hits_mae": 0.180572152994714,
+          "lethal_brier": 0.029587761617898733
+        }
+      },
+      "card_upgrade": {
+        "all": {
+          "hp_mae": 4.632011514818893,
+          "blocked_mae": 0.25765369245645403,
+          "hits_mae": 0.12054722618256045,
+          "lethal_brier": 0.09655518437316173
+        },
+        "blocked_target": {
+          "hp_mae": 4.6159856819254195,
+          "blocked_mae": 4.269895230873612,
+          "hits_mae": 0.13472748098544887,
+          "lethal_brier": 0.08999066960564438
+        },
+        "multi_hit": {
+          "hp_mae": 7.695188770066852,
+          "blocked_mae": 0.20854146726503797,
+          "hits_mae": 0.2697745973545918,
+          "lethal_brier": 0.08487422633830369
+        },
+        "repeat_play": {
+          "hp_mae": 4.829637302128993,
+          "blocked_mae": 0.2467736273192503,
+          "hits_mae": 0.12918519450710247,
+          "lethal_brier": 0.11805123461889944
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.982435046904242,
+          "blocked_mae": 0.11478336931847143,
+          "hits_mae": 0.1298221889432674,
+          "lethal_brier": 0.05842297773000689
+        }
+      }
+    },
+    "lethal_count": 77,
+    "protocol": 1
+  },
+  {
+    "round": 1,
+    "checkpoint_sha256": "e77c09bb2ff4ddb0fdbfdfa1258bc04afffbd1d4150bde1f701996e801c5328f",
+    "fit": 1432,
+    "holdout": {
+      "all": 712,
+      "blocked_target": 25,
+      "multi_hit": 161,
+      "repeat_play": 377,
+      "slippery_encounter": 278
+    },
+    "scores": {
+      "block_1": {
+        "all": {
+          "hp_mae": 4.0246131107181675,
+          "blocked_mae": 0.343662824551884,
+          "hits_mae": 0.17377203661262167,
+          "lethal_brier": 0.04531625995514678
+        },
+        "blocked_target": {
+          "hp_mae": 3.5135849839371405,
+          "blocked_mae": 3.9225819921470895,
+          "hits_mae": 0.1568619096975002,
+          "lethal_brier": 0.08593234173742957
+        },
+        "multi_hit": {
+          "hp_mae": 6.72037754351256,
+          "blocked_mae": 0.3078492932188274,
+          "hits_mae": 0.30678678008950006,
+          "lethal_brier": 0.058229745158376985
+        },
+        "repeat_play": {
+          "hp_mae": 4.342255756413869,
+          "blocked_mae": 0.3732462343460879,
+          "hits_mae": 0.1845429966783556,
+          "lethal_brier": 0.05972748379011539
+        },
+        "slippery_encounter": {
+          "hp_mae": 5.833192644746582,
+          "blocked_mae": 0.20496435150965586,
+          "hits_mae": 0.2072604923113574,
+          "lethal_brier": 0.021944504427232853
+        }
+      },
+      "block_2": {
+        "all": {
+          "hp_mae": 4.403893255826244,
+          "blocked_mae": 0.33281575081982473,
+          "hits_mae": 0.16103540587579712,
+          "lethal_brier": 0.04650950150227847
+        },
+        "blocked_target": {
+          "hp_mae": 4.033271526468798,
+          "blocked_mae": 3.944656825251337,
+          "hits_mae": 0.17977166228746788,
+          "lethal_brier": 0.08415763084721178
+        },
+        "multi_hit": {
+          "hp_mae": 7.356676954196727,
+          "blocked_mae": 0.3043763156661613,
+          "hits_mae": 0.2709820133464325,
+          "lethal_brier": 0.0627366971123658
+        },
+        "repeat_play": {
+          "hp_mae": 4.360763812721504,
+          "blocked_mae": 0.3514689151528501,
+          "hits_mae": 0.17259254584095818,
+          "lethal_brier": 0.06140517420862693
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.711154900598265,
+          "blocked_mae": 0.21232218679194292,
+          "hits_mae": 0.18658147144296716,
+          "lethal_brier": 0.024168321999010933
+        }
+      },
+      "block_3": {
+        "all": {
+          "hp_mae": 4.551493422823954,
+          "blocked_mae": 0.3899711931484501,
+          "hits_mae": 0.16616090676451456,
+          "lethal_brier": 0.04794044507008311
+        },
+        "blocked_target": {
+          "hp_mae": 3.5913361234300165,
+          "blocked_mae": 3.883591291258845,
+          "hits_mae": 0.17665485267987846,
+          "lethal_brier": 0.08650830936924347
+        },
+        "multi_hit": {
+          "hp_mae": 7.517150116803869,
+          "blocked_mae": 0.3747264236882276,
+          "hits_mae": 0.2741231218693711,
+          "lethal_brier": 0.06781278454637969
+        },
+        "repeat_play": {
+          "hp_mae": 4.579342169804183,
+          "blocked_mae": 0.41094001216535186,
+          "hits_mae": 0.17637853654995045,
+          "lethal_brier": 0.06288803779135742
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.935257188699788,
+          "blocked_mae": 0.21561086550108888,
+          "hits_mae": 0.1768119525458317,
+          "lethal_brier": 0.02532465699233555
+        }
+      },
+      "block_4": {
+        "all": {
+          "hp_mae": 4.483697771714256,
+          "blocked_mae": 0.3826296693731713,
+          "hits_mae": 0.15964557538759597,
+          "lethal_brier": 0.04876750218747784
+        },
+        "blocked_target": {
+          "hp_mae": 3.7483922055834147,
+          "blocked_mae": 3.8981050035757834,
+          "hits_mae": 0.1784163113294601,
+          "lethal_brier": 0.08568156518922397
+        },
+        "multi_hit": {
+          "hp_mae": 7.42825269284358,
+          "blocked_mae": 0.37199098084714377,
+          "hits_mae": 0.2710474207778574,
+          "lethal_brier": 0.07045532072831051
+        },
+        "repeat_play": {
+          "hp_mae": 4.506708434852769,
+          "blocked_mae": 0.3934257664391969,
+          "hits_mae": 0.16832272288265757,
+          "lethal_brier": 0.06600022620329184
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.857659928874427,
+          "blocked_mae": 0.2055903802473978,
+          "hits_mae": 0.16960545719918996,
+          "lethal_brier": 0.026475880121294315
+        }
+      },
+      "block_5": {
+        "all": {
+          "hp_mae": 4.448552790791757,
+          "blocked_mae": 0.3855739725243375,
+          "hits_mae": 0.16485670179939851,
+          "lethal_brier": 0.04977701781929688
+        },
+        "blocked_target": {
+          "hp_mae": 3.5755405997787877,
+          "blocked_mae": 3.9364460428019536,
+          "hits_mae": 0.18011367625378077,
+          "lethal_brier": 0.08420314706639133
+        },
+        "multi_hit": {
+          "hp_mae": 7.389555392391745,
+          "blocked_mae": 0.3615934119354018,
+          "hits_mae": 0.28664054671883804,
+          "lethal_brier": 0.06975244307174198
+        },
+        "repeat_play": {
+          "hp_mae": 4.524321662768307,
+          "blocked_mae": 0.3985991936733436,
+          "hits_mae": 0.17903063477534872,
+          "lethal_brier": 0.06723558893144435
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.910554556264274,
+          "blocked_mae": 0.20971387643647033,
+          "hits_mae": 0.17854415951254982,
+          "lethal_brier": 0.027749195403602676
+        }
+      },
+      "block_6": {
+        "all": {
+          "hp_mae": 4.5106527150577715,
+          "blocked_mae": 0.37351789567957205,
+          "hits_mae": 0.16584182367669545,
+          "lethal_brier": 0.04989013164285141
+        },
+        "blocked_target": {
+          "hp_mae": 3.8399454337572876,
+          "blocked_mae": 3.965449820857462,
+          "hits_mae": 0.18020088331176473,
+          "lethal_brier": 0.09073487920999819
+        },
+        "multi_hit": {
+          "hp_mae": 7.569234942103109,
+          "blocked_mae": 0.34359865801919337,
+          "hits_mae": 0.30588998222364444,
+          "lethal_brier": 0.06921995855723072
+        },
+        "repeat_play": {
+          "hp_mae": 4.590251625475244,
+          "blocked_mae": 0.3814386534488504,
+          "hits_mae": 0.18385772472527834,
+          "lethal_brier": 0.06748925886090415
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.067223937385663,
+          "blocked_mae": 0.19408363494377592,
+          "hits_mae": 0.18647830253850328,
+          "lethal_brier": 0.028697573893263342
+        }
+      },
+      "block_7": {
+        "all": {
+          "hp_mae": 4.385691329069244,
+          "blocked_mae": 0.3781042178690645,
+          "hits_mae": 0.17155517884830318,
+          "lethal_brier": 0.05054622758188
+        },
+        "blocked_target": {
+          "hp_mae": 3.679689541659626,
+          "blocked_mae": 3.927880908569664,
+          "hits_mae": 0.185060479622106,
+          "lethal_brier": 0.09256805953410713
+        },
+        "multi_hit": {
+          "hp_mae": 7.437078272555663,
+          "blocked_mae": 0.3373038236469297,
+          "hits_mae": 0.3174830052792616,
+          "lethal_brier": 0.06804835774275955
+        },
+        "repeat_play": {
+          "hp_mae": 4.526892033892354,
+          "blocked_mae": 0.38767410261930585,
+          "hits_mae": 0.19265754718053393,
+          "lethal_brier": 0.06859388720255333
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.763145910492495,
+          "blocked_mae": 0.20672480181395053,
+          "hits_mae": 0.19089296996387975,
+          "lethal_brier": 0.028774927818115477
+        }
+      },
+      "block_8": {
+        "all": {
+          "hp_mae": 4.454918647811664,
+          "blocked_mae": 0.364605399226254,
+          "hits_mae": 0.16603522382630861,
+          "lethal_brier": 0.050816764083116514
+        },
+        "blocked_target": {
+          "hp_mae": 3.580610699133862,
+          "blocked_mae": 3.9307322290001507,
+          "hits_mae": 0.1903905327247223,
+          "lethal_brier": 0.08436250800583331
+        },
+        "multi_hit": {
+          "hp_mae": 7.453480869223696,
+          "blocked_mae": 0.3341797327665784,
+          "hits_mae": 0.3098938400449803,
+          "lethal_brier": 0.06487697576728597
+        },
+        "repeat_play": {
+          "hp_mae": 4.499465759453756,
+          "blocked_mae": 0.3763796330941979,
+          "hits_mae": 0.18003273263545896,
+          "lethal_brier": 0.06955776598030793
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.054740372011433,
+          "blocked_mae": 0.18161390268391894,
+          "hits_mae": 0.17549987616094354,
+          "lethal_brier": 0.029990811050885725
+        }
+      },
+      "final": {
+        "all": {
+          "hp_mae": 4.514791551266419,
+          "blocked_mae": 0.36054962482713115,
+          "hits_mae": 0.16785120383605198,
+          "lethal_brier": 0.05110740821756877
+        },
+        "blocked_target": {
+          "hp_mae": 3.581058439744061,
+          "blocked_mae": 3.9328501669186164,
+          "hits_mae": 0.1937238052805112,
+          "lethal_brier": 0.08531886109502321
+        },
+        "multi_hit": {
+          "hp_mae": 7.506996282590868,
+          "blocked_mae": 0.3265663749566853,
+          "hits_mae": 0.3158399380475774,
+          "lethal_brier": 0.06427228657820455
+        },
+        "repeat_play": {
+          "hp_mae": 4.554662500720224,
+          "blocked_mae": 0.3675574285437082,
+          "hits_mae": 0.1810795582352275,
+          "lethal_brier": 0.0691865316133177
+        },
+        "slippery_encounter": {
+          "hp_mae": 7.146883968566023,
+          "blocked_mae": 0.1729100229390885,
+          "hits_mae": 0.17890982338664285,
+          "lethal_brier": 0.029821755622251946
+        }
+      },
+      "card_upgrade": {
+        "all": {
+          "hp_mae": 4.632011514818893,
+          "blocked_mae": 0.25765369245645403,
+          "hits_mae": 0.12054722618256045,
+          "lethal_brier": 0.09655518437316173
+        },
+        "blocked_target": {
+          "hp_mae": 4.6159856819254195,
+          "blocked_mae": 4.269895230873612,
+          "hits_mae": 0.13472748098544887,
+          "lethal_brier": 0.08999066960564438
+        },
+        "multi_hit": {
+          "hp_mae": 7.695188770066852,
+          "blocked_mae": 0.20854146726503797,
+          "hits_mae": 0.2697745973545918,
+          "lethal_brier": 0.08487422633830369
+        },
+        "repeat_play": {
+          "hp_mae": 4.829637302128993,
+          "blocked_mae": 0.2467736273192503,
+          "hits_mae": 0.12918519450710247,
+          "lethal_brier": 0.11805123461889944
+        },
+        "slippery_encounter": {
+          "hp_mae": 6.982435046904242,
+          "blocked_mae": 0.11478336931847143,
+          "hits_mae": 0.1298221889432674,
+          "lethal_brier": 0.05842297773000689
+        }
+      }
+    },
+    "lethal_count": 77,
+    "protocol": 1
+  }
+]
