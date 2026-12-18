@@ -1,10 +1,384 @@
-# Building a Slay the Spire 2 RL AI from Scratch (Handbook · Foundation Stages 1–6 + Optimization Iterations 1–11 · Stage 3 Deferred)
+# Slay the Spire 2 AI Companion
 
-> This is the evolving hands-on handbook for the **STS2 AI Companion** reinforcement learning project. Even if you have **zero RL background**, the player-first overview table below explains what concrete in-game results each stage achieved and what Spire strategy we actually taught the AI. Keep reading for full code, loss derivations, debugging logs, and ONNX benchmarks.
->
-> For the interactive bilingual (ZH/EN) web version with hoverable STS2 icon pills and playable demos, open [`docs/tutorial-rl-from-scratch.html`](tutorial-rl-from-scratch.html).
+[Interactive bilingual Wiki](tutorial-rl-from-scratch.html) · [Training curves](training.html) · [Comparison](tutorial-rl-from-scratch.html#view-comparison)
 
----
+# Part I · End-to-end training
+
+## Two ways to learn a full run
+
+**Part I · End-to-end training** starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the [training log](tutorial-rl-from-scratch.html#view-transformer) to see how earlier attempts assigned credit across hundreds of decisions.
+
+**Part II · Modular training** covers [Foundation, Stages 1–6 with Stage 3 deferred](tutorial-rl-from-scratch.html#view-history), from individual fights to full runs. [Optimization, Iterations 1–11](tutorial-rl-from-scratch.html#view-stage7) covers handcrafted rewards, specialist policies, search and distillation. The [player log](tutorial-rl-from-scratch.html#view-playerlog) records how play changed.
+
+## What can a loss teach the policy?
+
+An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are **1, 1, 1, 1, 0** for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.
+
+**Each round collects 512 runs.** F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.
+
+## Performance over training
+
+Each row covers 50 rounds of online sampling ending at the listed round, or 25,600 runs with changing weights. Ending floor includes the floor of death.
+
+| F5 | Total runs | End floor | Win rate |
+| --- | --- | --- | --- |
+| R100 | 223,488 | 34.03 | 3.64% |
+| R200 | 274,688 | 35.78 | 7.46% |
+| R300 | 325,888 | 37.57 | 9.96% |
+| R400 | 377,088 | 39.06 | 13.64% |
+| R500 | 428,288 | 39.90 | 15.12% |
+| R600 | 479,488 | 40.17 | 15.84% |
+| R700 | 530,688 | 40.99 | 18.77% |
+| R800 | 581,888 | 41.21 | 19.11% |
+
+The first 172,288 runs cover F, F2, F2-512, F3 and F4, including 7,680 runs discarded on rollback. F5 adds 409,600. Earlier A–E trials and evaluation games are excluded.
+
+[Round-by-round charts](training.html) · [Frozen checkpoint comparison](tutorial-rl-from-scratch.html#view-comparison) · [Revisit F4](tutorial-rl-from-scratch.html#en-transformer-mixed)
+
+## When does F5 pull ahead?
+
+**F5 pulls ahead on floor depth. The modular policy still wins more games.** On these maps R800 ends 3.37 floors higher than pure It-11 on average, yet wins only 114 games against 139. F5 reached Act 3 in 412 runs and won 27.7% of those. Pure It-11 reached Act 3 in 350 runs and won 39.7% of those. Different entry decks and health can contribute to this gap, so it cannot isolate boss play.
+
+| It-11 | First higher floor | Lower bound > 0 | First higher win rate |
+| --- | --- | --- | --- |
+| Pure | R300 | R400 | — |
+| Default search | R400 | R600 | — |
+| Search H8 | R600 | — | — |
+
+**Against pure It-11**, R300 (325,888 runs) first led by 0.46 floors. R400 (377,088 runs) led by 1.72 (+0.49 to +2.97). The first positive interval against default search came at R600 (479,488 runs).
+
+Checkpoints are spaced 100 rounds apart. The first higher mean and the first positive 95% paired interval can occur at different checks. A dash means no observed lead. A lead can reverse and the exact crossing game is unknown.
+
+## 600 shared seeds
+
+| Policy | Runs¹ | End floor | Win rate |
+| --- | --- | --- | --- |
+| F5 R100 | 223,488 | 34.60 | 3.83% |
+| F5 R200 | 274,688 | 36.04 | 9.50% |
+| F5 R300 | 325,888 | 38.32 | 14.50% |
+| F5 R400 | 377,088 | 39.57 | 17.00% |
+| F5 R500 | 428,288 | 39.64 | 19.00% |
+| F5 R600 | 479,488 | 40.62 | 13.33% |
+| F5 R700 | 530,688 | 40.86 | 19.00% |
+| F5 R800 | 581,888 | 41.22 | 19.00% |
+| It-11 Pure | 45,000+ | 37.855 | 23.17% |
+| It-11 Default search | 45,000+ | 39.270 | 29.17% |
+| It-11 Search H8 | 45,000+ | 40.363 | 29.33% |
+
+¹ F5 includes the F series. It-11 counts only known runs in that iteration. Search adds inference cost. These totals cannot establish relative sample efficiency.
+
+## How large are the R800 differences?
+
+Against default search the mean gain is 1.95 floors (+0.78 to +3.15). Against horizon 8 it shrinks to 0.86 (−0.29 to +2.01), consistent with a tie. Against pure It-11 the win rate trails by 4.17 percentage points (−8.33 to 0.00).
+
+Ironclad A0 on development seeds S11SC0–599, once per seed and policy, capped at 5,000 steps. F5 samples at T=1 without search. Archived It-11 uses frozen It-09 combat and round-five macro decisions with the original greedy choices and heuristics. Inference modes differ. Resample seed pairs 10,000 times and take the 2.5th and 97.5th percentiles. Intervals are pointwise, without multiple-testing correction or independent training replicates.
+
+## How many runs did the modular route use?
+
+The modular route also trains neural networks. It-11 used 30,000 runs for run value and 3,000 searched runs per distillation round. Each row uses a separate 3,000-game development evaluation without search. Earlier iterations and internal search simulations are excluded.
+
+| Round | It-11 runs | End floor | Win rate |
+| --- | --- | --- | --- |
+| r1 | 33,000 | 39.54 | 9.77% |
+| r2 | 36,000 | 39.92 | 13.00% |
+| r3 | 39,000 | 39.40 | 17.13% |
+| r4 | 42,000 | 38.69 | 20.43% |
+| r5 | 45,000 | 38.15 | 23.50% |
+
+From round two to five the mean ending floor falls while the win rate rises from 13.0% to 23.5%. Selecting solely by floor depth would miss that improvement.
+
+[Paired data and intervals](../experiments/terminal_10m/it11_comparison.json) · [Iteration 11 method](tutorial-rl-from-scratch.html#en-s11-intro)
+
+### Reproducing the comparison
+
+Run the following from the repository root with CUDA and the F5 checkpoints in the local training directory. The evaluator uses FP32, resets the Torch seed to 110800 per checkpoint and collects three batches of 200. The JSON includes checkpoint hashes, ending floors and zero-based victory indices in seed order. [Archived It-11 runs](../experiments/it11_search/leaf_scoring_r5_600.json) supply the baselines. See the [It-11 summary](../experiments/it11_final/summary.md) for the distillation protocol. F5 was evaluated in PyTorch. ONNX parity for these checkpoints remains unverified.
+
+```sh
+#!/usr/bin/env bash
+export PYTHONPATH=python OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+set -- 100 200 300 400 500 600 700 800
+.venv/bin/python -m sts2_rl.terminal_10m.compare_it11 "$@"
+.venv/bin/python -m sts2_rl.terminal_10m.compare_it11 --report "$@"
+```
+
+# Transformer Training Log
+
+This A–F4 log starts with the original single-head terminal reward baseline. F5 uses the five heads described above.
+
+## Training Data and Architecture
+
+The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
+
+[Jump to Advantage & GAE study note](#study-note-advantage-and-gae-generalized-advantage-estimation) · [Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state) · [F · Random initialization and adaptive floor goals](#f--learning-from-scratch-with-a-floor-curriculum)
+
+## From One Forward Pass to a Full-Run PPO Update
+
+### One observation, two outputs
+
+The simulator lists the legal actions for each decision. A specific card and its target form a combat candidate. Taking a relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.
+
+At a campfire, the **policy head** might assign 30% to Rest and 70% to Smith. During training, the agent samples one action and observes the new state after executing it. In the same forward pass, the **value head** might output `V(s)=5%`, the estimated chance of winning from this state under the current policy. This estimate already accounts for the probability of choosing either action. After Rest, the next forward pass estimates the value of the new state with updated HP.
+
+### Calculate the return and compare it with the prediction
+
+The simulator emits a reward at each step. Here a three-act Victory pays `1`, and the other steps pay `0`. With `gamma=1`, every decision in a completed winning run has return `G=1`, and every decision in a completed loss has `G=0`. Adding rewards for floors or act clears would also put those outcomes into the objective. In this experiment they serve as diagnostic measurements, and the final Victory defines the training reward.
+
+| Run outcome after sampling Rest | Original value estimate | Return G | Raw advantage G − V(s) |
+| --- | ---: | ---: | ---: |
+| Victory | 0.05 | 1 | +0.95 |
+| Loss | 0.05 | 0 | −0.05 |
+
+The positive advantage means the run that sampled Rest turned out much better than expected. Estimating how Rest compares with Smith requires many attempts in similar situations.
+
+### Follow the game timeline and backpropagate through the network
+
+1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
+2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
+
+Both tracks use PPO. In **Handcrafted Reward**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
+
+## Study Note: Advantage and GAE (Generalized Advantage Estimation)
+
+### 1. What is Advantage? ("How much better than expected was this move?")
+
+$$A(s_t, a_t) = Q(s_t, a_t) - V(s_t)$$
+
+- **$V(s_t)$ (the Critic baseline)**: from the current board state, what is our average chance of winning under the current policy?
+- **$Q(s_t, a_t)$**: what is our chance of winning *after specifically taking action $a_t$*?
+
+Why not train directly on the final win/loss return $G \in \{0, 1\}$ without subtracting $V(s_t)$? Compare two Slay the Spire 2 situations:
+
+| Situation | Critic baseline $V(s)$ | Run outcome $G$ | Advantage $G - V(s)$ | Intuitive update |
+| --- | ---: | ---: | ---: | --- |
+| High-roll deck (4 energy + strong scaling), sloppy Strike | 0.85 | 1 (Win) | **+0.15** | Mild credit — the deck was already favored |
+| High-roll deck, threw the run | 0.85 | 0 (Loss) | **−0.85** | Strong penalty — blew a winning position |
+| Weak deck, clutch line pulls off an upset | 0.05 | 1 (Win) | **+0.95** | Strong reinforcement — beat the odds |
+| Weak deck, lost as expected | 0.05 | 0 (Loss) | **−0.05** | Tiny penalty — don't over-punish an already doomed state |
+
+Subtracting an accurate baseline separates **how good the move was** from **how lucky or strong the starting state already was**. Conversely, if the Critic is inaccurate — as in F4, where a single goal-blind value head tried to predict a mixture of 4 hidden goals (`Act 1 Boss` at 82% vs `Arrive Act 3` at 16%) and got `explained_variance ≈ −0.55` — subtracting a broken baseline *adds* variance instead of removing it.
+
+### 2. TD Error ($\delta_t$): catching good and bad moves immediately
+
+The building block of temporal-difference learning is the **1-step TD residual**:
+
+$$\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
+
+In a terminal-reward STS2 run, intermediate steps have $r_t = 0$, so $\delta_t \approx \gamma V(s_{t+1}) - V(s_t)$. In plain language: **"Right after I took this action, did my estimated win chance jump up or crash?"**
+
+- Before a campfire, $V(s_t) = 30\%$. After Smithing a key card, $V(s_{t+1}) = 34\%$ $\implies \delta_t \approx +4\%$ (immediate positive feedback).
+- Against a Boss, forgetting to block a 40-damage hit drops win chance from $45\%$ to $12\%$ $\implies \delta_t \approx -33\%$ (caught red-handed immediately, instead of waiting 200 steps for the eventual death).
+
+### 3. Pure Monte Carlo vs 1-Step TD vs GAE
+
+| Estimator | Formula | Bias / Variance trade-off | Practical impact in 400-step STS2 runs |
+| --- | --- | --- | --- |
+| **Pure Monte Carlo (MC)** *(F1–F4 `learning.py`)* | $G_t - V(s_t) = \sum_{l=0}^{T-t-1} \delta_{t+l}$ *(for $\gamma=1$)* | Zero bias (trusts only real outcome), **highest variance** | An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3's sparse-horizon erosion). |
+| **1-Step TD** | $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ | **Lowest variance**, high bias if Critic is wrong | Pinpoints the exact turn a mistake happened, but fails badly whenever $V(s)$ is noisy. |
+| **GAE ($\gamma, \lambda$)** | $\hat{A}_t = \sum_{l=0}^{T-t-1} (\gamma\lambda)^l \delta_{t+l}$ | Smooth **bias–variance dial** controlled by $\lambda \in [0, 1]$ | Credits the next ~12–20 steps heavily (a full fight or nearby floors) while letting $V(s_{t+k})$ carry long-horizon value smoothly. |
+
+Computing GAE backward from the end of a trajectory is a one-line recurrence:
+
+```python
+# Backward pass from t = T - 1 down to 0
+gae = 0.0
+for t in reversed(range(T)):
+    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
+    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
+    advantages[t] = gae
+```
+
+- **$\gamma$ (discount factor, e.g. `0.996`)** sets the **horizon radius** ($\approx \frac{1}{1-\gamma} = 250$ steps): far enough to connect Act 1/2 deckbuilding to Act 3 outcomes without slamming 400-step-away noise at 100% weight onto floor 1.
+- **$\lambda$ (GAE smoothing, e.g. `0.95`)** interpolates between 1-step TD ($\lambda = 0$) and Monte Carlo ($\lambda = 1$). With $\gamma = 0.996, \lambda = 0.95$, each future step decays by $\gamma\lambda \approx 0.946$ (half-life ~12–13 decisions).
+- **Why Critic warmup comes first (F5 lesson)**: because $\delta_t$ uses $V(s)$ as the step-by-step referee, enabling GAE on a freshly initialized Critic (`explained_variance ≤ 0`) injects garbage signals into the policy. Running 1–2 rounds of Critic-only warmup until `explained_variance` turns clearly positive turns GAE into a sharp turn-by-turn win-rate radar.
+
+## Terminal-reward Transformer v1
+
+On December 15, 2026, the 7E combat and 7F macro teachers supplied 16 runs on Stage 6 training seeds. Behavior cloning preceded two PPO updates on eight student runs. Only explicit Victory pays 1, with `gamma=1` and zero reward on all other steps. Returns carry across fights, and a live step limit bootstraps from the last visible decision. A simulator stop without an actionable observation leaves the unfinished PPO trajectory without a usable target.
+
+The RTX 4090 smoke ran at 213–258 student decisions/s with 916 MiB peak allocated during behavior cloning. The student won 0/8. CUDA resume matched the uninterrupted checkpoint tensor for tensor. In a separate teacher replay, `S6TR100` won with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. [Smoke report and reproduction commands](../experiments/terminal_10m/summary.md).
+
+## 256-Run Behavior Cloning and First Dev Victory
+
+On December 15, 2026, the teachers collected 93,167 decisions on `S6TR0` through `S6TR255`, including four Victories. RTX 4090 collection took 47.6 seconds and two behavior-cloning epochs took 58.6 seconds. Each policy played the same 60 Stage 6 dev seeds. The student checkpoint was saved before PPO updated its weights.
+
+| Policy | Act 1 cleared | Act 2 cleared | Victory | Truncations |
+| --- | ---: | ---: | ---: | ---: |
+| 7E combat + 7F macro teachers | 56/60 | 22/60 | 2/60 | 0 |
+| Shared Transformer, greedy | 51/60 | 17/60 | 1/60 | 0 |
+| Shared Transformer, sampled | 53/60 | 20/60 | 0/60 | 0 |
+
+The greedy policy won on `S6DEV48`. The sampled policy used one policy RNG seed and saw zero positive returns in its 60 runs. [Training settings and reproduction commands](../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline) · [Per-seed outcomes](../experiments/terminal_10m/bc256_dev.json).
+
+## Terminal PPO and the 20% A0 Victory Line
+
+A 512-run behavior-cloning continuation used seed-generated maps, rewards and encounters. Its six winning demonstrations received four times the policy-loss weight. Three 64-run PPO updates collected four, zero and one Victories. The first checkpoint won 3/60 when sampled on dev. The frozen checkpoint entered Act 3 on 36/100 of the original Stage 6 blind seeds and won 0/100. A separate 256-run PPO update collected five training Victories and then won 1/60 greedy and 0/60 sampled on dev.
+
+The first absolute milestone is **20 three-act Victories in 100 newly locked runs** on Ironclad A0 starting in Overgrowth. Development runs track progress. The checkpoint, decision rule and sampling seed are frozen before evaluation, and the fresh holdout remains unevaluated. [Trial results and reproduction commands](../experiments/terminal_10m/a0_ppo_progress.md).
+
+## Matched Act 3 Boss Entries
+
+A read-only replay of all 256 training runs from the original collection checkpoint reproduced every episode summary. **75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.** Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. [Training rollout replay results](../experiments/terminal_10m/a0_act3_replay.json).
+
+At each of the 55 training entries we fixed the deck, HP, potions and simulator state. Frozen PPO1 won 2/55 with greedy actions (3.6%) and 20/440 with sampling (4.5%). The gain was 0.9 percentage points, with a paired 95% bootstrap interval of −2.0 to +4.1 points across entries. Six entries yielded at least one win in eight samples. That measures coverage across retries. The single-attempt advantage remains uncertain. [Paired results](../experiments/terminal_10m/a0_act3_matched.json).
+
+## Four Rounds of Act 3 Boss PPO
+
+We trained PPO1 for four rounds on the 55 training entries. Each round collected two new attempts per entry with fixed weights, then shuffled only post-entry decisions into minibatches of up to 64. Each minibatch triggered one backward pass and one AdamW step. The four rounds produced 14,701 decisions and 232 optimizer steps. Only final Victory paid 1.
+
+On those same entries, sampled wins rose from 20/440 to 24/440 but the number of entries with a win fell from six to five. Across the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 34 and full-run victories fell from 7/180 to 5/180. With so few wins the effect remains uncertain. PPO1 remains the baseline. [Results and reproduction](../experiments/terminal_10m/a0_boss_ppo.md).
+
+## Parallel Collection and Boss PPO on 2,000 Runs
+
+Six Python processes shared one RTX 4090. Collection took 218 seconds across five jobs. Frozen PPO1 reached 362 distinct Act 3 Boss entries in 2,000 new training runs. Four PPO rounds used each entry once, with 11,999 post-entry decisions and 190 optimizer steps. On the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 33 and victories fell from 7/180 to 5/180. The small win counts leave the effect uncertain. We kept PPO1 as the baseline. [Throughput and reproduction](../experiments/terminal_10m/a0_pool2k.md).
+
+## Adaptive Full-Run PPO Learning Curve
+
+Starting from PPO1, full-run terminal PPO samples 256 runs per round. After four comparable checks, it doubles the batch up to 1,024 if the latest two checks together gain at most one win over the preceding two. Every checkpoint evaluation retains 180 fixed dev attempts on 60 maps. Larger batches add policy draws for totals of 360 or 540. The chart marks changes in training volume and map reuse. A flat window triggers measurement changes and still leaves the long-term ceiling uncertain. [Experiment and local dashboard guide](../experiments/terminal_10m/adaptive_curve.md).
+
+With a 0.01 entropy bonus, A fell from 147/180 Act 1 clears at 4,096 training games to 17/180 at 6,144. B restarted from PPO1 with the bonus disabled and action sampling retained. It cleared Act 1 in 156/180 attempts at 6,144 games, then 72/180 at 22,528 and 18/180 at 43,008. B paused after 163,520 games. Removing the bonus delayed the decline in this run. The cause remains open.
+
+## PPO With KL Early Stopping
+
+Why can loss fall as play gets worse? In round 32, B lost all 1,024 training games. Every return was zero. A value head predicting nearly zero achieved a loss of 9.37 × 10⁻⁷. The policy won 0/180 fixed dev games. Read the loss curves alongside Act 1 clears and three-act Victories.
+
+C restarts from PPO1 and follows B’s batch sizes and evaluation schedule through round 168. Every 32 optimizer steps and at the end of the batch, we compare legal action probabilities before and after updating on 512 fixed decisions sampled from that batch. When mean KL(old ‖ current) reaches 0.01, we keep the latest weights and skip any remaining steps for that batch. We log KL from frozen PPO1 separately to track cumulative drift. Only final Victory earns a reward.
+
+In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180.
+
+At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. C paused after 31,744 games. Victories rose from 4/540 to 7/540 in the last check, within recent variation. [Local C dashboard](../target/terminal_10m_kl/index.html#loss)
+
+[Experiment and local charts](../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping)
+
+## D · Why Play Four Continuations From the Same State?
+
+C usually observed one outcome per state in a full game. D asks **whether several attempts from the same state help the agent learn to win more full games.** Four draws are a pilot setting that balances the number of starts against repeated attempts. Both start from PPO1. Teachers contributed only to the earlier warm start. D keeps the shared Transformer, KL early stopping and zero entropy bonus. Only three-act Victory earns 1. Every other step earns 0, with γ = 1.
+
+### One Round Collects 256 Full Games and 128 Continuations
+
+1. **Play 256 full games.** Hold the policy fixed and use fresh training seeds. After the first action, sample one state uniformly per eligible run from decisions with at least two legal actions. Neither outcome, floor nor enemy type affects selection.
+2. **Choose 32 starts.** The first round uses 32 fresh starts. Later rounds draw 16 fresh starts and 16 from earlier full games. Continuations never populate the archive. Each record stores a training seed offset, action prefix, state fingerprint and source round.
+3. **Play four times from each start.** Replay the prefix in the simulator and verify the state fingerprint. The current policy samples legal actions using visible observations. Choices can repeat. The original 2,500-step cap includes replayed actions.
+4. **Run one PPO round.** Shuffle full-game decisions together with newly sampled suffix decisions. Each minibatch of up to 64 decisions gives one optimizer step. Check policy KL every 32 steps and at the end. At 0.01 or above, skip any remaining steps in this round. The next collection uses the updated policy.
+
+### Replay example · Revisiting a Round 1 loss in Round 5
+
+The original run on training seed `S6TR12335` lost at step 598. In round 5, replaying 539 actions restored combat on floor 46 in Act 3 with six legal actions. All four draws began here.
+
+**Draw 1 · Victory** · 61 new steps · G = 1
+
+**Draw 2 · Loss** · 56 new steps · G = 0
+
+**Draw 3 · Victory** · 61 new steps · G = 1
+
+**Draw 4 · Loss** · 53 new steps · G = 0
+
+The four suffixes contributed **231 new decisions**. Each started with the same value estimate V(s). The first decision had raw advantage `1 − V(s)` on winning draws and `0 − V(s)` on losing draws. Replaying 539 actions added no training examples and left the original loss intact.
+
+Two wins in four draws describe this start only. Later choices can also differ, so the outcomes cannot identify the best first action. PPO computes return minus the value estimate at each decision and normalizes advantages across the combined batch. The four draws receive no ranking or extra reward.
+
+### How Many Optimizer Steps Fit in One Round?
+
+Round 5 collected 92,045 decisions from full games and 21,231 from continuations. One pass over all 113,276 decisions would take 1,770 minibatches of up to 64. At step 512, KL reached 0.01036 and triggered early stopping. Only 32,768 decisions contributed to gradient updates. The 231 example decisions entered the pool. The logs do not identify which were used.
+
+### Reading the D Curves
+
+The horizontal axis counts full starts. Each round adds 128 continuations, with longer ones contributing more decisions. **Three-act win rate uses full development games only.** Each of 60 maps receives three draws on the fixed panel and nine on the expanded panel, including the first three. Blind seeds remain sealed.
+
+First 24 rounds of D · Cumulative sampling counts and per-checkpoint dev results
+
+| Round | Full starts | Suffixes | Mixed starts | Fixed wins | Expanded wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | — | 7/180 | 13/540 |
+| 4 | 1,024 | 512 | 2/128 | 4/180 | 11/540 |
+| 8 | 2,048 | 1,024 | 8/256 | 2/180 | 7/540 |
+| 16 | 4,096 | 2,048 | 13/512 | 3/180 | 9/540 |
+| 24 | 6,144 | 3,072 | 21/768 | 3/180 | 10/540 |
+
+Each group contains four draws. Across 24 rounds, 741 groups always lost, six always won and **21 (2.7%) had both outcomes**. Within-state outcome contrasts were scarce. All-win and all-loss groups still participated in PPO. Development wins show no consistent gain yet.
+
+Training work at 6,144 full starts
+
+| Arm | Rounds | New decisions | Replay steps | Optimizer steps | Fixed wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C | 14 | 2,212,801 | 0 | 17,936 | 2/180 |
+| D | 24 | 2,762,889 | 549,136 | 20,211 | 3/180 |
+
+C increases the number of full games per round. D keeps it at 256. D collected 568,134 new suffix decisions and spent another 549,136 simulator steps reconstructing starts. Compute and update frequency differ between arms. One extra fixed-panel win cannot establish a benefit from branching.
+
+[Sampling design and experiment files](../experiments/terminal_10m/branch_sampling.md) · [Local D dashboard](../target/terminal_10m_branches/index.html#loss)
+
+## E · Self-Generated Success Replay
+
+D paused after round 45. In the first 41 rounds, four continuations produced both outcomes for 5 of 16 starts from winning games and 29 of 1,296 from losing games. With only 16 starts from wins, this observation motivated a sampling experiment. It cannot establish a causal effect.
+
+E restarts from the same PPO1 checkpoint as D. Each round it plays 256 full training games and archives complete action paths only for its own victories. It draws 16 ordinary starts, then samples up to 16 distinct remaining winning paths from the cumulative pool. Each selected path contributes a random decision with multiple legal actions. Ordinary starts fill shortages and appear in a separate row.
+
+The simulator verifies each prefix. The current policy plays four fresh continuations per start. The original win gives the continuation no credit. The first round produced one winning path, and its four draws split evenly between wins and losses. The other 31 starts all lost four times. Only full development games measure progress toward the 20% target.
+
+Through round 10, 63 of 117 self-won starts had both outcomes, compared with 2 of 160 ordinary starts and 0 of 43 fallback starts. The pool held 39 winning games and paths could recur. Full development wins were 4/180 at round 10 against 7/180 at baseline. More mixed groups have yet to translate into a clear gain from full starts.
+
+[Experiment and checkpoint log](../experiments/terminal_10m/success_replay.md) · [Local E dashboard](../target/terminal_10m_success_replay/index.html)
+
+E stopped at round 12 with 46 wins in 3,072 full training games. The final development evaluation won 16/540 against 13/540 at baseline. Both fixed panels won 7/180. The small rebound leaves the effect on full-game success uncertain.
+
+## F · Learning From Scratch With a Floor Curriculum
+
+A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.
+
+Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.
+
+Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.
+
+At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.
+
+Before any updates, the random policy won 238/256 first fights and cleared a median of four floors (mean 4.00; only 6/256 lucky runs cleared floors 10–11 by hitting mostly noncombat rooms with 2–4 combat wins). By round 28, median cleared floors reached 16 (reaching the Act 1 Boss on floor 17) with 141/256 Act 1 Boss arrivals and 18/256 kills.
+
+Arm F paused safely after round 95 (24,320 games, zero truncations, 3,919 cumulative Act 1 Boss kills, 703/32 Act 2 Boss arrivals/kills, 9 Act 3 Boss arrivals, 0 Victories). However, it spent **68 consecutive rounds (R28–R95)** parked on `target = 16`. Floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss: clearing floor 16 paid `1` the instant the agent entered the Boss room and truncated the PPO prefix before a single Boss-combat decision occurred. Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of the 90% bump—and plateaued at 80–87%, while Act 1 Boss kills plateaued at 26–35% (peaking at 91/256 in round 70). Moreover, stateless `next_target()` would immediately roll back from 17 to 16 if arrival dipped below 90% before kills hit 50%.
+
+[F experiment and reproduction](../experiments/terminal_10m/floor_curriculum.md) · [Local F dashboard](../target/terminal_10m_curriculum/index.html)
+
+## F2 · Boss-Gate and Hysteresis Curriculum
+
+F2 forks from Arm F's saved round-95 weights (`tier-095.pt`, fresh AdamW optimizer, disjoint training offsets from 36,576) to fix the pre-Boss cliff without hardcoding floor numbers:
+
+- **Explicit Boss-kill gates**: Using engine `room == "Boss"` arrival/pass events, whenever the next unpassed Act `k` Boss reaches ≥ 70% arrival **or** ≥ 20% defeat, the curriculum promotes directly to `Beat Act k Boss` (`-101` for Act 1, `-102` for Act 2, `VICTORY = -1` for Act 3). Only defeating the Boss pays `1`; dying in the Boss fight pays `0`, so PPO directly trains both Boss combat and pre-Boss preparation (HP, potions, campfire).
+- **Boss graduation & hysteresis**: A Boss gate stays active until ≥ 50% defeat that Boss, then resumes median floor progression in Act `k+1`. Ordinary floors promote at ≥ 75% (instead of 90%). Stateful hysteresis holds the current target unless hit rate collapses below 10% (and arrival below 50% on Boss gates), preventing single-round rollbacks.
+
+F2 started on `Beat Act 1 Boss` (`-101`) at 256 games/round and immediately broke the plateau: by round 21, Act 1 Boss kills rose from 54/256 (21.1%) to 137/256 (53.5%), graduating automatically into Act 2 (`target = 21` → `22` → `23`). In round 25, seed `S6TR42831` achieved the **first full three-act Victory** on the zero-teacher, zero-BC curriculum track (`victory_floor = 48` learned automatically). Across 74 rounds (18,944 games, 0 truncations, 0 KL early stops), F2 logged 9,234 Act 1 Boss kills (peak 158/256 = 61.7%), 434 Act 2 Boss kills (peak 19/256 in R74), 162 Act 3 Boss arrivals (peak 8/256 in R74) and **8 three-act Victories** (rounds 25, 45, 51, 55, 56, 68, 72, 74).
+
+F2 paused cleanly after round 74 (`tier-074.pt`) and scaled up to **F2-512** (`512` games/round, minibatch `128`, fresh AdamW, disjoint training offsets from `55,520`, starting on `target = 23`). Across all 86 rounds (44,032 fresh games, 10.73M transitions, 0 truncations, 0 KL early stops), targets climbed `23 → 24 → 26 → 27 → 29 → 30 → 32` (Act 2 Boss door), logging 30,695 Act 1 Boss kills (peak `402/512 = 78.5%`), 4,232 Act 2 Boss kills (peak `80/512 = 15.6%` in R86), 1,944 Act 3 Boss arrivals (peak `45/512 = 8.8%`) and **89 three-act Victories** (peak `6/512` in R77).
+
+Offline dev evaluation of `tier-086.pt` on the 60 locked Stage 6 dev maps (0 truncations) matched training generalization with virtually zero overfitting: **greedy cleared Act 1 in 54/60 (90.0%)** (beating BC256 greedy `51/60`), `14/60` Act 2, `7/60` Act 3 Boss arrivals, `0/60` Victory; **sampled expanded (540 draws) cleared Act 1 in 405/540 (75.0%), Act 2 in 84/540 (15.6%), reached Act 3 Boss 45/540 (8.3%) and won 1/540**.
+
+## F3 · Act 2 Boss Gate and the Sparse-Horizon Erosion Lesson
+
+Because PPO had still never trained on Act 2 Boss combat or Act 3 (parked at `target = 32` for 27 rounds), **F3** forked from `tier-086.pt` with an unbounded disjoint seed prefix (`S6TRB`), starting directly on **`Beat Act 2 Boss` (`-102`)** with relaxed Boss-gate entry thresholds (`50% arrival` or `15% defeat`).
+
+F3 paused safely after round 35 (17,920 games, 0 truncations, **112 three-act Victories**—bringing the zero-teacher, zero-BC curriculum track to **209 cumulative training Victories**) and revealed a crisp three-phase dynamic:
+
+1. **Immediate Boss-gate surge (R1–R19)**: Direct gradients on Act 2 Boss combat broke every previous record within 5–19 rounds—Act 1 Boss kills hit `418/512` (81.6%, R5), Act 2 Boss arrivals `292/512` (57.0%, R15), Act 2 Boss kills `100/512` (19.5%, R4/R15), conditional Act 2 Boss win rate `37.2%` (R19), Act 3 Boss arrivals `60/512` (11.7%, R6), single-round Victories `7/512` (1.37%, R7/R16/R31) and mean cleared floor `29.48` (R5).
+2. **Sparse-horizon erosion (R21–R33)**: With ~83–88% of episodes receiving `G = 0` across ~300-step trajectories, undiscounted `gamma = 1.0` propagated full negative credit back to early Act 1 decisions without any reference-KL anchor (while value explained variance stayed negative at `-0.21` to `-0.66`). Policy entropy rose steadily from `0.34` (R7) to `0.58` (R33) as Act 1 kills eroded (`418 → 299`) and Act 2 arrivals dropped (`292 → 147`, kills `100 → 43`).
+3. **Causal confirmation via auto-demotion (R33–R35)**: Once R33 dropped below both safety thresholds (`8.4% < 10%` kill and `28.7% < 50%` arrival), hysteresis automatically demoted the goal to floor 22 (`56.8%` hits). Within just two dense-reward rounds (R34–R35), entropy dropped back (`0.58 → 0.52`), Act 1 kills rebounded (`299 → 331`), Act 2 arrivals jumped (`147 → 194`) and mean cleared floor recovered (`23.48 → 25.17`).
+
+Peak checkpoints (`tier-005.pt`, `tier-015.pt`, `tier-019.pt`) remain preserved. The next planned step (**F4**) evaluates these peaks on the locked dev split and introduces **GAE (`gamma = 0.995, lambda = 0.95`) + reference-policy KL regularization** to prevent sparse long-horizon goals from eroding early-act mastery.
+
+[F / F2 / F3 experiment notes](../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum) · [Local F2-512 dashboard](../target/terminal_10m_curriculum_boss512/index.html) · [Local F3 dashboard](../target/terminal_10m_curriculum_boss2/index.html)
+
+## F4 · One Objective per Game in a Mixed Curriculum
+
+F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.
+
+Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.
+
+Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.
+
+[F4 sampling and results](../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum) · [Local F4 dashboard](../target/terminal_10m_mixed/index.html)
+
+## Pretraining from the Agent's Own Runs
+
+After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.
+
+# Part II · Modular training
 
 ## Global Roadmap: 7 Stages & Player-First Strategy Overview
 
@@ -1016,278 +1390,3 @@ Same real Boss starts and seeds; `perfect` search branches keep the true draw or
 - Cheap follow-ups: Act 2 Boss-specific preparation (Kaiser Crab), gold/potion economy (`~28%` of deaths with ≥ 200 gold unspent), the `< 60%` HP Elite guardrail.
 
 ---
-
-# Transformer Training Log
-
-## Training Data and Architecture
-
-The **Terminal Reward** track gives 1 for three-act Victory and 0 for every other step. One 10,350,914-parameter Transformer handles Ironclad A0 combat, rewards, pathing and campfires. Eight layers process visible state and legal candidate tokens. The policy head scores actions with padding masked, and the value head estimates the chance of winning the run from the run token.
-
-[Jump to Advantage & GAE study note](#study-note-advantage-and-gae-generalized-advantage-estimation) · [Jump to the D training loop and a replayed example](#d--why-play-four-continuations-from-the-same-state) · [F · Random initialization and adaptive floor goals](#f--learning-from-scratch-with-a-floor-curriculum)
-
-## From One Forward Pass to a Full-Run PPO Update
-
-### One observation, two outputs
-
-The simulator lists the legal actions for each decision. A specific card and its target form a combat candidate. Taking a relic becomes a candidate on the relevant reward screen. The simulator resolves effects such as drawing cards.
-
-At a campfire, the **policy head** might assign 30% to Rest and 70% to Smith. During training, the agent samples one action and observes the new state after executing it. In the same forward pass, the **value head** might output `V(s)=5%`, the estimated chance of winning from this state under the current policy. This estimate already accounts for the probability of choosing either action. After Rest, the next forward pass estimates the value of the new state with updated HP.
-
-### Calculate the return and compare it with the prediction
-
-The simulator emits a reward at each step. Here a three-act Victory pays `1`, and the other steps pay `0`. With `gamma=1`, every decision in a completed winning run has return `G=1`, and every decision in a completed loss has `G=0`. Adding rewards for floors or act clears would also put those outcomes into the objective. In this experiment they serve as diagnostic measurements, and the final Victory defines the training reward.
-
-| Run outcome after sampling Rest | Original value estimate | Return G | Raw advantage G − V(s) |
-| --- | ---: | ---: | ---: |
-| Victory | 0.05 | 1 | +0.95 |
-| Loss | 0.05 | 0 | −0.05 |
-
-The positive advantage means the run that sampled Rest turned out much better than expected. Estimating how Rest compares with Smith requires many attempts in similar situations.
-
-### Follow the game timeline and backpropagate through the network
-
-1. **Calculate returns along the game timeline.** Collect each observation, action, old action probability, value estimate and environment reward. Once the batch of runs ends, compute the return and advantage for each recorded decision. At a live step cap, estimate the remaining return from the final visible observation.
-2. **Backpropagate through the network.** Run the saved observations through the model again. PPO compares the sampled action's probability under the new and old policies and clips the incentive to move too far on one batch. The policy loss and the value prediction loss both send gradients into the shared Transformer. The advantage supplies a sample signal, and the final parameter change depends on the batch, clipping and learning rate.
-
-Both tracks use PPO. In **Handcrafted Reward**, 7E combat scores fight outcomes, HP lost and damage dealt. The 7F macro policy scores full-run outcomes along with signals such as act clears and card upgrades. In **Terminal Reward**, the final three-act outcome trains both kinds of decision in the shared Transformer. [7F reward rules](#stage-7f--loop-proof-campfire-shaping--hooked-max-energy).
-
-## Study Note: Advantage and GAE (Generalized Advantage Estimation)
-
-### 1. What is Advantage? ("How much better than expected was this move?")
-
-$$A(s_t, a_t) = Q(s_t, a_t) - V(s_t)$$
-
-- **$V(s_t)$ (the Critic baseline)**: from the current board state, what is our average chance of winning under the current policy?
-- **$Q(s_t, a_t)$**: what is our chance of winning *after specifically taking action $a_t$*?
-
-Why not train directly on the final win/loss return $G \in \{0, 1\}$ without subtracting $V(s_t)$? Compare two Slay the Spire 2 situations:
-
-| Situation | Critic baseline $V(s)$ | Run outcome $G$ | Advantage $G - V(s)$ | Intuitive update |
-| --- | ---: | ---: | ---: | --- |
-| High-roll deck (4 energy + strong scaling), sloppy Strike | 0.85 | 1 (Win) | **+0.15** | Mild credit — the deck was already favored |
-| High-roll deck, threw the run | 0.85 | 0 (Loss) | **−0.85** | Strong penalty — blew a winning position |
-| Weak deck, clutch line pulls off an upset | 0.05 | 1 (Win) | **+0.95** | Strong reinforcement — beat the odds |
-| Weak deck, lost as expected | 0.05 | 0 (Loss) | **−0.05** | Tiny penalty — don't over-punish an already doomed state |
-
-Subtracting an accurate baseline separates **how good the move was** from **how lucky or strong the starting state already was**. Conversely, if the Critic is inaccurate — as in F4, where a single goal-blind value head tried to predict a mixture of 4 hidden goals (`Act 1 Boss` at 82% vs `Arrive Act 3` at 16%) and got `explained_variance ≈ −0.55` — subtracting a broken baseline *adds* variance instead of removing it.
-
-### 2. TD Error ($\delta_t$): catching good and bad moves immediately
-
-The building block of temporal-difference learning is the **1-step TD residual**:
-
-$$\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
-
-In a terminal-reward STS2 run, intermediate steps have $r_t = 0$, so $\delta_t \approx \gamma V(s_{t+1}) - V(s_t)$. In plain language: **"Right after I took this action, did my estimated win chance jump up or crash?"**
-
-- Before a campfire, $V(s_t) = 30\%$. After Smithing a key card, $V(s_{t+1}) = 34\%$ $\implies \delta_t \approx +4\%$ (immediate positive feedback).
-- Against a Boss, forgetting to block a 40-damage hit drops win chance from $45\%$ to $12\%$ $\implies \delta_t \approx -33\%$ (caught red-handed immediately, instead of waiting 200 steps for the eventual death).
-
-### 3. Pure Monte Carlo vs 1-Step TD vs GAE
-
-| Estimator | Formula | Bias / Variance trade-off | Practical impact in 400-step STS2 runs |
-| --- | --- | --- | --- |
-| **Pure Monte Carlo (MC)** *(F1–F4 `learning.py`)* | $G_t - V(s_t) = \sum_{l=0}^{T-t-1} \delta_{t+l}$ *(for $\gamma=1$)* | Zero bias (trusts only real outcome), **highest variance** | An Act 1 floor-1 Strike absorbs noise from 399 later draws, events, and Act 3 Boss mistakes (the root cause of F3's sparse-horizon erosion). |
-| **1-Step TD** | $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ | **Lowest variance**, high bias if Critic is wrong | Pinpoints the exact turn a mistake happened, but fails badly whenever $V(s)$ is noisy. |
-| **GAE ($\gamma, \lambda$)** | $\hat{A}_t = \sum_{l=0}^{T-t-1} (\gamma\lambda)^l \delta_{t+l}$ | Smooth **bias–variance dial** controlled by $\lambda \in [0, 1]$ | Credits the next ~12–20 steps heavily (a full fight or nearby floors) while letting $V(s_{t+k})$ carry long-horizon value smoothly. |
-
-Computing GAE backward from the end of a trajectory is a one-line recurrence:
-
-```python
-# Backward pass from t = T - 1 down to 0
-gae = 0.0
-for t in reversed(range(T)):
-    delta = rewards[t] + gamma * next_values[t] * (1.0 - done[t]) - values[t]
-    gae = delta + gamma * gae_lambda * (1.0 - done[t]) * gae
-    advantages[t] = gae
-```
-
-- **$\gamma$ (discount factor, e.g. `0.996`)** sets the **horizon radius** ($\approx \frac{1}{1-\gamma} = 250$ steps): far enough to connect Act 1/2 deckbuilding to Act 3 outcomes without slamming 400-step-away noise at 100% weight onto floor 1.
-- **$\lambda$ (GAE smoothing, e.g. `0.95`)** interpolates between 1-step TD ($\lambda = 0$) and Monte Carlo ($\lambda = 1$). With $\gamma = 0.996, \lambda = 0.95$, each future step decays by $\gamma\lambda \approx 0.946$ (half-life ~12–13 decisions).
-- **Why Critic warmup comes first (F5 lesson)**: because $\delta_t$ uses $V(s)$ as the step-by-step referee, enabling GAE on a freshly initialized Critic (`explained_variance ≤ 0`) injects garbage signals into the policy. Running 1–2 rounds of Critic-only warmup until `explained_variance` turns clearly positive turns GAE into a sharp turn-by-turn win-rate radar.
-
-## Terminal-reward Transformer v1
-
-On December 15, 2026, the 7E combat and 7F macro teachers supplied 16 runs on Stage 6 training seeds. Behavior cloning preceded two PPO updates on eight student runs. Only explicit Victory pays 1, with `gamma=1` and zero reward on all other steps. Returns carry across fights, and a live step limit bootstraps from the last visible decision. A simulator stop without an actionable observation leaves the unfinished PPO trajectory without a usable target.
-
-The RTX 4090 smoke ran at 213–258 student decisions/s with 916 MiB peak allocated during behavior cloning. The student won 0/8. CUDA resume matched the uninterrupted checkpoint tensor for tensor. In a separate teacher replay, `S6TR100` won with 507 zero rewards and a final reward of 1. Student ONNX export and parity are pending. [Smoke report and reproduction commands](../experiments/terminal_10m/summary.md).
-
-## 256-Run Behavior Cloning and First Dev Victory
-
-On December 15, 2026, the teachers collected 93,167 decisions on `S6TR0` through `S6TR255`, including four Victories. RTX 4090 collection took 47.6 seconds and two behavior-cloning epochs took 58.6 seconds. Each policy played the same 60 Stage 6 dev seeds. The student checkpoint was saved before PPO updated its weights.
-
-| Policy | Act 1 cleared | Act 2 cleared | Victory | Truncations |
-| --- | ---: | ---: | ---: | ---: |
-| 7E combat + 7F macro teachers | 56/60 | 22/60 | 2/60 | 0 |
-| Shared Transformer, greedy | 51/60 | 17/60 | 1/60 | 0 |
-| Shared Transformer, sampled | 53/60 | 20/60 | 0/60 | 0 |
-
-The greedy policy won on `S6DEV48`. The sampled policy used one policy RNG seed and saw zero positive returns in its 60 runs. [Training settings and reproduction commands](../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline) · [Per-seed outcomes](../experiments/terminal_10m/bc256_dev.json).
-
-## Terminal PPO and the 20% A0 Victory Line
-
-A 512-run behavior-cloning continuation used seed-generated maps, rewards and encounters. Its six winning demonstrations received four times the policy-loss weight. Three 64-run PPO updates collected four, zero and one Victories. The first checkpoint won 3/60 when sampled on dev. The frozen checkpoint entered Act 3 on 36/100 of the original Stage 6 blind seeds and won 0/100. A separate 256-run PPO update collected five training Victories and then won 1/60 greedy and 0/60 sampled on dev.
-
-The first absolute milestone is **20 three-act Victories in 100 newly locked runs** on Ironclad A0 starting in Overgrowth. Development runs track progress. The checkpoint, decision rule and sampling seed are frozen before evaluation, and the fresh holdout remains unevaluated. [Trial results and reproduction commands](../experiments/terminal_10m/a0_ppo_progress.md).
-
-## Matched Act 3 Boss Entries
-
-A read-only replay of all 256 training runs from the original collection checkpoint reproduced every episode summary. **75 reached Act 3, 55 reached an Act 3 Boss, and 5 won.** Of the 70 Act 3 losses, 50 ended at a Boss, 12 in a normal fight and 8 at an Elite. At the first Act 3 Boss, winning runs averaged 2.6 potions and 25.8 cards. Runs ending at a Boss averaged 1.74 potions and 30.3 cards. These are observational differences. [Training rollout replay results](../experiments/terminal_10m/a0_act3_replay.json).
-
-At each of the 55 training entries we fixed the deck, HP, potions and simulator state. Frozen PPO1 won 2/55 with greedy actions (3.6%) and 20/440 with sampling (4.5%). The gain was 0.9 percentage points, with a paired 95% bootstrap interval of −2.0 to +4.1 points across entries. Six entries yielded at least one win in eight samples. That measures coverage across retries. The single-attempt advantage remains uncertain. [Paired results](../experiments/terminal_10m/a0_act3_matched.json).
-
-## Four Rounds of Act 3 Boss PPO
-
-We trained PPO1 for four rounds on the 55 training entries. Each round collected two new attempts per entry with fixed weights, then shuffled only post-entry decisions into minibatches of up to 64. Each minibatch triggered one backward pass and one AdamW step. The four rounds produced 14,701 decisions and 232 optimizer steps. Only final Victory paid 1.
-
-On those same entries, sampled wins rose from 20/440 to 24/440 but the number of entries with a win fell from six to five. Across the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 34 and full-run victories fell from 7/180 to 5/180. With so few wins the effect remains uncertain. PPO1 remains the baseline. [Results and reproduction](../experiments/terminal_10m/a0_boss_ppo.md).
-
-## Parallel Collection and Boss PPO on 2,000 Runs
-
-Six Python processes shared one RTX 4090. Collection took 218 seconds across five jobs. Frozen PPO1 reached 362 distinct Act 3 Boss entries in 2,000 new training runs. Four PPO rounds used each entry once, with 11,999 post-entry decisions and 190 optimizer steps. On the same 60 dev seeds sampled three times each, Boss arrivals rose from 30 to 33 and victories fell from 7/180 to 5/180. The small win counts leave the effect uncertain. We kept PPO1 as the baseline. [Throughput and reproduction](../experiments/terminal_10m/a0_pool2k.md).
-
-## Adaptive Full-Run PPO Learning Curve
-
-Starting from PPO1, full-run terminal PPO samples 256 runs per round. After four comparable checks, it doubles the batch up to 1,024 if the latest two checks together gain at most one win over the preceding two. Every checkpoint evaluation retains 180 fixed dev attempts on 60 maps. Larger batches add policy draws for totals of 360 or 540. The chart marks changes in training volume and map reuse. A flat window triggers measurement changes and still leaves the long-term ceiling uncertain. [Experiment and local dashboard guide](../experiments/terminal_10m/adaptive_curve.md).
-
-With a 0.01 entropy bonus, A fell from 147/180 Act 1 clears at 4,096 training games to 17/180 at 6,144. B restarted from PPO1 with the bonus disabled and action sampling retained. It cleared Act 1 in 156/180 attempts at 6,144 games, then 72/180 at 22,528 and 18/180 at 43,008. B paused after 163,520 games. Removing the bonus delayed the decline in this run. The cause remains open.
-
-## PPO With KL Early Stopping
-
-Why can loss fall as play gets worse? In round 32, B lost all 1,024 training games. Every return was zero. A value head predicting nearly zero achieved a loss of 9.37 × 10⁻⁷. The policy won 0/180 fixed dev games. Read the loss curves alongside Act 1 clears and three-act Victories.
-
-C restarts from PPO1 and follows B’s batch sizes and evaluation schedule through round 168. Every 32 optimizer steps and at the end of the batch, we compare legal action probabilities before and after updating on 512 fixed decisions sampled from that batch. When mean KL(old ‖ current) reaches 0.01, we keep the latest weights and skip any remaining steps for that batch. We log KL from frozen PPO1 separately to track cumulative drift. Only final Victory earns a reward.
-
-In round 1, KL reached 0.01015 after 800 of 1,458 planned steps. Round 2 completed all 1,433 steps. Fixed dev Victories went from 7/180 at baseline to 2/180 and 6/180.
-
-At 22,528 games (round 32), B cleared Acts 1 and 2 in 72 and 3 of 180 attempts. C cleared them in 160 and 60. Three-act Victories were 0/180 for B and 2/180 for C. Including additional draws on the same 60 maps, B won 0/540 and C won 8/540 (1.48%). C stopped early in 27 of 32 rounds and took 25,456 of 125,307 planned optimizer steps. C preserved early progress at this checkpoint. Three-act performance remains below the 20% goal. C paused after 31,744 games. Victories rose from 4/540 to 7/540 in the last check, within recent variation. [Local C dashboard](../target/terminal_10m_kl/index.html#loss)
-
-[Experiment and local charts](../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping)
-
-## D · Why Play Four Continuations From the Same State?
-
-C usually observed one outcome per state in a full game. D asks **whether several attempts from the same state help the agent learn to win more full games.** Four draws are a pilot setting that balances the number of starts against repeated attempts. Both start from PPO1. Teachers contributed only to the earlier warm start. D keeps the shared Transformer, KL early stopping and zero entropy bonus. Only three-act Victory earns 1. Every other step earns 0, with γ = 1.
-
-### One Round Collects 256 Full Games and 128 Continuations
-
-1. **Play 256 full games.** Hold the policy fixed and use fresh training seeds. After the first action, sample one state uniformly per eligible run from decisions with at least two legal actions. Neither outcome, floor nor enemy type affects selection.
-2. **Choose 32 starts.** The first round uses 32 fresh starts. Later rounds draw 16 fresh starts and 16 from earlier full games. Continuations never populate the archive. Each record stores a training seed offset, action prefix, state fingerprint and source round.
-3. **Play four times from each start.** Replay the prefix in the simulator and verify the state fingerprint. The current policy samples legal actions using visible observations. Choices can repeat. The original 2,500-step cap includes replayed actions.
-4. **Run one PPO round.** Shuffle full-game decisions together with newly sampled suffix decisions. Each minibatch of up to 64 decisions gives one optimizer step. Check policy KL every 32 steps and at the end. At 0.01 or above, skip any remaining steps in this round. The next collection uses the updated policy.
-
-### Replay example · Revisiting a Round 1 loss in Round 5
-
-The original run on training seed `S6TR12335` lost at step 598. In round 5, replaying 539 actions restored combat on floor 46 in Act 3 with six legal actions. All four draws began here.
-
-**Draw 1 · Victory** · 61 new steps · G = 1
-
-**Draw 2 · Loss** · 56 new steps · G = 0
-
-**Draw 3 · Victory** · 61 new steps · G = 1
-
-**Draw 4 · Loss** · 53 new steps · G = 0
-
-The four suffixes contributed **231 new decisions**. Each started with the same value estimate V(s). The first decision had raw advantage `1 − V(s)` on winning draws and `0 − V(s)` on losing draws. Replaying 539 actions added no training examples and left the original loss intact.
-
-Two wins in four draws describe this start only. Later choices can also differ, so the outcomes cannot identify the best first action. PPO computes return minus the value estimate at each decision and normalizes advantages across the combined batch. The four draws receive no ranking or extra reward.
-
-### How Many Optimizer Steps Fit in One Round?
-
-Round 5 collected 92,045 decisions from full games and 21,231 from continuations. One pass over all 113,276 decisions would take 1,770 minibatches of up to 64. At step 512, KL reached 0.01036 and triggered early stopping. Only 32,768 decisions contributed to gradient updates. The 231 example decisions entered the pool. The logs do not identify which were used.
-
-### Reading the D Curves
-
-The horizontal axis counts full starts. Each round adds 128 continuations, with longer ones contributing more decisions. **Three-act win rate uses full development games only.** Each of 60 maps receives three draws on the fixed panel and nine on the expanded panel, including the first three. Blind seeds remain sealed.
-
-First 24 rounds of D · Cumulative sampling counts and per-checkpoint dev results
-
-| Round | Full starts | Suffixes | Mixed starts | Fixed wins | Expanded wins |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 0 | 0 | 0 | — | 7/180 | 13/540 |
-| 4 | 1,024 | 512 | 2/128 | 4/180 | 11/540 |
-| 8 | 2,048 | 1,024 | 8/256 | 2/180 | 7/540 |
-| 16 | 4,096 | 2,048 | 13/512 | 3/180 | 9/540 |
-| 24 | 6,144 | 3,072 | 21/768 | 3/180 | 10/540 |
-
-Each group contains four draws. Across 24 rounds, 741 groups always lost, six always won and **21 (2.7%) had both outcomes**. Within-state outcome contrasts were scarce. All-win and all-loss groups still participated in PPO. Development wins show no consistent gain yet.
-
-Training work at 6,144 full starts
-
-| Arm | Rounds | New decisions | Replay steps | Optimizer steps | Fixed wins |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| C | 14 | 2,212,801 | 0 | 17,936 | 2/180 |
-| D | 24 | 2,762,889 | 549,136 | 20,211 | 3/180 |
-
-C increases the number of full games per round. D keeps it at 256. D collected 568,134 new suffix decisions and spent another 549,136 simulator steps reconstructing starts. Compute and update frequency differ between arms. One extra fixed-panel win cannot establish a benefit from branching.
-
-[Sampling design and experiment files](../experiments/terminal_10m/branch_sampling.md) · [Local D dashboard](../target/terminal_10m_branches/index.html#loss)
-
-## E · Self-Generated Success Replay
-
-D paused after round 45. In the first 41 rounds, four continuations produced both outcomes for 5 of 16 starts from winning games and 29 of 1,296 from losing games. With only 16 starts from wins, this observation motivated a sampling experiment. It cannot establish a causal effect.
-
-E restarts from the same PPO1 checkpoint as D. Each round it plays 256 full training games and archives complete action paths only for its own victories. It draws 16 ordinary starts, then samples up to 16 distinct remaining winning paths from the cumulative pool. Each selected path contributes a random decision with multiple legal actions. Ordinary starts fill shortages and appear in a separate row.
-
-The simulator verifies each prefix. The current policy plays four fresh continuations per start. The original win gives the continuation no credit. The first round produced one winning path, and its four draws split evenly between wins and losses. The other 31 starts all lost four times. Only full development games measure progress toward the 20% target.
-
-Through round 10, 63 of 117 self-won starts had both outcomes, compared with 2 of 160 ordinary starts and 0 of 43 fallback starts. The pool held 39 winning games and paths could recur. Full development wins were 4/180 at round 10 against 7/180 at baseline. More mixed groups have yet to translate into a clear gain from full starts.
-
-[Experiment and checkpoint log](../experiments/terminal_10m/success_replay.md) · [Local E dashboard](../target/terminal_10m_success_replay/index.html)
-
-E stopped at round 12 with 46 wins in 3,072 full training games. The final development evaluation won 16/540 against 13/540 at baseline. Both fixed panels won 7/180. The small rebound leaves the effect on full-game success uncertain.
-
-## F · Learning From Scratch With a Floor Curriculum
-
-A–E rewarded three-act Victory alone during full-game PPO. F changes the training objective and starts the same 10,350,914-parameter Transformer with random weights. It uses no teacher, behavior cloning, previous weights or branches. Each round plays 256 fresh training games with one fixed goal.
-
-Round 1 asks the policy to win its first combat. Later goals use the lower median of floors cleared in the preceding training batch. A game without a first win contributes zero. At least a first win is always required. If 90% or more cleared the median floor, advance one floor. This uses game floors, including noncombat rooms. It gives no extra reward for fighting or reaching a Boss.
-
-Entering a room is an arrival. Clearing its fight, returning to the map or advancing to the next floor confirms passage. Only actual training Victories establish the course ceiling. At that ceiling, the goal is Victory itself. Boss arrivals, Boss wins and full-game Victories are separate metrics.
-
-At the first hit, end the PPO trajectory with a single 1. A loss before the goal earns 0. With γ = 1, the successful prefix has return 1 throughout. The simulator continues for measurement. For example, the first run won its first combat on decision 31 and lost on decision 96. Only the first 31 decisions entered the PPO pool. A later loss cannot undo the hit. PPO retains the 0.01 KL early stop.
-
-Before any updates, the random policy won 238/256 first fights and cleared a median of four floors (mean 4.00; only 6/256 lucky runs cleared floors 10–11 by hitting mostly noncombat rooms with 2–4 combat wins). By round 28, median cleared floors reached 16 (reaching the Act 1 Boss on floor 17) with 141/256 Act 1 Boss arrivals and 18/256 kills.
-
-Arm F paused safely after round 95 (24,320 games, zero truncations, 3,919 cumulative Act 1 Boss kills, 703/32 Act 2 Boss arrivals/kills, 9 Act 3 Boss arrivals, 0 Victories). However, it spent **68 consecutive rounds (R28–R95)** parked on `target = 16`. Floor 16 is the pre-Boss Rest Site and floor 17 is the Act 1 Boss: clearing floor 16 paid `1` the instant the agent entered the Boss room and truncated the PPO prefix before a single Boss-combat decision occurred. Act 1 Boss arrival peaked at 228/256 (89.1%) in round 78—three games shy of the 90% bump—and plateaued at 80–87%, while Act 1 Boss kills plateaued at 26–35% (peaking at 91/256 in round 70). Moreover, stateless `next_target()` would immediately roll back from 17 to 16 if arrival dipped below 90% before kills hit 50%.
-
-[F experiment and reproduction](../experiments/terminal_10m/floor_curriculum.md) · [Local F dashboard](../target/terminal_10m_curriculum/index.html)
-
-## F2 · Boss-Gate and Hysteresis Curriculum
-
-F2 forks from Arm F's saved round-95 weights (`tier-095.pt`, fresh AdamW optimizer, disjoint training offsets from 36,576) to fix the pre-Boss cliff without hardcoding floor numbers:
-
-- **Explicit Boss-kill gates**: Using engine `room == "Boss"` arrival/pass events, whenever the next unpassed Act `k` Boss reaches ≥ 70% arrival **or** ≥ 20% defeat, the curriculum promotes directly to `Beat Act k Boss` (`-101` for Act 1, `-102` for Act 2, `VICTORY = -1` for Act 3). Only defeating the Boss pays `1`; dying in the Boss fight pays `0`, so PPO directly trains both Boss combat and pre-Boss preparation (HP, potions, campfire).
-- **Boss graduation & hysteresis**: A Boss gate stays active until ≥ 50% defeat that Boss, then resumes median floor progression in Act `k+1`. Ordinary floors promote at ≥ 75% (instead of 90%). Stateful hysteresis holds the current target unless hit rate collapses below 10% (and arrival below 50% on Boss gates), preventing single-round rollbacks.
-
-F2 started on `Beat Act 1 Boss` (`-101`) at 256 games/round and immediately broke the plateau: by round 21, Act 1 Boss kills rose from 54/256 (21.1%) to 137/256 (53.5%), graduating automatically into Act 2 (`target = 21` → `22` → `23`). In round 25, seed `S6TR42831` achieved the **first full three-act Victory** on the zero-teacher, zero-BC curriculum track (`victory_floor = 48` learned automatically). Across 74 rounds (18,944 games, 0 truncations, 0 KL early stops), F2 logged 9,234 Act 1 Boss kills (peak 158/256 = 61.7%), 434 Act 2 Boss kills (peak 19/256 in R74), 162 Act 3 Boss arrivals (peak 8/256 in R74) and **8 three-act Victories** (rounds 25, 45, 51, 55, 56, 68, 72, 74).
-
-F2 paused cleanly after round 74 (`tier-074.pt`) and scaled up to **F2-512** (`512` games/round, minibatch `128`, fresh AdamW, disjoint training offsets from `55,520`, starting on `target = 23`). Across all 86 rounds (44,032 fresh games, 10.73M transitions, 0 truncations, 0 KL early stops), targets climbed `23 → 24 → 26 → 27 → 29 → 30 → 32` (Act 2 Boss door), logging 30,695 Act 1 Boss kills (peak `402/512 = 78.5%`), 4,232 Act 2 Boss kills (peak `80/512 = 15.6%` in R86), 1,944 Act 3 Boss arrivals (peak `45/512 = 8.8%`) and **89 three-act Victories** (peak `6/512` in R77).
-
-Offline dev evaluation of `tier-086.pt` on the 60 locked Stage 6 dev maps (0 truncations) matched training generalization with virtually zero overfitting: **greedy cleared Act 1 in 54/60 (90.0%)** (beating BC256 greedy `51/60`), `14/60` Act 2, `7/60` Act 3 Boss arrivals, `0/60` Victory; **sampled expanded (540 draws) cleared Act 1 in 405/540 (75.0%), Act 2 in 84/540 (15.6%), reached Act 3 Boss 45/540 (8.3%) and won 1/540**.
-
-## F3 · Act 2 Boss Gate and the Sparse-Horizon Erosion Lesson
-
-Because PPO had still never trained on Act 2 Boss combat or Act 3 (parked at `target = 32` for 27 rounds), **F3** forked from `tier-086.pt` with an unbounded disjoint seed prefix (`S6TRB`), starting directly on **`Beat Act 2 Boss` (`-102`)** with relaxed Boss-gate entry thresholds (`50% arrival` or `15% defeat`).
-
-F3 paused safely after round 35 (17,920 games, 0 truncations, **112 three-act Victories**—bringing the zero-teacher, zero-BC curriculum track to **209 cumulative training Victories**) and revealed a crisp three-phase dynamic:
-
-1. **Immediate Boss-gate surge (R1–R19)**: Direct gradients on Act 2 Boss combat broke every previous record within 5–19 rounds—Act 1 Boss kills hit `418/512` (81.6%, R5), Act 2 Boss arrivals `292/512` (57.0%, R15), Act 2 Boss kills `100/512` (19.5%, R4/R15), conditional Act 2 Boss win rate `37.2%` (R19), Act 3 Boss arrivals `60/512` (11.7%, R6), single-round Victories `7/512` (1.37%, R7/R16/R31) and mean cleared floor `29.48` (R5).
-2. **Sparse-horizon erosion (R21–R33)**: With ~83–88% of episodes receiving `G = 0` across ~300-step trajectories, undiscounted `gamma = 1.0` propagated full negative credit back to early Act 1 decisions without any reference-KL anchor (while value explained variance stayed negative at `-0.21` to `-0.66`). Policy entropy rose steadily from `0.34` (R7) to `0.58` (R33) as Act 1 kills eroded (`418 → 299`) and Act 2 arrivals dropped (`292 → 147`, kills `100 → 43`).
-3. **Causal confirmation via auto-demotion (R33–R35)**: Once R33 dropped below both safety thresholds (`8.4% < 10%` kill and `28.7% < 50%` arrival), hysteresis automatically demoted the goal to floor 22 (`56.8%` hits). Within just two dense-reward rounds (R34–R35), entropy dropped back (`0.58 → 0.52`), Act 1 kills rebounded (`299 → 331`), Act 2 arrivals jumped (`147 → 194`) and mean cleared floor recovered (`23.48 → 25.17`).
-
-Peak checkpoints (`tier-005.pt`, `tier-015.pt`, `tier-019.pt`) remain preserved. The next planned step (**F4**) evaluates these peaks on the locked dev split and introduces **GAE (`gamma = 0.995, lambda = 0.95`) + reference-policy KL regularization** to prevent sparse long-horizon goals from eroding early-act mastery.
-
-[F / F2 / F3 experiment notes](../experiments/terminal_10m/floor_curriculum.md#arm-f2--boss-gate-and-hysteresis-curriculum) · [Local F2-512 dashboard](../target/terminal_10m_curriculum_boss512/index.html) · [Local F3 dashboard](../target/terminal_10m_curriculum_boss2/index.html)
-
-## F4 · One Objective per Game in a Mixed Curriculum
-
-F3 paused after 35 rounds. From the first ten to the last ten rounds, Act 2 Boss arrivals fell from 53.22% to 39.34%. Once there, the agent won 30.90% and 31.48% of encounters. F4 starts from F3 round 20 to practice early progression alongside later fights.
-
-Before each round, assign one goal per game. The first 512 games split equally among defeating the Act 1 Boss, reaching the Act 2 Boss, defeating it and reaching the Act 3 Boss. Only the first hit earns 1. The rest of the game measures progress. Real Victory is counted separately.
-
-Later rounds favor milestones with variable results or falling success rates. The scheduler uses only full training games. Compare the rates across all games because the mix can change. The fixed development baseline cleared Act 1 in 131/180 attempts, Act 2 in 26/180 and all three acts in 2/180.
-
-[F4 sampling and results](../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum) · [Local F4 dashboard](../target/terminal_10m_mixed/index.html)
-
-## Pretraining from the Agent's Own Runs
-
-After the A0 milestone, a future experiment can start from random weights and pretrain on the agent's own trajectories, for example by predicting the next visible state. Inputs use visible game fields and legal actions, with handcrafted deck-quality features excluded. Full-run PPO retains the Victory-only reward. The comparison uses the same dev split and simulator-step budget as the behavior-cloning baseline.

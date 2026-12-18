@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI</title>
+  <title>杀戮尖塔 2 · 端到端与分模块训练</title>
   <style>
     :root {
       --bg: #faf8f4;
@@ -1601,6 +1601,17 @@
     .trend-notes { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.6rem; }
     .trend-root details { margin-top: 0.7rem; }
     .trend-root details summary { cursor: pointer; font-size: 0.86rem; color: var(--accent); }
+
+    .runplot { padding: 16px; background: var(--surface-alt); border-radius: 12px; }
+    .runplot button { font: inherit; font-size: 14px; border: 1px solid var(--border); padding: 6px 14px; border-radius: 18px; color: var(--text-strong); background: var(--surface); cursor:pointer; margin: 0 6px 8px 0; }
+    .runplot button[aria-pressed=true] { background:var(--text-strong); color: var(--surface); }
+    .runrow { display: grid; grid-template-columns: 68px 1fr 56px; align-items:center; gap: 4px; font: 13px/2 var(--mono); }
+    .runrow b { text-align:right; }
+    .runrow span:nth-child(2) { background: var(--border); border-radius:5px; }
+    .runrow i { display:block; height:10px; border-radius:5px; background:var(--accent); }
+    .runrow:nth-last-child(-n+3) i { background:var(--accent-2); }
+    .runrow:nth-last-child(3) { margin-top:10px; border-top:1px solid var(--border); padding-top:10px; }
+    @media (max-width:450px) { html[lang^=en] .stage-tabs-inner { font-size:clamp(10px,2.85vw,13px); } }
   </style>
 </head>
 <body>
@@ -1613,7 +1624,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">Wiki · 基础 Stage 1–6 · 迭代 1–11 已完成 · Stage 3 实机暂缓</span>
+        <span id="topbar-status">端到端主线 · F5 R800</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1623,7 +1634,7 @@
   <nav class="stage-tabs-bar" aria-label="Wiki 章节切换">
     <div class="stage-tabs-inner" id="stage-tabs">
       <a class="nav-home" href="#view-overview"></a>
-      <a class="nav-home nav-player" href="#view-playerlog"></a>
+      <a class="nav-home nav-compare" href="#view-comparison"></a>
       <details id="build-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
       <details id="results-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
       <details id="reference-menu" name="wiki"><summary></summary><div class="nav-panel"></div></details>
@@ -1632,23 +1643,507 @@
   </nav>
 
   <div class="hero-wrap" id="hero-wrap">
-  <div class="lang-pane" data-lang="zh">
-  <section class="hero">
-    <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
-    <h1>手把手教一个 AI 学会玩<br />《杀戮尖塔 2》</h1>
-    <p class="hero-sub">
-      从初始卡组出牌到三幕整局决策，沿着「能力建设」看 AI 学会了什么。想知道多赢了几场？打开「持续优化」，对照同一批种子的实测结果。只关心牌桌上的打法？直接看<a href="#view-playerlog">「玩家日志」</a>。
-    </p>
-    <div class="hero-meta">
-      <span><strong>当前进度：</strong>基础能力 Stage 1–6 齐备（Stage 3 实机延后）· 持续优化：迭代 1–11 已完成</span>
-      <span><strong>版本基线：</strong>Spireborn (sts2-0.111.0)</span>
-    </div>
-    <div style="margin-top:16px;">
-      <span class="hover-hint">💡 <strong>阅读提示：</strong>文中带虚线下划线的 <span class="term" data-term="Slippery">游戏机制/卡牌/遗物</span> 与 <span class="term rl" data-term="GAE">RL 术语</span> 均可<strong>鼠标悬停（Hover）</strong>查看速查卡片</span>
-    </div>
-  </section>
+    <div class="lang-pane" data-lang="zh"><section class="hero">
+      <div class="hero-kicker">铁甲战士 A0 · F5 · R800</div>
+      <h1>从第一张牌到第三幕 Boss</h1>
+      <p class="hero-sub">一个策略打完整局。累计训练 581,888 局后，平均走到了 41.22 层，600 局中通关 114 局。<a href="#view-comparison">和分模块版比一比 →</a></p>
+    </section></div>
+    <div class="lang-pane" data-lang="en"><section class="hero">
+      <div class="hero-kicker">Ironclad A0 · F5 · R800</div>
+      <h1>From the first card to the Act 3 boss</h1>
+      <p class="hero-sub">One policy plays the whole run. After 581,888 training runs it averaged floor 41.22 and won 114 of 600 games. <a href="#view-comparison">Compare with modular RL →</a></p>
+    </section></div>
+  </div>
+  <div class="page-grid">
+    <aside class="toc" aria-label="本页目录">
+      <p class="toc-title" id="toc-title">本页目录</p>
+      <ol id="toc-list"></ol>
+    </aside>
 
-  <section class="kpi-strip" aria-label="核心实验指标">
+    <article>
+      <!-- ==================== VIEW: OVERVIEW ==================== -->
+      <section class="wiki-view active" data-view="overview">
+<div class="lang-pane" data-lang="zh">
+<h2 id="tracks">两条路线，先看整局</h2>
+<p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-transformer">训练日志</a>里的失败尝试。</p>
+<p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–11）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
+<h2 id="f5-loop">一局没通关，能学到什么？</h2>
+<p>假设铁甲战士在第三幕 Boss 战落败。只看终局，它和第一幕阵亡都得到 0。F4 每局抽一个训练目标，可能只用到“打过第一幕”这条信息。F5 用同一局监督五个价值头。这个例子的结果依次是 <strong>1、1、1、1、0</strong>，分别表示击败第一幕 Boss、抵达第二幕 Boss、击败第二幕 Boss、抵达第三幕 Boss、通关。模型仍要自己学该选哪张牌。</p>
+<p><strong>每轮 512 局。</strong> F5 从 F4 第 131 轮接续，保留共享的八层 Transformer 和策略头。先预热价值头两轮，用二元交叉熵学习各目标，再逐头计算 GAE（γ = 0.996，λ = 0.95），按动态权重合成优势，通关权重至少 25%。PPO 学习率为 0.000005，目标 KL 为 0.01。预热能减少新价值头在训练初期给策略的错误信号。</p>
+<h2 id="f5-trend">训练局数与能力</h2>
+<p>以下每行取截至该轮的 50 轮在线采样，共 25,600 局。策略每轮都在变。结束楼层包含阵亡层。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>F5</th>
+<th>累计局数</th>
+<th>结束楼层</th>
+<th>通关率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R100</td>
+<td>223,488</td>
+<td>34.03</td>
+<td>3.64%</td>
+</tr>
+<tr>
+<td>R200</td>
+<td>274,688</td>
+<td>35.78</td>
+<td>7.46%</td>
+</tr>
+<tr>
+<td>R300</td>
+<td>325,888</td>
+<td>37.57</td>
+<td>9.96%</td>
+</tr>
+<tr>
+<td>R400</td>
+<td>377,088</td>
+<td>39.06</td>
+<td>13.64%</td>
+</tr>
+<tr>
+<td>R500</td>
+<td>428,288</td>
+<td>39.90</td>
+<td>15.12%</td>
+</tr>
+<tr>
+<td>R600</td>
+<td>479,488</td>
+<td>40.17</td>
+<td>15.84%</td>
+</tr>
+<tr>
+<td>R700</td>
+<td>530,688</td>
+<td>40.99</td>
+<td>18.77%</td>
+</tr>
+<tr>
+<td>R800</td>
+<td>581,888</td>
+<td>41.21</td>
+<td>19.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>累计投入包含 F、F2、F2-512、F3、F4 的 172,288 局，包括 F3 回退后弃用的 7,680 局。F5 又训练了 409,600 局。A–E 的早期实验和评估局单列。</p>
+<p><a href="training.html">逐轮曲线</a> · <a href="#view-comparison">固定模型对照</a> · <a href="#transformer-mixed">回看 F4</a></p>
+</div>
+<div class="lang-pane" data-lang="en">
+<h2 id="en-tracks">Two ways to learn a full run</h2>
+<p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-transformer">training log</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
+<p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–11</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
+<h2 id="en-f5-loop">What can a loss teach the policy?</h2>
+<p>An Ironclad loss at the Act 3 boss earns the same terminal zero as an Act 1 death. F4 sampled one goal per game, so it might only learn that Act 1 was cleared. F5 supervises five value heads on that run. Here the outcomes are <strong>1, 1, 1, 1, 0</strong> for beating the Act 1 boss, reaching and beating the Act 2 boss, reaching the Act 3 boss and winning. The policy still learns which cards to take.</p>
+<p><strong>Each round collects 512 runs.</strong> F5 inherits the shared eight-layer Transformer and policy from F4 round 131. Two critic warmup rounds let the new heads learn binary cross-entropy targets before their errors guide the policy. Compute GAE per head (γ = 0.996, λ = 0.95), then mix advantages with adaptive weights, reserving at least 25% for victory. PPO uses a learning rate of 0.000005 and a KL target of 0.01.</p>
+<h2 id="en-f5-trend">Performance over training</h2>
+<p>Each row covers 50 rounds of online sampling ending at the listed round, or 25,600 runs with changing weights. Ending floor includes the floor of death.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>F5</th>
+<th>Total runs</th>
+<th>End floor</th>
+<th>Win rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R100</td>
+<td>223,488</td>
+<td>34.03</td>
+<td>3.64%</td>
+</tr>
+<tr>
+<td>R200</td>
+<td>274,688</td>
+<td>35.78</td>
+<td>7.46%</td>
+</tr>
+<tr>
+<td>R300</td>
+<td>325,888</td>
+<td>37.57</td>
+<td>9.96%</td>
+</tr>
+<tr>
+<td>R400</td>
+<td>377,088</td>
+<td>39.06</td>
+<td>13.64%</td>
+</tr>
+<tr>
+<td>R500</td>
+<td>428,288</td>
+<td>39.90</td>
+<td>15.12%</td>
+</tr>
+<tr>
+<td>R600</td>
+<td>479,488</td>
+<td>40.17</td>
+<td>15.84%</td>
+</tr>
+<tr>
+<td>R700</td>
+<td>530,688</td>
+<td>40.99</td>
+<td>18.77%</td>
+</tr>
+<tr>
+<td>R800</td>
+<td>581,888</td>
+<td>41.21</td>
+<td>19.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first 172,288 runs cover F, F2, F2-512, F3 and F4, including 7,680 runs discarded on rollback. F5 adds 409,600. Earlier A–E trials and evaluation games are excluded.</p>
+<p><a href="training.html">Round-by-round charts</a> · <a href="#view-comparison">Frozen checkpoint comparison</a> · <a href="#en-transformer-mixed">Revisit F4</a></p>
+</div>
+</section>
+<section class="wiki-view" data-view="comparison">
+<div class="lang-pane" data-lang="zh">
+<h2 id="matched">什么时候超过分模块策略？</h2>
+<p><strong>平均楼层先领先，通关率还没追上。</strong> 在这批地图上，R800 平均比无搜索版多走 3.37 层，但只赢了 114 局，对方赢了 139 局。F5 有 412 局进入第三幕，其中 27.7% 通关。无搜索版只有 350 局进入第三幕，其中 39.7% 通关。两组进入第三幕的牌组和血量可能不同，单凭这个差距无法定位到 Boss 战。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>It-11</th>
+<th>楼层首次领先</th>
+<th>区间下界 &gt; 0</th>
+<th>通关率首次领先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无搜索</td>
+<td>R300</td>
+<td>R400</td>
+<td>—</td>
+</tr>
+<tr>
+<td>默认搜索</td>
+<td>R400</td>
+<td>R600</td>
+<td>—</td>
+</tr>
+<tr>
+<td>搜索 H8</td>
+<td>R600</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>无搜索对照</strong>　R300（累计 325,888 局）首次高出 0.46 层。R400（377,088 局）高出 1.72 层，区间为 +0.49 到 +2.97。相对默认搜索，直到 R600（479,488 局）区间才首次整体高于零。</p>
+<p>每 100 轮测一次。首次领先指首次观测到均值更高，第三列要求配对 95% 区间整体高于零。— 表示尚未观察到。单点领先可能回落，无法确定具体在哪一局反超。</p>
+<h2 id="matched-data">同一批 600 个种子</h2>
+<div class="runplot"><div><button type="button" aria-pressed="true">结束楼层</button><button type="button" aria-pressed="false">通关率</button></div><div><div class="runrow"><span>R100</span><span><i style="width:72.08%"></i></span><b>34.60</b></div><div class="runrow"><span>R200</span><span><i style="width:75.08%"></i></span><b>36.04</b></div><div class="runrow"><span>R300</span><span><i style="width:79.83%"></i></span><b>38.32</b></div><div class="runrow"><span>R400</span><span><i style="width:82.44%"></i></span><b>39.57</b></div><div class="runrow"><span>R500</span><span><i style="width:82.57%"></i></span><b>39.64</b></div><div class="runrow"><span>R600</span><span><i style="width:84.63%"></i></span><b>40.62</b></div><div class="runrow"><span>R700</span><span><i style="width:85.12%"></i></span><b>40.86</b></div><div class="runrow"><span>R800</span><span><i style="width:85.88%"></i></span><b>41.22</b></div><div class="runrow"><span>无搜索</span><span><i style="width:78.86%"></i></span><b>37.86</b></div><div class="runrow"><span>+ 搜索</span><span><i style="width:81.81%"></i></span><b>39.27</b></div><div class="runrow"><span>+ H8</span><span><i style="width:84.09%"></i></span><b>40.36</b></div></div><div hidden><div class="runrow"><span>R100</span><span><i style="width:10.95%"></i></span><b>3.83%</b></div><div class="runrow"><span>R200</span><span><i style="width:27.14%"></i></span><b>9.50%</b></div><div class="runrow"><span>R300</span><span><i style="width:41.43%"></i></span><b>14.50%</b></div><div class="runrow"><span>R400</span><span><i style="width:48.57%"></i></span><b>17.00%</b></div><div class="runrow"><span>R500</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R600</span><span><i style="width:38.10%"></i></span><b>13.33%</b></div><div class="runrow"><span>R700</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R800</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>无搜索</span><span><i style="width:66.19%"></i></span><b>23.17%</b></div><div class="runrow"><span>+ 搜索</span><span><i style="width:83.33%"></i></span><b>29.17%</b></div><div class="runrow"><span>+ H8</span><span><i style="width:83.81%"></i></span><b>29.33%</b></div></div></div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>训练局数¹</th>
+<th>结束楼层</th>
+<th>通关率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F5 R100</td>
+<td>223,488</td>
+<td>34.60</td>
+<td>3.83%</td>
+</tr>
+<tr>
+<td>F5 R200</td>
+<td>274,688</td>
+<td>36.04</td>
+<td>9.50%</td>
+</tr>
+<tr>
+<td>F5 R300</td>
+<td>325,888</td>
+<td>38.32</td>
+<td>14.50%</td>
+</tr>
+<tr>
+<td>F5 R400</td>
+<td>377,088</td>
+<td>39.57</td>
+<td>17.00%</td>
+</tr>
+<tr>
+<td>F5 R500</td>
+<td>428,288</td>
+<td>39.64</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>F5 R600</td>
+<td>479,488</td>
+<td>40.62</td>
+<td>13.33%</td>
+</tr>
+<tr>
+<td>F5 R700</td>
+<td>530,688</td>
+<td>40.86</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>F5 R800</td>
+<td>581,888</td>
+<td>41.22</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>It-11 无搜索</td>
+<td>45,000+</td>
+<td>37.855</td>
+<td>23.17%</td>
+</tr>
+<tr>
+<td>It-11 默认搜索</td>
+<td>45,000+</td>
+<td>39.270</td>
+<td>29.17%</td>
+</tr>
+<tr>
+<td>It-11 搜索 H8</td>
+<td>45,000+</td>
+<td>40.363</td>
+<td>29.33%</td>
+</tr>
+</tbody>
+</table></div>
+<p>¹ F5 按 F 系列累计，It-11 只计本次迭代已知的投入。搜索只改变推理开销。两者不能用来计算谁的样本效率更高。</p>
+<h2 id="gap-detail">R800 的领先有多稳？</h2>
+<p>相对默认搜索，平均多走 1.95 层，区间为 +0.78 到 +3.15。相对搜索深度参数为 8 的版本，优势缩小到 0.86 层，区间为 −0.29 到 +2.01，仍可能打平。相比无搜索版，通关率低 4.17 个百分点，区间为 −8.33 到 0.00。</p>
+<p>铁甲战士 A0，S11SC0–599 开发种子，每个模型每个种子跑一次，最多 5,000 步。F5 用 T=1 采样，无搜索。分模块版沿用归档的 It-09 战斗与 It-11 第五轮宏观策略，按原有贪心和规则逻辑选动作。两边的推理方式不同。按种子配对重采样 10,000 次，取 2.5% 和 97.5% 分位数。区间逐项计算，未校正多重比较，也没有覆盖重复训练的波动。</p>
+<h2 id="modular-budget">分模块路线用了多少局？</h2>
+<p>分模块版也训练神经网络。It-11 先用 30,000 局学习整局价值，再每轮用 3,000 局搜索结果做蒸馏。以下每行用各轮独立的 3,000 局开发集测无搜索策略。前十轮迭代的训练和搜索内部模拟没有计入。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>蒸馏轮次</th>
+<th>迭代内局数</th>
+<th>结束楼层</th>
+<th>通关率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r1</td>
+<td>33,000</td>
+<td>39.54</td>
+<td>9.77%</td>
+</tr>
+<tr>
+<td>r2</td>
+<td>36,000</td>
+<td>39.92</td>
+<td>13.00%</td>
+</tr>
+<tr>
+<td>r3</td>
+<td>39,000</td>
+<td>39.40</td>
+<td>17.13%</td>
+</tr>
+<tr>
+<td>r4</td>
+<td>42,000</td>
+<td>38.69</td>
+<td>20.43%</td>
+</tr>
+<tr>
+<td>r5</td>
+<td>45,000</td>
+<td>38.15</td>
+<td>23.50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>从第二轮到第五轮，平均楼层下降，通关率却从 13.0% 升到 23.5%。只用楼层选模型，会错过这段进步。</p>
+<p><a href="../experiments/terminal_10m/it11_comparison.json">配对数据与区间</a> · <a href="#s11-intro">迭代 11 方法</a></p>
+</div>
+<div class="lang-pane" data-lang="en">
+<h2 id="en-matched">When does F5 pull ahead?</h2>
+<p><strong>F5 pulls ahead on floor depth. The modular policy still wins more games.</strong> On these maps R800 ends 3.37 floors higher than pure It-11 on average, yet wins only 114 games against 139. F5 reached Act 3 in 412 runs and won 27.7% of those. Pure It-11 reached Act 3 in 350 runs and won 39.7% of those. Different entry decks and health can contribute to this gap, so it cannot isolate boss play.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>It-11</th>
+<th>First higher floor</th>
+<th>Lower bound &gt; 0</th>
+<th>First higher win rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pure</td>
+<td>R300</td>
+<td>R400</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Default search</td>
+<td>R400</td>
+<td>R600</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Search H8</td>
+<td>R600</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Against pure It-11</strong>, R300 (325,888 runs) first led by 0.46 floors. R400 (377,088 runs) led by 1.72 (+0.49 to +2.97). The first positive interval against default search came at R600 (479,488 runs).</p>
+<p>Checkpoints are spaced 100 rounds apart. The first higher mean and the first positive 95% paired interval can occur at different checks. A dash means no observed lead. A lead can reverse and the exact crossing game is unknown.</p>
+<h2 id="en-matched-data">600 shared seeds</h2>
+<div class="runplot"><div><button type="button" aria-pressed="true">End floor</button><button type="button" aria-pressed="false">Wins</button></div><div><div class="runrow"><span>R100</span><span><i style="width:72.08%"></i></span><b>34.60</b></div><div class="runrow"><span>R200</span><span><i style="width:75.08%"></i></span><b>36.04</b></div><div class="runrow"><span>R300</span><span><i style="width:79.83%"></i></span><b>38.32</b></div><div class="runrow"><span>R400</span><span><i style="width:82.44%"></i></span><b>39.57</b></div><div class="runrow"><span>R500</span><span><i style="width:82.57%"></i></span><b>39.64</b></div><div class="runrow"><span>R600</span><span><i style="width:84.63%"></i></span><b>40.62</b></div><div class="runrow"><span>R700</span><span><i style="width:85.12%"></i></span><b>40.86</b></div><div class="runrow"><span>R800</span><span><i style="width:85.88%"></i></span><b>41.22</b></div><div class="runrow"><span>Pure</span><span><i style="width:78.86%"></i></span><b>37.86</b></div><div class="runrow"><span>+ Search</span><span><i style="width:81.81%"></i></span><b>39.27</b></div><div class="runrow"><span>+ H8</span><span><i style="width:84.09%"></i></span><b>40.36</b></div></div><div hidden><div class="runrow"><span>R100</span><span><i style="width:10.95%"></i></span><b>3.83%</b></div><div class="runrow"><span>R200</span><span><i style="width:27.14%"></i></span><b>9.50%</b></div><div class="runrow"><span>R300</span><span><i style="width:41.43%"></i></span><b>14.50%</b></div><div class="runrow"><span>R400</span><span><i style="width:48.57%"></i></span><b>17.00%</b></div><div class="runrow"><span>R500</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R600</span><span><i style="width:38.10%"></i></span><b>13.33%</b></div><div class="runrow"><span>R700</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>R800</span><span><i style="width:54.29%"></i></span><b>19.00%</b></div><div class="runrow"><span>Pure</span><span><i style="width:66.19%"></i></span><b>23.17%</b></div><div class="runrow"><span>+ Search</span><span><i style="width:83.33%"></i></span><b>29.17%</b></div><div class="runrow"><span>+ H8</span><span><i style="width:83.81%"></i></span><b>29.33%</b></div></div></div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Runs¹</th>
+<th>End floor</th>
+<th>Win rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F5 R100</td>
+<td>223,488</td>
+<td>34.60</td>
+<td>3.83%</td>
+</tr>
+<tr>
+<td>F5 R200</td>
+<td>274,688</td>
+<td>36.04</td>
+<td>9.50%</td>
+</tr>
+<tr>
+<td>F5 R300</td>
+<td>325,888</td>
+<td>38.32</td>
+<td>14.50%</td>
+</tr>
+<tr>
+<td>F5 R400</td>
+<td>377,088</td>
+<td>39.57</td>
+<td>17.00%</td>
+</tr>
+<tr>
+<td>F5 R500</td>
+<td>428,288</td>
+<td>39.64</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>F5 R600</td>
+<td>479,488</td>
+<td>40.62</td>
+<td>13.33%</td>
+</tr>
+<tr>
+<td>F5 R700</td>
+<td>530,688</td>
+<td>40.86</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>F5 R800</td>
+<td>581,888</td>
+<td>41.22</td>
+<td>19.00%</td>
+</tr>
+<tr>
+<td>It-11 Pure</td>
+<td>45,000+</td>
+<td>37.855</td>
+<td>23.17%</td>
+</tr>
+<tr>
+<td>It-11 Default search</td>
+<td>45,000+</td>
+<td>39.270</td>
+<td>29.17%</td>
+</tr>
+<tr>
+<td>It-11 Search H8</td>
+<td>45,000+</td>
+<td>40.363</td>
+<td>29.33%</td>
+</tr>
+</tbody>
+</table></div>
+<p>¹ F5 includes the F series. It-11 counts only known runs in that iteration. Search adds inference cost. These totals cannot establish relative sample efficiency.</p>
+<h2 id="en-gap-detail">How large are the R800 differences?</h2>
+<p>Against default search the mean gain is 1.95 floors (+0.78 to +3.15). Against horizon 8 it shrinks to 0.86 (−0.29 to +2.01), consistent with a tie. Against pure It-11 the win rate trails by 4.17 percentage points (−8.33 to 0.00).</p>
+<p>Ironclad A0 on development seeds S11SC0–599, once per seed and policy, capped at 5,000 steps. F5 samples at T=1 without search. Archived It-11 uses frozen It-09 combat and round-five macro decisions with the original greedy choices and heuristics. Inference modes differ. Resample seed pairs 10,000 times and take the 2.5th and 97.5th percentiles. Intervals are pointwise, without multiple-testing correction or independent training replicates.</p>
+<h2 id="en-modular-budget">How many runs did the modular route use?</h2>
+<p>The modular route also trains neural networks. It-11 used 30,000 runs for run value and 3,000 searched runs per distillation round. Each row uses a separate 3,000-game development evaluation without search. Earlier iterations and internal search simulations are excluded.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th>It-11 runs</th>
+<th>End floor</th>
+<th>Win rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>r1</td>
+<td>33,000</td>
+<td>39.54</td>
+<td>9.77%</td>
+</tr>
+<tr>
+<td>r2</td>
+<td>36,000</td>
+<td>39.92</td>
+<td>13.00%</td>
+</tr>
+<tr>
+<td>r3</td>
+<td>39,000</td>
+<td>39.40</td>
+<td>17.13%</td>
+</tr>
+<tr>
+<td>r4</td>
+<td>42,000</td>
+<td>38.69</td>
+<td>20.43%</td>
+</tr>
+<tr>
+<td>r5</td>
+<td>45,000</td>
+<td>38.15</td>
+<td>23.50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>From round two to five the mean ending floor falls while the win rate rises from 13.0% to 23.5%. Selecting solely by floor depth would miss that improvement.</p>
+<p><a href="../experiments/terminal_10m/it11_comparison.json">Paired data and intervals</a> · <a href="#en-s11-intro">Iteration 11 method</a></p>
+</div>
+</section>
+<section class="wiki-view" data-view="history">
+      <div class="lang-pane" data-lang="zh">
+      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>基础 6 个阶段 + 持续优化：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
+<section class="kpi-strip" aria-label="核心实验指标">
     <div class="kpi-card">
       <div class="kpi-val teal">100.0%</div>
       <div class="kpi-label">Stage 1 初始卡组胜率<br />500 场小怪全胜（省血 9.3 HP）</div>
@@ -1666,56 +2161,6 @@
       <div class="kpi-label">迭代 8 三幕通关（可复现搜索）<br />二幕过关 58% · 纯策略 4–5/100</div>
     </div>
   </section>
-  </div>
-
-  <div class="lang-pane" data-lang="en">
-  <section class="hero">
-    <div class="hero-kicker">STS2 AI Companion · Player-Friendly RL Journey</div>
-    <h1>Teaching an AI to Play<br />Slay the Spire 2 from Scratch</h1>
-    <p class="hero-sub">
-      Follow Build from starter-deck combat to three-act decisions. Open Optimization to see which changes helped the AI win more fights and which helped it finish a run. Only care about how it plays? Read the <a href="#view-playerlog">Player Log</a>.
-    </p>
-    <div class="hero-meta">
-      <span><strong>Progress:</strong> Foundation Stages 1–6 Ready (Stage 3 Live Deferred) · Optimization: Iterations 1–11 Done</span>
-      <span><strong>Engine baseline:</strong> Spireborn (sts2-0.111.0)</span>
-    </div>
-    <div style="margin-top:16px;">
-      <span class="hover-hint">💡 <strong>Tip:</strong> Hover any dotted-underlined <span class="term" data-term="Slippery">STS2 mechanic / card / relic</span> or <span class="term rl" data-term="GAE">RL term</span> for an instant quick-reference card.</span>
-    </div>
-  </section>
-
-  <section class="kpi-strip" aria-label="Key Experiment Metrics">
-    <div class="kpi-card">
-      <div class="kpi-val teal">100.0%</div>
-      <div class="kpi-label">Stage 1 Starter-Deck Wins<br />500/500 Act 1 fights (-9.3 HP lost)</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val">90.4%</div>
-      <div class="kpi-label">Stage 2 Full-Pool Combat<br />Elites 92.7% · Bosses 76.7%</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val teal">77.1%</div>
-      <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-val">8/100</div>
-      <div class="kpi-label">Iteration 8 Full-Run Wins (reproducible search)<br />Act 2 clears 58% · pure 4–5/100</div>
-    </div>
-  </section>
-  </div>
-  </div>
-
-  <div class="page-grid">
-    <aside class="toc" aria-label="本页目录">
-      <p class="toc-title" id="toc-title">本页目录</p>
-      <ol id="toc-list"></ol>
-    </aside>
-
-    <article>
-      <!-- ==================== VIEW: OVERVIEW ==================== -->
-      <section class="wiki-view active" data-view="overview">
-      <div class="lang-pane" data-lang="zh">
-      <h2 id="roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · 玩家视角全景图</span>基础 6 个阶段 + 持续优化：我们如何一步步教 AI 学会玩《杀戮尖塔 2》</h2>
       <p>
         这份首页<strong>完全不需要你懂强化学习（RL）</strong>。站在一个普通尖塔玩家的角度，教 AI 打牌就像带一位新手从零开荒：先教它拿初始卡组打赢小怪、省血，再教它认识全卡池和遗物药水，接着把它装进游戏旁的实时建议窗，再把格局放大到「整局选牌、选路线、进营火」，最后跑通完整三幕，之后进入持续优化，按一轮轮迭代（迭代 1、2、3…）逐个找短板、逐个修。
       </p>
@@ -2080,6 +2525,24 @@
 
       <div class="lang-pane" data-lang="en">
       <h2 id="en-roadmap" style="margin-top:0.4rem;"><span class="ch-num">Overview · Player-First Map</span>6 Foundation Stages + Optimization: How We Taught an AI to Play Slay the Spire 2</h2>
+<section class="kpi-strip" aria-label="Key Experiment Metrics">
+    <div class="kpi-card">
+      <div class="kpi-val teal">100.0%</div>
+      <div class="kpi-label">Stage 1 Starter-Deck Wins<br />500/500 Act 1 fights (-9.3 HP lost)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">90.4%</div>
+      <div class="kpi-label">Stage 2 Full-Pool Combat<br />Elites 92.7% · Bosses 76.7%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val teal">77.1%</div>
+      <div class="kpi-label">Stage 5 Act 1 Full Clear<br />140 blind runs (+41.4% vs Heuristic)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">8/100</div>
+      <div class="kpi-label">Iteration 8 Full-Run Wins (reproducible search)<br />Act 2 clears 58% · pure 4–5/100</div>
+    </div>
+  </section>
       <p>
         You do <strong>not need any reinforcement learning background</strong> to read this overview. Think of teaching an AI Slay the Spire 2 like coaching a brand-new player: first master basic starter-deck fights and HP preservation, then unlock all cards/relics/potions and Elites/Bosses, ship a live in-game advisor overlay, zoom out to full-run card drafting &amp; pathing, complete the full 3-Act pipeline, and then keep fixing specific weaknesses one at a time in numbered <strong>Optimization Iterations</strong> (Iteration 1, 2, 3…).
       </p>
@@ -6432,7 +6895,8 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
       <!-- ==================== VIEW: TRANSFORMER TRAINING ==================== -->
       <section class="wiki-view" data-view="transformer">
       <div class="lang-pane" data-lang="zh">
-      <h2 id="transformer-overview" style="margin-top:0.4rem;">大模型训练日志 · 共享 Transformer</h2>
+      <h2 id="transformer-overview" style="margin-top:0.4rem;">A–F4 训练日志 · 从单一终局奖励开始</h2>
+      <p>这里从最早的单头基线讲起。当前主线见 <a href="#f5-loop">F5 五头训练</a>。</p>
       <p>这条日志记录铁甲战士 A0 的<strong>终局奖励</strong>路线。三幕通关给 1，其余步骤给 0。战斗、选牌、选路和营火决策通过同一个 8 层、10,350,914 参数的 Transformer。模型把可见局面和候选动作编码为 token，共享策略头只在合法动作中选择，价值头估计整局通关概率。</p>
 
       <p><a href="#transformer-advantage-gae">学习笔记 · Advantage 与 GAE →</a> · <a href="#transformer-branches">直接看 D 组的一轮训练与真实分叉示例 →</a> · <a href="#transformer-curriculum">F 组 · 随机初始化与自动楼层课程 →</a></p>
@@ -6649,7 +7113,8 @@ for t in reversed(range(T)):
       </div>
 
       <div class="lang-pane" data-lang="en">
-      <h2 id="en-transformer-overview" style="margin-top:0.4rem;">Transformer Training Log</h2>
+      <h2 id="en-transformer-overview" style="margin-top:0.4rem;">A–F4 Training Log · Terminal Reward</h2>
+      <p>This log starts with the original single-head baseline. See <a href="#en-f5-loop">F5</a> for the current five-head policy.</p>
       <p>The <strong>Terminal Reward</strong> track gives 1 for three-act Victory and 0 for every other step in Ironclad A0 runs. Combat, card picks, pathing and campfires share one eight-layer Transformer with 10,350,914 parameters. It tokenizes visible game state and candidate actions. The shared policy head selects legal actions, and the value head estimates the chance of winning the run.</p>
 
       <p><a href="#en-transformer-advantage-gae">Study Note · Advantage &amp; GAE →</a> · <a href="#en-transformer-branches">Jump to the D training loop and a replayed example →</a> · <a href="#en-transformer-curriculum">F · Random initialization and adaptive floor goals →</a></p>
@@ -7652,9 +8117,9 @@ for t in reversed(range(T)):
     // ==================== 0. I18N STRINGS & STATE ====================
     const UI_STR = {
       zh: {
-        docTitle: "手把手用《杀戮尖塔 2》从零写一个强化学习战斗 AI",
+        docTitle: "杀戮尖塔 2 · 端到端与分模块训练",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "Wiki · 基础 Stage 1–6 · 迭代 1–11 已完成 · Stage 3 实机暂缓",
+        topStatus: "端到端主线 · F5 R800",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -7663,16 +8128,18 @@ for t in reversed(range(T)):
         prevDir: "← 上一篇",
         nextDir: "下一篇 →",
         views: [
-          { id: "overview", label: "总览 · 路线图" },
-          { id: "stage1", group: "build", label: "Stage 1 · 最小闭环" },
-          { id: "stage2", group: "build", label: "Stage 2 · 复杂战斗" },
-          { id: "stage4", group: "build", label: "Stage 4 · 第一幕整局" },
-          { id: "stage5", group: "build", label: "Stage 5 · 宏观 RL" },
-          { id: "stage6", group: "build", label: "Stage 6 · 三幕打通" },
-          { id: "stage3", group: "build", label: "Stage 3 · 实机助手（暂缓）" },
+          { id: "overview", group: "home", label: "第一部分 · 端到端训练" },
+          { id: "transformer", group: "build", label: "训练日志 · A–F4" },
+          { id: "comparison", group: "compare", label: "训练局数与能力对照" },
+          { id: "history", group: "results", label: "第二部分 · 分模块训练" },
+          { id: "stage1", group: "results", label: "Stage 1 · 最小闭环" },
+          { id: "stage2", group: "results", label: "Stage 2 · 复杂战斗" },
+          { id: "stage4", group: "results", label: "Stage 4 · 第一幕整局" },
+          { id: "stage5", group: "results", label: "Stage 5 · 宏观 RL" },
+          { id: "stage6", group: "results", label: "Stage 6 · 三幕打通" },
+          { id: "stage3", group: "results", label: "Stage 3 · 实机助手（暂缓）" },
           { id: "stage7", group: "results", label: "持续优化 · 迭代" },
-          { id: "playerlog", group: "player", label: "玩家日志 · AI 学会了什么" },
-          { id: "transformer", group: "results", label: "大模型训练日志" },
+          { id: "playerlog", group: "results", label: "玩家日志 · AI 学会了什么" },
           { id: "playbook", group: "reference", label: "RL 工程实战手册" },
           { id: "glossary", group: "reference", label: "术语速查表" },
         ],
@@ -7727,9 +8194,9 @@ for t in reversed(range(T)):
         glossEmpty: "没有找到匹配的词条，试试换一个关键词。",
       },
       en: {
-        docTitle: "Building a Slay the Spire 2 Combat AI with RL from Scratch",
+        docTitle: "Slay the Spire 2 · End-to-End and Modular RL",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "Wiki · Foundation Stages 1–6 · Iterations 1–11 Done · Stage 3 Deferred",
+        topStatus: "End-to-end RL · F5 R800",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -7738,16 +8205,18 @@ for t in reversed(range(T)):
         prevDir: "← Previous",
         nextDir: "Next →",
         views: [
-          { id: "overview", label: "Overview" },
-          { id: "stage1", group: "build", label: "Stage 1 · Minimal Loop" },
-          { id: "stage2", group: "build", label: "Stage 2 · Complex Combat" },
-          { id: "stage4", group: "build", label: "Stage 4 · Act 1 Full-Run" },
-          { id: "stage5", group: "build", label: "Stage 5 · Macro RL" },
-          { id: "stage6", group: "build", label: "Stage 6 · 3-Act E2E" },
-          { id: "stage3", group: "build", label: "Stage 3 · Live Overlay (Deferred)" },
+          { id: "overview", group: "home", label: "I · End-to-end RL" },
+          { id: "transformer", group: "build", label: "Training log · A–F4" },
+          { id: "comparison", group: "compare", label: "Training runs and performance" },
+          { id: "history", group: "results", label: "II · Modular RL" },
+          { id: "stage1", group: "results", label: "Stage 1 · Minimal Loop" },
+          { id: "stage2", group: "results", label: "Stage 2 · Complex Combat" },
+          { id: "stage4", group: "results", label: "Stage 4 · Act 1 Full-Run" },
+          { id: "stage5", group: "results", label: "Stage 5 · Macro RL" },
+          { id: "stage6", group: "results", label: "Stage 6 · 3-Act E2E" },
+          { id: "stage3", group: "results", label: "Stage 3 · Live Overlay (Deferred)" },
           { id: "stage7", group: "results", label: "Optimization · Iterations" },
-          { id: "playerlog", group: "player", label: "Player Log · What the AI Learned" },
-          { id: "transformer", group: "results", label: "Transformer Training Log" },
+          { id: "playerlog", group: "results", label: "Player Log · What the AI Learned" },
           { id: "playbook", group: "reference", label: "RL Playbook" },
           { id: "glossary", group: "reference", label: "Glossary" },
         ],
@@ -7816,6 +8285,15 @@ for t in reversed(range(T)):
 
     // ==================== 1. MULTI-VIEW NAVIGATION & DYNAMIC TOC ====================
     const progressBar = document.getElementById("progress-bar");
+    document.querySelectorAll(".runplot").forEach(plot => {
+      const buttons = plot.querySelectorAll("button");
+      buttons.forEach((button, index) => button.addEventListener("click", () => {
+        buttons.forEach((item, i) => {
+          item.setAttribute("aria-pressed", String(i === index));
+          plot.children[i + 1].hidden = i !== index;
+        });
+      }));
+    });
     const heroWrap = document.getElementById("hero-wrap");
     const tocList = document.getElementById("toc-list");
     const tocTitle = document.getElementById("toc-title");
@@ -7826,7 +8304,7 @@ for t in reversed(range(T)):
       const en = currentLang === "en";
       navigation.parentElement.setAttribute("aria-label", en ? "Wiki navigation" : "Wiki 导航");
       navigation.querySelector(".nav-home").textContent = en ? "Home" : "总览";
-      navigation.querySelector(".nav-player").textContent = en ? "Player Log" : "玩家日志";
+      navigation.querySelector(".nav-compare").textContent = en ? "Compare" : "对照";
       chapters.querySelector("summary").textContent = en ? "Page" : "目录";
 
       function group(id, title, items) {
@@ -7850,8 +8328,13 @@ for t in reversed(range(T)):
       const entries = groupId => viewOrder()
         .filter(v => v.group === groupId)
         .map(v => ["view-" + v.id, v.label]);
-      group("build-menu", en ? "Build" : "能力建设", entries("build"));
-      group("results-menu", en ? "Optimization" : "持续优化", [
+      group("build-menu", en ? "End-to-end" : "端到端", [
+        [en ? "en-f5-loop" : "f5-loop", en ? "F5 · Learning from milestones" : "F5 · 里程碑学习"],
+        [en ? "en-f5-trend" : "f5-trend", en ? "F5 · Training curve" : "F5 · 训练曲线"],
+        ...entries("build"),
+        [en ? "en-transformer-curriculum" : "transformer-curriculum", en ? "F · Curriculum" : "F · 课程学习"],
+      ]);
+      group("results-menu", en ? "Modular" : "分模块", [
         ...entries("results"),
         [en ? "en-s7-trends" : "s7-trends", en ? "Key metrics across iterations" : "关键指标走势"],
         [en ? "en-s7a-intro" : "s7a-intro", en ? "It-01 · Multi-act combat" : "迭代 1 · 多幕战斗"],
