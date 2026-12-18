@@ -1797,13 +1797,15 @@
 <h2 id="matched">F5 追得有多快？</h2>
 <p>截至 R880，F5 最近 10,240 局训练通关率为 22.35%，比 80 轮前高 3.35 个百分点。同图复测只到 R800。当时在相同的 600 张地图上，F5 通关率为 19.00%，It-11 无搜索版为 23.17%，默认搜索版为 29.17%。</p>
 <div class="course">
-<div class="controls"><select aria-label="指标"><option>整局通关</option><option>第一幕</option><option>第二幕</option><option>第三幕</option><option>结束楼层</option><option>进入第三幕</option></select><select aria-label="横轴"><option>轮次 · 固定基线</option><option selected>双曲线 · 训练局数</option><option>局数 · 前 5 万局</option></select><select aria-label="It-11"><option>无搜索</option><option>默认搜索</option><option>搜索 H8</option></select></div>
+<div class="controls"><select aria-label="指标"><option>整局通关</option><option>第一幕</option><option>第二幕</option><option>第三幕</option><option>结束楼层</option><option>进入第三幕</option></select><select aria-label="横轴"><option>轮次 · 固定基线</option><option>双曲线 · 训练局数</option><option>局数 · 前 5 万局</option><option selected>自然经过时间 · 小时</option></select><select aria-label="It-11"><option>无搜索</option><option>默认搜索</option><option>搜索 H8</option></select></div>
 <div class="series"><b>━ F · 近 20 轮</b> <b>┅ It-11 · 分模块</b></div>
 <svg role="img" aria-label="F 系列什么时候领先？"></svg>
 <input type="range" min="0" aria-label="训练轮次">
 <output></output>
 <div class="crossing"></div>
-</div><p>拖动读数。各幕通过率按进入该幕的局数计算，整局通关率和进入第三幕的比例按全部开局计算。曲线汇总最近 20 轮，不足时用已有轮次。满 20 轮才标记首次超过。双曲线图放大了 3 万到 4.5 万局这段。绿色实线连接 It-11 蒸馏前和五轮蒸馏后的评估，每次 3,000 局。虚线延续第五轮成绩。手调版从已训练的 It-10 开始计数，前期投入未知，不能据此比较从零训练效率。切换到「轮次 · 固定基线」可查看独立的 600 局对照。<a href="#s7-trends">查看前 11 次迭代的成绩</a></p>
+</div><p><strong>两条路线都在训练。</strong>从 2026 年 12 月 16 日 21:00（太平洋时间）起，按报告的 Git 作者时间标点，记录可能晚于训练。拖动查看各次报告。连线只标示趋势，点间空档不代表停训。</p>
+<p>F4 / F5 显示近 20 轮训练表现，绿色显示分模块版独立评测。It-11 第 5 至 7 轮通关率在 23.40%–23.67% 之间，第 7 轮调整了楼层权重，It-12 又加入药水替换。It-12 仅展示整局通关率。双方起点和地图不同，判断强弱请看同图复测。</p>
+<p>各幕通过率按进入该幕的局数计算，整局通关率和进入第三幕的比例按全部开局计算。曲线汇总最近 20 轮，不足时用已有轮次。满 20 轮才标记首次超过。双曲线图放大了 3 万到 4.5 万局这段。绿色实线连接 It-11 蒸馏前和五轮蒸馏后的评估，每次 3,000 局。虚线延续第五轮成绩。手调版从已训练的 It-10 开始计数，前期投入未知，不能据此比较从零训练效率。切换到「轮次 · 固定基线」可查看独立的 600 局对照。<a href="#s7-trends">查看前 11 次迭代的成绩</a></p>
 <h3 id="pace">这 80 轮，进步出在哪里？</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>F5 训练轮次</th><th>进入第三幕</th><th>进入后通关</th><th>整局通关</th></tr></thead>
@@ -1989,13 +1991,15 @@
 <h2 id="en-matched">How fast is F5 closing the gap?</h2>
 <p>F5 won 22.35% of its last 10,240 training games through R880, up 3.35 percentage points in 80 rounds. The latest shared test is still R800. On the same 600 maps, F5 won 19.00%, pure It-11 won 23.17% and It-11 with default search won 29.17%.</p>
 <div class="course">
-<div class="controls"><select aria-label="Metric"><option>Run wins</option><option>Act 1</option><option>Act 2</option><option>Act 3</option><option>End floor</option><option>Reach Act 3</option></select><select aria-label="Axis"><option>Rounds · Fixed baseline</option><option selected>Training games · Both curves</option><option>Games · first 50k</option></select><select aria-label="It-11"><option>It-11 pure</option><option>Search</option><option>Horizon 8</option></select></div>
+<div class="controls"><select aria-label="Metric"><option>Run wins</option><option>Act 1</option><option>Act 2</option><option>Act 3</option><option>End floor</option><option>Reach Act 3</option></select><select aria-label="Axis"><option>Rounds · Fixed baseline</option><option>Training games · Both curves</option><option>Games · first 50k</option><option selected>Wall clock · hours</option></select><select aria-label="It-11"><option>It-11 pure</option><option>Search</option><option>Horizon 8</option></select></div>
 <div class="series"><b>━ F · 20-round mean</b> <b>┅ It-11 · Modular</b></div>
 <svg role="img" aria-label="When does F pull ahead?"></svg>
 <input type="range" min="0" aria-label="Training round">
 <output></output>
 <div class="crossing"></div>
-</div><p>Drag to inspect a round. Act rates divide clears by entries into that act. Run wins and reaching Act 3 divide by all starts. The line pools up to 20 rounds and counts crossings only with a full window. The games axis magnifies 30k–45k. Green connects six 3,000-game evaluations before and after five It-11 distillation rounds. Dashes extend the frozen r5 score. It-11 starts with trained It-10 weights and excludes earlier costs, so sample efficiency from scratch is unknown. The rounds view uses a separate 600-game baseline. <a href="#en-s7-trends">Earlier iterations</a></p>
+</div><p><strong>Both policies keep training.</strong> Hours since 21:00 PST on Dec 16, 2026 use each report’s Git author timestamp. Reports can lag training. Drag to inspect reports. Lines guide the eye and gaps do not imply downtime.</p>
+<p>F4 / F5 shows the trailing 20 training rounds. Green shows separate modular evaluations. It-11 stayed between 23.40% and 23.67% wins over r5–r7. The team changed the floor weight in r7 and added potion swaps in It-12. Only overall wins are shown for It-12. Starting policies and maps differ. Use the paired test to compare strength.</p>
+<p>Act rates divide clears by entries into that act. Run wins and reaching Act 3 divide by all starts. The line pools up to 20 rounds and counts crossings only with a full window. The games axis magnifies 30k–45k. Green connects six 3,000-game evaluations before and after five It-11 distillation rounds. Dashes extend the frozen r5 score. It-11 starts with trained It-10 weights and excludes earlier costs, so sample efficiency from scratch is unknown. The rounds view uses a separate 600-game baseline. <a href="#en-s7-trends">Earlier iterations</a></p>
 <h3 id="en-pace">What changed in 80 rounds?</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>F5 training</th><th>Reach Act 3</th><th>Win given Act 3</th><th>Win overall</th></tr></thead>
@@ -8185,7 +8189,11 @@ for t in reversed(range(T)):
   <script src="refs/local.js"></script>
   <script src="refs/refs.js"></script>
   <script id="course-data" type="application/json">
-{"baselines": [[600, 515, 350, 139, 37.855], [600, 531, 380, 175, 39.27], [600, 543, 406, 176, 40.36333333333334]], "distill": [[3000, 2767, 1663, 169, 38.627], [3000, 2777, 1798, 293, 39.537333333333336], [3000, 2757, 1899, 390, 39.92366666666667], [3000, 2707, 1892, 514, 39.39533333333333], [3000, 2668, 1813, 613, 38.693333333333335], [3000, 2591, 1788, 705, 38.154]],
+{"reportClock": {
+  "shared": [[456, "F4", 40, "d6d7083"], [40645, "F5", 381, "e7afe43"], [44543, "F5", 433, "f8b7115"], [49934, "F5", 515, "d9cb416"], [51450, "F5", 541, "0fb435b"], [52740, "F5", 561, "bd1cfa5"], [53420, "F5", 571, "895d3ae"], [55899, "F5", 600, "5fd92e1"], [63581, "F5", 700, "9476394"], [67465, "F5", 750, "20ebcb8"], [71878, "F5", 800, "9a958fc"], [76329, "F5", 880, "df8a0f4"]],
+  "modular": [[2287, "49164ce"], [11759, "a7d9614"], [13880, "f7e6ae3"], [18608, "1ac9da4"], [21061, "4735379"], [23355, "7a0fabc"], [44613, "36dace4"], [70974, "fe6172f"]]
+},
+"baselines": [[600, 515, 350, 139, 37.855], [600, 531, 380, 175, 39.27], [600, 543, 406, 176, 40.36333333333334]], "distill": [[3000, 2767, 1663, 169, 38.627], [3000, 2777, 1798, 293, 39.537333333333336], [3000, 2757, 1899, 390, 39.92366666666667], [3000, 2707, 1892, 514, 39.39533333333333], [3000, 2668, 1813, 613, 38.693333333333335], [3000, 2591, 1788, 705, 38.154]],
 "series": {
 "F":[
 [256, 0, 0, 0, 5.004],
@@ -9697,20 +9705,36 @@ for t in reversed(range(T)):
           rows.push({arm, step:i+1, round:rows.length+1, sum:totals.slice(), window:pooled});
         });
       }
+      // Seconds from 2026-12-16 21:00 PST, using Git author times (hashes in course-data).
+      const clock = courseData.reportClock;
+      const shared = clock.shared.map(([seconds,arm,step]) => ({
+        hours:seconds/3600, name:arm+" R"+step, values:rows.find(r=>r.arm===arm && r.step===step).window
+      }));
+      const evaluations = [...courseData.distill.slice(1),
+        [3000,2572,1746,702,37.75833333333333], [3000,2593,1792,710,38.138666666666666]];
+      const modular = clock.modular.map(([seconds],i) => ({
+        hours:seconds/3600, name:i===7 ? "It-12 r1" : "It-11 r"+(i+1),
+        values:evaluations[i], wins:i===7 ? 1355 : undefined
+      }));
       let cursor = rows.length-1, pick;
       function render() {
         const m = metric.selectedIndex, history = mode.selectedIndex > 0;
+        const timed = mode.selectedIndex === 3;
+        slider.removeAttribute("aria-valuetext");
+        slider.onkeydown=null;
         opponent.hidden = history;
-        root.querySelector(".series b+b").textContent = history
+        slider.setAttribute("aria-label",timed ? tr("报告时间","Report time") : tr("训练轮次","Training round"));
+        root.querySelector(".series b+b").textContent = timed ? tr("━ 分模块 · 评测","━ Modular · evaluation") : history
           ? tr("━ It-11 · 蒸馏", "━ It-11 · Distillation")
           : "┅ It-11 · " + opponent.selectedOptions[0].textContent;
         const score = ([n,a,b,w,f]) => [100*w/n,100*a/n,a ? 100*b/a : null,b ? 100*w/b : null,f,100*b/n][m];
         const fmt = n => n == null ? "—" : n.toFixed(2) + (m===4 ? "" : "%");
         const target = score(history ? courseData.distill.at(-1) : courseData.baselines[opponent.selectedIndex]);
         const end = mode.selectedIndex === 2 ? rows.findLastIndex(r => r.sum[0]<=50000) : rows.length-1;
-        const extent = history ? rows[end].sum[0] : end+1;
-        const seq = rows.slice(0,end+1).map(r => [history ? r.sum[0] : r.round,score(r.window)]);
-        const old = courseData.distill.map((d,i) => [30000+3000*i,score(d)]);
+        const reports = modular.filter(r=>r.values || m===0);
+        const extent = timed ? 24 : history ? rows[end].sum[0] : end+1;
+        const seq = timed ? shared.map(r=>[r.hours,score(r.values)]) : rows.slice(0,end+1).map(r => [history ? r.sum[0] : r.round,score(r.window)]);
+        const old = timed ? reports.map(r=>[r.hours,r.values ? score(r.values) : 100*r.wins/6000]) : courseData.distill.map((d,i) => [30000+3000*i,score(d)]);
         const W = Math.max(285, Math.round(root.clientWidth || 600)-24), H = W<450 ? 245 : 300;
         const l=36, right=W-13, bottom=H-34;
         const ymax = Math.max([40,100,100,100,48,100][m], ...seq.map(point => point[1] || 0));
@@ -9729,10 +9753,10 @@ for t in reversed(range(T)):
           line(l,Y(val),right,Y(val),'class="gridline"');
           label(l-5,Y(val)+4,Math.round(val)+(m===4?"":"%"),"end");
           const tick = overview ? [0,30000,45000,300000,extent][i] : Math.round(extent*i/4);
-          const tickLabel = history && tick ? Math.round(tick/1000)+"k" : tick.toLocaleString("en-US");
+          const tickLabel = timed ? tick+"h" : history && tick ? Math.round(tick/1000)+"k" : tick.toLocaleString("en-US");
           label(X(tick),bottom+20,tickLabel,i===4?"end":i===0?"start":"middle");
         }
-        if (history) {
+        if (history && !timed) {
           const a=X(30000), b=X(45000);
           parts.push(`<rect x="${a}" y="18" width="${b-a}" height="${bottom-18}" fill="var(--accent-2)" opacity=".09"/>`);
           for (const x of [a,b]) line(x,18,x,bottom,'class="gridline" stroke-dasharray="3 3"');
@@ -9759,6 +9783,40 @@ for t in reversed(range(T)):
         if (history) {
           path(old,"var(--accent-2)");
           old.forEach(([x,y]) => parts.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="var(--accent-2)"/>`));
+        }
+        if (timed) {
+          seq.forEach(([x,y]) => parts.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="3" fill="var(--accent)"/>`));
+          const events = [shared,reports].flatMap((group,k)=>group.map((r,i)=>({
+            ...r, value:(k ? old : seq)[i][1], color:k ? "var(--accent-2)" : "var(--accent)"
+          }))).sort((a,b)=>a.hours-b.hours);
+          plot.setAttribute("viewBox",`0 0 ${W} ${H}`);
+          plot.innerHTML=parts.join("")+'<g class="pointer"></g>';
+          note.textContent=tr("时间包含调试和试错。仅显示有记录的结果。","Elapsed time includes debugging and failed attempts. Only documented results are plotted.");
+          slider.max=86400;
+          pick = (hours, height) => {
+            const distance = r => Math.hypot(X(r.hours)-X(hours), height == null ? 0 : Y(r.value)-height);
+            const r=events.reduce((a,b)=>distance(b)<distance(a)?b:a);
+            cursor=r.hours;
+            slider.value=Math.round(r.hours*3600);
+            const x=X(r.hours);
+            plot.querySelector(".pointer").innerHTML=`<line x1="${x}" y1="18" x2="${x}" y2="${bottom}" stroke="currentColor" opacity=".5"/><circle cx="${x}" cy="${Y(r.value)}" r="5" fill="${r.color}" stroke="var(--surface)" stroke-width="2"/>`;
+            output.textContent=r.hours.toFixed(2)+" h · "+r.name+" · "+fmt(r.value)+" · "+(r.values?.[0] ?? 6000).toLocaleString("en-US")+tr(" 局"," runs");
+            slider.setAttribute("aria-valuetext",output.textContent);
+          };
+          plot.onpointermove=plot.onpointerdown=e=>{
+            const box=plot.getBoundingClientRect();
+            pick(extent*((e.clientX-box.left)*W/box.width-l)/(right-l), (e.clientY-box.top)*H/box.height);
+          };
+          slider.onkeydown=e=>{
+            const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];
+            if (!delta) return;
+            e.preventDefault();
+            const next=events[events.findIndex(r=>r.hours===cursor)+delta];
+            if (next) pick(next.hours);
+          };
+          slider.oninput=()=>pick(Number(slider.value)/3600);
+          pick(Math.min(cursor,extent));
+          return;
         }
         const start = history ? old.at(-1)[0] : 0;
         line(X(start),Y(target),right,Y(target),'stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="6 3"');
