@@ -9,7 +9,7 @@ use std::io::{self, BufRead};
 use std::sync::OnceLock;
 use sts2_core::{
     Action, Character, Combat, CombatConfig, Status,
-    combat::{BeltPotion, CardId, CombatState, CreatureId, DeckCard, Decision, DecisionRequest, PromptSource},
+    combat::{BeltPotion, CardId, CombatState, CreatureId, DeckCard, Decision, DecisionRequest, HistoryTag, PromptSource},
     content::{
         afflictions::AfflictionKind,
         ancients::AncientOption,
@@ -609,6 +609,10 @@ fn observe_combat(
         "room": room_str,
         "status": status,
         "round": s.round,
+        "lost_hp_this_turn": s.lost_hp_this_turn(p.creature),
+        "hp_loss_hits_this_combat": s.hp_loss_hits_this_combat(p.creature),
+        "cards_drawn_this_combat": s.history_count(HistoryTag::CardDrawn),
+        "plays_this_turn": s.history_this_turn(HistoryTag::CardPlayStarted).len(),
         "player": creature(p.creature),
         "energy": p.energy,
         "max_energy": s.max_energy(),
