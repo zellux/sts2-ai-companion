@@ -79,6 +79,19 @@ def save_ui(ui, path=LANGUAGE_FILE):
     path.write_text("zh" if ui is ZH else "en")
 
 
+def live_candidates(state):
+    """Conservatively exclude explicit lethal costs without changing game indices."""
+    for index, action in enumerate(state["actions"]):
+        if action["type"] == "play" and state.get("session"):
+            card = state["hand"][action["slot"]]
+            preview = action.get("preview") or card.get("preview", {})
+            # Legacy snapshots may not include HpLoss. Hemokinesis always pays 2 before damage.
+            cost = preview.get("hp_loss", 2 if card["kind"] == "Hemokinesis" else 0)
+            if cost > 0 and cost >= state["player"]["hp"]:
+                continue
+        yield index
+
+
 class Policy:
     def __init__(self):
         self.encoder = Stage2Encoder()
@@ -92,9 +105,12 @@ class Policy:
     def rank(self, state):
         # The live envelope has its own version gate. Encode against the frozen training schema.
         p = self.encoder.protocol
-        obs = self.encoder.encode(dict(state, game_version=p.game_version, protocol_version=p.protocol_version))
+        indices = list(live_candidates(state))
+        actions = [state["actions"][i] for i in indices]
+        obs = self.encoder.encode(dict(state, actions=actions, game_version=p.game_version,
+                                       protocol_version=p.protocol_version))
         probs = self.model.run(None, {k: obs[k][None, :] for k in self.keys})[1][0]
-        return sorted(enumerate(probs[:len(state["actions"])]), key=lambda item: -item[1])[:3]
+        return sorted(zip(indices, probs), key=lambda item: -item[1])[:3]
 
 
 def describe(state, ranking, ui=EN):

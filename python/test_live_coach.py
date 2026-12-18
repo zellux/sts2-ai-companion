@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock
 
 from live_coach import (
-    EN, ZH, ROOT, AutoCombat, Policy, StableDecision, describe, load_ui, receive, save_ui, stale_state,
+    EN, ZH, ROOT, AutoCombat, Policy, StableDecision, describe, live_candidates, load_ui, receive, save_ui, stale_state,
 )
 
 
@@ -71,6 +71,21 @@ class LiveCoachTest(unittest.TestCase):
         gold = dict(rewards, token="4", actions=[{"type": "reward"}])
         self.assertNotIn("actions", gate.update(gold, 1140))
         self.assertEqual(gate.update(gold, 1220), gold)
+
+    def test_lethal_hp_cost_preserves_action_indices(self):
+        state = dict(session="live", player={"hp": 2},
+                     hand=[dict(kind="Hemokinesis"), dict(kind="StrikeIronclad"),
+                           dict(kind="Offering", preview={"hp_loss": 6})],
+                     actions=[dict(type="play", slot=i) for i in (0, 0, 1, 2)] + [dict(type="end")])
+        self.assertEqual(list(live_candidates(state)), [2, 4])
+        policy = Policy.__new__(Policy)
+        policy.encoder = Mock()
+        policy.keys = []
+        policy.model = Mock()
+        policy.model.run.return_value = (None, [[.7, .3, 0, 0, 0]])
+        self.assertEqual(policy.rank(state), [(2, .7), (4, .3)])
+        state["player"]["hp"] = 3
+        self.assertEqual(list(live_candidates(state)), [0, 1, 2, 4])
 
     def test_full_run(self):
         s = dict(status="run", token="a", session="one", battle=None, peer=("127.0.0.1", 41000),
