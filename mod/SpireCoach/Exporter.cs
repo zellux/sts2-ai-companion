@@ -87,8 +87,11 @@ public static class Exporter
         }
     }
 
+    private static string PowerKind(string name) =>
+        name.EndsWith("Power", StringComparison.Ordinal) ? name[..^5] : name;
+
     private static object[] Powers(Creature c) => c.Powers.Where(p => p.IsVisible)
-        .Select(p => new object[]{p.GetType().Name.Replace("Power", ""), p.Amount}).ToArray();
+        .Select(p => new object[]{PowerKind(p.GetType().Name), p.Amount}).ToArray();
 
     internal static object Card(CardModel c, int id)
     {
@@ -234,7 +237,7 @@ public static class Exporter
             exhaust_count = pc.ExhaustPile.Cards.Count,
             draw_pile = Pile(pc.DrawPile), discard_pile = Pile(pc.DiscardPile), exhaust_pile = Pile(pc.ExhaustPile),
             enemies = targets.Select((e, i) => new {
-                id = i + 1, kind = e.Name, hp = e.CurrentHp, max_hp = e.MaxHp, block = e.Block,
+                id = i + 1, kind = e.Name, monster_id = e.Monster!.Id.Entry, hp = e.CurrentHp, max_hp = e.MaxHp, block = e.Block,
                 powers = Powers(e), intents = e.Monster!.NextMove.Intents.Select(intent => new {
                     kind = intent.IntentType.ToString(),
                     attack = intent is AttackIntent a ? new[]{a.GetSingleDamage(new[]{me}, e), a.Repeats} : null

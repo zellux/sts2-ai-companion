@@ -5,7 +5,6 @@ import zlib
 from pathlib import Path
 import socket
 import time
-import tkinter as tk
 
 from coach_decision import DecisionLayer
 from coach_run import describe_run
@@ -260,6 +259,8 @@ class AutoCombat:
 
 
 def main():
+    import tkinter as tk
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--auto-current", action="store_true", help="Arm only the first live frame if playable")
     parser.add_argument("--auto-run", action="store_true", help="Arm the currently observed run only")

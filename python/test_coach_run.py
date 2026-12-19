@@ -12,6 +12,18 @@ def screen(*items, name="NRewardsScreen", hp=70):
 
 
 class RunChoices(unittest.TestCase):
+    def test_shop_card_identity(self):
+        from sts2_rl.terminal_10m.observation import RunEncoder
+        from sts2_rl.terminal_10m.test_env import run_state
+
+        state = screen(("buy", "NMerchantCard"), ("leave_shop", "exit"), name="NMerchantInventory")
+        state["run"] = run_state("shop")
+        state["actions"][0]["features"] = dict(card=dict(kind="TheBomb", card_type="Skill"))
+        adapted, _ = LiveAdapter().prepare(state)
+        for f6 in (False, True):
+            obs = RunEncoder(f6=f6, inputs_v2=True).encode(adapted)
+            self.assertEqual(obs["action"].ids[0][0], 544)
+
     def test_collect_gold_then_cards_then_continue(self):
         policy = LiveAdapter()
         state = screen(("skip", "skip"), ("reward", "CardReward"), ("reward", "GoldReward"))
