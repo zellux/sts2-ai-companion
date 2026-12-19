@@ -1,0 +1,287 @@
+{
+  "round": 110,
+  "bank": {
+    "all": {
+      "count": 10000,
+      "acts": [
+        3634,
+        3387,
+        2979
+      ],
+      "changed": 479
+    },
+    "combat": {
+      "count": 3109,
+      "acts": [
+        1036,
+        1037,
+        1036
+      ],
+      "changed": 182
+    },
+    "card_reward": {
+      "count": 2349,
+      "acts": [
+        976,
+        839,
+        534
+      ],
+      "changed": 177
+    },
+    "shop": {
+      "count": 845,
+      "acts": [
+        329,
+        285,
+        231
+      ],
+      "changed": 64
+    },
+    "map": {
+      "count": 1990,
+      "acts": [
+        718,
+        654,
+        618
+      ],
+      "changed": 17
+    },
+    "rest_site": {
+      "count": 782,
+      "acts": [
+        295,
+        275,
+        212
+      ],
+      "changed": 23
+    },
+    "event": {
+      "count": 925,
+      "acts": [
+        280,
+        297,
+        348
+      ],
+      "changed": 16
+    }
+  },
+  "probe": {
+    "all": {
+      "count": 19144,
+      "approx_kl": 0.005292657643031166,
+      "clip_fraction": 0.03316966151274551,
+      "entropy": 0.16503816843032837,
+      "explained_variance": 0.38622015714645386,
+      "advantage_std": 0.07799451798200607
+    },
+    "combat": {
+      "count": 12441,
+      "approx_kl": 0.006388992779104141,
+      "clip_fraction": 0.037296037296037296,
+      "entropy": 0.20540419220924377,
+      "explained_variance": 0.3842233419418335,
+      "advantage_std": 0.08529504388570786
+    },
+    "card_reward": {
+      "count": 1236,
+      "approx_kl": 0.0051084890203301645,
+      "clip_fraction": 0.05339805825242718,
+      "entropy": 0.19613169133663177,
+      "explained_variance": 0.3499482274055481,
+      "advantage_std": 0.05996201932430267
+    },
+    "shop": {
+      "count": 500,
+      "approx_kl": 0.009834882427986266,
+      "clip_fraction": 0.066,
+      "entropy": 0.13086557388305664,
+      "explained_variance": 0.38484615087509155,
+      "advantage_std": 0.053416330367326736
+    },
+    "map": {
+      "count": 2088,
+      "approx_kl": 0.0005910785936045687,
+      "clip_fraction": 0.004310344827586207,
+      "entropy": 0.018432488664984703,
+      "explained_variance": 0.3537778854370117,
+      "advantage_std": 0.0635516569018364
+    },
+    "rest_site": {
+      "count": 379,
+      "approx_kl": 0.000650237108228451,
+      "clip_fraction": 0.010554089709762533,
+      "entropy": 0.05797876790165901,
+      "explained_variance": 0.35176682472229004,
+      "advantage_std": 0.07787914574146271
+    },
+    "event": {
+      "count": 487,
+      "approx_kl": 0.0007997371314991917,
+      "clip_fraction": 0.006160164271047228,
+      "entropy": 0.07345697283744812,
+      "explained_variance": 0.4291163682937622,
+      "advantage_std": 0.062191545963287354
+    },
+    "other": {
+      "count": 2013,
+      "approx_kl": 0.004339573353068934,
+      "clip_fraction": 0.027819175360158967,
+      "entropy": 0.09933987259864807,
+      "explained_variance": 0.45022642612457275,
+      "advantage_std": 0.06021539494395256
+    }
+  },
+  "dev": {
+    "runs": 60,
+    "raw": 30,
+    "ema": 36,
+    "both": 25
+  },
+  "arm": "F8 C",
+  "parent": "F7 v3 R363",
+  "bank_checkpoint": 100,
+  "probe_checkpoint": 109,
+  "ema_old_weight": 0.8,
+  "train": [
+    {
+      "round": 103,
+      "wins": 260,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 201553,
+      "approx_kl": 0.0058999378234148026,
+      "clip_fraction": 0.02935704216361046,
+      "grad_norm": 3.1903157234191895,
+      "grad_clip_rate": 0.992385745048523,
+      "entropy": 0.13239683210849762,
+      "explained_variance": 0.573267138004303,
+      "advantage_std": 1.0202500820159912
+    },
+    {
+      "round": 104,
+      "wins": 261,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 202809,
+      "approx_kl": 0.005611608736217022,
+      "clip_fraction": 0.028006646782159805,
+      "grad_norm": 2.992471933364868,
+      "grad_clip_rate": 0.996216893196106,
+      "entropy": 0.1295139640569687,
+      "explained_variance": 0.5763806223869323,
+      "advantage_std": 1.0179229974746704
+    },
+    {
+      "round": 105,
+      "wins": 263,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 200947,
+      "approx_kl": 0.005795409437268972,
+      "clip_fraction": 0.030037771910429,
+      "grad_norm": 2.8866586685180664,
+      "grad_clip_rate": 0.987261176109314,
+      "entropy": 0.13330794870853424,
+      "explained_variance": 0.5658471584320068,
+      "advantage_std": 1.026444911956787
+    },
+    {
+      "round": 106,
+      "wins": 286,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 201366,
+      "approx_kl": 0.004547274671494961,
+      "clip_fraction": 0.02297363243997097,
+      "grad_norm": 2.7125911712646484,
+      "grad_clip_rate": 0.987500011920929,
+      "entropy": 0.13769467175006866,
+      "explained_variance": 0.5768459796905517,
+      "advantage_std": 1.0162370204925537
+    },
+    {
+      "round": 107,
+      "wins": 266,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 205082,
+      "approx_kl": 0.0036552895326167345,
+      "clip_fraction": 0.0216200090944767,
+      "grad_norm": 2.6456525325775146,
+      "grad_clip_rate": 0.9791666865348816,
+      "entropy": 0.14055795967578888,
+      "explained_variance": 0.6059098243713379,
+      "advantage_std": 1.050636649131775
+    },
+    {
+      "round": 108,
+      "wins": 272,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 203360,
+      "approx_kl": 0.00633457163348794,
+      "clip_fraction": 0.03145653009414673,
+      "grad_norm": 2.9924094676971436,
+      "grad_clip_rate": 0.9924528002738953,
+      "entropy": 0.14170072972774506,
+      "explained_variance": 0.610813581943512,
+      "advantage_std": 1.0220133066177368
+    },
+    {
+      "round": 109,
+      "wins": 265,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 201734,
+      "approx_kl": 0.005333200562745333,
+      "clip_fraction": 0.03026181273162365,
+      "grad_norm": 3.1358389854431152,
+      "grad_clip_rate": 0.9910714626312256,
+      "entropy": 0.14138709008693695,
+      "explained_variance": 0.5889497876167298,
+      "advantage_std": 1.0242890119552612
+    },
+    {
+      "round": 110,
+      "wins": 274,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 203158,
+      "approx_kl": 0.004518774803727865,
+      "clip_fraction": 0.025429174304008484,
+      "grad_norm": 2.716118097305298,
+      "grad_clip_rate": 1.0,
+      "entropy": 0.14291168749332428,
+      "explained_variance": 0.5686403155326843,
+      "advantage_std": 1.035173773765564
+    },
+    {
+      "round": 111,
+      "wins": 264,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 204314,
+      "approx_kl": 0.004815497435629368,
+      "clip_fraction": 0.027888445183634758,
+      "grad_norm": 2.989318370819092,
+      "grad_clip_rate": 0.9899874925613403,
+      "entropy": 0.14325781166553497,
+      "explained_variance": 0.5888996124267578,
+      "advantage_std": 1.0140067338943481
+    },
+    {
+      "round": 112,
+      "wins": 271,
+      "size": 512,
+      "input_errors": 0,
+      "inputs_checked": 207440,
+      "approx_kl": 0.005144048482179642,
+      "clip_fraction": 0.027699576690793037,
+      "grad_norm": 3.1387112140655518,
+      "grad_clip_rate": 0.9938347339630127,
+      "entropy": 0.14509810507297516,
+      "explained_variance": 0.6150275826454162,
+      "advantage_std": 1.0259677171707153
+    }
+  ]
+}
