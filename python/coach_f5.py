@@ -50,8 +50,15 @@ def macro_action(a, index, screen, phase):
         return {"type": "choose_node", "point_type": k, **f}
     if t == "event":
         if phase == "ancient":
-            return dict(type="ancient_option", index=index, **f)
-        return dict(type="event_option", index=index, text_key=k,
+            return dict(type="ancient_option", index=index, relic_kind=f.get("relic_kind"))
+        # Verified against spireborn event actions. Tags need not equal the option key.
+        event, option = k.split(".")[0], k.split(".")[-1]
+        tag = ""
+        if event in {"HUNGRY_FOR_MUSHROOMS", "AMALGAMATOR", "RANWID_THE_ELDER"}:
+            tag = option
+        elif event == "RELIC_TRADER" and option in {"TOP", "MIDDLE", "BOTTOM"}:
+            tag = "TRADE"
+        return dict(type="event_option", index=index, text_key=k, tag=tag,
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
         return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k, **f)
@@ -64,7 +71,8 @@ def macro_action(a, index, screen, phase):
                         if p in screen.lower()), "other")
         return dict(type="select_card", index=index, purpose=purpose, **f)
     if t == "reward":
-        kind = k.removesuffix("Reward").lower()
+        kind = {"SpecialCardReward": "special_card", "WaxRelicReward": "wax_relic"}.get(
+            k, k.removesuffix("Reward").lower())
         return dict(type="claim_reward", reward_kind=kind,
                     gold=int(a["label"]) if kind == "gold" else 0, **f)
     if t == "buy":
@@ -165,8 +173,13 @@ class LiveAdapter:
         elif "travel" in types:
             phase = "map"
         elif "event" in types:
-            phase = "ancient" if any((a.get("features") or {}).get("relic_kind")
-                                     for a in actions) else "event"
+            events = [a for a in actions if a["type"] == "event"]
+            def ancient(a):
+                f = a.get("features") or {}
+                # Legacy plugins exposed only the offered relic.
+                return f.get("ancient", bool(f.get("relic_kind")) and
+                             not a["kind"].startswith("HUNGRY_FOR_MUSHROOMS."))
+            phase = "ancient" if any(map(ancient, events)) else "event"
         elif "camp" in types:
             phase = "rest_site"
         elif "buy" in types or "leave_shop" in types:

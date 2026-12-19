@@ -1,4 +1,6 @@
 using Godot;
+using MegaCrit.Sts2.Core.Models;
+using System.Reflection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -28,6 +30,10 @@ namespace SpireCoach;
 // supply a node path or method name. All callbacks are rebuilt on every frame.
 internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
 {
+    // v0.111.1 exposes no public CardModel accessor for this reward.
+    private static readonly FieldInfo? SpecialCard = typeof(SpecialCardReward)
+        .GetField("_card", BindingFlags.NonPublic | BindingFlags.Instance);
+
     private readonly Player player = run.Players[0];
     private readonly List<object> choices = new();
     private static bool Visible(CanvasItem n) =>
@@ -128,6 +134,8 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                     Button(b, "reward", reward.GetType().Name,
                         reward is GoldReward gold ? gold.Amount.ToString() : reward.GetType().Name,
                         reward switch {
+                            SpecialCardReward special when SpecialCard?.GetValue(special) is CardModel returned =>
+                                new {card = RunFeatures.Card(returned)},
                             PotionReward p => new {kind = p.Potion?.GetType().Name},
                             RelicReward relic => new {kind = relic.Relic?.GetType().Name},
                             _ => null
@@ -139,7 +147,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 case NEventOptionButton e when e.Option is {IsLocked:false} opt:
                     if (opt.WillKillPlayer?.Invoke(player) != true)
                         Button(b, opt.IsProceed ? "proceed" : "event", opt.TextKey ?? "Event",
-                            opt.Title?.GetFormattedText(), new {relic_kind = opt.Relic?.GetType().Name});
+                            opt.Title?.GetFormattedText(), new {ancient = e.Event is AncientEventModel, relic_kind = opt.Relic?.GetType().Name});
                     break;
                 case NRestSiteButton rest when rest.Option is {IsEnabled:true} option:
                     Button(b, "camp", option.OptionId, features: new {

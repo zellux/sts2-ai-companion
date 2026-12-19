@@ -12,6 +12,28 @@ def screen(*items, name="NRewardsScreen", hp=70):
 
 
 class RunChoices(unittest.TestCase):
+    def test_returned_card_reward(self):
+        state = screen(("reward", "CardReward"), ("reward", "SpecialCardReward"))
+        card = dict(kind="Inflame", upgraded=1)
+        state["actions"][1]["features"] = {"card": card}
+        obs, indices = LiveAdapter().prepare(state)
+        self.assertEqual(indices, [0, 1])
+        self.assertEqual(obs["actions"][1], dict(type="claim_reward", reward_kind="special_card",
+                                                 card=card, gold=0))
+
+    def test_event_relic_does_not_imply_ancient(self):
+        for key, flag, phase, tag in [
+            ("HUNGRY_FOR_MUSHROOMS.pages.INITIAL.options.BIG_MUSHROOM", {}, "event", "BIG_MUSHROOM"),
+            ("RELIC_TRADER.pages.INITIAL.options.TOP", {"ancient": False}, "event", "TRADE"),
+            ("VAKUU.pages.INITIAL.options.WHISPERING_EARRING", {"ancient": True}, "ancient", None),
+        ]:
+            state = screen(("event", key), ("event", key), name="NEventRoom")
+            for a in state["actions"]:
+                a["features"] = dict(relic_kind="BigMushroom", **flag)
+            obs, _ = LiveAdapter().prepare(state)
+            self.assertEqual(obs["phase"], phase)
+            self.assertEqual(obs["actions"][0].get("tag"), tag)
+
     def test_collect_gold_then_cards_then_continue(self):
         policy = LiveAdapter()
         state = screen(("skip", "skip"), ("reward", "CardReward"), ("reward", "GoldReward"))
