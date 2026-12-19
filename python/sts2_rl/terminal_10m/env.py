@@ -18,6 +18,8 @@ class TrainingSeeds:
         self.prefix = split["train_prefix"] if prefix is None else prefix
         if not self.prefix:
             raise ValueError("training seed prefix must be non-empty")
+        if self.prefix.upper().startswith(("QB1FULL", "QB1POOL")):
+            raise ValueError("reserved Benchmark V1 seed prefix")
         self.count = split["train_seed_count"]
         self.unbounded = unbounded
         self.held_out = {seed.casefold() for seed in split["dev"] + split["test"]}
