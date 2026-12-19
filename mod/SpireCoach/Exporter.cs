@@ -11,6 +11,9 @@ using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
+using MegaCrit.Sts2.Core.Nodes.Screens.GameOverScreen;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -34,6 +37,7 @@ public static class Exporter
     private static StartRun? launch;
     private static string? session;
     private static ulong next;
+    private static bool returning;
     private static string? version;
     private static string? error;
 
@@ -120,6 +124,36 @@ public static class Exporter
         var cm = CombatManager.Instance;
         var rm = RunManager.Instance;
         var run = rm.DebugOnlyGetState();
+        // Ordinary clients disarm on finished. Only the explicit series client
+        // can request a return after the game has displayed its own result.
+        if (!rm.IsCleaningUp && run != null && run.GameMode == GameMode.Standard &&
+            rm.NetService?.Type == NetGameType.Singleplayer && run.Players.Count == 1 &&
+            run.AscensionLevel == 0 && run.Players[0].Character.GetType().Name == "Ironclad" &&
+            NOverlayStack.Instance?.Peek() is NGameOverScreen end && end.IsVisibleInTree() &&
+            NModalContainer.Instance?.OpenModal == null && NGame.Instance is {} game)
+        {
+            battle = null;
+            launch = null;
+            session ??= Guid.NewGuid().ToString("N");
+            if (returning) return new {status = "finished"};
+            var won = rm.History?.Win ?? run.CurrentRoom?.IsVictoryRoom ?? false;
+            var resultId = end.GetInstanceId().ToString();
+            var nextButton = end.GetNodeOrNull<NClickableControl>("%ContinueButton");
+            var menuButton = end.GetNodeOrNull<NClickableControl>("%MainMenuButton");
+            if (nextButton is {IsEnabled:true} || menuButton is {IsEnabled:true})
+            {
+                moves.Add(() => {
+                    returning = true;
+                    GD.Print($"[SpireCoach] series result={resultId} won={won}");
+                    _ = game.ReturnToMainMenuAfterRun();
+                    return true;
+                });
+            }
+            return new {status = "finished", screen = "GameOver", won, result_id = resultId,
+                floor = run.TotalFloor, act = run.CurrentActIndex + 1,
+                actions = new[] {new {type = "return_menu"}}};
+        }
+        returning = false;
         if (run == null || !rm.IsInProgress || rm.IsCleaningUp || run.IsGameOver)
         {
             combat = null;
@@ -127,7 +161,7 @@ public static class Exporter
             activeRun = null;
             if (run?.IsGameOver == true || rm.IsCleaningUp)
             {
-                session = null;
+                // Keep the run identity until the result screen finishes animating.
                 launch = null;
                 return new {status = "finished"};
             }
