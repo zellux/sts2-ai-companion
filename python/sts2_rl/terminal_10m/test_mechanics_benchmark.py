@@ -58,9 +58,9 @@ class BenchmarkTests(unittest.TestCase):
     def test_checkpoint_layouts(self):
         with tempfile.TemporaryDirectory() as root, torch.random.fork_rng():
             path = Path(root) / "test.pt"
-            for f6, heads in ((False, 1), (False, 5), (True, 5)):
-                model = RunTransformer(RunEncoder(f6=f6), num_value_heads=heads)
-                torch.save(dict(format_version=1, model=model.state_dict()), path)
+            for f6, heads, version in ((False, 1, 1), (False, 5, 1), (True, 5, 2), (True, 5, 3)):
+                model = RunTransformer(RunEncoder(f6=f6, event_offers=version == 3), num_value_heads=heads)
+                torch.save(dict(format_version=1, input_version=version, model=model.state_dict()), path)
                 stage = bench.snapshot(path, self.cases)
                 self.assertEqual(stage["relic_display"], f6)
                 self.assertEqual(stage["value_heads"], heads)
