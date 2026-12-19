@@ -47,7 +47,7 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     weights = dict(payload["model"])
     if model.printed is not None and "printed.weight" not in weights and not payload["settings"].get("printed_attacks"):
         weights.update({"printed." + k: v for k, v in model.printed.state_dict().items()})
-    if model.relic_inputs is not None and payload["settings"]["arm"] not in ("F8", "F9"):
+    if model.relic_inputs is not None and payload["settings"]["arm"] not in ("F8", "F9", "F10"):
         weights.update({"relic_inputs." + k: v for k, v in model.relic_inputs.state_dict().items()})
     if model.instance_projection is not None and not payload["settings"].get("card_instances"):
         weights["instance_projection.weight"] = torch.zeros_like(model.instance_projection.weight)

@@ -193,6 +193,7 @@ def run(
     relic_inputs: Path | None = None,
     card_instances: bool = False,
     remember_run: bool = False,
+    f10: bool = False,
 ):
     if probe_every < 0 or (probe_every and not f6):
         raise ValueError("probe-every requires F6 and a nonnegative interval")
@@ -258,6 +259,10 @@ def run(
         cfg["card_instances"] = True
         if remember_run and f8:
             cfg["arm"] = "F9"
+    if f10:
+        if cfg["arm"] != "F9" or not (out / "state.json").exists():
+            raise ValueError("--f10 requires a migrated F9 run from migrate_f10")
+        cfg["arm"] = "F10"
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -476,6 +481,7 @@ def main():
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
     parser.add_argument("--run-history", action="store_true", help="remember event choices and fight losses")
+    parser.add_argument("--f10", action="store_true", help="resume migrated F10 numeric projection")
     parser.add_argument("--card-instances", action="store_true", help="track individual visible combat cards")
     parser.add_argument("--relic-inputs", type=Path, help="F8 numeric relic catalog")
     parser.add_argument("--card-inputs", type=Path, help="numeric JSON from the card_text compiler")
@@ -539,7 +545,7 @@ def main():
             keep_every=args.keep_every, p0=args.p0, history=args.history,
             raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every,
             printed_attacks=args.printed_attacks, card_inputs=args.card_inputs, relic_inputs=args.relic_inputs,
-            card_instances=args.card_instances, remember_run=args.run_history)
+            card_instances=args.card_instances, remember_run=args.run_history, f10=args.f10)
 
 
 if __name__ == "__main__":
