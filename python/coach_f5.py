@@ -6,6 +6,7 @@ import torch
 
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
+from coach_event_tags import event_tag
 from coach_run import MENU
 from coach_previews import with_previews
 
@@ -51,14 +52,7 @@ def macro_action(a, index, screen, phase):
     if t == "event":
         if phase == "ancient":
             return dict(type="ancient_option", index=index, relic_kind=f.get("relic_kind"))
-        # Verified against spireborn event actions. Tags need not equal the option key.
-        event, option = k.split(".")[0], k.split(".")[-1]
-        tag = ""
-        if event in {"HUNGRY_FOR_MUSHROOMS", "AMALGAMATOR", "RANWID_THE_ELDER"}:
-            tag = option
-        elif event == "RELIC_TRADER" and option in {"TOP", "MIDDLE", "BOTTOM"}:
-            tag = "TRADE"
-        return dict(type="event_option", index=index, text_key=k, tag=tag,
+        return dict(type="event_option", index=index, text_key=k, tag=event_tag(k),
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
         return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k, **f)

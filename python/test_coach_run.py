@@ -21,6 +21,13 @@ class RunChoices(unittest.TestCase):
         self.assertEqual(obs["actions"][1], dict(type="claim_reward", reward_kind="special_card",
                                                  card=card, gold=0))
 
+    def test_simulator_option_tags(self):
+        from coach_event_tags import event_tag
+        self.assertEqual(event_tag("TABLET_OF_TRUTH.pages.INITIAL.options.DECIPHER_1"), "DECIPHER")
+        self.assertEqual(event_tag("TABLET_OF_TRUTH.pages.DECIPHER_2.options.DECIPHER"), "DECIPHER")
+        self.assertEqual(event_tag("THIS_OR_THAT.pages.INITIAL.options.PLAIN"), "PLAIN")
+        self.assertEqual(event_tag("UNKNOWN.pages.INITIAL.options.PLAIN"), "")
+
     def test_event_relic_does_not_imply_ancient(self):
         for key, flag, phase, tag in [
             ("HUNGRY_FOR_MUSHROOMS.pages.INITIAL.options.BIG_MUSHROOM", {}, "event", "BIG_MUSHROOM"),
