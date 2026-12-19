@@ -10,7 +10,7 @@
 
 **Part I · End-to-end training** starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the [A–E background](tutorial-rl-from-scratch.html#view-early) to see how earlier attempts assigned credit across hundreds of decisions.
 
-**Part II · Modular training** covers [Foundation, Stages 1–6 with Stage 3 deferred](tutorial-rl-from-scratch.html#view-history), from individual fights to full runs. [Optimization, Iterations 1–13](tutorial-rl-from-scratch.html#view-stage7) covers handcrafted rewards, specialist policies, search and distillation. The [player log](tutorial-rl-from-scratch.html#view-playerlog) records how play changed.
+**Part II · Modular training** covers [Foundation, Stages 1–6 with Stage 3 deferred](tutorial-rl-from-scratch.html#view-history), from individual fights to full runs. [Optimization, Iterations 1–16](tutorial-rl-from-scratch.html#view-stage7) covers handcrafted rewards, specialist policies, search and distillation. The [player log](tutorial-rl-from-scratch.html#view-playerlog) records how play changed.
 
 ## F through F5 · The main training path
 
@@ -459,10 +459,10 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | **Stage 4 · Act 1 Full-Run Bridge** | **Done ✓** | 🏁 **First end-to-end 17-floor Act 1 clear** (`5×` clear jump vs rule combat) | Wired full Act 1 (`Neow → Map → Combats → Rewards → Campfires → Shops → Boss`). Holding macro rules fixed across 140 blind seeds lifted Act 1 clear **7.1% → 19.3% → 35.7%**. | Cross-combat resource discipline: protect HP across floors and hold potions in hallway fights for Elites and the Act Boss. |
 | **Stage 5 · Macro Decision RL** | **Done ✓** | 🏁 **First pure-RL macro brain (`77.1%` Act 1 clear)** | On the same 140 blind seeds, letting an RL macro brain control drafting, pathing, campfires, and shops vaulted Act 1 clear to **77.1% (+41.4%)**, trimming decks to ~16 cards. | True Spire macro play: skip mediocre cards to stay lean, read map risk, balance Rest vs Smith, and stock up on boss potions at shops. |
 | **Stage 6 · Full 3-Act E2E Baseline** | **Done ✓** | 🏁 **First crash-free 51-floor full 3-Act pipeline** (`0%` crashes/truncations) | Complete 51-floor 3-Act loop (`Overgrowth → Hive → Glory → Victory`), **0% crashes/truncations**, locked 100 blind 3-Act seeds (`Act 1: 70%`, `Act 2: 5%–6%`, `3-Act Victory: 0%–1%`). | Verified full 3-Act execution first, then X-rayed why 65% of runs died in Act 2: unseen Act 2/3 fights + arriving in Act 2 with only 0.5 upgraded cards. |
-| **Optimization · Iterations** | It-15 evaluated | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 through It-15 use development seeds. | Test potion swaps and alternative removals. |
+| **Optimization · Iterations** | It-16 running | It-11 won 15/100 without search and 28/100 with Elite/Boss search. | The blind series ends at It-11. It-12 through It-15 use development seeds. | Measure PPO sample use and win rate in F8. |
 | **Stage 3 · Live Desktop Copilot (Deferred)** | **Deferred ⏸** | ⏸ Offline prototype & 120/120 loopback parity archived (live client test deferred) | Read-only C# Mod + Avalonia overlay scaffold (`osx-arm64` / `win-x64` bundles), **0.226 ms** offline CPU inference, **120/120** Python↔C# loopback parity — **not yet run inside the live game client**. | Intentionally deferred until the Optimization track's final 3-Act Combat + Macro + Search stack stabilizes so live Mod integration is done cleanly once. |
 
-### Optimization · Iterations 1–13
+### Optimization · Iterations 1–16
 
 **Naming.** The project has two tracks. **Foundation** = Stages 1–6 (each adds a new capability; Stage 3 live copilot is deferred). **Optimization** = numbered Iterations (`Iteration N`, short `It-NN`), each a Diagnose → Fix → Verify loop that never ends. Iterations 1–7 were originally called Stage 7A–7G; code modules and experiment directories keep the old names (`python/sts2_rl/stage7_opt/`, `experiments/stage7g_*`) as history, and new work uses `python/sts2_rl/optim/it08_*` / `experiments/it08_*`.
 
@@ -483,6 +483,7 @@ After the A0 milestone, a future experiment can start from random weights and pr
 | Iteration 13 (It-13) | — | Exploration on fixed trajectories |
 | Iteration 14 (It-14) | — | Short online KL screen |
 | Iteration 15 (It-15) | — | Combat search and potion use |
+| Iteration 16 (It-16) | — | F8 arm C · Adaptive PPO learning rate |
 
 ### Key Metrics Across Iterations (same 100 locked blind seeds; pure / with the iteration's search)
 
@@ -524,6 +525,7 @@ The Wiki plots the locked series through It-11. The first four are "higher is be
 | **It-13** | Done | Exploration | Matched-budget replay on 3,000 trajectories. | A 21.70%, B 21.40% on 6,000 dev seeds. |
 | **It-14** | Stopped | Online KL screen | One update on 1,530 runs from B. | 3,000 paired development seeds. |
 | **It-15** | Evaluated | Combat search | Fixed It-12 macro, It-09 combat. | 140, 182 and 192 wins on 600 paired development seeds. |
+| **It-16** | Running | F8 arm C | F7 v3 R363 with adaptive AdamW and 256 decisions per minibatch. | Track coverage, speed and fixed development wins. |
 
 # Player Log: What the AI Learned, Stage by Stage
 
@@ -557,6 +559,8 @@ A full belt now allows a potion swap. At removal screens three copies of Strike 
 ### Parallel Research Track
 
 The [end-to-end training log](tutorial-rl-from-scratch.html#view-transformer) separates A–E imitation experiments from F’s random initialization. F5 won 2,289 of 10,240 training games in R861–880 (22.35%).
+
+**[F8 · Adaptive PPO, arm C](tutorial-rl-from-scratch.html#en-s16-intro)** continues F7 v3 R363. See Iteration 16 for the controller and first measurements.
 
 **[F6 · Visible state and identity](../experiments/terminal_10m/f6.md)**
 
@@ -1564,3 +1568,15 @@ Pure play won 140 games, Boss search won 182 and Elite plus Boss search won 192.
 In 168 runs, delay the first voluntary Act 3 Elite potion until that fight ends. Among 143 pairs reaching the final Boss in both branches, mean inventory rose from 1.48 to 1.96. Fourteen losses became wins and sixteen wins became losses. This simple delay showed no clear gain. It leaves the value of context-dependent reservations open.
 
 [Design and replays](../experiments/it15_combat/README.md) · [Combat results](../experiments/it15_combat/report.json) · [Reservation probe](../experiments/it15_combat/reserve.json)
+
+# Iteration 16 · F8 arm C, adaptive PPO learning rate
+
+F8 starts from F7 v3 round 363. In F7 rounds 261–360, 86 of 100 updates stopped early at the KL threshold. Only 47.31% of collected decisions entered gradient minibatches. Can smaller updates use more of each rollout while preserving win rate and throughput?
+
+The 10,927,430-parameter policy retains all five value heads, AdamW moments, CPU and CUDA RNG states, the last ten milestone summaries and the strict v3 input checks. The remaining 427 rounds start at F6HUD293376 with 512 games each. There is no new data source. The policy continues to collect fresh trajectories on the existing seed stream.
+
+Arm C uses minibatches of 256 instead of 128. The KL probe grows from 512 to 2,048 states. Checking every 16 instead of 32 optimizer steps keeps the interval at 4,096 decisions. Stop the round’s updates at mean KL ≥ 0.01. Keep one epoch, PPO clipping at 0.2, gradient norm limit 1, γ 0.996, GAE λ 0.95, value weight 0.5, value logit clip 0.25 and entropy coefficient 0.
+
+Start AdamW at 4e-6 and clamp the rate to [1e-6, 8e-6]. Usage is optimized decisions divided by collected decisions. Every five rounds use the window medians. Below 40% usage multiply by 0.85. From 40% to below 70% multiply by 0.95. At ≥95% with median KL < 0.007 multiply by 1.10. Otherwise hold. A single KL > 0.015 takes precedence, multiplying the next rate by 0.80 and clearing the window. Resume from the saved optimizer and round history.
+
+All 60 fixed development episode summaries matched at the handoff (30 wins). F8 R1 won 220/512 training games and 27/60 development games. All 204,632 decisions passed validation and entered the update. KL ended at 0.00650 after 800 steps. The update took 58.6 seconds and 99.6% of gradient norms exceeded 1 before clipping. Compare usage, time per round and fixed-seed wins together. One round cannot establish an improvement. No new ONNX export or parity result is available yet.
