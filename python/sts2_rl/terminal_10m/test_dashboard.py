@@ -23,6 +23,12 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual([r["round"] for r in decoded if "transitions" in r],
                          [1, *range(3, 23)])
 
+    def test_f9_preserves_adaptive_and_trace_metrics(self):
+        row = dict(next_lr=4e-6, victory_sign_disagreement=0.12, victory_long_std=0.2)
+        heads = dashboard_data(dict(config=dict(arm="F9"), training=[row]))["heads"]
+        for key, value in row.items():
+            self.assertEqual(heads[key], value)
+
     def test_empty_and_other_arms(self):
         for arm, rows in (("F5", []), ("F4", [{"mix": []}])):
             chart = dict(config=dict(arm=arm), training=rows)

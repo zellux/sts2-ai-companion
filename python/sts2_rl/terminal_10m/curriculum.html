@@ -225,7 +225,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isF5 = ['F5', 'F6', 'F7', 'F8'].includes(cfg.arm);
+const isF5 = ['F5', 'F6', 'F7', 'F8', 'F9'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -274,12 +274,18 @@ if (isF5) {
   const latest = rows.at(-1);
   function showAdaptiveStats(latest) {
     if (latest?.next_lr == null) return;
-    el('subtitle').textContent += ' · C 组 · Batch ' + cfg.batch_size +
+    if (cfg.arm === 'F9' && latest.victory_sign_disagreement != null) {
+      el('subtitle').textContent += ' · 胜利头长短期优势异号率 ' + (100 * latest.victory_sign_disagreement).toFixed(1) + '%';
+    }
+    el('subtitle').textContent += (cfg.arm === 'F9' ? ' · F9' : ' · C 组') + ' · Batch ' + cfg.batch_size +
       ' · LR ' + latest.learning_rate.toExponential(2) + ' → ' + latest.next_lr.toExponential(2) +
       ' · 样本利用率 ' + (latest.sample_usage * 100).toFixed(1) + '%' +
       ' · 梯度裁剪率 ' + (latest.grad_clip_rate * 100).toFixed(1) + '%';
   }
-  if (cfg.arm === 'F8' && latest) {
+  if (cfg.arm === 'F9') {
+    el('subtitle').textContent += ' · 胜利头长程 λ=' + cfg.victory_long_lambda + '（' + (100 * cfg.victory_long_weight) + '%）';
+  }
+  if (['F8', 'F9'].includes(cfg.arm) && latest) {
     if (latest.next_lr != null) showAdaptiveStats(latest);
     else if (location.protocol.startsWith('http')) {
       // The running trainer can still have the previous compact serializer in memory.
