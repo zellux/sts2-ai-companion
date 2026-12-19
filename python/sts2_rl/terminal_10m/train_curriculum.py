@@ -221,7 +221,7 @@ def run(
     if f6:
         cfg.update(arm="F6", relic_display=True, identity_version=1)
     if f7:
-        cfg.update(arm="F7", input_version=2, vocabulary_sha256=digest)
+        cfg.update(arm="F7", input_version=3, vocabulary_sha256=digest)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -232,7 +232,7 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
-    encoder = RunEncoder(p0=p0, f6=f6, guard=configure(*strict_run) if f7 else None)
+    encoder = RunEncoder(p0=p0, f6=f6, event_offers=f7, guard=configure(*strict_run) if f7 else None)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -426,7 +426,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
-    parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v2 inputs")
+    parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v3 inputs")
     parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")

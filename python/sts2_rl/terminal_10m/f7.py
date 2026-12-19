@@ -1,4 +1,4 @@
-"""F7 uses the F6 five-head policy with v2 inputs and strict rollout validation."""
+"""F7 uses the F6 five-head policy with v3 inputs and strict rollout validation."""
 import hashlib
 import json
 from pathlib import Path
@@ -18,8 +18,16 @@ def preflight():
     registry, = [Path(m["out_dir"]) / "content" for m in messages
                  if m["reason"] == "build-script-executed" and "sts2-core" in m["package_id"]]
     audit(registry)
+    from .event_inputs import RULES
+    from coach_event_tags import generate, EVENTS, TAGS
+    events = set(json.loads(PATH.read_text())["events"]) - {"Neow", "TestActGated", "TestEventCombat"}
+    if events != RULES.keys() or generate(EVENTS) != TAGS:
+        raise ValueError("refresh event option contracts before rollout")
     engine, = [m["executable"] for m in messages if m.get("executable") and m["target"]["name"] == "combat-bridge"]
     digest = hashlib.sha256((CONTRACTS_DIR / "stage7e_protocol.json").read_bytes() + PATH.read_bytes())
+    for path in (Path(__file__).with_name("event_inputs.py"), root / "python/coach_event_tags.py",
+                 CONTRACTS_DIR / "coach_event_tags.json"):
+        digest.update(path.read_bytes())
     return engine, digest.hexdigest()
 
 
