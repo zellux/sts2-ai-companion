@@ -88,6 +88,10 @@ class RunEncoder:
         features = np.zeros((len(actions), self.base_action_dim), dtype=np.float32)
         if is_combat:
             combat = state["combat"]
+            if self.f6:
+                for action in actions:
+                    if action["type"] == "play" and not action.get("preview"):
+                        raise ValueError("F6 requires an engine preview for each play")
             self.combat.max_actions = len(actions)
             self.combat.max_hand = max(self.combat.protocol.max_hand, len(combat["hand"]))
             self.combat.max_enemies = max(self.combat.protocol.max_enemies, len(combat["enemies"]))
