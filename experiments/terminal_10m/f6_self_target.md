@@ -41,6 +41,10 @@ Total variation is half the sum of absolute probability differences across actio
 2. For an F6 warm start, copy the unknown column into the self column of each [input projection](../../python/sts2_rl/terminal_10m/model.py). In this contract the zero-based hand columns are 20 → 22 and action columns are 33 → 35. The first linear layer then sees the same contribution from a self row. The probe performed this migration only on an in-memory copy. Maximum absolute differences across action probabilities and the final sigmoid value were zero on the Mac sample and 4.992 × 10⁻⁷ on dev.
 3. Before rollout, check for historical inputs that already used index 2, then validate a paired full-run evaluation. Copying the column overwrites any earlier learning at that index. Resuming training also requires an explicit optimizer-state migration or a fresh optimizer. The inference comparison does not establish equivalent future updates.
 
+## Independent checkpoint review
+
+A second CPU replay of the 41 Mac states confirmed zero maximum change in action probabilities and final value on all 33 affected states after the in-memory migration. At AdamW step 77,977 in update 118, the first and second moment buffers were zero for both destination columns and nonzero for both source columns. Copying only model parameters would leave the new columns with different update histories. Before resuming, explicitly migrate both moment buffers or initialize a fresh optimizer and compare paired runs. This review did not repeat the simulator sample or measure win rate.
+
 ## Reproduction
 
 Run from the repository root with the release bridge built. Omitting the three local log paths runs only the catalog and simulation checks.
