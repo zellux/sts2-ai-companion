@@ -406,6 +406,7 @@ class MultiHeadTrainingBatch:
     advantages: np.ndarray
     masks: np.ndarray
     act3_boss_steps: int
+    trace_metrics: dict | None = None
 
     @classmethod
     def build(
@@ -416,7 +417,14 @@ class MultiHeadTrainingBatch:
         num_heads: int,
         gamma: float = 0.996,
         gae_lambda: float = 0.95,
+        victory_long_lambda: float | None = None,
+        victory_long_weight: float = 0.0,
     ) -> MultiHeadTrainingBatch:
+        dual = victory_long_lambda is not None
+        if (dual and (num_heads != 5 or not gae_lambda < victory_long_lambda <= 1
+                      or not 0 < victory_long_weight < 1)) or (not dual and victory_long_weight != 0):
+            raise ValueError("invalid victory trace configuration")
+        long_chunks = []
         if len(episodes) != len(progresses):
             raise ValueError("episodes and progresses must have equal length")
         if not 0.0 < gamma <= 1.0 or not 0.0 <= gae_lambda <= 1.0:
@@ -442,6 +450,7 @@ class MultiHeadTrainingBatch:
 
             ep_returns = np.zeros((length, num_heads), dtype=np.float32)
             ep_adv = np.zeros((length, num_heads), dtype=np.float32)
+            ep_long = np.zeros(length, dtype=np.float32) if dual else None
             ep_mask = np.zeros((length, num_heads), dtype=bool)
 
             for k in range(num_heads):
@@ -465,7 +474,7 @@ class MultiHeadTrainingBatch:
 
                 ep_mask[:t_end, k] = True
                 g = tail_v
-                gae = 0.0
+                gae = long_gae = 0.0
                 next_v = tail_v
                 for t in range(t_end - 1, -1, -1):
                     r = 1.0 if (hit_k and t == t_end - 1) else 0.0
@@ -474,6 +483,9 @@ class MultiHeadTrainingBatch:
                     delta = r + gamma * next_v - old_v[t, k]
                     gae = delta + gamma * gae_lambda * gae
                     ep_adv[t, k] = gae
+                    if dual and k == 4:
+                        long_gae = delta + gamma * victory_long_lambda * long_gae
+                        ep_long[t] = long_gae
                     next_v = old_v[t, k]
 
             keep = ep_mask.any(axis=1)
@@ -492,6 +504,8 @@ class MultiHeadTrainingBatch:
             ret_chunks.append(ep_returns[keep_idx])
             adv_chunks.append(ep_adv[keep_idx])
             mask_chunks.append(ep_mask[keep_idx])
+            if dual:
+                long_chunks.append(ep_long[ep_mask[:, 4]])
 
         if not obs_all:
             return cls(
@@ -499,14 +513,23 @@ class MultiHeadTrainingBatch:
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), np.float32),
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), bool), 0,
             )
+        advantages = np.concatenate(adv_chunks)
+        masks = np.concatenate(mask_chunks)
+        trace_metrics = None
+        if dual and masks[:, 4].any():
+            from ..optim.it17_dual_gae import mix_victory
+            valid = masks[:, 4]
+            advantages[valid, 4], trace_metrics = mix_victory(
+                advantages[valid, 4], np.concatenate(long_chunks), victory_long_weight)
         return cls(
+            trace_metrics=trace_metrics,
             observations=obs_all,
             actions=np.concatenate(act_chunks),
             old_log_probs=np.concatenate(lp_chunks),
             old_values=np.concatenate(val_chunks),
             returns=np.concatenate(ret_chunks),
-            advantages=np.concatenate(adv_chunks),
-            masks=np.concatenate(mask_chunks),
+            advantages=advantages,
+            masks=masks,
             act3_boss_steps=act3_boss_steps,
         )
 

@@ -183,10 +183,18 @@ def run(
     f6: bool = False,
     f7: bool = False,
     f8: bool = False,
+    f9: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
-    if f8:
+    if f9:
+        from ..optim import it17_dual_gae
+        if f8 or f7 or f6 or p0 or initial is None or first_offset is None or critic_warmup_rounds:
+            raise ValueError("use --f9 --initial F8.pt --first-offset NEXT --critic-warmup-rounds 0")
+        if batch_size not in (None, 256) or epochs not in (None, 1):
+            raise ValueError("F9 uses batch 256 and one epoch")
+    adaptive = f8 or f9
+    if adaptive:
         from ..optim import it16_adaptive
         if f7 or batch_size not in (None, 256) or epochs not in (None, 1):
             raise ValueError("--f8 uses batch 256, one epoch and a F7 v3 parent")
@@ -229,8 +237,10 @@ def run(
         cfg.update(arm="F6", relic_display=True, identity_version=1)
     if f7:
         cfg.update(arm="F7", input_version=3, vocabulary_sha256=digest)
-    if f8:
+    if adaptive:
         it16_adaptive.configure(cfg)
+    if f9:
+        it17_dual_gae.configure(cfg)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -267,7 +277,10 @@ def run(
             if (out / "initial.pt").exists():
                 raise FileExistsError(f"incomplete {cfg['arm']} run, preserve the initial checkpoint")
             cursor, updates, saved = checkpoint.load(initial, model, optimizer, device)
-            if f8:
+            if f9:
+                state["parent_controller"] = it17_dual_gae.controller_history(
+                    initial, cursor, updates, saved, cfg, optimizer)
+            elif f8:
                 it16_adaptive.validate_parent(cursor, updates, saved, cfg)
                 for group in optimizer.param_groups:
                     group["lr"] = cfg["learning_rate"]
@@ -342,6 +355,8 @@ def run(
                     num_heads=cfg["num_value_heads"],
                     gamma=cfg["gamma"],
                     gae_lambda=cfg["gae_lambda"],
+                    victory_long_lambda=cfg.get("victory_long_lambda"),
+                    victory_long_weight=cfg.get("victory_long_weight", 0.0),
                 )
                 del runs
                 is_warmup = step <= cfg["critic_warmup_rounds"]
@@ -360,12 +375,15 @@ def run(
                     bf16=bf16,
                     kl_interval=cfg.get("kl_interval", 32),
                     probe_size=cfg.get("kl_probe_size", 512),
-                    log_diagnostics=f8,
+                    log_diagnostics=adaptive,
                     critic_only=is_warmup,
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
-                if f8:
-                    it16_adaptive.adjust(optimizer, cfg, batches, metrics)
+                if adaptive:
+                    history = state["parent_controller"] + batches[-cfg["lr_window"]:] if f9 else batches
+                    it16_adaptive.adjust(optimizer, cfg, history, metrics)
+                    if data.trace_metrics:
+                        metrics.update(data.trace_metrics)
                 updated = perf_counter()
                 del data
             else:
@@ -445,6 +463,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--f9", action="store_true", help="fork F8 with dual victory GAE")
     parser.add_argument("--f8", action="store_true", help="arm C: fork F7 v3 with adaptive AdamW LR")
     parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v3 inputs")
     parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
@@ -498,7 +517,7 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7, f8=args.f8)
+            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7, f8=args.f8, f9=args.f9)
 
 
 if __name__ == "__main__":
