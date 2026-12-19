@@ -47,6 +47,8 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     weights = dict(payload["model"])
     if model.printed is not None and "printed.weight" not in weights and not payload["settings"].get("printed_attacks"):
         weights.update({"printed." + k: v for k, v in model.printed.state_dict().items()})
+    if model.relic_inputs is not None and payload["settings"]["arm"] != "F8":
+        weights.update({"relic_inputs." + k: v for k, v in model.relic_inputs.state_dict().items()})
     saved = weights["value_head.weight"].shape[0]
     current = model.value_head.out_features
     if "history" in model.groups and "projections.history.weight" not in weights:

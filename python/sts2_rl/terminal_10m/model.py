@@ -34,7 +34,7 @@ class RunTransformer(nn.Module):
             for name, size in encoder.vocab_sizes.items()
         })
         self.projections = nn.ModuleDict({
-            name: nn.Linear(feature_dim + len(vocab) * embedding_dim, width)
+            name: nn.Linear((0 if encoder.f8 and name == "relic" else feature_dim) + len(vocab) * embedding_dim, width)
             for name, (feature_dim, vocab) in self.groups.items()
         })
         self.token_types = nn.Parameter(torch.empty(len(self.groups), width))
@@ -66,16 +66,27 @@ class RunTransformer(nn.Module):
         else:
             self.printed = PrintedAttacks(encoder, width) if printed_attacks else None
 
+        self.relic_inputs = None
+        if encoder.f8:
+            from .relic_inputs import RelicInputs
+            if printed_attacks != "numeric_v1":
+                raise ValueError("F8 requires numeric card inputs")
+            self.relic_inputs = RelicInputs(encoder, width)
+
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
         tokens = []
         masks = []
         for i, (name, (_, vocab)) in enumerate(self.groups.items()):
             group = batch[name]
-            components = [group.features]
+            components = [] if self.relic_inputs is not None and name == "relic" else [group.features]
             components.extend(self.embeddings[v](ids) for v, ids in zip(vocab, group.ids, strict=True))
             token = self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i]
             if self.printed is not None and name in self.printed.columns:
                 token = token + self.printed(name, group)
+            if self.relic_inputs is not None and name in ("action", "relic"):
+                owned = name == "relic"
+                token = token + self.relic_inputs(group.ids[0 if owned else 1],
+                                                  group.features if owned else None, self.printed.weight)
             tokens.append(token)
             masks.append(group.mask)
         sequence = torch.cat(tokens, dim=1)

@@ -134,13 +134,22 @@ class PrintedAttacks(nn.Module):
             for kind, clause in catalog.items():
                 index = encoder.combat.protocol.card_to_idx[kind]
                 table[index, :, cols] = torch.tensor([clause.features(u) for u in (0, 1)])
+        self.macro_upgrade = None
+        if encoder.f8:
+            from ..stage4.protocol import (MACRO_ACTION_TYPES, MAP_POINT_TYPES, REST_KINDS,
+                                           REWARD_KINDS, SELECT_PURPOSES)
+            self.macro_upgrade = encoder.combat.action_feat_dim + 1 + sum(map(len, (
+                MACRO_ACTION_TYPES, MAP_POINT_TYPES, REST_KINDS, REWARD_KINDS, SELECT_PURPOSES,
+                encoder.combat.protocol.card_type_to_idx)))
         self.register_buffer("table", table)
         # Zero residual keeps the inherited policy unchanged until the first update.
         self.weight = nn.Parameter(torch.zeros(width, table.size(-1)))
 
     def forward(self, name, group):
         upgraded = group.features[..., self.columns[name]].long()
+        if name == "action" and self.macro_upgrade is not None:
+            upgraded = upgraded + group.features[..., self.macro_upgrade].long()
         features = self.table[group.ids[0], upgraded]
-        if name == "action":
+        if name == "action" and self.macro_upgrade is None:
             features = features * group.features[..., :1]  # combat play only
         return nn.functional.linear(features, self.weight)
