@@ -557,6 +557,7 @@ def update_multihead(
             raise ValueError("auxiliary training requires aligned history outcomes")
         targets = torch.as_tensor(data.outcomes, device=device)
         totals = torch.zeros(2, device=device)
+        components = torch.zeros(targets.shape[1], device=device)
 
     # Per-head explained variance (pre-update, strictly on valid steps for each head).
     head_ev: list[float] = []
@@ -707,6 +708,9 @@ def update_multihead(
                         count = valid.sum()
                         loss = loss + aux_coef * error / count.clamp_min(1)
                         totals += torch.stack((error.detach(), count))
+                        with torch.no_grad():
+                            parts = torch.cat((regression, kill[:, None]), dim=1)
+                            components += (parts * valid[:, None]).sum(0)
                     if entropy_coef:
                         loss = loss - entropy_coef * entropy
 
@@ -745,6 +749,9 @@ def update_multihead(
     if targets is not None:
         total, count = totals.tolist()
         diagnostics.update(aux_loss=total / max(1, count), aux_samples=int(count))
+        if components.numel() == 4:
+            names = ("hp", "block", "hits", "lethal")
+            diagnostics["aux_losses"] = dict(zip(names, (components / max(1, count)).tolist(), strict=True))
     head_vloss = [
         float((head_loss_sums[k] / head_loss_counts[k]).item()) if head_loss_counts[k].item() > 0 else 0.0
         for k in range(num_heads)

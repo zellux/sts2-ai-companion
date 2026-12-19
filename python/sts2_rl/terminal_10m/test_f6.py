@@ -7,7 +7,7 @@ import torch
 from combat import Combat
 from . import history
 from .curriculum import CurriculumEnv, MULTI_HEAD
-from .learning import MultiHeadTrainingBatch, policy_episodes
+from .learning import MultiHeadTrainingBatch, policy_episodes, update_multihead
 from .model import RunTransformer
 from .observation import RunEncoder
 from .rollout_pool import ParallelCurriculumPool
@@ -129,6 +129,12 @@ class TurnTests(unittest.TestCase):
         self.assertEqual(aux.outcomes.shape, (len(aux.actions), 4))
         self.assertTrue(np.isfinite(aux.outcomes).all(1).any())
         self.assertTrue(np.isnan(aux.outcomes).all(1).any())
+        metrics = update_multihead(model, torch.optim.AdamW(model.parameters()), aux, torch.device("cpu"),
+                                   head_weights=[0.2] * 5, aux_coef=0.01, batch_size=32, epochs=1, target_kl=None)
+        parts = metrics["aux_losses"]
+        self.assertEqual(set(parts), {"hp", "block", "hits", "lethal"})
+        self.assertAlmostEqual(sum(parts.values()) / 4, metrics["aux_loss"], places=6)
+        self.assertEqual(metrics["aux_samples"], np.isfinite(aux.outcomes).all(1).sum())
 
     def test_terminal_trace(self):
         combat = dict(actions=[dict(type="play", slot=0, target=2)], hand=[dict(card_type="Attack")],
