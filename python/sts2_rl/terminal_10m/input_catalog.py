@@ -23,10 +23,38 @@ def registry(directory):
     return result
 
 
+def audit_enums(src, base):
+    from ..stage4.protocol import MACRO_ACTION_TYPES, MAP_POINT_TYPES, REST_KINDS
+
+    def variants(path, name):
+        body = (src / path).read_text().split(f"pub enum {name} {{", 1)[1].split("\n}", 1)[0]
+        return set(re.findall(r"^    (\w+)", body, re.M))
+
+    cards = "content/cards/mod.rs"
+    checks = [
+        (cards, "TargetType", [*base["target_types"], "Myself", "AnyPlayer"]),
+        (cards, "CardType", base["card_types"]),
+        (cards, "CardKeyword", [*base["keywords"], "Eternal"]),
+        ("combat/intent.rs", "IntentType", [*base["intents"], "Unknown"]),
+        ("combat/engine.rs", "PromptText", base["prompt_texts"]),
+        ("run/map.rs", "MapPointType", [*MAP_POINT_TYPES, "Unassigned"]),
+        ("run/mod.rs", "RestOptionKind", [k.title() for k in REST_KINDS]),
+        ("content/relics/display.rs", "RelicStatus", ["Normal", "Active", "Disabled"]),
+        ("run/mod.rs", "RunAction", ["Combat", "DiscardPotion",
+                                     *(k.title().replace("_", "") for k in MACRO_ACTION_TYPES)]),
+    ]
+    for path, name, handled in checks:
+        values = variants(path, name)
+        print(name, len(values), "unexpected", sorted(values.difference(handled)))
+        if not values or values.difference(handled):
+            raise ValueError(f"review bridge mapping for {name}")
+
+
 def audit(directory):
     from .identities import MONSTERS
     base = json.loads((CONTRACTS_DIR / "stage7e_protocol.json").read_text())["vocab"]
     base.update(monsters=MONSTERS, events=[])
+    audit_enums(CONTRACTS_DIR.parent / "third_party/spireborn/crates/sts2-core/src", base)
     extra = json.loads(PATH.read_text())
     for key, names in registry(directory).items():
         old = set(base[key])
