@@ -1,5 +1,14 @@
 (() => {
   const entries = {
+    "SwordBoomerang": { type: "game", kind: "card",
+      zh: { cat: "卡牌", title: "飞剑回旋镖（Sword Boomerang）", desc: "造成 3 次 3 点伤害，每次随机选择一名敌人。" },
+      en: { cat: "Card", title: "Sword Boomerang", desc: "Deal 3 damage 3 times, choosing a random enemy for each hit." } },
+    "PenNib": { type: "game", kind: "relic",
+      zh: { cat: "遗物", title: "钢笔尖（Pen Nib）", desc: "每打出 10 张攻击牌，第 10 张攻击牌造成双倍伤害。计数跨战斗保留。" },
+      en: { cat: "Relic", title: "Pen Nib", desc: "Every tenth Attack deals double damage. The count persists across combats." } },
+    "OrnamentalFan": { type: "game", kind: "relic",
+      zh: { cat: "遗物", title: "精致折扇（Ornamental Fan）", desc: "在一回合内每打出 3 张攻击牌，获得 4 点格挡。" },
+      en: { cat: "Relic", title: "Ornamental Fan", desc: "Gain 4 Block for every 3 Attacks played in a turn." } },
     "BattleTrance": { type: "game", kind: "card",
       zh: { cat: "卡牌", title: "战斗专注（Battle Trance）", desc: "抽 3 张牌。本回合不能再抽牌。" },
       en: { cat: "Card", title: "Battle Trance", desc: "Draw 3 cards. You cannot draw more cards this turn." } },
