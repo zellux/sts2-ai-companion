@@ -392,6 +392,8 @@ def snapshot(path, cases, *, evaluator=evaluate):
     f6 = "monster.weight" in weights
     heads = weights["value_head.weight"].shape[0]
     encoder = RunEncoder(f6=f6)
+    if f6 and weights["embeddings.card.weight"].shape[0] != encoder.vocab_sizes["card"]:
+        encoder = RunEncoder(f6=True, inputs_v2=False)
     model = RunTransformer(encoder, num_value_heads=heads)
     model.load_state_dict(weights, strict=True)
     return dict(file=path.name, sha256=hashlib.sha256(raw).hexdigest(),
