@@ -71,10 +71,10 @@ def _unpack_observations(packed: _WireRows) -> list[Observation]:
 
 def _worker_main(conn, num_engines: int, max_steps: int,
                  p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False, trace_damage: bool = False) -> None:
+                 f6: bool = False, trace_damage: bool = False, f8: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
+    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6, f8=f8)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -210,9 +210,10 @@ class ParallelCurriculumPool:
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
                  p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False, trace_damage: bool = False) -> None:
+                 f6: bool = False, trace_damage: bool = False, f8: bool = False) -> None:
         self.trace_damage = trace_damage
         self.f6 = f6
+        self.f8 = f8
         self.p0 = p0
         self.history = history
         self.raw_cards = raw_cards
@@ -229,7 +230,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6, self.trace_damage)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6, self.trace_damage, self.f8)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()

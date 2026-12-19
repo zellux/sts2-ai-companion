@@ -26,7 +26,10 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
+                 f6: bool = False, f8: bool = False) -> None:
+        self.f8 = f8
+        if f8 and not f6:
+            raise ValueError("F8 requires masked turn history")
         self.f6 = f6
         if f6:
             if p0:
@@ -55,6 +58,9 @@ class RunEncoder:
                        ("card", "relic", "potion")),
         }
 
+        if f8:
+            from .relic_inputs import DISPLAY
+            self.groups["relic"] = (DISPLAY, ("relic",))
         if history:
             action = self.groups.pop("action")
             self.groups["history"] = (events.WIDTH + (events.TIME if f6 else 0), ("card", "potion"))
@@ -135,7 +141,12 @@ class RunEncoder:
         protocol = self.combat.protocol
         relics = combat["relics"] if combat is not None else [r["kind"] for r in state["relics"]]
         relic_ids = np.asarray([protocol.relic_to_idx.get(kind, 1) for kind in relics], dtype=np.int64)
-        obs["relic"] = Tokens(np.empty((len(relics), 0), np.float32), (relic_ids,))
+        if self.f8:
+            from .relic_inputs import display_features
+            visible = display_features(state, len(relics))
+        else:
+            visible = np.empty((len(relics), 0), np.float32)
+        obs["relic"] = Tokens(visible, (relic_ids,))
         potions = (combat if combat is not None else state)["potions"]
         potion_ids = np.asarray([protocol.potion_to_idx.get(p["kind"], 1) for p in potions], dtype=np.int64)
         potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
