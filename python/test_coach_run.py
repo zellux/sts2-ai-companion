@@ -28,6 +28,27 @@ class RunChoices(unittest.TestCase):
         self.assertEqual(event_tag("THIS_OR_THAT.pages.INITIAL.options.PLAIN"), "PLAIN")
         self.assertEqual(event_tag("UNKNOWN.pages.INITIAL.options.PLAIN"), "")
 
+    def test_v3_event_packets(self):
+        from sts2_rl.terminal_10m.event_inputs import resolve
+        cases = [
+            ("WhisperingHollow", "WHISPERING_HOLLOW.pages.INITIAL.options.GOLD", {"Gold": 34}, "pay", 34),
+            ("DollRoom", "玩偶", {"get_relic": "MrStruggles"}, "get_relic", "MrStruggles"),
+            ("FakeMerchant", "FAKE_MERCHANT.pages.INITIAL.options.FAKE_MANGO",
+             {"get_relic": "FakeMango", "Price": 51}, "pay", 51),
+            ("RelicTrader", "RELIC_TRADER.pages.INITIAL.options.TOP",
+             {"give_relic": "Anchor", "get_relic": "Vajra"}, "give_relic", "Anchor"),
+            ("TheFutureOfPotions", "THE_FUTURE_OF_POTIONS.pages.INITIAL.options.POTION",
+             {"give_potion": "FoulPotion", "card_type": "Skill"}, "skill", 1),
+        ]
+        for event, key, offer, field, expected in cases:
+            state = screen(("event", key), ("event", key), name="NEventRoom")
+            for a in state["actions"]:
+                a["features"] = dict(ancient=False, event_id=event, offer=offer)
+            obs, _ = LiveAdapter(event_offers=True).prepare(state)
+            self.assertEqual(resolve(obs["actions"][0], obs)[field], expected)
+            old, _ = LiveAdapter().prepare(state)
+            self.assertNotIn("offer", old["actions"][0])
+
     def test_event_relic_does_not_imply_ancient(self):
         for key, flag, phase, tag in [
             ("HUNGRY_FOR_MUSHROOMS.pages.INITIAL.options.BIG_MUSHROOM", {}, "event", "BIG_MUSHROOM"),

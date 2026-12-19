@@ -8,7 +8,7 @@ from sts2_rl.terminal_10m.checkpoint import migrate_inputs
 from sts2_rl.terminal_10m.input_guard import InputGuard
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
-from coach_event_tags import event_tag
+from coach_event_tags import DOLLS, event_tag, visible_tag
 from coach_run import MENU
 from coach_previews import with_previews
 
@@ -48,7 +48,7 @@ class F5:
                 for o, p, v in zip(obs, policy.probs.tolist(), values.tolist(), strict=True)]
 
 
-def macro_action(a, index, screen, phase):
+def macro_action(a, index, screen, phase, *, event_offers=False):
     t, k = a["type"], a["kind"]
     f = a.get("features") or {}
     if t == "travel":
@@ -56,6 +56,14 @@ def macro_action(a, index, screen, phase):
     if t == "event":
         if phase == "ancient":
             return dict(type="ancient_option", index=index, relic_kind=f.get("relic_kind"))
+        if event_offers:
+            event = f.get("event_id") or k.split(".")[0].title().replace("_", "")
+            offer = f.get("offer")
+            if event == "DollRoom" and offer and offer.get("get_relic"):
+                # The bridge hashes the English raw relic title, even on a localized client.
+                k = DOLLS.get(offer["get_relic"], k)
+            return dict(type="event_option", index=index, text_key=k, event_id=event, offer=offer,
+                        tag=visible_tag(k, event, second=f.get("second", False)))
         return dict(type="event_option", index=index, text_key=k, tag=event_tag(k),
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
@@ -91,7 +99,8 @@ def macro_action(a, index, screen, phase):
 
 
 class LiveAdapter:
-    def __init__(self):
+    def __init__(self, *, event_offers=False):
+        self.event_offers = event_offers
         self.shop = None
         self.open_reward = None
         self.skipped = set()
@@ -190,7 +199,8 @@ class LiveAdapter:
             phase = "treasure"
         else:
             phase = "card_select"
-        options = [macro_action(actions[i], j, screen, phase) for j, i in enumerate(indices)]
+        options = [macro_action(actions[i], j, screen, phase, event_offers=self.event_offers)
+                   for j, i in enumerate(indices)]
         return dict(state["run"], phase=phase, actions=options), indices
 
 

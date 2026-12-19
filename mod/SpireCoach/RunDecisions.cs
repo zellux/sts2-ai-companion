@@ -91,7 +91,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         }
     }
 
-    private void Shop(NMerchantInventory shop)
+    private void Shop(NMerchantInventory shop, bool fake = false)
     {
         // Training indices are per inventory category, before filtering for affordability.
         if (shop.Inventory is not {} inventory) return;
@@ -110,6 +110,15 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 MerchantPotionEntry p => p.Model?.Title.GetFormattedText() ?? kind,
                 _ => kind
             };
+            if (fake)
+            {
+                if (entry is MerchantRelicEntry { Model: {} item })
+                    Add(slot, "event", $"FAKE_MERCHANT.pages.INITIAL.options.{item.Id.Entry}", label,
+                        () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
+                        new {ancient = false, event_id = "FakeMerchant",
+                             offer = new {Price = entry.Cost, get_relic = item.GetType().Name}});
+                continue;
+            }
             Add(slot, "buy", kind, label, () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
                 entry switch {
                     MerchantCardEntry c when c.CreationResult?.Card is {} card =>
@@ -120,7 +129,13 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 });
         }
         foreach (var b in VisibleChildren<NClickableControl>(shop))
-            if (b.GetType().Name == "NBackButton") Button(b, "leave_shop");
+            if (b.GetType().Name == "NBackButton")
+            {
+                if (fake)
+                    Button(b, "event", "FAKE_MERCHANT.pages.INITIAL.options.LEAVE",
+                        features: new {ancient = false, event_id = "FakeMerchant", offer = new {}});
+                else Button(b, "leave_shop");
+            }
     }
 
     private void Options(Node root, bool selection)
@@ -147,7 +162,8 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 case NEventOptionButton e when e.Option is {IsLocked:false} opt:
                     if (opt.WillKillPlayer?.Invoke(player) != true)
                         Button(b, opt.IsProceed ? "proceed" : "event", opt.TextKey ?? "Event",
-                            opt.Title?.GetFormattedText(), new {ancient = e.Event is AncientEventModel, relic_kind = opt.Relic?.GetType().Name});
+                            opt.Title?.GetFormattedText(), EventOffers.Read(e.Event, player,
+                                opt.TextKey ?? "Event", e.Event?.CurrentOptions.ToList().IndexOf(opt) ?? -1, opt.Relic));
                     break;
                 case NRestSiteButton rest when rest.Option is {IsEnabled:true} option:
                     Button(b, "camp", option.OptionId, features: new {
@@ -263,7 +279,10 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         {
             root = (Node?)scene.EventRoom ?? (Node?)scene.RestSiteRoom ?? (Node?)scene.TreasureRoom ?? scene.CombatRoom;
             if (root == null) return new {status="busy"};
-            Options(root, false);
+            if (scene.EventRoom != null &&
+                VisibleChildren<NFakeMerchantInventory>(root).FirstOrDefault(x => x.IsOpen) is {} fake)
+                Shop(fake, fake: true);
+            else Options(root, false);
         }
         return new {
             status = choices.Count > 0 ? "run" : "busy",

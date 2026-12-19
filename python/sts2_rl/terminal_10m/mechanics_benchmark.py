@@ -391,7 +391,8 @@ def snapshot(path, cases, *, evaluator=evaluate):
     weights = payload["model"]
     f6 = "monster.weight" in weights
     heads = weights["value_head.weight"].shape[0]
-    encoder = RunEncoder(f6=f6)
+    version = payload.get("input_version")
+    encoder = RunEncoder(f6=f6, inputs_v2=False if version == 1 else None, event_offers=version == 3)
     model = RunTransformer(encoder, num_value_heads=heads)
     model.load_state_dict(weights, strict=True)
     return dict(file=path.name, sha256=hashlib.sha256(raw).hexdigest(),
