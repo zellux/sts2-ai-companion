@@ -6,6 +6,7 @@ from torch import nn
 from torch.distributions import Categorical
 
 from .history import EFFECTS
+from .printed_attacks import PrintedAttacks
 from .observation import RunEncoder, TokenBatch
 
 
@@ -19,6 +20,7 @@ class RunTransformer(nn.Module):
         num_value_heads: int = 1,
         value_logits: bool = False,
         damage_head: bool = False,
+        printed_attacks: bool = False,
     ):
         super().__init__()
         if num_value_heads < 1:
@@ -56,6 +58,10 @@ class RunTransformer(nn.Module):
         elif encoder.history and not encoder.f6:
             self.effect_head = nn.Linear(width, EFFECTS)
 
+        if printed_attacks and not encoder.f6:
+            raise ValueError("printed attacks require masked F6 inputs")
+        self.printed = PrintedAttacks(encoder, width) if printed_attacks else None
+
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
         tokens = []
         masks = []
@@ -63,7 +69,10 @@ class RunTransformer(nn.Module):
             group = batch[name]
             components = [group.features]
             components.extend(self.embeddings[v](ids) for v, ids in zip(vocab, group.ids, strict=True))
-            tokens.append(self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i])
+            token = self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i]
+            if self.printed is not None and name in self.printed.columns:
+                token = token + self.printed(name, group)
+            tokens.append(token)
             masks.append(group.mask)
         sequence = torch.cat(tokens, dim=1)
         padding = ~torch.cat(masks, dim=1)
