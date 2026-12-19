@@ -53,6 +53,27 @@ class RunChoices(unittest.TestCase):
         s = screen(("dialogue", "next"), ("event", "a"), ("event", "b"), name="NEventRoom")
         self.assertEqual(adapter.prepare(s)[1], [1, 2])
 
+    def test_shop_inventory_positions_are_separate_from_buttons(self):
+        state = screen(("buy", "NMerchantCard"), ("buy", "NMerchantPotion"),
+                       ("buy", "NMerchantCardRemoval"), ("leave_shop", "leave"),
+                       name="NMerchantInventory")
+        state["actions"][0]["features"] = {"index": 3}
+        state["actions"][1]["features"] = {"index": 0, "kind": "SkillPotion"}
+        model, buttons = LiveAdapter().prepare(state)
+        self.assertEqual(buttons, [0, 1, 2, 3])
+        self.assertEqual([a.get("index") for a in model["actions"]], [3, 0, None, None])
+        self.assertTrue(all("slot" not in a for a in model["actions"]))
+
+    def test_rest_heal_from_game(self):
+        from coach_decision import run_child
+        state = screen(("camp", "HEAL"), ("camp", "SMITH"), name="NRestSiteRoom")
+        state["run"] = dict(hp=10, max_hp=80, gold=20)
+        state["actions"][0]["features"] = {"heal_amount": 31}
+        model, _ = LiveAdapter().prepare(state)
+        heal = model["actions"][0]
+        self.assertEqual(heal["heal_amount"], 31)
+        self.assertEqual(run_child(model, heal)["hp"], 41)
+
     def test_room_choices(self):
         policy = LiveAdapter()
         state = screen(("travel", "Elite"), ("travel", "RestSite"), hp=10)

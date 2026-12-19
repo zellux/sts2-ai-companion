@@ -121,7 +121,7 @@ def run_child(root, action):
                 match["upgraded"] += 1
                 match["upgradable"] = False
     elif t == "rest_option" and action["kind"] == "HEAL":
-        state["hp"] = min(state["max_hp"], state["hp"] + int(.3 * state["max_hp"]))
+        state["hp"] = min(state["max_hp"], state["hp"] + action.get("heal_amount", int(.3 * state["max_hp"])))
     elif t == "claim_reward" and action["reward_kind"] == "gold":
         state["gold"] += action["gold"]
     elif t == "choose_node" and action.get("children"):

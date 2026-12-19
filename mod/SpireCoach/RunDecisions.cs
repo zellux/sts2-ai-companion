@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Entities.Merchant;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Events;
@@ -86,6 +87,11 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
 
     private void Shop(NMerchantInventory shop)
     {
+        // Training indices are per inventory category, before filtering for affordability.
+        if (shop.Inventory is not {} inventory) return;
+        var cards = inventory.CardEntries.ToList();
+        var relics = inventory.RelicEntries.ToList();
+        var potions = inventory.PotionEntries.ToList();
         foreach (var slot in shop.GetAllSlots())
         {
             if (!Visible(slot) || slot.Entry is not {IsStocked:true, EnoughGold:true} entry ||
@@ -101,9 +107,9 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
             Add(slot, "buy", kind, label, () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
                 entry switch {
                     MerchantCardEntry c when c.CreationResult?.Card is {} card =>
-                        new {card = RunFeatures.Card(card), on_sale = c.IsOnSale},
-                    MerchantRelicEntry r => new {kind = r.Model?.GetType().Name},
-                    MerchantPotionEntry p => new {kind = p.Model?.GetType().Name},
+                        new {index = cards.IndexOf(c), card = RunFeatures.Card(card), on_sale = c.IsOnSale},
+                    MerchantRelicEntry r => new {index = relics.IndexOf(r), kind = r.Model?.GetType().Name},
+                    MerchantPotionEntry p => new {index = potions.IndexOf(p), kind = p.Model?.GetType().Name},
                     _ => null
                 });
         }
@@ -136,7 +142,9 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                             opt.Title?.GetFormattedText(), new {relic_kind = opt.Relic?.GetType().Name});
                     break;
                 case NRestSiteButton rest when rest.Option is {IsEnabled:true} option:
-                    Button(b, "camp", option.OptionId);
+                    Button(b, "camp", option.OptionId, features: new {
+                        heal_amount = option is HealRestSiteOption ? (int)HealRestSiteOption.GetHealAmount(player) : 0
+                    });
                     break;
                 case NConfirmButton when selection:
                     Button(b, "confirm");

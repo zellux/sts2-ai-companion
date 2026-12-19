@@ -54,7 +54,7 @@ def macro_action(a, index, screen, phase):
         return dict(type="event_option", index=index, text_key=k,
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
-        return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k)
+        return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k, **f)
     if t == "confirm":
         return dict(type="confirm_select")
     if t == "choose":
@@ -70,7 +70,9 @@ def macro_action(a, index, screen, phase):
     if t == "buy":
         action = {"NMerchantCard": "buy_card", "NMerchantRelic": "buy_relic",
                   "NMerchantPotion": "buy_potion", "NMerchantCardRemoval": "remove_card"}[k]
-        return dict(type=action, slot=index, price=a["cost"], **f)
+        if f.get("index", 0) < 0:
+            raise ValueError("Shop entry missing from game inventory")
+        return dict(type=action, price=a["cost"], **f)
     if t == "skip":
         return dict(type="skip_reward", reward_kind="card")
     if t == "relic":
