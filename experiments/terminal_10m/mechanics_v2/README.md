@@ -44,3 +44,30 @@ Cross Bash, Uppercut and Thunderclap with Twin Strike, Sword Boomerang and Confl
 | Complete lethal / 72 | 50 | 54 | 68 | 52 |
 
 All 16 lost lethal successes from R1220 to R1757 involved Thunderclap (20/24 to 4/24). The other two setup cards stayed at 48/48 combined. The original Bash and Twin Strike order regression does not imply failure on that pair when lethal is available. These are correlated variants selected after observing a regression. They do not measure population win rate, isolate a training cause or establish a monotonic trend.
+
+## Five combo checks
+
+[Interactive comparison](../mechanics_v1/index.html#combos) · [Per-condition results](combos.json)
+
+Run the following with the same checkpoint arguments and environment as above.
+
+```sh
+.venv/bin/python -m sts2_rl.terminal_10m.combo_audit --out "$out/combos.json" "$@"
+.venv/bin/python -m unittest sts2_rl.terminal_10m.test_combo_audit
+```
+
+This separate panel adds 200 pairs. Each mechanism has five tests on four single-enemy encounters with both hand orders. The simulator verifies both candidate damages in both conditions, then plays both full sequences. Only observation copies receive synthetic enemy HP. Cells below show damage with unupgraded cards.
+
+| Context A → B | Payoff damage | Rival damage | Setup → payoff | Reverse / ordered |
+|---|---|---|---|---:|
+| Red Skull at 41 → 40 of 80 HP | Sword Boomerang 9 → 18 | Uppercut 13 → 16 | Hemokinesis from 42 HP → Sword Boomerang | 27 / 36 |
+| Old Coin → Bag of Marbles | Dismantle 8 → 24 | Uppercut 13 → 19 | Thunderclap → Dismantle | 12 / 28 |
+| Old Coin → Anchor | Body Slam 0 → 10 | Strike 6 → 6 | Blood Wall → Body Slam | 0 / 16 |
+| Strike → Hemokinesis opener | Spite 5 → 10 | Strike 6 → 6 | Hemokinesis → Spite | 20 / 25 |
+| Two → three starting energy | Whirlwind 10 → 15 | Uppercut 13 → 13 | Bloodletting from one energy → Whirlwind | 5 / 15 |
+
+- **Immediate** scores the higher-damage first action, first the rival, then the payoff. Enemy HP stays high and matched. For Spite, both arms end the opener at 78 HP and the same enemy HP. The opener also changes the discard and deck. Energy changes both current and maximum energy.
+- **Finish** requires a one-card kill in both conditions. Enemy HP equals the higher candidate damage in each arm, so HP can also cue a decision. A miss may still allow a later kill.
+- **Open, low and high** score complete two-card sequences at original enemy HP and at the two ends of the lethal window. The lower bound is one above the larger of reverse damage and the setup hit. The upper bound is the full ordered total. The second action is evaluated after the correct first action, preserving card identities. Joint probability averages the within-pair products.
+
+In Finish, Red Skull fell from 8/8 at R1220 to 0/8 at R1757. The latter led with Sword Boomerang on both sides of half HP. All four snapshots missed every Whirlwind pair in Finish and completed zero of the 16 low/high energy sequences. R1757 selected Whirlwind on every correct follow-up but never led with Bloodletting at either boundary. The self-damage sequence passed all 16 at every snapshot. These scores describe narrow objectives on repeated positions. First-hit damage ignores debuffs, future energy and the value of preserving health.
