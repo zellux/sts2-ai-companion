@@ -1290,15 +1290,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let mut result = observe(sess)?;
             // Offline labels only. Keep these out of full runs and feature encoders.
             if req["trace_damage"] == true {
-                let mut damage = Vec::new();
-                for event in &sess.combat.events()[seen..] {
-                    if let sts2_core::combat::Event::Damage { receiver, blocked, hp_lost, .. } = event {
-                        damage.push(json!({
-                            "receiver": receiver.0, "blocked": blocked, "hp_lost": hp_lost
-                        }));
-                    }
-                }
-                result["damage_events"] = json!(damage);
+                result["damage_events"] = damage_events(&sess.combat.events()[seen..]);
             }
             Ok(result)
         }
@@ -1315,6 +1307,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let act1 = parse_act1(req["act1"].as_str())?;
             let run = Run::new(character, &seed_str, ascension, UnlockState::all(), act1)
                 .map_err(|e| format!("{e:?}"))?;
+            let run = if req["trace_damage"] == true { run.with_events() } else { run };
             let swap = req["swap_potions"].as_bool().unwrap_or(false);
             state.run = Some(RunSession { run, snapshot_id: 0, swap });
             observe_run(state.run.as_ref().ok_or("run_reset failed")?)
@@ -1371,9 +1364,19 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let actions = bridge_run_actions(sess);
             let idx = req["index"].as_u64().ok_or("missing index")? as usize;
             let a = actions.get(idx).ok_or("illegal run action index")?.clone();
+            let trace = sess.run.combat().filter(|_| req["trace_damage"] == true)
+                .map(|c| (c.events().len(), c.state().round));
             apply_bridge_action(&mut sess.run, a)?;
             sess.snapshot_id += 1;
-            observe_run(sess)
+            let mut result = observe_run(sess)?;
+            if let Some((seen, round)) = trace {
+                if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
+                    if c.state().round == round {
+                        result["_damage"] = damage_events(&c.events()[seen..]);
+                    }
+                }
+            }
+            Ok(result)
         }
         Some("runs_fork") => {
             // Replace all rollout branches with `n` copies of the run saved in `slot`.
@@ -1575,4 +1578,16 @@ fn main() {
             state.bin_out.clear();
         }
     }
+}
+
+fn damage_events(events: &[sts2_core::combat::Event]) -> Value {
+    let mut damage = Vec::new();
+    for event in events {
+        if let sts2_core::combat::Event::Damage { receiver, blocked, hp_lost, .. } = event {
+            damage.push(json!({
+                "receiver": receiver.0, "blocked": blocked, "hp_lost": hp_lost
+            }));
+        }
+    }
+    json!(damage)
 }
