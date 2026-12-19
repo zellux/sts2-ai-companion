@@ -10,7 +10,7 @@ import torch
 from ..stage2.encoder import Stage2Encoder
 from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
-from . import history as events
+from . import history as events, instances
 from .env import legal_actions
 from .p0 import EXTRA, append_visible
 
@@ -26,7 +26,10 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False, f8: bool = False) -> None:
+                 f6: bool = False, f8: bool = False, card_instances: bool = False) -> None:
+        self.card_instances = card_instances
+        if card_instances and not f6:
+            raise ValueError("card instances require F6 turn history")
         self.f8 = f8
         if f8 and not f6:
             raise ValueError("F8 requires masked turn history")
@@ -70,6 +73,10 @@ class RunEncoder:
                     self.groups["turn_" + name] = (width + events.TIME + 1, vocab)
             self.groups["action"] = action
 
+        if card_instances:
+            for key in instances.GROUPS:
+                width, vocab = self.groups[key]
+                self.groups[key] = (width, (*vocab, "instance"))
         self.base_action_dim = self.groups["action"][0]
         if p0:
             for key, count in EXTRA.items():
@@ -78,6 +85,9 @@ class RunEncoder:
 
     def advance(self, before, index, after, obs):
         effects = events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
+        if self.card_instances and before["phase"] == "combat" and after["phase"] == "combat":
+            if "_events" in after:
+                after["_card_instances"] = instances.visible_ids(before)[0]
         trace = after.pop("_damage", None)
         if self.f6 and trace is not None:
             return events.attack_outcome(before["combat"], index, after.get("combat") or {}, trace)
@@ -138,6 +148,16 @@ class RunEncoder:
             relic_ids = enc["action_relic_ids"]
 
         obs["action"] = Tokens(features, (enc["action_card_ids"], relic_ids, enc["action_potion_ids"]))
+        if self.card_instances:
+            if is_combat:
+                _, hand_ids, action_ids = instances.visible_ids(state)
+                tokens = obs["hand"]
+                obs["hand"] = Tokens(tokens.features, (*tokens.ids, hand_ids))
+            else:
+                # The empty hand already has one ID vector per declared column.
+                action_ids = np.zeros(len(actions), np.int64)
+            tokens = obs["action"]
+            obs["action"] = Tokens(tokens.features, (*tokens.ids, action_ids))
         protocol = self.combat.protocol
         relics = combat["relics"] if combat is not None else [r["kind"] for r in state["relics"]]
         relic_ids = np.asarray([protocol.relic_to_idx.get(kind, 1) for kind in relics], dtype=np.int64)
@@ -154,7 +174,7 @@ class RunEncoder:
         if self.p0:
             append_visible(obs, combat, actions)
         if self.history:
-            obs["history"] = Tokens(*events.tokens(state, f6=self.f6))
+            obs["history"] = Tokens(*events.tokens(state, f6=self.f6, card_instances=self.card_instances))
         if self.f6:
             saved = events.frames(state, obs)
             now = combat["round"] if is_combat else 0

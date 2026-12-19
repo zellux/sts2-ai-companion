@@ -68,6 +68,8 @@ def advance(before, index, after, action_tokens, *, turn_obs=None):
     if turn_obs is not None:
         # Reuse already masked visible tokens. Never attach the successor to the source.
         event = (*event, a["round"])
+        if len(action_tokens.ids) == 4:
+            event = (*event, int(action_tokens.ids[3][index]))
         saved = frames(before, turn_obs)
         if boundary:
             saved = (*saved, (a["round"], True, {k: turn_obs[k] for k in ("combat", "enemy")}))
@@ -81,13 +83,14 @@ def advance(before, index, after, action_tokens, *, turn_obs=None):
     return effects
 
 
-def tokens(state, *, f6=False):
+def tokens(state, *, f6=False, card_instances=False):
     combat = state.get("combat")
     events = state.get("_events", ())
     n = len(events) + 1 if combat else 0
     rows = np.zeros((n, WIDTH + (TIME if f6 else 0)), np.float32)
     cards = np.zeros(n, np.int64)
     potions = np.zeros(n, np.int64)
+    instances = np.zeros(n, np.int64) if card_instances else None
     if combat:
         rows[0, :6] = (1, 0, combat["lost_hp_this_turn"], combat["hp_loss_hits_this_combat"] / 10,
                        combat["plays_this_turn"] / 10, combat["cards_drawn_this_combat"] / 50)
@@ -97,10 +100,12 @@ def tokens(state, *, f6=False):
             card, potion, features = event[:3]
             if f6:
                 rows[i, WIDTH:] = time_features(event[3], combat["round"])
+            if instances is not None:
+                instances[i] = event[4]
             cards[i], potions[i] = card, potion
             rows[i, 1] = (n - i) / WINDOW
             rows[i, 6:WIDTH] = features
-    return rows, (cards, potions)
+    return rows, (cards, potions) if instances is None else (cards, potions, instances)
 
 
 def attack_outcome(combat, index, successor, trace):
