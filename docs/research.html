@@ -49,6 +49,13 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 .stats span,article small,figcaption,table{font-size:13px}article{padding:24px 5% 64px}.lede{font-size:17px}h2{font-size:22px}
 }
 @media print{nav,header,.range{display:none}.shell,main,#reader{display:block;overflow:visible;height:auto}article{max-width:none;padding:0}}
+#logit-lab{padding:18px 3%;background:#fffdf8;border-block:1px solid var(--line);font-size:14px}
+.lab-tools{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.lab-tools select{font:inherit;background:white;border:1px solid #95afa3;color:var(--accent);padding:5px;border-radius:5px}
+#lab-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:18px;margin:20px 0}
+#lab-plots text{text-anchor:middle;font:13px system-ui;fill:var(--ink)}
+#lab-detail b{color:var(--accent)}
+@media(max-width:550px){#lab-detail td,#lab-detail th{font-size:12px;padding:6px 3px}}
 </style>
 </head>
 <body>
@@ -90,6 +97,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <a class="read" href="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
 <a class="read" href="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
 <a class="read" href="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
+<a class="read" href="#story-logits"><strong>模型把遗物忘了吗？</strong>换一换手牌位置，看看模型给每个动作打了多少分。</a>
 <a class="read" href="#story-mechanics"><strong>给模型出几道题</strong>同一手牌，拿掉一件遗物，模型会换个出牌顺序吗？</a>
 <h2>接下来优先观察什么？</h2>
 <p><b>已经出现过的行为。</b> 固定七成血，模型在第 7 层和第 16 层的回血选择曾经很不一样。差距在 R580 一度接近消失，到了 R1300 又超过 85 个百分点。不同阶段的损失和训练样本可能让某类决策暂时更受重视，现有结果还不能确定机制。</p>
@@ -208,6 +216,34 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>那它总该知道怎么利用易伤了吧？我又把遗物拿掉，让敌人剩 19 到 22 点血。这时只有先打<span data-sts="Bash">痛击</span>才能在这回合击杀敌人。结果，40 次里它只做对了 6 次。</p>
 <p>现在我会把问题问得更具体一点。它平时会先挂易伤吗？有了多段攻击的加成，它会改主意吗？如果换个顺序就能结束战斗，它看得出来吗？光看一局录像，很容易替模型想出一套理由。多出几道只差一个条件的题，有时就能发现，这套理由连下一道题都解释不了。</p>
 <p>我们把这些题放进了<a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">机制测试（Mechanics Benchmark）</a>。还有些题考的是格挡能不能转成伤害、要不要先补能量再出牌，以及拿到一件遗物后会不会改变抓牌的偏好。每次都拿训练好的模型来答，答对了也不给它加奖励。</p>
+<h2 id="story-logits">两次都出错了，模型就把遗物忘了吗？</h2>
+<p>写完上面那段，我还是惦记着那十道题。F5 第 900 轮能做对八组，到了第 1,800 轮，一组也没做对。要是能把模型出牌前的分数翻出来看一眼，给它戴上<span data-sts="Akabeko">赤牛</span>的那一刻，它到底有没有动摇过？</p>
+<p>这回只挑其中一种敌人，对照组带的是不影响战斗的<span data-sts="OldCoin">古钱币</span>。把两张牌左右对调，各试一次。模型给每个合法动作打一个分，叫作 logit。用<span data-sts="TwinStrike">双重打击</span>的分数减去<span data-sts="Bash">痛击</span>的分数，正数就表示它更想先打前者。两张牌的概率之比取自然对数，也能得到这个分差。</p>
+<p>第 1,800 轮，没带<span data-sts="Akabeko">赤牛</span>时，两个位置的平均分差是 <b>−13.33</b>。带上以后，变成了 <b>−2.73</b>。一下子追了十多分，还是没追过零。看录像，两次它都会先打<span data-sts="Bash">痛击</span>。</p>
+<p>于是我们给每组题记了三个数。把改动前后的分差记作 m₁ 和 m₂，题目都安排成前一道应该为负，后一道应该为正。</p>
+<div class="table"><table>
+<tr><th>想回答的问题</th><th>怎么算</th></tr>
+<tr><td>换个条件，偏好移动了多少？</td><td>敏感度 S = (m₂ − m₁) / 2</td></tr>
+<tr><td>两道题合起来，平时偏向哪一边？</td><td>偏好中点 B = (m₂ + m₁) / 2</td></tr>
+<tr><td>离两边都选对还有多少？</td><td>翻转余量 M = S − |B|</td></tr>
+</table></div>
+<p>为什么要除以二？把两个分差标在数轴上，B 是中点，S 是从中点走到第二个分差的距离，带着方向。要让前一个落在零左边、后一个落在零右边，S 就得大过中点离零的距离。恰好打平也不算过。我们先给每组题算余量，再取平均，免得两个方向的错误互相抵消。</p>
+<p>第 900 轮到第 1,800 轮，敏感度从 4.64 变成 5.30，偏好中点却从 +3.31 跑到了 −8.03。这两组题上，遗物依然能拉动分差。变得更厉害的是先挂易伤的偏好。至于模型内部还记得多少规则，这几行数字回答不了。</p>
+<h3>试着把两张牌换个位置</h3>
+<p>再看<span data-sts="PenNib">钢笔尖</span>。你有 5 点血、4 点能量，敌人剩 68 点血，准备打你 9 点。计数是 8，先用<span data-sts="Thunderclap">闪电霹雳</span>打 4 点并挂易伤，第十次攻击留给<span data-sts="Bludgeon">重锤</span>。计数是 9，反过来打，64 加 4 刚好够。要是仍然先挂易伤，就只打出 8 加 48。我们用战斗引擎枚举了两边所有出牌路线，确认各自只有一种打法能杀。</p>
+<figure id="logit-lab">
+<div class="kicker">MECHANICS　/　03　　首个动作</div>
+<div class="lab-tools"><label>配对题 <select id="lab-test"><option value="order.PenNib_order">钢笔尖</option><option value="threshold.Akabeko_order">赤牛</option></select></label>
+<label>模型 <select id="lab-model"></select></label>
+<label>手牌 <select id="lab-hand"><option>顺序一</option><option>顺序二</option></select></label></div>
+<div id="lab-detail" aria-live="polite"></div>
+<div id="lab-plots"></div>
+<figcaption>上表按手牌位置列出第一步的所有选择，粗体是该列最高分。下图汇总两种手牌顺序，横轴按存档排列，橙色圆点标出当前模型。F6 从 F5 第 1,800 轮接着练，轮数重新计。通过率只看第一步。</figcaption>
+</figure>
+<p>试试 F6 第 87 轮。计数为 9，<span data-sts="Bludgeon">重锤</span>放在左边时只有 27.69% 的概率。移到右边，概率到了 50.59%，分差只领先 0.024。它勉强赢了一次。要是只存了这一次的录像，我大概会觉得它算得很准。</p>
+<p>还有个麻烦。计数跳到 9 的时候，牌面上的伤害预览也跟着翻倍了。模型看的是哪一个？我们额外做了两张游戏里不会自然出现的考卷，一张只改遗物数字和亮起的状态，一张只改伤害预览。对这个 F6 模型，两个手牌位置取平均，只改显示，分差移动了 −0.003。只改预览，移动了 +8.722。一起改，移动了 +8.719。单看这道题，伤害预览就能解释几乎全部变化。我们还拿掉遗物重做了一遍，单独记录它原本的偏好。</p>
+<p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
+<p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/benchmark.md">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 <p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="early" hidden>
@@ -279,6 +315,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 </div>
 <script src="refs/local.js"></script>
 <script src="refs/refs.js"></script>
+<script src="../experiments/terminal_10m/mechanics_v3/orders.js"></script>
 <script>
 const series = [[50, 637, 5438, 31.443], [100, 931, 6862, 33.069], [150, 1305, 8035, 34.292], [200, 1911, 8998, 34.85], [250, 2186, 10025, 35.771], [300, 2551, 11104, 36.665], [350, 2970, 11913, 37.324], [400, 3491, 13200, 38.201], [450, 3787, 14309, 39.102], [500, 3872, 14366, 39.056], [550, 4077, 14908, 39.451], [600, 4054, 14592, 39.333], [650, 4170, 15275, 39.774], [700, 4804, 15948, 40.181], [750, 4958, 16316, 40.695], [800, 4892, 16195, 40.399], [850, 5471, 16935, 41.018], [900, 5702, 16946, 41.101], [950, 5669, 17480, 41.578], [1000, 6192, 17680, 41.725], [1050, 5854, 17372, 41.558], [1100, 5627, 17029, 41.18], [1150, 6377, 17394, 41.414], [1200, 6940, 17716, 41.589], [1203, 6969, 17762, 41.624], [1250, 7510, 18217, 42.044], [1300, 7777, 18425, 42.162], [1350, 7990, 18014, 41.728], [1400, 8351, 18694, 42.392], [1450, 8904, 18937, 42.651], [1500, 8623, 18755, 42.56], [1550, 8159, 18356, 42.258], [1600, 8479, 18769, 42.541], [1650, 9258, 19041, 42.809], [1700, 9547, 19649, 43.359], [1750, 9355, 19706, 43.367], [1757, 9337, 19611, 43.272]];
 const byId=id=>document.getElementById(id);
@@ -299,10 +336,52 @@ function plot(){
 }
 range.addEventListener('input',plot);
 plot();
+function setupLab(){
+ const model=byId('lab-model'), test=byId('lab-test'), hand=byId('lab-hand');
+ const keys=Object.keys(window.orders);
+ keys.forEach(k=>model.add(new Option(k,k)));
+ model.value=keys.at(-1);
+ const names={Bludgeon:'重锤',Thunderclap:'闪电霹雳',TwinStrike:'双重打击',Bash:'痛击'};
+ const card=k=>k==='end'?'结束回合':`<span data-sts="${k}">${names[k]}</span>`;
+ const pct=x=>x>0&&x<.0001?(100*x).toExponential(1)+'%':(100*x).toFixed(2)+'%';
+ function draw(){
+  const nib=test.value==='order.PenNib_order';
+  const sets=keys.map(k=>orders[k].filter(r=>r.test===test.value));
+  const r=sets[model.selectedIndex][hand.selectedIndex];
+  const detail=byId('lab-detail');
+  function cell(side,i){
+   const choices=r[side].choices, [,z,p]=choices[i];
+   const txt=z.toFixed(3)+' · '+pct(p);
+   return '<td>'+(z===Math.max(...choices.map(c=>c[1]))?'<b>'+txt+'</b>':txt)+'</td>';
+  }
+  detail.innerHTML=`<p>分差 = ${card(nib?'Bludgeon':'TwinStrike')} − ${card(nib?'Thunderclap':'Bash')}</p>
+   <div class="table"><table><tr><th>动作</th><th>${nib?'计数 8':'古钱币'}</th><th>${nib?'计数 9':'赤牛'}</th></tr>
+   ${r.a.choices.map(([k],i)=>'<tr><td>'+card(k)+'</td>'+cell('a',i)+cell('b',i)+'</tr>').join('')}
+   <tr><td>分差</td><td>${r.a.m.toFixed(3)}</td><td>${r.b.m.toFixed(3)}</td></tr></table></div>
+   <p>敏感度 ${r.sensitivity.toFixed(2)}　中点 ${r.base_preference.toFixed(2)}　余量 <b>${r.switch_margin.toFixed(3)}</b></p>`;
+  STSRefs.mount(detail);
+  function plot(title,field,format){
+   const vs=sets.map(rows=>rows.reduce((s,x)=>s+(field?Number(x[field]):5e5*(x.a.other_mass+x.b.other_mass)),0)/rows.length);
+   const low=Math.min(0,...vs), high=Math.max(0,...vs);
+   const y=v=>32+52*(high-v)/(high-low||1), x=i=>36+76*i;
+   return `<div><strong>${title}</strong><svg viewBox="0 0 300 116" role="img" aria-label="${title}">
+    <path d="M12 ${y(0)}H286" stroke="#b5c6ba" stroke-dasharray="3 3"/>
+    <polyline points="${vs.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#086153" stroke-width="2"/>
+    ${vs.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${i===model.selectedIndex?'#b44c24':'#086153'}"/>
+    <text x="${x(i)}" y="${y(v)-10}">${format(v)}</text><text x="${x(i)}" y="107">${keys[i]}</text>`).join('')}</svg></div>`;
+  }
+  byId('lab-plots').innerHTML=plot('全动作配对通过率','global_pass',v=>100*v+'%')+
+   plot('敏感度 S','sensitivity',v=>v.toFixed(2))+plot('偏好中点 B','base_preference',v=>v.toFixed(2))+
+   plot('结束回合概率 · 百万分之几',null,v=>v.toFixed(2));
+ }
+ for(const control of [model,test,hand])control.addEventListener('change',draw);
+ draw();
+}
+if(window.orders)setupLab();
 const links=[...document.querySelectorAll('nav a')];
 const frame=byId('report'), reader=byId('reader');
 function navigate(){
- const postscript=location.hash==='#story-mechanics';
+ const postscript=['#story-mechanics','#story-logits'].includes(location.hash);
  const link=links.find(a=>a.hash===(postscript?'#story':location.hash))||links[0];
  for(const a of links){
   if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -324,7 +403,7 @@ function navigate(){
  reader.scrollTop=0;
  link.scrollIntoView({block:'nearest',inline:'nearest'});
  if(window.STSRefs)STSRefs.refresh();
- if(postscript)byId('story-mechanics').scrollIntoView({block:'start'});
+ if(postscript)byId(location.hash.slice(1)).scrollIntoView({block:'start'});
 }
 for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
  a.target='_blank';a.rel='noopener';
