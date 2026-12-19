@@ -91,3 +91,20 @@ At the first result the files contained 337 decisions, 772 hand rows and 1,075 c
 - Live adapter. On floor 19 the returned Inflame had no payload and its special reward bit was zero. On floor 38 Hungry for Mushrooms appeared as an ancient. The plugin now reads the actual event class and the special reward's private card field on game v0.111.1. Recheck this field after game updates. These changes compiled locally and await a fresh game process.
 - Live adapter. Ordinary event tags were absent. Regenerate the checked-in lookup with `python/coach_event_tags.py` after simulator changes. It extracts 113 literal keys and handles two dynamic patterns. Unknown keys still use the empty tag. Offline replay through game two floor 9 resolved all 30 observed ordinary option rows. The ongoing client still runs the original code.
 - Shared F6 vocabulary. Two shop observations on floor 21 mapped TheBomb to card ID 1. A separate synthetic shop passed through RunEncoder on the 4090 training checkout returned IDs 1 and 31 for TheBomb and DefendIronclad respectively. The lookup loses card identity while other features remain available. Training exposure frequency and policy impact are unmeasured. Preserve the existing checkpoint vocabulary pending a versioned migration.
+
+## F7 continuation on 2026-12-19
+
+Two F6 wins and zero losses were recorded before switching clients at the main menu. Merge a0fc200 includes upstream 98132b0. The Mac now uses the 4090 F7 tier 003 five-head checkpoint (update 3, input version 2, SHA-256 `7791b2083c9983e87569cb719d0cc557731df5d66d41138f758082efb1f614cc`). Its independent series targets eight additional wins. Keep the two checkpoint cohorts separate when interpreting results.
+
+1. Build the release bridge and run the compatibility check. Run the coach and terminal input suites. Build and install the release plugin with the game closed.
+2. Launch the game through Steam. Run the background audit with no second UDP client. The only owner of game actions is the audit client. The first occurrence of a live input violation is saved locally under `f7.input-errors`.
+3. Review the two progress files separately and cross-check the F7 trace with the scanner.
+
+```sh
+.venv/bin/python python/audit_live_coach.py target/live-audit/f7-tier-003.pt target/live-audit/f7.jsonl --wins 8
+.venv/bin/python python/audit_coach_inputs.py target/live-audit/f7.jsonl
+```
+
+Offline replay through the new adapter and v2 encoder covered 599 model decisions from the two prior trace segments continue1 and series. The live vocabulary check returned no unresolved identifiers. Both shop rows for TheBomb now encoded ID 544. This checks the recorded inputs only. Missing fields in old snapshots cannot be recovered by replay.
+
+On the Mac the series cleared two mandatory timeline unlocks, returned to single player and embarked as Ironclad A0. By act 1 floor 3 the scanner checked 18 decisions, 55 hand rows and 62 card-bearing action rows without a mismatch. For Defend, 26 hand and 20 action rows used the self target columns 22 and 35 with unknown columns 20 and 33 clear. These are interim observations.
