@@ -188,6 +188,7 @@ def run(
     device_name: str = "cuda",
     f6: bool = False,
     probe_every: int = 0,
+    printed_attacks: bool = False,
 ):
     if probe_every < 0 or (probe_every and not f6):
         raise ValueError("probe-every requires F6 and a nonnegative interval")
@@ -228,6 +229,10 @@ def run(
         cfg.update(arm="F5-history", history=True, raw_cards=raw_cards, aux_coef=aux_coef)
     if f6:
         cfg.update(arm="F7" if aux_coef else "F6", turn_history_version=1)
+    if printed_attacks:
+        if not f6:
+            raise ValueError("--printed-attacks requires --f6")
+        cfg["printed_attacks"] = True
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -243,7 +248,7 @@ def run(
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
-        value_logits=multi_head, damage_head=damage_head,
+        value_logits=multi_head, damage_head=damage_head, printed_attacks=printed_attacks,
     ).to(device)
     if initial is not None and not p0:
         checkpoint.load_weights(initial, model)
@@ -439,6 +444,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--printed-attacks", action="store_true", help="add static Ironclad attack clauses")
     parser.add_argument("--f6", action="store_true", help="five-head PPO with raw card inputs and turn history")
     parser.add_argument("--history", action="store_true", help="include 32 recent combat decisions")
     parser.add_argument("--raw-cards", action="store_true", help="mask combat card preview features")
@@ -496,7 +502,8 @@ def main():
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
             keep_every=args.keep_every, p0=args.p0, history=args.history,
-            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every)
+            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every,
+            printed_attacks=args.printed_attacks)
 
 
 if __name__ == "__main__":

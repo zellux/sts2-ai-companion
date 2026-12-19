@@ -127,7 +127,8 @@ def evaluate(path, device):
         raise ValueError("expected F6 or F7 checkpoint")
     encoder = RunEncoder(f6=True)
     damage_head = bool(payload["settings"].get("aux_coef"))
-    model = RunTransformer(encoder, num_value_heads=5, value_logits=True, damage_head=damage_head)
+    model = RunTransformer(encoder, num_value_heads=5, value_logits=True, damage_head=damage_head,
+                           printed_attacks=payload["settings"].get("printed_attacks", False))
     model.load_state_dict(payload["model"])
     model.requires_grad_(False).eval().to(device)
     train = collect(encoder, FIT, 10000, 144)

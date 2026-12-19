@@ -65,7 +65,8 @@ def main() -> None:
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}
     if not args.teacher:
-        model = RunTransformer(encoder, damage_head=f6 and bool(settings.get("aux_coef"))).to(device)
+        model = RunTransformer(encoder, damage_head=f6 and bool(settings.get("aux_coef")),
+                               printed_attacks=settings.get("printed_attacks", False)).to(device)
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
