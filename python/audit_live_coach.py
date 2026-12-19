@@ -36,17 +36,19 @@ def main():
     torch.set_num_threads(3)
     data = torch.load(args.checkpoint, weights_only=True, map_location="cpu")
     arm, version = data["settings"]["arm"], data.get("input_version", 1)
-    if data["format_version"] != 1 or arm not in ("F6", "F7") or version not in (1, 2):
+    if data["format_version"] != 1 or arm not in ("F6", "F7") or version not in (1, 2, 3):
         raise ValueError("Expected F6 or F7")
+    if data["settings"].get("input_version", version) != version or (version == 3 and arm != "F7"):
+        raise ValueError("Checkpoint input metadata disagree")
     guard = InputGuard(args.output.with_suffix(".input-errors"), live=True)
-    encoder = RunEncoder(f6=True, inputs_v2=True, guard=guard)
+    encoder = RunEncoder(f6=True, inputs_v2=True, event_offers=version == 3, guard=guard)
     legacy = data["model"]["embeddings.card.weight"].shape[0] == encoder.inputs.cards
     if (version == 1) != legacy or (arm == "F7" and legacy):
         raise ValueError("Checkpoint vocabulary and input version disagree")
     model = RunTransformer(encoder, num_value_heads=5).eval()
     migrate_inputs(model, data["model"])
     model.load_state_dict(data["model"])
-    adapter, stable, auto = LiveAdapter(), StableDecision(), AutoCombat()
+    adapter, stable, auto = LiveAdapter(event_offers=version == 3), StableDecision(), AutoCombat()
     previous = current = choice = None
     stamp = sent = 0
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock, args.output.open("a" if series else "x") as out:
@@ -56,7 +58,7 @@ def main():
         def record(**fields):
             print(json.dumps(dict(time=stamp, **fields), ensure_ascii=False), file=out, flush=True)
 
-        record(update=data["updates"], sha256=digest, target_wins=args.wins, arm=arm, input_version=2)
+        record(update=data["updates"], sha256=digest, target_wins=args.wins, arm=arm, input_version=encoder.inputs.version)
         deadline = time.monotonic() + 15
         while series or time.monotonic() < deadline:
             if series and series.stop_file.exists():
@@ -86,7 +88,7 @@ def main():
                         series.save("waiting", stamp, live)
                         continue
                     if series.accept(live, stamp):
-                        adapter, previous, auto = LiveAdapter(), None, AutoCombat()
+                        adapter, previous, auto = LiveAdapter(event_offers=version == 3), None, AutoCombat()
                     if series.complete:
                         record(complete=series.wins)
                         return
