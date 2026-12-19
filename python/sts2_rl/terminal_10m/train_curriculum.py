@@ -192,6 +192,7 @@ def run(
     card_inputs: Path | None = None,
     relic_inputs: Path | None = None,
     card_instances: bool = False,
+    remember_run: bool = False,
 ):
     if probe_every < 0 or (probe_every and not f6):
         raise ValueError("probe-every requires F6 and a nonnegative interval")
@@ -247,6 +248,10 @@ def run(
             raise ValueError("F8 requires --card-inputs and --aux-coef")
         raw_relics = relic_inputs.read_bytes()
         cfg.update(arm="F8", relic_inputs_sha256=hashlib.sha256(raw_relics).hexdigest())
+    if remember_run:
+        if not f6:
+            raise ValueError("--run-history requires --f6")
+        cfg["remember_run"] = True
     if card_instances:
         if not f6:
             raise ValueError("--card-instances requires --f6")
@@ -262,7 +267,7 @@ def run(
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
     damage_head = f6 and aux_coef > 0
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6, f8=f8, card_instances=card_instances)
+    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6, f8=f8, card_instances=card_instances, remember_run=remember_run)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -318,11 +323,11 @@ def run(
         pool = (
             stack.enter_context(ParallelCurriculumPool(
                 rollout_procs, engines_per_proc, cfg["max_steps"], trace_damage=damage_head, f8=f8,
-                card_instances=card_instances, p0=p0, history=history, raw_cards=raw_cards, f6=f6,
+                card_instances=card_instances, remember_run=remember_run, p0=p0, history=history, raw_cards=raw_cards, f6=f6,
             ))
             if rollout_procs > 0 else None
         )
-        engines = [] if pool is not None else [stack.enter_context(Combat(trace_run_damage=damage_head)) for _ in range(cfg["workers"])]
+        engines = [] if pool is not None else [stack.enter_context(Combat(trace_run_damage=damage_head or remember_run)) for _ in range(cfg["workers"])]
         while len(batches) < rounds:
             if (out / "STOP").exists():
                 publish("暂停")
@@ -468,6 +473,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--run-history", action="store_true", help="remember event choices and fight losses")
     parser.add_argument("--card-instances", action="store_true", help="track individual visible combat cards")
     parser.add_argument("--relic-inputs", type=Path, help="F8 numeric relic catalog")
     parser.add_argument("--card-inputs", type=Path, help="numeric JSON from the card_text compiler")
@@ -531,7 +537,7 @@ def main():
             keep_every=args.keep_every, p0=args.p0, history=args.history,
             raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every,
             printed_attacks=args.printed_attacks, card_inputs=args.card_inputs, relic_inputs=args.relic_inputs,
-            card_instances=args.card_instances)
+            card_instances=args.card_instances, remember_run=args.run_history)
 
 
 if __name__ == "__main__":

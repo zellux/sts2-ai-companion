@@ -78,6 +78,11 @@ class RunTransformer(nn.Module):
             from .instances import InstanceProjection
             self.instance_projection = InstanceProjection(width)
 
+        self.run_memory = None
+        if encoder.remember_run:
+            from .run_history import RunMemory
+            self.run_memory = RunMemory(width)
+
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
         tokens = []
         masks = []
@@ -94,6 +99,8 @@ class RunTransformer(nn.Module):
                                                   group.features if owned else None, self.printed.weight)
             if "instance" in vocab:
                 token = token + self.instance_projection(group.ids[-1])
+            if name == "run" and self.run_memory is not None:
+                token = token + self.run_memory(batch["run_history"])
             tokens.append(token)
             masks.append(group.mask)
         sequence = torch.cat(tokens, dim=1)

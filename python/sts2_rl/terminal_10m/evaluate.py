@@ -60,6 +60,7 @@ def main() -> None:
     )["settings"]
     f6 = settings.get("arm") in ("F6", "F7", "F8")
     encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, f8=settings.get("arm") == "F8",
+                         remember_run=settings.get("remember_run", False),
                          card_instances=settings.get("card_instances", False),
                          history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
     device = torch.device("cpu" if args.teacher else args.device)
@@ -77,7 +78,7 @@ def main() -> None:
     start = perf_counter()
     with ExitStack() as stack:
         arrivals = {}
-        envs = [CaptureBossEnv(stack.enter_context(Combat()), args.max_steps, arrivals)
+        envs = [CaptureBossEnv(stack.enter_context(Combat(trace_run_damage=encoder.remember_run)), args.max_steps, arrivals)
                 for _ in range(args.workers)]
         if args.teacher:
             teachers = Teachers()

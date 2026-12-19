@@ -126,6 +126,7 @@ def evaluate(path, device):
     if payload["settings"]["arm"] not in ("F6", "F7", "F8"):
         raise ValueError("expected F6, F7 or F8 checkpoint")
     encoder = RunEncoder(f6=True, f8=payload["settings"]["arm"] == "F8",
+                         remember_run=payload["settings"].get("remember_run", False),
                          card_instances=payload["settings"].get("card_instances", False))
     damage_head = bool(payload["settings"].get("aux_coef"))
     model = RunTransformer(encoder, num_value_heads=5, value_logits=True, damage_head=damage_head,
