@@ -44,3 +44,7 @@ Each pair contributes two policy distributions. JSON probabilities are fractions
 ## Baseline interpretation
 
 All four F5 snapshots completed Bash and Body Slam sequences greedily and missed every Inflame sequence. All passed the Strike Dummy flips, where the preview exposes the damage. At R1757 the ordinary lethal flip fell to two of four pairs. The draft response to Inflame moved from +0.74 to −0.08 log odds between R960 and R1757 while Twin Strike remained nearly certain. These small synthetic tests cannot establish general mechanics understanding or a change in run win rate.
+
+## Offline card previews
+
+Run `python3 experiments/terminal_10m/mechanics_v1/refresh_refs.py` after changing the shared reference library. The report loads the local overlay and STSRefs from the repository when available. Its embedded fallback uses only the public CSS and bilingual text library. Copying the HTML alone preserves interactive effects without exporting private artwork.
