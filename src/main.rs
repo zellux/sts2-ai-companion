@@ -1316,6 +1316,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let act1 = parse_act1(req["act1"].as_str())?;
             let run = Run::new(character, &seed_str, ascension, UnlockState::all(), act1)
                 .map_err(|e| format!("{e:?}"))?;
+            let run = if req["audit_play"] == true { run.with_events() } else { run };
             let swap = req["swap_potions"].as_bool().unwrap_or(false);
             state.run = Some(RunSession { run, snapshot_id: 0, swap });
             observe_run(state.run.as_ref().ok_or("run_reset failed")?)
@@ -1372,9 +1373,43 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let actions = bridge_run_actions(sess);
             let idx = req["index"].as_u64().ok_or("missing index")? as usize;
             let a = actions.get(idx).ok_or("illegal run action index")?.clone();
+            // Optional offline audit. Sample raw display variables before the play and
+            // attach evidence only to its successor, including combat exits.
+            let audit = match &a {
+                BridgeAction::Run(RunAction::Combat(Action::PlayCard { card, target }))
+                    if req["audit_play"] == true => {
+                    let c = sess.run.combat().ok_or("no combat")?;
+                    let s = c.state();
+                    let vars: Vec<_> = s.card_preview(*card, *target, PreviewMode::MultiCreatureTargeting)
+                        .into_iter().map(|(k, v)| (format!("{k:?}"), v.to_int_truncating())).collect();
+                    Some((c.events().len(), s.round, json!({
+                        "card_id": card.0, "target": target.map(|id| id.0), "vars": vars
+                    })))
+                }
+                _ => None,
+            };
             apply_bridge_action(&mut sess.run, a)?;
             sess.snapshot_id += 1;
-            observe_run(sess)
+            let mut result = observe_run(sess)?;
+            if let Some((seen, round, mut evidence)) = audit {
+                if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
+                    if c.state().round == round {
+                        let hits: Vec<_> = c.events().iter().skip(seen).filter_map(|e| match e {
+                            sts2_core::combat::Event::Damage { receiver, blocked, hp_lost, .. } =>
+                                Some(json!([receiver.0, blocked, hp_lost])),
+                            _ => None,
+                        }).collect();
+                        evidence["hits"] = json!(hits);
+                        if let Some(id) = evidence["target"].as_u64() {
+                            if let Some(&target) = c.state().enemies.iter().find(|id2| id2.0 as u64 == id) {
+                                evidence["remaining"] = json!(c.state().creature(target).hp);
+                            }
+                        }
+                    }
+                }
+                result["_audit"] = evidence;
+            }
+            Ok(result)
         }
         Some("runs_fork") => {
             // Replace all rollout branches with `n` copies of the run saved in `slot`.
