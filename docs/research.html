@@ -71,6 +71,8 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <a href="#overnight" data-src="../experiments/terminal_10m/f5_overnight.html"><span>04</span>营火、药水和选牌</a>
 <a href="#skills" data-src="../experiments/terminal_10m/skill_history.html"><span>05</span>技能谱系与首战</a>
 <b>查证与复现</b>
+<a href="../experiments/terminal_10m/mechanics_v3/index.html"><span>V3</span>机制测试报告 ↗</a>
+<a href="tutorial-rl-from-scratch.html"><span>↖</span>返回 Wiki</a>
 <a href="#evidence"><span>06</span>实验索引与数据</a>
 <a href="#dashboard" data-src="training.html"><span>07</span>历史看板 · R880</a>
 </nav>
@@ -243,7 +245,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>试试 F6 第 87 轮。计数为 9，<span data-sts="Bludgeon">重锤</span>放在左边时只有 27.69% 的概率。移到右边，概率到了 50.59%，分差只领先 0.024。它勉强赢了一次。要是只存了这一次的录像，我大概会觉得它算得很准。</p>
 <p>还有个麻烦。计数跳到 9 的时候，牌面上的伤害预览也跟着翻倍了。模型看的是哪一个？我们额外做了两张游戏里不会自然出现的考卷，一张只改遗物数字和亮起的状态，一张只改伤害预览。对这个 F6 模型，两个手牌位置取平均，只改显示，分差移动了 −0.003。只改预览，移动了 +8.722。一起改，移动了 +8.719。单看这道题，伤害预览就能解释几乎全部变化。我们还拿掉遗物重做了一遍，单独记录它原本的偏好。</p>
 <p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
-<p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/benchmark.md">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
+<p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/index.html">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 <p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="early" hidden>
@@ -378,7 +380,7 @@ function setupLab(){
  draw();
 }
 if(window.orders)setupLab();
-const links=[...document.querySelectorAll('nav a')];
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
 function navigate(){
  const postscript=['#story-mechanics','#story-logits'].includes(location.hash);

@@ -1,5 +1,7 @@
 # Slay the Spire 2 AI Companion
 
+[Development blog (Chinese)](research.html#story-logits) · [Mechanics v3 report](../experiments/terminal_10m/mechanics_v3/index.html)
+
 [Interactive bilingual Wiki](tutorial-rl-from-scratch.html) · [Training curves](training.html) · [Comparison](tutorial-rl-from-scratch.html#view-comparison)
 
 # Part I · End-to-end training
