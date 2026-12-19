@@ -1,4 +1,4 @@
-"""Static attack clauses for starter and draftable Ironclad attacks.
+"""Static damage and block clauses for starter and draftable Ironclad cards.
 
 Values follow sts2-core content/cards, before combat and relic modifiers.
 A clause describes a dependency without checking the current board.
@@ -75,16 +75,65 @@ ATTACKS = {
 }
 
 
+BLOCK_FLAGS = ("direct", "twice_if_exhausted", "per_non_attack_exhausted",
+               "per_attack_this_turn", "per_exhaust", "turn_start", "plating",
+               "retain", "double_first", "halve_from_vulnerable")
+
+
+@dataclass(frozen=True)
+class Block:
+    amount: Value
+    flags: tuple[str, ...] = ("direct",)
+    strength: Value = 0
+    retaliation: Value = 0
+    damage_on_gain: Value = 0
+
+    def features(self, upgraded):
+        def select(v):
+            return v[upgraded] if isinstance(v, tuple) else v
+        return (select(self.amount) / 20, select(self.strength) / 10,
+                select(self.retaliation) / 10, select(self.damage_on_gain) / 10,
+                *(float(flag in self.flags) for flag in BLOCK_FLAGS))
+
+
+BLOCKS = {
+    "DefendIronclad": Block((5, 8)),
+    "Armaments": Block(5),
+    "Barricade": Block(0, ("retain",)),
+    "BloodWall": Block((16, 20)),
+    "Colossus": Block((4, 7), ("direct", "halve_from_vulnerable")),
+    "CrimsonMantle": Block((7, 10), ("turn_start",)),
+    "EvilEye": Block((8, 11), ("direct", "twice_if_exhausted")),
+    "ExpectAFight": Block((15, 16), strength=(5, 8)),
+    "FeelNoPain": Block((3, 4), ("per_exhaust",)),
+    "FlameBarrier": Block((12, 16), retaliation=(4, 6)),
+    "Impervious": Block((30, 40)),
+    "IronWave": Block((5, 7)),
+    "Juggernaut": Block(0, (), damage_on_gain=(6, 8)),
+    "Rage": Block((3, 5), ("per_attack_this_turn",)),
+    "SecondWind": Block((5, 7), ("per_non_attack_exhausted",)),
+    "ShrugItOff": Block((8, 11)),
+    "StoneArmor": Block((4, 6), ("plating",)),
+    "Taunt": Block((6, 7)),
+    "TrueGrit": Block((7, 9)),
+    "Unmovable": Block(0, ("double_first",)),
+}
+
+ATTACK_WIDTH = 7 + len(RULES)
+BLOCK_WIDTH = 4 + len(BLOCK_FLAGS)
+
+
 class PrintedAttacks(nn.Module):
     # Hand upgrade flag, turn snapshot prefix plus hand flag, action upgrade flag.
     columns = {"hand": 2, "turn_hand": TIME + 1 + 2, "action": 10}
 
     def __init__(self, encoder, width):
         super().__init__()
-        table = torch.zeros(encoder.vocab_sizes["card"], 2, 7 + len(RULES))
-        for kind, attack in ATTACKS.items():
-            index = encoder.combat.protocol.card_to_idx[kind]
-            table[index] = torch.tensor([attack.features(u) for u in (0, 1)])
+        table = torch.zeros(encoder.vocab_sizes["card"], 2, ATTACK_WIDTH + BLOCK_WIDTH)
+        for catalog, cols in ((ATTACKS, slice(None, ATTACK_WIDTH)), (BLOCKS, slice(ATTACK_WIDTH, None))):
+            for kind, clause in catalog.items():
+                index = encoder.combat.protocol.card_to_idx[kind]
+                table[index, :, cols] = torch.tensor([clause.features(u) for u in (0, 1)])
         self.register_buffer("table", table)
         # Zero residual keeps the inherited policy unchanged until the first update.
         self.weight = nn.Parameter(torch.zeros(width, table.size(-1)))

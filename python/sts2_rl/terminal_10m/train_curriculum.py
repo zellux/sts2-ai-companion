@@ -444,7 +444,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
-    parser.add_argument("--printed-attacks", action="store_true", help="add static Ironclad attack clauses")
+    parser.add_argument("--printed-attacks", action="store_true", help="add static Ironclad damage and block clauses")
     parser.add_argument("--f6", action="store_true", help="five-head PPO with raw card inputs and turn history")
     parser.add_argument("--history", action="store_true", help="include 32 recent combat decisions")
     parser.add_argument("--raw-cards", action="store_true", help="mask combat card preview features")
