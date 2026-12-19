@@ -108,3 +108,13 @@ Two F6 wins and zero losses were recorded before switching clients at the main m
 Offline replay through the new adapter and v2 encoder covered 599 model decisions from the two prior trace segments continue1 and series. The live vocabulary check returned no unresolved identifiers. Both shop rows for TheBomb now encoded ID 544. This checks the recorded inputs only. Missing fields in old snapshots cannot be recovered by replay.
 
 On the Mac the series cleared two mandatory timeline unlocks, returned to single player and embarked as Ironclad A0. By act 1 floor 3 the scanner checked 18 decisions, 55 hand rows and 62 card-bearing action rows without a mismatch. For Defend, 26 hand and 20 action rows used the self target columns 22 and 35 with unknown columns 20 and 33 clear. These are interim observations.
+
+## Three-win sanity check, 2026-12-19
+
+The three completed runs in this test series correspond to three separate game history records. All were standard Ironclad A0 with no run modifiers, three boss rooms, 48 floors, win true and abandoned false. The last bosses were Aeonglass, Queen and Test Subject. Final HP was 76/132, 26/81 and 57/100. Earlier setup runs are excluded. The first win included restarts during plugin debugging, so these runs are unsuitable for an unbiased live win-rate estimate.
+
+Across the archived traces, 965 sent in-run actions paired with policy probabilities and all chose a maximum among retained candidates. None of the 649 recorded combat sends showed a reduction in the exported action count at the Python filtering step. Another 360 in-run sends used deterministic interface handling without model scores, including 130 proceeds, 94 travel actions and 56 reward claims. This check cannot detect omitted actions before export. It does not certify full simulator equivalence.
+
+For a comparison, run the same two checkpoint files on the Mac CPU with the local release simulator, using the 60 fixed Stage 6 development seeds for each model. Use RunEncoder with f6 enabled, v1 for F6 and v2 for F7, load each five-head state strictly and run policy_episodes in greedy mode with groups of ten and the 2,500-step cap. The simulator uses its own legal actions and seeds. These dev results provide context only.
+
+F6 update 118 won 31/60 and F7 update 3 won 27/60, with no truncations in either set. Treating these rates as independent live win probabilities for illustration only gives (31/60)^2 × (27/60) ≈ 12.0% for the opening three wins. The fourth live run lost to The Obscura on floor 21. The client stopped on the result screen. Final live totals were F6 2/2 and F7 1/2.
