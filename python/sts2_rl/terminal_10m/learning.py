@@ -43,6 +43,8 @@ class Episode:
     def summary(self) -> dict[str, Any]:
         return {
             "seed": self.seed,
+            **({"event_choices": self.end.state["_event_choices"], "fights": self.end.state["_fights"]}
+               if "_event_choices" in self.end.state else {}),
             "steps": len(self.choices),
             "phases": dict(self.phases),
             "combat_exits": self.combat_exits,

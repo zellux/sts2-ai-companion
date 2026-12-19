@@ -10,7 +10,7 @@ import torch
 from ..stage2.encoder import Stage2Encoder
 from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
-from . import history as events, instances
+from . import history as events, instances, run_history
 from .env import legal_actions
 from .p0 import EXTRA, append_visible
 
@@ -26,7 +26,11 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False, f8: bool = False, card_instances: bool = False) -> None:
+                 f6: bool = False, f8: bool = False, card_instances: bool = False,
+                 remember_run: bool = False) -> None:
+        self.remember_run = remember_run
+        if remember_run and not f6:
+            raise ValueError("run history requires F6 turn history")
         self.card_instances = card_instances
         if card_instances and not f6:
             raise ValueError("card instances require F6 turn history")
@@ -84,6 +88,8 @@ class RunEncoder:
                 self.groups[key] = (width + count, vocab)
 
     def advance(self, before, index, after, obs):
+        if self.remember_run:
+            run_history.advance(before, index, after)
         effects = events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
         if self.card_instances and before["phase"] == "combat" and after["phase"] == "combat":
             if "_events" in after:
@@ -181,6 +187,8 @@ class RunEncoder:
             for name in events.SNAPSHOTS:
                 key = "turn_" + name
                 obs[key] = Tokens(*events.snapshot_tokens(saved, now, name, *self.groups[key]))
+        if self.remember_run:
+            obs["run_history"] = Tokens(*run_history.tokens(state))
         return obs
 
 
