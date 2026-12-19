@@ -1,0 +1,154 @@
+{
+  "checks": {
+    "collection": {
+      "checked": 448340,
+      "errors": 0
+    },
+    "replay_and_simulation": {
+      "checked": 4684188,
+      "errors": 0,
+      "labels": 3000,
+      "roots": 5000
+    },
+    "selection": {
+      "checked": 448785,
+      "errors": 0
+    }
+  },
+  "config": {
+    "act1": "Overgrowth",
+    "ascension": 0,
+    "character": "Ironclad",
+    "engine": "de25e45e08676e7a6d0986159139c37579c4d4660f077f26bd5c29ea7839011f",
+    "model": "9ebb7b06b0259941f591272fd7ff258c1037d64d12b55b136c5d637a08bcb6d9",
+    "protocol": "cf2e8323caa9315771adb9b17e6da5eb90e6bbd126bab93340d7cd58550bdc09",
+    "quotas": {
+      "boss": 200,
+      "boss1": 250,
+      "boss2": 300,
+      "boss3": 450,
+      "danger": 200,
+      "disagreement": 100,
+      "draft": 600,
+      "elite": 500,
+      "event": 200,
+      "macro": 200,
+      "monster": 500,
+      "natural": 300,
+      "remove": 200,
+      "rest": 300,
+      "route": 400,
+      "shop": 300
+    }
+  },
+  "excluded_prior_observations": 24610,
+  "full": 2000,
+  "mechanics": {
+    "combat": 52,
+    "draft": 30,
+    "order": 8,
+    "relic": 172,
+    "relic_draft": 24,
+    "shop": 6,
+    "synergy": 24,
+    "threshold": 264
+  },
+  "panels": {
+    "D": {
+      "rows": 2000,
+      "seeds": 651,
+      "stats": {}
+    },
+    "E": {
+      "rows": 2000,
+      "seeds": 220,
+      "stats": {
+        "any_discordant_pair": 810,
+        "branches": 32000,
+        "first": 4,
+        "interventions": 199,
+        "nonzero_delta": 711,
+        "second": 1,
+        "truncated_branches": 0,
+        "unresolved": 1995,
+        "without_map_reseed": 1184
+      }
+    },
+    "F": {
+      "rows": 1000,
+      "seeds": 219,
+      "stats": {
+        "branches": 8000,
+        "estimate": 1000,
+        "mixed_outcomes": 783,
+        "truncated_branches": 0,
+        "without_map_reseed": 1352
+      }
+    }
+  },
+  "pool": {
+    "game_over": 555,
+    "step_limit": 2,
+    "victory": 543
+  },
+  "prior_sha256": {
+    "controls.jsonl.gz": "99b26c8dd5545d96fd87a321a77ad3419db7d991ec81a7ec1efc3cf8876a6083",
+    "dev.jsonl.gz": "b35bbb16a8531efdc1fe6ceaab7aeba331807157ab52557d731f436d796a39e5",
+    "test.jsonl.gz": "ca580d13bf0c17a219cbf46bbba2f486ee5c35af6b56188e1eaba06be24a0694",
+    "train.jsonl.gz": "7676a6d24a07f61e7c1ce4305578fcb5511709d0fe73a3d6f94c80a3920a0aa7"
+  },
+  "tactical_engine": "3950af4acdb9b0db6e2796aa0b5376ded93780a4ec40d969132c33bc9e7fc7ba",
+  "tactics": {
+    "balance": {
+      "complete": 67,
+      "first": 208,
+      "total": 300
+    },
+    "combo": {
+      "complete": 148,
+      "first": 243,
+      "total": 400
+    },
+    "cycle": {
+      "complete": 0,
+      "first": 82,
+      "total": 200
+    },
+    "lethal": {
+      "complete": 185,
+      "first": 264,
+      "total": 400
+    },
+    "nib": {
+      "complete": 72,
+      "first": 121,
+      "total": 200
+    },
+    "survive": {
+      "complete": 264,
+      "first": 282,
+      "total": 300
+    },
+    "targets": {
+      "complete": 107,
+      "first": 138,
+      "total": 200
+    }
+  },
+  "uncompressed_sha256": {
+    "B.jsonl.gz": "213622e56a294cb14882b036c0b100393863ff58ce4e9cb3f5610ab68e23db19",
+    "C.jsonl.gz": "d5e675c3cd0bef08c4d717a8f0d08098317b982123ca9859f43f2ba64323b7c0",
+    "D.jsonl.gz": "acd46f05bab6ec76486142244191fc1582f167969366ae496da4f9381fd7b93a",
+    "E-answers.jsonl.gz": "1795dea7261cc8cd47941a9c06effbdcab3a603eb2fda09315abd77e5487d1d1",
+    "E.jsonl.gz": "25bbd6553abcce8c80edf353d777589a69902ccf0208570d172d58ef50881ba7",
+    "F-answers.jsonl.gz": "fb45ea3511506f659dfb01a0410949648a75d1ac7c3cd370df5aecd5069d6c2b",
+    "F.jsonl.gz": "9c857ae7cb7f9bcadf055f0b0ec503a591edf65b34e3b16e3850d773d829f261",
+    "config.json": "01c9941fb98e6f946f4c5de7ced66dcbe04d75d41e398ef6f139875c1da88f04",
+    "full.json": "1ee5a3e6e9afac1a16d378c910d7b2b8dfc3f301bddc2d52c3171feb3b3a7040",
+    "prefixes.jsonl.gz": "c1692b0cd3452c95a2a959f0a89640c7e6ff8d7781e984fab35e13ec56ef33b8",
+    "tactical_scores.json": "019556e972b163bb46af5cab6462c825de85234bc7cb6d0ae73fc5138b5ac5cd"
+  },
+  "unique_roots": 5000,
+  "version": 1,
+  "worlds": 8
+}
