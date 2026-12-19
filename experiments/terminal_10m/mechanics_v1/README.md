@@ -1,6 +1,8 @@
 # Mechanics Benchmark v1
 
-[Three F5 snapshots](benchmark.md) · [Machine-readable results](benchmark.json) · [Runner](../../../python/sts2_rl/terminal_10m/mechanics_benchmark.py)
+[Interactive report](index.html) · [Four F5 snapshots](benchmark.md) · [Machine-readable results](benchmark.json) · [Runner](../../../python/sts2_rl/terminal_10m/mechanics_benchmark.py)
+
+The offline report embeds the historical [paired probes](../skill_history.json) from F through R1757 and the four v1 results separately. The historical panels replay R1220 and R980 trajectories. F3 is a side branch. The F6 R45 section quotes the original Kusarigama measurement only.
 
 ## Run
 
@@ -41,4 +43,4 @@ Each pair contributes two policy distributions. JSON probabilities are fractions
 
 ## Baseline interpretation
 
-All three F5 snapshots completed Bash and Body Slam sequences greedily and missed every Inflame sequence. All passed the Strike Dummy flips, where the preview exposes the damage. At R1757 the ordinary lethal flip fell to two of four pairs. The draft response to Inflame moved from +0.74 to −0.08 log odds between R960 and R1757 while Twin Strike remained nearly certain. These small synthetic tests cannot establish general mechanics understanding or a change in run win rate.
+All four F5 snapshots completed Bash and Body Slam sequences greedily and missed every Inflame sequence. All passed the Strike Dummy flips, where the preview exposes the damage. At R1757 the ordinary lethal flip fell to two of four pairs. The draft response to Inflame moved from +0.74 to −0.08 log odds between R960 and R1757 while Twin Strike remained nearly certain. These small synthetic tests cannot establish general mechanics understanding or a change in run win rate.
