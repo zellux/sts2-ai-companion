@@ -71,7 +71,7 @@ def _unpack_observations(packed: _WireRows) -> list[Observation]:
 
 def _worker_main(conn, num_engines: int, max_steps: int,
                  p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
+                 f6: bool = False, trace_damage: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
@@ -106,7 +106,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                     env.current = None
                     _send_request(
                         env.engine,
-                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth", trace_damage=trace_damage),
                     )
                     init_slots.append((env, idx, seed))
 
@@ -133,7 +133,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                         action = op_index(raw_action)
                         if not 0 <= action < len(legal_actions(env.current.state)):
                             raise ValueError(f"illegal action index {action}")
-                        _send_request(env.engine, dict(op="run_step", index=action))
+                        _send_request(env.engine, dict(op="run_step", index=action, trace_damage=trace_damage))
 
                     next_active = []
                     need_reset = []
@@ -170,7 +170,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                                 env.current = None
                                 _send_request(
                                     env.engine,
-                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth", trace_damage=trace_damage),
                                 )
                                 need_reset.append((env, n_idx, n_seed))
 
@@ -210,7 +210,8 @@ class ParallelCurriculumPool:
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
                  p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
+                 f6: bool = False, trace_damage: bool = False) -> None:
+        self.trace_damage = trace_damage
         self.f6 = f6
         self.p0 = p0
         self.history = history
@@ -228,7 +229,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6, self.trace_damage)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()

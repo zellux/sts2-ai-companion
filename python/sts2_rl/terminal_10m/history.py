@@ -8,6 +8,7 @@ WINDOW = 32
 # round boundary, player HP delta, HP loss hits, then the five observed effects.
 WIDTH = 21
 EFFECTS = 5
+DAMAGE_SCALES = (20., 10., 2.)  # HP lost, block absorbed, events. Lethal uses BCE.
 # Absolute round, rounds ago, current round, previous round.
 TIME = 4
 SNAPSHOTS = ("combat", "enemy", "hand")
@@ -74,7 +75,7 @@ def advance(before, index, after, action_tokens, *, turn_obs=None):
     if turn_obs is not None:
         first_turn = after["_events"][0][3]
         after["_frames"] = tuple(frame for frame in saved if frame[0] >= first_turn)
-        return None  # F6 uses PPO alone.
+        return None
     if boundary or any(new is None for _, new in pairs) or b["decision"] is not None or a["decision"] is not None:
         return None
     return effects
@@ -100,3 +101,22 @@ def tokens(state, *, f6=False):
             rows[i, 1] = (n - i) / WINDOW
             rows[i, 6:WIDTH] = features
     return rows, (cards, potions)
+
+
+def attack_outcome(combat, index, successor, trace):
+    """Same-round trace only. Never infer a kill from a missing enemy alone."""
+    action = combat["actions"][index]
+    if action["type"] != "play" or combat["hand"][action["slot"]]["card_type"] != "Attack":
+        return None
+    target = action.get("target")
+    hp = next((e["hp"] for e in combat["enemies"] if e["id"] == target), None)
+    if not hp:
+        return None
+    hits = [h for h in trace if h["receiver"] == target]
+    remaining = next((e["hp"] for e in successor.get("enemies", []) if e["id"] == target), None)
+    if remaining is None:
+        if sum(h["hp_lost"] for h in hits) < hp:
+            return None
+        remaining = 0
+    raw = (max(0, hp - max(0, remaining)), sum(h["blocked"] for h in hits), len(hits))
+    return (*(v / s for v, s in zip(raw, DAMAGE_SCALES, strict=True)), float(remaining <= 0))

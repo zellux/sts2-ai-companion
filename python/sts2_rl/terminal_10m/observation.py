@@ -71,7 +71,11 @@ class RunEncoder:
                 self.groups[key] = (width + count, vocab)
 
     def advance(self, before, index, after, obs):
-        return events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
+        effects = events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
+        trace = after.pop("_damage", None)
+        if self.f6 and trace is not None:
+            return events.attack_outcome(before["combat"], index, after.get("combat") or {}, trace)
+        return effects
 
     def encode(self, state: dict[str, Any]) -> Observation:
         actions = legal_actions(state)
