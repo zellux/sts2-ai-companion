@@ -30,3 +30,15 @@ class DashboardTest(unittest.TestCase):
         for arm, rows in (("F5", []), ("F4", [{"mix": []}])):
             chart = dict(config=dict(arm=arm), training=rows)
             self.assertEqual(json.loads(render_dashboard("__DATA__", chart)), chart)
+
+    def test_aux_history_survives_compaction(self):
+        rows = [dict(round=83), dict(round=84, aux_loss=.2, aux_samples=4)]
+        parts = dict(hp=.2, block=.1, hits=.0, lethal=.1)
+        rows.extend(dict(round=i, aux_loss=.1, aux_samples=20, aux_losses=parts) for i in range(85, 120))
+        packed = dashboard_data(dict(config=dict(arm="F7"), training=rows))
+        decoded = [dict(zip(packed["fields"], r)) for r in packed["training"]]
+        self.assertIsNone(decoded[0]["aux_loss"])
+        self.assertIsNone(decoded[1]["aux_losses"])
+        self.assertEqual(decoded[1]["aux_samples"], 4)
+        self.assertEqual(decoded[2]["aux_losses"], parts)
+        self.assertNotIn("transitions", decoded[2])

@@ -166,9 +166,34 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
   </article>
 </div>
 
+<div id="aux-panel" hidden>
+  <div class="grid2">
+    <article>
+      <h2>7. 辅助损失 · Auxiliary loss</h2>
+      <div class="stats-strip" id="aux-stats"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>每轮原始损失</span>
+        <span><i class="dash" style="border-color:var(--teal)"></i>近 10 轮按样本数加权</span></div>
+      <section class="scroll" id="aux-chart"></section>
+      <div class="mini-meta" id="aux-note"></div>
+    </article>
+    <article>
+      <h2>辅助头预测 · 固定测试集</h2>
+      <div class="mini-meta" id="attack-note">等待首次评估</div>
+      <section class="scroll" id="attack-scores"></section>
+      <div class="mini-meta">前三项为平均绝对误差，斩杀为 Brier 分数，均越低越好。各分组可能重叠。</div>
+    </article>
+  </div>
+  <article>
+    <h2>分项损失 <span class="pill" id="parts-round"></span></h2>
+    <div id="parts-controls" class="legend"></div>
+    <section class="scroll" id="parts-chart"></section>
+    <div class="mini-meta">点击图例单独查看，再次点击恢复全部。掉血、格挡、段数分别除以 20、10、2 后计算 Smooth L1，斩杀使用二元交叉熵。分项仅从开始记录时显示。</div>
+  </article>
+</div>
+
 <article>
   <div class="toolbar">
-    <h2 style="margin:0">7. 逐轮记录</h2>
+    <h2 style="margin:0" id="records-title">7. 逐轮记录</h2>
     <div>
       <button id="btn-all" class="active">最近 20 轮</button>
       <button id="btn-shift">只看目标切换与首末轮</button>
@@ -193,7 +218,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 <div class="foot">
   <div><a href="curve.json">每轮统计 JSON</a> · <a href="state.json">检查点状态 JSON</a></div>
-  <div>运行中每 60 秒自动刷新 · 所有数值均为更新前训练局表现</div>
+  <div>运行中每 60 秒自动刷新 · 对局表现来自更新前的策略，损失来自训练更新</div>
 </div>
 
 <script>
@@ -411,7 +436,7 @@ function makePlot(containerId, plotRows, opts) {
   const xAt = i => padL + (plotRows.length === 1 ? iw / 2 : i * iw / (plotRows.length - 1));
   // Sample only at draw time so x positions and statistics remain in real rounds.
   const lastIndex = plotRows.length - 1;
-  const thin = isFiveHead && plotRows.length > 30;
+  const thin = !opts.allPoints && isFiveHead && plotRows.length > 30;
   const showPoint = i => !thin || i === 0 || i === lastIndex ||
     (plotRows[i].round % 10 === 0 && lastIndex - i >= 5);
   // Space markers independently of line vertices, reserving room for both endpoints.
@@ -768,6 +793,91 @@ if (rows.length) {
   });
 }
 
+const hasAux = cfg.arm === 'F7';
+if (hasAux) {
+  el('aux-panel').hidden = false;
+  el('records-title').textContent = '8. 逐轮记录';
+  for (const title of ['辅助损失', '有效样本', '掉血损失', '格挡损失', '段数损失', '斩杀损失']) {
+    const th = document.createElement('th');
+    th.textContent = title;
+    el('rows').closest('table').tHead.rows[0].append(th);
+  }
+  const rounds = rows.filter(r => Number.isFinite(r.aux_loss));
+  const raw = rounds.map(r => r.aux_samples > 0 ? r.aux_loss : null);
+  const smooth = rounds.map((r, i) => {
+    const window = rounds.slice(Math.max(0, i - 9), i + 1);
+    const count = window.reduce((n, v) => n + v.aux_samples, 0);
+    return count ? window.reduce((n, v) => n + v.aux_samples * v.aux_loss, 0) / count : null;
+  });
+  const high = Math.max(0.01, Math.ceil(Math.max(0, ...raw) * 100) / 100);
+  const fmt = v => v == null ? '—' : v.toFixed(4);
+  const tail = rounds.at(-1);
+  el('aux-stats').innerHTML = tail ? '<span>R' + tail.round + ' 原始 <b>' + fmt(raw.at(-1)) +
+    '</b></span><span>均线 <b>' + fmt(smooth.at(-1)) + '</b></span><span>有效样本 <b>' +
+    tail.aux_samples.toLocaleString() + '</b></span>' : '等待首次辅助更新';
+  el('aux-note').textContent = '伤害、格挡、段数和斩杀四项取平均。权重 ' + cfg.aux_coef +
+    (raw.at(-1) == null ? '' : '，本轮原始均值 × 权重 ≈ ' + (raw.at(-1) * cfg.aux_coef).toFixed(6)) +
+    '。仅计入参与更新的有效攻击。';
+  makePlot('aux-chart', rounds, {
+    width: 540, height: 210, minY: 0, maxY: high, maxXTicks: 7, allPoints: true,
+    yTicks: [0, high/4, high/2, high*3/4, high], yFmt: v => v.toFixed(3),
+    series: [
+      {values: raw, color: '#285f99', r: 2.6,
+       tip: (r,v) => 'R' + r.round + ' · 损失 ' + fmt(v) + ' · ' + r.aux_samples + ' 个样本'},
+      {values: smooth, color: '#12786a', dash: '5 4', dots: false}
+    ]
+  });
+  const parts = rounds.filter(r => r.aux_losses);
+  const specs = [['hp','掉血','#285f99'], ['block','格挡','#12786a'],
+                 ['hits','段数','#73428f'], ['lethal','斩杀','#b8551f']];
+  function drawParts(selected) {
+    const end = parts.at(-1);
+    el('parts-round').textContent = end ? (parts.length > 1 ? 'R' + parts[0].round + ' – ' : '') + 'R' + end.round : '等待分项数据';
+    el('parts-controls').replaceChildren();
+    const series = [];
+    for (const [key, name, color] of specs) {
+      const button = document.createElement('button');
+      button.textContent = name + '  ' + fmt(end?.aux_samples ? end.aux_losses[key] : null);
+      button.style.color = color;
+      button.style.borderColor = color;
+      button.style.opacity = selected && selected !== key ? 0.55 : 1;
+      button.setAttribute('aria-pressed', String(!selected || selected === key));
+      button.onclick = () => drawParts(selected === key ? null : key);
+      el('parts-controls').append(button);
+      if (!selected || selected === key) series.push({
+        name, color, values: parts.map(r => r.aux_samples ? r.aux_losses[key] : null),
+        tip: (r,v) => 'R' + r.round + ' · ' + name + ' ' + v.toFixed(6)
+      });
+    }
+    const maxY = Math.max(0.0001, ...series.flatMap(s => s.values)) * 1.08;
+    makePlot('parts-chart', parts, {series, allPoints:true, maxY, height:205,
+      yTicks:[0, maxY/4, maxY/2, maxY*3/4, maxY], yFmt:v => v.toFixed(maxY < 0.01 ? 5 : 3)});
+  }
+  drawParts(null);
+  const a = data.attack;
+  if (a) {
+    el('attack-note').textContent = 'R' + a.round + (rounds.length && a.round >= rounds[0].round ?
+      ' · 已训练辅助头' : ' · 训练前基线') + ' · 每 20 轮评估';
+    const labels = {all:'全部', blocked_target:'有格挡', multi_hit:'多段', repeat_play:'重复出牌', slippery_encounter:'Vantom'};
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const title of ['场景','样本','掉血','格挡','段数','斩杀']) {
+      const th = document.createElement('th');
+      th.textContent = title;
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [key, label] of Object.entries(labels)) {
+      const v = a.scores[key];
+      if (!v) continue;
+      const tr = body.insertRow();
+      for (const cell of [label, a.counts[key], v.hp_mae.toFixed(2), v.blocked_mae.toFixed(2),
+                          v.hits_mae.toFixed(3), fmt(v.lethal_brier)]) tr.insertCell().textContent = cell;
+    }
+    el('attack-scores').append(table);
+  }
+}
+
 // 7. Table with filter toggle
 let onlyShifts = false;
 function renderTable() {
@@ -801,6 +911,12 @@ function renderTable() {
       r.optimized_transitions + ' / ' + r.transitions,
       r.actor_loss.toPrecision(2) + ' / ' + r.value_loss.toPrecision(2)
     ];
+    if (hasAux) {
+      cells.push(r.aux_samples > 0 ? r.aux_loss.toFixed(4) : '—', r.aux_samples ?? '—');
+      for (const k of ['hp', 'block', 'hits', 'lethal']) {
+        cells.push(r.aux_samples && r.aux_losses ? r.aux_losses[k].toFixed(5) : '—');
+      }
+    }
     for (const v of cells) tr.insertCell().textContent = v;
   }
 }

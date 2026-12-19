@@ -34,7 +34,7 @@ from .curriculum import (
     training_prefix,
 )
 from .curve import write
-from .dashboard import render_dashboard
+from .dashboard import render_dashboard, with_attack_scores
 from .env import TrainingSeeds
 from .learning import (
     MultiHeadTrainingBatch,
@@ -283,7 +283,7 @@ def run(
         chart = dict(status=status, updated=now, config=cfg, training=batches, dev=[], target=state["target"])
         write(out / "curve.json", json.dumps(chart, allow_nan=False))
         template = Path(__file__).with_name("curriculum.html").read_text()
-        write(out / "index.html", render_dashboard(template, chart))
+        write(out / "index.html", render_dashboard(template, with_attack_scores(chart, out)))
         print(now, status, len(batches), flush=True)
 
     with ExitStack() as stack:
