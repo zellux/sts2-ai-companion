@@ -45,18 +45,20 @@ The last two comparisons reuse the same active observations. There are 140 disti
 
 [Review individual decisions](../mechanics_v1/index.html#tactical) · [Frozen results](tactical.json) · [Fixtures](../../../python/sts2_rl/terminal_10m/tactical.jsonl)
 
-Adapted from the supplied STS2 Tactical Bench cases and answers. The original IDs remain stable. C23–24 are out of scope for this Ironclad panel. C08 has no surviving line and serves as an unscored check on the solver. C28–33 replay the unique C05 prefix through the actual decision states, including the Headbutt choice and F6 instance history. They isolate remaining depth and do not increase the main denominator. The panel is independent of the 572 pairs above.
+Tactical v2 covers all 33 supplied STS2 Ironclad Bench cases. C23–24 add a Flame Barrier contrast. The other 31 fixtures match v1 and all previously scored traces are unchanged. C08 has no surviving line and serves as an unscored check on the solver. C28–33 replay the unique C05 prefix through the actual decision states, including the Headbutt choice and F6 instance history. They isolate remaining depth and do not increase the main denominator. The panel is independent of the 572 pairs above.
 
-| Checkpoint | Viable first play / 24 | Complete / 24 | Both contrasts / 7 |
+| Checkpoint | Viable first play / 26 | Complete / 26 | Both sides / 8 |
 | --- | ---: | ---: | ---: |
-| F5 R100 | 11 | 8 | 0 |
-| F5 R900 | 11 | 6 | 0 |
-| F5 R1800 | 10 | 6 | 0 |
-| F6 R87 | 12 | 6 | 0 |
+| F5 R100 | 12 | 9 | 0 |
+| F5 R900 | 12 | 7 | 0 |
+| F5 R1800 | 11 | 7 | 0 |
+| F6 R87 | 13 | 7 | 0 |
+
+In C23 and C24 the player has 1 HP and 3 energy. Both enemies have 6 HP and threaten 18 damage each. Strike must kill the single hitter. Flame Barrier blocks two hits of 6 and returns 4 damage on each hit, killing the other attacker before hit three. Both play orders work. All four checkpoints targeted A first in both cases, passing C23 only. Both encoders preserve damage per hit and hit count. These two observations alone cannot distinguish position bias from other reasons for the decision.
 
 All four chose Thunderclap then Strike on A for C21 and C22. Swapping the attacks changes which enemy must die. The single success on C21 therefore does not establish target selection by incoming damage. Only F5 R100 completed the unique C17 retrieval line. A fixed hand order and a single greedy rollout per fixture cannot establish a broad regression.
 
-The opt-in bridge deals the requested cards against one or two Nibbits. Bag of Preparation expands the opening hand when needed. A setup play creates the required discard slot, hand size or HP-loss history. The runner removes setup-only cards, relics and play counts from observations. It overlays fixed attack intents and 100 max HP per target. The bridge enumerates player actions and mandatory choices using the local engine. Every legal end-turn point is scored against the sum of the surviving enemies' scripted attacks, without running their native AI. For tactics, require lethal whenever possible, otherwise survival. C11–12 maximize effective damage. The runner checks the goal, damage ceiling and full set of accepted lines against the supplied answers before scoring.
+The opt-in bridge deals the requested cards against one or two Nibbits. Bag of Preparation expands the opening hand when needed. A setup play creates the required discard slot, hand size or HP-loss history. The runner removes setup-only cards, relics and play counts from observations. It overlays fixed attack intents and 100 max HP per target. The bridge enumerates player actions and mandatory choices using the local engine. Every legal end-turn point is scored hit by hit against surviving enemies' scripted attacks, without running their native AI. For tactics, require lethal whenever possible, otherwise survival. C11–12 maximize effective damage. C23–24 require survival and a clear by the end of the enemy phase. Retaliation does not count toward direct damage or immediate lethal. The recorded traces were independently rescored with the supplied scorer, including the first missed step. The runner checks the goal, damage ceiling and full set of accepted lines against the supplied answers before scoring.
 
 The policy receives ordinary encoded observations and all legal actions, with no task text, reference moves, future draws or solution masks. Greedy traces stop at the first irreversible mistake. A target and any mandatory pick count as part of one play. Ending early misses the next required play. Either side of a pair may have several valid solutions. Both sides must complete to pass. No auxiliary lethal prediction is inferred from the policy.
 
