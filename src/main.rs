@@ -345,6 +345,7 @@ fn keywords_json(s: &CombatState, card_id: CardId) -> Vec<&'static str> {
         (CardKeyword::Unplayable, "Unplayable"),
         (CardKeyword::Retain, "Retain"),
         (CardKeyword::Sly, "Sly"),
+        (CardKeyword::Eternal, "Eternal"),
     ] {
         if kw.contains(k) {
             out.push(name);

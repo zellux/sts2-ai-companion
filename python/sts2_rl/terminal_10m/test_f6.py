@@ -33,7 +33,7 @@ class IdentityTests(unittest.TestCase):
             if action["type"] == "play":
                 self.assertEqual(actions.ids[-1][i], hand.ids[-1][action["slot"]])
                 self.assertGreater(actions.features[i, 13], 0)
-        np.testing.assert_array_equal(actions.features, RunEncoder().encode(state)["action"].features)
+        np.testing.assert_array_equal(actions.features, RunEncoder(inputs_v2=True).encode(state)["action"].features)
         nxt = deepcopy(state)
         enc.advance(state, nxt)
         nxt["combat"]["hand"].reverse()

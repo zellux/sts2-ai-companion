@@ -34,6 +34,7 @@ class Stage2Encoder:
         self.num_intents = len(p.intent_to_idx)
         self.num_card_types = len(p.card_type_to_idx)
         self.num_target_types = len(p.target_type_to_idx)
+        self.target_indices = p.target_type_to_idx.copy()
         self.num_prompts = len(p.prompt_text_to_idx)
         self.num_keywords = len(p.keyword_to_idx)
 
@@ -90,7 +91,7 @@ class Stage2Encoder:
         off = offset + 13
         row[off + p.card_type_to_idx.get(card.get("card_type", "__UNKNOWN__"), 0)] = 1.0
         off += self.num_card_types
-        row[off + p.target_type_to_idx.get(card.get("target_type", "__UNKNOWN__"), 0)] = 1.0
+        row[off + self.target_indices.get(card.get("target_type", "__UNKNOWN__"), 0)] = 1.0
         off += self.num_target_types
         for kw in card.get("keywords", []):
             k_idx = p.keyword_to_idx.get(kw)
@@ -357,7 +358,7 @@ class Stage2Encoder:
         off = 26
         row[off + p.card_type_to_idx.get(card.get("card_type", "__UNKNOWN__"), 0)] = 1.0
         off += self.num_card_types
-        row[off + p.target_type_to_idx.get(card.get("target_type", "__UNKNOWN__"), 0)] = 1.0
+        row[off + self.target_indices.get(card.get("target_type", "__UNKNOWN__"), 0)] = 1.0
         off += self.num_target_types
         for kw in card.get("keywords", []):
             k_idx = p.keyword_to_idx.get(kw)

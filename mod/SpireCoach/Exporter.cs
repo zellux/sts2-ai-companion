@@ -92,8 +92,11 @@ public static class Exporter
         }
     }
 
+    private static string PowerKind(string name) =>
+        name.EndsWith("Power", StringComparison.Ordinal) ? name[..^5] : name;
+
     private static object[] Powers(Creature c) => c.Powers.Where(p => p.IsVisible)
-        .Select(p => new object[]{p.GetType().Name.Replace("Power", ""), p.Amount}).ToArray();
+        .Select(p => new object[]{PowerKind(p.GetType().Name), p.Amount}).ToArray();
 
     // Assign opaque IDs only to visible cards. Moving a card between slots keeps its identity.
     private sealed record CardIdentity(int Value);

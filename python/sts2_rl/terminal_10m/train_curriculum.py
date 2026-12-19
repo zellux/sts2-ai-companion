@@ -181,9 +181,18 @@ def run(
     p0: bool = False,
     device_name: str = "cuda",
     f6: bool = False,
+    f7: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
+    strict_run = None
+    if f7:
+        if f6 or initial is None or first_offset is None or critic_warmup_rounds:
+            raise ValueError("use --f7 --initial F6.pt --first-offset NEXT --critic-warmup-rounds 0")
+        from .f7 import configure, parent_history, preflight, validate_parent
+        engine, digest = preflight()
+        strict_run = (engine, out)
+        f6 = True
     if f6:
         if p0:
             raise ValueError("F6 cannot be combined with --p0")
@@ -211,6 +220,8 @@ def run(
     split.at(first + rounds * size - 1)
     if f6:
         cfg.update(arm="F6", relic_display=True, identity_version=1)
+    if f7:
+        cfg.update(arm="F7", input_version=2, vocabulary_sha256=digest)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -221,13 +232,13 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
-    encoder = RunEncoder(p0=p0, f6=f6)
+    encoder = RunEncoder(p0=p0, f6=f6, guard=configure(*strict_run) if f7 else None)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
         value_logits=multi_head,
     ).to(device)
-    if initial is not None and not p0:
+    if initial is not None and not p0 and not f7:
         checkpoint.load_weights(initial, model)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"], fused=bf16)
     state_file = out / "state.json"
@@ -235,6 +246,7 @@ def run(
                  batches=[], victory_floor=None, path=str(out / "initial.pt"), target=initial_target)
     if state_file.exists():
         state = json.loads(state_file.read_text())
+        state["parameters"] = sum(p.numel() for p in model.parameters())
         if state["config"] != cfg:
             raise ValueError("different curriculum settings")
         cursor, updates, saved = checkpoint.load(Path(state["path"]), model, optimizer, device)
@@ -242,8 +254,15 @@ def run(
                 or saved != dict(cfg, next_target=state["target"], victory_floor=state["victory_floor"])):
             raise ValueError("curriculum checkpoint mismatch")
     else:
+        if f7:
+            if (out / "initial.pt").exists():
+                raise FileExistsError("incomplete F7 run, preserve the initial checkpoint")
+            cursor, updates, saved = checkpoint.load(initial, model, optimizer, device)
+            validate_parent(cursor, updates, saved, cfg)
+            state.update(parent_updates=updates, victory_floor=saved["victory_floor"],
+                         parent_history=parent_history(initial, updates, saved))
         checkpoint.save(out / "initial.pt", model, optimizer, device, next_seed=first, updates=0,
-                        settings=dict(cfg, next_target=initial_target, victory_floor=None))
+                        settings=dict(cfg, next_target=initial_target, victory_floor=state["victory_floor"]))
     batches = state["batches"]
 
     def publish(status):
@@ -258,7 +277,7 @@ def run(
     with ExitStack() as stack:
         pool = (
             stack.enter_context(ParallelCurriculumPool(
-                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, f6=f6,
+                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, f6=f6, strict_run=strict_run,
             ))
             if rollout_procs > 0 else None
         )
@@ -312,7 +331,7 @@ def run(
                 )
                 del runs
                 is_warmup = step <= cfg["critic_warmup_rounds"]
-                weights = milestone_weights(batches, cfg["victory_min_weight"])
+                weights = milestone_weights(state.get("parent_history", []) + batches[-10:], cfg["victory_min_weight"])
                 publish(f"第 {step} 轮{'Critic预热中' if is_warmup else '更新中'}")
                 update_start = perf_counter()
                 metrics = update_multihead(
@@ -349,7 +368,7 @@ def run(
                           default=state["victory_floor"])
             if state["victory_floor"] is not None:
                 ceiling = min(state["victory_floor"], ceiling)
-            extra = {}
+            extra = dict(input_errors=0, inputs_checked=summary["combat_decisions"] + summary["macro_decisions"]) if f7 else {}
             if multi_head:
                 following = MULTI_HEAD
                 extra["value_heads"] = list(MILESTONE_NAMES)
@@ -407,6 +426,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v2 inputs")
     parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")
@@ -458,7 +478,7 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6)
+            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,8 @@ from pathlib import Path
 
 import torch
 
+from sts2_rl.terminal_10m.checkpoint import migrate_inputs
+from sts2_rl.terminal_10m.input_guard import InputGuard
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
 from coach_event_tags import event_tag
@@ -29,8 +31,10 @@ class F5:
         data = torch.load(path, weights_only=True, map_location="cpu")
         if data["format_version"] != 1 or data["settings"]["arm"] != "F5":
             raise ValueError("Expected terminal_10m F5")
-        self.encoder = RunEncoder()
+        guard = InputGuard(Path.home() / ".local" / "state" / "spire-coach" / "inputs", live=True)
+        self.encoder = RunEncoder(inputs_v2=True, guard=guard)
         self.net = RunTransformer(self.encoder, num_value_heads=5).eval()
+        migrate_inputs(self.net, data["model"])
         self.net.load_state_dict(data["model"])
         print("End2End F5", path.name, "update", data["updates"], flush=True)
 

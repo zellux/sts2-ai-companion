@@ -12,6 +12,7 @@ from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
 from .env import legal_actions
 from .identities import MONSTER_INDEX, STRIKES, visible_ids
+from .inputs import Inputs
 from .p0 import EXTRA, append_visible
 
 
@@ -25,11 +26,19 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self, *, p0: bool = False, f6: bool = False) -> None:
+    def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
+                 guard=None) -> None:
+        self.guard = guard
         self.p0 = p0
         self.f6 = f6
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
+        self.inputs = Inputs(protocol) if (f6 if inputs_v2 is None else inputs_v2) else None
+        if self.inputs and p0:
+            raise ValueError("P0 uses the historical input layout")
         self.combat = Stage2Encoder(protocol, per_hit_slippery=f6)
+        if self.inputs:
+            self.combat.target_indices.update(Self=protocol.target_type_to_idx["Self_"],
+                                              Myself=protocol.target_type_to_idx["Self_"])
         self.macro = Cycle5MacroEncoder(protocol)
         self.vocab_sizes = {
             "card": self.combat.num_cards,
@@ -51,7 +60,7 @@ class RunEncoder:
         if f6:
             self.strikes = np.zeros(self.combat.num_cards, np.int64)
             for kind in STRIKES:
-                if kind in protocol.card_to_idx:
+                if kind in protocol.card_to_idx and not (self.inputs and kind in self.inputs.new_strikes):
                     self.strikes[protocol.card_to_idx[kind]] = 1
             for name, extra in (("enemy", ("monster",)), ("hand", ("strike", "instance")),
                                 ("action", ("strike", "instance"))):
@@ -59,6 +68,8 @@ class RunEncoder:
                 self.groups[name] = width, vocab + extra
 
         self.base_action_dim = self.groups["action"][0]
+        if self.inputs:
+            self.inputs.layout(self)
         if p0:
             for key, count in EXTRA.items():
                 width, vocab = self.groups[key]
@@ -69,6 +80,8 @@ class RunEncoder:
             successor["_card_instances"] = visible_ids(state)[0]
 
     def encode(self, state: dict[str, Any]) -> Observation:
+        if self.guard is not None:
+            self.guard(state)
         actions = legal_actions(state)
         if not actions:
             raise ValueError("cannot encode a state without legal actions")
@@ -151,6 +164,8 @@ class RunEncoder:
         potion_ids = np.asarray([protocol.potion_to_idx.get(p["kind"], 1) for p in potions], dtype=np.int64)
         potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
         obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
+        if self.inputs:
+            self.inputs.append(obs, combat, actions)
         if self.p0:
             append_visible(obs, combat, actions)
         return obs

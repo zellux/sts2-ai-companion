@@ -69,10 +69,11 @@ def _unpack_observations(packed: _WireRows) -> list[Observation]:
 
 
 def _worker_main(conn, num_engines: int, max_steps: int,
-                 p0: bool = False, f6: bool = False) -> None:
+                 p0: bool = False, f6: bool = False, strict_run=None) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    encoder = RunEncoder(p0=p0, f6=f6)
+    from .f7 import configure
+    encoder = RunEncoder(p0=p0, f6=f6, guard=configure(*strict_run) if strict_run else None)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -207,7 +208,8 @@ class ParallelCurriculumPool:
     """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
-                 p0: bool = False, f6: bool = False) -> None:
+                 p0: bool = False, f6: bool = False, strict_run=None) -> None:
+        self.strict_run = strict_run
         self.f6 = f6
         self.p0 = p0
         if procs < 1 or engines_per_proc < 1 or max_steps < 1:
@@ -223,7 +225,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.f6)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.f6, self.strict_run)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()

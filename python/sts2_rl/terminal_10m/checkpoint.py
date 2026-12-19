@@ -22,6 +22,7 @@ def save(
 ) -> None:
     payload = {
         "format_version": 1,
+        "input_version": 2 if model.inputs else 1,
         "model": model.state_dict(),
         "optimizer": optimizer.state_dict(),
         "device_type": device.type,
@@ -40,6 +41,50 @@ def save(
         temporary.unlink(missing_ok=True)
 
 
+def migrate_inputs(model, weights, optimizer=None):
+    """Widen legacy tensors in memory, including AdamW moments in parameter order."""
+    inputs = model.inputs
+    if not inputs or weights["embeddings.card.weight"].shape[0] != inputs.cards:
+        return
+
+    states = {}
+    if optimizer is not None:
+        groups = optimizer["param_groups"]
+        if len(groups) != 1:
+            raise ValueError("expected one AdamW group in model parameter order")
+        states = {name: optimizer["state"].get(i, {}) for name, i in
+                  zip(dict(model.named_parameters()), groups[0]["params"], strict=True)}
+
+    def expand(name, axis, count, source=None, target=None):
+        shape = list(model.state_dict()[name].shape)
+        shape[axis] -= count
+        state = states.get(name, {})
+        for container, key in [(weights, name), *((state, k) for k in
+                                ("exp_avg", "exp_avg_sq", "max_exp_avg_sq") if k in state)]:
+            x = container[key]
+            if list(x.shape) != shape:
+                raise ValueError(f"unexpected legacy shape for {name} {key}")
+            if target:
+                x = x.clone()
+                src, dst = target
+                x[:, dst] = x[:, src]
+            # Insert numeric columns before any embedding columns.
+            offset = shape[axis] if axis == 0 else model.groups[name.split(".")[1]][0] - count
+            before, after = x.split([offset, shape[axis] - offset], dim=axis)
+            size = shape.copy()
+            size[axis] = count
+            new = x.new_zeros(size) if source is None else x.narrow(axis, source, 1).expand(size)
+            container[key] = torch.cat([before, new, after], dim=axis)
+
+    for key, old in (("card", inputs.cards), ("potion", inputs.potions)):
+        expand(f"embeddings.{key}.weight", 0, model.embeddings[key].num_embeddings - old, 1)
+    for key, start in (("run", inputs.deck), ("pile", 0)):
+        expand(f"projections.{key}.weight", 1, model.embeddings["card"].num_embeddings - inputs.cards, start + 1)
+    for key, count in inputs.extra.items():
+        target = {"hand": (20, 22), "action": (33, 35)}.get(key)
+        expand(f"projections.{key}.weight", 1, count, target=target)
+
+
 def load_weights(path: Path, model: RunTransformer) -> None:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1:
@@ -51,6 +96,7 @@ def load_weights(path: Path, model: RunTransformer) -> None:
         weights[key] = torch.nn.functional.pad(weights[key], (5, 0))
         for name in ("monster.weight", "strike", "instance.weight"):
             weights[name] = torch.zeros_like(model.state_dict()[name])
+    migrate_inputs(model, weights)
     saved = weights["value_head.weight"].shape[0]
     current = model.value_head.out_features
     if saved == 1 and current > 1:
@@ -76,6 +122,12 @@ def load(
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1 or payload["device_type"] != device.type:
         raise ValueError("checkpoint version or device type does not match")
+    version = payload.get("input_version", 1)
+    if version not in (1, 2) or (payload["settings"].get("arm") == "F7" and version != 2):
+        raise ValueError("unsupported checkpoint input version")
+    if model.inputs and (version == 1) != (payload["model"]["embeddings.card.weight"].shape[0] == model.inputs.cards):
+        raise ValueError("checkpoint vocabulary and input version disagree")
+    migrate_inputs(model, payload["model"], payload["optimizer"])
     model.load_state_dict(payload["model"])
     optimizer.load_state_dict(payload["optimizer"])
     torch.set_rng_state(payload["cpu_rng"])
