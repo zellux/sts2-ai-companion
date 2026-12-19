@@ -56,6 +56,11 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 #lab-plots text{text-anchor:middle;font:13px system-ui;fill:var(--ink)}
 #lab-detail b{color:var(--accent)}
 @media(max-width:550px){#lab-detail td,#lab-detail th{font-size:12px;padding:6px 3px}}
+nav a[href="#story"]{white-space:normal;line-height:1.5}
+.chapters{padding:16px 22px;background:#f2eede;columns:2;list-style:none;line-height:2}
+.chapters li{break-inside:avoid}
+#story h2{scroll-margin-top:20px}
+@media(max-width:760px){.chapters{columns:1}nav a[href="#story"]{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -64,7 +69,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <div class="brand">STS2 · 研究手册<small>IRONCLAD　/　A0</small></div>
 <a href="#overview"><span>00</span>研究总览</a>
 <b>训练历程</b>
-<a href="#story"><span>01</span>从零训练的故事</a>
+<a href="#story"><span>01</span>从《杀戮尖塔》学深度学习</a>
 <a href="#early"><span>02</span>早期实验与玩家经验</a>
 <b>模型行为</b>
 <a href="#patterns" data-src="../experiments/terminal_10m/f5_patterns.html"><span>03</span>最终战前的准备</a>
@@ -108,32 +113,55 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
 </article>
 <article id="story" hidden>
-<div class="kicker">开发博客　/　原文写于 R1203　·　<a href="#story-mechanics">后记 · 给模型出几道题</a></div>
-<h1>用强化学习训练 AI 玩《杀戮尖塔 2》</h1>
-<p>一开始，我们想用一些自己玩游戏的经验，帮助 AI 更快地上手《杀戮尖塔 2》。</p>
-<p>一局游戏要做几百次决定。刚开始训练的时候，模型很难打通最简单的难度 A0。如果只在通关时给奖励，可能连续跑很多局，模型都得不到一次正反馈。</p>
-<p>我们从铁甲战士开始，先把一局游戏里的决策分成两类，分别训练了两个模型。</p>
-<h2>战斗模型和宏观模型</h2>
+<div class="kicker">训练手记　/　《杀戮尖塔 2》　·　铁甲战士　·　A0</div>
+<h1>从《杀戮尖塔》学深度学习</h1>
+<p class="lede">假如我把模型换成训练到一半时存下的旧版本，只让它打第一场战斗，打完再把控制权交还给新模型，最后能多赢几局？</p>
+<p>我们在 192 张地图上做了这个实验。一组从头到尾用第 1,757 轮的模型，另一组把首战交给第 900 轮的模型。旧模型打完第一场，平均多留下 2.89 点血。等走到第一幕 Boss 面前，在两边都能走到这里的地图上，还剩 1.25 点的差距。可就连第一幕能不能多过几次，<a href="#skills">这批对局</a>都还看不准。</p>
+<p>以前我玩牌，打完一场没掉血，往往就觉得自己打得不错。轮到我教一个神经网络玩，才发现要把这句“打得不错”变成一个能拿来训练的数字，实在有点难。</p>
+<ol class="chapters" aria-label="文章目录"></ol>
+<h2 id="story-why">一　为什么选《杀戮尖塔》？</h2>
+<p>我想找一个自己能从头练到通关的游戏。最好今天晚上想到一个办法，明天就能翻出一批对局，看看自己哪里想错了。</p>
+<p>《杀戮尖塔》是回合制的。出牌前，我可以慢慢算伤害，程序也可以把手牌、能量、敌人的意图直接交给模型。训练时让模拟器推进一回合，连出牌动画都不用等。这样一来，一台配了<b>单张 RTX 4090</b> 的电脑就够我反复做实验了。</p>
+<p>后来我们用的神经网络有一千多万个参数。翻看<a href="tutorial-rl-from-scratch.md">训练记录</a>，有一次从第 800 轮跑到第 880 轮，86 分 26 秒打了 40,960 局。再往后，练到第 1,757 轮，我们把模型固定下来，让它用铁甲战士在基础难度 A0 上<a href="../experiments/terminal_10m/f5_r1757_ascension.md">单独打了 128 局</a>，有 42 局打通了三幕。这个水平，已经够我坐下来研究它的打法了。</p>
+<p>另一个原因，得从一瓶药水说起。</p>
+<p>假设这一回合喝掉它，就能提前打死眼前的怪，省下 8 点血。我会先打开地图。往前两层有个营火，再往前是这一幕的 Boss。</p>
+<p>只看<b>眼前这场战斗</b>，喝药很划算。把目光放到<b>这一幕</b>，如果省下的 8 点血刚好够我在营火升级一张牌，那瓶药就换来了一次升级。可如果我的牌组偏偏打不过这个 Boss，留着药也许才能活着进第二幕。</p>
+<p>等到<b>整局结束</b>，事情更难说了。哪怕两种走法都能过第一幕，那张升级过的牌还会反复抽到。它在第三幕帮我省下的血，该不该算一部分在第一幕那瓶药头上？</p>
+<p>强化学习里有个词叫<b>信用分配</b>。几百步以后才知道输赢，前面哪几步值得鼓励？这篇文章就从我们第一次试着给每一步打分讲起。</p>
+<h2 id="story-reward">二　模型在营火旁刷起了分</h2>
+<p>我们起初把事情分给两个模型。一个管战斗，一个管战斗之间的决定。既然我知道喝药能省血，至少可以先教会它少掉血。</p>
 <p>战斗模型负责每回合出什么牌、打哪个敌人。一场战斗结束后，除了输赢，我们还会看模型打出了多少伤害、损失了多少血量。这样即使最后没能通关，每场战斗也都能提供一些训练数据。</p>
 <p>宏观模型负责选路、抓牌、购物和营火休息等决策。这部分更难设计奖励。比如第一幕多打一个精英，可能会掉不少血，但拿到的遗物到了第二幕、第三幕还有用。我们很难提前定好，多少血值得换一件遗物。</p>
 <p>有些看起来比较简单的奖励，实际跑起来也会出问题。比如我们希望鼓励模型在营火升级卡牌，点「升级」给 0.06 分，取消选择扣 0.03 分。后来发现模型会反复点升级再取消，每次都能得到 0.03 分。我们把奖励改到卡牌实际升级之后才发放。</p>
 <p>类似的调整做了很多次。随着训练推进，我们也逐步删掉了一些人工奖励。有一段时间，模型已经能比较稳定地打过第一幕，但一批 A0 对局评估下来，还是一局都没能通关。</p>
 <p>后来这条路线也实现了通关，加上搜索之后又有一些提升。在这期间，我们并行尝试了另一种训练方式。</p>
-<h2>尝试端到端训练</h2>
+<p>每加一条规则，我都得回答一次类似的问题。要是一次升级值 0.06 分，休息回多少血才值同样的分数？越往下写，我越想试试另一个极端。</p>
+<h2 id="story-goals">三　只告诉它输赢，够不够？</h2>
 <p>2026 年 12 月 15 日，我们开始用同一个模型处理战斗和宏观决策。模型是一个一千多万参数的 Transformer。</p>
 <p>我们想看看，如果把人工经验的影响再减少一些，只用整局游戏的最终结果来训练，模型能学到什么程度。通关得 1 分，失败得 0 分。为了让模型在训练初期就有一定的通关机会，我们先让它模仿之前两个模型的决策，再用它自己打出来的对局继续训练。</p>
 <p>试了几种方案之后，最初担心的问题依然存在。模型偶尔能赢，但大多数对局都输了。第一幕就出局和打到第三幕最后一个 Boss 才输，给模型的反馈完全一样。</p>
 <p>接下来的一组实验我们叫它 F。我们去掉了模仿学习，从随机权重开始训练，同时把目标拆成了几个阶段。</p>
-<h2>从第一场战斗开始</h2>
+<h3>把第一道题换成打赢首战</h3>
 <p>F 的第一个目标是打赢第一场战斗。第一批 256 局里，随机初始化的模型就有 238 局达到了这个目标。接下来，我们用上一批对局通过楼层的中位数，作为下一批的训练目标。这样，模型能打得越远，训练目标也会跟着往后移。</p>
 <p>这套方法在第 16 层附近停了 68 轮。检查对局后发现，当时的目标只要求模型走到第一幕 Boss 面前，打赢这场战斗并没有额外收益。到了 F2，我们把这一阶段的目标改成了打赢 Boss。</p>
 <p>练到第二幕时，我们又发现，单独练习一个阶段可能会影响前面已经学会的部分。F3 集中训练第二幕 Boss，比较最初和最后各十轮，能走到这个 Boss 面前的对局从 53% 降到了 39%。在真正进入这场战斗的对局里，胜率一直在 31% 左右。</p>
 <p>从那以后，我们看训练曲线时，会把到达每一幕 Boss 的比例和到达之后的胜率分开看。</p>
-<h2>同时学习多个目标</h2>
+<h3>一局游戏，五个答案</h3>
 <p>为了兼顾前后几幕，F4 给每局游戏分配一个训练目标，有些局练第一幕，有些局练第二幕。这样做有一点可惜。一局游戏已经完整跑完了，训练时却只用到了其中一个目标的结果。</p>
-<p>到了现在的 F5，我们让同一个模型在做决策的同时，分别估计五个目标的达成概率。</p>
+<p>到了 F5，我们让同一个模型在做决策的同时，分别估计五个目标的达成概率。</p>
 <ol><li>打赢第一幕 Boss</li><li>到达第二幕 Boss</li><li>打赢第二幕 Boss</li><li>到达第三幕 Boss</li><li>最终通关</li></ol>
 <p>比如一局游戏打到第三幕 Boss 才输，前四项目标都完成了。这局游戏可以同时用来学习前面几幕的成功经验和最后一场的失败经验。至于哪张牌值得拿、哪件遗物值得买，我们没有单独给它们设定分值。</p>
+<p>回到那瓶药。模型读完局面，一边给喝药、出牌、结束回合这些动作分配概率，一边估计自己离五个目标各有多远。前一项叫策略，后一项叫价值估计。两项共用同一个网络，训练时都会改变它读懂局面的方式。</p>
+<p>假设模型估计这局只有两成机会过第一幕，后来却过了。对第一个目标来说，这就是一次好于预期的结果。训练程序用这样的差距来调整沿途动作的概率。光凭这一局，没人知道功劳该归给药水还是后来抽到的好牌。我们得让模型在许多相似的局面里试出不同的走法。</p>
+<h2 id="story-engine">四　显卡在等什么？</h2>
+<p>要让它多试几次，我先去看了看那张 4090 到底有多忙。</p>
+<p>有一次在 RTX 4090 上测 F4，跑一轮 512 局用了 150 秒，其中 105 秒花在采集对局数据上。采集期间有一段时间，GPU 的平均利用率只有 14%。</p>
+<p>我们的模拟器用 Rust 写，训练用 Python 写。最初每出一张牌，模拟器都要把游戏状态转成 JSON，Python 解析之后再把它整理成模型需要的数组。单次开销很小，但 F5 后期每轮要做二十多万次决策，这部分时间就很可观了。</p>
+<p>在早期的战斗模型上，我们把一部分数据放到 Rust 里整理好，让 Python 通过 NumPy 直接读取。在 M5 Pro 上做的一次搜索测试中，结合批量处理，速度达到了原来串行版本的 2.13 倍。</p>
+<p>到了 F5，我们又用 NumPy 的批量操作替换了一部分逐条处理数据的 Python 循环。用同样的 128 局做对照，采集和训练的总时间从 30.7 秒降到 26.6 秒。我们也核对了这五万多次决策和训练后的模型权重，两次结果完全一致。</p>
+<p>跑得快了，还得检查模型拿到的数字。我们曾经统计过一批进入第三幕的对局，发现 27 局里模型看到的每回合能量上限都是 3。按游戏规则，拿到某些遗物之后，上限应该会增加。后来查到，模拟器接口传给模型的一直是基础值。修复之后，才在记录里看到了上限为 4 和 5 的对局。</p>
+<p>能量上限写错了，跑得越快，攒下来的错误样本就越多。后来再看到模型做出奇怪的决定，我会先查一遍它当时能看到什么。</p>
+<h2 id="story-curves">五　最后一战打得更好，怎么反倒赢得少了？</h2>
 <p>12 月 18 日截这张图的时候，训练看板上显示的是第 1,203 轮。这个数字是从 F5 开始重新计的。加上从随机权重开始的 F 到 F4 的 421 轮，这条路线一共跑了 1,624 轮，约 78.8 万局。这里把 F3 后来回退的 15 轮也算进了训练开销，没算更早的模仿学习实验。</p>
 <p>下面只看 F5 这一段。每轮 512 局，模型按概率采样来做决定。表中列的是截至该轮最近 50 轮的平均通关率，独立评估的成绩另算。</p>
 <div class="table"><table>
@@ -152,21 +180,6 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>我平时看得最多的是右下角这条线，也就是从第一幕开始，一直打通三幕的概率。单看几十轮，经常有一段时间没什么进步，甚至还会往回掉。把这 1,203 轮放在一起看，整局通关率却还是近似线性地往上涨。按每轮的通关率拟合，平均每 100 轮提高约 1.9 个百分点。</p>
 <p>分开看，几条曲线的变化节奏很不一样。第一幕 Boss 到达率已经接近 99%，再往上走的空间很小了。第三幕 Boss 到达率则在第 1,000 轮前后走平了一段时间，后来有所回落，又涨了回来。</p>
 <p>有意思的是，比较第 1,000 轮和第 1,203 轮各自往前的 50 轮，能走到第三幕 Boss 面前的比例差不多，分别是 69.1% 和 69.4%。但在已经打到这场战斗的对局里，打赢的比例从 35.0% 提高到了 39.2%。这两个阶段整局通关率的差距，主要就出在最后这场战斗上。</p>
-<h2>模拟器和训练效率</h2>
-<p>这期间还有相当一部分时间花在了检查模拟器和优化训练流程上。</p>
-<p>比如我们曾经统计过一批进入第三幕的对局，发现 27 局里模型看到的每回合能量上限都是 3。按游戏规则，拿到某些遗物之后，上限应该会增加。后来查到，模拟器接口传给模型的一直是基础值。修复之后，才在记录里看到了上限为 4 和 5 的对局。</p>
-<p>训练速度也有不少优化空间。有一次在 RTX 4090 上测 F4，跑一轮 512 局用了 150 秒，其中 105 秒花在采集对局数据上。采集期间有一段时间，GPU 的平均利用率只有 14%。</p>
-<p>我们的模拟器用 Rust 写，训练用 Python 写。最初每出一张牌，模拟器都要把游戏状态转成 JSON，Python 解析之后再把它整理成模型需要的数组。单次开销很小，但 F5 后期每轮要做二十多万次决策，这部分时间就很可观了。</p>
-<p>在早期的战斗模型上，我们把一部分数据放到 Rust 里整理好，让 Python 通过 NumPy 直接读取。在 M5 Pro 上做的一次搜索测试中，结合批量处理，速度达到了原来串行版本的 2.13 倍。</p>
-<p>到了 F5，我们又用 NumPy 的批量操作替换了一部分逐条处理数据的 Python 循环。用同样的 128 局做对照，采集和训练的总时间从 30.7 秒降到 26.6 秒。我们也核对了这五万多次决策和训练后的模型权重，两次结果完全一致。</p>
-<p>接下来还想试试把几项工作分到三台电脑上。装有 4090 的主机继续训练，M4 Max 的 Mac Studio 和 M5 Pro 的 MacBook Pro 可以分担独立评估，或者从同一个存档出发，分别试一下抓不同的牌会有什么结果。这部分还没有实际测试。</p>
-<h2>目前的进展</h2>
-<p>最近我们用 F5 第 1,107 轮的模型单独跑了 1,024 局，统计它在奖励里看到每张牌时，有多大概率会拿。</p>
-<p><span data-sts="FightMe">与我一战！</span>出现了 487 次，模型拿了 476 次。<span data-sts="BurningPact">燃烧契约</span>出现了 477 次，模型一次都没拿。</p>
-<p>这只能说明在这批对局里，模型几乎没给一些牌尝试的机会。至于训练早期有没有试过，试过多少次，我们当时没有把每次抓牌的候选项都记下来。</p>
-<p>所以下一个阶段，我们想从抓牌开始，给训练加一点额外的探索（exploration）。比如一张牌最近几轮出现过很多次，模型却一次都没拿过，就适当提高它在训练中被选中的概率。等练了一段时间，再把这部分额外权重去掉，看看模型自己还会不会选它，整局的通关率有没有变化。</p>
-<p>让我有点意外的是，即使模型很少尝试其中一些牌，靠着它目前常用的打法，通关率也还在往上走。这也是我们暂时不急着改训练方式的原因。</p>
-<h2>看训练曲线时的一点感想</h2>
 <p>前面有一段时间，整局通关率在 15% 到 16% 左右徘徊。我当时以为模型可能已经练得差不多了。后来我们让它按原来的思路继续跑，通关率又慢慢涨了上去。</p>
 <p>那段时间我经常把每一幕的曲线分开看。当时能打到第三幕 Boss 的对局里，只有四分之一左右能赢。我注意到有一段时间，最后这场战斗的胜率在往上走，第一幕和第二幕的通过率却都在往下走。</p>
 <p>我把当时连续 75 轮的记录翻了出来，每 25 轮合在一起看。</p>
@@ -187,10 +200,12 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>在我看来，两者有一点很像。单看每一步的变化，背后的机制都相对简单。这样的变化积累起来，最后却可能出现一些我们自己要想一阵子才能讲清楚的策略。这是这段时间看模型训练，我觉得最有意思的地方。</p>
 <p>回头看，这也让我想起 Rich Sutton 在 2019 年写的 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf" target="_blank" rel="noopener">《The Bitter Lesson》</a>。我对这篇文章的理解是，随着可用的算力增加，搜索和学习这类能持续利用更多计算的通用方法，往往能走得更远。</p>
 <p>最开始，我们花了很多时间，把自己玩游戏的经验写成一条条奖励规则。后来，更多时间花在了怎么让一局游戏同时提供几个阶段的反馈，怎么检查模型看到的信息对不对，以及怎么让同一台电脑每天多跑一些对局。我们对游戏的理解还是很有用，只是用到这些经验的地方慢慢变了。</p>
-<p>最近我发现自己看训练曲线时的心态也挺有意思。这段时间，我和 Codex 一起分析了不少模型打过的对局，讨论了很多可以试的想法。除了前面说的抓牌探索，我们还想过，能不能让模型在几个选项之间多模拟几次，再用模拟的结果教它下次怎么选。</p>
-<p>每次通关率连续几十轮没什么变化，我就开始琢磨，接下来先试哪个想法。可前面有过一次看起来到了平台期、后来又继续涨的经历，我总觉得还可以再等几十轮看看。等回头一看，通关率又上去了。</p>
-<p>我一方面挺想知道这些想法到底有没有用，另一方面也越来越想知道，如果就按现在的方式一直练下去，模型自己能打到什么水平。结果，想试的东西越攒越多，训练到现在，倒一直没舍得动它。</p>
-<h2 id="story-mechanics">后记 · 给模型出几道题</h2>
+<h3>曲线里看不到的选择</h3>
+<p>我们用 F5 第 1,107 轮的模型单独跑了 1,024 局，统计它在奖励里看到每张牌时，有多大概率会拿。</p>
+<p><span data-sts="FightMe">与我一战！</span>出现了 487 次，模型拿了 476 次。<span data-sts="BurningPact">燃烧契约</span>出现了 477 次，模型一次都没拿。</p>
+<p>这只能说明在这批对局里，模型几乎没给一些牌尝试的机会。至于训练早期有没有试过，试过多少次，我们当时没有把每次抓牌的候选项都记下来。</p>
+<p>我想过让模型多试几次冷门牌。可每次准备动手，通关率又涨了，我就舍不得改了。后来我换了个问法。如果把牌直接塞到它手里，给它一个非用好这张牌不可的局面，它会怎么打？</p>
+<h2 id="story-mechanics">六　十次全对，就算学会了吗？</h2>
 <p class="note">2026 年 12 月 18 日，F6 第 87 轮</p>
 <p>后来我发现，前面那句“我们对游戏的理解还是很有用”，有个很具体的例子。以前我看到模型出牌顺序不对，第一反应是要不要改一下奖励。现在我更想先给它出道题。</p>
 <p>这有点像给大语言模型做评测（LLM benchmark）。比如，想知道模型会不会用一条规则，我会出两道几乎一样的题，只改一个条件，让正确答案也跟着变。要是模型两次都给出同一个答案，它也能答对其中一道。把两道题放在一起看，才容易发现这个问题。</p>
@@ -218,7 +233,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>那它总该知道怎么利用易伤了吧？我又把遗物拿掉，让敌人剩 19 到 22 点血。这时只有先打<span data-sts="Bash">痛击</span>才能在这回合击杀敌人。结果，40 次里它只做对了 6 次。</p>
 <p>现在我会把问题问得更具体一点。它平时会先挂易伤吗？有了多段攻击的加成，它会改主意吗？如果换个顺序就能结束战斗，它看得出来吗？光看一局录像，很容易替模型想出一套理由。多出几道只差一个条件的题，有时就能发现，这套理由连下一道题都解释不了。</p>
 <p>我们把这些题放进了<a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">机制测试（Mechanics Benchmark）</a>。还有些题考的是格挡能不能转成伤害、要不要先补能量再出牌，以及拿到一件遗物后会不会改变抓牌的偏好。每次都拿训练好的模型来答，答对了也不给它加奖励。</p>
-<h2 id="story-logits">两次都出错了，模型就把遗物忘了吗？</h2>
+<h2 id="story-logits">七　模型把遗物忘了吗？</h2>
 <p>写完上面那段，我还是惦记着那十道题。F5 第 900 轮能做对八组，到了第 1,800 轮，一组也没做对。要是能把模型出牌前的分数翻出来看一眼，给它戴上<span data-sts="Akabeko">赤牛</span>的那一刻，它到底有没有动摇过？</p>
 <p>这回只挑其中一种敌人，对照组带的是不影响战斗的<span data-sts="OldCoin">古钱币</span>。把两张牌左右对调，各试一次。模型给每个合法动作打一个分，叫作 logit。用<span data-sts="TwinStrike">双重打击</span>的分数减去<span data-sts="Bash">痛击</span>的分数，正数就表示它更想先打前者。两张牌的概率之比取自然对数，也能得到这个分差。</p>
 <p>第 1,800 轮，没带<span data-sts="Akabeko">赤牛</span>时，两个位置的平均分差是 <b>−13.33</b>。带上以后，变成了 <b>−2.73</b>。一下子追了十多分，还是没追过零。看录像，两次它都会先打<span data-sts="Bash">痛击</span>。</p>
@@ -246,7 +261,8 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>还有个麻烦。计数跳到 9 的时候，牌面上的伤害预览也跟着翻倍了。模型看的是哪一个？我们额外做了两张游戏里不会自然出现的考卷，一张只改遗物数字和亮起的状态，一张只改伤害预览。对这个 F6 模型，两个手牌位置取平均，只改显示，分差移动了 −0.003。只改预览，移动了 +8.722。一起改，移动了 +8.719。单看这道题，伤害预览就能解释几乎全部变化。我们还拿掉遗物重做了一遍，单独记录它原本的偏好。</p>
 <p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
 <p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/index.html">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
-<p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
+<p>再回到开头那瓶药。现在要是看到模型忍着掉血也不肯喝，我想先把这个回合存下来。让它喝一次，留一次，往后各打许多局。分别记下打完这场还剩多少血，到了营火能不能升级，最后又有几局通关。等这些数摆在一起，我才知道自己当初那句“打得不错”，说的是哪一段。</p>
+<p class="note"><a href="#story">回到目录</a>　·　接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="early" hidden>
 <div class="kicker">训练历程　/　早期实验</div>
@@ -308,7 +324,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 </ul></details>
 <details><summary>代码和版本</summary>
 <p><a href="../python/sts2_rl/terminal_10m/lineage_probe.py">营火与路线</a> · <a href="../python/sts2_rl/terminal_10m/skill_history.py">技能测试</a> · <a href="../python/sts2_rl/terminal_10m/skill_controls.py">特征对照</a> · <a href="../python/sts2_rl/terminal_10m/opening_turn.py">首战交接</a></p>
-<p>开发博客原文与截图来自训练分支 feat/terminal-10m 的 6fcbf48，原稿位于 docs/sts2-training-story.zh.md。<a href="#story-mechanics">机制测试后记</a>使用<a href="../experiments/terminal_10m/mechanics_lineage/bash.json">四份冻结模型的配对结果</a>。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
+<p>开发博客原文与截图来自训练分支 feat/terminal-10m 的 6fcbf48，<a href="sts2-training-story.zh.md">历史原稿</a>与<a href="training-notes/README.md">训练素材索引</a>可供查阅。<a href="#story-mechanics">第六章</a>使用<a href="../experiments/terminal_10m/mechanics_lineage/bash.json">四份冻结模型的配对结果</a>。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
 </details>
 </article>
 <iframe id="report" hidden title="研究报告"></iframe>
@@ -381,9 +397,18 @@ function setupLab(){
 }
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
+const chapters=new Map();
+for(const heading of document.querySelectorAll('#story h2[id]')){
+ const item=document.createElement('li'), anchor=document.createElement('a');
+ anchor.href='#'+heading.id;
+ anchor.textContent=heading.textContent;
+ chapters.set(anchor.hash,heading);
+ item.append(anchor);
+ document.querySelector('.chapters').append(item);
+}
 function navigate(hash=location.hash){
- const postscript=['#story-mechanics','#story-logits'].includes(hash);
- const link=links.find(a=>a.hash===(postscript?'#story':hash))||links[0];
+ const chapter=chapters.has(hash);
+ const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
  for(const a of links){
   if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
@@ -395,7 +420,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent='2026.12.18　·　'+(link.hash==='#story'?'F5 R1203 / F6 R87':'F5 R1757');
+ byId('stamp').textContent='2026.12.18　·　'+(link.hash==='#story'?'F5 / F6':'F5 R1757');
  if(src){
   frame.title=label;
   frame.src=src;
@@ -404,7 +429,7 @@ function navigate(hash=location.hash){
  reader.scrollTop=0;
  link.scrollIntoView({block:'nearest',inline:'nearest'});
  if(window.STSRefs)STSRefs.refresh();
- if(postscript)byId(hash.slice(1)).scrollIntoView({block:'start'});
+ if(chapter)chapters.get(hash).scrollIntoView({block:'start'});
 }
 for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
  a.target='_blank';a.rel='noopener';
@@ -412,7 +437,7 @@ for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
 // Render in place even when a workspace preview suppresses fragment navigation.
 for(const a of document.querySelectorAll('a[href^="#"]')){
  const hash=a.getAttribute('href');
- if(!links.some(link=>link.hash===hash) && !['#story-mechanics','#story-logits'].includes(hash))continue;
+ if(!links.some(link=>link.hash===hash) && !chapters.has(hash))continue;
  a.addEventListener('click',event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
