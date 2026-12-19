@@ -99,6 +99,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <a class="read" href="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
 <a class="read" href="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
 <a class="read" href="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
+<a class="read" href="#story-search"><strong>第七张牌才打赢，怎么教会模型出第一张？</strong>试到第 628 条路线才找到斩杀。把录像倒回去，看看前六张牌该怎么学。</a>
 <a class="read" href="#story-logits"><strong>模型把遗物忘了吗？</strong>换一换手牌位置，看看模型给每个动作打了多少分。</a>
 <a class="read" href="#story-mechanics"><strong>给模型出几道题</strong>同一手牌，拿掉一件遗物，模型会换个出牌顺序吗？</a>
 <h2>接下来优先观察什么？</h2>
@@ -108,7 +109,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
 </article>
 <article id="story" hidden>
-<div class="kicker">开发博客　/　原文写于 R1203　·　<a href="#story-mechanics">后记 · 给模型出几道题</a></div>
+<div class="kicker">开发博客　/　原文写于 R1203　·　<a href="#story-mechanics">后记 · 给模型出几道题</a>　·　<a href="#story-search">搜索与训练</a></div>
 <h1>用强化学习训练 AI 玩《杀戮尖塔 2》</h1>
 <p>一开始，我们想用一些自己玩游戏的经验，帮助 AI 更快地上手《杀戮尖塔 2》。</p>
 <p>一局游戏要做几百次决定。刚开始训练的时候，模型很难打通最简单的难度 A0。如果只在通关时给奖励，可能连续跑很多局，模型都得不到一次正反馈。</p>
@@ -246,6 +247,42 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>还有个麻烦。计数跳到 9 的时候，牌面上的伤害预览也跟着翻倍了。模型看的是哪一个？我们额外做了两张游戏里不会自然出现的考卷，一张只改遗物数字和亮起的状态，一张只改伤害预览。对这个 F6 模型，两个手牌位置取平均，只改显示，分差移动了 −0.003。只改预览，移动了 +8.722。一起改，移动了 +8.719。单看这道题，伤害预览就能解释几乎全部变化。我们还拿掉遗物重做了一遍，单独记录它原本的偏好。</p>
 <p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
 <p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/index.html">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
+<h2 id="story-search">第七张牌才打赢，怎么教会模型出第一张？</h2>
+<div class="kicker">开发日志　/　2026.12.19　·　F6 R87</div>
+<p>铁甲战士只剩 7 点血、1 点能量。对面还有 38 点血，马上要打 9。模型看了看手里的七张牌，先打了一张<span data-sts="DefendIronclad">防御</span>。</p>
+<p>这道题的编号是 C05。我们让同一个模型给出牌顺序排个队，再让模拟器一条条试。试到第 <b>628</b> 条，才找到这回合唯一能打死对面的打法。第一张牌花光了仅有的能量，没打出一点伤害，也没加一点格挡。</p>
+<div class="table"><table>
+<tr><th>出牌顺序</th><th>这一步改变了什么？</th><th>敌人剩余生命</th></tr>
+<tr><td>① <span data-sts="Rupture">撕裂</span></td><td>接下来每次在自己回合失去生命，都能加 1 点力量。</td><td>38</td></tr>
+<tr><td>② <span data-sts="Bloodletting">放血</span></td><td>失去 3 点血，换来 2 点能量和 1 点力量。</td><td>38</td></tr>
+<tr><td>③ <span data-sts="Headbutt">头槌</span></td><td>打 10，把刚用过的<span data-sts="Bloodletting">放血</span>放到牌堆顶。</td><td>28</td></tr>
+<tr><td>④ <span data-sts="PommelStrike">剑柄打击</span></td><td>再打 10，抽回刚才放上去的牌。</td><td>18</td></tr>
+<tr><td>⑤ <span data-sts="Bloodletting">放血</span></td><td>只剩 1 点血。现在还有 2 点能量，力量到了 2。</td><td>18</td></tr>
+<tr><td>⑥ <span data-sts="Inflame">燃烧</span></td><td>力量加到 4。</td><td>18</td></tr>
+<tr><td>⑦ <span data-sts="TwinStrike">双重打击</span></td><td>每一下都是 5 + 4，刚好打 18。</td><td>0</td></tr>
+</table></div>
+<p>把录像停在第二张牌。自己从 7 点血掉到了 4 点，对面还是满血。如果这时模型给局面打了个低分，我们还要不要接着往下算？</p>
+<p>我觉得最值得记下来的地方就在这里。第一张牌带来的第一点力量，要到第二张牌才拿得到。拿到以后，第三、第四张牌各多打 1 点，最后一张又能用上两次。只看刚出完第一张牌的画面，这些伤害一点都看不到。</p>
+<h3>多试几条路，能差多少？</h3>
+<p>我们从 33 道题里拿掉 6 道从这套连招中途开始的题，又拿掉 1 道必败题，剩下 26 道。固定 F6 第 87 轮的权重，只改变最多允许它试多少条完整路线。模拟器按当场斩杀、反伤清场、存活和敌方剩余血量来比较结果，选完才对答案。</p>
+<div class="table"><table>
+<tr><th>每题最多尝试</th><th>答对题数</th><th>其中当回合斩杀</th></tr>
+<tr><td>直接按模型首选出牌</td><td>7 / 26</td><td>2 / 15</td></tr>
+<tr><td>2 条</td><td>12 / 26</td><td>4 / 15</td></tr>
+<tr><td>16 条</td><td>19 / 26</td><td>10 / 15</td></tr>
+<tr><td>64 条</td><td>23 / 26</td><td>13 / 15</td></tr>
+</table></div>
+<p>只多看一条路，就多做对了五道题。可即使把预算加到 256 条，C05 还是做不出来。这批题的抽牌顺序固定，测的是单回合解题能力。23 / 26 不能拿来当整场战斗的胜率。更重要的是，做完这张卷子，模型的参数一个也没变。</p>
+<h3>找到答案以后，怎么学？</h3>
+<p>假设我们只在斩杀时给 1 分，前面每一步都给 0 分。训练时可以从最后一步往回算，把每一步之后拿到的奖励加起来。不打折的话，这条路线上的七次出牌，后续累计回报都是 1。哪怕模型在第二步把局面看低了，我们也可以用实际打完的结果纠正它。这就是把延迟到来的奖励分给前面决策的过程，叫作<b>信用分配</b>。</p>
+<p>但七个 1 还没告诉模型，第三张牌打完，该把弃牌堆里的哪一张拿回来。我们得把这个选择也记下来。等到训练时，给模型看当时的手牌和弃牌堆，让它提高选中<span data-sts="Bloodletting">放血</span>的概率。把整条路线这样拆开，连出牌和选牌一起教，就是我们想试的<b>搜索蒸馏</b>。</p>
+<p>这两种教法回答的问题不同。策略学的是「走到这里，下一步怎么选」。价值估计学的是「从这里按某种打法继续，平均会有什么结果」。在这道固定题里，我们找到了一个解。换到有未知抽牌的战斗里，只凭一条成功录像，就把中途每个局面的胜率都写成 100%，显然会高估它。</p>
+<h3>现在的采集器，能找到这套连招吗？</h3>
+<p>不一定。出题时，我们允许搜索连续改好几步。采集实际对局时，为了把战斗一直模拟到结束，我们先用了一种便宜的办法。把当前所有合法动作各试一次，之后每一步都交还给冻结的 F6，选它最想出的牌。假如强制它先打<span data-sts="Rupture">撕裂</span>，它却没接上<span data-sts="Bloodletting">放血</span>，这条路就可能被淘汰。多换几次抽牌顺序，也未必能补上第二步。</p>
+<p>每个候选首步都用同样的 16 组随机牌序和随机数来打。前 8 组选出候选，后 8 组单独复核。两组都要比原打法多赢，或者在胜场相同时平均多留至少 2 点血，且各组结束时剩下的药水总数不能更少。只给战斗动作出题，走地图、选牌和逛商店照旧由模型决定。</p>
+<p>采到第 106 局时，训练侧有 821 个局面，62 个通过了这道筛选。看复核的 8 组结果，6 个多赢了战斗，另外 56 个赢的场数相同，省下了血。剩下的 759 个也留着。我们只能说这次没有找到足够有说服力的改法，还不能说模型已经打对了。</p>
+<p class="note"><b>下一次想试的事。</b> 让搜索在一个回合里连续改几步，把中间的选择也存下来。等新模型准备好，再让它用自己的打法和旧答案在同一批新牌序上比一次。最后关掉搜索，换一批没见过的战斗，看看它自己会不会出那第一张牌。写下这篇时，我们还在采数据，这部分训练和验证都没做。</p>
+<p><a href="../experiments/terminal_10m/mechanics_lineage/tactical_search.md">搜索预算对照</a> · <a href="../experiments/terminal_10m/mechanics_lineage/tactical_search.json">逐题出牌记录</a> · <a href="../experiments/terminal_10m/search_corpus.md">战斗数据采集方法</a></p>
 <p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="early" hidden>
@@ -382,7 +419,7 @@ function setupLab(){
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
 function navigate(hash=location.hash){
- const postscript=['#story-mechanics','#story-logits'].includes(hash);
+ const postscript=['#story-mechanics','#story-logits','#story-search'].includes(hash);
  const link=links.find(a=>a.hash===(postscript?'#story':hash))||links[0];
  for(const a of links){
   if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -395,7 +432,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent='2026.12.18　·　'+(link.hash==='#story'?'F5 R1203 / F6 R87':'F5 R1757');
+ byId('stamp').textContent=hash==='#story-search'?'2026.12.19　·　F6 R87':'2026.12.18　·　'+(link.hash==='#story'?'F5 R1203 / F6 R87':'F5 R1757');
  if(src){
   frame.title=label;
   frame.src=src;
@@ -412,7 +449,7 @@ for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
 // Render in place even when a workspace preview suppresses fragment navigation.
 for(const a of document.querySelectorAll('a[href^="#"]')){
  const hash=a.getAttribute('href');
- if(!links.some(link=>link.hash===hash) && !['#story-mechanics','#story-logits'].includes(hash))continue;
+ if(!links.some(link=>link.hash===hash) && !['#story-mechanics','#story-logits','#story-search'].includes(hash))continue;
  a.addEventListener('click',event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
