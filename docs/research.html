@@ -61,6 +61,14 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 .chapters li{break-inside:avoid}
 #story h2{scroll-margin-top:20px}
 @media(max-width:760px){.chapters{columns:1}nav a[href="#story"]{white-space:nowrap}}
+/* Keep the entire article readable when a preview strips scripts or fragments. */
+body:not(.interactive) header,body:not(.interactive) .range,body:not(.interactive) #curve,
+body:not(.interactive) #logit-lab,.interactive .static-summary{display:none}
+body:not(.interactive) .shell,body:not(.interactive) main,body:not(.interactive) #reader{height:auto;overflow:visible}
+body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:start;z-index:1}
+@media(max-width:800px){
+ body:not(.interactive) article,body:not(.interactive) #story h2{scroll-margin-top:72px}
+}
 </style>
 </head>
 <body>
@@ -72,53 +80,33 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 <a href="#story"><span>01</span>从《杀戮尖塔》学深度学习</a>
 <a href="#early"><span>02</span>早期实验与玩家经验</a>
 <b>模型行为</b>
-<a href="#patterns" data-src="../experiments/terminal_10m/f5_patterns.html"><span>03</span>最终战前的准备</a>
-<a href="#overnight" data-src="../experiments/terminal_10m/f5_overnight.html"><span>04</span>营火、药水和选牌</a>
-<a href="#skills" data-src="../experiments/terminal_10m/skill_history.html"><span>05</span>技能谱系与首战</a>
+<a href="../experiments/terminal_10m/f5_patterns.html" data-route="#patterns" data-src="../experiments/terminal_10m/f5_patterns.html"><span>03</span>最终战前的准备</a>
+<a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight" data-src="../experiments/terminal_10m/f5_overnight.html"><span>04</span>营火、药水和选牌</a>
+<a href="../experiments/terminal_10m/skill_history.html" data-route="#skills" data-src="../experiments/terminal_10m/skill_history.html"><span>05</span>技能谱系与首战</a>
 <b>查证与复现</b>
 <a href="../experiments/terminal_10m/mechanics_v3/index.html"><span>V3</span>机制测试报告 ↗</a>
 <a href="tutorial-rl-from-scratch.html"><span>↖</span>返回 Wiki</a>
 <a href="#evidence"><span>06</span>实验索引与数据</a>
-<a href="#dashboard" data-src="training.html"><span>07</span>历史看板 · R880</a>
+<a href="training.html" data-route="#dashboard" data-src="training.html"><span>07</span>历史看板 · R880</a>
 </nav>
 <main>
 <header><strong id="current">研究总览</strong><a id="separate" hidden target="_blank" rel="noopener">单独打开 ↗</a><span id="stamp">2026.12.18　·　F5 R1757</span></header>
 <div id="reader" tabindex="-1">
-<article id="overview">
-<div class="kicker">端到端强化学习　/　截至第 1,757 轮</div>
-<h1>通关率在上升，哪些打法在变？</h1>
-<p class="lede">同一个模型负责选路、抓牌和出牌。跑过近九十万局后，它更常打到最后一战，也更常赢下这一战。回到第一层，旧模型却能用更少的血赢下同一场战斗。</p>
-<div class="stats">
-<div><span>平均通过层数</span><strong>43.27</strong><span>R1203 时为 41.62</span></div>
-<div><span>到达最终 Boss</span><strong>76.61%</strong><span>此前为 69.38%</span></div>
-<div><span>整局通关率</span><strong>36.47%</strong><span>此前为 27.22%</span></div>
-</div>
-<figure>
-<svg id="curve" viewBox="0 0 680 190" role="img" aria-label="F5 各阶段最近 50 轮通关率，从 R50 的约 2.5% 上升到 R1757 的 36.47%"></svg>
-<label class="range">训练轮次<input type="range" id="round" min="0" step="1" aria-label="选择截至轮次"><b id="roundName"></b></label>
-<output id="numbers" for="round" aria-live="polite"></output>
-<figcaption>曲线显示训练通关率。每个点汇总截至该轮的 50 轮，共 25,600 局。训练中权重持续更新，不能直接当作冻结模型的评测成绩。</figcaption>
-</figure>
-<div class="note"><b>当前研究判断</b><br>先观察模型能自行探索到的行为如何演化。局部优势可能暂时消退，也可能再次出现。单次退步不足以证明永久遗忘，也不足以据此给训练添加局部奖励。</div>
-<h2>沿着三个问题读下去</h2>
-<a class="read" href="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
-<a class="read" href="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
-<a class="read" href="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
-<a class="read" href="#story-logits"><strong>模型把遗物忘了吗？</strong>换一换手牌位置，看看模型给每个动作打了多少分。</a>
-<a class="read" href="#story-mechanics"><strong>给模型出几道题</strong>同一手牌，拿掉一件遗物，模型会换个出牌顺序吗？</a>
-<h2>接下来优先观察什么？</h2>
-<p><b>已经出现过的行为。</b> 固定七成血，模型在第 7 层和第 16 层的回血选择曾经很不一样。差距在 R580 一度接近消失，到了 R1300 又超过 85 个百分点。不同阶段的损失和训练样本可能让某类决策暂时更受重视，现有结果还不能确定机制。</p>
-<p><b>很少得到反馈的行为。</b> <span data-sts="BurningPact">燃烧契约</span>在 R1107 的 477 次机会和 R1757 的 83 次机会中都没被选中。两批地图不同，也没有覆盖每一轮。先确认模型是否仍有机会尝试，再考虑通用的探索方法。</p>
-<p><b>结果怎样才算改善？</b> 继续分开看各幕到达率、到达后胜率和整局通关率。用新的同图评测检查收益能否复现，同时记录推理方式和搜索预算。</p>
-<p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
-</article>
-<article id="story" hidden>
+<article id="story">
 <div class="kicker">训练手记　/　《杀戮尖塔 2》　·　铁甲战士　·　A0</div>
 <h1>从《杀戮尖塔》学深度学习</h1>
 <p class="lede">假如我把模型换成训练到一半时存下的旧版本，只让它打第一场战斗，打完再把控制权交还给新模型，最后能多赢几局？</p>
-<p>我们在 192 张地图上做了这个实验。一组从头到尾用第 1,757 轮的模型，另一组把首战交给第 900 轮的模型。旧模型打完第一场，平均多留下 2.89 点血。等走到第一幕 Boss 面前，在两边都能走到这里的地图上，还剩 1.25 点的差距。可就连第一幕能不能多过几次，<a href="#skills">这批对局</a>都还看不准。</p>
+<p>我们在 192 张地图上做了这个实验。一组从头到尾用第 1,757 轮的模型，另一组把首战交给第 900 轮的模型。旧模型打完第一场，平均多留下 2.89 点血。等走到第一幕 Boss 面前，在两边都能走到这里的地图上，还剩 1.25 点的差距。可就连第一幕能不能多过几次，<a href="../experiments/terminal_10m/skill_history.html" data-route="#skills">这批对局</a>都还看不准。</p>
 <p>以前我玩牌，打完一场没掉血，往往就觉得自己打得不错。轮到我教一个神经网络玩，才发现要把这句“打得不错”变成一个能拿来训练的数字，实在有点难。</p>
-<ol class="chapters" aria-label="文章目录"></ol>
+<ol class="chapters" aria-label="文章目录">
+<li><a href="#story-why">一　为什么选《杀戮尖塔》？</a></li>
+<li><a href="#story-reward">二　模型在营火旁刷起了分</a></li>
+<li><a href="#story-goals">三　只告诉它输赢，够不够？</a></li>
+<li><a href="#story-engine">四　显卡在等什么？</a></li>
+<li><a href="#story-curves">五　最后一战打得更好，怎么反倒赢得少了？</a></li>
+<li><a href="#story-mechanics">六　十次全对，就算学会了吗？</a></li>
+<li><a href="#story-logits">七　模型把遗物忘了吗？</a></li>
+</ol>
 <h2 id="story-why">一　为什么选《杀戮尖塔》？</h2>
 <p>我想找一个自己能从头练到通关的游戏。最好今天晚上想到一个办法，明天就能翻出一批对局，看看自己哪里想错了。</p>
 <p>《杀戮尖塔》是回合制的。出牌前，我可以慢慢算伤害，程序也可以把手牌、能量、敌人的意图直接交给模型。训练时让模拟器推进一回合，连出牌动画都不用等。这样一来，一台配了<b>单张 RTX 4090</b> 的电脑就够我反复做实验了。</p>
@@ -248,6 +236,12 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 <p>第 900 轮到第 1,800 轮，敏感度从 4.64 变成 5.30，偏好中点却从 +3.31 跑到了 −8.03。这两组题上，遗物依然能拉动分差。变得更厉害的是先挂易伤的偏好。至于模型内部还记得多少规则，这几行数字回答不了。</p>
 <h3>试着把两张牌换个位置</h3>
 <p>再看<span data-sts="PenNib">钢笔尖</span>。你有 5 点血、4 点能量，敌人剩 68 点血，准备打你 9 点。计数是 8，先用<span data-sts="Thunderclap">闪电霹雳</span>打 4 点并挂易伤，第十次攻击留给<span data-sts="Bludgeon">重锤</span>。计数是 9，反过来打，64 加 4 刚好够。要是仍然先挂易伤，就只打出 8 加 48。我们用战斗引擎枚举了两边所有出牌路线，确认各自只有一种打法能杀。</p>
+<div class="static-summary table"><table>
+<caption>F6 第 87 轮 · 钢笔尖计数为 9</caption>
+<tr><th>手牌位置</th><th>先出<span data-sts="Bludgeon">重锤</span>的概率</th></tr>
+<tr><td>左边</td><td>27.69%</td></tr>
+<tr><td>右边</td><td>50.59%</td></tr>
+</table></div>
 <figure id="logit-lab">
 <div class="kicker">MECHANICS　/　03　　首个动作</div>
 <div class="lab-tools"><label>配对题 <select id="lab-test"><option value="order.PenNib_order">钢笔尖</option><option value="threshold.Akabeko_order">赤牛</option></select></label>
@@ -262,9 +256,38 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 <p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
 <p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/index.html">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 <p>再回到开头那瓶药。现在要是看到模型忍着掉血也不肯喝，我想先把这个回合存下来。让它喝一次，留一次，往后各打许多局。分别记下打完这场还剩多少血，到了营火能不能升级，最后又有几局通关。等这些数摆在一起，我才知道自己当初那句“打得不错”，说的是哪一段。</p>
-<p class="note"><a href="#story">回到目录</a>　·　接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
+<p class="note"><a href="#story">回到目录</a>　·　接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a>。</p>
 </article>
-<article id="early" hidden>
+<article id="overview">
+<div class="kicker">端到端强化学习　/　截至第 1,757 轮</div>
+<h1>通关率在上升，哪些打法在变？</h1>
+<p class="lede">同一个模型负责选路、抓牌和出牌。跑过近九十万局后，它更常打到最后一战，也更常赢下这一战。回到第一层，旧模型却能用更少的血赢下同一场战斗。</p>
+<div class="stats">
+<div><span>平均通过层数</span><strong>43.27</strong><span>R1203 时为 41.62</span></div>
+<div><span>到达最终 Boss</span><strong>76.61%</strong><span>此前为 69.38%</span></div>
+<div><span>整局通关率</span><strong>36.47%</strong><span>此前为 27.22%</span></div>
+</div>
+<figure>
+<p class="static-summary">F5 训练通关率　R50 约 2.5% → R1203 约 27.2% → R1757 约 36.5%</p>
+<svg id="curve" viewBox="0 0 680 190" role="img" aria-label="F5 各阶段最近 50 轮通关率，从 R50 的约 2.5% 上升到 R1757 的 36.47%"></svg>
+<label class="range">训练轮次<input type="range" id="round" min="0" step="1" aria-label="选择截至轮次"><b id="roundName"></b></label>
+<output id="numbers" for="round" aria-live="polite"></output>
+<figcaption>曲线显示训练通关率。每个点汇总截至该轮的 50 轮，共 25,600 局。训练中权重持续更新，不能直接当作冻结模型的评测成绩。</figcaption>
+</figure>
+<div class="note"><b>当前研究判断</b><br>先观察模型能自行探索到的行为如何演化。局部优势可能暂时消退，也可能再次出现。单次退步不足以证明永久遗忘，也不足以据此给训练添加局部奖励。</div>
+<h2>沿着三个问题读下去</h2>
+<a class="read" href="../experiments/terminal_10m/f5_patterns.html" data-route="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
+<a class="read" href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
+<a class="read" href="../experiments/terminal_10m/skill_history.html" data-route="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
+<a class="read" href="#story-logits"><strong>模型把遗物忘了吗？</strong>换一换手牌位置，看看模型给每个动作打了多少分。</a>
+<a class="read" href="#story-mechanics"><strong>给模型出几道题</strong>同一手牌，拿掉一件遗物，模型会换个出牌顺序吗？</a>
+<h2>接下来优先观察什么？</h2>
+<p><b>已经出现过的行为。</b> 固定七成血，模型在第 7 层和第 16 层的回血选择曾经很不一样。差距在 R580 一度接近消失，到了 R1300 又超过 85 个百分点。不同阶段的损失和训练样本可能让某类决策暂时更受重视，现有结果还不能确定机制。</p>
+<p><b>很少得到反馈的行为。</b> <span data-sts="BurningPact">燃烧契约</span>在 R1107 的 477 次机会和 R1757 的 83 次机会中都没被选中。两批地图不同，也没有覆盖每一轮。先确认模型是否仍有机会尝试，再考虑通用的探索方法。</p>
+<p><b>结果怎样才算改善？</b> 继续分开看各幕到达率、到达后胜率和整局通关率。用新的同图评测检查收益能否复现，同时记录推理方式和搜索预算。</p>
+<p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
+</article>
+<article id="early">
 <div class="kicker">训练历程　/　早期实验</div>
 <h1>为什么换了训练目标？</h1>
 <p>很长一段时间，终局只有赢和输两种反馈。模型即便多打了一幕，最后只要输了，回报仍然一样。我们试过让它从同一个局面多打几遍，也试过专门回看成功经验。</p>
@@ -295,17 +318,17 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 <h2>模型能看见什么？</h2>
 <p>在 R433 的 60 张开发地图上，进入 Boss 房前隐藏或替换 Boss 身份，都只在 711 个奖励局面中直接改变了 4 次选牌动作。这次测试没有测量不改变首选动作的概率变化。后来的实验开始固定局面，对照整个选择概率。</p>
 <p>到 R700，检查还发现模型看到的永世沙漏能力值没有反映实际倒计时。面对一项看似缺失的能力，先查模拟器状态、编码输入和合法动作，再讨论模型能否学会。</p>
-<p class="note">继续读<a href="#patterns">最终战前的准备</a>，看固定战斗模型、交换入场存档后发生了什么。</p>
+<p class="note">继续读<a href="../experiments/terminal_10m/f5_patterns.html" data-route="#patterns">最终战前的准备</a>，看固定战斗模型、交换入场存档后发生了什么。</p>
 </article>
-<article id="evidence" hidden>
+<article id="evidence">
 <div class="kicker">资料室　/　原始报告及数据</div>
 <h1>从结论查到具体实验</h1>
 <p>阅读正文用左侧目录或手机顶部导航。这里按研究问题整理原始记录，文件链接单独打开。R 编号只指 F5 轮次。</p>
 <details open><summary>近期结果：入场准备、药水与技能谱系</summary>
 <ul>
-<li><a href="#patterns">R960 → R1220</a>　256 张匹配地图，141 张共同到达。每种最终战组合每图续打三次。另用 128 张新地图复查选牌等行为。</li>
-<li><a href="#overnight">R1220 → R1757</a>　192 张地图，113 张共同到达，每格每图一次。延迟用药另测 96 张地图。<a href="../experiments/terminal_10m/f5_overnight.json">逐图结果</a> · <a href="../experiments/terminal_10m/f5_potion_pilot/README.md">早期 16 图试跑</a></li>
-<li><a href="#skills">32 个检查点</a>　两组各 96 张地图，按题目条件筛选。另有 192 个首战和第一幕交接实验。<a href="../experiments/terminal_10m/skill_history.json">概率、区间和逐图结果</a></li>
+<li><a href="../experiments/terminal_10m/f5_patterns.html" data-route="#patterns">R960 → R1220</a>　256 张匹配地图，141 张共同到达。每种最终战组合每图续打三次。另用 128 张新地图复查选牌等行为。</li>
+<li><a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1220 → R1757</a>　192 张地图，113 张共同到达，每格每图一次。延迟用药另测 96 张地图。<a href="../experiments/terminal_10m/f5_overnight.json">逐图结果</a> · <a href="../experiments/terminal_10m/f5_potion_pilot/README.md">早期 16 图试跑</a></li>
+<li><a href="../experiments/terminal_10m/skill_history.html" data-route="#skills">32 个检查点</a>　两组各 96 张地图，按题目条件筛选。另有 192 个首战和第一幕交接实验。<a href="../experiments/terminal_10m/skill_history.json">概率、区间和逐图结果</a></li>
 </ul>
 <p>前两篇中，128 图复查与 192 图评测都从 FBEHAV30000 开始，有地图重叠，不能合并当作独立样本。技能谱系第一组也是旧评测的子集。</p>
 </details>
@@ -320,7 +343,7 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 <li><a href="../experiments/terminal_10m/summary.md">模型、损失与模仿学习基线</a> · <a href="../experiments/terminal_10m/adaptive_curve.md">完整对局 PPO</a></li>
 <li><a href="../experiments/terminal_10m/a0_pool2k.md">A0 样本池</a> · <a href="../experiments/terminal_10m/a0_ppo_progress.md">训练进展</a> · <a href="../experiments/terminal_10m/a0_boss_ppo.md">Boss 训练</a></li>
 <li><a href="../experiments/terminal_10m/branch_sampling.md">D 多次续打</a> · <a href="../experiments/terminal_10m/success_replay.md">E 成功轨迹回放</a> · <a href="../experiments/terminal_10m/floor_curriculum.md">F 楼层课程</a></li>
-<li><a href="../experiments/terminal_10m/collection_throughput.md">4090 采集效率</a> · <a href="#dashboard">R880 历史看板</a></li>
+<li><a href="../experiments/terminal_10m/collection_throughput.md">4090 采集效率</a> · <a href="training.html" data-route="#dashboard">R880 历史看板</a></li>
 </ul></details>
 <details><summary>代码和版本</summary>
 <p><a href="../python/sts2_rl/terminal_10m/lineage_probe.py">营火与路线</a> · <a href="../python/sts2_rl/terminal_10m/skill_history.py">技能测试</a> · <a href="../python/sts2_rl/terminal_10m/skill_controls.py">特征对照</a> · <a href="../python/sts2_rl/terminal_10m/opening_turn.py">首战交接</a></p>
@@ -395,17 +418,10 @@ function setupLab(){
  for(const control of [model,test,hand])control.addEventListener('change',draw);
  draw();
 }
+for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map();
-for(const heading of document.querySelectorAll('#story h2[id]')){
- const item=document.createElement('li'), anchor=document.createElement('a');
- anchor.href='#'+heading.id;
- anchor.textContent=heading.textContent;
- chapters.set(anchor.hash,heading);
- item.append(anchor);
- document.querySelector('.chapters').append(item);
-}
+const chapters=new Map([...document.querySelectorAll('#story h2[id]')].map(h=>['#'+h.id,h]));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
@@ -448,8 +464,9 @@ for(const a of document.querySelectorAll('a[href^="#"]')){
  });
 }
 window.addEventListener('hashchange',()=>navigate());
-navigate();
 setupLab();
+document.body.classList.add('interactive');
+navigate();
 </script>
 <script src="refs/local.js"></script>
 <script src="refs/refs.js"></script>
