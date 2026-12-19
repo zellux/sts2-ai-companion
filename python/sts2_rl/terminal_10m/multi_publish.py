@@ -53,7 +53,7 @@ def validate(row, actions):
             if not (0 <= item["action"] < len(legal_actions(s)) and 0 <= item["greedy"] < len(legal_actions(s))):
                 raise ValueError("action out of bounds")
             if mode == "map":
-                if s["phase"] != "map" or s["total_floor"] <= root["total_floor"]:
+                if s["phase"] != "map" or s["total_floor"] < root["total_floor"]:
                     raise ValueError("invalid map fork")
             elif s["combat"]["round"] - root["combat"]["round"] != int(mode == "fight"):
                 raise ValueError("invalid combat horizon")
@@ -63,6 +63,20 @@ def validate(row, actions):
     if changed != row["verify"][2]["changed"]:
         raise ValueError("changed path count mismatch")
     return keys
+
+
+def route_pair(row):
+    """Potion decisions on a map screen alone cannot establish a route comparison."""
+    def fork(state, action):
+        choices = state["actions"]
+        return (choices[action]["type"] == "choose_node"
+                and sum(a["type"] == "choose_node" for a in choices) >= 2)
+
+    root = row["state"]
+    return fork(root, row["first"]) and any(
+        isinstance(t, dict) and t["state"]["total_floor"] > root["total_floor"]
+        and t["action"] != t["greedy"] and fork(t["state"], t["action"])
+        for path in row["paths"] for t in path)
 
 
 def replay(engine, row):
@@ -178,6 +192,9 @@ def publish(out):
                 for row, keys, checked, seed in inspect_shard(path, engine):
                     counts["replay_checks"] += checked
                     mode = row["mode"]
+                    if mode == "map" and not route_pair(row):
+                        counts["other_map"] += 1
+                        continue
                     key = mode, row["fingerprint"]
                     if key in unique or not held.isdisjoint(keys):
                         counts["overlap"] += 1
@@ -215,6 +232,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     out = parser.parse_args().out
+    # A concurrent supplementary collection must close before the replication
+    # worker drains the last training shard.
+    while (out/"routes.pending").exists():
+        time.sleep(10)
     (out/"collected").touch()
     for _ in range(180):
         if all((out/"replication"/p.stem).exists() for p in (out/"train").glob("*.json.gz")):

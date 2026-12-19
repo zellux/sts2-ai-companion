@@ -48,3 +48,18 @@ class PlanTests(unittest.TestCase):
         arms = replication(6)
         arms[1] = arms[2]
         self.assertFalse(robust("turn", arms))
+
+    def test_route_requires_a_later_fork(self):
+        from .multi_publish import route_pair
+        choices = [dict(type=k) for k in ("choose_node", "choose_node", "use_potion")]
+        root = dict(total_floor=12, actions=choices)
+        move = dict(action=1, greedy=0, state=dict(root))
+        row = dict(state=root, first=0, paths=[[move]])
+        self.assertFalse(route_pair(row))
+        move["state"]["total_floor"] += 1
+        self.assertTrue(route_pair(row))
+        move["action"] = 2
+        self.assertFalse(route_pair(row))
+        move["action"] = 1
+        row["first"] = 2
+        self.assertFalse(route_pair(row))
