@@ -2,6 +2,8 @@
 //! Supports both Stage 1 (starter Ironclad normal combats) and Stage 2 (full Ironclad card/relic/
 //! potion pools, upgrades, Elites/Bosses, UsePotion, and Decision/ChooseCards prompts).
 mod features;
+#[cfg(feature = "tactical")]
+mod tactical;
 
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -240,6 +242,11 @@ fn parse_deck_card(item: &Value) -> Result<DeckCard, String> {
 }
 
 fn start(req: &Value) -> Result<Session, String> {
+    let (cfg, encounter) = combat_config(req)?;
+    Ok(Session { combat: Combat::new(cfg), encounter, snapshot_id: 0 })
+}
+
+fn combat_config(req: &Value) -> Result<(CombatConfig, &'static EncounterInfo), String> {
     let seed = req["seed"].as_u64().ok_or("expected unsigned seed")?;
     let entry = resolve_encounter(req)?;
     let encounter = Encounter::from_entry(entry.id).ok_or("unsupported encounter")?;
@@ -305,11 +312,7 @@ fn start(req: &Value) -> Result<Session, String> {
         cfg.potion_slots = cfg.potion_slots.max(out.len());
         cfg.potions = out;
     }
-    Ok(Session {
-        combat: Combat::new(cfg),
-        encounter: entry,
-        snapshot_id: 0,
-    })
+    Ok((cfg, entry))
 }
 
 fn preview_summary(
@@ -1285,6 +1288,8 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
         Some("list_catalog") => Ok(list_catalog()),
         Some("strike_kinds") => Ok(json!({"kinds": CardKind::ALL.iter().filter(|k| k.is_strike())
             .map(|k| format!("{k:?}")).collect::<Vec<_>>()})),
+        #[cfg(feature = "tactical")]
+        Some("tactical_tree") => tactical::tree(&req),
         Some("reset") => {
             state.combat = Some(start(&req)?);
             observe(state.combat.as_ref().ok_or("reset first")?)

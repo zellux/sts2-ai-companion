@@ -7,3 +7,6 @@ publish = false
 [dependencies]
 sts2-core = { path = "third_party/spireborn/crates/sts2-core" }
 serde_json = "1"
+
+[features]
+tactical = ["sts2-core/testing"]
