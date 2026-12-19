@@ -26,7 +26,9 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None) -> None:
+    def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
+                 guard=None) -> None:
+        self.guard = guard
         self.p0 = p0
         self.f6 = f6
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
@@ -78,6 +80,8 @@ class RunEncoder:
             successor["_card_instances"] = visible_ids(state)[0]
 
     def encode(self, state: dict[str, Any]) -> Observation:
+        if self.guard is not None:
+            self.guard(state)
         actions = legal_actions(state)
         if not actions:
             raise ValueError("cannot encode a state without legal actions")

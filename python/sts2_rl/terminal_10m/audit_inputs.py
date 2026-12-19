@@ -1,5 +1,6 @@
 """Count affected decisions once per category from bridge JSONL on stdin."""
 from collections import Counter
+from functools import lru_cache
 import json
 import sys
 
@@ -8,11 +9,17 @@ from .input_catalog import PATH
 from .observation import RunEncoder
 
 
-def audit(states):
+@lru_cache(maxsize=1)
+def tables():
     encoder = RunEncoder()
     macro = encoder.macro
     vocab = encoder.combat.protocol.raw["vocab"]
     extra = json.loads(PATH.read_text())
+    return macro, {k: frozenset(v) for k, v in vocab.items()}, extra
+
+
+def audit(states, *, live=False):
+    macro, vocab, extra = tables()
     counts, gaps, unknown = Counter(), Counter(), Counter()
     remaining = Counter()
     covered = {k: set(extra[k]) for k in ("cards", "powers", "potions")}
@@ -21,7 +28,7 @@ def audit(states):
         seen = set()
 
         def check(group, value, allowed=None):
-            if value not in (vocab[group] if allowed is None else allowed):
+            if value in (None, "", "__UNKNOWN__", "__PAD__", "__NONE__") or value not in (vocab[group] if allowed is None else allowed):
                 seen.add((group, value))
 
         counts["states"] += 1
@@ -29,6 +36,8 @@ def audit(states):
         actions = (b or state)["actions"]
         check("phase", state["phase"], [*macro.phase_to_idx, "combat"])
         check("boss", state.get("boss_id"), macro.boss_to_idx)
+        if not live and len(state["relic_display"]) != len((b or state)["relics"]):
+            seen.add(("missing", "relic_display"))
         for _, status, _ in state.get("relic_display", []):
             check("relic_status", status, ("Normal", "Active", "Disabled"))
         for r in state["relics"]:
@@ -38,6 +47,11 @@ def audit(states):
         cards = list(state["deck"])
         if b:
             counts["combat"] += 1
+            for kind in b["relics"]:
+                check("relics", kind)
+            for card in b["hand"]:
+                if not {"target_type", "keywords", "cost", "preview", "card_type", "id"} <= card.keys():
+                    seen.add(("missing", "hand_metadata"))
             check("room", b.get("room"), ("Monster", "Elite", "Boss"))
             if b.get("decision"):
                 check("prompt_texts", b["decision"].get("prompt_text"))
@@ -48,7 +62,8 @@ def audit(states):
                 for power, _ in unit["powers"]:
                     check("powers", power)
             for enemy in b["enemies"]:
-                check("monster", enemy.get("monster_id"), MONSTER_INDEX)
+                if not live or "monster_id" in enemy:
+                    check("monster", enemy.get("monster_id"), MONSTER_INDEX)
                 for intent in enemy["intents"]:
                     check("intents", intent.get("kind"))
             cards.extend(b["hand"])
@@ -63,6 +78,13 @@ def audit(states):
             check("action", t, ("end", "play", "potion", "choose_pick", "choose_done") if b else macro.act_type_to_idx)
             if t in ("pick_card", "choose_pick", "buy_card", "select_card") and not a.get("card"):
                 seen.add(("missing_card", t))
+            if t == "choose_pick" and not a.get("card", {}).get("target_type"):
+                seen.add(("missing", "choice_target"))
+            if t == "select_bundle" and not a.get("cards"):
+                seen.add(("missing", "bundle"))
+            if t == "swap_potion":
+                check("potions", a.get("discard_kind"))
+                check("potions", a.get("kind"))
             if a.get("card"):
                 cards.append(a["card"])
             cards.extend(a.get("cards", []))
@@ -83,7 +105,9 @@ def audit(states):
                 check("relics", a.get("relic_kind"))
             if t == "buy_relic" or (t == "claim_reward" and a.get("reward_kind") in ("relic", "wax_relic")):
                 check("relics", a.get("kind"))
-            if t in ("buy_potion", "use_potion", "potion") or a.get("reward_kind") == "potion":
+            if t == "potion":
+                check("potions", a.get("potion_kind"))
+            if t in ("buy_potion", "use_potion") or a.get("reward_kind") == "potion":
                 check("potions", a.get("potion_kind", a.get("kind")))
         for card in cards:
             check("cards", card.get("kind"))
