@@ -35,3 +35,16 @@ class PlanTests(unittest.TestCase):
     def test_disjoint_seeds(self):
         self.assertEqual(len({identity(i)[1] for i in range(900)}), 900)
         self.assertEqual([identity(i)[0] for i in range(10)], ["test", "dev"] + ["train"]*8)
+
+    def test_replication(self):
+        from .multi_recheck import robust, EXTRA
+
+        ctrl = dict(scores=[[0, 0, 0]] * EXTRA, changed=0)
+        def replication(n):
+            win = dict(scores=[[1, 10, 0]] * n + [[0, 0, 0]] * (EXTRA-n), changed=n)
+            return [ctrl, ctrl, win]
+        self.assertFalse(robust("map", replication(1)))
+        self.assertTrue(robust("map", replication(2)))
+        arms = replication(6)
+        arms[1] = arms[2]
+        self.assertFalse(robust("turn", arms))
