@@ -1229,6 +1229,19 @@ fn observe_run(sess: &RunSession) -> Result<Value, String> {
         "potions": potions,
     });
 
+    // Use the simulator's display API, never serialize private relic fields.
+    let display = |kind: RelicKind, data: &sts2_core::content::relics::RelicData,
+                   combat: Option<&CombatState>, melted: bool| {
+        json!([kind.counter(data, combat), format!("{:?}", kind.status(data, combat, s)), melted])
+    };
+    let visible: Vec<_> = if let Some(c) = run.combat() {
+        let cs = c.state();
+        cs.player.relics.iter().map(|r| display(r.kind, cs.relic_data(r.id), Some(cs), r.melted)).collect()
+    } else {
+        s.relics.iter().map(|r| display(r.kind, &r.data, None, r.melted)).collect()
+    };
+    out["relic_display"] = json!(visible);
+
     if let RunDecision::Combat(combat) = dec {
         let (enc_id, room_str) = match s.room {
             Room::Combat { room_type, encounter } => (encounter, room_type.name()),
