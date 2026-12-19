@@ -419,6 +419,7 @@ class MultiHeadTrainingBatch:
         progresses: list[Any],
         *,
         num_heads: int,
+        damage_head: bool = False,
         gamma: float = 0.996,
         gae_lambda: float = 0.95,
     ) -> MultiHeadTrainingBatch:
@@ -492,8 +493,9 @@ class MultiHeadTrainingBatch:
 
             keep_idx = np.flatnonzero(keep)
             obs_all.extend(ep.observations[i] for i in keep_idx.tolist())
-            if "history" in obs_all[0] and "turn_combat" not in obs_all[0]:
-                outcomes.extend(ep.choices[i].outcome or (np.nan,) * history.EFFECTS for i in keep_idx)
+            if damage_head or ("history" in obs_all[0] and "turn_combat" not in obs_all[0]):
+                width = 4 if damage_head else history.EFFECTS
+                outcomes.extend(ep.choices[i].outcome or (np.nan,) * width for i in keep_idx)
             act_chunks.append(np.asarray([ep.choices[i].action for i in keep_idx.tolist()], dtype=np.int64))
             lp_chunks.append(np.asarray([ep.choices[i].log_prob for i in keep_idx.tolist()], dtype=np.float32))
             val_chunks.append(old_v[keep_idx])
@@ -551,7 +553,7 @@ def update_multihead(
 
     targets = None
     if aux_coef and not critic_only:
-        if data.outcomes is None or data.outcomes.shape != (size, history.EFFECTS):
+        if data.outcomes is None or data.outcomes.shape != (size, model.effect_head.out_features):
             raise ValueError("auxiliary training requires aligned history outcomes")
         targets = torch.as_tensor(data.outcomes, device=device)
         totals = torch.zeros(2, device=device)
@@ -699,9 +701,9 @@ def update_multihead(
                         y = targets[indices]
                         valid = torch.isfinite(y).all(dim=1)
                         y = y.nan_to_num()
-                        regression = F.smooth_l1_loss(predicted[:, :4], y[:, :4], reduction="none")
-                        kill = F.binary_cross_entropy_with_logits(predicted[:, 4], y[:, 4], reduction="none")
-                        error = ((regression.sum(1) + kill) * valid).sum() / history.EFFECTS
+                        regression = F.smooth_l1_loss(predicted[:, :-1], y[:, :-1], reduction="none")
+                        kill = F.binary_cross_entropy_with_logits(predicted[:, -1], y[:, -1], reduction="none")
+                        error = ((regression.sum(1) + kill) * valid).sum() / y.shape[1]
                         count = valid.sum()
                         loss = loss + aux_coef * error / count.clamp_min(1)
                         totals += torch.stack((error.detach(), count))

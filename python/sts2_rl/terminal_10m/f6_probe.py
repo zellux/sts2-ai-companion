@@ -13,6 +13,7 @@ import torch
 
 from combat import Combat
 from .curve import write
+from .history import DAMAGE_SCALES
 from .model import RunTransformer
 from .observation import Observation, RunEncoder, collate
 
@@ -122,10 +123,11 @@ def metrics(pred, y):
 
 def evaluate(path, device):
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if payload["settings"]["arm"] != "F6":
-        raise ValueError("expected F6 checkpoint")
+    if payload["settings"]["arm"] not in ("F6", "F7"):
+        raise ValueError("expected F6 or F7 checkpoint")
     encoder = RunEncoder(f6=True)
-    model = RunTransformer(encoder, num_value_heads=5, value_logits=True)
+    damage_head = bool(payload["settings"].get("aux_coef"))
+    model = RunTransformer(encoder, num_value_heads=5, value_logits=True, damage_head=damage_head)
     model.load_state_dict(payload["model"])
     model.requires_grad_(False).eval().to(device)
     train = collect(encoder, FIT, 10000, 144)
@@ -144,6 +146,12 @@ def evaluate(path, device):
     for name, features in x.items():
         pred = predict(features, y, len(train))
         scores[name] = {k: metrics(pred[m], y[len(train):][m]) for k, m in sets.items() if m.any()}
+    if damage_head:
+        with torch.no_grad():
+            pred = model.effect_head(x["final"][len(train):].to(device)).cpu()
+            pred[:, :3] *= torch.tensor(DAMAGE_SCALES)
+            pred[:, 3] = pred[:, 3].sigmoid()
+        scores["trained_head"] = {k: metrics(pred[m], y[len(train):][m]) for k, m in sets.items() if m.any()}
     with path.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     return dict(round=payload["updates"], checkpoint_sha256=digest, fit=len(train),
@@ -161,7 +169,7 @@ def main():
     report = evaluate(args.checkpoint, torch.device(args.device))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     write(args.out, json.dumps(report, indent=2, allow_nan=False) + "\n")
-    print(f"F6 probe R{report['round']} {report['holdout']} {report['scores']['final']['all']}", flush=True)
+    print(f"Combat probe R{report['round']} {report['holdout']} {report['scores']['final']['all']}", flush=True)
 
 
 if __name__ == "__main__":

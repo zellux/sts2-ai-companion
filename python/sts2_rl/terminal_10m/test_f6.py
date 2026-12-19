@@ -109,3 +109,31 @@ class TurnTests(unittest.TestCase):
                     np.testing.assert_array_equal(x[key].features, y[key].features)
                     for left, right in zip(x[key].ids, y[key].ids, strict=True):
                         np.testing.assert_array_equal(left, right)
+
+    def test_damage_labels_keep_ppo_targets(self):
+        torch.manual_seed(42)
+        encoder = RunEncoder(f6=True)
+        model = RunTransformer(encoder, width=32, layers=1, heads=4, num_value_heads=5,
+                               value_logits=True, damage_head=True)
+        seeds = ["F6CHECK10", "F6CHECK11"]
+        targets = dict.fromkeys(seeds, MULTI_HEAD)
+        batches = []
+        for trace in (False, True):
+            with ParallelCurriculumPool(1, 2, 80, f6=True, trace_damage=trace) as pool:
+                runs, progress = pool.collect(seeds, targets, model, torch.device("cpu"), greedy=True, packed=True)
+            batches.append(MultiHeadTrainingBatch.build(runs, progress, num_heads=5, damage_head=trace))
+        base, aux = batches
+        for field in ("actions", "returns", "advantages", "masks", "old_values", "old_log_probs"):
+            np.testing.assert_array_equal(getattr(base, field), getattr(aux, field))
+        self.assertIsNone(base.outcomes)
+        self.assertEqual(aux.outcomes.shape, (len(aux.actions), 4))
+        self.assertTrue(np.isfinite(aux.outcomes).all(1).any())
+        self.assertTrue(np.isnan(aux.outcomes).all(1).any())
+
+    def test_terminal_trace(self):
+        combat = dict(actions=[dict(type="play", slot=0, target=2)], hand=[dict(card_type="Attack")],
+                      enemies=[dict(id=2, hp=7)])
+        hit = dict(receiver=2, blocked=3, hp_lost=4)
+        self.assertIsNone(history.attack_outcome(combat, 0, {}, [hit]))
+        self.assertEqual(history.attack_outcome(combat, 0, {}, [hit, hit, dict(hit, receiver=1)]),
+                         (7 / 20, 6 / 10, 1., 1.))

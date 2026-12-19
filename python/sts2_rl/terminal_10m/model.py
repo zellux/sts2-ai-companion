@@ -18,6 +18,7 @@ class RunTransformer(nn.Module):
         heads: int = 8,
         num_value_heads: int = 1,
         value_logits: bool = False,
+        damage_head: bool = False,
     ):
         super().__init__()
         if num_value_heads < 1:
@@ -46,7 +47,13 @@ class RunTransformer(nn.Module):
         self.policy_head = nn.Linear(width, 1)
         self.value_head = nn.Linear(width, num_value_heads)
 
-        if encoder.history and not encoder.f6:
+        if damage_head:
+            if not encoder.f6:
+                raise ValueError("damage head requires F6")
+            # Preserve the control run's sampling RNG after model initialization.
+            with torch.random.fork_rng(devices=[]):
+                self.effect_head = nn.Linear(width, 4)
+        elif encoder.history and not encoder.f6:
             self.effect_head = nn.Linear(width, EFFECTS)
 
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):

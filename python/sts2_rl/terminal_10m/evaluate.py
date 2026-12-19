@@ -58,14 +58,14 @@ def main() -> None:
     settings = {} if args.teacher else torch.load(
         args.checkpoint, map_location="meta", weights_only=True
     )["settings"]
-    f6 = settings.get("arm") == "F6"
+    f6 = settings.get("arm") in ("F6", "F7")
     encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6,
                          history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}
     if not args.teacher:
-        model = RunTransformer(encoder).to(device)
+        model = RunTransformer(encoder, damage_head=f6 and bool(settings.get("aux_coef"))).to(device)
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()

@@ -194,8 +194,8 @@ def run(
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
     if f6:
-        if aux_coef or p0:
-            raise ValueError("F6 uses raw cards and PPO alone, without --p0 or --aux-coef")
+        if p0:
+            raise ValueError("F6 does not support --p0")
         multi_head = history = raw_cards = True
         if seed_prefix is None:
             seed_prefix = "F6TR"
@@ -227,7 +227,7 @@ def run(
             raise ValueError("--history requires --multi-head without --p0")
         cfg.update(arm="F5-history", history=True, raw_cards=raw_cards, aux_coef=aux_coef)
     if f6:
-        cfg.update(arm="F6", turn_history_version=1)
+        cfg.update(arm="F7" if aux_coef else "F6", turn_history_version=1)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -238,11 +238,12 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
+    damage_head = f6 and aux_coef > 0
     encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
-        value_logits=multi_head,
+        value_logits=multi_head, damage_head=damage_head,
     ).to(device)
     if initial is not None and not p0:
         checkpoint.load_weights(initial, model)
@@ -288,11 +289,11 @@ def run(
     with ExitStack() as stack:
         pool = (
             stack.enter_context(ParallelCurriculumPool(
-                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, history=history, raw_cards=raw_cards, f6=f6,
+                rollout_procs, engines_per_proc, cfg["max_steps"], trace_damage=damage_head, p0=p0, history=history, raw_cards=raw_cards, f6=f6,
             ))
             if rollout_procs > 0 else None
         )
-        engines = [] if pool is not None else [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
+        engines = [] if pool is not None else [stack.enter_context(Combat(trace_run_damage=damage_head)) for _ in range(cfg["workers"])]
         while len(batches) < rounds:
             if (out / "STOP").exists():
                 publish("暂停")
@@ -336,7 +337,7 @@ def run(
                 write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
                 data = MultiHeadTrainingBatch.build(
                     runs, progress,
-                    num_heads=cfg["num_value_heads"],
+                    num_heads=cfg["num_value_heads"], damage_head=damage_head,
                     gamma=cfg["gamma"],
                     gae_lambda=cfg["gae_lambda"],
                 )
