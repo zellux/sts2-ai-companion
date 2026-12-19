@@ -73,7 +73,7 @@ def intents(case):
     return {i: [e["attack"], e.get("hits", 1)] for i, e in enumerate(case["enemies"], 1)}
 
 
-def solve(root, case):
+def answer_key(root, case):
     """All stop points and terminal nodes, including mandatory pick decisions."""
     incoming = intents(case)
     by_goal = defaultdict(list)
@@ -106,6 +106,15 @@ def solve(root, case):
         goal = next((k for k in ("kill_now", "survive") if by_goal[k]), "unavoidable_loss")
     best = max(damage.values())
     solutions = [(p, r) for p, r in by_goal[goal] if goal != "max_damage" or damage[r] == best]
+    if goal == "safe_damage":
+        safe = by_goal["survive"]
+        best = max((damage[r] for _, r in safe), default=-1)
+        solutions = [(p, r) for p, r in safe if damage[r] == best]
+    return goal, best, solutions
+
+
+def solve(root, case):
+    goal, best, solutions = answer_key(root, case)
     paths = sorted({p for p, _ in solutions})
     if (goal, best, paths) != (case["goal"], case["damage"], sorted(map(tuple, case["accepted"]))):
         raise ValueError((case["id"], goal, best, paths))
@@ -192,10 +201,10 @@ def grade(case, plays):
 
 
 @torch.inference_mode()
-def evaluate(model, encoder, nodes):
+def evaluate(model, encoder, nodes, cases=None):
     rows = {}
     main = []
-    for case in fixtures():
+    for case in fixtures() if cases is None else cases:
         key = case["id"]
         if case["goal"] == "unavoidable_loss":
             continue
