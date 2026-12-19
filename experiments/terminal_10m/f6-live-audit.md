@@ -69,3 +69,25 @@ For each sent attack with positive predicted HP damage and a same-turn successor
 - In the floor 11 shop, four affordable cards preceded the first potion, assigning it position 4 instead of category index 0. The updated exporter looks up the original index within the full category and keeps UI commands separate. The build and adapter test passed. A second live shop has not yet been checked.
 - The Mac exports Self and the training simulator exports Myself for Defend. The protocol only lists Self_. Both map to the same unknown category. Changing this would shift the trained input distribution. Leave it for paired model evaluation.
 - Brief room transitions exposed the previous screen with the new floor number. No stale command was accepted in these traces. StatusCard quantity, special selection prompts and full-run parity remain outside the verified coverage.
+
+## First victory and upgrade audit
+
+The Ironclad A0 game reached the floor 48 victory screen. The series credited one win and returned to the menu. Singleplayer was disabled pending an Ironclad timeline unlock. After manual interaction with the timeline, the client started game two. The unlock added cards to the available pool, so the runs do not have identical unlock conditions.
+
+Run the following from the checkout with the private trace segments in chronological order. The scanner returns nonzero for review findings, including unknown cards and possible multi-card upgrades. It pairs only complete model decisions within each file. Forced clicks have no tensor and are excluded. Counts include revisited screens.
+
+```sh
+.venv/bin/python python/audit_coach_inputs.py target/live-audit/{start,fight,after,combat2,relics,map,camp,continue1,series}.jsonl
+```
+
+At the first result the files contained 337 decisions, 772 hand rows and 1,075 card-bearing action rows including 191 noncombat cards. Both deck upgrade fractions, the upgradable fraction and all checked hand and candidate upgrade bits agreed with the snapshots. No fully upgraded deck or simultaneous conversion of multiple existing base copies was observed. The comparison uses counts by card kind, so changes between captures or a replacement of the same kind can be ambiguous. Draw, discard and exhaust checks cover pile sizes only. Snapshot agreement alone cannot establish that every game field was exported.
+
+- Floor 28 smithing changed only Crimson Mantle, from 3 upgraded cards in 23 to 4 in 23.
+- Floor 30 offered three upgraded attacks after Molten Egg. Floor 37 Orrery yielded five already upgraded picks, moving from 9/26 to 14/31 without changing earlier cards.
+- Floor 48 Wither displayed +1 and +2 using a separate fake level. The real upgrade field stayed zero and the hand damage feature tracked 3, 6 and 9 damage.
+
+### Differences by source
+
+- Live adapter. On floor 19 the returned Inflame had no payload and its special reward bit was zero. On floor 38 Hungry for Mushrooms appeared as an ancient. The plugin now reads the actual event class and the special reward's private card field on game v0.111.1. Recheck this field after game updates. These changes compiled locally and await a fresh game process.
+- Live adapter. Ordinary event tags were absent. Regenerate the checked-in lookup with `python/coach_event_tags.py` after simulator changes. It extracts 113 literal keys and handles two dynamic patterns. Unknown keys still use the empty tag. Offline replay through game two floor 9 resolved all 30 observed ordinary option rows. The ongoing client still runs the original code.
+- Shared F6 vocabulary. Two shop observations on floor 21 mapped TheBomb to card ID 1. A separate synthetic shop passed through RunEncoder on the 4090 training checkout returned IDs 1 and 31 for TheBomb and DefendIronclad respectively. The lookup loses card identity while other features remain available. Training exposure frequency and policy impact are unmeasured. Preserve the existing checkpoint vocabulary pending a versioned migration.
