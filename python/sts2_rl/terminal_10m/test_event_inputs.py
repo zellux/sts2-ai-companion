@@ -5,7 +5,7 @@ import unittest
 
 import torch
 
-from coach_event_tags import TAGS, visible_tag
+from coach_event_tags import DOLLS, DYNAMIC, TAGS, visible_tag
 from . import checkpoint
 from .event_inputs import resolve, ROLES, RULES, SCALES
 from .input_guard import InputGuard
@@ -43,6 +43,18 @@ class EventTests(unittest.TestCase):
                         self.assertGreater(enc.inputs.role_tables[k][v], 1)
                     else:
                         self.assertTrue(k in ROLES or k in SCALES)
+
+    def test_dynamic_pages(self):
+        for key, tag in DYNAMIC.items():
+            event = "DollRoom" if key in DOLLS.values() else key.split(".")[0].title().replace("_", "")
+            self.assertEqual(visible_tag(key, event), tag)
+            self.assertIn(tag, RULES[event])
+        for relic, key in DOLLS.items():
+            row = dict(event_id="DollRoom", text_key=key, tag="TAKE", offer=dict(get_relic=relic))
+            self.assertEqual(resolve(row, {})["get_relic"], relic)
+        self.assertEqual(visible_tag("TABLET_OF_TRUTH.pages.DECIPHER_9.options.DECIPHER", "TabletOfTruth"), "")
+        key = "WAR_HISTORIAN_REPY.pages.INITIAL.options.UNLOCK_CAGE"
+        self.assertEqual(visible_tag(key, "WarHistorianRepy", second=True), "SECOND_UNLOCK_CAGE")
 
     def test_visible_offers(self):
         enc = RunEncoder(f6=True, event_offers=True)

@@ -37,35 +37,52 @@ else:
         return TAGS.get(key, "")
 
 
-# Keys built at runtime, separate from the literal constructor inventory.
+# Dynamic and indirect constructors. Match whole keys so an unfamiliar page
+# cannot silently inherit another page's effects just because the suffix matches.
+DOLLS = {"DaughterOfTheWind": "Daughter of the Wind", "MrStruggles": "Mr. Struggles", "BingBong": "Bing Bong"}
+DYNAMIC = {title: "TAKE" for title in DOLLS.values()}
+
+
+def _page(event, page, leaves, tag=None):
+    for leaf in leaves.split():
+        DYNAMIC[f"{event}.pages.{page}.options.{leaf}"] = tag or leaf
+
+
+_page("RELIC_TRADER", "INITIAL", "TOP MIDDLE BOTTOM", "TRADE")
+_page("WAR_HISTORIAN_REPY", "INITIAL", "UNLOCK_CAGE UNLOCK_CHEST")
+_page("THE_FUTURE_OF_POTIONS", "INITIAL", "POTION")
+_page("SELF_HELP_BOOK", "INITIAL", "READ_THE_BACK READ_PASSAGE READ_ENTIRE_BOOK")
+_page("ZEN_WEAVER", "INITIAL", "EMOTIONAL_AWARENESS ARACHNID_ACUPUNCTURE")
+_page("WELCOME_TO_WONGOS", "INITIAL", "BARGAIN_BIN FEATURED_ITEM MYSTERY_BOX")
+_page("COLORFUL_PHILOSOPHERS", "INITIAL", "IRONCLAD SILENT DEFECT NECROBINDER REGENT", "OFFER_REWARDS")
+_page("FAKE_MERCHANT", "INITIAL", "LEAVE FOUL_POTION")
+_page("FAKE_MERCHANT", "INITIAL", "FAKE_ANCHOR FAKE_BLOOD_VIAL FAKE_HAPPY_FLOWER FAKE_LEES_WAFFLE "
+      "FAKE_MANGO FAKE_ORICHALCUM FAKE_SNECKO_EYE FAKE_STRIKE_DUMMY FAKE_VENERABLE_TEA_SET", "BUY")
+_page("TINKER_TIME", "CHOOSE_RIDER", "SAPPING VIOLENCE CHOKING ENERGIZED WISDOM CHAOS EXPERTISE CURIOUS IMPROVEMENT")
+_page("ENDLESS_CONVEYOR", "ALL", "CAVIAR SPICY_SNAPPY JELLY_LIVER FRIED_EEL SUSPICIOUS_CONDIMENT "
+      "CLAM_ROLL GOLDEN_FYSH SEAPUNK_SALAD", "GRAB")
+_page("TRIAL", "INITIAL", "ACCEPT REJECT")
+_page("TRIAL", "REJECT", "ACCEPT DOUBLE_DOWN")
+for case in ("NOBLE", "MERCHANT", "NONDESCRIPT"):
+    for verdict in ("GUILTY", "INNOCENT"):
+        _page("TRIAL", case, verdict, f"{case}_{verdict}")
+for n in range(1, 5):
+    _page("TABLET_OF_TRUTH", f"DECIPHER_{n}", "DECIPHER")
+for n, page in enumerate(("INITIAL", "REACH_DEEPER_1"), start=1):
+    for tag in ("EXTRACT_CURRENT_PRIZE", "REACH_DEEPER"):
+        _page("COLOSSAL_FLOWER", page, f"{tag}_{n}", tag)
+_page("SLIPPERY_BRIDGE", "INITIAL", "OVERCOME")
+for n in range(8):
+    _page("SLIPPERY_BRIDGE", f"HOLD_ON_{n if n < 7 else 'LOOP'}",
+          f"HOLD_ON_{n + 1 if n < 6 else 'LOOP'}", "HOLD_ON")
+for tool in ("BIG", "SMALL"):
+    DYNAMIC["CRYSTAL_SPHERE.minigame." + tool] = tool
+
+
 def visible_tag(key, event, *, second=False):
-    if key in TAGS:
-        return TAGS[key]
-    leaf = key.rsplit(".", 1)[-1]
-    if event == "DollRoom" and "." not in key:
-        return "TAKE"
     if event == "RelicTrader" and key == "PROCEED":
         return "DONE"
-    if event == "CrystalSphere" and key in ("CRYSTAL_SPHERE.minigame.BIG", "CRYSTAL_SPHERE.minigame.SMALL"):
-        return leaf
-    if ".options." not in key:
-        return ""
-    if event == "WarHistorianRepy" and leaf in ("UNLOCK_CAGE", "UNLOCK_CHEST"):
-        return ("SECOND_" if second else "") + leaf
-    if event == "Trial":
-        if leaf in ("GUILTY", "INNOCENT"):
-            return key.split(".")[2] + "_" + leaf
-        return leaf
-    if event == "SlipperyBridge":
-        return "HOLD_ON" if leaf.startswith("HOLD_ON_") else leaf
-    if event == "ColossalFlower":
-        return re.sub(r"_[12]$", "", leaf)
-    if event == "FakeMerchant":
-        return "BUY" if leaf.startswith("FAKE_") else leaf
-    if event == "ColorfulPhilosophers":
-        return "OFFER_REWARDS"
-    if event == "EndlessConveyor":
-        return "GRAB"
-    if event in ("SelfHelpBook", "TinkerTime", "WelcomeToWongos", "ZenWeaver", "TheFutureOfPotions"):
-        return leaf
-    return event_tag(key)
+    tag = TAGS.get(key, DYNAMIC.get(key, ""))
+    if event == "WarHistorianRepy" and second and tag in ("UNLOCK_CAGE", "UNLOCK_CHEST"):
+        return "SECOND_" + tag
+    return tag

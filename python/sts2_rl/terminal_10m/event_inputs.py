@@ -1,7 +1,7 @@
 """Current option, before the click. Values are displayed offers, not outcomes."""
 from math import isfinite
 
-from coach_event_tags import visible_tag
+from coach_event_tags import DOLLS, visible_tag
 
 # Values are magnitudes. Keep loss and gain separate, including simultaneous effects.
 SCALES = dict(damage=20, heal=40, max_gain=20, max_loss=20, pay=200, gold=200,
@@ -110,12 +110,8 @@ def resolve(action, state):
     if not isinstance(data, dict):
         raise ValueError(f"missing offer for {key}")
     fields = RULES[event][tag].copy()
-    if event == "ColorfulPhilosophers" and key.rsplit(".", 1)[-1] not in (
-            "NECROBINDER", "IRONCLAD", "REGENT", "SILENT", "DEFECT"):
-        raise ValueError(f"unknown color {key}")
-    if event == "DollRoom" and tag == "TAKE" and data["get_relic"] not in (
-            "DaughterOfTheWind", "MrStruggles", "BingBong"):
-        raise ValueError(f"unknown doll {key}")
+    if event == "DollRoom" and tag == "TAKE" and DOLLS[data["get_relic"]] != key:
+        raise ValueError(f"incorrect doll identity {key}")
     if event == "FakeMerchant" and tag == "BUY" and (
             key.rsplit(".", 1)[-1].replace("_", "").lower() != data["get_relic"].lower()):
         raise ValueError(f"incorrect merchant identity {key}")
