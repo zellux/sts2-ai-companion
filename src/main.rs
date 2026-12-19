@@ -1460,6 +1460,13 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     out.push(Value::Null);
                     continue;
                 }
+                // Offline evaluation can vary combat RNG and the unseen draw pile
+                // while retaining a full run for the continuation after combat.
+                if let Some(seed) = cmd["combat_seed"].as_u64() {
+                    if !sess.run.determinize_combat(seed) {
+                        return Err("combat_seed requires a combat branch".into());
+                    }
+                }
                 let mut reseed_ok = None;
                 if let Some(seed) = cmd["reseed"].as_u64() {
                     reseed_ok = Some(match sess.run.loadout_state() {
