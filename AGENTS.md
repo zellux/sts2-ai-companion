@@ -9,6 +9,7 @@ This repository is the **Slay the Spire 2 (STS2) AI Companion** reinforcement le
 ## Training notes and blog ownership
 - Any training, simulator, optimization or evaluation thread can drop a standalone English Markdown note in [docs/training-notes/](docs/training-notes/README.md). Use a unique date, run and topic in the filename. No coordinator, numbering, shared index edit or approval is needed. Link the evidence and distinguish observations from hypotheses. Keep reports in experiments/ and continue the Wiki and handbook work below.
 - Only the dedicated blog thread selects, checks and rewrites material for the Chinese long-form article in [docs/research.html#story](docs/research.html#story). Preserve chapter anchors. Other threads leave the article alone. The existing Chinese Markdown draft is a frozen historical source. Do not maintain a second copy.
+- Write the blog as an account of experiments. Lead with the problem and the evidence, keep hypotheses distinct from conclusions, and report what changed after a fix or retest. Mark open questions clearly. Avoid diary narration and forced first-person transitions.
 - Keep notes lightweight. Never include private exports, raw snapshots, personal saves or checkpoints.
 
 ## Game Card References
