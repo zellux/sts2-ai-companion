@@ -23,6 +23,7 @@ class RunTransformer(nn.Module):
         if num_value_heads < 1:
             raise ValueError("num_value_heads must be positive")
         self.groups = encoder.groups
+        self.inputs = encoder.inputs
         self.num_value_heads = num_value_heads
         self.value_logits = value_logits
         embedding_dim = 64

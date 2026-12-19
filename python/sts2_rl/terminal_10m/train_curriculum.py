@@ -235,6 +235,7 @@ def run(
                  batches=[], victory_floor=None, path=str(out / "initial.pt"), target=initial_target)
     if state_file.exists():
         state = json.loads(state_file.read_text())
+        state["parameters"] = sum(p.numel() for p in model.parameters())
         if state["config"] != cfg:
             raise ValueError("different curriculum settings")
         cursor, updates, saved = checkpoint.load(Path(state["path"]), model, optimizer, device)
