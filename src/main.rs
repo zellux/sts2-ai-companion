@@ -1388,6 +1388,19 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             apply_bridge_action(&mut sess.run, a)?;
             sess.snapshot_id += 1;
             let mut result = observe_run(sess)?;
+            // Sum already resolved damage (including self damage) before healing can
+            // obscure it in the net HP change. Only emit at a finished fight boundary.
+            if req["trace_damage"] == true {
+                if let Some(c) = sess.run.ended_combat() {
+                    let player = c.state().player.creature;
+                    let lost: i64 = c.events().iter().filter_map(|e| match e {
+                        sts2_core::combat::Event::Damage { receiver, hp_lost, .. }
+                            if *receiver == player => Some(i64::from(*hp_lost)),
+                        _ => None,
+                    }).sum();
+                    result["_combat_hp_lost"] = json!(lost);
+                }
+            }
             if let Some((seen, round)) = trace {
                 if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
                     if c.state().round == round {
