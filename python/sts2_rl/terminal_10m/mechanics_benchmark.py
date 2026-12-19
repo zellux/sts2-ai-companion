@@ -368,7 +368,7 @@ def evaluate(model, encoder, cases):
     return results
 
 
-def snapshot(path, cases):
+def snapshot(path, cases, *, evaluator=evaluate):
     # Read once so the digest identifies exactly the bytes evaluated.
     raw = path.read_bytes()
     payload = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
@@ -382,7 +382,7 @@ def snapshot(path, cases):
     model.load_state_dict(weights, strict=True)
     return dict(file=path.name, sha256=hashlib.sha256(raw).hexdigest(),
                 arm=payload.get("settings", {}).get("arm"), updates=payload.get("updates"),
-                value_heads=heads, relic_display=f6, results=evaluate(model.eval(), encoder, cases))
+                value_heads=heads, relic_display=f6, results=evaluator(model.eval(), encoder, cases))
 
 
 def markdown(report):
