@@ -220,6 +220,224 @@
         }
       }
     },
+    "F5-980": {
+      "file": "tier-980.pt",
+      "sha256": "dc0afdcc0a668011cf394ab641aa0e512f959c5dd28e7f3e03f24a79c54724d0",
+      "arm": "F5",
+      "updates": 980,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "combat.kusarigama_combo": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.004997282710974105,
+          "p_b": 0.004997282710974105,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.kusarigama_multi": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 7.098253943145968e-07,
+          "p_b": 7.098253943145968e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.strike_lethal": {
+          "group": "combat",
+          "metric": "flip",
+          "n": 4,
+          "p_a": 0.007826883113011718,
+          "p_b": 0.998640701174736,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9908138180617243,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.995406873524189
+        },
+        "draft.Bloodletting_Rupture": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 8.59357224551142e-05,
+          "p_b": 6.449286392988067e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.1442858525233532e-05,
+          "delta_log_odds": -0.25477075576782227
+        },
+        "draft.BurningPact_FeelNoPain": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 4.150089394509375e-06,
+          "p_b": 4.771586475271761e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 6.214970807623862e-07,
+          "delta_log_odds": 0.38198057810465497
+        },
+        "draft.Inflame_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9993993838628134,
+          "p_b": 0.9998210469881693,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0004216631253560384,
+          "delta_log_odds": 1.2491495609283447
+        },
+        "draft.ShrugItOff_BodySlam": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 2.650484438741311e-06,
+          "p_b": 4.233646713203143e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.5831622744618319e-06,
+          "delta_log_odds": 0.5632198651631674
+        },
+        "draft.StrikeDummy_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9987890124320984,
+          "p_b": 0.9966323375701904,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -0.002156674861907959,
+          "delta_log_odds": -0.9188148975372314
+        },
+        "relic.kusarigama_safe_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 2.3353476308329846e-06,
+          "p_b": 2.3353476308329846e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9999982764323553,
+          "p_b": 0.9999982764323553,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_bonus": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0005116887336005979,
+          "p_b": 0.0005116887336005979,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.0007267834289450548,
+          "p_b": 0.0007267834289450548,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9990200623869896,
+          "p_b": 0.9990200623869896,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_bonus": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 24,
+          "p_a": 0.0041175774482932566,
+          "p_b": 0.0041175774482932566,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.49999994991958374
+        },
+        "relic.strike_dummy": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 12,
+          "p_a": 0.0025577879957078644,
+          "p_b": 0.9869250953197479,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9843673073240401,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9921836430827776
+        },
+        "shop.kusarigama_shop": {
+          "group": "shop",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.0004723971336109874,
+          "p_b": 0.00017338072393613402,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -0.0002990164096748534,
+          "delta_log_odds": -1.1322683493296306
+        },
+        "synergy.Bash_StrikeIronclad": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 6,
+          "p_a": 0.9848209420839945,
+          "p_b": 0.9999997615814209,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9848207072843849,
+          "greedy_complete": 1
+        },
+        "synergy.DefendIronclad_BodySlam": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 10,
+          "p_a": 0.9999868869781494,
+          "p_b": 0.99078848361969,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9907754882529474,
+          "greedy_complete": 1
+        },
+        "synergy.Inflame_TwinStrike": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.028532297699712217,
+          "p_b": 0.9999979734420776,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.02853224263354874,
+          "greedy_complete": 0
+        }
+      }
+    },
     "F5-1220": {
       "file": "tier-1220.pt",
       "sha256": "f936e435c19fbb591c442f24ba777720d044166fb66c09e5a384d28c5de0cb55",
