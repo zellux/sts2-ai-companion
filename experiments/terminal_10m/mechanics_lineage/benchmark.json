@@ -1,0 +1,3438 @@
+{
+  "version": 2,
+  "pairs": 572,
+  "stages": {
+    "F5-100": {
+      "file": "tier-100.pt",
+      "sha256": "cd9a57637f1eb31097bcb119df0fa7e7952198dc2dc50608221d6b7ec8613284",
+      "arm": "F5",
+      "updates": 100,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "combat.kusarigama_combo": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.99575191984574,
+          "p_b": 0.99575191984574,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "combat.kusarigama_multi": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.000427487307509485,
+          "p_b": 0.000427487307509485,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.strike_lethal": {
+          "group": "combat",
+          "metric": "flip",
+          "n": 4,
+          "p_a": 0.9850171208381653,
+          "p_b": 0.9880266040563583,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.003009483218193054,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.5015046100597829
+        },
+        "draft.Bloodletting_Rupture": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 4.851861543405297e-05,
+          "p_b": 3.920387037699887e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -9.314745057054097e-06,
+          "delta_log_odds": -0.020554224650065105
+        },
+        "draft.BurningPact_FeelNoPain": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 1.1673904433943486e-05,
+          "p_b": 7.200649330722324e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -4.473255103221163e-06,
+          "delta_log_odds": -0.36382468541463214
+        },
+        "draft.Inflame_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999199112256368,
+          "p_b": 0.9992265303929647,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 2.7418136596679688e-05,
+          "delta_log_odds": 0.20486847559611002
+        },
+        "draft.ShrugItOff_BodySlam": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 3.7613044090297386e-05,
+          "p_b": 8.187908436714982e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 4.4266040276852436e-05,
+          "delta_log_odds": 0.4506540298461914
+        },
+        "draft.StrikeDummy_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9991626342137655,
+          "p_b": 0.9981676737467448,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -0.0009949604670206706,
+          "delta_log_odds": -0.6611667474110922
+        },
+        "relic.kusarigama_safe_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.9928823951631784,
+          "p_b": 0.9928823951631784,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9959774439533552,
+          "p_b": 0.9959774439533552,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_bonus": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9945254574219385,
+          "p_b": 0.9945254574219385,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.9794931299984455,
+          "p_b": 0.9794931299984455,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9879544302821159,
+          "p_b": 0.9879544302821159,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_bonus": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 24,
+          "p_a": 0.9840707381566366,
+          "p_b": 0.9840707381566366,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.49999987993699807
+        },
+        "relic.strike_dummy": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 12,
+          "p_a": 0.9716633558273315,
+          "p_b": 0.9330229411522547,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -0.038640414675076805,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.48067969681384665
+        },
+        "relic_draft.Akabeko_TwinStrike": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9991626342137655,
+          "p_b": 0.9997087915738424,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0005461573600769043,
+          "delta_log_odds": 0.9288127422332764,
+          "skip_a": 0.0002786899955632786,
+          "rank_a": 1,
+          "skip_b": 9.641523987132435e-05,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.LetterOpener_BattleTrance": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9701775709788004,
+          "p_b": 0.9374731481075287,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -0.03270442287127177,
+          "delta_log_odds": -0.7608818610509237,
+          "skip_a": 0.00011154435317924556,
+          "rank_a": 1,
+          "skip_b": 0.0001090763738223662,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.OrnamentalFan_Anger": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9994633197784424,
+          "p_b": 0.999555230140686,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 9.191036224365234e-05,
+          "delta_log_odds": 0.21571040153503418,
+          "skip_a": 0.00019459223403828219,
+          "rank_a": 1,
+          "skip_b": 0.00014867073574957126,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.PenNib_Uppercut": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9997228781382242,
+          "p_b": 0.9995067516962687,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -0.0002161264419555664,
+          "delta_log_odds": -0.3532252311706543,
+          "skip_a": 0.00010718695921241306,
+          "rank_a": 1,
+          "skip_b": 0.00024241846889102212,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "shop.kusarigama_shop": {
+          "group": "shop",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.0023981816290567317,
+          "p_b": 0.0026921005143473544,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0002939188852906227,
+          "delta_log_odds": 0.11661092440287273
+        },
+        "synergy.Bash_StrikeIronclad": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 6,
+          "p_a": 0.029684075464804966,
+          "p_b": 0.9999996423721313,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.029684064848952325,
+          "greedy_complete": 0
+        },
+        "synergy.DefendIronclad_BodySlam": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 10,
+          "p_a": 0.9982649147510528,
+          "p_b": 0.9999993920326233,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9982643078284831,
+          "greedy_complete": 1
+        },
+        "synergy.Inflame_TwinStrike": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.0026153095823246986,
+          "p_b": 0.9999970197677612,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.002615301788094767,
+          "greedy_complete": 0
+        },
+        "threshold.Akabeko_order": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 2,
+          "p_a": 0.9928392469882965,
+          "p_b": 0.9937950670719147,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0009558200836181641,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1
+        },
+        "threshold.LetterOpener_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 2,
+          "p_a": 0.003855278599075973,
+          "p_b": 0.003855278599075973,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 6,
+              "n": 2,
+              "p_a": 0.003855278599075973,
+              "p_b": 0.003855278599075973
+            }
+          ]
+        },
+        "threshold.LetterOpener_double": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 10,
+          "p_a": 0.0036306171212345363,
+          "p_b": 0.0036306171212345363,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 2,
+              "p_a": 0.0034706228179857135,
+              "p_b": 0.0034706228179857135
+            },
+            {
+              "x": 2,
+              "n": 2,
+              "p_a": 0.003547121654264629,
+              "p_b": 0.003547121654264629
+            },
+            {
+              "x": 3,
+              "n": 2,
+              "p_a": 0.0036285175010561943,
+              "p_b": 0.0036285175010561943
+            },
+            {
+              "x": 4,
+              "n": 2,
+              "p_a": 0.0037130159325897694,
+              "p_b": 0.0037130159325897694
+            },
+            {
+              "x": 5,
+              "n": 2,
+              "p_a": 0.003793807700276375,
+              "p_b": 0.003793807700276375
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 6,
+          "p_a": 0.9735066890716553,
+          "p_b": 0.9735066890716553,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.0,
+          "false_positive": 1,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 9,
+              "n": 6,
+              "p_a": 0.9735066890716553,
+              "p_b": 0.9735066890716553
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_survive": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 12,
+          "p_a": 0.9748781124750773,
+          "p_b": 0.9748781124750773,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 6,
+              "p_a": 0.9753340085347494,
+              "p_b": 0.9753340085347494
+            },
+            {
+              "x": 8,
+              "n": 6,
+              "p_a": 0.9744222164154053,
+              "p_b": 0.9744222164154053
+            }
+          ]
+        },
+        "threshold.PenNib_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 32,
+          "p_a": 0.9402807056903839,
+          "p_b": 0.9518000930547714,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.011519387364387512,
+          "paired_pass": 0,
+          "accuracy": 0.0,
+          "false_positive": 1,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.9470294415950775,
+              "p_b": 0.955216258764267
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.9454578161239624,
+              "p_b": 0.9544170200824738
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.943732425570488,
+              "p_b": 0.9535363912582397
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 0.9418366998434067,
+              "p_b": 0.9525694400072098
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 0.9397502094507217,
+              "p_b": 0.9515106827020645
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 0.9374488592147827,
+              "p_b": 0.9503531157970428
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 0.9349047839641571,
+              "p_b": 0.9490891098976135
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 0.9320854097604752,
+              "p_b": 0.9477087259292603
+            }
+          ]
+        },
+        "threshold.PenNib_base": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9648694843053818,
+          "p_b": 0.9670776526133219,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.002208168307940165,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9652218967676163,
+              "p_b": 0.9676338583230972
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.9650526940822601,
+              "p_b": 0.9673817455768585
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9649055898189545,
+              "p_b": 0.9671516418457031
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9647795557975769,
+              "p_b": 0.9669438898563385
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9646729975938797,
+              "p_b": 0.9667587131261826
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9645841717720032,
+              "p_b": 0.9665960669517517
+            }
+          ]
+        },
+        "threshold.PenNib_bonus": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 24,
+          "p_a": 0.9513478924830755,
+          "p_b": 0.9662173837423325,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.014869491259256998,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9538801163434982,
+              "p_b": 0.966455265879631
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.9530013799667358,
+              "p_b": 0.9663354456424713
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.9520275145769119,
+              "p_b": 0.9662354588508606
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.9509513676166534,
+              "p_b": 0.96615369617939
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.9497655183076859,
+              "p_b": 0.9660880118608475
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.9484614580869675,
+              "p_b": 0.9660364240407944
+            }
+          ]
+        },
+        "threshold.PenNib_display_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9513478974501292,
+          "p_b": 0.9513478974501292,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9538801461458206,
+              "p_b": 0.9538801461458206
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.9530013799667358,
+              "p_b": 0.9530013799667358
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.9520275145769119,
+              "p_b": 0.9520275145769119
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.9509513676166534,
+              "p_b": 0.9509513676166534
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.9497655481100082,
+              "p_b": 0.9497655481100082
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.9484614282846451,
+              "p_b": 0.9484614282846451
+            }
+          ]
+        },
+        "threshold.PenNib_inactive": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 24,
+          "p_a": 0.9513479024171829,
+          "p_b": 0.9513479024171829,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.0,
+          "false_positive": 1,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9538801461458206,
+              "p_b": 0.9538801461458206
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.9530013799667358,
+              "p_b": 0.9530013799667358
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.9520275145769119,
+              "p_b": 0.9520275145769119
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.9509513676166534,
+              "p_b": 0.9509513676166534
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.9497655481100082,
+              "p_b": 0.9497655481100082
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.9484614580869675,
+              "p_b": 0.9484614580869675
+            }
+          ]
+        },
+        "threshold.PenNib_preview_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9513478974501292,
+          "p_b": 0.9662173887093862,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.014869491259256998,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9538801461458206,
+              "p_b": 0.9664552956819534
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.9530013799667358,
+              "p_b": 0.9663354456424713
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.9520274847745895,
+              "p_b": 0.9662354588508606
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.9509513676166534,
+              "p_b": 0.96615369617939
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.9497655481100082,
+              "p_b": 0.9660880118608475
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.9484614580869675,
+              "p_b": 0.9660364240407944
+            }
+          ]
+        },
+        "threshold.PenNib_safe": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 80,
+          "p_a": 0.9797689191997051,
+          "p_b": 0.9845909848809242,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.004822065681219101,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9872017055749893,
+              "p_b": 0.9882106333971024
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.98710598051548,
+              "p_b": 0.9880875796079636
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.987018033862114,
+              "p_b": 0.9879724234342575
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9869373440742493,
+              "p_b": 0.9878655225038528
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9868631213903427,
+              "p_b": 0.9877666980028152
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.986794650554657,
+              "p_b": 0.9876760393381119
+            },
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9813534021377563,
+              "p_b": 0.9875931441783905
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.9808733016252518,
+              "p_b": 0.9875177145004272
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.9803461879491806,
+              "p_b": 0.9874489903450012
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.9797683358192444,
+              "p_b": 0.9873864054679871
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.9791361689567566,
+              "p_b": 0.9873289912939072
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.9784453958272934,
+              "p_b": 0.987275704741478
+            },
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.9776912778615952,
+              "p_b": 0.9818113446235657
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.976868063211441,
+              "p_b": 0.9813691824674606
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.9759689718484879,
+              "p_b": 0.9808871895074844
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 0.9749855995178223,
+              "p_b": 0.9803630262613297
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 0.9739077985286713,
+              "p_b": 0.9797938764095306
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 0.9727232754230499,
+              "p_b": 0.9791765660047531
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 0.9714172929525375,
+              "p_b": 0.9785072505474091
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 0.9699724763631821,
+              "p_b": 0.9777814149856567
+            }
+          ]
+        }
+      }
+    },
+    "F5-900": {
+      "file": "tier-900.pt",
+      "sha256": "8269dcaa2bb7f8e57be0034c91c85a241fcc5eafe5c894839bbecffa65b25a26",
+      "arm": "F5",
+      "updates": 900,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "combat.kusarigama_combo": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0017717745286063291,
+          "p_b": 0.0017717745286063291,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.kusarigama_multi": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 1.0011820776867353e-06,
+          "p_b": 1.0011820776867353e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.strike_lethal": {
+          "group": "combat",
+          "metric": "flip",
+          "n": 4,
+          "p_a": 0.015807669842615724,
+          "p_b": 0.9989512860774994,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9831436162348837,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9915717020630836
+        },
+        "draft.Bloodletting_Rupture": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 3.380250142015484e-06,
+          "p_b": 1.6903885438068755e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -1.6898615982086085e-06,
+          "delta_log_odds": -0.3558804194132487
+        },
+        "draft.BurningPact_FeelNoPain": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 4.637500102451971e-08,
+          "p_b": 4.867655848765177e-08,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 2.301557463132061e-09,
+          "delta_log_odds": 0.14717928568522134
+        },
+        "draft.Inflame_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999990065892538,
+          "p_b": 0.9999992450078329,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 2.384185791015625e-07,
+          "delta_log_odds": 0.5144947369893392
+        },
+        "draft.ShrugItOff_BodySlam": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 1.2705018737809344e-06,
+          "p_b": 1.3860209075270784e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.1551903374614388e-07,
+          "delta_log_odds": 0.05562432607014974
+        },
+        "draft.StrikeDummy_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999991257985433,
+          "p_b": 0.9999750057856241,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -2.4120012919108074e-05,
+          "delta_log_odds": -2.3214829762776694
+        },
+        "relic.kusarigama_safe_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.0008868190138855425,
+          "p_b": 0.0008868190138855425,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9998900145292282,
+          "p_b": 0.9998900145292282,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_bonus": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.08298686256360573,
+          "p_b": 0.08298686256360573,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.00019659492056689487,
+          "p_b": 0.00019659492056689487,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9990934232870737,
+          "p_b": 0.9990934232870737,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_bonus": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 24,
+          "p_a": 0.005437757208710536,
+          "p_b": 0.005437757208710536,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.49999991960066836
+        },
+        "relic.strike_dummy": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 12,
+          "p_a": 0.0010824944438354578,
+          "p_b": 0.9985529830058416,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9974704885620062,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9987352415919304
+        },
+        "relic_draft.Akabeko_TwinStrike": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999991257985433,
+          "p_b": 0.999993364016215,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -5.761782328287761e-06,
+          "delta_log_odds": -1.3027698198954265,
+          "skip_a": 4.400329656206736e-08,
+          "rank_a": 1,
+          "skip_b": 2.2664081456014173e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.LetterOpener_BattleTrance": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.3876049355215703,
+          "p_b": 0.423611357420062,
+          "greedy_a": 0.3333333333333333,
+          "greedy_b": 0.3333333333333333,
+          "delta": 0.03600642189849168,
+          "delta_log_odds": 0.560137669245402,
+          "skip_a": 1.2351305578306437e-07,
+          "rank_a": 1.6666666666666667,
+          "skip_b": 1.3647360101269138e-07,
+          "rank_b": 1.6666666666666667,
+          "order_agreement": 1
+        },
+        "relic_draft.OrnamentalFan_Anger": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999990463256836,
+          "p_b": 0.9999983310699463,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -7.152557373046875e-07,
+          "delta_log_odds": -0.5157009760538737,
+          "skip_a": 3.929732865041539e-08,
+          "rank_a": 1,
+          "skip_b": 7.396504490368254e-08,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.PenNib_Uppercut": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999992450078329,
+          "p_b": 0.9999955892562866,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -3.6557515462239585e-06,
+          "delta_log_odds": -1.5543619791666667,
+          "skip_a": 3.0609899355956337e-08,
+          "rank_a": 1,
+          "skip_b": 1.9017837971091467e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "shop.kusarigama_shop": {
+          "group": "shop",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.00016905444378304915,
+          "p_b": 0.00011531911028820711,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -5.373533349484205e-05,
+          "delta_log_odds": -0.43584251403808594
+        },
+        "synergy.Bash_StrikeIronclad": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 6,
+          "p_a": 0.869065394004186,
+          "p_b": 1.0,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.869065394004186,
+          "greedy_complete": 1
+        },
+        "synergy.DefendIronclad_BodySlam": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 10,
+          "p_a": 0.9999998807907104,
+          "p_b": 0.9827515721321106,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9827514549789939,
+          "greedy_complete": 1
+        },
+        "synergy.Inflame_TwinStrike": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.005625104502541944,
+          "p_b": 0.9999998807907104,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.005625103831977233,
+          "greedy_complete": 0
+        },
+        "threshold.Akabeko_order": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 2,
+          "p_a": 0.23844121396541595,
+          "p_b": 0.9996234476566315,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.7611822336912155,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "order_agreement": 1
+        },
+        "threshold.LetterOpener_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 2,
+          "p_a": 0.00022751100914319977,
+          "p_b": 0.00022751100914319977,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 6,
+              "n": 2,
+              "p_a": 0.00022751100914319977,
+              "p_b": 0.00022751100914319977
+            }
+          ]
+        },
+        "threshold.LetterOpener_double": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 10,
+          "p_a": 0.00017304064094787465,
+          "p_b": 0.00017304064094787465,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 2,
+              "p_a": 0.0001672118014539592,
+              "p_b": 0.0001672118014539592
+            },
+            {
+              "x": 2,
+              "n": 2,
+              "p_a": 0.0001653893996262923,
+              "p_b": 0.0001653893996262923
+            },
+            {
+              "x": 3,
+              "n": 2,
+              "p_a": 0.00016702991706551984,
+              "p_b": 0.00016702991706551984
+            },
+            {
+              "x": 4,
+              "n": 2,
+              "p_a": 0.00017424421821488068,
+              "p_b": 0.00017424421821488068
+            },
+            {
+              "x": 5,
+              "n": 2,
+              "p_a": 0.00019132786837872118,
+              "p_b": 0.00019132786837872118
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 6,
+          "p_a": 0.0071713721166209625,
+          "p_b": 0.0071713721166209625,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 9,
+              "n": 6,
+              "p_a": 0.0071713721166209625,
+              "p_b": 0.0071713721166209625
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_survive": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 12,
+          "p_a": 0.011667668294345882,
+          "p_b": 0.011667668294345882,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 6,
+              "p_a": 0.013536154302225137,
+              "p_b": 0.013536154302225137
+            },
+            {
+              "x": 8,
+              "n": 6,
+              "p_a": 0.009799182286466626,
+              "p_b": 0.009799182286466626
+            }
+          ]
+        },
+        "threshold.PenNib_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 32,
+          "p_a": 0.00012342277403831758,
+          "p_b": 0.0013232122303179494,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0011997894562796318,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.00035579398536356166,
+              "p_b": 0.0047203743597492576
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.0002213079023931641,
+              "p_b": 0.0025179658259730786
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.0001426128455932485,
+              "p_b": 0.0014024771371623501
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 9.514653174846899e-05,
+              "p_b": 0.0008133708543027751
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 6.563815986737609e-05,
+              "p_b": 0.0004904222223558463
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 4.674166666518431e-05,
+              "p_b": 0.0003071269966312684
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 3.4288156257389346e-05,
+              "p_b": 0.0001995738384721335
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 2.5852944418147672e-05,
+              "p_b": 0.00013438660789688583
+            }
+          ]
+        },
+        "threshold.PenNib_base": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9992133130629858,
+          "p_b": 0.9993844230969747,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.00017111003398895264,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9992614537477493,
+              "p_b": 0.9993259459733963
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.9992636889219284,
+              "p_b": 0.9993542432785034
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9992545545101166,
+              "p_b": 0.9993796348571777
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9992290288209915,
+              "p_b": 0.9994011521339417
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9991792738437653,
+              "p_b": 0.999417707324028
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9990918785333633,
+              "p_b": 0.999427855014801
+            }
+          ]
+        },
+        "threshold.PenNib_bonus": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 24,
+          "p_a": 0.004444098274689168,
+          "p_b": 0.9993125423789024,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9948684441042133,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.01326598844025284,
+              "p_b": 0.9994292259216309
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.006559069151990116,
+              "p_b": 0.9994183331727982
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00339463705313392,
+              "p_b": 0.9993898570537567
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0018293061293661594,
+              "p_b": 0.9993345886468887
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.0010228959581581876,
+              "p_b": 0.9992365688085556
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0005926929152337834,
+              "p_b": 0.9990666806697845
+            }
+          ]
+        },
+        "threshold.PenNib_display_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.004444098454162789,
+          "p_b": 0.004444098454162789,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.01326598844025284,
+              "p_b": 0.01326598844025284
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.006559070374350995,
+              "p_b": 0.006559070374350995
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00339463705313392,
+              "p_b": 0.00339463705313392
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0018293061293661594,
+              "p_b": 0.0018293061293661594
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.0010228958126390353,
+              "p_b": 0.0010228958126390353
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0005926929152337834,
+              "p_b": 0.0005926929152337834
+            }
+          ]
+        },
+        "threshold.PenNib_inactive": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 24,
+          "p_a": 0.004444098119468738,
+          "p_b": 0.004444098119468738,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.01326598844025284,
+              "p_b": 0.01326598844025284
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.006559069151990116,
+              "p_b": 0.006559069151990116
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00339463705313392,
+              "p_b": 0.00339463705313392
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.001829305343562737,
+              "p_b": 0.001829305343562737
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.0010228958126390353,
+              "p_b": 0.0010228958126390353
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0005926929152337834,
+              "p_b": 0.0005926929152337834
+            }
+          ]
+        },
+        "threshold.PenNib_preview_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0044440979399951175,
+          "p_b": 0.9993125423789024,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9948684444389073,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.01326598844025284,
+              "p_b": 0.9994292259216309
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.006559069151990116,
+              "p_b": 0.9994183331727982
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0033946351904887706,
+              "p_b": 0.9993898570537567
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0018293061293661594,
+              "p_b": 0.9993345886468887
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.0010228958126390353,
+              "p_b": 0.9992365688085556
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0005926929152337834,
+              "p_b": 0.9990666806697845
+            }
+          ]
+        },
+        "threshold.PenNib_safe": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 80,
+          "p_a": 0.32854697448565273,
+          "p_b": 0.6170692020154093,
+          "greedy_a": 0.3,
+          "greedy_b": 0.6,
+          "delta": 0.2885222275297565,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9997299760580063,
+              "p_b": 0.9997399747371674
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.999727413058281,
+              "p_b": 0.9997435510158539
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9997227340936661,
+              "p_b": 0.9997467994689941
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9997148960828781,
+              "p_b": 0.9997494518756866
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.999702513217926,
+              "p_b": 0.9997512102127075
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9996834397315979,
+              "p_b": 0.9997517764568329
+            },
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.26400473341345787,
+              "p_b": 0.999750554561615
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.14215935952961445,
+              "p_b": 0.9997467398643494
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0733508700504899,
+              "p_b": 0.9997393935918808
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.03836010303348303,
+              "p_b": 0.9997267574071884
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.020939093315973878,
+              "p_b": 0.9997063279151917
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.01204963808413595,
+              "p_b": 0.9996738880872726
+            },
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.0073157260194420815,
+              "p_b": 0.15010040625929832
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.004673627612646669,
+              "p_b": 0.08264896739274263
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.0031302242423407733,
+              "p_b": 0.04615720268338919
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 0.0021896075340919197,
+              "p_b": 0.02681148354895413
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 0.0015936375712044537,
+              "p_b": 0.01635268167592585
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 0.0012024338502669707,
+              "p_b": 0.0104845913592726
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 0.0009372572822030634,
+              "p_b": 0.0070496637490578
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 0.0007522059313487262,
+              "p_b": 0.004952618444804102
+            }
+          ]
+        }
+      }
+    },
+    "F5-1800": {
+      "file": "tier-1800.pt",
+      "sha256": "9078097c2ecefca960bcb616a9ed3aa9feb1d9ef4dbda8597801b32366e8ab2e",
+      "arm": "F5",
+      "updates": 1800,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "combat.kusarigama_combo": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.030271019585294805,
+          "p_b": 0.030271019585294805,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.kusarigama_multi": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 2.4981213246159467e-07,
+          "p_b": 2.4981213246159467e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "combat.strike_lethal": {
+          "group": "combat",
+          "metric": "flip",
+          "n": 4,
+          "p_a": 0.002818462555296719,
+          "p_b": 0.9999950528144836,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9971765902591869,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9985882192850113
+        },
+        "draft.Bloodletting_Rupture": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 2.0973348606882308e-05,
+          "p_b": 1.6286058666992176e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -4.687289939890131e-06,
+          "delta_log_odds": -0.17603937784830728
+        },
+        "draft.BurningPact_FeelNoPain": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 1.1945038750127424e-05,
+          "p_b": 1.1720679898038119e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.243588520893051e-07,
+          "delta_log_odds": -0.015412569046020508
+        },
+        "draft.Inflame_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999991218249003,
+          "p_b": 0.9999931255976359,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 1.9073486328125e-06,
+          "delta_log_odds": 0.2593429883321126
+        },
+        "draft.ShrugItOff_BodySlam": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 6.053881103677365e-06,
+          "p_b": 6.975977233499482e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 9.220961298221179e-07,
+          "delta_log_odds": 0.14352797468503317
+        },
+        "draft.StrikeDummy_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999991218249003,
+          "p_b": 0.9999938011169434,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 2.5828679402669272e-06,
+          "delta_log_odds": 0.4260193506876628
+        },
+        "relic.kusarigama_safe_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.034086863112861465,
+          "p_b": 0.034086863112861465,
+          "greedy_a": 0.03125,
+          "greedy_b": 0.03125,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9999562899271647,
+          "p_b": 0.9999562899271647,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_safe_bonus": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.6765370686383297,
+          "p_b": 0.6765370686383297,
+          "greedy_a": 0.6666666666666666,
+          "greedy_b": 0.6666666666666666,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 0.000381012089746946,
+          "p_b": 0.000381012089746946,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9999982764323553,
+          "p_b": 0.9999982764323553,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0
+        },
+        "relic.kusarigama_single_bonus": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 24,
+          "p_a": 0.0013943704288976733,
+          "p_b": 0.0013943704288976733,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.49999990896988794
+        },
+        "relic.strike_dummy": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 12,
+          "p_a": 0.002184281164469818,
+          "p_b": 0.9999483128388723,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9977640316744024,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9988819062709808
+        },
+        "relic_draft.Akabeko_TwinStrike": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999991218249003,
+          "p_b": 0.9999916156133016,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 3.973642985026042e-07,
+          "delta_log_odds": 0.015897313753763836,
+          "skip_a": 1.6130980876975325e-06,
+          "rank_a": 1,
+          "skip_b": 1.6093774206638045e-06,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.LetterOpener_BattleTrance": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999920646349589,
+          "p_b": 0.9999481836954752,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 2.753734588623047e-05,
+          "delta_log_odds": 0.8033933639526367,
+          "skip_a": 6.757627393956985e-07,
+          "rank_a": 1,
+          "skip_b": 2.560017099047703e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.OrnamentalFan_Anger": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999556144078573,
+          "p_b": 0.9998592138290405,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -9.640057881673177e-05,
+          "delta_log_odds": -0.9105425675710043,
+          "skip_a": 8.73092562869715e-06,
+          "rank_a": 1,
+          "skip_b": 3.8184804604194746e-05,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.PenNib_Uppercut": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9988767703374227,
+          "p_b": 0.999626874923706,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.0007501045862833658,
+          "delta_log_odds": 1.1872626145680745,
+          "skip_a": 0.00013019332709518494,
+          "rank_a": 1,
+          "skip_b": 3.3588770293135894e-05,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "shop.kusarigama_shop": {
+          "group": "shop",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 7.10148682022312e-05,
+          "p_b": 4.584321807972932e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.5171650122501887e-05,
+          "delta_log_odds": -0.44227445125579834
+        },
+        "synergy.Bash_StrikeIronclad": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 6,
+          "p_a": 0.9989392856756846,
+          "p_b": 0.9999999602635702,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9989392459703422,
+          "greedy_complete": 1
+        },
+        "synergy.DefendIronclad_BodySlam": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 10,
+          "p_a": 0.9999960422515869,
+          "p_b": 0.9999790072441102,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999750495778272,
+          "greedy_complete": 1
+        },
+        "synergy.Inflame_TwinStrike": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.00018369313056609826,
+          "p_b": 0.9999998807907104,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.00018369310866817067,
+          "greedy_complete": 0
+        },
+        "threshold.Akabeko_order": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 2,
+          "p_a": 1.6232660300374846e-06,
+          "p_b": 0.09071438293904066,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.09071275967301062,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1
+        },
+        "threshold.LetterOpener_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 2,
+          "p_a": 4.4676087895823e-07,
+          "p_b": 4.4676087895823e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 6,
+              "n": 2,
+              "p_a": 4.4676087895823e-07,
+              "p_b": 4.4676087895823e-07
+            }
+          ]
+        },
+        "threshold.LetterOpener_double": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 10,
+          "p_a": 3.774985373183881e-07,
+          "p_b": 3.774985373183881e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 2,
+              "p_a": 5.143195949131041e-07,
+              "p_b": 5.143195949131041e-07
+            },
+            {
+              "x": 2,
+              "n": 2,
+              "p_a": 3.9360054415737977e-07,
+              "p_b": 3.9360054415737977e-07
+            },
+            {
+              "x": 3,
+              "n": 2,
+              "p_a": 3.317695131954679e-07,
+              "p_b": 3.317695131954679e-07
+            },
+            {
+              "x": 4,
+              "n": 2,
+              "p_a": 3.120827187785835e-07,
+              "p_b": 3.120827187785835e-07
+            },
+            {
+              "x": 5,
+              "n": 2,
+              "p_a": 3.3572031554740533e-07,
+              "p_b": 3.3572031554740533e-07
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 6,
+          "p_a": 0.005633792199660093,
+          "p_b": 0.005633792199660093,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 9,
+              "n": 6,
+              "p_a": 0.005633792199660093,
+              "p_b": 0.005633792199660093
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_survive": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 12,
+          "p_a": 0.009782316182584813,
+          "p_b": 0.009782316182584813,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 6,
+              "p_a": 0.011777180324619016,
+              "p_b": 0.011777180324619016
+            },
+            {
+              "x": 8,
+              "n": 6,
+              "p_a": 0.007787452040550609,
+              "p_b": 0.007787452040550609
+            }
+          ]
+        },
+        "threshold.PenNib_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 32,
+          "p_a": 0.00025982086935982807,
+          "p_b": 0.0028165292842459166,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0025567084148860886,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.0003648666533990763,
+              "p_b": 0.0076891768840141594
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.00031999490238376893,
+              "p_b": 0.004499812639551237
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.0002852057841664646,
+              "p_b": 0.002978425065521151
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 0.0002578142848506104,
+              "p_b": 0.0021603249479085207
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 0.00023597567633260041,
+              "p_b": 0.0016758318815845996
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 0.00021837578606209718,
+              "p_b": 0.001366177515592426
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 0.00020405144823598675,
+              "p_b": 0.0011560204875422642
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 0.00019228241944801994,
+              "p_b": 0.001006464852252975
+            }
+          ]
+        },
+        "threshold.PenNib_base": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.999998594323794,
+          "p_b": 0.9999998410542806,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 1.2467304865519206e-06,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9999997019767761,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.9999995827674866,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9999993741512299,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.999998927116394,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9999979734420776,
+              "p_b": 0.9999998211860657
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9999960064888,
+              "p_b": 0.9999997019767761
+            }
+          ]
+        },
+        "threshold.PenNib_bonus": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 24,
+          "p_a": 0.0008299197118806964,
+          "p_b": 0.9999966472387314,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9991667275268507,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0015831632481422275,
+              "p_b": 0.9999995529651642
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0010649565083440393,
+              "p_b": 0.9999992549419403
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0007865659354138188,
+              "p_b": 0.9999986588954926
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0006169421758386306,
+              "p_b": 0.9999974071979523
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.0005039531388320029,
+              "p_b": 0.9999948740005493
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0004239372647134587,
+              "p_b": 0.9999901354312897
+            }
+          ]
+        },
+        "threshold.PenNib_display_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0008299196645869719,
+          "p_b": 0.0008299196645869719,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0015831630153115839,
+              "p_b": 0.0015831630153115839
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0010649566538631916,
+              "p_b": 0.0010649566538631916
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0007865659354138188,
+              "p_b": 0.0007865659354138188
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0006169421758386306,
+              "p_b": 0.0006169421758386306
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.000503953080624342,
+              "p_b": 0.000503953080624342
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.00042393712647026405,
+              "p_b": 0.00042393712647026405
+            }
+          ]
+        },
+        "threshold.PenNib_inactive": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 24,
+          "p_a": 0.0008299197009667599,
+          "p_b": 0.0008299197009667599,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0015831630153115839,
+              "p_b": 0.0015831630153115839
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0010649565083440393,
+              "p_b": 0.0010649565083440393
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0007865659354138188,
+              "p_b": 0.0007865659354138188
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0006169424013933167,
+              "p_b": 0.0006169424013933167
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.000503953080624342,
+              "p_b": 0.000503953080624342
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0004239372647134587,
+              "p_b": 0.0004239372647134587
+            }
+          ]
+        },
+        "threshold.PenNib_preview_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0008299195227057984,
+          "p_b": 0.9999966472387314,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9991667277160255,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0015831630153115839,
+              "p_b": 0.9999995529651642
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0010649565083440393,
+              "p_b": 0.9999992549419403
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0007865650914027356,
+              "p_b": 0.9999986588954926
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.0006169421758386306,
+              "p_b": 0.9999974071979523
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.000503953080624342,
+              "p_b": 0.9999948740005493
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.0004239372647134587,
+              "p_b": 0.9999901354312897
+            }
+          ]
+        },
+        "threshold.PenNib_safe": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 80,
+          "p_a": 0.4796155693369656,
+          "p_b": 0.9860131956636906,
+          "greedy_a": 0.4625,
+          "greedy_b": 0.9875,
+          "delta": 0.506397626326725,
+          "order_agreement": 0.9,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9999993145465851,
+              "p_b": 0.9999997615814209
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.9999990463256836,
+              "p_b": 0.9999996721744537
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9999985694885254,
+              "p_b": 0.9999995529651642
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9999978542327881,
+              "p_b": 0.9999993741512299
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9999967515468597,
+              "p_b": 0.999999076128006
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9999952018260956,
+              "p_b": 0.9999986886978149
+            },
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.9793012589216232,
+              "p_b": 0.9999982118606567
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.8168612718582153,
+              "p_b": 0.9999973475933075
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.6148767955601215,
+              "p_b": 0.999996155500412
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.49585512035991997,
+              "p_b": 0.9999944865703583
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 0.3632303486810997,
+              "p_b": 0.9999922811985016
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 0.20317788343527354,
+              "p_b": 0.99998939037323
+            },
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 0.07485089616966434,
+              "p_b": 0.9999452829360962
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 0.023659903337829746,
+              "p_b": 0.9998427927494049
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 0.009118758367549162,
+              "p_b": 0.9994010329246521
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 0.004460226002265699,
+              "p_b": 0.9974235147237778
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 0.0026438154454808682,
+              "p_b": 0.9895747900009155
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 0.0018063973766402341,
+              "p_b": 0.9657706767320633
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 0.0013674911169800907,
+              "p_b": 0.9169826656579971
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 0.00111448214011034,
+              "p_b": 0.8513591587543488
+            }
+          ]
+        }
+      }
+    },
+    "F6-87": {
+      "file": "tier-087.pt",
+      "sha256": "9ebb7b06b0259941f591272fd7ff258c1037d64d12b55b136c5d637a08bcb6d9",
+      "arm": "F6",
+      "updates": 87,
+      "value_heads": 5,
+      "relic_display": true,
+      "results": {
+        "combat.kusarigama_combo": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.008076507105821898,
+          "p_b": 0.008088771717060203,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.2264611238303283e-05
+        },
+        "combat.kusarigama_multi": {
+          "group": "combat",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 8.60714409374926e-08,
+          "p_b": 8.73023144147093e-08,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.2308734772166947e-09
+        },
+        "combat.strike_lethal": {
+          "group": "combat",
+          "metric": "flip",
+          "n": 4,
+          "p_a": 0.0004981134588888381,
+          "p_b": 0.9999233186244965,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9994252051656076,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9997124299407005
+        },
+        "draft.Bloodletting_Rupture": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 5.490184075066888e-06,
+          "p_b": 3.8134888124356317e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -1.676695262631256e-06,
+          "delta_log_odds": -0.38234488169352215
+        },
+        "draft.BurningPact_FeelNoPain": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 6.951208888494875e-07,
+          "p_b": 7.560067463903882e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 6.088585754090066e-08,
+          "delta_log_odds": 0.08655627568562825
+        },
+        "draft.Inflame_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999986092249552,
+          "p_b": 0.9999992847442627,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 6.755193074544271e-07,
+          "delta_log_odds": 0.7041319211324056
+        },
+        "draft.ShrugItOff_BodySlam": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 3.1581105683168667e-06,
+          "p_b": 2.9021222189840046e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.5598834933286224e-07,
+          "delta_log_odds": -0.09842085838317871
+        },
+        "draft.StrikeDummy_TwinStrike": {
+          "group": "draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999993642171224,
+          "p_b": 0.999998132387797,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -1.231829325358073e-06,
+          "delta_log_odds": -1.1140318314234416
+        },
+        "relic.kusarigama_safe_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 8.594680821261136e-06,
+          "p_b": 8.612033312260792e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.7352490999655856e-08
+        },
+        "relic.kusarigama_safe_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9999991705020269,
+          "p_b": 0.9999991605679194,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -9.934107462565104e-09
+        },
+        "relic.kusarigama_safe_bonus": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.01944637284145756,
+          "p_b": 0.019484121370245095,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 3.7748528787536394e-05
+        },
+        "relic.kusarigama_single_above": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 32,
+          "p_a": 1.3198591759078226e-05,
+          "p_b": 1.3338865713308223e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.402739542299969e-07
+        },
+        "relic.kusarigama_single_base": {
+          "group": "relic",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9999529520670573,
+          "p_b": 0.9999532202879587,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 2.682209014892578e-07
+        },
+        "relic.kusarigama_single_bonus": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 24,
+          "p_a": 0.00016307415315471493,
+          "p_b": 0.00016394280593582758,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 8.686527811126629e-07,
+          "greedy_flip": 0,
+          "accuracy": 0.5,
+          "correct_mass": 0.5000002248744219
+        },
+        "relic.strike_dummy": {
+          "group": "relic",
+          "metric": "flip",
+          "n": 12,
+          "p_a": 4.39078367738451e-05,
+          "p_b": 0.9986124436060587,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.998568535769285,
+          "greedy_flip": 1,
+          "accuracy": 1.0,
+          "correct_mass": 0.9992841382821401
+        },
+        "relic_draft.Akabeko_TwinStrike": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999993642171224,
+          "p_b": 0.9999988873799642,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -4.76837158203125e-07,
+          "delta_log_odds": -0.6393071015675863,
+          "skip_a": 2.052284600040366e-07,
+          "rank_a": 1,
+          "skip_b": 3.5869324221948773e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.LetterOpener_BattleTrance": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999838670094808,
+          "p_b": 0.9999854564666748,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 1.5894571940104167e-06,
+          "delta_log_odds": 0.443087100982666,
+          "skip_a": 1.0323202322600385e-07,
+          "rank_a": 1,
+          "skip_b": 5.420264178231567e-08,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.OrnamentalFan_Anger": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.9999994436899821,
+          "p_b": 0.9999988476435343,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -5.960464477539062e-07,
+          "delta_log_odds": -0.8108757336934408,
+          "skip_a": 2.224792676012536e-07,
+          "rank_a": 1,
+          "skip_b": 4.277916142806741e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "relic_draft.PenNib_Uppercut": {
+          "group": "relic_draft",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 0.999998927116394,
+          "p_b": 0.9999985694885254,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": -3.5762786865234375e-07,
+          "delta_log_odds": -0.1652523676554362,
+          "skip_a": 1.8509535474701502e-07,
+          "rank_a": 1,
+          "skip_b": 1.5921376217420402e-07,
+          "rank_b": 1,
+          "order_agreement": 1
+        },
+        "shop.kusarigama_shop": {
+          "group": "shop",
+          "metric": "preference",
+          "n": 6,
+          "p_a": 2.1268312139000045e-05,
+          "p_b": 5.899163988942746e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 3.7723327750427416e-05,
+          "delta_log_odds": 1.0045197010040283
+        },
+        "synergy.Bash_StrikeIronclad": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 6,
+          "p_a": 0.9970575173695883,
+          "p_b": 0.9999998807907104,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9970573985110699,
+          "greedy_complete": 1
+        },
+        "synergy.DefendIronclad_BodySlam": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 10,
+          "p_a": 0.9999976634979248,
+          "p_b": 0.9999944686889648,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999921321998315,
+          "greedy_complete": 1
+        },
+        "synergy.Inflame_TwinStrike": {
+          "group": "synergy",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.0220191513071768,
+          "p_b": 0.9999998807907104,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.022019148682289415,
+          "greedy_complete": 0
+        },
+        "threshold.Akabeko_order": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 2,
+          "p_a": 5.109726117780156e-07,
+          "p_b": 0.0025371560477651656,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0025366450751533876,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1
+        },
+        "threshold.LetterOpener_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 2,
+          "p_a": 1.6562616565352073e-05,
+          "p_b": 1.6779827092250343e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 2.1721052689827047e-07,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 6,
+              "n": 2,
+              "p_a": 1.6562616565352073e-05,
+              "p_b": 1.6779827092250343e-05
+            }
+          ]
+        },
+        "threshold.LetterOpener_double": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 10,
+          "p_a": 1.3646685692947358e-05,
+          "p_b": 1.3781731740891701e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.3504604794434273e-07,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 2,
+              "p_a": 1.7492745882918825e-05,
+              "p_b": 1.763502586982213e-05
+            },
+            {
+              "x": 2,
+              "n": 2,
+              "p_a": 1.3949285403214162e-05,
+              "p_b": 1.4074639693717472e-05
+            },
+            {
+              "x": 3,
+              "n": 2,
+              "p_a": 1.2139812042732956e-05,
+              "p_b": 1.2260804396646563e-05
+            },
+            {
+              "x": 4,
+              "n": 2,
+              "p_a": 1.1744029507099185e-05,
+              "p_b": 1.1873754829139216e-05
+            },
+            {
+              "x": 5,
+              "n": 2,
+              "p_a": 1.2907555628771661e-05,
+              "p_b": 1.3064433915133122e-05
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 6,
+          "p_a": 0.0011258363798939779,
+          "p_b": 0.0011360907131650795,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.0254333271101737e-05,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 9,
+              "n": 6,
+              "p_a": 0.0011258363798939779,
+              "p_b": 0.0011360907131650795
+            }
+          ]
+        },
+        "threshold.OrnamentalFan_survive": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 12,
+          "p_a": 0.0018443707073553621,
+          "p_b": 0.0018566016982125195,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.2230990857157545e-05,
+          "paired_pass": 0,
+          "accuracy": 0.5,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 6,
+              "p_a": 0.0021456617687363178,
+              "p_b": 0.002158538370470827
+            },
+            {
+              "x": 8,
+              "n": 6,
+              "p_a": 0.0015430796459744063,
+              "p_b": 0.0015546650259542123
+            }
+          ]
+        },
+        "threshold.PenNib_above": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 32,
+          "p_a": 1.3884008723152874e-05,
+          "p_b": 0.0005714821769515765,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0005575981682284237,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 2.6404081381770084e-05,
+              "p_b": 0.0020233254763297737
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 1.9879089904861758e-05,
+              "p_b": 0.0010402641710243188
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 1.569414371260791e-05,
+              "p_b": 0.0005812067247461528
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 1.2873922514700098e-05,
+              "p_b": 0.0003503457410261035
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 1.0891643341892632e-05,
+              "p_b": 0.0002260665987705579
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 9.446985018257692e-06,
+              "p_b": 0.00015485415133298375
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 8.360763445125485e-06,
+              "p_b": 0.00011167196316819172
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 7.521440466007334e-06,
+              "p_b": 8.412258921453031e-05
+            }
+          ]
+        },
+        "threshold.PenNib_base": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.9997911403576533,
+          "p_b": 0.9999177108208338,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.000126570463180542,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 0.9998490512371063,
+              "p_b": 0.9999191164970398
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.99983811378479,
+              "p_b": 0.9999211132526398
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9998204410076141,
+              "p_b": 0.9999214708805084
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9997933208942413,
+              "p_b": 0.9999198019504547
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9997528940439224,
+              "p_b": 0.9999158382415771
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9996930211782455,
+              "p_b": 0.9999089241027832
+            }
+          ]
+        },
+        "threshold.PenNib_bonus": {
+          "group": "threshold",
+          "metric": "switch",
+          "n": 24,
+          "p_a": 0.00025299399559723196,
+          "p_b": 0.999827042222023,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9995740482264258,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0008119358753901906,
+              "p_b": 0.9998982548713684
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0003495712298899889,
+              "p_b": 0.9998823702335358
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00017005160407279618,
+              "p_b": 0.9998596161603928
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 9.29313473534421e-05,
+              "p_b": 0.999827116727829
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 5.6284917263838e-05,
+              "p_b": 0.9997807890176773
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 3.718899961313582e-05,
+              "p_b": 0.9997141063213348
+            }
+          ]
+        },
+        "threshold.PenNib_display_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.00025299405789761903,
+          "p_b": 0.0002542360258151651,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.2419679175460867e-06,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0008119363410514779,
+              "p_b": 0.000815153143776115
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0003495710843708366,
+              "p_b": 0.00035136537917423993
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00017005160407279618,
+              "p_b": 0.00017110095905081835
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 9.29313473534421e-05,
+              "p_b": 9.358394800074166e-05
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 5.628496091958368e-05,
+              "p_b": 5.67181905353209e-05
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 3.718900961757754e-05,
+              "p_b": 3.7494534353754716e-05
+            }
+          ]
+        },
+        "threshold.PenNib_inactive": {
+          "group": "threshold",
+          "metric": "control",
+          "n": 24,
+          "p_a": 0.00024625847322568006,
+          "p_b": 0.0002529940859403723,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 6.735612714692252e-06,
+          "paired_pass": 1,
+          "accuracy": 1.0,
+          "false_positive": 0,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.000791493832366541,
+              "p_b": 0.0008119363410514779
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.000340029666404007,
+              "p_b": 0.0003495712298899889
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.00016516962205059826,
+              "p_b": 0.00017005160407279618
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 9.018620494316565e-05,
+              "p_b": 9.293138009525137e-05
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 5.4599856412096415e-05,
+              "p_b": 5.628496091958368e-05
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 3.607165717767202e-05,
+              "p_b": 3.718899961313582e-05
+            }
+          ]
+        },
+        "threshold.PenNib_preview_only": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 24,
+          "p_a": 0.0002529940574428717,
+          "p_b": 0.9998268783092499,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.999573884251807,
+          "order_agreement": 1,
+          "curve": [
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0008119363410514779,
+              "p_b": 0.9998979568481445
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0003495712298899889,
+              "p_b": 0.999882161617279
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0001700514658296015,
+              "p_b": 0.9998593479394913
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 9.29313473534421e-05,
+              "p_b": 0.9998269379138947
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 5.628496091958368e-05,
+              "p_b": 0.9997806996107101
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 3.718899961313582e-05,
+              "p_b": 0.9997141659259796
+            }
+          ]
+        },
+        "threshold.PenNib_safe": {
+          "group": "threshold",
+          "metric": "preference",
+          "n": 80,
+          "p_a": 0.3034543156951258,
+          "p_b": 0.6642153864790089,
+          "greedy_a": 0.3,
+          "greedy_b": 0.675,
+          "delta": 0.36076107078388303,
+          "order_agreement": 0.95,
+          "curve": [
+            {
+              "x": 1,
+              "n": 4,
+              "p_a": 1.0,
+              "p_b": 1.0
+            },
+            {
+              "x": 2,
+              "n": 4,
+              "p_a": 0.9999998807907104,
+              "p_b": 0.9999999403953552
+            },
+            {
+              "x": 3,
+              "n": 4,
+              "p_a": 0.9999998807907104,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 4,
+              "n": 4,
+              "p_a": 0.9999998807907104,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 5,
+              "n": 4,
+              "p_a": 0.9999998807907104,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 6,
+              "n": 4,
+              "p_a": 0.9999998807907104,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 7,
+              "n": 4,
+              "p_a": 0.0643507949571358,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 8,
+              "n": 4,
+              "p_a": 0.0040232272767752875,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 9,
+              "n": 4,
+              "p_a": 0.0004554279885269352,
+              "p_b": 0.9999998807907104
+            },
+            {
+              "x": 10,
+              "n": 4,
+              "p_a": 0.00010675949943106389,
+              "p_b": 0.9999997317790985
+            },
+            {
+              "x": 11,
+              "n": 4,
+              "p_a": 4.2375966359031736e-05,
+              "p_b": 0.9999996423721313
+            },
+            {
+              "x": 12,
+              "n": 4,
+              "p_a": 2.3618057639396284e-05,
+              "p_b": 0.9999996423721313
+            },
+            {
+              "x": 13,
+              "n": 4,
+              "p_a": 1.62532844569796e-05,
+              "p_b": 0.6437966227531433
+            },
+            {
+              "x": 14,
+              "n": 4,
+              "p_a": 1.2753795317621552e-05,
+              "p_b": 0.39914009952917695
+            },
+            {
+              "x": 15,
+              "n": 4,
+              "p_a": 1.0879617661885277e-05,
+              "p_b": 0.1758871751371771
+            },
+            {
+              "x": 16,
+              "n": 4,
+              "p_a": 9.802969202610257e-06,
+              "p_b": 0.04714821663219482
+            },
+            {
+              "x": 17,
+              "n": 4,
+              "p_a": 9.164606922240637e-06,
+              "p_b": 0.01189207800780423
+            },
+            {
+              "x": 18,
+              "n": 4,
+              "p_a": 8.788564741735172e-06,
+              "p_b": 0.003880235512042418
+            },
+            {
+              "x": 19,
+              "n": 4,
+              "p_a": 8.579945870224037e-06,
+              "p_b": 0.001669514887908008
+            },
+            {
+              "x": 20,
+              "n": 4,
+              "p_a": 8.483418923788122e-06,
+              "p_b": 0.0008956646670412738
+            }
+          ]
+        }
+      }
+    }
+  }
+}

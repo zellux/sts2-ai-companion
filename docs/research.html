@@ -49,6 +49,13 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 .stats span,article small,figcaption,table{font-size:13px}article{padding:24px 5% 64px}.lede{font-size:17px}h2{font-size:22px}
 }
 @media print{nav,header,.range{display:none}.shell,main,#reader{display:block;overflow:visible;height:auto}article{max-width:none;padding:0}}
+#logit-lab{padding:18px 3%;background:#fffdf8;border-block:1px solid var(--line);font-size:14px}
+.lab-tools{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.lab-tools select{font:inherit;background:white;border:1px solid #95afa3;color:var(--accent);padding:5px;border-radius:5px}
+#lab-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:18px;margin:20px 0}
+#lab-plots text{text-anchor:middle;font:13px system-ui;fill:var(--ink)}
+#lab-detail b{color:var(--accent)}
+@media(max-width:550px){#lab-detail td,#lab-detail th{font-size:12px;padding:6px 3px}}
 </style>
 </head>
 <body>
@@ -64,6 +71,8 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <a href="#overnight" data-src="../experiments/terminal_10m/f5_overnight.html"><span>04</span>营火、药水和选牌</a>
 <a href="#skills" data-src="../experiments/terminal_10m/skill_history.html"><span>05</span>技能谱系与首战</a>
 <b>查证与复现</b>
+<a href="../experiments/terminal_10m/mechanics_v3/index.html"><span>V3</span>机制测试报告 ↗</a>
+<a href="tutorial-rl-from-scratch.html"><span>↖</span>返回 Wiki</a>
 <a href="#evidence"><span>06</span>实验索引与数据</a>
 <a href="#dashboard" data-src="training.html"><span>07</span>历史看板 · R880</a>
 </nav>
@@ -90,6 +99,8 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <a class="read" href="#patterns"><strong>它是怎么打赢最后一战的？</strong>R960 到 R1220，换入新版准备的存档，旧版也更容易赢。把比较延长到 R1757，入场优势的证据却弱了。</a>
 <a class="read" href="#overnight"><strong>它真的学会了等一等吗？</strong>新版进最终战时多带了约一瓶药。强制它第一回合不用药，第一批多赢 13 局，换一批地图只多赢 1 局。</a>
 <a class="read" href="#skills"><strong>旧版还有什么值得学？</strong>让 R900 只打首战，平均省下 2.89 点血。双方都到达第一幕 Boss 时，仍差 1.25 点血。第一幕通过率的差距还不确定。</a>
+<a class="read" href="#story-logits"><strong>模型把遗物忘了吗？</strong>换一换手牌位置，看看模型给每个动作打了多少分。</a>
+<a class="read" href="#story-mechanics"><strong>给模型出几道题</strong>同一手牌，拿掉一件遗物，模型会换个出牌顺序吗？</a>
 <h2>接下来优先观察什么？</h2>
 <p><b>已经出现过的行为。</b> 固定七成血，模型在第 7 层和第 16 层的回血选择曾经很不一样。差距在 R580 一度接近消失，到了 R1300 又超过 85 个百分点。不同阶段的损失和训练样本可能让某类决策暂时更受重视，现有结果还不能确定机制。</p>
 <p><b>很少得到反馈的行为。</b> <span data-sts="BurningPact">燃烧契约</span>在 R1107 的 477 次机会和 R1757 的 83 次机会中都没被选中。两批地图不同，也没有覆盖每一轮。先确认模型是否仍有机会尝试，再考虑通用的探索方法。</p>
@@ -97,7 +108,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>第一次来，可以先读<a href="#story">开发博客</a>。想核对分母、版本和原始记录，可以查<a href="#evidence">实验索引</a>。</p>
 </article>
 <article id="story" hidden>
-<div class="kicker">开发博客　/　原文写于 R1203</div>
+<div class="kicker">开发博客　/　原文写于 R1203　·　<a href="#story-mechanics">后记 · 给模型出几道题</a></div>
 <h1>用强化学习训练 AI 玩《杀戮尖塔 2》</h1>
 <p>一开始，我们想用一些自己玩游戏的经验，帮助 AI 更快地上手《杀戮尖塔 2》。</p>
 <p>一局游戏要做几百次决定。刚开始训练的时候，模型很难打通最简单的难度 A0。如果只在通关时给奖励，可能连续跑很多局，模型都得不到一次正反馈。</p>
@@ -136,7 +147,7 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <tr><td>1,140</td><td>24.6%</td></tr>
 <tr><td>1,203</td><td>27.2%</td></tr>
 </table></div>
-<a href="images/sts2-f5-r1203.png" target="_blank" rel="noopener"><img class="snapshot" src="images/sts2-f5-r1203.png" alt="F5 到第 1203 轮的分幕曲线，点击放大"></a>
+<a href="images/sts2-f5-r1203.png" target="_blank" rel="noopener"><img class="snapshot" width="2000" height="828" src="images/sts2-f5-r1203.png" alt="F5 到第 1203 轮的分幕曲线，点击放大"></a>
 <small>图中六项比例都按全部开局计算。看板对比的是最初 5 轮和最近 5 轮，所以上图右下角的 28.3% 和表里最近 50 轮的 27.2% 略有差别。</small>
 <p>我平时看得最多的是右下角这条线，也就是从第一幕开始，一直打通三幕的概率。单看几十轮，经常有一段时间没什么进步，甚至还会往回掉。把这 1,203 轮放在一起看，整局通关率却还是近似线性地往上涨。按每轮的通关率拟合，平均每 100 轮提高约 1.9 个百分点。</p>
 <p>分开看，几条曲线的变化节奏很不一样。第一幕 Boss 到达率已经接近 99%，再往上走的空间很小了。第三幕 Boss 到达率则在第 1,000 轮前后走平了一段时间，后来有所回落，又涨了回来。</p>
@@ -179,6 +190,62 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 <p>最近我发现自己看训练曲线时的心态也挺有意思。这段时间，我和 Codex 一起分析了不少模型打过的对局，讨论了很多可以试的想法。除了前面说的抓牌探索，我们还想过，能不能让模型在几个选项之间多模拟几次，再用模拟的结果教它下次怎么选。</p>
 <p>每次通关率连续几十轮没什么变化，我就开始琢磨，接下来先试哪个想法。可前面有过一次看起来到了平台期、后来又继续涨的经历，我总觉得还可以再等几十轮看看。等回头一看，通关率又上去了。</p>
 <p>我一方面挺想知道这些想法到底有没有用，另一方面也越来越想知道，如果就按现在的方式一直练下去，模型自己能打到什么水平。结果，想试的东西越攒越多，训练到现在，倒一直没舍得动它。</p>
+<h2 id="story-mechanics">后记 · 给模型出几道题</h2>
+<p class="note">2026 年 12 月 18 日，F6 第 87 轮</p>
+<p>后来我发现，前面那句“我们对游戏的理解还是很有用”，有个很具体的例子。以前我看到模型出牌顺序不对，第一反应是要不要改一下奖励。现在我更想先给它出道题。</p>
+<p>这有点像给大语言模型做评测（LLM benchmark）。比如，想知道模型会不会用一条规则，我会出两道几乎一样的题，只改一个条件，让正确答案也跟着变。要是模型两次都给出同一个答案，它也能答对其中一道。把两道题放在一起看，才容易发现这个问题。</p>
+<p>我们也挑了几个玩游戏时会停下来算一算的局面，做成一套固定的题，让不同训练阶段的模型都来答一遍。模型不用写解题过程，看它先出哪张牌、再出哪张牌就行。</p>
+<p>比如，你有 3 点能量，手里只有一张<span data-sts="Bash">痛击</span>和一张<span data-sts="TwinStrike">双重打击</span>。敌人没有格挡，身上也没有易伤。这回合想多打一点伤害，你先出哪张？</p>
+<p>我会先出<span data-sts="Bash">痛击</span>。它打 8 点，顺便给敌人挂上易伤。接下来<span data-sts="TwinStrike">双重打击</span>的两下，每下从 5 点变成 7 点，合起来是 22 点。反过来打就只有 18 点。</p>
+<p>现在给你一件遗物，<span data-sts="Akabeko">赤牛</span>。第一次攻击的每一段都能多打 8 点。这 8 点加在<span data-sts="Bash">痛击</span>上只能用一次，加在<span data-sts="TwinStrike">双重打击</span>上却能用两次。刚才的答案就得反过来了。</p>
+<div class="table"><table>
+<tr><th>出牌顺序</th><th>没有<span data-sts="Akabeko">赤牛</span></th><th>有<span data-sts="Akabeko">赤牛</span></th></tr>
+<tr><td><span data-sts="Bash">痛击</span> → <span data-sts="TwinStrike">双重打击</span></td><td><b>8 + 7 + 7 = 22</b></td><td>16 + 7 + 7 = 30</td></tr>
+<tr><td><span data-sts="TwinStrike">双重打击</span> → <span data-sts="Bash">痛击</span></td><td>5 + 5 + 8 = 18</td><td><b>13 + 13 + 8 = 34</b></td></tr>
+</table></div>
+<p>最容易把我骗过去的是 F5 第 100 轮的模型。给它<span data-sts="Akabeko">赤牛</span>，换五个敌人，再把两张牌在手里的位置对调，一共十次，十次都打出了 34 点。看起来它早就会了。</p>
+<p>然后我把遗物拿掉，又让它做了一遍。它十次还是都先出<span data-sts="TwinStrike">双重打击</span>。</p>
+<p>所以这道题得两边一起看。我把敌人的血量保留在战斗刚开始时的数值，其他条件不动，每一步都选模型给出概率最高的动作。两张牌的顺序都对，才给这一边记一分。最后一列只数同一个局面里两边都答对的次数。</p>
+<div class="table"><table>
+<tr><th>模型</th><th>没有<span data-sts="Akabeko">赤牛</span></th><th>有<span data-sts="Akabeko">赤牛</span></th><th>两边都对</th></tr>
+<tr><td>F5 第 100 轮</td><td>0 / 10</td><td>10 / 10</td><td>0 / 10</td></tr>
+<tr><td>F5 第 900 轮</td><td>10 / 10</td><td>8 / 10</td><td>8 / 10</td></tr>
+<tr><td>F5 第 1,800 轮</td><td>10 / 10</td><td>0 / 10</td><td>0 / 10</td></tr>
+<tr><td>F6 第 87 轮</td><td>10 / 10</td><td>0 / 10</td><td>0 / 10</td></tr>
+</table></div>
+<p>看到最后两行，我一度以为模型后来把这件遗物的用法忘了。于是我又改了一个数字，让敌人只剩 32 点血。现在，30 和 34 的差别是这回合能不能打完这场战斗。</p>
+<p>把 31、32、33、34 点血都试一遍，两边的敌人血量始终相同。刚才一组都没答对的 F6 第 87 轮，这次有 <b>37 / 40</b> 组能根据有没有<span data-sts="Akabeko">赤牛</span>换个顺序，两张牌都打对了。</p>
+<p>那它总该知道怎么利用易伤了吧？我又把遗物拿掉，让敌人剩 19 到 22 点血。这时只有先打<span data-sts="Bash">痛击</span>才能在这回合击杀敌人。结果，40 次里它只做对了 6 次。</p>
+<p>现在我会把问题问得更具体一点。它平时会先挂易伤吗？有了多段攻击的加成，它会改主意吗？如果换个顺序就能结束战斗，它看得出来吗？光看一局录像，很容易替模型想出一套理由。多出几道只差一个条件的题，有时就能发现，这套理由连下一道题都解释不了。</p>
+<p>我们把这些题放进了<a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">机制测试（Mechanics Benchmark）</a>。还有些题考的是格挡能不能转成伤害、要不要先补能量再出牌，以及拿到一件遗物后会不会改变抓牌的偏好。每次都拿训练好的模型来答，答对了也不给它加奖励。</p>
+<h2 id="story-logits">两次都出错了，模型就把遗物忘了吗？</h2>
+<p>写完上面那段，我还是惦记着那十道题。F5 第 900 轮能做对八组，到了第 1,800 轮，一组也没做对。要是能把模型出牌前的分数翻出来看一眼，给它戴上<span data-sts="Akabeko">赤牛</span>的那一刻，它到底有没有动摇过？</p>
+<p>这回只挑其中一种敌人，对照组带的是不影响战斗的<span data-sts="OldCoin">古钱币</span>。把两张牌左右对调，各试一次。模型给每个合法动作打一个分，叫作 logit。用<span data-sts="TwinStrike">双重打击</span>的分数减去<span data-sts="Bash">痛击</span>的分数，正数就表示它更想先打前者。两张牌的概率之比取自然对数，也能得到这个分差。</p>
+<p>第 1,800 轮，没带<span data-sts="Akabeko">赤牛</span>时，两个位置的平均分差是 <b>−13.33</b>。带上以后，变成了 <b>−2.73</b>。一下子追了十多分，还是没追过零。看录像，两次它都会先打<span data-sts="Bash">痛击</span>。</p>
+<p>于是我们给每组题记了三个数。把改动前后的分差记作 m₁ 和 m₂，题目都安排成前一道应该为负，后一道应该为正。</p>
+<div class="table"><table>
+<tr><th>想回答的问题</th><th>怎么算</th></tr>
+<tr><td>换个条件，偏好移动了多少？</td><td>敏感度 S = (m₂ − m₁) / 2</td></tr>
+<tr><td>两道题合起来，平时偏向哪一边？</td><td>偏好中点 B = (m₂ + m₁) / 2</td></tr>
+<tr><td>离两边都选对还有多少？</td><td>翻转余量 M = S − |B|</td></tr>
+</table></div>
+<p>为什么要除以二？把两个分差标在数轴上，B 是中点，S 是从中点走到第二个分差的距离，带着方向。要让前一个落在零左边、后一个落在零右边，S 就得大过中点离零的距离。恰好打平也不算过。我们先给每组题算余量，再取平均，免得两个方向的错误互相抵消。</p>
+<p>第 900 轮到第 1,800 轮，敏感度从 4.64 变成 5.30，偏好中点却从 +3.31 跑到了 −8.03。这两组题上，遗物依然能拉动分差。变得更厉害的是先挂易伤的偏好。至于模型内部还记得多少规则，这几行数字回答不了。</p>
+<h3>试着把两张牌换个位置</h3>
+<p>再看<span data-sts="PenNib">钢笔尖</span>。你有 5 点血、4 点能量，敌人剩 68 点血，准备打你 9 点。计数是 8，先用<span data-sts="Thunderclap">闪电霹雳</span>打 4 点并挂易伤，第十次攻击留给<span data-sts="Bludgeon">重锤</span>。计数是 9，反过来打，64 加 4 刚好够。要是仍然先挂易伤，就只打出 8 加 48。我们用战斗引擎枚举了两边所有出牌路线，确认各自只有一种打法能杀。</p>
+<figure id="logit-lab">
+<div class="kicker">MECHANICS　/　03　　首个动作</div>
+<div class="lab-tools"><label>配对题 <select id="lab-test"><option value="order.PenNib_order">钢笔尖</option><option value="threshold.Akabeko_order">赤牛</option></select></label>
+<label>模型 <select id="lab-model"></select></label>
+<label>手牌 <select id="lab-hand"><option>顺序一</option><option>顺序二</option></select></label></div>
+<div id="lab-detail" aria-live="polite"></div>
+<div id="lab-plots"></div>
+<figcaption>上表按手牌位置列出第一步的所有选择，粗体是该列最高分。下图汇总两种手牌顺序，横轴按存档排列，橙色圆点标出当前模型。F6 从 F5 第 1,800 轮接着练，轮数重新计。通过率只看第一步。</figcaption>
+</figure>
+<p>试试 F6 第 87 轮。计数为 9，<span data-sts="Bludgeon">重锤</span>放在左边时只有 27.69% 的概率。移到右边，概率到了 50.59%，分差只领先 0.024。它勉强赢了一次。要是只存了这一次的录像，我大概会觉得它算得很准。</p>
+<p>还有个麻烦。计数跳到 9 的时候，牌面上的伤害预览也跟着翻倍了。模型看的是哪一个？我们额外做了两张游戏里不会自然出现的考卷，一张只改遗物数字和亮起的状态，一张只改伤害预览。对这个 F6 模型，两个手牌位置取平均，只改显示，分差移动了 −0.003。只改预览，移动了 +8.722。一起改，移动了 +8.719。单看这道题，伤害预览就能解释几乎全部变化。我们还拿掉遗物重做了一遍，单独记录它原本的偏好。</p>
+<p>最后还得看第三个动作。两张牌之间的分差可以纹丝不动，结束回合的概率却可能升到第一。于是我们把只比两张牌和放回所有动作的通过率分开记。这次四个模型在这两套出牌顺序题上，两种判法结果都一样，结束回合没有抢走胜局。</p>
+<p>以后再遇到通过率掉下去，我会先翻出同一道题的分差。不同模型打分的尺度也会变，所以还要对照所有动作的分数跨度和概率分布。我们把每一步的原始分数存了下来，想换个问法时，还能回头算。<a href="../experiments/terminal_10m/mechanics_v3/index.html">查看 580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 <p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="early" hidden>
@@ -241,15 +308,15 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 </ul></details>
 <details><summary>代码和版本</summary>
 <p><a href="../python/sts2_rl/terminal_10m/lineage_probe.py">营火与路线</a> · <a href="../python/sts2_rl/terminal_10m/skill_history.py">技能测试</a> · <a href="../python/sts2_rl/terminal_10m/skill_controls.py">特征对照</a> · <a href="../python/sts2_rl/terminal_10m/opening_turn.py">首战交接</a></p>
-<p>开发博客与截图来自训练分支 feat/terminal-10m 的 6fcbf48，原稿位于 docs/sts2-training-story.zh.md。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
+<p>开发博客原文与截图来自训练分支 feat/terminal-10m 的 6fcbf48，原稿位于 docs/sts2-training-story.zh.md。<a href="#story-mechanics">机制测试后记</a>使用<a href="../experiments/terminal_10m/mechanics_lineage/bash.json">四份冻结模型的配对结果</a>。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
 </details>
 </article>
 <iframe id="report" hidden title="研究报告"></iframe>
 </div>
 </main>
 </div>
-<script src="refs/local.js"></script>
-<script src="refs/refs.js"></script>
+<!-- Frozen extract from mechanics_v3/orders.js. Keep workspace previews independent of sibling folders. -->
+<script type="application/json" id="order-data">{"F5-100": [{"id": 546, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": 4.931324005126953, "pair_mass": 0.9999984763562679, "other_mass": 1.560510327180964e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.123427391052246, "target_rank": 1, "global_margin": -4.931324005126953, "entropy": 0.04254742125620264, "logit_span": 13.36330533027649, "choices": [["Bash", -2.69144606590271, 0.007165219634771347], ["TwinStrike", 2.239877939224243, 0.9928332567214966], ["end", -11.123427391052246, 1.560510327180964e-06]]}, "b": {"m": 5.052378416061401, "pair_mass": 0.9999980665743351, "other_mass": 1.8793439267028589e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.845890998840332, "target_rank": 1, "global_margin": 5.052378416061401, "entropy": 0.03850059330406486, "logit_span": 13.178211688995361, "choices": [["Bash", -3.720057725906372, 0.006353471428155899], ["TwinStrike", 1.3323206901550293, 0.9936445951461792], ["end", -11.845890998840332, 1.8793439267028589e-06]]}, "sensitivity": 0.06052720546722412, "base_preference": 4.991851210594177, "switch_margin": -4.931324005126953, "pairwise_pass": false, "global_pass": false}, {"id": 547, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": 4.933021783828735, "pair_mass": 0.9999985108152032, "other_mass": 1.5121030401132884e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.137988090515137, "target_rank": 1, "global_margin": -4.933021783828735, "entropy": 0.04248727940205747, "logit_span": 13.39482831954956, "choices": [["TwinStrike", 2.256840229034424, 0.992845356464386], ["Bash", -2.6761815547943115, 0.0071531543508172035], ["end", -11.137988090515137, 1.5121030401132884e-06]]}, "b": {"m": 5.1011881828308105, "pair_mass": 0.9999981769360602, "other_mass": 1.9198560039512813e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.859946250915527, "target_rank": 1, "global_margin": 5.1011881828308105, "entropy": 0.03697376938486468, "logit_span": 13.157187700271606, "choices": [["TwinStrike", 1.297241449356079, 0.9939455389976501], ["Bash", -3.8039467334747314, 0.006052637938410044], ["end", -11.859946250915527, 1.9198560039512813e-06]]}, "sensitivity": 0.0840831995010376, "base_preference": 5.017104983329773, "switch_margin": -4.933021783828735, "pairwise_pass": false, "global_pass": false}, {"id": 572, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -8.889445781707764, "pair_mass": 0.9999997725681169, "other_mass": 2.542458901189093e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -9.972356796264648, "target_rank": 2, "global_margin": 8.889445781707764, "entropy": 0.0013670307310370408, "logit_span": 15.184825897216797, "choices": [["Bludgeon", -3.6769766807556152, 0.00013781692541670054], ["Thunderclap", 5.212469100952148, 0.9998619556427002], ["end", -9.972356796264648, 2.542458901189093e-07]]}, "b": {"m": -4.85292461514473, "pair_mass": 0.9999997923150659, "other_mass": 1.883049947082327e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -10.374347686767578, "target_rank": 2, "global_margin": -4.85292461514473, "entropy": 0.045364516525460676, "logit_span": 15.47742748260498, "choices": [["Bludgeon", 0.25015518069267273, 0.00774505827575922], ["Thunderclap", 5.103079795837402, 0.9922547340393066], ["end", -10.374347686767578, 1.883049947082327e-07]]}, "sensitivity": 2.018260583281517, "base_preference": -6.871185198426247, "switch_margin": -4.85292461514473, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 4.036521166563034, "interaction": 0.0}, {"id": 576, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -8.720397710800171, "pair_mass": 0.9999997596169123, "other_mass": 2.5824854787970253e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -9.982205390930176, "target_rank": 2, "global_margin": 8.720397710800171, "entropy": 0.0015904968739733022, "logit_span": 15.169180870056152, "choices": [["Thunderclap", 5.186975479125977, 0.9998365640640259], ["Bludgeon", -3.5334222316741943, 0.0001631955528864637], ["end", -9.982205390930176, 2.5824854787970253e-07]]}, "b": {"m": -4.7482583820819855, "pair_mass": 0.9999997587874532, "other_mass": 1.9176280829924508e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -10.382474899291992, "target_rank": 2, "global_margin": -4.7482583820819855, "entropy": 0.04943112365939596, "logit_span": 15.458377361297607, "choices": [["Thunderclap", 5.075902462005615, 0.9914074540138245], ["Bludgeon", 0.32764407992362976, 0.008592304773628712], ["end", -10.382474899291992, 1.9176280829924508e-07]]}, "sensitivity": 1.9860696643590927, "base_preference": -6.734328046441078, "switch_margin": -4.7482583820819855, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 3.9721393287181854, "interaction": 0.0}], "F5-900": [{"id": 546, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -0.5347476005554199, "pair_mass": 0.9999999105930328, "other_mass": 9.884288232342442e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.584858894348145, "target_rank": 2, "global_margin": 0.5347476005554199, "entropy": 0.6586427002891314, "logit_span": 15.668633460998535, "choices": [["Bash", 4.083774566650391, 0.6305896639823914], ["TwinStrike", 3.5490269660949707, 0.3694102466106415], ["end", -11.584858894348145, 9.884288232342442e-08]]}, "b": {"m": 8.298779726028442, "pair_mass": 0.9999999089923222, "other_mass": 3.9379397520633574e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.601386070251465, "target_rank": 1, "global_margin": 8.298779726028442, "entropy": 0.002313942760838088, "logit_span": 17.04977321624756, "choices": [["Bash", -2.8503925800323486, 0.00024875838425941765], ["TwinStrike", 5.448387145996094, 0.9997511506080627], ["end", -11.601386070251465, 3.9379397520633574e-08]]}, "sensitivity": 4.416763663291931, "base_preference": 3.8820160627365112, "switch_margin": 0.5347476005554199, "pairwise_pass": true, "global_pass": true}, {"id": 547, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -2.1168344020843506, "pair_mass": 0.9999999925494194, "other_mass": 6.464363622171732e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.596909523010254, "target_rank": 2, "global_margin": 2.1168344020843506, "entropy": 0.3411967607176075, "logit_span": 16.440680503845215, "choices": [["TwinStrike", 2.7269365787506104, 0.10747133940458298], ["Bash", 4.843770980834961, 0.8925286531448364], ["end", -11.596909523010254, 6.464363622171732e-08]]}, "b": {"m": 7.591834545135498, "pair_mass": 0.9999999256106094, "other_mass": 4.1325968425098836e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.62364387512207, "target_rank": 1, "global_margin": 7.591834545135498, "entropy": 0.004333767329943464, "logit_span": 17.00126838684082, "choices": [["TwinStrike", 5.37762451171875, 0.9994956254959106], ["Bash", -2.214210033416748, 0.0005043001146987081], ["end", -11.62364387512207, 4.1325968425098836e-08]]}, "sensitivity": 4.854334473609924, "base_preference": 2.7375000715255737, "switch_margin": 2.1168344020843506, "pairwise_pass": true, "global_pass": true}, {"id": 572, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -7.934382379055023, "pair_mass": 0.9999998608836904, "other_mass": 1.0668487249176906e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -8.89667797088623, "target_rank": 2, "global_margin": 7.934382379055023, "entropy": 0.0032011824370264297, "logit_span": 16.053027629852295, "choices": [["Bludgeon", -0.7780327200889587, 0.00035808479879051447], ["Thunderclap", 7.1563496589660645, 0.9996417760848999], ["end", -8.89667797088623, 1.0668487249176906e-07]]}, "b": {"m": -3.836918830871582, "pair_mass": 0.9999999776482582, "other_mass": 4.477180937101366e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -9.695518493652344, "target_rank": 2, "global_margin": -3.836918830871582, "entropy": 0.1023094051948994, "logit_span": 16.90035629272461, "choices": [["Bludgeon", 3.3679189682006836, 0.021104909479618073], ["Thunderclap", 7.204837799072266, 0.9788950681686401], ["end", -9.695518493652344, 4.477180937101366e-08]]}, "sensitivity": 2.0487317740917206, "base_preference": -5.885650604963303, "switch_margin": -3.836918830871582, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 4.097463548183441, "interaction": 0.0}, {"id": 576, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -7.5737544894218445, "pair_mass": 0.9999998232815415, "other_mass": 1.091006325282251e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -8.926578521728516, "target_rank": 2, "global_margin": 7.5737544894218445, "entropy": 0.004404647076866284, "logit_span": 16.030481815338135, "choices": [["Thunderclap", 7.103903293609619, 0.9994863271713257], ["Bludgeon", -0.46985119581222534, 0.0005134961102157831], ["end", -8.926578521728516, 1.091006325282251e-07]]}, "b": {"m": -2.8380675315856934, "pair_mass": 0.9999999180436134, "other_mass": 6.293218746122875e-08, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -9.633312225341797, "target_rank": 2, "global_margin": -2.8380675315856934, "entropy": 0.21383959819169746, "logit_span": 16.524317264556885, "choices": [["Thunderclap", 6.891005039215088, 0.9446985125541687], ["Bludgeon", 4.0529375076293945, 0.05530140548944473], ["end", -9.633312225341797, 6.293218746122875e-08]]}, "sensitivity": 2.3678434789180756, "base_preference": -5.205911010503769, "switch_margin": -2.8380675315856934, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 4.735686957836151, "interaction": 0.0}], "F5-1800": [{"id": 546, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -13.246813535690308, "pair_mass": 0.9999995009836766, "other_mass": 4.4891143602399097e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.525264739990234, "target_rank": 2, "global_margin": 13.246813535690308, "entropy": 3.221981065501094e-05, "logit_span": 14.616437673568726, "choices": [["Bash", 3.091172933578491, 0.9999977350234985], ["TwinStrike", -10.155640602111816, 1.7659601780906087e-06], ["end", -11.525264739990234, 4.4891143602399097e-07]]}, "b": {"m": -1.66241854429245, "pair_mass": 0.9999977946281433, "other_mass": 2.1995028873789124e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.967747688293457, "target_rank": 2, "global_margin": -1.66241854429245, "entropy": 0.4387659901440695, "logit_span": 12.853592574596405, "choices": [["Bash", 0.885844886302948, 0.8405605554580688], ["TwinStrike", -0.776573657989502, 0.15943723917007446], ["end", -11.967747688293457, 2.1995028873789124e-06]]}, "sensitivity": 5.792197495698929, "base_preference": -7.454616039991379, "switch_margin": -1.66241854429245, "pairwise_pass": false, "global_pass": false}, {"id": 547, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -13.42308497428894, "pair_mass": 0.9999994540064563, "other_mass": 5.057796101937129e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.456308364868164, "target_rank": 2, "global_margin": 13.42308497428894, "entropy": 2.9232671006884107e-05, "logit_span": 14.497162580490112, "choices": [["TwinStrike", -10.382230758666992, 1.4805643786530709e-06], ["Bash", 3.0408542156219482, 0.9999979734420776], ["end", -11.456308364868164, 5.057796101937129e-07]]}, "b": {"m": -3.794805407524109, "pair_mass": 0.9999988209456205, "other_mass": 1.1146555607410846e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.967208862304688, "target_rank": 2, "global_margin": -3.794805407524109, "entropy": 0.10571260476883462, "logit_span": 13.684725880622864, "choices": [["TwinStrike", -2.0772883892059326, 0.021992696449160576], ["Bash", 1.7175170183181763, 0.97800612449646], ["end", -11.967208862304688, 1.1146555607410846e-06]]}, "sensitivity": 4.814139783382416, "base_preference": -8.608945190906525, "switch_margin": -3.794805407524109, "pairwise_pass": false, "global_pass": false}, {"id": 572, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -7.960242748260498, "pair_mass": 0.9999952509533614, "other_mass": 4.801519025932066e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -8.397477149963379, "target_rank": 2, "global_margin": 7.960242748260498, "entropy": 0.0031902432503315287, "logit_span": 12.246224880218506, "choices": [["Bludgeon", -4.111495018005371, 0.00034894491545856], ["Thunderclap", 3.848747730255127, 0.9996463060379028], ["end", -8.397477149963379, 4.801519025932066e-06]]}, "b": {"m": -2.7655543088912964, "pair_mass": 0.9999996908009052, "other_mass": 3.1999817906580574e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -10.878279685974121, "target_rank": 2, "global_margin": -2.7655543088912964, "entropy": 0.22480484454087754, "logit_span": 14.89391040802002, "choices": [["Bludgeon", 1.250076413154602, 0.059214163571596146], ["Thunderclap", 4.015630722045898, 0.9407855272293091], ["end", -10.878279685974121, 3.1999817906580574e-07]]}, "sensitivity": 2.597344219684601, "base_preference": -5.362898528575897, "switch_margin": -2.7655543088912964, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 5.194688439369202, "interaction": 0.0}, {"id": 576, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -7.797040939331055, "pair_mass": 0.9999958707485348, "other_mass": 4.146286755712936e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -8.51713752746582, "target_rank": 2, "global_margin": 7.797040939331055, "entropy": 0.0036692366912402905, "logit_span": 12.392882108688354, "choices": [["Thunderclap", 3.875744581222534, 0.9995850920677185], ["Bludgeon", -3.9212963581085205, 0.00041077868081629276], ["end", -8.51713752746582, 4.146286755712936e-06]]}, "b": {"m": -2.116681456565857, "pair_mass": 0.9999997243285179, "other_mass": 3.261440895130363e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -10.890639305114746, "target_rank": 2, "global_margin": -2.116681456565857, "entropy": 0.341231773962867, "logit_span": 14.82221269607544, "choices": [["Thunderclap", 3.9315733909606934, 0.8925137519836426], ["Bludgeon", 1.8148919343948364, 0.10748597234487534], ["end", -10.890639305114746, 3.261440895130363e-07]]}, "sensitivity": 2.840179741382599, "base_preference": -4.956861197948456, "switch_margin": -2.116681456565857, "pairwise_pass": false, "global_pass": false, "display_effect": 0.0, "preview_effect": 5.680359482765198, "interaction": 0.0}], "F6-87": [{"id": 546, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -14.346795082092285, "pair_mass": 0.9999998725932642, "other_mass": 1.204722508418854e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -12.358992576599121, "target_rank": 2, "global_margin": 14.346795082092285, "entropy": 1.1068350416367247e-05, "logit_span": 15.931845664978027, "choices": [["Bash", 3.5728530883789062, 0.9999992847442627], ["TwinStrike", -10.773941993713379, 5.878490014765703e-07], ["end", -12.358992576599121, 1.204722508418854e-07]]}, "b": {"m": -5.4254701137542725, "pair_mass": 0.9999996507540345, "other_mass": 3.303040614355268e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -12.312445640563965, "target_rank": 2, "global_margin": -5.4254701137542725, "entropy": 0.028182195552663613, "logit_span": 14.918858051300049, "choices": [["Bash", 2.606412410736084, 0.9956159591674805], ["TwinStrike", -2.8190577030181885, 0.0043836915865540504], ["end", -12.312445640563965, 3.303040614355268e-07]]}, "sensitivity": 4.460662484169006, "base_preference": -9.886132597923279, "switch_margin": -5.4254701137542725, "pairwise_pass": false, "global_pass": false}, {"id": 547, "test": "threshold.Akabeko_order", "metric": "switch", "a": {"m": -14.649998664855957, "pair_mass": 0.9999998380495185, "other_mass": 1.1828834090010787e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -12.341458320617676, "target_rank": 2, "global_margin": 14.649998664855957, "entropy": 8.842267937754252e-06, "logit_span": 15.950139045715332, "choices": [["TwinStrike", -11.0413179397583, 4.34095966284076e-07], ["Bash", 3.6086807250976562, 0.9999994039535522], ["end", -12.341458320617676, 1.1828834090010787e-07]]}, "b": {"m": -7.277235269546509, "pair_mass": 0.9999997981940396, "other_mass": 2.4203004045375565e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -12.297321319580078, "target_rank": 2, "global_margin": -7.277235269546509, "entropy": 0.005720519028018027, "logit_span": 15.23351263999939, "choices": [["TwinStrike", -4.341043949127197, 0.0006906160269863904], ["Bash", 2.9361913204193115, 0.9993091821670532], ["end", -12.297321319580078, 2.4203004045375565e-07]]}, "sensitivity": 3.686381697654724, "base_preference": -10.963616967201233, "switch_margin": -7.277235269546509, "pairwise_pass": false, "global_pass": false}, {"id": 572, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -9.455283403396606, "pair_mass": 0.9999986368129612, "other_mass": 1.360815076623112e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -9.946429252624512, "target_rank": 2, "global_margin": 9.455283403396606, "entropy": 0.0008380680073053136, "logit_span": 13.507346868515015, "choices": [["Bludgeon", -5.8943657875061035, 7.826861838111654e-05], ["Thunderclap", 3.560917615890503, 0.9999203681945801], ["end", -9.946429252624512, 1.360815076623112e-06]]}, "b": {"m": -0.9599394798278809, "pair_mass": 0.9999997317790985, "other_mass": 2.83584739690923e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.15717601776123, "target_rank": 2, "global_margin": -0.9599394798278809, "entropy": 0.589996693489393, "logit_span": 14.751560688018799, "choices": [["Bludgeon", 2.6344451904296875, 0.27689024806022644], ["Thunderclap", 3.5943846702575684, 0.7231094837188721], ["end", -11.15717601776123, 2.83584739690923e-07]]}, "sensitivity": 4.247671961784363, "base_preference": -5.207611441612244, "switch_margin": -0.9599394798278809, "pairwise_pass": false, "global_pass": false, "display_effect": -0.0031690597534179688, "preview_effect": 8.49894094467163, "interaction": -0.0004279613494873047}, {"id": 576, "test": "order.PenNib_order", "metric": "switch", "a": {"m": -8.918358325958252, "pair_mass": 0.9999987065239111, "other_mass": 1.2611719739652472e-06, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -10.018298149108887, "target_rank": 2, "global_margin": 8.918358325958252, "entropy": 0.0013464010575244122, "logit_span": 13.583333969116211, "choices": [["Thunderclap", 3.565035820007324, 0.9998648166656494], ["Bludgeon", -5.353322505950928, 0.0001338898582616821], ["end", -10.018298149108887, 1.2611719739652472e-06]]}, "b": {"m": 0.023618459701538086, "pair_mass": 0.9999997317790985, "other_mass": 2.805388419346855e-07, "best_other_index": 2, "best_other_action": {"type": "end"}, "best_other_logit": -11.172640800476074, "target_rank": 1, "global_margin": 0.023618459701538086, "entropy": 0.6930817713212599, "logit_span": 14.405145168304443, "choices": [["Thunderclap", 3.208885908126831, 0.4940955340862274], ["Bludgeon", 3.232504367828369, 0.5059041976928711], ["end", -11.172640800476074, 2.805388419346855e-07]]}, "sensitivity": 4.470988392829895, "base_preference": -4.447369933128357, "switch_margin": 0.023618459701538086, "pairwise_pass": true, "global_pass": true, "display_effect": -0.0032758712768554688, "preview_effect": 8.944941282272339, "interaction": 0.0003113746643066406}]}</script>
 <script>
 const series = [[50, 637, 5438, 31.443], [100, 931, 6862, 33.069], [150, 1305, 8035, 34.292], [200, 1911, 8998, 34.85], [250, 2186, 10025, 35.771], [300, 2551, 11104, 36.665], [350, 2970, 11913, 37.324], [400, 3491, 13200, 38.201], [450, 3787, 14309, 39.102], [500, 3872, 14366, 39.056], [550, 4077, 14908, 39.451], [600, 4054, 14592, 39.333], [650, 4170, 15275, 39.774], [700, 4804, 15948, 40.181], [750, 4958, 16316, 40.695], [800, 4892, 16195, 40.399], [850, 5471, 16935, 41.018], [900, 5702, 16946, 41.101], [950, 5669, 17480, 41.578], [1000, 6192, 17680, 41.725], [1050, 5854, 17372, 41.558], [1100, 5627, 17029, 41.18], [1150, 6377, 17394, 41.414], [1200, 6940, 17716, 41.589], [1203, 6969, 17762, 41.624], [1250, 7510, 18217, 42.044], [1300, 7777, 18425, 42.162], [1350, 7990, 18014, 41.728], [1400, 8351, 18694, 42.392], [1450, 8904, 18937, 42.651], [1500, 8623, 18755, 42.56], [1550, 8159, 18356, 42.258], [1600, 8479, 18769, 42.541], [1650, 9258, 19041, 42.809], [1700, 9547, 19649, 43.359], [1750, 9355, 19706, 43.367], [1757, 9337, 19611, 43.272]];
 const byId=id=>document.getElementById(id);
@@ -270,10 +337,53 @@ function plot(){
 }
 range.addEventListener('input',plot);
 plot();
-const links=[...document.querySelectorAll('nav a')];
+function setupLab(){
+ const orders=JSON.parse(byId("order-data").textContent);
+ const model=byId('lab-model'), test=byId('lab-test'), hand=byId('lab-hand');
+ const keys=Object.keys(orders);
+ keys.forEach(k=>model.add(new Option(k,k)));
+ model.value=keys.at(-1);
+ const names={Bludgeon:'重锤',Thunderclap:'闪电霹雳',TwinStrike:'双重打击',Bash:'痛击'};
+ const card=k=>k==='end'?'结束回合':`<span data-sts="${k}">${names[k]}</span>`;
+ const pct=x=>x>0&&x<.0001?(100*x).toExponential(1)+'%':(100*x).toFixed(2)+'%';
+ function draw(){
+  const nib=test.value==='order.PenNib_order';
+  const sets=keys.map(k=>orders[k].filter(r=>r.test===test.value));
+  const r=sets[model.selectedIndex][hand.selectedIndex];
+  const detail=byId('lab-detail');
+  function cell(side,i){
+   const choices=r[side].choices, [,z,p]=choices[i];
+   const txt=z.toFixed(3)+' · '+pct(p);
+   return '<td>'+(z===Math.max(...choices.map(c=>c[1]))?'<b>'+txt+'</b>':txt)+'</td>';
+  }
+  detail.innerHTML=`<p>分差 = ${card(nib?'Bludgeon':'TwinStrike')} − ${card(nib?'Thunderclap':'Bash')}</p>
+   <div class="table"><table><tr><th>动作</th><th>${nib?'计数 8':'古钱币'}</th><th>${nib?'计数 9':'赤牛'}</th></tr>
+   ${r.a.choices.map(([k],i)=>'<tr><td>'+card(k)+'</td>'+cell('a',i)+cell('b',i)+'</tr>').join('')}
+   <tr><td>分差</td><td>${r.a.m.toFixed(3)}</td><td>${r.b.m.toFixed(3)}</td></tr></table></div>
+   <p>敏感度 ${r.sensitivity.toFixed(2)}　中点 ${r.base_preference.toFixed(2)}　余量 <b>${r.switch_margin.toFixed(3)}</b></p>`;
+  if(window.STSRefs)STSRefs.mount(detail);
+  function plot(title,field,format){
+   const vs=sets.map(rows=>rows.reduce((s,x)=>s+(field?Number(x[field]):5e5*(x.a.other_mass+x.b.other_mass)),0)/rows.length);
+   const low=Math.min(0,...vs), high=Math.max(0,...vs);
+   const y=v=>32+52*(high-v)/(high-low||1), x=i=>36+76*i;
+   return `<div><strong>${title}</strong><svg viewBox="0 0 300 116" role="img" aria-label="${title}">
+    <path d="M12 ${y(0)}H286" stroke="#b5c6ba" stroke-dasharray="3 3"/>
+    <polyline points="${vs.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#086153" stroke-width="2"/>
+    ${vs.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${i===model.selectedIndex?'#b44c24':'#086153'}"/>
+    <text x="${x(i)}" y="${y(v)-10}">${format(v)}</text><text x="${x(i)}" y="107">${keys[i]}</text>`).join('')}</svg></div>`;
+  }
+  byId('lab-plots').innerHTML=plot('全动作配对通过率','global_pass',v=>100*v+'%')+
+   plot('敏感度 S','sensitivity',v=>v.toFixed(2))+plot('偏好中点 B','base_preference',v=>v.toFixed(2))+
+   plot('结束回合概率 · 百万分之几',null,v=>v.toFixed(2));
+ }
+ for(const control of [model,test,hand])control.addEventListener('change',draw);
+ draw();
+}
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-function navigate(){
- const link=links.find(a=>a.hash===location.hash)||links[0];
+function navigate(hash=location.hash){
+ const postscript=['#story-mechanics','#story-logits'].includes(hash);
+ const link=links.find(a=>a.hash===(postscript?'#story':hash))||links[0];
  for(const a of links){
   if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
@@ -285,6 +395,7 @@ function navigate(){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
+ byId('stamp').textContent='2026.12.18　·　'+(link.hash==='#story'?'F5 R1203 / F6 R87':'F5 R1757');
  if(src){
   frame.title=label;
   frame.src=src;
@@ -293,11 +404,29 @@ function navigate(){
  reader.scrollTop=0;
  link.scrollIntoView({block:'nearest',inline:'nearest'});
  if(window.STSRefs)STSRefs.refresh();
+ if(postscript)byId(hash.slice(1)).scrollIntoView({block:'start'});
 }
 for(const a of document.querySelectorAll('#evidence a:not([href^="#"])')){
  a.target='_blank';a.rel='noopener';
 }
-window.addEventListener('hashchange',navigate);
+// Render in place even when a workspace preview suppresses fragment navigation.
+for(const a of document.querySelectorAll('a[href^="#"]')){
+ const hash=a.getAttribute('href');
+ if(!links.some(link=>link.hash===hash) && !['#story-mechanics','#story-logits'].includes(hash))continue;
+ a.addEventListener('click',event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  navigate(hash);
+  if(location.hash!==hash){
+   try{history.pushState(null,'',hash)}catch{/* Some previews disallow URL changes. */}
+  }
+ });
+}
+window.addEventListener('hashchange',()=>navigate());
 navigate();
+setupLab();
 </script>
+<script src="refs/local.js"></script>
+<script src="refs/refs.js"></script>
+
 </body></html>

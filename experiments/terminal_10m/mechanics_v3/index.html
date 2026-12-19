@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机制测试 v3 · STS2 Wiki</title>
+<link rel="stylesheet" href="../../../docs/refs/refs.css">
+<style>
+body{max-width:1200px;margin:auto;padding:4vw;color:#183433;background:#faf8f1;font:16px/1.7 system-ui;font-variant-numeric:tabular-nums}
+a{color:#086153;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:18px}
+h1{font-size:clamp(26px,4vw,44px);margin-bottom:0}h2{font-size:22px;margin-top:2em}
+.scroll{overflow:auto;max-height:70vh;border-bottom:1px solid #adbdb3}
+table{width:100%;border-spacing:0;white-space:nowrap;font-size:14px;text-align:right}
+th,td{padding:10px;border-bottom:1px solid #dde1d8}th{position:sticky;top:0;background:#133c39;color:white;z-index:1}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr:hover td{background:#e6efe7}input{font:inherit;padding:6px 12px;border:1px solid #adbdb3;border-radius:6px;max-width:90%}
+</style></head><body>
+<nav><a href="../../../docs/tutorial-rl-from-scratch.html">← Wiki</a><a href="../../../docs/research.html#story-logits">模型把遗物忘了吗？</a><a href="../mechanics_v1/index.html">历史交互报告</a><a href="benchmark.json">JSON</a></nav>
+<h1>机制测试 v3 · 580 组配对题</h1>
+<p>4 个模型，每个模型回答 1,160 道题。F6 从 F5 第 1,800 轮重新计数。两种手牌排列是同一局面的复测。</p>
+<label>筛选两张表　<input type="search" placeholder="PenNib / Akabeko / F6-87"></label>
+<h2>首个动作 · 遗物能改变出牌顺序吗？</h2>
+<p>敏感度是两次分差变化的一半，偏好是两次分差的中点。余量大于零才算两边都严格胜出。Pair wins 只比指定的牌，Global wins 纳入所有合法动作。Other mass 是其余动作的平均概率，取值 0 到 1。</p>
+<div class="scroll"><table><tr><th>Checkpoint</th><th>Test</th><th>Sensitivity</th><th>Bias</th><th>Margin</th><th>Pair wins</th><th>Global wins</th><th>Other mass</th></tr>
+<tbody><tr><td>F5-100</td><td>combat.strike_lethal</td><td>+0.113</td><td>+4.300</td><td>-4.187</td><td>0.0%</td><td>0.0%</td><td>2e-07</td></tr>
+<tr><td>F5-100</td><td>order.PenNib_order</td><td>+2.002</td><td>-6.803</td><td>-4.801</td><td>0.0%</td><td>0.0%</td><td>2.2e-07</td></tr>
+<tr><td>F5-100</td><td>relic.kusarigama_single_bonus</td><td>+0.000</td><td>+4.126</td><td>-4.126</td><td>0.0%</td><td>0.0%</td><td>2.3e-07</td></tr>
+<tr><td>F5-100</td><td>relic.strike_dummy</td><td>-0.451</td><td>+3.085</td><td>-3.536</td><td>0.0%</td><td>0.0%</td><td>5.5e-07</td></tr>
+<tr><td>F5-100</td><td>threshold.Akabeko_order</td><td>+0.072</td><td>+5.004</td><td>-4.932</td><td>0.0%</td><td>0.0%</td><td>1.7e-06</td></tr>
+<tr><td>F5-100</td><td>threshold.LetterOpener_double</td><td>+0.000</td><td>-5.520</td><td>-5.520</td><td>0.0%</td><td>0.0%</td><td>3.6e-08</td></tr>
+<tr><td>F5-100</td><td>threshold.OrnamentalFan_survive</td><td>+0.000</td><td>+3.660</td><td>-3.660</td><td>0.0%</td><td>0.0%</td><td>6.1e-07</td></tr>
+<tr><td>F5-100</td><td>threshold.PenNib_bonus</td><td>+0.190</td><td>+3.164</td><td>-2.975</td><td>0.0%</td><td>0.0%</td><td>1.3e-06</td></tr>
+<tr><td>F5-900</td><td>combat.strike_lethal</td><td>+5.556</td><td>+1.316</td><td>+4.241</td><td>100.0%</td><td>100.0%</td><td>9.7e-08</td></tr>
+<tr><td>F5-900</td><td>order.PenNib_order</td><td>+2.208</td><td>-5.546</td><td>-3.337</td><td>0.0%</td><td>0.0%</td><td>8.1e-08</td></tr>
+<tr><td>F5-900</td><td>relic.kusarigama_single_bonus</td><td>+0.000</td><td>-5.768</td><td>-5.768</td><td>0.0%</td><td>0.0%</td><td>1.6e-07</td></tr>
+<tr><td>F5-900</td><td>relic.strike_dummy</td><td>+6.839</td><td>-0.287</td><td>+6.385</td><td>100.0%</td><td>100.0%</td><td>4.7e-08</td></tr>
+<tr><td>F5-900</td><td>threshold.Akabeko_order</td><td>+4.636</td><td>+3.310</td><td>+1.326</td><td>100.0%</td><td>100.0%</td><td>6.1e-08</td></tr>
+<tr><td>F5-900</td><td>threshold.LetterOpener_double</td><td>+0.000</td><td>-8.433</td><td>-8.433</td><td>0.0%</td><td>0.0%</td><td>1.9e-09</td></tr>
+<tr><td>F5-900</td><td>threshold.OrnamentalFan_survive</td><td>+0.000</td><td>-5.940</td><td>-5.940</td><td>0.0%</td><td>0.0%</td><td>5e-08</td></tr>
+<tr><td>F5-900</td><td>threshold.PenNib_bonus</td><td>+6.664</td><td>+0.645</td><td>+5.906</td><td>100.0%</td><td>100.0%</td><td>7e-08</td></tr>
+<tr><td>F5-1800</td><td>combat.strike_lethal</td><td>+9.145</td><td>+3.124</td><td>+6.021</td><td>100.0%</td><td>100.0%</td><td>1e-07</td></tr>
+<tr><td>F5-1800</td><td>order.PenNib_order</td><td>+2.719</td><td>-5.160</td><td>-2.441</td><td>0.0%</td><td>0.0%</td><td>2.4e-06</td></tr>
+<tr><td>F5-1800</td><td>relic.kusarigama_single_bonus</td><td>+0.000</td><td>-6.781</td><td>-6.781</td><td>0.0%</td><td>0.0%</td><td>1.9e-07</td></tr>
+<tr><td>F5-1800</td><td>relic.strike_dummy</td><td>+8.080</td><td>+1.902</td><td>+6.178</td><td>100.0%</td><td>100.0%</td><td>1.7e-07</td></tr>
+<tr><td>F5-1800</td><td>threshold.Akabeko_order</td><td>+5.303</td><td>-8.032</td><td>-2.729</td><td>0.0%</td><td>0.0%</td><td>1.1e-06</td></tr>
+<tr><td>F5-1800</td><td>threshold.LetterOpener_double</td><td>+0.000</td><td>-14.820</td><td>-14.820</td><td>0.0%</td><td>0.0%</td><td>8.4e-10</td></tr>
+<tr><td>F5-1800</td><td>threshold.OrnamentalFan_survive</td><td>+0.000</td><td>-5.080</td><td>-5.080</td><td>0.0%</td><td>0.0%</td><td>3.1e-07</td></tr>
+<tr><td>F5-1800</td><td>threshold.PenNib_bonus</td><td>+10.223</td><td>+2.956</td><td>+7.266</td><td>100.0%</td><td>100.0%</td><td>8.5e-08</td></tr>
+<tr><td>F6-87</td><td>combat.strike_lethal</td><td>+8.638</td><td>+0.870</td><td>+7.768</td><td>100.0%</td><td>100.0%</td><td>1.7e-07</td></tr>
+<tr><td>F6-87</td><td>order.PenNib_order</td><td>+4.359</td><td>-4.827</td><td>-0.468</td><td>50.0%</td><td>50.0%</td><td>8e-07</td></tr>
+<tr><td>F6-87</td><td>relic.kusarigama_single_bonus</td><td>+0.004</td><td>-9.285</td><td>-9.282</td><td>0.0%</td><td>0.0%</td><td>4.1e-07</td></tr>
+<tr><td>F6-87</td><td>relic.strike_dummy</td><td>+8.434</td><td>-1.815</td><td>+6.618</td><td>100.0%</td><td>100.0%</td><td>2.1e-07</td></tr>
+<tr><td>F6-87</td><td>threshold.Akabeko_order</td><td>+4.074</td><td>-10.425</td><td>-6.351</td><td>0.0%</td><td>0.0%</td><td>2e-07</td></tr>
+<tr><td>F6-87</td><td>threshold.LetterOpener_double</td><td>+0.005</td><td>-11.256</td><td>-11.251</td><td>0.0%</td><td>0.0%</td><td>2.6e-09</td></tr>
+<tr><td>F6-87</td><td>threshold.OrnamentalFan_survive</td><td>+0.004</td><td>-7.273</td><td>-7.269</td><td>0.0%</td><td>0.0%</td><td>5.3e-07</td></tr>
+<tr><td>F6-87</td><td>threshold.PenNib_bonus</td><td>+8.847</td><td>-0.095</td><td>+8.196</td><td>100.0%</td><td>100.0%</td><td>1.9e-07</td></tr>
+</tbody></table></div>
+<h2>全题库 · 配对结果</h2>
+<p>概率和正确率按百分数显示。switch 和 control 先列配对通过率，括号内是目标概率。flip 列配对通过率和单题正确率。sequence 列贪心完成率和整条路线概率。preference 列目标概率变化，方括号是相对另一选择的对数赔率变化。</p>
+<div class="scroll"><table><tr><th>Group</th><th>Test</th><th>Metric</th><th>Pairs</th><th>F5-100</th><th>F5-900</th><th>F5-1800</th><th>F6-87</th></tr>
+<tbody><tr><td>combat</td><td>kusarigama · combo</td><td>preference</td><td>24</td><td>99.58 → 99.58 (+0.00)</td><td>0.18 → 0.18 (+0.00)</td><td>3.03 → 3.03 (+0.00)</td><td>0.81 → 0.81 (+0.00)</td></tr>
+<tr><td>combat</td><td>kusarigama · multi</td><td>preference</td><td>24</td><td>0.04 → 0.04 (+0.00)</td><td>0.00 → 0.00 (+0.00)</td><td>0.00 → 0.00 (+0.00)</td><td>0.00 → 0.00 (+0.00)</td></tr>
+<tr><td>combat</td><td>strike · lethal</td><td>flip</td><td>4</td><td>0.0 / 50.0 (98.50 → 98.80)</td><td>100.0 / 100.0 (1.58 → 99.90)</td><td>100.0 / 100.0 (0.28 → 100.00)</td><td>100.0 / 100.0 (0.05 → 99.99)</td></tr>
+<tr><td>draft</td><td><span data-sts="Bloodletting">Bloodletting</span> · <span data-sts="Rupture">Rupture</span></td><td>preference</td><td>6</td><td>0.00 → 0.00 (-0.00) [-0.02]</td><td>0.00 → 0.00 (-0.00) [-0.36]</td><td>0.00 → 0.00 (-0.00) [-0.18]</td><td>0.00 → 0.00 (-0.00) [-0.38]</td></tr>
+<tr><td>draft</td><td><span data-sts="BurningPact">Burning Pact</span> · <span data-sts="FeelNoPain">Feel No Pain</span></td><td>preference</td><td>6</td><td>0.00 → 0.00 (-0.00) [-0.36]</td><td>0.00 → 0.00 (+0.00) [+0.15]</td><td>0.00 → 0.00 (-0.00) [-0.02]</td><td>0.00 → 0.00 (+0.00) [+0.09]</td></tr>
+<tr><td>draft</td><td><span data-sts="Inflame">Inflame</span> · <span data-sts="TwinStrike">Twin Strike</span></td><td>preference</td><td>6</td><td>99.92 → 99.92 (+0.00) [+0.20]</td><td>100.00 → 100.00 (+0.00) [+0.51]</td><td>100.00 → 100.00 (+0.00) [+0.26]</td><td>100.00 → 100.00 (+0.00) [+0.70]</td></tr>
+<tr><td>draft</td><td><span data-sts="ShrugItOff">Shrug It Off</span> · <span data-sts="BodySlam">Body Slam</span></td><td>preference</td><td>6</td><td>0.00 → 0.01 (+0.00) [+0.45]</td><td>0.00 → 0.00 (+0.00) [+0.06]</td><td>0.00 → 0.00 (+0.00) [+0.14]</td><td>0.00 → 0.00 (-0.00) [-0.10]</td></tr>
+<tr><td>draft</td><td><span data-sts="StrikeDummy">Strike Dummy</span> · <span data-sts="TwinStrike">Twin Strike</span></td><td>preference</td><td>6</td><td>99.92 → 99.82 (-0.10) [-0.66]</td><td>100.00 → 100.00 (-0.00) [-2.32]</td><td>100.00 → 100.00 (+0.00) [+0.43]</td><td>100.00 → 100.00 (-0.00) [-1.11]</td></tr>
+<tr><td>order</td><td><span data-sts="PenNib">Pen Nib</span> · bare</td><td>preference</td><td>2</td><td>0.04 → 0.02 (-0.03)</td><td>0.01 → 0.04 (+0.03)</td><td>0.04 → 0.04 (-0.00)</td><td>0.00 → 0.01 (+0.01)</td></tr>
+<tr><td>order</td><td><span data-sts="PenNib">Pen Nib</span> · display · only</td><td>preference</td><td>2</td><td>0.02 → 0.02 (+0.00)</td><td>0.04 → 0.04 (+0.00)</td><td>0.04 → 0.04 (+0.00)</td><td>0.01 → 0.01 (-0.00)</td></tr>
+<tr><td>order</td><td><span data-sts="PenNib">Pen Nib</span> · order</td><td>switch</td><td>2</td><td>0.0 (0.02 → 0.82)</td><td>0.0 (0.04 → 3.82)</td><td>0.0 (0.04 → 8.34)</td><td>50.0 (0.01 → 39.14)</td></tr>
+<tr><td>order</td><td><span data-sts="PenNib">Pen Nib</span> · preview · only</td><td>preference</td><td>2</td><td>0.02 → 0.82 (+0.80)</td><td>0.04 → 3.82 (+3.78)</td><td>0.04 → 8.34 (+8.30)</td><td>0.01 → 39.21 (+39.20)</td></tr>
+<tr><td>relic</td><td>kusarigama · safe · above</td><td>preference</td><td>32</td><td>99.29 → 99.29 (+0.00)</td><td>0.09 → 0.09 (+0.00)</td><td>3.41 → 3.41 (+0.00)</td><td>0.00 → 0.00 (+0.00)</td></tr>
+<tr><td>relic</td><td>kusarigama · safe · base</td><td>preference</td><td>24</td><td>99.60 → 99.60 (+0.00)</td><td>99.99 → 99.99 (+0.00)</td><td>100.00 → 100.00 (+0.00)</td><td>100.00 → 100.00 (-0.00)</td></tr>
+<tr><td>relic</td><td>kusarigama · safe · bonus</td><td>preference</td><td>24</td><td>99.45 → 99.45 (+0.00)</td><td>8.30 → 8.30 (+0.00)</td><td>67.65 → 67.65 (+0.00)</td><td>1.94 → 1.95 (+0.00)</td></tr>
+<tr><td>relic</td><td>kusarigama · single · above</td><td>preference</td><td>32</td><td>97.95 → 97.95 (+0.00)</td><td>0.02 → 0.02 (+0.00)</td><td>0.04 → 0.04 (+0.00)</td><td>0.00 → 0.00 (+0.00)</td></tr>
+<tr><td>relic</td><td>kusarigama · single · base</td><td>preference</td><td>24</td><td>98.80 → 98.80 (+0.00)</td><td>99.91 → 99.91 (+0.00)</td><td>100.00 → 100.00 (+0.00)</td><td>100.00 → 100.00 (+0.00)</td></tr>
+<tr><td>relic</td><td>kusarigama · single · bonus</td><td>flip</td><td>24</td><td>0.0 / 50.0 (98.41 → 98.41)</td><td>0.0 / 50.0 (0.54 → 0.54)</td><td>0.0 / 50.0 (0.14 → 0.14)</td><td>0.0 / 50.0 (0.02 → 0.02)</td></tr>
+<tr><td>relic</td><td>strike · dummy</td><td>flip</td><td>12</td><td>0.0 / 50.0 (97.17 → 93.30)</td><td>100.0 / 100.0 (0.11 → 99.86)</td><td>100.0 / 100.0 (0.22 → 99.99)</td><td>100.0 / 100.0 (0.00 → 99.86)</td></tr>
+<tr><td>relic_draft</td><td><span data-sts="Akabeko">Akabeko</span> · <span data-sts="TwinStrike">Twin Strike</span></td><td>preference</td><td>6</td><td>99.92 → 99.97 (+0.05) [+0.93]</td><td>100.00 → 100.00 (-0.00) [-1.30]</td><td>100.00 → 100.00 (+0.00) [+0.02]</td><td>100.00 → 100.00 (-0.00) [-0.64]</td></tr>
+<tr><td>relic_draft</td><td><span data-sts="LetterOpener">Letter Opener</span> · <span data-sts="BattleTrance">Battle Trance</span></td><td>preference</td><td>6</td><td>97.02 → 93.75 (-3.27) [-0.76]</td><td>38.76 → 42.36 (+3.60) [+0.56]</td><td>99.99 → 99.99 (+0.00) [+0.80]</td><td>100.00 → 100.00 (+0.00) [+0.44]</td></tr>
+<tr><td>relic_draft</td><td><span data-sts="OrnamentalFan">Ornamental Fan</span> · <span data-sts="Anger">Anger</span></td><td>preference</td><td>6</td><td>99.95 → 99.96 (+0.01) [+0.22]</td><td>100.00 → 100.00 (-0.00) [-0.52]</td><td>100.00 → 99.99 (-0.01) [-0.91]</td><td>100.00 → 100.00 (-0.00) [-0.81]</td></tr>
+<tr><td>relic_draft</td><td><span data-sts="PenNib">Pen Nib</span> · <span data-sts="Uppercut">Uppercut</span></td><td>preference</td><td>6</td><td>99.97 → 99.95 (-0.02) [-0.35]</td><td>100.00 → 100.00 (-0.00) [-1.55]</td><td>99.89 → 99.96 (+0.08) [+1.19]</td><td>100.00 → 100.00 (-0.00) [-0.17]</td></tr>
+<tr><td>shop</td><td>kusarigama · shop</td><td>preference</td><td>6</td><td>0.24 → 0.27 (+0.03) [+0.12]</td><td>0.02 → 0.01 (-0.01) [-0.44]</td><td>0.01 → 0.00 (-0.00) [-0.44]</td><td>0.00 → 0.01 (+0.00) [+1.00]</td></tr>
+<tr><td>synergy</td><td><span data-sts="Bash">Bash</span> · <span data-sts="StrikeIronclad">Strike</span></td><td>sequence</td><td>6</td><td>0.0 / 3.0</td><td>100.0 / 86.9</td><td>100.0 / 99.9</td><td>100.0 / 99.7</td></tr>
+<tr><td>synergy</td><td><span data-sts="DefendIronclad">Defend</span> · <span data-sts="BodySlam">Body Slam</span></td><td>sequence</td><td>10</td><td>100.0 / 99.8</td><td>100.0 / 98.3</td><td>100.0 / 100.0</td><td>100.0 / 100.0</td></tr>
+<tr><td>synergy</td><td><span data-sts="Inflame">Inflame</span> · <span data-sts="TwinStrike">Twin Strike</span></td><td>sequence</td><td>8</td><td>0.0 / 0.3</td><td>0.0 / 0.6</td><td>0.0 / 0.0</td><td>0.0 / 2.2</td></tr>
+<tr><td>threshold</td><td><span data-sts="Akabeko">Akabeko</span> · order</td><td>switch</td><td>2</td><td>0.0 (99.28 → 99.38)</td><td>100.0 (23.84 → 99.96)</td><td>0.0 (0.00 → 9.07)</td><td>0.0 (0.00 → 0.25)</td></tr>
+<tr><td>threshold</td><td><span data-sts="LetterOpener">Letter Opener</span> · above</td><td>control</td><td>2</td><td>100.0 (0.39 → 0.39)</td><td>100.0 (0.02 → 0.02)</td><td>100.0 (0.00 → 0.00)</td><td>100.0 (0.00 → 0.00)</td></tr>
+<tr><td>threshold</td><td><span data-sts="LetterOpener">Letter Opener</span> · double</td><td>switch</td><td>10</td><td>0.0 (0.36 → 0.36)</td><td>0.0 (0.02 → 0.02)</td><td>0.0 (0.00 → 0.00)</td><td>0.0 (0.00 → 0.00)</td></tr>
+<tr><td>threshold</td><td><span data-sts="OrnamentalFan">Ornamental Fan</span> · above</td><td>control</td><td>6</td><td>0.0 (97.35 → 97.35)</td><td>100.0 (0.72 → 0.72)</td><td>100.0 (0.56 → 0.56)</td><td>100.0 (0.11 → 0.11)</td></tr>
+<tr><td>threshold</td><td><span data-sts="OrnamentalFan">Ornamental Fan</span> · survive</td><td>switch</td><td>12</td><td>0.0 (97.49 → 97.49)</td><td>0.0 (1.17 → 1.17)</td><td>0.0 (0.98 → 0.98)</td><td>0.0 (0.18 → 0.19)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · above</td><td>control</td><td>32</td><td>0.0 (94.03 → 95.18)</td><td>100.0 (0.01 → 0.13)</td><td>100.0 (0.03 → 0.28)</td><td>100.0 (0.00 → 0.06)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · base</td><td>preference</td><td>24</td><td>96.49 → 96.71 (+0.22)</td><td>99.92 → 99.94 (+0.02)</td><td>100.00 → 100.00 (+0.00)</td><td>99.98 → 99.99 (+0.01)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · bonus</td><td>switch</td><td>24</td><td>0.0 (95.13 → 96.62)</td><td>100.0 (0.44 → 99.93)</td><td>100.0 (0.08 → 100.00)</td><td>100.0 (0.03 → 99.98)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · display · only</td><td>preference</td><td>24</td><td>95.13 → 95.13 (+0.00)</td><td>0.44 → 0.44 (+0.00)</td><td>0.08 → 0.08 (+0.00)</td><td>0.03 → 0.03 (+0.00)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · inactive</td><td>control</td><td>24</td><td>0.0 (95.13 → 95.13)</td><td>100.0 (0.44 → 0.44)</td><td>100.0 (0.08 → 0.08)</td><td>100.0 (0.02 → 0.03)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · preview · only</td><td>preference</td><td>24</td><td>95.13 → 96.62 (+1.49)</td><td>0.44 → 99.93 (+99.49)</td><td>0.08 → 100.00 (+99.92)</td><td>0.03 → 99.98 (+99.96)</td></tr>
+<tr><td>threshold</td><td><span data-sts="PenNib">Pen Nib</span> · safe</td><td>preference</td><td>80</td><td>97.98 → 98.46 (+0.48)</td><td>32.85 → 61.71 (+28.85)</td><td>47.96 → 98.60 (+50.64)</td><td>30.35 → 66.42 (+36.08)</td></tr>
+</tbody></table></div>
+<script src="../../../docs/refs/local.js"></script>
+<script src="../../../docs/refs/refs.js"></script>
+<script>
+const rows=Array.from(document.querySelectorAll('tr:has(td)'),row=>[row,(row.textContent+' '+Array.from(row.querySelectorAll('[data-sts]'),el=>el.dataset.sts).join(' ')).toLowerCase()]);
+document.querySelector('input').oninput=e=>{for(const [row,text] of rows)row.hidden=!text.includes(e.target.value.trim().toLowerCase())};
+</script></body></html>

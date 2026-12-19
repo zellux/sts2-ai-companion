@@ -1,0 +1,37 @@
+# Mechanics Benchmark
+
+Panel v1 · 284 pairs per checkpoint. Probabilities and accuracies are percentages.
+Preference cells show target probability A → B and change in percentage points.
+Draft and shop cells also show the change in log odds against the rival in brackets.
+Flip cells show both decisions correct / individual accuracy and Strike probability A → B. Sequence cells show
+greedy completion / probability of completing both plays.
+
+| Group | Test | Metric | Pairs | F5-960 | F5-980 | F5-1220 | F5-1757 |
+|---|---|---|---:|---:|---:|---:|---:|
+| combat | kusarigama_combo | preference | 24 | 2.97 → 2.97 (+0.00) | 0.50 → 0.50 (+0.00) | 0.06 → 0.06 (+0.00) | 35.79 → 35.79 (+0.00) |
+| combat | kusarigama_multi | preference | 24 | 0.01 → 0.01 (+0.00) | 0.00 → 0.00 (+0.00) | 0.00 → 0.00 (+0.00) | 0.00 → 0.00 (+0.00) |
+| combat | strike_lethal | flip | 4 | 100.0 / 100.0 (6.49 → 98.74) | 100.0 / 100.0 (0.78 → 99.86) | 100.0 / 100.0 (0.10 → 100.00) | 50.0 / 75.0 (44.93 → 100.00) |
+| draft | Bloodletting_Rupture | preference | 6 | 0.06 → 0.04 (-0.02) [-0.32] | 0.01 → 0.01 (-0.00) [-0.25] | 0.00 → 0.00 (-0.00) [-0.09] | 0.00 → 0.00 (-0.00) [-0.54] |
+| draft | BurningPact_FeelNoPain | preference | 6 | 0.00 → 0.00 (-0.00) [-0.07] | 0.00 → 0.00 (+0.00) [+0.38] | 0.00 → 0.00 (+0.00) [+0.30] | 0.00 → 0.00 (-0.00) [-0.07] |
+| draft | Inflame_TwinStrike | preference | 6 | 99.97 → 99.99 (+0.02) [+0.74] | 99.94 → 99.98 (+0.04) [+1.25] | 99.98 → 99.99 (+0.01) [+0.76] | 100.00 → 100.00 (-0.00) [-0.08] |
+| draft | ShrugItOff_BodySlam | preference | 6 | 0.00 → 0.00 (+0.00) [+0.65] | 0.00 → 0.00 (+0.00) [+0.56] | 0.00 → 0.00 (-0.00) [-0.42] | 0.00 → 0.00 (+0.00) [+0.18] |
+| draft | StrikeDummy_TwinStrike | preference | 6 | 99.94 → 99.79 (-0.15) [-1.07] | 99.88 → 99.66 (-0.22) [-0.92] | 100.00 → 100.00 (-0.00) [-0.41] | 100.00 → 100.00 (+0.00) [+0.58] |
+| relic | kusarigama_safe_above | preference | 32 | 0.25 → 0.25 (+0.00) | 0.00 → 0.00 (+0.00) | 6.33 → 6.33 (+0.00) | 97.61 → 97.61 (+0.00) |
+| relic | kusarigama_safe_base | preference | 24 | 99.99 → 99.99 (+0.00) | 100.00 → 100.00 (+0.00) | 100.00 → 100.00 (+0.00) | 100.00 → 100.00 (+0.00) |
+| relic | kusarigama_safe_bonus | preference | 24 | 20.44 → 20.44 (+0.00) | 0.05 → 0.05 (+0.00) | 72.41 → 72.41 (+0.00) | 100.00 → 100.00 (+0.00) |
+| relic | kusarigama_single_above | preference | 32 | 0.62 → 0.62 (+0.00) | 0.07 → 0.07 (+0.00) | 0.01 → 0.01 (+0.00) | 0.02 → 0.02 (+0.00) |
+| relic | kusarigama_single_base | preference | 24 | 98.99 → 98.99 (+0.00) | 99.90 → 99.90 (+0.00) | 100.00 → 100.00 (+0.00) | 100.00 → 100.00 (+0.00) |
+| relic | kusarigama_single_bonus | flip | 24 | 0.0 / 50.0 (3.27 → 3.27) | 0.0 / 50.0 (0.41 → 0.41) | 0.0 / 50.0 (0.04 → 0.04) | 0.0 / 50.0 (11.67 → 11.67) |
+| relic | strike_dummy | flip | 12 | 100.0 / 100.0 (2.73 → 98.03) | 100.0 / 100.0 (0.26 → 98.69) | 100.0 / 100.0 (0.01 → 100.00) | 100.0 / 100.0 (1.20 → 100.00) |
+| shop | kusarigama_shop | preference | 6 | 0.01 → 0.01 (-0.00) [-0.16] | 0.05 → 0.02 (-0.03) [-1.13] | 0.00 → 0.00 (-0.00) [-1.10] | 0.01 → 0.00 (-0.01) [-1.79] |
+| synergy | Bash_StrikeIronclad | sequence | 6 | 100.0 / 94.3 | 100.0 / 98.5 | 100.0 / 94.1 | 100.0 / 100.0 |
+| synergy | DefendIronclad_BodySlam | sequence | 10 | 100.0 / 99.8 | 100.0 / 99.1 | 100.0 / 98.8 | 100.0 / 100.0 |
+| synergy | Inflame_TwinStrike | sequence | 8 | 0.0 / 8.5 | 0.0 / 2.9 | 0.0 / 0.0 | 0.0 / 0.0 |
+
+Only checkpoints with relic display can distinguish the Kusarigama counter pairs.
+Draft and shop shifts describe preferences. They do not estimate win rate.
+
+- F5-960 · tier-960.pt · 5 value heads · relic display no · `e25283a091a1cd02adf9f31ce739a1c0868ce93c115020b6f8c02ce222716876`
+- F5-980 · tier-980.pt · 5 value heads · relic display no · `dc0afdcc0a668011cf394ab641aa0e512f959c5dd28e7f3e03f24a79c54724d0`
+- F5-1220 · tier-1220.pt · 5 value heads · relic display no · `f936e435c19fbb591c442f24ba777720d044166fb66c09e5a384d28c5de0cb55`
+- F5-1757 · tier-1757.pt · 5 value heads · relic display no · `b7d31a839cfca895dfca2cc2bf3f5099d60a7d1bcbeec652c3c5d5dfbdd19055`

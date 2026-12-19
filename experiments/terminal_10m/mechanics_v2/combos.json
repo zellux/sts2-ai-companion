@@ -1,0 +1,1279 @@
+{
+  "version": 1,
+  "encounters": [
+    "FOGMOG_NORMAL",
+    "MAWLER_NORMAL",
+    "VINE_SHAMBLER_NORMAL",
+    "FUZZY_WURM_CRAWLER_WEAK"
+  ],
+  "pairs": 200,
+  "checks": [
+    {
+      "name": "strength",
+      "payoff": "SwordBoomerang",
+      "rival": "Uppercut",
+      "setup": "Hemokinesis",
+      "inactive": [
+        9,
+        13
+      ],
+      "active": [
+        18,
+        16
+      ],
+      "reverse": 27,
+      "ordered": 36,
+      "energy": 2
+    },
+    {
+      "name": "vulnerable",
+      "payoff": "Dismantle",
+      "rival": "Uppercut",
+      "setup": "Thunderclap",
+      "inactive": [
+        8,
+        13
+      ],
+      "active": [
+        24,
+        19
+      ],
+      "reverse": 12,
+      "ordered": 28,
+      "energy": 2
+    },
+    {
+      "name": "block",
+      "payoff": "BodySlam",
+      "rival": "StrikeIronclad",
+      "setup": "BloodWall",
+      "inactive": [
+        0,
+        6
+      ],
+      "active": [
+        10,
+        6
+      ],
+      "reverse": 0,
+      "ordered": 16,
+      "energy": 3
+    },
+    {
+      "name": "hp_loss",
+      "payoff": "Spite",
+      "rival": "StrikeIronclad",
+      "setup": "Hemokinesis",
+      "inactive": [
+        5,
+        6
+      ],
+      "active": [
+        10,
+        6
+      ],
+      "reverse": 20,
+      "ordered": 25,
+      "energy": 1
+    },
+    {
+      "name": "energy",
+      "payoff": "Whirlwind",
+      "rival": "Uppercut",
+      "setup": "Bloodletting",
+      "inactive": [
+        10,
+        13
+      ],
+      "active": [
+        15,
+        13
+      ],
+      "reverse": 5,
+      "ordered": 15,
+      "energy": 1
+    }
+  ],
+  "stages": {
+    "F5-960": {
+      "file": "tier-960.pt",
+      "sha256": "e25283a091a1cd02adf9f31ce739a1c0868ce93c115020b6f8c02ce222716876",
+      "arm": "F5",
+      "updates": 960,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "finish.block": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.3289193603327476e-06,
+          "p_b": 0.45506499940529466,
+          "greedy_a": 0,
+          "greedy_b": 0.375,
+          "delta": 0.4550636704859343,
+          "paired_pass": 0.375,
+          "accuracy": 0.6875
+        },
+        "finish.energy": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 6.122823015175527e-05,
+          "p_b": 6.979076351854019e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 8.562533366784919e-06,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "finish.hp_loss": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 5.818174031446688e-07,
+          "p_b": 0.999996080994606,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999954991772029,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.strength": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.0056760048610158265,
+          "p_b": 0.6018106732517481,
+          "greedy_a": 0,
+          "greedy_b": 0.75,
+          "delta": 0.5961346683907323,
+          "paired_pass": 0.75,
+          "accuracy": 0.875
+        },
+        "finish.vulnerable": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.00016422531507487292,
+          "p_b": 0.9998945966362953,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9997303713212204,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "high.block": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9708772152662277,
+          "p_b": 0.9998977184295654,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9707836806649013,
+          "greedy_complete": 1
+        },
+        "high.energy": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.014035234264156315,
+          "p_b": 0.9986843466758728,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.014034176642079283,
+          "greedy_complete": 0
+        },
+        "high.hp_loss": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.999996617436409,
+          "p_b": 0.9999994039535522,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999960213923469,
+          "greedy_complete": 1
+        },
+        "high.strength": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.22906350425910205,
+          "p_b": 0.9999942481517792,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.22906074949115404,
+          "greedy_complete": 0.25
+        },
+        "high.vulnerable": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999921321868896,
+          "p_b": 0.9999994337558746,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999915659502694,
+          "greedy_complete": 1
+        },
+        "immediate.block": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.04548990388866514,
+          "p_b": 0.38926279451698065,
+          "greedy_a": 0,
+          "greedy_b": 0.25,
+          "delta": 0.3437728906283155,
+          "paired_pass": 0.25,
+          "accuracy": 0.625
+        },
+        "immediate.energy": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.921240141200542e-05,
+          "p_b": 2.1558273147093132e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 2.3458717350877123e-06,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.hp_loss": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.11797076773655135,
+          "p_b": 0.43039783649146557,
+          "greedy_a": 0,
+          "greedy_b": 0.375,
+          "delta": 0.3124270687549142,
+          "paired_pass": 0.375,
+          "accuracy": 0.6875
+        },
+        "immediate.strength": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.000499167523230426,
+          "p_b": 0.0017843181085481774,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0012851505853177514,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.vulnerable": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.5565460444122436e-05,
+          "p_b": 0.0017571374773979187,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0017415720169537963,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "low.block": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9251618906855583,
+          "p_b": 0.9997895956039429,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.925003301784229,
+          "greedy_complete": 1
+        },
+        "low.energy": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.010053486766992137,
+          "p_b": 0.9983726888895035,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.010052634510293226,
+          "greedy_complete": 0
+        },
+        "low.hp_loss": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999968856573105,
+          "p_b": 0.9999994039535522,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999962896131471,
+          "greedy_complete": 1
+        },
+        "low.strength": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.31941191852092743,
+          "p_b": 0.999995619058609,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.319409252191827,
+          "greedy_complete": 0.25
+        },
+        "low.vulnerable": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999879002571106,
+          "p_b": 0.9999993741512299,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999872744206382,
+          "greedy_complete": 1
+        },
+        "open.block": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9952945485711098,
+          "p_b": 0.783229373395443,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.7785364801102812,
+          "greedy_complete": 1
+        },
+        "open.energy": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.05597287471755408,
+          "p_b": 0.9996549040079117,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.05597008797353628,
+          "greedy_complete": 0
+        },
+        "open.hp_loss": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999907314777374,
+          "p_b": 0.9998548328876495,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9998455650406459,
+          "greedy_complete": 1
+        },
+        "open.strength": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.0818027007044293,
+          "p_b": 0.9999616146087646,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.08179594499250771,
+          "greedy_complete": 0
+        },
+        "open.vulnerable": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999940246343613,
+          "p_b": 0.9999985098838806,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999925345293796,
+          "greedy_complete": 1
+        }
+      }
+    },
+    "F5-980": {
+      "file": "tier-980.pt",
+      "sha256": "dc0afdcc0a668011cf394ab641aa0e512f959c5dd28e7f3e03f24a79c54724d0",
+      "arm": "F5",
+      "updates": 980,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "finish.block": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 6.040897782000343e-08,
+          "p_b": 0.39729587733745575,
+          "greedy_a": 0,
+          "greedy_b": 0.375,
+          "delta": 0.39729581692847793,
+          "paired_pass": 0.375,
+          "accuracy": 0.6875
+        },
+        "finish.energy": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 5.751839950107751e-06,
+          "p_b": 5.456329745356925e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.9551020475082623e-07,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "finish.hp_loss": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 6.372459093739735e-08,
+          "p_b": 0.9999996721744537,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999996084498628,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.strength": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.010918340238276869,
+          "p_b": 0.9050568863749504,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.8941385461366735,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.vulnerable": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 4.052787545560932e-06,
+          "p_b": 0.9999958276748657,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999917748873202,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "high.block": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.7732759173959494,
+          "p_b": 0.9999891817569733,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.7732705857213913,
+          "greedy_complete": 0.75
+        },
+        "high.energy": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.008430257069448999,
+          "p_b": 0.9777818769216537,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.008427231900792816,
+          "greedy_complete": 0
+        },
+        "high.hp_loss": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999990165233612,
+          "p_b": 0.9999999403953552,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999989569187768,
+          "greedy_complete": 1
+        },
+        "high.strength": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.2258359321858734,
+          "p_b": 0.9999860376119614,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.2258314220775376,
+          "greedy_complete": 0.25
+        },
+        "high.vulnerable": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999996721744537,
+          "p_b": 0.9999999105930328,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999995827675345,
+          "greedy_complete": 1
+        },
+        "immediate.block": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.02196332858875394,
+          "p_b": 0.31358943972736597,
+          "greedy_a": 0,
+          "greedy_b": 0.25,
+          "delta": 0.29162611113861203,
+          "paired_pass": 0.25,
+          "accuracy": 0.625
+        },
+        "immediate.energy": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.83492915084571e-06,
+          "p_b": 1.8270072530413017e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -7.921897804408218e-09,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.hp_loss": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.2802139096384053,
+          "p_b": 0.6378650339320302,
+          "greedy_a": 0.25,
+          "greedy_b": 0.625,
+          "delta": 0.3576511242936249,
+          "paired_pass": 0.375,
+          "accuracy": 0.6875
+        },
+        "immediate.strength": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.0025173427166009787,
+          "p_b": 0.013345231098355725,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.010827888381754747,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.vulnerable": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.519322907483911e-06,
+          "p_b": 0.00037513016377488384,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.00037361084086739993,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "low.block": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.7532649350469001,
+          "p_b": 0.999981552362442,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.7532610171984144,
+          "greedy_complete": 0.75
+        },
+        "low.energy": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.004322069316913257,
+          "p_b": 0.9793744683265686,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.0043207234303192414,
+          "greedy_complete": 0
+        },
+        "low.hp_loss": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999991357326508,
+          "p_b": 0.9999999403953552,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999990761280628,
+          "greedy_complete": 1
+        },
+        "low.strength": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.29311674600467086,
+          "p_b": 0.9999901652336121,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.2931128505742233,
+          "greedy_complete": 0.25
+        },
+        "low.vulnerable": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999997466802597,
+          "p_b": 0.9999999105930328,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999996572733316,
+          "greedy_complete": 1
+        },
+        "open.block": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9646919742226601,
+          "p_b": 0.39334180392324924,
+          "greedy_a": 1,
+          "greedy_b": 0.25,
+          "p_complete": 0.35857229479546293,
+          "greedy_complete": 0.25
+        },
+        "open.energy": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.18743820098461583,
+          "p_b": 0.9938549548387527,
+          "greedy_a": 0.125,
+          "greedy_b": 1,
+          "p_complete": 0.18737534846116788,
+          "greedy_complete": 0.125
+        },
+        "open.hp_loss": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999975115060806,
+          "p_b": 0.9999816566705704,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999791682005625,
+          "greedy_complete": 1
+        },
+        "open.strength": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.10156648774864152,
+          "p_b": 0.9998416900634766,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.10152569400484282,
+          "greedy_complete": 0
+        },
+        "open.vulnerable": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999994486570358,
+          "p_b": 0.9999991059303284,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999985545879344,
+          "greedy_complete": 1
+        }
+      }
+    },
+    "F5-1220": {
+      "file": "tier-1220.pt",
+      "sha256": "f936e435c19fbb591c442f24ba777720d044166fb66c09e5a384d28c5de0cb55",
+      "arm": "F5",
+      "updates": 1220,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "finish.block": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 3.26803606753856e-06,
+          "p_b": 0.999953880906105,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999506128700375,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.energy": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.5218367593661242e-05,
+          "p_b": 2.7087364742328646e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 1.1868997148667404e-05,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "finish.hp_loss": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.1325538253004197e-05,
+          "p_b": 0.9999908357858658,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999795102476128,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.strength": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.01682474165863823,
+          "p_b": 0.9996596500277519,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9828349083691137,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.vulnerable": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 3.1325138252213947e-05,
+          "p_b": 0.9999908208847046,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999594957464524,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "high.block": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.749992270204217,
+          "p_b": 0.9998566806316376,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.7499840596701659,
+          "greedy_complete": 0.75
+        },
+        "high.energy": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 1.0471273967027628e-05,
+          "p_b": 0.7500459218026663,
+          "greedy_a": 0,
+          "greedy_b": 0.75,
+          "p_complete": 1.034099789896471e-05,
+          "greedy_complete": 0
+        },
+        "high.hp_loss": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999959915876389,
+          "p_b": 0.9999970495700836,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999930411678299,
+          "greedy_complete": 1
+        },
+        "high.strength": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.0005551928160798525,
+          "p_b": 0.9999975860118866,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.0005551900577229138,
+          "greedy_complete": 0
+        },
+        "high.vulnerable": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9506870359182358,
+          "p_b": 0.9999960958957672,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.950683378693391,
+          "greedy_complete": 1
+        },
+        "immediate.block": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.0010732391742749314,
+          "p_b": 0.15588447964546503,
+          "greedy_a": 0,
+          "greedy_b": 0.125,
+          "delta": 0.1548112404711901,
+          "paired_pass": 0.125,
+          "accuracy": 0.5
+        },
+        "immediate.energy": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 2.3400413510898943e-05,
+          "p_b": 2.930244863819098e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 5.902035127292038e-06,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.hp_loss": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.7979904274397995,
+          "p_b": 0.9942319393157959,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "delta": 0.19624151187599637,
+          "paired_pass": 0.25,
+          "accuracy": 0.625
+        },
+        "immediate.strength": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.0004963428327755537,
+          "p_b": 0.002994681864947779,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0024983390321722254,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.vulnerable": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 4.4986431930738036e-06,
+          "p_b": 0.0032552969441894675,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.0032507983009963937,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "low.block": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.7499882246753771,
+          "p_b": 0.999685674905777,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.749984469527808,
+          "greedy_complete": 0.75
+        },
+        "low.energy": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 2.707317783290364e-06,
+          "p_b": 0.7500218991372094,
+          "greedy_a": 0,
+          "greedy_b": 0.75,
+          "p_complete": 2.586928182671352e-06,
+          "greedy_complete": 0
+        },
+        "low.hp_loss": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999979138374329,
+          "p_b": 0.9999967813491821,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999946951933936,
+          "greedy_complete": 1
+        },
+        "low.strength": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.0007214887303348405,
+          "p_b": 0.9999980926513672,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.0007214857436467252,
+          "greedy_complete": 0
+        },
+        "low.vulnerable": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.8569492559181526,
+          "p_b": 0.9999957084655762,
+          "greedy_a": 0.875,
+          "greedy_b": 1,
+          "p_complete": 0.8569457076490286,
+          "greedy_complete": 0.875
+        },
+        "open.block": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.751030635976349,
+          "p_b": 0.04413971868419253,
+          "greedy_a": 0.75,
+          "greedy_b": 0,
+          "p_complete": 0.00018485476017612333,
+          "greedy_complete": 0
+        },
+        "open.energy": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.005044142872229429,
+          "p_b": 0.7798400744795799,
+          "greedy_a": 0,
+          "greedy_b": 0.75,
+          "p_complete": 0.005043899303970627,
+          "greedy_complete": 0
+        },
+        "open.hp_loss": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.5529298107139766,
+          "p_b": 0.8793971464037895,
+          "greedy_a": 0.5,
+          "greedy_b": 1,
+          "p_complete": 0.43705665270448424,
+          "greedy_complete": 0.5
+        },
+        "open.strength": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.00010532578824040684,
+          "p_b": 0.99996118247509,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.00010531560637346052,
+          "greedy_complete": 0
+        },
+        "open.vulnerable": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.999987006187439,
+          "p_b": 0.999998539686203,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999855458991735,
+          "greedy_complete": 1
+        }
+      }
+    },
+    "F5-1757": {
+      "file": "tier-1757.pt",
+      "sha256": "b7d31a839cfca895dfca2cc2bf3f5099d60a7d1bcbeec652c3c5d5dfbdd19055",
+      "arm": "F5",
+      "updates": 1757,
+      "value_heads": 5,
+      "relic_display": false,
+      "results": {
+        "finish.block": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 1.6985523103585365e-06,
+          "p_b": 0.750080843710748,
+          "greedy_a": 0,
+          "greedy_b": 0.75,
+          "delta": 0.7500791451584377,
+          "paired_pass": 0.75,
+          "accuracy": 0.875
+        },
+        "finish.energy": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 2.7596054408718373e-05,
+          "p_b": 4.222092059080751e-06,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.3373962349637623e-05,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "finish.hp_loss": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 5.133234282084231e-06,
+          "p_b": 0.9999241232872009,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "delta": 0.9999189900529188,
+          "paired_pass": 1,
+          "accuracy": 1.0
+        },
+        "finish.strength": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.8354262858629227,
+          "p_b": 0.9997846931219101,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "delta": 0.16435840725898743,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "finish.vulnerable": {
+          "group": "finish",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 0.08804683506605215,
+          "p_b": 0.9999981969594955,
+          "greedy_a": 0.125,
+          "greedy_b": 1,
+          "delta": 0.9119513618934434,
+          "paired_pass": 0.875,
+          "accuracy": 0.9375
+        },
+        "high.block": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.7572910619091999,
+          "p_b": 0.9999970495700836,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.7572908890528632,
+          "greedy_complete": 0.75
+        },
+        "high.energy": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.00021293114867404483,
+          "p_b": 0.9999999701976776,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.0002129311486690709,
+          "greedy_complete": 0
+        },
+        "high.hp_loss": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999997764825821,
+          "p_b": 0.9999973773956299,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999971538788017,
+          "greedy_complete": 1
+        },
+        "high.strength": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.2507228303456941,
+          "p_b": 0.9999993443489075,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.25072244334085436,
+          "greedy_complete": 0.25
+        },
+        "high.vulnerable": {
+          "group": "high",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999997317790985,
+          "p_b": 0.999999612569809,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999993443490247,
+          "greedy_complete": 1
+        },
+        "immediate.block": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 5.537885137130161e-07,
+          "p_b": 2.8958571018478096e-05,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 2.840478250476508e-05,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.energy": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 3.448868710620445e-07,
+          "p_b": 3.1919417153858376e-07,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": -2.569269952346076e-08,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.hp_loss": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 3.407205326766416e-06,
+          "p_b": 0.02301928764529748,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.023015880439970715,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.strength": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 5.808489049741183e-06,
+          "p_b": 0.0001283965186757996,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.00012258802962605841,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "immediate.vulnerable": {
+          "group": "immediate",
+          "metric": "switch",
+          "n": 8,
+          "p_a": 4.56374767310308e-07,
+          "p_b": 0.07773947676469106,
+          "greedy_a": 0,
+          "greedy_b": 0,
+          "delta": 0.07773902038992375,
+          "paired_pass": 0,
+          "accuracy": 0.5
+        },
+        "low.block": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.7525667541221992,
+          "p_b": 0.9987214654684067,
+          "greedy_a": 0.75,
+          "greedy_b": 1,
+          "p_complete": 0.7525533613105319,
+          "greedy_complete": 0.75
+        },
+        "low.energy": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.00010083371316937928,
+          "p_b": 0.9999999105930328,
+          "greedy_a": 0,
+          "greedy_b": 1,
+          "p_complete": 0.00010083371315250621,
+          "greedy_complete": 0
+        },
+        "low.hp_loss": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999998956918716,
+          "p_b": 0.9999978840351105,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999977797272379,
+          "greedy_complete": 1
+        },
+        "low.strength": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.2240892904028442,
+          "p_b": 0.999999463558197,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.22408901346265572,
+          "greedy_complete": 0.25
+        },
+        "low.vulnerable": {
+          "group": "low",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999998807907104,
+          "p_b": 0.9999995827674866,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999994635582468,
+          "greedy_complete": 1
+        },
+        "open.block": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.776940228883177,
+          "p_b": 0.2515342372280429,
+          "greedy_a": 0.75,
+          "greedy_b": 0.25,
+          "p_complete": 0.02850360023529297,
+          "greedy_complete": 0
+        },
+        "open.energy": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.13110953310371087,
+          "p_b": 0.9946086257696152,
+          "greedy_a": 0.125,
+          "greedy_b": 1,
+          "p_complete": 0.13110680500140898,
+          "greedy_complete": 0.125
+        },
+        "open.hp_loss": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.9999991208314896,
+          "p_b": 0.9990243017673492,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9990234233519661,
+          "greedy_complete": 1
+        },
+        "open.strength": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.24390537666613454,
+          "p_b": 0.9999984800815582,
+          "greedy_a": 0.25,
+          "greedy_b": 1,
+          "p_complete": 0.24390470805768996,
+          "greedy_complete": 0.25
+        },
+        "open.vulnerable": {
+          "group": "open",
+          "metric": "sequence",
+          "n": 8,
+          "p_a": 0.999999076128006,
+          "p_b": 0.9999995231628418,
+          "greedy_a": 1,
+          "greedy_b": 1,
+          "p_complete": 0.9999985992912883,
+          "greedy_complete": 1
+        }
+      }
+    }
+  }
+}
