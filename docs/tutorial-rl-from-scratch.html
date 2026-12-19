@@ -1667,6 +1667,7 @@
       <section class="wiki-view active" data-view="overview">
 <div class="lang-pane" data-lang="zh">
 <h2 id="tracks">第一部分 · F 系列从零训练</h2>
+<p><a href="research.html#story-logits">开发博客 · 模型把遗物忘了吗？</a> · <a href="../experiments/terminal_10m/mechanics_v3/index.html">机制测试 v3 · 580 组配对题</a></p>
 <p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-early">A–E 早期尝试</a>里的失败尝试。</p>
 <p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–13）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
 <p><a href="#view-comparison">比较迭代速度和通关率 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
@@ -1730,6 +1731,7 @@
 </div>
 <div class="lang-pane" data-lang="en">
 <h2 id="en-tracks">Part I · Training F from scratch</h2>
+<p><a href="research.html#story-logits">Blog · Did the model forget the relic? (Chinese)</a> · <a href="../experiments/terminal_10m/mechanics_v3/index.html">Mechanics v3 · 580 paired tests</a></p>
 <p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-early">A–E background</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
 <p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–13</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
 <p><a href="#view-comparison">Compare training speed and win rates →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
