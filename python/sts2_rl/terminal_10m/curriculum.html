@@ -200,7 +200,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isF5 = ['F5', 'F6', 'F7'].includes(cfg.arm);
+const isF5 = ['F5', 'F6', 'F7', 'F8'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -230,7 +230,7 @@ function promoteRule(target) {
 
 if (isF5) {
   document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
@@ -247,6 +247,22 @@ if (isF5) {
   const f5Goals = [-101, -202, -102, -203, -1];
   const f5Outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2], r=>r.wins];
   const latest = rows.at(-1);
+  function showAdaptiveStats(latest) {
+    if (latest?.next_lr == null) return;
+    el('subtitle').textContent += ' · C 组 · Batch ' + cfg.batch_size +
+      ' · LR ' + latest.learning_rate.toExponential(2) + ' → ' + latest.next_lr.toExponential(2) +
+      ' · 样本利用率 ' + (latest.sample_usage * 100).toFixed(1) + '%' +
+      ' · 梯度裁剪率 ' + (latest.grad_clip_rate * 100).toFixed(1) + '%';
+  }
+  if (cfg.arm === 'F8' && latest) {
+    if (latest.next_lr != null) showAdaptiveStats(latest);
+    else if (location.protocol.startsWith('http')) {
+      // The running trainer can still have the previous compact serializer in memory.
+      fetch('curve.json', {cache: 'no-store'}).then(r => r.json())
+        .then(chart => showAdaptiveStats(chart.training.find(r => r.round === latest.round)))
+        .catch(() => {});
+    }
+  }
   if (latest && Array.isArray(latest.head_explained_variance)) {
     f5Goals.forEach((g, i) => {
       const tr = el('mix-rows').insertRow();
@@ -268,7 +284,7 @@ if (isF5) {
   }
 } else if (mixed) {
   document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
   el('mixed-panel').hidden = false;
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
