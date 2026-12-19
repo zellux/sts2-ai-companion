@@ -23,6 +23,9 @@ internal static class RunFeatures
             hp = player.Creature.CurrentHp, max_hp = player.Creature.MaxHp, gold = player.Gold,
             max_energy = player.MaxEnergy, potion_slots = player.PotionSlots.Count,
             deck = player.Deck.Cards.Select(Card),
+            relic_display = player.Relics.Select(r => new object?[] {
+                r.ShowCounter ? r.DisplayAmount : null, r.Status.ToString(), r.IsMelted
+            }),
             relics = player.Relics.Select(r => new {kind = r.GetType().Name}),
             potions = player.Potions.Select(p => new {kind = p.GetType().Name, slot = player.GetPotionSlotIndex(p)})
         };

@@ -80,7 +80,7 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 glow.GetShaderParameter("width").AsSingle() > 0.001f)
                 continue;
             Add(h, "choose", card.GetType().Name, card.Title,
-                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = root is NPlayerHand ? Exporter.Card(card, choices.Count) : RunFeatures.Card(card)});
+                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = root is NPlayerHand ? Exporter.Card(card) : RunFeatures.Card(card)});
         }
     }
 

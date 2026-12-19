@@ -90,12 +90,18 @@ public static class Exporter
     private static object[] Powers(Creature c) => c.Powers.Where(p => p.IsVisible)
         .Select(p => new object[]{p.GetType().Name.Replace("Power", ""), p.Amount}).ToArray();
 
-    internal static object Card(CardModel c, int id)
+    // Assign opaque IDs only to visible cards. Moving a card between slots keeps its identity.
+    private sealed record CardIdentity(int Value);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CardModel, CardIdentity> CardIds = new();
+    private static int nextCardId;
+    private static int CardId(CardModel card) => CardIds.GetValue(card, _ => new(++nextCardId)).Value;
+
+    internal static object Card(CardModel c)
     {
         int Value(string key, int fallback = 0) =>
             c.DynamicVars.TryGetValue(key, out var v) ? v.IntValue : fallback;
         return new {
-            id, kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
+            id = CardId(c), kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
             cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
             upgraded = c.CurrentUpgradeLevel, gains_block = Value("Block") > 0,
             keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
@@ -183,13 +189,13 @@ public static class Exporter
                     if (card.IsValidTarget(targets[j]))
                     {
                         var target = targets[j];
-                        actions.Add(new {type = "play", slot = i, card_id = i, target = j + 1});
+                        actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = j + 1});
                         moves.Add(() => card.TryManualPlay(target));
                     }
             }
             else if (card.IsValidTarget(null))
             {
-                actions.Add(new {type = "play", slot = i, card_id = i, target = (int?)null});
+                actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = (int?)null});
                 moves.Add(() => card.TryManualPlay(null));
             }
         }
@@ -234,7 +240,7 @@ public static class Exporter
             exhaust_count = pc.ExhaustPile.Cards.Count,
             draw_pile = Pile(pc.DrawPile), discard_pile = Pile(pc.DiscardPile), exhaust_pile = Pile(pc.ExhaustPile),
             enemies = targets.Select((e, i) => new {
-                id = i + 1, kind = e.Name, hp = e.CurrentHp, max_hp = e.MaxHp, block = e.Block,
+                id = i + 1, kind = e.Name, monster_id = e.Monster!.Id.Entry, hp = e.CurrentHp, max_hp = e.MaxHp, block = e.Block,
                 powers = Powers(e), intents = e.Monster!.NextMove.Intents.Select(intent => new {
                     kind = intent.IntentType.ToString(),
                     attack = intent is AttackIntent a ? new[]{a.GetSingleDamage(new[]{me}, e), a.Repeats} : null
