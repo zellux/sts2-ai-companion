@@ -463,6 +463,7 @@ fn observe_combat(
         .map(|&id| {
             let mut v = creature(id);
             v["kind"] = json!(s.creature(id).monster.as_ref().map(|m| m.kind.name()));
+            v["monster_id"] = json!(s.creature(id).monster.as_ref().map(|m| m.kind.id()));
             let intents: Vec<_> = if s.in_progress && !s.creature(id).is_dead() {
                 s.intents(id)
                     .iter()
@@ -1282,6 +1283,8 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             Ok(json!({"encounters": list}))
         }
         Some("list_catalog") => Ok(list_catalog()),
+        Some("strike_kinds") => Ok(json!(CardKind::ALL.iter().filter(|k| k.is_strike())
+            .map(|k| format!("{k:?}")).collect::<Vec<_>>())),
         Some("reset") => {
             state.combat = Some(start(&req)?);
             observe(state.combat.as_ref().ok_or("reset first")?)
