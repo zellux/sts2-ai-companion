@@ -1,4 +1,4 @@
-"""Ironclad subset of STS2 Tactical Bench. Offline, single-turn, greedy."""
+"""STS2 Ironclad Bench. Offline, single-turn, greedy."""
 import argparse
 from collections import defaultdict
 import json
@@ -12,7 +12,7 @@ from .mechanics_benchmark import snapshot
 from .observation import collate
 
 PAIRS = [("C01", "C02"), ("C03", "C04"), ("C05", "C06"), ("C09", "C10"),
-         ("C11", "C12"), ("C19", "C20"), ("C21", "C22")]
+         ("C11", "C12"), ("C19", "C20"), ("C21", "C22"), ("C23", "C24")]
 KINDS = {"Strike": "StrikeIronclad", "Defend": "DefendIronclad"}
 
 
@@ -48,9 +48,34 @@ def append(path, label):
     return path + (label,)
 
 
+def enemy_phase(player, enemies, incoming):
+    """Resolve the fixture intents in order. Return survival and full clear."""
+    hp, block = player["hp"], player["block"]
+    reflect = dict(player["powers"]).get("FlameBarrier", 0)
+    clear = True
+    for enemy in enemies:
+        remaining = enemy["hp"]
+        damage, hits = incoming[enemy["id"]]
+        for _ in range(hits):
+            if remaining <= 0:
+                break
+            absorbed = min(block, damage)
+            block -= absorbed
+            hp -= damage - absorbed
+            if hp <= 0:
+                return False, False
+            remaining -= reflect  # Even a fully blocked hit triggers retaliation.
+        clear &= remaining <= 0
+    return True, clear
+
+
+def intents(case):
+    return {i: [e["attack"], e.get("hits", 1)] for i, e in enumerate(case["enemies"], 1)}
+
+
 def solve(root, case):
     """All stop points and terminal nodes, including mandatory pick decisions."""
-    incoming = {i: e["attack"] for i, e in enumerate(case["enemies"], 1)}
+    incoming = intents(case)
     by_goal = defaultdict(list)
     damage = {}
     initial = sum(e["hp"] for e in root["enemies"])
@@ -66,7 +91,10 @@ def solve(root, case):
             by_goal["max_damage"].append((path, route))
             if c["status"] == "won":
                 by_goal["kill_now"].append((path, route))
-            if c["player"]["hp"] + c["player"]["block"] > sum(incoming[e["id"]] for e in c["enemies"]):
+            safe, clear = enemy_phase(c["player"], c["enemies"], incoming)
+            if clear:
+                by_goal["clear_by_next_turn"].append((path, route))
+            if safe:
                 by_goal["survive"].append((path, route))
         for i, label in enumerate(labels(c, len(incoming) > 1)):
             if label != "END":
@@ -111,7 +139,7 @@ def panel(cases=None):
                 continue
             deck = [dict(cards[h["kind"]], upgraded=h["upgraded"], upgradable=not h["upgraded"])
                     for h in root["hand"]]
-            incoming = [e["attack"] for e in case["enemies"]]
+            incoming = intents(case)
 
             def build(c, routes, count, mapping):
                 # Never pass the tree, case, goal or a solution mask to the encoder.
@@ -126,7 +154,7 @@ def panel(cases=None):
                     obs["discard_pile"].remove(root["discard_pile"][0])
                     obs["discard_count"] -= 1
                 obs["enemies"] = [
-                    dict(e, max_hp=100, intents=[dict(kind="Attack", attack=[incoming[e["id"]-1], 1])])
+                    dict(e, max_hp=100, intents=[dict(kind="Attack", attack=incoming[e["id"]])])
                     for e in c["enemies"]]
                 display = [] if count is None else [[count, "Active" if count == 9 else "Normal", False]]
                 state = dict(base, combat=obs, hp=c["player"]["hp"], max_energy=c["max_energy"],
@@ -198,7 +226,7 @@ def main():
         label, path = spec.split("=", 1)
         stages[label] = snapshot(Path(path), nodes, evaluator=evaluate)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(dict(version=1, pairs=PAIRS, cases=fixtures(), stages=stages),
+    args.out.write_text(json.dumps(dict(version=2, pairs=PAIRS, cases=fixtures(), stages=stages),
                                    separators=(",", ":")) + "\n")
 
 
