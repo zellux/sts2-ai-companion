@@ -29,7 +29,7 @@ class RunEncoder:
         self.p0 = p0
         self.f6 = f6
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
-        self.combat = Stage2Encoder(protocol)
+        self.combat = Stage2Encoder(protocol, per_hit_slippery=f6)
         self.macro = Cycle5MacroEncoder(protocol)
         self.vocab_sizes = {
             "card": self.combat.num_cards,

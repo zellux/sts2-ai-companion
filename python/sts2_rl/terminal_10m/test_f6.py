@@ -39,6 +39,14 @@ class IdentityTests(unittest.TestCase):
         nxt["combat"]["hand"].reverse()
         np.testing.assert_array_equal(enc.encode(nxt)["hand"].ids[-1], hand.ids[-1][::-1])
 
+    def test_slippery_consumes_only_unblocked_hits(self):
+        from ..stage2.encoder import slippery_total
+        self.assertEqual(slippery_total(7, 2, 0, 2), 2)
+        self.assertEqual(slippery_total(7, 3, 0, 2), 9)
+        self.assertEqual(slippery_total(7, 3, 8, 1), 8 + 1 + 7)
+        self.assertEqual(slippery_total(7, 3, 7, 2), 7 + 2)
+        self.assertEqual(slippery_total(7, 3, 22, 2), 21)
+
     def test_reward_and_relic(self):
         actions = [dict(type="pick_card", card=dict(kind="PommelStrike", card_type="Attack",
                         cost=1, upgraded=u), reward_index=0, card_index=0) for u in (0, 1)]

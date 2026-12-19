@@ -9,10 +9,22 @@ from ..encoder import _enemy_incoming_attack, _powers_map
 from .protocol import Stage2Protocol, load_stage2_protocol, validate_stage2_snapshot
 
 
+def slippery_total(damage, repeat, block, stacks):
+    """Damage absorbed by block plus HP loss, before clipping overkill."""
+    total = damage * repeat
+    if damage <= 1 or stacks <= 0 or block >= total:
+        return total
+    # Fully blocked hits leave all stacks intact. The first partial hit
+    # consumes the remaining block and one stack, then each hit costs one.
+    capped = min(stacks, repeat - block // damage)
+    return block + capped + damage * (repeat - block // damage - capped)
+
+
 class Stage2Encoder:
     """Encodes a Stage 2 combat snapshot into structured fixed-shape tensors (ONNX-friendly)."""
 
-    def __init__(self, protocol: Stage2Protocol | None = None):
+    def __init__(self, protocol: Stage2Protocol | None = None, *, per_hit_slippery: bool = False):
+        self.per_hit_slippery = per_hit_slippery
         self.protocol = protocol or load_stage2_protocol()
         p = self.protocol
         self.num_cards = len(p.card_to_idx)
@@ -325,7 +337,9 @@ class Stage2Encoder:
         off = 22
         total_dmg = dmg * rep
         if t_enemy is not None and t_powers is not None:
-            if t_powers.get("Slippery", 0) > 0 and dmg > 1.0:
+            if self.per_hit_slippery:
+                total_dmg = slippery_total(dmg, rep, float(t_enemy["block"]), t_powers.get("Slippery", 0))
+            elif t_powers.get("Slippery", 0) > 0 and dmg > 1.0:
                 total_dmg = 1.0 + dmg * max(0.0, rep - 1.0)
             t_hp = float(t_enemy["hp"])
             t_blk = float(t_enemy["block"])
