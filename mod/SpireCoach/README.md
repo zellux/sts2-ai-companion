@@ -66,3 +66,13 @@ This was an integration run across builds. It included two game restarts with Co
 ### Windows portability
 
 All five C# source files share the game's managed mod entry point, Godot controls and loopback transport. The project defaults to .NET 9 AnyCPU. A win-x64 cross-build on the Mac compiled with CS8012 because the available game reference targets ARM64. Build against the matching Windows game assemblies for validation. Check the location of `release_info.json` relative to the loaded assembly, mod discovery, the F5 checkpoint path, Tk fonts and loopback reconnect on Windows. The Mac installer and Finder launcher are platform-specific. The earlier Windows read-only client does not contain this decision layer.
+
+### Opt-in consecutive runs
+
+Only the audit CLI with `--wins` plays multiple games. Finish the first run from its current decision or the main menu. The client requires the foreground game-over screen and a ready end-screen button. It records the game's win flag once per result screen and uses the game's post-run return to the main menu between games. It starts another standard single-player Ironclad A0 game only from a fresh solo menu. Normal desktop controls still stop at run end.
+
+```sh
+.venv/bin/python python/audit_live_coach.py target/live-audit/tier-118.pt target/live-audit/series.jsonl --wins 10
+```
+
+Use a fresh JSONL path per experiment. The sibling `series.progress.json` stores the checkpoint digest, goal, completed outcomes and latest decision. For an intentional restart use the same path and weights. A client restart during combat loses earlier card instance history. A manual screen pauses play. The client resumes from a supported screen in the same session. Create `series.progress.stop` beside the log to stop the client. A command already received may finish. The tenth victory stops the client before it leaves the result screen. Keep logs under target and inspect game acceptance separately from sent commands.
