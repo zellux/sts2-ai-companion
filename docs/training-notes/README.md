@@ -6,3 +6,4 @@ Read from top to bottom. The checkpoint column identifies the latest saved model
 |---|---|---|---|
 | 2026-12-19 11:42:05 | F8 R17 | F5–F7 windows and F8 R1–9 | [Steadier value loss did not prevent frequent KL stops](2026-12-19-f8-kl-early-stops.md) |
 | 2026-12-19 11:42:21 | F8 R17 | F7 v3 R347–363 and F8 R1–17 | [More gradient samples per second, one additional fixed-seed win](2026-12-19-f8-r017-sample-usage.md) |
+| 2026-12-19 12:45:38 | F8 R50 | F7 v3 R314–363 and F8 C R1–50 | [More samples reached PPO per hour while fewer games finished](2026-12-19-f8-r050-timing.md) |
