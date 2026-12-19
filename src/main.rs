@@ -2,6 +2,7 @@
 //! Supports both Stage 1 (starter Ironclad normal combats) and Stage 2 (full Ironclad card/relic/
 //! potion pools, upgrades, Elites/Bosses, UsePotion, and Decision/ChooseCards prompts).
 mod features;
+mod preview;
 
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -13,7 +14,7 @@ use sts2_core::{
     content::{
         afflictions::AfflictionKind,
         ancients::AncientOption,
-        cards::{CardKeyword, CardKind, PreviewMode, Var},
+        cards::{CardKeyword, CardKind, PreviewMode},
         encounters::Encounter,
         potions::PotionKind,
         powers::{PowerData, PowerKind},
@@ -318,71 +319,20 @@ fn preview_summary(
     target: Option<CreatureId>,
     mode: PreviewMode,
 ) -> Value {
-    let mut damage: i64 = 0;
-    let mut block: i64 = 0;
-    let mut cards: i64 = 0;
-    let mut energy: i64 = 0;
-    let mut repeat: i64 = 1;
-    let mut hp_loss: i64 = 0;
-    let mut vulnerable: i64 = 0;
-    let mut weak: i64 = 0;
-    let mut strength: i64 = 0;
-
-    if s.in_progress {
-        for (var, val) in s.card_preview(card_id, target, mode) {
-            let n = i64::from(val.to_int_truncating());
-            match var {
-                Var::Damage | Var::CalculatedDamage => damage = damage.max(n),
-                Var::Block | Var::CalculatedBlock => block = block.max(n),
-                Var::Cards => cards = cards.max(n),
-                Var::Energy => energy = energy.max(n),
-                Var::Repeat | Var::Named("CalculatedHits") => repeat = repeat.max(n),
-                Var::HpLoss => hp_loss = hp_loss.max(n),
-                Var::Power(PowerKind::Vulnerable) => vulnerable = vulnerable.max(n),
-                Var::Power(PowerKind::Weak) => weak = weak.max(n),
-                Var::Power(PowerKind::Strength) => strength = strength.max(n),
-                _ => {}
-            }
-        }
-
-        // card_preview supplies display variables. These on-play rules determine
-        // which hits actually occur. Only project cards in the current hand.
-        if s.player.hand.contains(&card_id) {
-            match s.card(card_id).kind {
-                CardKind::TwinStrike | CardKind::Thrash => repeat = 2,
-                CardKind::Dismantle if target.is_some_and(|id| {
-                    s.creature(id).has_power(PowerKind::Vulnerable)
-                }) => repeat = 2,
-                CardKind::Spite if !s.lost_hp_this_turn(s.player.creature) => repeat = 1,
-                CardKind::FiendFire => {
-                    // The played card leaves hand before the other cards exhaust.
-                    let hits = s.player.hand.len().saturating_sub(1);
-                    if hits == 0 {
-                        damage = 0;
-                    }
-                    repeat = hits.max(1) as i64;
-                }
-                CardKind::PactsEnd => {
-                    if (s.player.exhaust.len() as i64) < cards {
-                        damage = 0;
-                    }
-                    cards = 0; // Exhaust threshold, not a draw.
-                }
-                _ => {}
-            }
-        }
-    }
-    json!({
-        "damage": damage,
-        "block": block,
-        "cards": cards,
-        "energy": energy,
-        "repeat": repeat,
-        "hp_loss": hp_loss,
-        "vulnerable": vulnerable,
-        "weak": weak,
-        "strength": strength,
-    })
+    let in_hand = s.in_progress && s.player.hand.contains(&card_id);
+    let vars = if s.in_progress {
+        s.card_preview(card_id, target, mode)
+    } else {
+        Vec::new()
+    };
+    preview::summarize(
+        vars.into_iter().map(|(key, value)| (key.to_string(), i64::from(value.to_int_truncating()))),
+        in_hand.then(|| s.card(card_id).kind),
+        s.player.hand.len(),
+        s.player.exhaust.len(),
+        target.is_some_and(|id| s.creature(id).has_power(PowerKind::Vulnerable)),
+        s.card(card_id).kind == CardKind::Spite && s.lost_hp_this_turn(s.player.creature),
+    )
 }
 
 fn keywords_json(s: &CombatState, card_id: CardId) -> Vec<&'static str> {
@@ -1282,6 +1232,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 .collect();
             Ok(json!({"encounters": list}))
         }
+        Some("live_previews") => preview::live(&req),
         Some("list_catalog") => Ok(list_catalog()),
         Some("strike_kinds") => Ok(json!({"kinds": CardKind::ALL.iter().filter(|k| k.is_strike())
             .map(|k| format!("{k:?}")).collect::<Vec<_>>()})),
