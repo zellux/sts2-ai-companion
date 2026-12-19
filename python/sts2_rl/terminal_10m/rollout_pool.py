@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import replace
 from contextlib import ExitStack
 import json
 import multiprocessing as mp
@@ -70,11 +69,10 @@ def _unpack_observations(packed: _WireRows) -> list[Observation]:
 
 
 def _worker_main(conn, num_engines: int, max_steps: int,
-                 p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
+                 p0: bool = False, f6: bool = False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
+    encoder = RunEncoder(p0=p0, f6=f6)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -151,8 +149,8 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                         phases[phase] += 1
                         if phase == "combat" and tr.state["phase"] != "combat":
                             combat_exits += 1
-                        effects = encoder.advance(before, int(action), tr.state, obs) if encoder.history else None
-                        step_rewards.append((tr.reward, effects))
+                        encoder.advance(before, tr.state)
+                        step_rewards.append(tr.reward)
                         if not tr.done:
                             obs = encoder.encode(tr.state)
                             slot[4] = combat_exits
@@ -209,12 +207,9 @@ class ParallelCurriculumPool:
     """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
-                 p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
+                 p0: bool = False, f6: bool = False) -> None:
         self.f6 = f6
         self.p0 = p0
-        self.history = history
-        self.raw_cards = raw_cards
         if procs < 1 or engines_per_proc < 1 or max_steps < 1:
             raise ValueError("procs, engines_per_proc, and max_steps must be positive")
         self.procs_count = procs
@@ -228,7 +223,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.history, self.raw_cards, self.f6)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.f6)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()
@@ -348,10 +343,7 @@ class ParallelCurriculumPool:
             next_conns = []
             for conn, prev_idxs, _ in active_conns:
                 step_rewards, idxs, obs_list, finished = _recv_checked(conn)
-                for idx, (r, effects) in zip(prev_idxs, step_rewards, strict=True):
-                    if effects is not None:
-                        choices = choices_by_idx[idx]
-                        choices[-1] = replace(choices[-1], outcome=effects)
+                for idx, r in zip(prev_idxs, step_rewards, strict=True):
                     rewards_by_idx[idx].append(r)
                 for f_idx, f_seed, tr, phases, ce, prog, tail in finished:
                     records[f_seed] = prog

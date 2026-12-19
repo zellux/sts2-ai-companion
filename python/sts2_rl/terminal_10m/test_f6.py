@@ -1,91 +1,51 @@
-"""F6 turn boundaries, causality, and batched rollout parity."""
+"""Visible identity features and preservation of F5 previews."""
+from copy import deepcopy
 import unittest
 
 import numpy as np
-import torch
 
 from combat import Combat
-from . import history
-from .curriculum import CurriculumEnv, MULTI_HEAD
-from .learning import MultiHeadTrainingBatch, policy_episodes
-from .model import RunTransformer
+from .identities import MONSTER_INDEX, STRIKES
 from .observation import RunEncoder
-from .rollout_pool import ParallelCurriculumPool
 from .test_env import run_state
 
 
-class TurnTests(unittest.TestCase):
-    def test_opening_hand_and_enemy_resolution(self):
-        encoder = RunEncoder(f6=True)
-        with Combat() as engine:
-            state = dict(run_state("combat"), combat=engine.reset(1, 7))
-            opening = encoder.encode(state)
-            for kind in ("play", "end"):
-                obs = encoder.encode(state)
-                index = next(i for i, a in enumerate(state["combat"]["actions"]) if a["type"] == kind)
-                nxt = dict(run_state("combat"), combat=engine.step(index))
-                self.assertIsNone(encoder.advance(state, index, nxt, obs))
-                state = nxt
-            now = encoder.encode(state)
-            self.assertEqual(len(opening["history"].features), 1)
-            self.assertEqual(len(opening["turn_combat"].features), 1)
-            self.assertEqual(len(obs["hand"].features), 4)
-            np.testing.assert_array_equal(obs["turn_hand"].ids[0], opening["hand"].ids[0])
-            self.assertFalse(now["turn_hand"].features[:, 8:18].any())
-            np.testing.assert_array_equal(now["turn_hand"].ids[0][:5], opening["hand"].ids[0])
-            np.testing.assert_array_equal(now["turn_hand"].ids[0][5:], now["hand"].ids[0])
-            np.testing.assert_array_equal(now["turn_combat"].features[:, 2:5],
-                                          [[0, 1, 0], [0, 1, 1], [1, 0, 0]])
-            np.testing.assert_array_equal(now["turn_combat"].features[:, 5:],
-                                          np.vstack([x["combat"].features for x in (opening, obs, now)]))
-            enemy = now["turn_enemy"].features
-            np.testing.assert_array_equal(enemy[enemy[:, 4] == 1, 5:], obs["enemy"].features)
-            events = now["history"].features
-            np.testing.assert_array_equal(events[:, -2:], [[1, 0], [0, 1], [0, 1]])
-            self.assertLess(events[-1, 14], 0)
-            self.assertEqual(events[-1, 13], 1)
-            self.assertTrue(events[-1, 15] > 0)
-            macro = run_state("map", [{"type": "proceed"}])
-            encoder.advance(state, 0, macro, now)
-            self.assertFalse(any(k.startswith("_") for k in macro))
-            self.assertEqual(len(encoder.encode(macro)["turn_enemy"].features), 0)
+class IdentityTests(unittest.TestCase):
+    def test_strikes_and_copies(self):
+        with Combat() as bridge:
+            self.assertEqual(set(bridge._request(op="strike_kinds")["kinds"]), set(STRIKES))
+            c = bridge.reset(3, "SHRINKER_BEETLE_WEAK", no_relic=True,
+                             deck=["StrikeIronclad", "StrikeIronclad+", "TwinStrike", "Bash"])
+        state = dict(run_state("combat"), combat=c)
+        enc = RunEncoder(f6=True)
+        obs = enc.encode(state)
+        hand, actions = obs["hand"], obs["action"]
+        self.assertEqual(obs["enemy"].ids[0][0], MONSTER_INDEX[c["enemies"][0]["monster_id"]])
+        self.assertEqual(len(set(hand.ids[-1])), 4)
+        strikes = []
+        for i, card in enumerate(c["hand"]):
+            self.assertEqual(hand.ids[-2][i], card["kind"] != "Bash")
+            if card["kind"] == "StrikeIronclad":
+                strikes.append((hand.ids[0][i], hand.features[i, 2]))
+        self.assertEqual(strikes[0][0], strikes[1][0])
+        self.assertNotEqual(strikes[0][1], strikes[1][1])
+        for i, action in enumerate(c["actions"]):
+            if action["type"] == "play":
+                self.assertEqual(actions.ids[-1][i], hand.ids[-1][action["slot"]])
+                self.assertGreater(actions.features[i, 13], 0)
+        np.testing.assert_array_equal(actions.features, RunEncoder().encode(state)["action"].features)
+        nxt = deepcopy(state)
+        enc.advance(state, nxt)
+        nxt["combat"]["hand"].reverse()
+        np.testing.assert_array_equal(enc.encode(nxt)["hand"].ids[-1], hand.ids[-1][::-1])
 
-    def test_old_turns_expire_and_fight_resets(self):
-        encoder = RunEncoder(f6=True)
-        with Combat() as engine:
-            combat = engine.reset(1, 7)
-        state = dict(run_state("combat"), combat=combat)
-        end = next(i for i, a in enumerate(combat["actions"]) if a["type"] == "end")
-        for _ in range(history.WINDOW + 2):
-            nxt = dict(run_state("combat"), combat=dict(combat, round=state["combat"]["round"] + 1))
-            encoder.advance(state, end, nxt, encoder.encode(state))
-            state = nxt
-        obs = encoder.encode(state)
-        self.assertEqual(len(obs["history"].features), history.WINDOW + 1)
-        self.assertEqual(len(obs["turn_combat"].features), history.WINDOW * 2 + 1)
-        self.assertAlmostEqual(obs["turn_combat"].features[0, 0], (combat["round"] + 2) / 10)
-        fresh = encoder.encode(dict(run_state("combat"), combat=combat))
-        self.assertEqual(len(fresh["turn_combat"].features), 1)
-        self.assertEqual(len(fresh["history"].features), 1)
-
-    def test_pool_and_serial_match(self):
-        torch.manual_seed(42)
-        device = torch.device("cpu")
-        encoder = RunEncoder(f6=True)
-        model = RunTransformer(encoder, width=32, layers=1, heads=4, num_value_heads=5, value_logits=True)
-        self.assertFalse(hasattr(model, "effect_head"))
-        seeds = ["F6CHECK10", "F6CHECK11", "F6CHECK12"]
-        targets = dict.fromkeys(seeds, MULTI_HEAD)
-        with Combat() as engine:
-            env = CurriculumEnv(engine, 40, targets, {})
-            serial = policy_episodes([env], encoder, seeds, model, device, greedy=True)
-        with ParallelCurriculumPool(1, 2, 40, f6=True) as pool:
-            runs, progress = pool.collect(seeds, targets, model, device, greedy=True)
-        self.assertIsNone(MultiHeadTrainingBatch.build(runs, progress, num_heads=5).outcomes)
-        for a, b in zip(serial, runs, strict=True):
-            self.assertEqual([c.action for c in a.choices], [c.action for c in b.choices])
-            for x, y in zip(a.observations, b.observations, strict=True):
-                for key in ("history", "turn_hand", "turn_combat", "turn_enemy"):
-                    np.testing.assert_array_equal(x[key].features, y[key].features)
-                    for left, right in zip(x[key].ids, y[key].ids, strict=True):
-                        np.testing.assert_array_equal(left, right)
+    def test_reward_and_relic(self):
+        actions = [dict(type="pick_card", card=dict(kind="PommelStrike", card_type="Attack",
+                        cost=1, upgraded=u), reward_index=0, card_index=0) for u in (0, 1)]
+        state = dict(run_state("rewards", actions), relics=[dict(kind="StrikeDummy")],
+                     relic_display=[[0, "Active", False]])
+        obs = RunEncoder(f6=True).encode(state)
+        np.testing.assert_array_equal(obs["action"].ids[-2], [1, 1])
+        self.assertEqual(*obs["action"].ids[0])
+        self.assertFalse(np.array_equal(*obs["action"].features))
+        np.testing.assert_array_equal(obs["relic"].features, [[1, 0, 1, 0, 0]])

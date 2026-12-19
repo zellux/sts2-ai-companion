@@ -45,18 +45,14 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     if payload["format_version"] != 1:
         raise ValueError("unsupported checkpoint format")
     weights = dict(payload["model"])
+    if model.f6 and payload["settings"]["arm"] == "F5":
+        # New display columns precede the existing ID embedding.
+        key = "projections.relic.weight"
+        weights[key] = torch.nn.functional.pad(weights[key], (5, 0))
+        for name in ("monster.weight", "strike", "instance.weight"):
+            weights[name] = torch.zeros_like(model.state_dict()[name])
     saved = weights["value_head.weight"].shape[0]
     current = model.value_head.out_features
-    if "history" in model.groups and "projections.history.weight" not in weights:
-        if payload["settings"]["arm"] != "F5" or saved != current:
-            raise ValueError("history warm start requires matching F5 heads")
-        # New groups precede action, whose type must keep the final row.
-        fresh = model.state_dict()
-        types = weights["token_types"]
-        added = fresh["token_types"][len(types) - 1:-1].cpu()
-        weights["token_types"] = torch.cat((types[:-1], added, types[-1:]))
-        prefixes = ("projections.history.", "projections.turn_", "effect_head.")
-        weights.update({k: v for k, v in fresh.items() if k.startswith(prefixes)})
     if saved == 1 and current > 1:
         # Warm-start F5 from a single-head checkpoint: load shared backbone + policy head strictly
         # and keep the freshly initialized multi-head critic untouched.

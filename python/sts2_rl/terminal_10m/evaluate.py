@@ -58,9 +58,8 @@ def main() -> None:
     settings = {} if args.teacher else torch.load(
         args.checkpoint, map_location="meta", weights_only=True
     )["settings"]
-    f6 = settings.get("arm") == "F6"
-    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6,
-                         history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
+    f6 = settings.get("relic_display", False)
+    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6)
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}

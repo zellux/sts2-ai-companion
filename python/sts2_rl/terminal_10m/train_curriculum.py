@@ -8,7 +8,6 @@ from datetime import datetime
 import fcntl
 import hashlib
 import json
-import math
 from pathlib import Path
 import shutil
 from statistics import median_low
@@ -180,20 +179,17 @@ def run(
     bf16: bool = False,
     keep_every: int = 0,
     p0: bool = False,
-    history: bool = False,
-    raw_cards: bool = False,
-    aux_coef: float = 0.0,
     device_name: str = "cuda",
     f6: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
     if f6:
-        if aux_coef or p0:
-            raise ValueError("F6 uses raw cards and PPO alone, without --p0 or --aux-coef")
-        multi_head = history = raw_cards = True
+        if p0:
+            raise ValueError("F6 cannot be combined with --p0")
+        multi_head = True
         if seed_prefix is None:
-            seed_prefix = "F6TR"
+            seed_prefix = "F6HUD"
     cfg = build_config(
         boss_gate=boss_gate, mixed=mixed, multi_head=multi_head, first_offset=first_offset, initial=initial,
         initial_target=initial_target, size=size, batch_size=batch_size, epochs=epochs,
@@ -213,16 +209,8 @@ def run(
              if "seed_prefix" in cfg else TrainingSeeds())
     first, size = cfg["first_offset"], cfg["size"]
     split.at(first + rounds * size - 1)
-    if not math.isfinite(aux_coef) or aux_coef < 0 or (aux_coef and not history):
-        raise ValueError("aux-coef must be finite, nonnegative and requires --history")
-    if raw_cards and not history:
-        raise ValueError("--raw-cards requires --history")
-    if history:
-        if not multi_head or p0:
-            raise ValueError("--history requires --multi-head without --p0")
-        cfg.update(arm="F5-history", history=True, raw_cards=raw_cards, aux_coef=aux_coef)
     if f6:
-        cfg.update(arm="F6", turn_history_version=1)
+        cfg.update(arm="F6", relic_display=True, identity_version=1)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -233,7 +221,7 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6)
+    encoder = RunEncoder(p0=p0, f6=f6)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -270,7 +258,7 @@ def run(
     with ExitStack() as stack:
         pool = (
             stack.enter_context(ParallelCurriculumPool(
-                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, history=history, raw_cards=raw_cards, f6=f6,
+                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, f6=f6,
             ))
             if rollout_procs > 0 else None
         )
@@ -337,7 +325,7 @@ def run(
                     vf_clip=cfg["vf_clip"],
                     target_kl=cfg["target_kl"],
                     bf16=bf16,
-                    critic_only=is_warmup, aux_coef=aux_coef,
+                    critic_only=is_warmup,
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
                 updated = perf_counter()
@@ -419,10 +407,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
-    parser.add_argument("--f6", action="store_true", help="five-head PPO with raw card inputs and turn history")
-    parser.add_argument("--history", action="store_true", help="include 32 recent combat decisions")
-    parser.add_argument("--raw-cards", action="store_true", help="mask combat card preview features")
-    parser.add_argument("--aux-coef", type=float, default=0.0, help="optional effect prediction weight")
+    parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--p0", action="store_true", help="resume a migrated F5 run with visible counters and card flags")
     parser.add_argument("--no-packed-rollouts", action="store_true",
@@ -473,8 +458,7 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0, history=args.history,
-            raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6)
+            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6)
 
 
 if __name__ == "__main__":

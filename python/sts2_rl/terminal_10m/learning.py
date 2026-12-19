@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Generator
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -13,7 +13,6 @@ from torch.nn import functional as F
 from ..protocol import ROOT
 from ..stage4.combat_policies import Stage2OnnxCombatPolicy
 from ..stage7_opt.train_7e_macro import Cycle5OnnxMacroPolicy
-from . import history
 from .env import FullRunEnv, Transition
 from .model import RunTransformer
 from .observation import Observation, RunEncoder, collate
@@ -25,7 +24,6 @@ class Choice:
     log_prob: float = 0.0
     value: float = 0.0
     values: tuple[float, ...] | None = None
-    outcome: tuple[float, ...] | None = None
 
 
 @dataclass
@@ -103,9 +101,7 @@ def _episode_steps(
         observation = encoder.encode(state)
         choice = yield state, observation
         result = env.step(choice.action)
-        if encoder.history:
-            effects = encoder.advance(state, choice.action, result.state, observation)
-            choice = replace(choice, outcome=effects)
+        encoder.advance(state, result.state)
         phase = state["phase"]
         phases[phase] += 1
         if phase == "combat" and result.state["phase"] != "combat":
@@ -410,7 +406,6 @@ class MultiHeadTrainingBatch:
     advantages: np.ndarray
     masks: np.ndarray
     act3_boss_steps: int
-    outcomes: np.ndarray | None = None
 
     @classmethod
     def build(
@@ -426,7 +421,6 @@ class MultiHeadTrainingBatch:
             raise ValueError("episodes and progresses must have equal length")
         if not 0.0 < gamma <= 1.0 or not 0.0 <= gae_lambda <= 1.0:
             raise ValueError("gamma must be in (0, 1] and gae_lambda in [0, 1]")
-        outcomes = []
         obs_all: list[Observation] = []
         act_chunks: list[np.ndarray] = []
         lp_chunks: list[np.ndarray] = []
@@ -492,8 +486,6 @@ class MultiHeadTrainingBatch:
 
             keep_idx = np.flatnonzero(keep)
             obs_all.extend(ep.observations[i] for i in keep_idx.tolist())
-            if "history" in obs_all[0] and "turn_combat" not in obs_all[0]:
-                outcomes.extend(ep.choices[i].outcome or (np.nan,) * history.EFFECTS for i in keep_idx)
             act_chunks.append(np.asarray([ep.choices[i].action for i in keep_idx.tolist()], dtype=np.int64))
             lp_chunks.append(np.asarray([ep.choices[i].log_prob for i in keep_idx.tolist()], dtype=np.float32))
             val_chunks.append(old_v[keep_idx])
@@ -516,7 +508,6 @@ class MultiHeadTrainingBatch:
             advantages=np.concatenate(adv_chunks),
             masks=np.concatenate(mask_chunks),
             act3_boss_steps=act3_boss_steps,
-            outcomes=np.asarray(outcomes, np.float32) if outcomes else None,
         )
 
 
@@ -537,7 +528,6 @@ def update_multihead(
     bf16: bool = False,
     critic_only: bool = False,
     critic_warmup_lr: float = 1e-4,
-    aux_coef: float = 0.0,
 ) -> dict[str, Any]:
     if not model.value_logits or model.num_value_heads != len(head_weights):
         raise ValueError("update_multihead requires a multi-head value_logits model matching head_weights")
@@ -548,13 +538,6 @@ def update_multihead(
         raise RuntimeError("multi-head PPO collected no usable transitions")
     num_heads = len(head_weights)
     use_bf16 = bf16 and device.type == "cuda"
-
-    targets = None
-    if aux_coef and not critic_only:
-        if data.outcomes is None or data.outcomes.shape != (size, history.EFFECTS):
-            raise ValueError("auxiliary training requires aligned history outcomes")
-        targets = torch.as_tensor(data.outcomes, device=device)
-        totals = torch.zeros(2, device=device)
 
     # Per-head explained variance (pre-update, strictly on valid steps for each head).
     head_ev: list[float] = []
@@ -651,10 +634,7 @@ def update_multihead(
                 obs = collate([data.observations[i] for i in indices.tolist()], device)
                 indices = indices.to(device)
                 with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                    if targets is None:
-                        policy, value_logits = model(obs)
-                    else:
-                        policy, value_logits, predicted = model(obs, chosen=actions[indices])
+                    policy, value_logits = model(obs)
                 mask_f = masks[indices].float()
                 raw_bce = F.binary_cross_entropy_with_logits(value_logits, returns[indices], reduction="none")
                 if not critic_only and vf_clip > 0.0:
@@ -695,16 +675,6 @@ def update_multihead(
                     advantage = advantages[indices]
                     actor_loss = -torch.minimum(ratio * advantage, ratio.clamp(0.8, 1.2) * advantage).mean()
                     loss = actor_loss + value_coef * value_loss
-                    if targets is not None:
-                        y = targets[indices]
-                        valid = torch.isfinite(y).all(dim=1)
-                        y = y.nan_to_num()
-                        regression = F.smooth_l1_loss(predicted[:, :4], y[:, :4], reduction="none")
-                        kill = F.binary_cross_entropy_with_logits(predicted[:, 4], y[:, 4], reduction="none")
-                        error = ((regression.sum(1) + kill) * valid).sum() / history.EFFECTS
-                        count = valid.sum()
-                        loss = loss + aux_coef * error / count.clamp_min(1)
-                        totals += torch.stack((error.detach(), count))
                     if entropy_coef:
                         loss = loss - entropy_coef * entropy
 
@@ -740,9 +710,6 @@ def update_multihead(
             optimized_transitions=used,
         )
     actor, value, entropy, grad_norm = torch.stack(metrics).mean(0).tolist()
-    if targets is not None:
-        total, count = totals.tolist()
-        diagnostics.update(aux_loss=total / max(1, count), aux_samples=int(count))
     head_vloss = [
         float((head_loss_sums[k] / head_loss_counts[k]).item()) if head_loss_counts[k].item() > 0 else 0.0
         for k in range(num_heads)

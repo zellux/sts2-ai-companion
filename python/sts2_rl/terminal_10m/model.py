@@ -5,7 +5,7 @@ import torch
 from torch import nn
 from torch.distributions import Categorical
 
-from .history import EFFECTS
+from .identities import InstanceProjection, MONSTERS
 from .observation import RunEncoder, TokenBatch
 
 
@@ -31,7 +31,7 @@ class RunTransformer(nn.Module):
             for name, size in encoder.vocab_sizes.items()
         })
         self.projections = nn.ModuleDict({
-            name: nn.Linear(feature_dim + len(vocab) * embedding_dim, width)
+            name: nn.Linear(feature_dim + sum(v in self.embeddings for v in vocab) * embedding_dim, width)
             for name, (feature_dim, vocab) in self.groups.items()
         })
         self.token_types = nn.Parameter(torch.empty(len(self.groups), width))
@@ -46,17 +46,26 @@ class RunTransformer(nn.Module):
         self.policy_head = nn.Linear(width, 1)
         self.value_head = nn.Linear(width, num_value_heads)
 
-        if encoder.history and not encoder.f6:
-            self.effect_head = nn.Linear(width, EFFECTS)
+        self.f6 = encoder.f6
+        if self.f6:
+            self.monster = nn.Embedding(len(MONSTERS) + 1, width, padding_idx=0)
+            nn.init.zeros_(self.monster.weight)
+            self.strike = nn.Parameter(torch.zeros(width))
+            self.instance = InstanceProjection(width)
 
-    def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
+    def forward(self, batch: dict[str, TokenBatch]) -> tuple[Categorical, torch.Tensor]:
         tokens = []
         masks = []
         for i, (name, (_, vocab)) in enumerate(self.groups.items()):
             group = batch[name]
             components = [group.features]
-            components.extend(self.embeddings[v](ids) for v, ids in zip(vocab, group.ids, strict=True))
-            tokens.append(self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i])
+            components.extend(self.embeddings[v](ids) for v, ids in zip(vocab, group.ids, strict=True) if v in self.embeddings)
+            token = self.projections[name](torch.cat(components, dim=-1)) + self.token_types[i]
+            if self.f6 and name == "enemy":
+                token = token + self.monster(group.ids[0])
+            if self.f6 and name in ("action", "hand"):
+                token = token + self.instance(group.ids[-1]) + group.ids[-2].unsqueeze(-1) * self.strike
+            tokens.append(token)
             masks.append(group.mask)
         sequence = torch.cat(tokens, dim=1)
         padding = ~torch.cat(masks, dim=1)
@@ -69,9 +78,6 @@ class RunTransformer(nn.Module):
         logits = self.policy_head(candidates).squeeze(-1).float()
         policy = Categorical(logits=logits.masked_fill(~action_mask, -torch.inf))
         values = self.value_head(sequence[:, 0]).float()
-        if chosen is not None:
-            selected = candidates[torch.arange(len(chosen), device=chosen.device), chosen]
-            return policy, values, self.effect_head(selected).float()
         if self.value_logits:
             return policy, values
         if values.shape[1] == 1:

@@ -10,8 +10,8 @@ import torch
 from ..stage2.encoder import Stage2Encoder
 from ..stage2.protocol import load_stage2_protocol
 from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
-from . import history as events
 from .env import legal_actions
+from .identities import MONSTER_INDEX, STRIKES, visible_ids
 from .p0 import EXTRA, append_visible
 
 
@@ -25,16 +25,9 @@ Observation = dict[str, Tokens]
 
 
 class RunEncoder:
-    def __init__(self, *, p0: bool = False, history: bool = False, raw_cards: bool = False,
-                 f6: bool = False) -> None:
-        self.f6 = f6
-        if f6:
-            if p0:
-                raise ValueError("F6 cannot use P0")
-            history = raw_cards = True
-        self.history = history
-        self.raw_cards = raw_cards
+    def __init__(self, *, p0: bool = False, f6: bool = False) -> None:
         self.p0 = p0
+        self.f6 = f6
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
         self.combat = Stage2Encoder(protocol)
         self.macro = Cycle5MacroEncoder(protocol)
@@ -49,20 +42,21 @@ class RunEncoder:
             "enemy": (self.combat.enemy_dim + 1, ()),
             "hand": (self.combat.hand_feat_dim + 1, ("card",)),
             "pile": (self.combat.num_cards + 3, ()),
-            "relic": (0, ("relic",)),
+            "relic": (5 if f6 else 0, ("relic",)),
             "potion": (1, ("potion",)),
             "action": (self.combat.action_feat_dim + self.macro.action_feat_dim + 1,
                        ("card", "relic", "potion")),
         }
 
-        if history:
-            action = self.groups.pop("action")
-            self.groups["history"] = (events.WIDTH + (events.TIME if f6 else 0), ("card", "potion"))
-            if f6:
-                for name in events.SNAPSHOTS:
-                    width, vocab = self.groups[name]
-                    self.groups["turn_" + name] = (width + events.TIME + 1, vocab)
-            self.groups["action"] = action
+        if f6:
+            self.strikes = np.zeros(self.combat.num_cards, np.int64)
+            for kind in STRIKES:
+                if kind in protocol.card_to_idx:
+                    self.strikes[protocol.card_to_idx[kind]] = 1
+            for name, extra in (("enemy", ("monster",)), ("hand", ("strike", "instance")),
+                                ("action", ("strike", "instance"))):
+                width, vocab = self.groups[name]
+                self.groups[name] = width, vocab + extra
 
         self.base_action_dim = self.groups["action"][0]
         if p0:
@@ -70,8 +64,9 @@ class RunEncoder:
                 width, vocab = self.groups[key]
                 self.groups[key] = (width + count, vocab)
 
-    def advance(self, before, index, after, obs):
-        return events.advance(before, index, after, obs["action"], turn_obs=obs if self.f6 else None)
+    def advance(self, state, successor):
+        if self.f6 and state["phase"] == successor["phase"] == "combat":
+            successor["_card_instances"] = visible_ids(state)[0]
 
     def encode(self, state: dict[str, Any]) -> Observation:
         actions = legal_actions(state)
@@ -97,11 +92,6 @@ class RunEncoder:
             self.combat.max_hand = max(self.combat.protocol.max_hand, len(combat["hand"]))
             self.combat.max_enemies = max(self.combat.protocol.max_enemies, len(combat["enemies"]))
             enc = self.combat.encode(combat, validate=False)
-            if self.raw_cards:
-                # Preserve F5 column positions for migration, remove card-effect hints.
-                enc["hand_feats"][:, 3:13] = 0
-                enc["action_feats"][:, 11] = 0
-                enc["action_feats"][:, 13:26] = 0
             obs["combat"] = Tokens(enc["global_feats"][None, :])
             obs["pile"] = Tokens(np.concatenate((enc["pile_counts"], np.eye(3, dtype=np.float32)), axis=1))
             features[:, :combat_width] = enc["action_feats"]
@@ -128,24 +118,37 @@ class RunEncoder:
             relic_ids = enc["action_relic_ids"]
 
         obs["action"] = Tokens(features, (enc["action_card_ids"], relic_ids, enc["action_potion_ids"]))
+        if self.f6:
+            if is_combat:
+                ordered = sorted(combat["enemies"], key=lambda enemy: int(enemy["id"]))
+                kinds = np.asarray([MONSTER_INDEX[e["monster_id"]] for e in ordered if e["hp"] > 0], np.int64)
+                obs["enemy"] = Tokens(obs["enemy"].features, (kinds,))
+                _, hand_ids, action_ids = visible_ids(state)
+                hand_tokens = obs["hand"]
+                obs["hand"] = Tokens(hand_tokens.features, (*hand_tokens.ids,
+                                     self.strikes[hand_tokens.ids[0]], hand_ids))
+            else:
+                action_ids = np.zeros(len(actions), np.int64)
+            tokens = obs["action"]
+            obs["action"] = Tokens(features, (*tokens.ids, self.strikes[tokens.ids[0]], action_ids))
         protocol = self.combat.protocol
         relics = combat["relics"] if combat is not None else [r["kind"] for r in state["relics"]]
         relic_ids = np.asarray([protocol.relic_to_idx.get(kind, 1) for kind in relics], dtype=np.int64)
-        obs["relic"] = Tokens(np.empty((len(relics), 0), np.float32), (relic_ids,))
+        visible = np.zeros((len(relics), self.groups["relic"][0]), np.float32)
+        if self.f6:
+            display = state.get("relic_display", [])
+            if len(display) != len(relics):
+                raise ValueError("F6 requires aligned relic display data from the run bridge")
+            for i, (counter, status, melted) in enumerate(display):
+                visible[i] = (counter is not None, (counter or 0) / 10,
+                              status == "Active", status == "Disabled", melted)
+        obs["relic"] = Tokens(visible, (relic_ids,))
         potions = (combat if combat is not None else state)["potions"]
         potion_ids = np.asarray([protocol.potion_to_idx.get(p["kind"], 1) for p in potions], dtype=np.int64)
         potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
         obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
         if self.p0:
             append_visible(obs, combat, actions)
-        if self.history:
-            obs["history"] = Tokens(*events.tokens(state, f6=self.f6))
-        if self.f6:
-            saved = events.frames(state, obs)
-            now = combat["round"] if is_combat else 0
-            for name in events.SNAPSHOTS:
-                key = "turn_" + name
-                obs[key] = Tokens(*events.snapshot_tokens(saved, now, name, *self.groups[key]))
         return obs
 
 
