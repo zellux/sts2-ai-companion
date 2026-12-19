@@ -6,6 +6,8 @@ An end-to-end reinforcement learning project and live desktop advisor for **Slay
 
 The modular training history covers Foundation Stages 1–6 (Stage 3 live testing deferred) and Optimization Iterations 1–11. See [Simulator Evaluation](docs/simulators.md) and the [Roadmap](docs/roadmap.md).
 
+[从《杀戮尖塔》学深度学习](docs/research.html#story) · [Training notes and source archive](docs/training-notes/README.md)
+
 **[F5 research notebook (Chinese)](docs/research.html)** · Start here for the training story, progress through R1757, interactive behavior studies, and the experiment and data index. Open the page locally from this checkout.
 
 [Terminal 10M training dashboard](docs/training.html) · Historical snapshot. Refresh it with `python3 python/training_snapshot.py` when all ten local training curves and per-round full-game logs are available.

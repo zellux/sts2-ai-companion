@@ -6,6 +6,11 @@ This repository is the **Slay the Spire 2 (STS2) AI Companion** reinforcement le
 - **All local Markdown documentation must be written in English**, including `AGENTS.md`, `README.md`, `docs/*.md`, and `experiments/**/*.md`.
 - The interactive web Wiki ([docs/tutorial-rl-from-scratch.html](docs/tutorial-rl-from-scratch.html)) remains bilingual (Chinese / English toggle), with Chinese game terminology aligned to official STS2 Simplified Chinese (`zhs`) names.
 
+## Training notes and blog ownership
+- Any training, simulator, optimization or evaluation thread can drop a standalone English Markdown note in [docs/training-notes/](docs/training-notes/README.md). Use a unique date, run and topic in the filename. No coordinator, numbering, shared index edit or approval is needed. Link the evidence and distinguish observations from hypotheses. Keep reports in experiments/ and continue the Wiki and handbook work below.
+- Only the dedicated blog thread selects, checks and rewrites material for the Chinese long-form article in [docs/research.html#story](docs/research.html#story). Preserve chapter anchors. Other threads leave the article alone. The existing Chinese Markdown draft is a frozen historical source. Do not maintain a second copy.
+- Keep notes lightweight. Never include private exports, raw snapshots, personal saves or checkpoints.
+
 ## Game Card References
 - Use the shared [STSRefs card preview](docs/refs/README.md) wherever cards appear in HTML, including blog posts, reports, tables, and interactive charts. In the Wiki, reuse the existing `data-term` integration. Follow [the working example](docs/refs/index.html).
 - For local HTML, load `docs/refs/refs.css` in the head, then `docs/refs/local.js` **before** `docs/refs/refs.js` at the end of the body. Adjust paths relative to the page. STSRefs reads `window.STSLocal` once at startup. Loading only `refs.js` gives text and category icons even when local card art exists.
