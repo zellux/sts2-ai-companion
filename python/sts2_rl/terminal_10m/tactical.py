@@ -84,14 +84,14 @@ def solve(root, case):
     return solutions
 
 
-def panel():
+def panel(cases=None):
     base = template()
     result = {}
     with Combat() as engine:
         catalog = engine.list_catalog()
         cards = {c["kind"]: c for c in catalog["ironclad_cards"]}
         nib = next(x for x in catalog["relics"] if x["kind"] == "PenNib")
-        for case in fixtures():
+        for case in (fixtures() if cases is None else cases):
             if "prefix" in case:
                 node = result[case["start_id"]]
                 path = ()

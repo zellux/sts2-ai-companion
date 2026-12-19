@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass
+import gzip
 import hashlib
 import io
 import json
@@ -280,10 +281,13 @@ def panel(version=DEFAULT_VERSION):
         cards = {c["kind"]: dict(c, upgraded=0, upgradable=True)
                  for c in engine.list_catalog()["ironclad_cards"]}
         cases = [*kusarigama(base), *dummy(base), *sequences(engine, base, cards), *drafts(base, cards)]
-        if version == 2:
+        if version >= 2:
             cases.extend(thresholds(base))
             cases.extend(akabeko(engine, base, cards))
             cases.extend(relic_drafts(base, cards))
+        if version == 3:
+            from .mechanics_logits import nib_cases
+            cases.extend(nib_cases())
         return cases
 
 
@@ -325,18 +329,26 @@ def batches(cases):
 
 
 @torch.inference_mode()
-def evaluate(model, encoder, cases):
+def evaluate(model, encoder, cases, audit=None):
     # Keep the original panel's padding and batch boundaries exactly stable.
     groups = defaultdict(list)
     curves = defaultdict(lambda: defaultdict(list))
     for batch in batches(cases):
         decisions = [d for case in batch for d in (case.a, case.b)]
         obs = collate([encoder.encode(d.state) for d in decisions], torch.device("cpu"))
-        distribution = model(obs)[0]
+        if audit is None:
+            distribution = model(obs)[0]
+        else:
+            raw = []
+            with model.policy_head.register_forward_hook(
+                    lambda module, inputs, output: raw.extend(output.squeeze(-1).float().tolist())):
+                distribution = model(obs)[0]
         policy = distribution.probs.tolist()
         logits = distribution.logits.tolist()
         probs = [p[:len(legal_actions(d.state))] for p, d in zip(policy, decisions, strict=True)]
         for j, case in enumerate(batch):
+            if audit is not None:
+                audit.add(case, raw[2*j:2*j+2], probs[2*j:2*j+2])
             row = score(case, probs[2*j], probs[2*j+1])
             if case.group in ("draft", "shop", "relic_draft"):
                 i, = case.a.targets
@@ -365,6 +377,8 @@ def evaluate(model, encoder, cases):
                                      p_b=mean(r["p_b"] for r in cell))
                                 for x, cell in sorted(curves[name].items())]
         results[f"{group}.{name}"] = summary
+    if audit is not None:
+        audit.summarize(results)
     return results
 
 
@@ -395,7 +409,7 @@ def markdown(report):
              "greedy completion / probability of completing both plays.", "",
              "| Group | Test | Metric | Pairs | " + " | ".join(stages) + " |",
              "|---|---|---|---:|" + "---:|" * len(stages)]
-    if report["version"] == 2:
+    if report["version"] >= 2:
         lines.insert(7, "Switch and control cells show paired pass rate and target probabilities A → B.")
     for name, spec in next(iter(stages.values()))["results"].items():
         cells = [spec["group"], name.split(".", 1)[1], spec["metric"], str(spec["n"])]
@@ -415,6 +429,18 @@ def markdown(report):
         lines.append("| " + " | ".join(cells) + " |")
     lines.extend(["", "Only checkpoints with relic display can distinguish the Kusarigama counter pairs.",
                   "Draft and shop shifts describe preferences. They do not estimate win rate.", ""])
+    if report["version"] == 3:
+        lines.extend(["", "## First-action contrasts", "",
+                      "Strict wins exclude ties. Margins are averaged after scoring each pair.",
+                      "", "| Checkpoint | Test | Sensitivity | Bias | Margin | Pair wins | Global wins | Other mass |",
+                      "|---|---|---:|---:|---:|---:|---:|---:|"])
+        for label, stage in stages.items():
+            for key, row in stage["results"].items():
+                if "switch_margin" in row:
+                    lines.append(f"| {label} | {key} | {row['sensitivity']:+.3f} | {row['base_preference']:+.3f} "
+                                 f"| {row['switch_margin']:+.3f} | {row['pairwise_pass']:.1%} "
+                                 f"| {row['global_pass']:.1%} | {row['other_mass']:.2g} |")
+        lines.append("")
     for label, stage in stages.items():
         lines.append(f"- {label} · {stage['file']} · {stage['value_heads']} value heads · "
                      f"relic display {'yes' if stage['relic_display'] else 'no'} · `{stage['sha256']}`")
@@ -425,7 +451,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoints", nargs="+", metavar="LABEL=PATH")
     parser.add_argument("--out", required=True, type=Path, help="Output directory")
-    parser.add_argument("--version", type=int, choices=(1, 2), default=DEFAULT_VERSION)
+    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=DEFAULT_VERSION)
     args = parser.parse_args()
     paths = {}
     for item in args.checkpoints:
@@ -435,10 +461,25 @@ def main():
         paths[label] = Path(path)
     torch.set_num_threads(1)
     cases = panel(args.version)
-    report = dict(version=args.version, pairs=len(cases),
-                  stages={label: snapshot(path, cases) for label, path in paths.items()})
-    data = json.dumps(report, indent=2, allow_nan=False)
     args.out.mkdir(parents=True, exist_ok=True)
+    stages = {}
+    if args.version == 3:
+        from functools import partial
+        from .mechanics_logits import Audit
+        pairs = {}
+        with gzip.open(args.out / "decisions.jsonl.gz", "wt") as stream:
+            for label, path in paths.items():
+                audit = Audit(stream, label)
+                stages[label] = snapshot(path, cases, evaluator=partial(evaluate, audit=audit))
+                pairs[label] = dict(sha256=stages[label]["sha256"], rows=audit.rows)
+        (args.out / "pairs.json").write_text(json.dumps(pairs, allow_nan=False) + "\n")
+        chart = {label: [r for r in data["rows"] if "choices" in r.get("a", {})]
+                 for label, data in pairs.items()}
+        (args.out / "orders.js").write_text("window.orders = " + json.dumps(chart, allow_nan=False) + ";\n")
+    else:
+        stages = {label: snapshot(path, cases) for label, path in paths.items()}
+    report = dict(version=args.version, pairs=len(cases), stages=stages)
+    data = json.dumps(report, indent=2, allow_nan=False)
     (args.out / "benchmark.json").write_text(data + "\n")
     (args.out / "benchmark.md").write_text(markdown(report))
 
