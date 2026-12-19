@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Modding;
@@ -96,21 +97,22 @@ public static class Exporter
     private static int nextCardId;
     private static int CardId(CardModel card) => CardIds.GetValue(card, _ => new(++nextCardId)).Value;
 
-    internal static object Card(CardModel c)
+    // Query the game's display API on a copy. Never leave a hovered target on the real card.
+    private static Dictionary<string, int> Preview(CardModel card, CardPreviewMode mode, Creature? target)
     {
-        int Value(string key, int fallback = 0) =>
-            c.DynamicVars.TryGetValue(key, out var v) ? v.IntValue : fallback;
-        return new {
-            id = CardId(c), kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
-            cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
-            upgraded = c.CurrentUpgradeLevel, gains_block = Value("Block") > 0,
-            keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
-            preview = new { hp_loss = Value("HpLoss"), energy = Value("Energy"),
-                damage = Value("Damage"), block = Value("Block"), cards = Value("Cards"),
-                repeat = Value("Repeat", 1), vulnerable = Value("VulnerablePower"),
-                weak = Value("WeakPower"), strength = Value("StrengthPower") }
-        };
+        var vars = card.DynamicVars.Clone(card);
+        vars.ClearPreview();
+        card.UpdateDynamicVarPreview(mode, target, vars);
+        return vars.ToDictionary(pair => pair.Key, pair => (int)pair.Value.PreviewValue);
     }
+
+    internal static object Card(CardModel c) => new {
+        id = CardId(c), kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
+        cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
+        upgraded = c.CurrentUpgradeLevel, gains_block = c.GainsBlock,
+        keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
+        preview_vars = Preview(c, CardPreviewMode.Normal, null)
+    };
 
     private static object Capture(List<Func<bool>> moves)
     {
@@ -189,13 +191,15 @@ public static class Exporter
                     if (card.IsValidTarget(targets[j]))
                     {
                         var target = targets[j];
-                        actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = j + 1});
+                        actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = j + 1,
+                            preview_vars = Preview(card, CardPreviewMode.MultiCreatureTargeting, target)});
                         moves.Add(() => card.TryManualPlay(target));
                     }
             }
             else if (card.IsValidTarget(null))
             {
-                actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = (int?)null});
+                actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = (int?)null,
+                    preview_vars = Preview(card, CardPreviewMode.MultiCreatureTargeting, null)});
                 moves.Add(() => card.TryManualPlay(null));
             }
         }
@@ -233,6 +237,8 @@ public static class Exporter
             status = "play", run = RunFeatures.Snapshot(run), phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
+            lost_hp_this_turn = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>()
+                .Any(entry => entry.Receiver == me && entry.HappenedThisTurn(state) && entry.Result.UnblockedDamage > 0),
             hand = pc.Hand.Cards.Select(Card).ToArray(), actions,
             relics = p.Relics.Select(r => r.GetType().Name),
             potions = p.Potions.Select(b => new {kind = b.GetType().Name, slot = p.GetPotionSlotIndex(b)}),

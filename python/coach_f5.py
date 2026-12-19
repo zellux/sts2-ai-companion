@@ -7,6 +7,7 @@ import torch
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
 from coach_run import MENU
+from coach_previews import with_previews
 
 
 def checkpoint():
@@ -104,8 +105,10 @@ class LiveAdapter:
     def prepare(self, state):
         actions = state["actions"]
         if state["status"] == "play":
+            if "lost_hp_this_turn" in state and any("preview_vars" in c for c in state["hand"]):
+                state = with_previews(state)
             indices = list(live_candidates(state))
-            combat = dict(state, actions=[actions[i] for i in indices])
+            combat = dict(state, actions=[state["actions"][i] for i in indices])
             combat.pop("run")
             return dict(state["run"], phase="combat", actions=[], combat=combat), indices
         screen = state["screen"]
@@ -152,6 +155,8 @@ class LiveAdapter:
                        dict(type="choose_pick", card=actions[i]["features"]["card"])
                        for i in indices]
             combat = dict(state["combat_view"], actions=options, decision={})
+            if "lost_hp_this_turn" in combat:
+                combat = with_previews(combat)
             return dict(state["run"], phase="combat", actions=[], combat=combat), indices
         if "confirm" in types:
             phase = "card_select"
