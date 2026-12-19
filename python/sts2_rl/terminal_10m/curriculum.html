@@ -200,7 +200,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isF5 = cfg.arm === 'F5';
+const isF5 = ['F5', 'F6'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -211,7 +211,7 @@ if (data.fields && rows.length) {
 }
 const el = id => document.getElementById(id);
 const label = t => t === -500 ? '5头全里程碑' : t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关(击败三幕Boss)' : '通过第 ' + t + ' 层';
-const shortLabel = t => t === -500 ? '5头F5' : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
+const shortLabel = t => t === -500 ? '5头' + cfg.arm : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
 const pct = (a, b) => b ? (100 * a / b) : 0;
 const fmtPct = v => v.toFixed(1) + '%';
 const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
@@ -229,8 +229,8 @@ function promoteRule(target) {
 }
 
 if (isF5) {
-  document.title = el('title').textContent = 'F5 组 · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
@@ -268,7 +268,7 @@ if (isF5) {
   }
 } else if (mixed) {
   document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
   el('mixed-panel').hidden = false;
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
