@@ -733,6 +733,62 @@ fn potion_kind_str(id: &str) -> String {
         .unwrap_or_else(|| id.to_string())
 }
 
+/// Only quantities and identities shown before the click. Never serialize EventData,
+/// the relic bag, the sphere board or the random stream into a policy observation.
+fn event_offer(room: &sts2_core::run::EventRoom, s: &RunState, idx: usize) -> Value {
+    use sts2_core::content::events::{EventData, EventKind, EventVar};
+    let opt = &room.options[idx];
+    let action = opt.action.expect("legal event option");
+    let mut offer = json!({});
+    for (name, value) in room.vars(s) {
+        if let EventVar::Number(n) = value {
+            offer[name] = json!(n.to_int_truncating());
+        }
+    }
+    let i = action.arg;
+    match (&room.data, action.tag) {
+        (EventData::RelicTrader { owned, new }, "TRADE") => {
+            offer["give_relic"] = json!(relic_kind_str(s.relics[owned[i]].id()));
+            offer["get_relic"] = json!(relic_kind_str(new[i]));
+        }
+        (EventData::FakeMerchant { relics }, "BUY") => {
+            let (id, price) = relics[i];
+            offer["get_relic"] = json!(relic_kind_str(id.expect("stocked item")));
+            offer["Price"] = json!(price);
+        }
+        (EventData::Relic(id), "FEATURED_ITEM") => {
+            offer["get_relic"] = json!(relic_kind_str(id));
+        }
+        (EventData::SlipperyBridge { card, .. }, "OVERCOME") => {
+            offer["give_card"] = run_card_json(s.deck[*card].clone())["kind"].clone();
+        }
+        (EventData::EndlessConveyor { current, .. }, "GRAB") => {
+            offer["dish"] = json!(current);
+        }
+        (EventData::FutureOfPotions { types }, "POTION") => {
+            let (_, kind) = types.iter().find(|(slot, _)| *slot == i).expect("held potion");
+            offer["card_type"] = json!(format!("{kind:?}"));
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "POTION") if room.kind == EventKind::RanwidTheElder => {
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "LIFT") if room.kind == EventKind::StoneOfAllTime => {
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "RELIC") if room.kind == EventKind::RanwidTheElder => {
+            offer["give_relic"] = json!(relic_kind_str(s.relics[i].id()));
+        }
+        (_, "TAKE") if room.kind == EventKind::DollRoom => {
+            let dolls = [RelicKind::DaughterOfTheWind, RelicKind::MrStruggles, RelicKind::BingBong];
+            offer["get_relic"] = json!(format!("{:?}", dolls[i]));
+        }
+        _ => {}
+    }
+    json!({"type":"event_option", "index":idx, "event_id":format!("{:?}", room.kind),
+           "text_key":opt.text_key, "tag":action.tag, "offer":offer})
+}
+
 fn map_node_lookahead(map: &ActMap, start: MapCoord) -> Value {
     use std::collections::{HashSet, VecDeque};
     let mut visited = HashSet::new();
@@ -905,17 +961,10 @@ fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
             json!({"type": "ancient_option", "index": idx, "relic_id": rid, "relic_kind": rkind})
         }
         RunAction::EventOption(idx) => {
-            let (ev_id, text_key, tag) = match run.pending_decision() {
-                RunDecision::Event(room) => {
-                    let ev = format!("{:?}", room.kind);
-                    let opt = room.options.get(*idx);
-                    let tk = opt.map(|o| o.text_key.clone()).unwrap_or_default();
-                    let tg = opt.and_then(|o| o.action).map(|a| a.tag).unwrap_or("");
-                    (ev, tk, tg.to_string())
-                }
-                _ => ("".into(), "".into(), "".into()),
+            let RunDecision::Event(room) = run.pending_decision() else {
+                unreachable!("event option outside an event")
             };
-            json!({"type": "event_option", "index": idx, "event_id": ev_id, "text_key": text_key, "tag": tag})
+            event_offer(room, s, *idx)
         }
         RunAction::ChooseNode(coord) => {
             let pt_kind = s
