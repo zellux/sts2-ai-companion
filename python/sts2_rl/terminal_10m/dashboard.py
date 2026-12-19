@@ -4,7 +4,7 @@ import json
 
 def dashboard_data(chart):
     rows = chart.get("training", [])
-    if chart["config"]["arm"] not in ("F5", "F6") or not rows or "fields" in chart:
+    if chart["config"]["arm"] not in ("F5", "F6", "F7") or not rows or "fields" in chart:
         return chart
     chart = chart.copy()
     # All rounds feed the plots. Only the first and last 20 can appear in the table.

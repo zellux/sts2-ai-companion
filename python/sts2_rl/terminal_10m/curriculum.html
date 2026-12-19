@@ -200,7 +200,7 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isFiveHead = ['F5', 'F6'].includes(cfg.arm);
+const isFiveHead = ['F5', 'F6', 'F7'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -230,7 +230,7 @@ function promoteRule(target) {
 
 if (isFiveHead) {
   document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F6' ? '10.54M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm !== 'F5' ? '10.54M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
