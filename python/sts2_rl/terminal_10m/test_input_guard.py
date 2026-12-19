@@ -35,3 +35,20 @@ class GuardTests(unittest.TestCase):
             guard(state)
             guard(state)
             self.assertEqual(len(list(Path(tmp).iterdir())), 1)
+
+    def test_fork(self):
+        from .f7 import parent_history, validate_parent
+        from .curriculum import milestone_weights
+
+        settings = dict(arm="F6", num_value_heads=5, size=512, first_offset=0,
+                        learning_rate=5e-6, seed_prefix="F6HUD")
+        cfg = dict(settings, arm="F7", first_offset=6144)
+        validate_parent(6144, 12, settings, cfg)
+        with self.assertRaises(ValueError):
+            validate_parent(6143, 12, settings, cfg)
+        rows = [dict(round=i, size=512, wins=i, boss_arrivals=[512, 300, 100],
+                     boss_passes=[300, 100, i]) for i in range(1, 15)]
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "state.json").write_text(json.dumps(dict(config=settings, batches=rows)))
+            history = parent_history(Path(tmp) / "tier-012.pt", 12, settings)
+            self.assertEqual(milestone_weights(history), milestone_weights(rows[:12]))

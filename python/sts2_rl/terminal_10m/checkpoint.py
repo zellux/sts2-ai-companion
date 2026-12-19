@@ -122,6 +122,11 @@ def load(
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1 or payload["device_type"] != device.type:
         raise ValueError("checkpoint version or device type does not match")
+    version = payload.get("input_version", 1)
+    if version not in (1, 2) or (payload["settings"].get("arm") == "F7" and version != 2):
+        raise ValueError("unsupported checkpoint input version")
+    if model.inputs and (version == 1) != (payload["model"]["embeddings.card.weight"].shape[0] == model.inputs.cards):
+        raise ValueError("checkpoint vocabulary and input version disagree")
     migrate_inputs(model, payload["model"], payload["optimizer"])
     model.load_state_dict(payload["model"])
     optimizer.load_state_dict(payload["optimizer"])
