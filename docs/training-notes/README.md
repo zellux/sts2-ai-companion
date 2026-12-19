@@ -1,0 +1,8 @@
+# Training guidance log
+
+Read from top to bottom. The checkpoint column identifies the latest saved model when the summary was recorded. The evidence column identifies the rounds actually analyzed. F8 arm C continues F7 v3 R363 with a fresh round counter.
+
+| Recorded (UTC−08:00) | Checkpoint | Evidence | Finding |
+|---|---|---|---|
+| 2026-12-19 11:42:05 | F8 R17 | F5–F7 windows and F8 R1–9 | [Steadier value loss did not prevent frequent KL stops](2026-12-19-f8-kl-early-stops.md) |
+| 2026-12-19 11:42:21 | F8 R17 | F7 v3 R347–363 and F8 R1–17 | [More gradient samples per second, one additional fixed-seed win](2026-12-19-f8-r017-sample-usage.md) |
