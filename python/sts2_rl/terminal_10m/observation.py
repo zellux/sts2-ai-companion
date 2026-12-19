@@ -27,12 +27,14 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
-                 guard=None) -> None:
+                 guard=None, event_offers=False) -> None:
         self.guard = guard
         self.p0 = p0
         self.f6 = f6
         protocol = load_stage2_protocol(STAGE7E_PROTOCOL_PATH)
-        self.inputs = Inputs(protocol) if (f6 if inputs_v2 is None else inputs_v2) else None
+        if event_offers and (not f6 or inputs_v2 is False):
+            raise ValueError("event offers require the F6 backbone and v2 base")
+        self.inputs = Inputs(protocol, event_offers) if (f6 if inputs_v2 is None else inputs_v2) else None
         if self.inputs and p0:
             raise ValueError("P0 uses the historical input layout")
         self.combat = Stage2Encoder(protocol, per_hit_slippery=f6)
@@ -87,6 +89,14 @@ class RunEncoder:
             raise ValueError("cannot encode a state without legal actions")
 
         is_combat = state["phase"] == "combat"
+        event_rows = []
+        if self.inputs and self.inputs.version == 3 and not is_combat:
+            try:
+                event_rows = list(self.inputs.event_rows(state))
+            except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
+                if self.guard is None:
+                    raise
+                self.guard.report(state, [f"event offer: {exc}"])
         # The ONNX teachers have fixed limits. The learner preserves every legal candidate.
         self.macro.max_actions = 0 if is_combat else len(actions)
         macro = self.macro.encode(state)
@@ -165,7 +175,7 @@ class RunEncoder:
         potion_slots = np.asarray([p["slot"] / 3.0 for p in potions], dtype=np.float32)
         obs["potion"] = Tokens(potion_slots[:, None], (potion_ids,))
         if self.inputs:
-            self.inputs.append(obs, combat, actions)
+            self.inputs.append(obs, combat, actions, event_rows)
         if self.p0:
             append_visible(obs, combat, actions)
         return obs

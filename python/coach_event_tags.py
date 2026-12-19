@@ -35,3 +35,37 @@ else:
         if re.fullmatch(r"TABLET_OF_TRUTH\.pages\.DECIPHER_[0-9]+\.options\.DECIPHER", key):
             return "DECIPHER"
         return TAGS.get(key, "")
+
+
+# Keys built at runtime, separate from the literal constructor inventory.
+def visible_tag(key, event, *, second=False):
+    if key in TAGS:
+        return TAGS[key]
+    leaf = key.rsplit(".", 1)[-1]
+    if event == "DollRoom" and "." not in key:
+        return "TAKE"
+    if event == "RelicTrader" and key == "PROCEED":
+        return "DONE"
+    if event == "CrystalSphere" and key in ("CRYSTAL_SPHERE.minigame.BIG", "CRYSTAL_SPHERE.minigame.SMALL"):
+        return leaf
+    if ".options." not in key:
+        return ""
+    if event == "WarHistorianRepy" and leaf in ("UNLOCK_CAGE", "UNLOCK_CHEST"):
+        return ("SECOND_" if second else "") + leaf
+    if event == "Trial":
+        if leaf in ("GUILTY", "INNOCENT"):
+            return key.split(".")[2] + "_" + leaf
+        return leaf
+    if event == "SlipperyBridge":
+        return "HOLD_ON" if leaf.startswith("HOLD_ON_") else leaf
+    if event == "ColossalFlower":
+        return re.sub(r"_[12]$", "", leaf)
+    if event == "FakeMerchant":
+        return "BUY" if leaf.startswith("FAKE_") else leaf
+    if event == "ColorfulPhilosophers":
+        return "OFFER_REWARDS"
+    if event == "EndlessConveyor":
+        return "GRAB"
+    if event in ("SelfHelpBook", "TinkerTime", "WelcomeToWongos", "ZenWeaver", "TheFutureOfPotions"):
+        return leaf
+    return event_tag(key)
