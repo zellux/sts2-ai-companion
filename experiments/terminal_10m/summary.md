@@ -2,7 +2,7 @@
 
 See the [F5 research report](f5_analysis.md) for training trends, failure distributions, Boss identity probes and compute options.
 
-The [F6 training log](f6.md) covers turn snapshots, verification and the GPU handoff.
+The [F6 training log](f6.md) covers visible state, identity features and F5 initialization parity.
 
 The [combat history training log](f5_history.md) records the R1757 warm start, preview controls and optional action effect supervision.
 

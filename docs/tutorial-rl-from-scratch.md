@@ -556,9 +556,9 @@ A full belt now allows a potion swap. At removal screens three copies of Strike 
 
 The [end-to-end training log](tutorial-rl-from-scratch.html#view-transformer) separates A–E imitation experiments from F’s random initialization. F5 won 2,289 of 10,240 training games in R861–880 (22.35%).
 
-**[F6 · Turn history](../experiments/terminal_10m/f6.md)**
+**[F6 · Visible state and identity](../experiments/terminal_10m/f6.md)**
 
-F6 keeps the last 32 decisions in a fight and tags them by round. It records the opening hand, player state and enemy intents, plus the last visible player and enemy states before a round changes. Observed changes can include start-of-turn triggers. F6 masks card effect previews and keeps five-head PPO without an auxiliary loss. Four CPU games verified the training and resume paths. GPU training and win-rate evaluation are pending.
+F6 starts from F5 R1800 with fresh AdamW state, seeds and round numbering. It keeps dynamic previews, card IDs, upgrade flags, five-head PPO and rewards. It adds enemy kind IDs, combat-local card identities, a shared Strike tag and visible relic counters and status. Initial wins matched F5 on all 60 dev seeds (29 wins). The previous F6–F10 series is deprecated.
 
 **2026-12-18 · [Combat history experiment](../experiments/terminal_10m/f5_history.md)**
 
