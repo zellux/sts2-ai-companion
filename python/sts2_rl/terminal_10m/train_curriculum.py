@@ -256,6 +256,8 @@ def run(
         if not f6:
             raise ValueError("--card-instances requires --f6")
         cfg["card_instances"] = True
+        if remember_run and f8:
+            cfg["arm"] = "F9"
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")

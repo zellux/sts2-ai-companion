@@ -123,9 +123,9 @@ def metrics(pred, y):
 
 def evaluate(path, device):
     payload = torch.load(path, map_location="cpu", weights_only=True)
-    if payload["settings"]["arm"] not in ("F6", "F7", "F8"):
+    if payload["settings"]["arm"] not in ("F6", "F7", "F8", "F9"):
         raise ValueError("expected F6, F7 or F8 checkpoint")
-    encoder = RunEncoder(f6=True, f8=payload["settings"]["arm"] == "F8",
+    encoder = RunEncoder(f6=True, f8=payload["settings"]["arm"] in ("F8", "F9"),
                          remember_run=payload["settings"].get("remember_run", False),
                          card_instances=payload["settings"].get("card_instances", False))
     damage_head = bool(payload["settings"].get("aux_coef"))

@@ -58,8 +58,8 @@ def main() -> None:
     settings = {} if args.teacher else torch.load(
         args.checkpoint, map_location="meta", weights_only=True
     )["settings"]
-    f6 = settings.get("arm") in ("F6", "F7", "F8")
-    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, f8=settings.get("arm") == "F8",
+    f6 = settings.get("arm") in ("F6", "F7", "F8", "F9")
+    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, f8=settings.get("arm") in ("F8", "F9"),
                          remember_run=settings.get("remember_run", False),
                          card_instances=settings.get("card_instances", False),
                          history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
