@@ -1,0 +1,353 @@
+{
+  "config": {
+    "engine": "842f3622b3ebd34ddf564f4ff1ecd0e4b4f001bef747ac06ff8284b8948239c4",
+    "protocol": "cf2e8323caa9315771adb9b17e6da5eb90e6bbd126bab93340d7cd58550bdc09",
+    "weights": "9ebb7b06b0259941f591272fd7ff258c1037d64d12b55b136c5d637a08bcb6d9",
+    "discovery": 4,
+    "verify": 8,
+    "quota": {
+      "turn": 1000,
+      "fight": 300,
+      "map": 200
+    },
+    "sources": {
+      "multi_collect.py": "599eb1dd7c8638c9ac76616af9b0d21ed0844c1cd079258712a7ed9f358a9f89",
+      "multistep.py": "bf2d84c9dea6af6bde7e2d292fd6ca62ae25b881b28ec7a8d0adfeae15f54f6b",
+      "search_corpus.py": "72f4cbb4b16941beeadd20a63ea34f197dfbda9d4afda2d93f5cc8ea03c2ff1d"
+    }
+  },
+  "extra_worlds": 24,
+  "stats": {
+    "test": {
+      "runs": 29,
+      "replay_checks": 4383,
+      "turn": 108,
+      "turn_confirmed": 6,
+      "fight": 34,
+      "map": 23,
+      "fight_confirmed": 1,
+      "other_map": 8,
+      "map_confirmed": 1
+    },
+    "dev": {
+      "runs": 29,
+      "replay_checks": 3500,
+      "turn": 110,
+      "fight": 33,
+      "map": 32,
+      "fight_confirmed": 3,
+      "turn_confirmed": 13,
+      "other_map": 3
+    },
+    "train": {
+      "runs": 231,
+      "replication_checks": 99206,
+      "replay_checks": 21489,
+      "turn": 842,
+      "other_map": 55,
+      "fight": 261,
+      "map": 204,
+      "turn_confirmed": 65,
+      "turn_published": 52,
+      "map_confirmed": 6,
+      "fight_confirmed": 5,
+      "map_published": 1,
+      "fight_published": 2
+    }
+  },
+  "totals": {
+    "turn": 1060,
+    "fight": 328,
+    "map": 259
+  },
+  "sha256": {
+    "dev.jsonl.gz": "cf8243f727d623facd09d9facc3d313780d1ba6c83461a497d367061744210db",
+    "controls.jsonl.gz": "848f1310f798308fd38b4966ef371aba340ff2636086f06aa58d01dfdd65fd91",
+    "train.jsonl.gz": "8c7f91ab4950183aa7b18ff6d3959e97021e734d2b8f0fdce8f70f40194d79d4",
+    "test.jsonl.gz": "1a61774dba4da0ca8102412ce27adf885d6fc67b21100901d5fca3caa27cd571"
+  },
+  "audit": {
+    "runs": 289,
+    "checked": 6454223,
+    "errors": 0,
+    "truncated": 0,
+    "tried_turn": 1068,
+    "tried_map": 345,
+    "tried_fight": 328,
+    "extra_checked": 99206
+  },
+  "paired": {
+    "train": {
+      "turn": {
+        "roots": 842,
+        "worlds": 6736,
+        "runs": 170,
+        "confirmed": 65,
+        "changed_first_index": 520,
+        "greedy": {
+          "wins": 6576,
+          "hp_sum": 417892,
+          "potions_sum": 11469
+        },
+        "first_only": {
+          "wins": 6575,
+          "hp_sum": 435542,
+          "potions_sum": 9363
+        },
+        "plan": {
+          "wins": 6586,
+          "hp_sum": 449521,
+          "potions_sum": 8109
+        }
+      },
+      "fight": {
+        "roots": 261,
+        "worlds": 2088,
+        "runs": 132,
+        "confirmed": 5,
+        "changed_first_index": 209,
+        "greedy": {
+          "wins": 1855,
+          "hp_sum": 83356,
+          "potions_sum": 3132
+        },
+        "first_only": {
+          "wins": 1870,
+          "hp_sum": 93502,
+          "potions_sum": 2163
+        },
+        "plan": {
+          "wins": 1859,
+          "hp_sum": 95127,
+          "potions_sum": 1878
+        }
+      },
+      "map": {
+        "roots": 204,
+        "worlds": 1632,
+        "runs": 172,
+        "confirmed": 6,
+        "changed_first_index": 94,
+        "greedy": {
+          "wins": 1390,
+          "hp_sum": 48857,
+          "potions_sum": 2356
+        },
+        "first_only": {
+          "wins": 1396,
+          "hp_sum": 48672,
+          "potions_sum": 2372
+        },
+        "plan": {
+          "wins": 1334,
+          "hp_sum": 46105,
+          "potions_sum": 2283
+        }
+      }
+    },
+    "dev": {
+      "turn": {
+        "roots": 110,
+        "worlds": 880,
+        "runs": 22,
+        "confirmed": 13,
+        "changed_first_index": 63,
+        "greedy": {
+          "wins": 835,
+          "hp_sum": 51445,
+          "potions_sum": 1704
+        },
+        "first_only": {
+          "wins": 839,
+          "hp_sum": 53387,
+          "potions_sum": 1469
+        },
+        "plan": {
+          "wins": 839,
+          "hp_sum": 55429,
+          "potions_sum": 1310
+        }
+      },
+      "fight": {
+        "roots": 33,
+        "worlds": 264,
+        "runs": 17,
+        "confirmed": 3,
+        "changed_first_index": 26,
+        "greedy": {
+          "wins": 242,
+          "hp_sum": 11582,
+          "potions_sum": 388
+        },
+        "first_only": {
+          "wins": 243,
+          "hp_sum": 13232,
+          "potions_sum": 244
+        },
+        "plan": {
+          "wins": 243,
+          "hp_sum": 13299,
+          "potions_sum": 218
+        }
+      },
+      "map": {
+        "roots": 32,
+        "worlds": 256,
+        "runs": 27,
+        "confirmed": 0,
+        "changed_first_index": 10,
+        "greedy": {
+          "wins": 219,
+          "hp_sum": 8024,
+          "potions_sum": 355
+        },
+        "first_only": {
+          "wins": 229,
+          "hp_sum": 8269,
+          "potions_sum": 372
+        },
+        "plan": {
+          "wins": 217,
+          "hp_sum": 7770,
+          "potions_sum": 359
+        }
+      }
+    },
+    "test": {
+      "turn": {
+        "roots": 108,
+        "worlds": 864,
+        "runs": 22,
+        "confirmed": 6,
+        "changed_first_index": 70,
+        "greedy": {
+          "wins": 838,
+          "hp_sum": 53360,
+          "potions_sum": 1449
+        },
+        "first_only": {
+          "wins": 841,
+          "hp_sum": 56086,
+          "potions_sum": 1161
+        },
+        "plan": {
+          "wins": 837,
+          "hp_sum": 57656,
+          "potions_sum": 995
+        }
+      },
+      "fight": {
+        "roots": 34,
+        "worlds": 272,
+        "runs": 17,
+        "confirmed": 1,
+        "changed_first_index": 24,
+        "greedy": {
+          "wins": 239,
+          "hp_sum": 9952,
+          "potions_sum": 314
+        },
+        "first_only": {
+          "wins": 240,
+          "hp_sum": 11104,
+          "potions_sum": 217
+        },
+        "plan": {
+          "wins": 244,
+          "hp_sum": 11178,
+          "potions_sum": 198
+        }
+      },
+      "map": {
+        "roots": 23,
+        "worlds": 184,
+        "runs": 22,
+        "confirmed": 1,
+        "changed_first_index": 11,
+        "greedy": {
+          "wins": 162,
+          "hp_sum": 5905,
+          "potions_sum": 326
+        },
+        "first_only": {
+          "wins": 160,
+          "hp_sum": 5855,
+          "potions_sum": 314
+        },
+        "plan": {
+          "wins": 157,
+          "hp_sum": 5555,
+          "potions_sum": 269
+        }
+      }
+    },
+    "selected_train": {
+      "turn": {
+        "roots": 52,
+        "worlds": 1248,
+        "runs": 44,
+        "confirmed": 52,
+        "changed_first_index": 25,
+        "greedy": {
+          "wins": 1235,
+          "hp_sum": 81489,
+          "potions_sum": 1104
+        },
+        "first_only": {
+          "wins": 1235,
+          "hp_sum": 82031,
+          "potions_sum": 1104
+        },
+        "plan": {
+          "wins": 1244,
+          "hp_sum": 88900,
+          "potions_sum": 1128
+        }
+      },
+      "fight": {
+        "roots": 2,
+        "worlds": 48,
+        "runs": 2,
+        "confirmed": 2,
+        "changed_first_index": 0,
+        "greedy": {
+          "wins": 36,
+          "hp_sum": 1592,
+          "potions_sum": 2
+        },
+        "first_only": {
+          "wins": 36,
+          "hp_sum": 1592,
+          "potions_sum": 2
+        },
+        "plan": {
+          "wins": 36,
+          "hp_sum": 1762,
+          "potions_sum": 4
+        }
+      },
+      "map": {
+        "roots": 1,
+        "worlds": 24,
+        "runs": 1,
+        "confirmed": 1,
+        "changed_first_index": 0,
+        "greedy": {
+          "wins": 17,
+          "hp_sum": 779,
+          "potions_sum": 11
+        },
+        "first_only": {
+          "wins": 17,
+          "hp_sum": 779,
+          "potions_sum": 11
+        },
+        "plan": {
+          "wins": 20,
+          "hp_sum": 803,
+          "potions_sum": 3
+        }
+      }
+    }
+  }
+}
