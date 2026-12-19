@@ -1,0 +1,70 @@
+{
+  "source": "Saved F7 v3 and F8 training batches and paired greedy stage6_dev episode summaries. Round bounds inclusive. Seconds summed over round timers.",
+  "windows": [
+    {
+      "run": "F7 v3",
+      "first": 347,
+      "last": 363,
+      "size": 8704,
+      "wins": 3883,
+      "transitions": 3434687,
+      "optimized_transitions": 1735938,
+      "early_stop": 14,
+      "input_errors": 0,
+      "truncations": 0,
+      "seconds": 1680.602,
+      "boss_arrivals": [
+        8605,
+        8151,
+        7110
+      ],
+      "boss_passes": [
+        8408,
+        7388,
+        3883
+      ]
+    },
+    {
+      "run": "F8 C",
+      "first": 1,
+      "last": 17,
+      "size": 8704,
+      "wins": 4282,
+      "transitions": 3473200,
+      "optimized_transitions": 3093114,
+      "early_stop": 4,
+      "input_errors": 0,
+      "truncations": 0,
+      "seconds": 2080.124,
+      "boss_arrivals": [
+        8631,
+        8187,
+        7323
+      ],
+      "boss_passes": [
+        8437,
+        7567,
+        4282
+      ]
+    }
+  ],
+  "dev": {
+    "parent": "F7 v3 R363",
+    "candidate": "F8 R17",
+    "runs": 60,
+    "both_won": 22,
+    "only_parent": 8,
+    "only_candidate": 9,
+    "neither_won": 21
+  },
+  "lr_changes": [
+    {
+      "after_round": 5,
+      "next_lr": 4.4e-06
+    },
+    {
+      "after_round": 10,
+      "next_lr": 4.84e-06
+    }
+  ]
+}
