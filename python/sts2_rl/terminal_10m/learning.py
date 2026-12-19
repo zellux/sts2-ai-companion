@@ -525,13 +525,15 @@ def update_multihead(
     vf_clip: float = 0.25,
     target_kl: float | None = 0.01,
     kl_interval: int = 32,
+    probe_size: int = 512,
+    log_diagnostics: bool = False,
     bf16: bool = False,
     critic_only: bool = False,
     critic_warmup_lr: float = 1e-4,
 ) -> dict[str, Any]:
     if not model.value_logits or model.num_value_heads != len(head_weights):
         raise ValueError("update_multihead requires a multi-head value_logits model matching head_weights")
-    if target_kl is not None and (not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1):
+    if target_kl is not None and (not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1 or probe_size < 1):
         raise ValueError("KL early stopping needs a positive threshold and interval")
     size = len(data.actions)
     if not size:
@@ -578,7 +580,7 @@ def update_multihead(
     policy_probes = []
     diagnostics: dict[str, Any] = {}
     if target_kl is not None:
-        sample = np.random.default_rng(42).choice(size, min(size, 512), replace=False)
+        sample = np.random.default_rng(42).choice(size, min(size, probe_size), replace=False)
         with torch.no_grad():
             for offset in range(0, len(sample), batch_size):
                 obs = collate([data.observations[i] for i in sample[offset:offset + batch_size]], device)
@@ -606,6 +608,7 @@ def update_multihead(
     before = {name: weight.detach().clone() for name, weight in probes.items()}
 
     # In critic-only warmup, freeze backbone + policy head completely so policy KL stays identically 0.
+    kl_trace = []
     active_opt = optimizer
     frozen_params = []
     if critic_only:
@@ -687,6 +690,7 @@ def update_multihead(
                 if policy_probes and not critic_only and len(metrics) % kl_interval == 0:
                     checked = len(metrics)
                     kl = probe_kl(model, policy_probes, bf16=use_bf16)
+                    kl_trace.append([checked, kl])
                     if kl >= target_kl:
                         stopped = checked < diagnostics["planned_steps"]
                         break
@@ -709,7 +713,15 @@ def update_multihead(
             clip_fraction=clipped,
             optimized_transitions=used,
         )
-    actor, value, entropy, grad_norm = torch.stack(metrics).mean(0).tolist()
+    values = torch.stack(metrics)
+    if log_diagnostics:
+        norms = values[:, 3].float()
+        if policy_probes and checked != len(metrics):
+            kl_trace.append([len(metrics), kl])
+        diagnostics.update(grad_clip_rate=float((norms > 1).float().mean()),
+                           grad_p50=float(norms.median()), grad_p95=float(norms.quantile(0.95)),
+                           grad_max=float(norms.max()), kl_trace=kl_trace)
+    actor, value, entropy, grad_norm = values.mean(0).tolist()
     head_vloss = [
         float((head_loss_sums[k] / head_loss_counts[k]).item()) if head_loss_counts[k].item() > 0 else 0.0
         for k in range(num_heads)

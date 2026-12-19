@@ -134,7 +134,7 @@ def load(
     version = payload.get("input_version", 1)
     expected = model.inputs.version if model.inputs else 1
     if (version not in (1, expected) or payload["settings"].get("input_version", version) != version
-            or (payload["settings"].get("arm") == "F7" and version != expected)):
+            or (payload["settings"].get("arm") in ("F7", "F8") and version != expected)):
         raise ValueError("unsupported checkpoint input version")
     if model.inputs and (version == 1) != (payload["model"]["embeddings.card.weight"].shape[0] == model.inputs.cards):
         raise ValueError("checkpoint vocabulary and input version disagree")

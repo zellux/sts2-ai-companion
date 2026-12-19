@@ -182,13 +182,20 @@ def run(
     device_name: str = "cuda",
     f6: bool = False,
     f7: bool = False,
+    f8: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
+    if f8:
+        from ..optim import it16_adaptive
+        if f7 or batch_size not in (None, 256) or epochs not in (None, 1):
+            raise ValueError("--f8 uses batch 256, one epoch and a F7 v3 parent")
+        f7, batch_size = True, 256
     strict_run = None
     if f7:
         if f6 or initial is None or first_offset is None or critic_warmup_rounds:
-            raise ValueError("use --f7 --initial F6.pt --first-offset NEXT --critic-warmup-rounds 0")
+            parent = "--f8 --initial F7.pt" if f8 else "--f7 --initial F6.pt"
+            raise ValueError(f"use {parent} --first-offset NEXT --critic-warmup-rounds 0")
         from .f7 import configure, parent_history, preflight, validate_parent
         engine, digest = preflight()
         strict_run = (engine, out)
@@ -222,6 +229,8 @@ def run(
         cfg.update(arm="F6", relic_display=True, identity_version=1)
     if f7:
         cfg.update(arm="F7", input_version=3, vocabulary_sha256=digest)
+    if f8:
+        it16_adaptive.configure(cfg)
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -256,9 +265,14 @@ def run(
     else:
         if f7:
             if (out / "initial.pt").exists():
-                raise FileExistsError("incomplete F7 run, preserve the initial checkpoint")
+                raise FileExistsError(f"incomplete {cfg['arm']} run, preserve the initial checkpoint")
             cursor, updates, saved = checkpoint.load(initial, model, optimizer, device)
-            validate_parent(cursor, updates, saved, cfg)
+            if f8:
+                it16_adaptive.validate_parent(cursor, updates, saved, cfg)
+                for group in optimizer.param_groups:
+                    group["lr"] = cfg["learning_rate"]
+            else:
+                validate_parent(cursor, updates, saved, cfg)
             state.update(parent_updates=updates, victory_floor=saved["victory_floor"],
                          parent_history=parent_history(initial, updates, saved))
         checkpoint.save(out / "initial.pt", model, optimizer, device, next_seed=first, updates=0,
@@ -344,9 +358,14 @@ def run(
                     vf_clip=cfg["vf_clip"],
                     target_kl=cfg["target_kl"],
                     bf16=bf16,
+                    kl_interval=cfg.get("kl_interval", 32),
+                    probe_size=cfg.get("kl_probe_size", 512),
+                    log_diagnostics=f8,
                     critic_only=is_warmup,
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
+                if f8:
+                    it16_adaptive.adjust(optimizer, cfg, batches, metrics)
                 updated = perf_counter()
                 del data
             else:
@@ -426,6 +445,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--f8", action="store_true", help="arm C: fork F7 v3 with adaptive AdamW LR")
     parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v3 inputs")
     parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
@@ -478,7 +498,7 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7)
+            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7, f8=args.f8)
 
 
 if __name__ == "__main__":
