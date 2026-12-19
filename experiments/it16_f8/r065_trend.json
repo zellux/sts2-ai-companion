@@ -1,0 +1,151 @@
+{
+  "run": "F8 arm C, parent F7 v3 R363, inclusive windows. Last ten and post-switch windows overlap the 20-round blocks.",
+  "windows": [
+    {
+      "rounds": [
+        1,
+        20
+      ],
+      "games": 10240,
+      "wins": 4995,
+      "win_pct": 48.78,
+      "reached": 8586,
+      "arrival_pct": 83.85,
+      "conversion_pct": 58.18,
+      "floors": 44.666,
+      "early": 4,
+      "usage_pct": 90.68,
+      "entropy": 0.1559,
+      "kl": 0.00672,
+      "checked": 4077195,
+      "errors": 0,
+      "truncated": 0
+    },
+    {
+      "rounds": [
+        21,
+        40
+      ],
+      "games": 10240,
+      "wins": 5041,
+      "win_pct": 49.23,
+      "reached": 8664,
+      "arrival_pct": 84.61,
+      "conversion_pct": 58.18,
+      "floors": 44.833,
+      "early": 17,
+      "usage_pct": 65.07,
+      "entropy": 0.1312,
+      "kl": 0.01063,
+      "checked": 4088778,
+      "errors": 0,
+      "truncated": 0
+    },
+    {
+      "rounds": [
+        41,
+        60
+      ],
+      "games": 10240,
+      "wins": 5033,
+      "win_pct": 49.15,
+      "reached": 8529,
+      "arrival_pct": 83.29,
+      "conversion_pct": 59.01,
+      "floors": 44.618,
+      "early": 7,
+      "usage_pct": 84.47,
+      "entropy": 0.1397,
+      "kl": 0.00844,
+      "checked": 4065053,
+      "errors": 0,
+      "truncated": 0
+    },
+    {
+      "rounds": [
+        46,
+        55
+      ],
+      "games": 5120,
+      "wins": 2493,
+      "win_pct": 48.69,
+      "reached": 4266,
+      "arrival_pct": 83.32,
+      "conversion_pct": 58.44,
+      "floors": 44.612,
+      "early": 5,
+      "usage_pct": 81.45,
+      "entropy": 0.1405,
+      "kl": 0.00885,
+      "checked": 2028973,
+      "errors": 0,
+      "truncated": 0
+    },
+    {
+      "rounds": [
+        56,
+        65
+      ],
+      "games": 5120,
+      "wins": 2472,
+      "win_pct": 48.28,
+      "reached": 4234,
+      "arrival_pct": 82.7,
+      "conversion_pct": 58.38,
+      "floors": 44.527,
+      "early": 2,
+      "usage_pct": 92.89,
+      "entropy": 0.1463,
+      "kl": 0.0076,
+      "checked": 2039871,
+      "errors": 0,
+      "truncated": 0
+    },
+    {
+      "rounds": [
+        63,
+        65
+      ],
+      "games": 1536,
+      "wins": 781,
+      "win_pct": 50.85,
+      "reached": 1283,
+      "arrival_pct": 83.53,
+      "conversion_pct": 60.87,
+      "floors": 44.76,
+      "early": 1,
+      "usage_pct": 87.91,
+      "entropy": 0.147,
+      "kl": 0.00762,
+      "checked": 614793,
+      "errors": 0,
+      "truncated": 0
+    }
+  ],
+  "dev": {
+    "initial": {
+      "wins": 30,
+      "gains": 0,
+      "losses": 0,
+      "arrivals": 51
+    },
+    "tier-020": {
+      "wins": 28,
+      "gains": 11,
+      "losses": 13,
+      "arrivals": 51
+    },
+    "tier-040": {
+      "wins": 27,
+      "gains": 8,
+      "losses": 11,
+      "arrivals": 50
+    },
+    "tier-060": {
+      "wins": 30,
+      "gains": 6,
+      "losses": 6,
+      "arrivals": 52
+    }
+  }
+}
