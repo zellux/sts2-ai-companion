@@ -20,7 +20,7 @@ class RunTransformer(nn.Module):
         num_value_heads: int = 1,
         value_logits: bool = False,
         damage_head: bool = False,
-        printed_attacks: bool = False,
+        printed_attacks: bool | str = False,
     ):
         super().__init__()
         if num_value_heads < 1:
@@ -60,7 +60,11 @@ class RunTransformer(nn.Module):
 
         if printed_attacks and not encoder.f6:
             raise ValueError("printed attacks require masked F6 inputs")
-        self.printed = PrintedAttacks(encoder, width) if printed_attacks else None
+        if printed_attacks == "numeric_v1":
+            from .card_text import FIELDS
+            self.printed = PrintedAttacks(encoder, width, numeric_width=len(FIELDS))
+        else:
+            self.printed = PrintedAttacks(encoder, width) if printed_attacks else None
 
     def forward(self, batch: dict[str, TokenBatch], *, chosen: torch.Tensor | None = None):
         tokens = []

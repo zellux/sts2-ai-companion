@@ -127,10 +127,10 @@ class PrintedAttacks(nn.Module):
     # Hand upgrade flag, turn snapshot prefix plus hand flag, action upgrade flag.
     columns = {"hand": 2, "turn_hand": TIME + 1 + 2, "action": 10}
 
-    def __init__(self, encoder, width):
+    def __init__(self, encoder, width, *, numeric_width=None):
         super().__init__()
-        table = torch.zeros(encoder.vocab_sizes["card"], 2, ATTACK_WIDTH + BLOCK_WIDTH)
-        for catalog, cols in ((ATTACKS, slice(None, ATTACK_WIDTH)), (BLOCKS, slice(ATTACK_WIDTH, None))):
+        table = torch.zeros(encoder.vocab_sizes["card"], 2, numeric_width or ATTACK_WIDTH + BLOCK_WIDTH)
+        for catalog, cols in ((ATTACKS, slice(None, ATTACK_WIDTH)), (BLOCKS, slice(ATTACK_WIDTH, ATTACK_WIDTH + BLOCK_WIDTH))):
             for kind, clause in catalog.items():
                 index = encoder.combat.protocol.card_to_idx[kind]
                 table[index, :, cols] = torch.tensor([clause.features(u) for u in (0, 1)])
