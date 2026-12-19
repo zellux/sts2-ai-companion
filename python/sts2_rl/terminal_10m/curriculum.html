@@ -183,9 +183,9 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     <thead><tr><th>类型</th><th>固定局面数</th><th>10 轮首选变化</th><th>抽样决策数</th><th>Approx KL</th><th>概率比越界</th><th>策略熵</th><th>胜利 EV</th><th>胜利优势标准差</th></tr></thead>
     <tbody id="ppo-probes"></tbody>
   </table></section>
-  <p class="muted">固定库按三幕和六类决策分层抽样，仅收录多选局面。其余分项用前一轮策略独立采样 48 局，对比更新前后概率。EV 和原始 GAE 取更新前胜利头，与训练多头汇总口径不同。其他决策只计入抽样总数。</p>
+  <p class="muted">固定库按三幕和六类决策分层抽样，仅收录多选局面。其余分项用前一轮策略独立采样 48 局，对比更新前后概率。EV 和原始短程 GAE 取更新前胜利头，与训练多头汇总口径不同。其他决策只计入抽样总数。</p>
   <h2>首选变化率与固定 dev 胜率</h2>
-  <p class="muted">EMA 从 R100 开始，每 10 轮取 80% 旧均值和 20% 当前权重。两者使用相同 60 个种子贪心评测。— 表示未测。</p>
+  <p class="muted">EMA 从 <span id="ppo-origin">R100</span> 开始，每 10 轮取 80% 旧均值和 20% 当前权重。两者使用相同 60 个种子贪心评测。— 表示未测。</p>
   <section class="scroll" style="max-height:320px"><table>
     <thead><tr><th>区间</th><th>总计</th><th>战斗</th><th>选牌奖励</th><th>商店</th><th>地图</th><th>休息点</th><th>事件</th><th>Raw</th><th>EMA</th></tr></thead>
     <tbody id="ppo-history"></tbody>
@@ -857,7 +857,7 @@ renderTable();
 
 if (!['暂停', '完成'].includes(data.status)) setTimeout(() => location.reload(), 60000);
 
-if (cfg.arm === 'F8' && location.protocol.startsWith('http')) {
+if (['F8','F9'].includes(cfg.arm) && location.protocol.startsWith('http')) {
   const get = id => document.getElementById('ppo-' + id);
   const kinds = ['all','combat','card_reward','shop','map','rest_site','event'];
   const labels = ['总计','战斗','选牌奖励','商店','地图','休息点','事件'];
@@ -873,9 +873,10 @@ if (cfg.arm === 'F8' && location.protocol.startsWith('http')) {
     return r.json();
   };
   document.getElementById('ppo').hidden = false;
+  if (cfg.arm === 'F9') get('origin').textContent = 'F9 R0';
   read('curve').then(({training:t}) => {
     if (!t.length) return;
-    get('round').textContent = 'F8 R'+t.at(-1).round;
+    get('round').textContent = cfg.arm+' R'+t.at(-1).round;
     function group(id, block) {
       const avg = key => block.reduce((s,b)=>s+b[key],0)/block.length;
       row(id, ['R'+block[0].round+(block.length>1?'–'+block.at(-1).round:''),
@@ -887,13 +888,15 @@ if (cfg.arm === 'F8' && location.protocol.startsWith('http')) {
     for (let end=t.length; end>=10 && end>t.length-30; end-=10) group('live',t.slice(end-10,end));
     for (const b of t.reverse()) group('rounds',[b]);
   }).catch(()=>get('round').textContent='训练数据暂不可用');
-  read('ppo').then(records => {
+  if (cfg.arm === 'F9' && rows.length < 10) {
+    get('status').textContent = 'R10 首次复测 · 固定库沿用 F8 的 10,000 个局面';
+  } else read('ppo').then(records => {
     const samples = records.filter(r=>r.bank).reverse();
     if (!samples.length) return;
     const select = get('select');
     const change = b => rate(b.changed/b.count);
     for (const r of samples) {
-      select.add(new Option('F8 R'+r.round));
+      select.add(new Option(cfg.arm+' R'+r.round));
       const score = k => r.dev ? rate(r.dev[k]/r.dev.runs)+' ('+r.dev[k]+'/'+r.dev.runs+')' : '—';
       row('history',['R'+(r.round-10)+'–'+r.round,...kinds.map(k=>change(r.bank[k])),score('raw'),score('ema')]);
     }
