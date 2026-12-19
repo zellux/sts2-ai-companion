@@ -50,6 +50,15 @@ class Monitoring(TestCase):
         rows[-1]['mean_cleared'] = 5
         self.assertFalse(investigate(records, rows))
 
+    def test_f9_pins_rounds_before_first_probe(self):
+        with TemporaryDirectory() as tmp, mock.patch.object(it16_watch, 'OUT', Path(tmp)):
+            p = Path(tmp)/'parent.pt'
+            p.write_bytes(b'f9')
+            for n in (0, 8, 9, 10):
+                it16_watch.capture(dict(batches=[None]*n, path=p), start=0)
+            self.assertEqual({f.name for f in Path(tmp).glob('*.pt')},
+                             {'parent.pt', '9.pt', '10.pt'})
+
     def test_ema_and_rotation(self):
         raw = dict(w=torch.tensor([10.]))
         self.assertEqual(smooth(dict(w=torch.zeros(1)),raw)['w'].item(), 2.)

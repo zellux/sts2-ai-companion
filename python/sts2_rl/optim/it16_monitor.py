@@ -1,4 +1,4 @@
-"""Read-only F8 probes. Keep the observations and checkpoint copies outside Git."""
+"""Read-only F8 and F9 probes. Keep the observations and checkpoint copies outside Git."""
 import argparse
 from collections import defaultdict
 from contextlib import ExitStack
@@ -24,6 +24,7 @@ KINDS = ('combat', 'card_reward', 'shop', 'map', 'rest_site', 'event')
 ROOT = Path('target/terminal_10m_f8')
 OUT = Path('target/f8_eval/ppo')
 START = 100
+ARM = "F8"
 
 
 def decision(state):
@@ -89,14 +90,14 @@ def make_bank(model, encoder, digest):
 
 
 def weights(n, digest):
-    path = ROOT/f'tier-{n:03}.pt'
+    path = ROOT/f'tier-{n:03}.pt' if n else ROOT/'initial.pt'
     if not path.exists():
         path = OUT/f'{n}.pt'
     ck = torch.load(path, map_location='cpu', weights_only=True)
     cfg = ck['settings']
-    if (ck['updates'] != n or cfg['arm'] != 'F8' or ck['input_version'] != 3
+    if (ck['updates'] != n or cfg['arm'] != ARM or ck['input_version'] != 3
             or cfg['vocabulary_sha256'] != digest):
-        raise ValueError(f'incompatible F8 checkpoint R{n}')
+        raise ValueError(f'incompatible {ARM} checkpoint R{n}')
     return ck['model']
 
 
@@ -188,6 +189,10 @@ def measure(n, model, encoder, digest, bank):
     actions = infer(model, [obs for _, _, obs in bank])
     record = dict(round=n)
     ema = raw
+    if n == 0:
+        baseline = dev(model, encoder)
+        save_json(OUT/'baseline.json', baseline)
+        record['dev'] = dict(runs=len(baseline), raw=sum(baseline))
     if n > START:
         prev = torch.load(OUT/f'history-{n-10}.pt', map_location='cpu', weights_only=True)
         record['bank'] = change_rates(bank, prev['actions'].numpy(), actions)
@@ -195,12 +200,15 @@ def measure(n, model, encoder, digest, bank):
         ema = smooth(prev['ema'], raw)
         record['probe'] = sample_probe(n, model, encoder, digest, raw)
         print('probe', record['probe'], flush=True)
-        if n == START+10 or n % 20 == 0:
+        if ARM == 'F9' or n == START+10 or n % 20 == 0:
             first = dev(model, encoder)
             model.load_state_dict(ema)
             second = dev(model, encoder)
             record['dev'] = dict(runs=len(first), raw=sum(first), ema=sum(second),
                                  both=sum(x and y for x, y in zip(first, second, strict=True)))
+            if ARM == 'F9':
+                baseline = json.loads((OUT/'baseline.json').read_text())
+                record['dev']['parent_both'] = sum(x and y for x, y in zip(first, baseline, strict=True))
     torch.save(dict(actions=torch.from_numpy(actions), ema=ema), OUT/'history.tmp')
     (OUT/'history.tmp').replace(OUT/f'history-{n}.pt')
     save_json(OUT/f'{n}.json', record)
@@ -230,6 +238,8 @@ def investigate(records, rows):
 def run(device):
     OUT.mkdir(parents=True, exist_ok=True)
     model, encoder, digest = setup(device)
+    if ARM == 'F9' and not (OUT/'bank.pt').exists():
+        raise ValueError('F9 requires the existing F8 state bank')
     if not (OUT/'bank.pt').exists():
         make_bank(model, encoder, digest)
     # Trusted local encoder output only. Never load an uploaded observation bank.
@@ -252,4 +262,9 @@ def run(device):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', default='cuda')
-    run(parser.parse_args().device)
+    parser.add_argument('--f9', action='store_true')
+    args = parser.parse_args()
+    if args.f9:
+        ROOT, OUT = Path('target/terminal_10m_f9'), Path('target/f9_eval/ppo')
+        ARM, START = 'F9', 0
+    run(args.device)
