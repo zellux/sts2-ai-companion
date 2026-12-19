@@ -2,7 +2,7 @@
 
 [Interactive report](index.html) · [Four F5 snapshots](benchmark.md) · [Machine-readable results](benchmark.json) · [Runner](../../../python/sts2_rl/terminal_10m/mechanics_benchmark.py)
 
-The offline report embeds the historical [paired probes](../skill_history.json) from F through R1757 and the four v1 results separately. The historical panels replay R1220 and R980 trajectories. F3 is a side branch. The F6 R45 section quotes the original Kusarigama measurement only.
+The offline report embeds the historical [paired probes](../skill_history.json) from F through R1757 and the [cross-stage evaluation](../mechanics_lineage/README.md) separately. The historical panels replay R1220 and R980 trajectories. F3 is a side branch. The original four late F5 baselines remain in this directory.
 
 ## Run
 
