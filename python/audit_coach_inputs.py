@@ -1,4 +1,4 @@
-"""Cross-check recorded F6 tensors against live snapshots, without running the model."""
+"""Cross-check recorded F6/F7 tensors against live snapshots, without running the model."""
 import json
 import sys
 from collections import Counter
@@ -30,7 +30,8 @@ def decisions(lines):
 
 
 def audit(paths):
-    encoder = RunEncoder(f6=True)
+    encoder = RunEncoder(f6=True, inputs_v2=True)
+    legacy = RunEncoder(f6=True, inputs_v2=False)
     p = encoder.combat.protocol
     reward = encoder.combat.action_feat_dim + sum(map(len, (
         protocol.MACRO_ACTION_TYPES, protocol.MAP_POINT_TYPES, protocol.REST_KINDS)))
@@ -72,7 +73,15 @@ def audit(paths):
                 up = sum(c["upgraded"] > 0 for c in deck)
                 if deck and up == size:
                     issues["fully upgraded deck"] += 1
-                offset = encoder.macro.s7c_state_dim
+                width = len(t["run"]["features"][0])
+                if width == legacy.groups["run"][0]:
+                    p = legacy.combat.protocol
+                elif width == encoder.groups["run"][0]:
+                    p = encoder.combat.protocol
+                else:
+                    raise ValueError(f"Unexpected run width {width}")
+                # v2 places new deck bins after every legacy run feature.
+                offset = legacy.macro.s7c_state_dim
                 for col, expected in {3: run["hp"]/100, 4: run["max_hp"]/100,
                                       6: min(5, run["gold"]/250), 9: len(run["relics"])/20,
                                       10: len(deck)/30, 15: up/size, offset: up/size,

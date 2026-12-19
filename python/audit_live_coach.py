@@ -1,4 +1,4 @@
-"""Record one bounded SpireCoach session with greedy F6. Observe only by default."""
+"""Record one bounded SpireCoach session with greedy F6 or F7. Observe only by default."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,8 @@ import time
 import torch
 
 from coach_f5 import LiveAdapter
+from sts2_rl.terminal_10m.checkpoint import migrate_inputs
+from sts2_rl.terminal_10m.input_guard import InputGuard
 from coach_series import Series
 from live_coach import ADDRESS, AutoCombat, StableDecision, receive
 from sts2_rl.terminal_10m.model import RunTransformer
@@ -33,10 +35,16 @@ def main():
         return
     torch.set_num_threads(3)
     data = torch.load(args.checkpoint, weights_only=True, map_location="cpu")
-    if data["format_version"] != 1 or data["settings"]["arm"] != "F6":
-        raise ValueError("Expected F6")
-    encoder = RunEncoder(f6=True)
+    arm, version = data["settings"]["arm"], data.get("input_version", 1)
+    if data["format_version"] != 1 or arm not in ("F6", "F7") or version not in (1, 2):
+        raise ValueError("Expected F6 or F7")
+    guard = InputGuard(args.output.with_suffix(".input-errors"), live=True)
+    encoder = RunEncoder(f6=True, inputs_v2=True, guard=guard)
+    legacy = data["model"]["embeddings.card.weight"].shape[0] == encoder.inputs.cards
+    if (version == 1) != legacy or (arm == "F7" and legacy):
+        raise ValueError("Checkpoint vocabulary and input version disagree")
     model = RunTransformer(encoder, num_value_heads=5).eval()
+    migrate_inputs(model, data["model"])
     model.load_state_dict(data["model"])
     adapter, stable, auto = LiveAdapter(), StableDecision(), AutoCombat()
     previous = current = choice = None
@@ -48,7 +56,7 @@ def main():
         def record(**fields):
             print(json.dumps(dict(time=stamp, **fields), ensure_ascii=False), file=out, flush=True)
 
-        record(update=data["updates"], sha256=digest, target_wins=args.wins)
+        record(update=data["updates"], sha256=digest, target_wins=args.wins, arm=arm, input_version=2)
         deadline = time.monotonic() + 15
         while series or time.monotonic() < deadline:
             if series and series.stop_file.exists():
