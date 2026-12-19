@@ -85,3 +85,24 @@ class TacticalTests(unittest.TestCase):
         pick = node["next"][str(node["labels"].index("Headbutt"))]
         self.assertCountEqual(pick["labels"], [":Bloodletting", ":Wound"])
         self.assertIs(pick["next"][str(pick["labels"].index(":Bloodletting"))], nodes["C30"])
+
+    @unittest.skipUnless(os.getenv("STS_TACTICAL"), "build with --features tactical")
+    def test_search_without_answer_fields(self):
+        from .tactical_search import search
+
+        cases = [{k: v for k, v in c.items() if k not in ("goal", "accepted", "damage", "task")}
+                 for c in fixtures() if "prefix" not in c]
+        nodes = panel(cases, full_tree=True)
+
+        def uniform(state):
+            return [1.] * len(state["combat"]["actions"])
+
+        for key, root in nodes.items():
+            self.assertEqual(len(root["next"]), len(root["labels"]))
+            lines = list(search(root, uniform))
+            case = self.cases[key]
+            best = max(lines, key=lambda line: line[0])
+            if case["goal"] == "unavoidable_loss":
+                self.assertFalse(any(len(line[0]) > 1 and line[0][2] for line in lines))
+            else:
+                self.assertIsNone(grade(case, best[1])["miss"], key)

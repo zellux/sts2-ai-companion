@@ -112,7 +112,7 @@ def solve(root, case):
     return solutions
 
 
-def panel(cases=None):
+def panel(cases=None, *, full_tree=False):
     base = template()
     result = {}
     with Combat() as engine:
@@ -121,6 +121,8 @@ def panel(cases=None):
         nib = next(x for x in catalog["relics"] if x["kind"] == "PenNib")
         for case in (fixtures() if cases is None else cases):
             if "prefix" in case:
+                if full_tree:
+                    continue
                 node = result[case["start_id"]]
                 path = ()
                 while path != tuple(case["prefix"]):
@@ -134,8 +136,8 @@ def panel(cases=None):
                                    discard=case["discard"], hp=case["hp"], energy=case["energy"],
                                    enemy_hp=[e["hp"] for e in case["enemies"]],
                                    lost_hp_this_turn=case["lost_hp_this_turn"], pen_nib=case["pen_nib"])
-            solutions = solve(root, case)
-            if not solutions:
+            solutions = [] if full_tree else solve(root, case)
+            if not full_tree and not solutions:
                 continue
             deck = [dict(cards[h["kind"]], upgraded=h["upgraded"], upgradable=not h["upgraded"])
                     for h in root["hand"]]
@@ -149,7 +151,7 @@ def panel(cases=None):
                 obs["relics"] = [] if count is None else ["PenNib"]
                 obs["plays_this_turn"] -= root["plays_this_turn"]
                 obs["cards_drawn_this_combat"] += len(hand) - root["cards_drawn_this_combat"]
-                if not case["discard"] and root["discard_pile"]:
+                if not case["discard"] and root["discard_pile"] and root["discard_pile"][0] in c["discard_pile"]:
                     obs["discard_pile"] = c["discard_pile"].copy()
                     obs["discard_pile"].remove(root["discard_pile"][0])
                     obs["discard_count"] -= 1
@@ -164,9 +166,9 @@ def panel(cases=None):
                 edges = {}
                 for i, child in enumerate(c["children"]):
                     tails = [r[1:] for r in routes if r[0] == i]
-                    if not tails and not (child and child["status"] == "decision"):
+                    if not full_tree and not tails and not (child and child["status"] == "decision"):
                         continue
-                    if () in tails:
+                    if child is None or () in tails:
                         edges[str(i)] = None
                         continue
                     nxt = count
