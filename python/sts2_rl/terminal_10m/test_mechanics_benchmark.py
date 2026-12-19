@@ -70,3 +70,68 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertIn("synergy.Inflame_TwinStrike", results)
                 if not f6:
                     self.assertAlmostEqual(results["relic.kusarigama_single_bonus"]["delta"], 0, places=6)
+
+
+class RelicPanelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = bench.panel(2)
+
+    def test_engine_triggers(self):
+        with bench.Combat() as engine:
+            s = engine.reset(1, "CEREMONIAL_BEAST_BOSS", deck=[bench.STRIKE]*10,
+                             relics=["PenNib"], max_energy=5)
+            for i in range(10):
+                if i == 5:
+                    s = engine.step(0)  # End the first turn.
+                self.assertEqual(s["actions"][0]["preview"]["damage"], 12 if i == 9 else 6)
+                before = s["enemies"][0]["hp"]
+                s = engine.step(0)
+                self.assertEqual(before - s["enemies"][0]["hp"], 12 if i == 9 else 6)
+
+            engine.reset(1, "NIBBITS_WEAK", deck=[bench.STRIKE]*3, relics=["OrnamentalFan"])
+            for block in (0, 0, 4):
+                self.assertEqual(engine.step(0)["player"]["block"], block)
+
+            s = engine.reset(1, "FLYCONID_NORMAL", deck=[bench.DEFEND]*3, relics=["LetterOpener"])
+            hp = [e["hp"] for e in s["enemies"]]
+            self.assertGreater(len(hp), 1)
+            for damage in (0, 0, 5):
+                self.assertEqual([e["hp"] for e in engine.step(0)["enemies"]], [h-damage for h in hp])
+
+    def test_oracles_and_controls(self):
+        self.assertEqual(len(self.cases), 572)
+        self.assertEqual(self.cases[:284], bench.panel())
+        for case in self.cases[284:]:
+            if case.metric not in ("switch", "control"):
+                continue
+            def choose(target):
+                return [int(a["type"] == "play" and (i in case.a.targets) == target)
+                        for i, a in enumerate(legal_actions(case.a.state))]
+            other, target = choose(False), choose(True)
+            end = [0] * (len(other)-1) + [1]
+            expected = target if case.metric == "switch" else other
+            self.assertEqual(bench.score(case, other, expected)["paired_pass"], 1)
+            self.assertEqual(bench.score(case, end, expected)["paired_pass"], 0)
+            if case.metric == "control":
+                self.assertEqual(bench.score(case, other, target)["false_positive"], 1)
+
+    def test_counter_visibility_and_summaries(self):
+        for f6 in (False, True):
+            encoder = RunEncoder(f6=f6)
+            with torch.random.fork_rng():
+                model = RunTransformer(encoder, width=32, layers=1).eval()
+                results = bench.evaluate(model, encoder, self.cases[284:])
+            self.assertEqual(sum(r["n"] for r in results.values()), 288)
+            for r in results.values():
+                self.assertTrue(0 <= r["order_agreement"] <= 1)
+                if "curve" in r:
+                    self.assertEqual(sum(c["n"] for c in r["curve"]), r["n"])
+            for case in self.cases[284:]:
+                if case.name not in ("PenNib_display_only", "LetterOpener_double", "OrnamentalFan_survive"):
+                    continue
+                a, b = (encoder.encode(d.state) for d in (case.a, case.b))
+                self.assertEqual([k for k in a if not np.array_equal(a[k].features, b[k].features)],
+                                 ["relic"] if f6 else [])
+                if not f6:
+                    self.assertAlmostEqual(results["threshold." + case.name]["delta"], 0, places=6)

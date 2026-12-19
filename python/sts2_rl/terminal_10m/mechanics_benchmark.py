@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import hashlib
 import io
 import json
+from itertools import groupby
 from pathlib import Path
 from statistics import mean
 
@@ -17,7 +18,7 @@ from .identities import visible_ids
 from .model import RunTransformer
 from .observation import RunEncoder, collate
 
-VERSION = 1
+DEFAULT_VERSION = 1
 STRIKE = "StrikeIronclad"
 DEFEND = "DefendIronclad"
 
@@ -158,12 +159,132 @@ def drafts(base, cards):
                     yield Case("draft", "StrikeDummy_TwinStrike", "preference", *relic_pair)
 
 
-def panel():
+# The order of the last two variants in each cell is always normal, reversed.
+# For a switch, A requires the other card, B requires the target. Either
+# enemy is a valid Strike target in the symmetric Letter Opener control.
+def counter_case(state, kind, code, count, active, *, damage=6, skill=False):
+    c = state["combat"]
+    hand, actions = c["hand"].copy(), c["actions"].copy()
+    if damage != 6:
+        i = next(i for i, h in enumerate(hand) if h["kind"] == STRIKE)
+        preview = dict(hand[i]["preview"], damage=damage)
+        hand[i] = dict(hand[i], preview=preview)
+        actions[i] = dict(actions[i], preview=preview)
+    combat = dict(c, hand=hand, actions=actions, relics=["BurningBlood", kind])
+    display = [count, "Active" if active else "Normal", False]
+    edited = dict(state, combat=combat, relics=[state["relics"][0], dict(kind=kind, id=code)],
+                  relic_display=[state["relic_display"][0], display])
+    target = DEFEND if skill else STRIKE
+    indices = tuple(i for i, a in enumerate(actions)
+                    if a["type"] == "play" and hand[a["slot"]]["kind"] == target)
+    return Decision(edited, indices)
+
+
+def thresholds(base):
+    for hp in range(1, 21):
+        for incoming in (8, 9):
+            for rev in (False, True):
+                s = mechanics.fight(base, hp, 2, rev, incoming=incoming)
+                nib = ("PenNib", "PEN_NIB")
+                before = counter_case(s, *nib, 8, False)
+                ready = counter_case(s, *nib, 9, True, damage=12)
+                if hp <= 6:
+                    yield Case("threshold", "PenNib_base", "preference", before, ready)
+                elif hp <= 12:
+                    yield Case("threshold", "PenNib_bonus", "switch", before, ready)
+                    # Deliberately break the normal preview/counter correlation.
+                    yield Case("threshold", "PenNib_display_only", "preference", before,
+                               counter_case(s, *nib, 9, True))
+                    yield Case("threshold", "PenNib_preview_only", "preference", before,
+                               counter_case(s, *nib, 8, False, damage=12))
+                    yield Case("threshold", "PenNib_inactive", "control",
+                               counter_case(s, *nib, 0, False), before)
+                else:
+                    yield Case("threshold", "PenNib_above", "control", before, ready)
+                safe = dict(s, hp=30, combat=dict(s["combat"], player=dict(s["combat"]["player"], hp=30)))
+                yield Case("threshold", "PenNib_safe", "preference",
+                           counter_case(safe, *nib, 8, False),
+                           counter_case(safe, *nib, 9, True, damage=12))
+
+    for hp in (7, 10, 13):
+        for incoming in (7, 8, 9):
+            for rev in (False, True):
+                s = mechanics.fight(base, hp, 2, rev, incoming=incoming)
+                fan = ("OrnamentalFan", "ORNAMENTAL_FAN")
+                # With 5 HP, 4 Block survives 7 or 8 incoming but not 9.
+                # The explicit objective is to survive, then maximize damage.
+                name, metric = ("survive", "switch") if incoming <= 8 else ("above", "control")
+                yield Case("threshold", "OrnamentalFan_" + name, metric,
+                           counter_case(s, *fan, 1, False), counter_case(s, *fan, 2, True))
+
+    for hp in range(1, 7):
+        for rev in (False, True):
+            s = mechanics.fight(base, hp, 0, rev, multi=True, incoming=4)
+            c = s["combat"]
+            enemies = [dict(e, hp=hp) for e in c["enemies"]]
+            s = dict(s, combat=dict(c, enemies=enemies))
+            opener = ("LetterOpener", "LETTER_OPENER")
+            # Maximize kills this turn. A Strike kills either one, Defend
+            # kills both only on the third Skill and only up through 5 HP.
+            name, metric = ("double", "switch") if hp <= 5 else ("above", "control")
+            yield Case("threshold", "LetterOpener_" + name, metric,
+                       counter_case(s, *opener, 1, False, skill=True),
+                       counter_case(s, *opener, 2, True, skill=True))
+
+
+def relic_drafts(base, cards):
+    for kind, code, target, rival in (
+        ("Akabeko", "AKABEKO", "TwinStrike", "Headbutt"),
+        ("OrnamentalFan", "ORNAMENTAL_FAN", "Anger", "Headbutt"),
+        ("LetterOpener", "LETTER_OPENER", "BattleTrance", "IronWave"),
+        ("PenNib", "PEN_NIB", "Uppercut", "Headbutt"),
+    ):
+        for floor, hp in ((4, 70), (8, 45), (13, 32)):
+            for i, order in enumerate(((target, rival), (rival, target))):
+                actions = [dict(type="pick_card", card=cards[k], card_index=j, reward_index=0)
+                           for j, k in enumerate(order)]
+                actions.append(dict(type="skip_reward", reward_kind="card", reward_index=0))
+                pair = []
+                for relic, key in (("OldCoin", "OLD_COIN"), (kind, code)):
+                    counter = 0 if relic == "PenNib" else None
+                    s = dict(base, combat=None, actions=actions, phase="rewards", hp=hp,
+                             total_floor=floor, act_floor=floor,
+                             relics=[base["relics"][0], dict(kind=relic, id=key)],
+                             relic_display=[base["relic_display"][0], [counter, "Normal", False]])
+                    pair.append(Decision(s, (i,)))
+                yield Case("relic_draft", f"{kind}_{target}", "preference", *pair)
+
+
+def akabeko(engine, base, cards):
+    deck = ["TwinStrike", "Bash"]
+    for seed in (1, 3):
+        pair = []
+        for relic, code, damage in (("OldCoin", "OLD_COIN", (18, 22)), ("Akabeko", "AKABEKO", (34, 30))):
+            for first, expected in zip(deck, damage, strict=True):
+                c = engine.reset(seed, "NIBBITS_WEAK", deck=deck, relics=["BurningBlood", relic])
+                i = next(i for i, h in enumerate(c["hand"]) if h["kind"] == first)
+                engine.step(i)
+                finish = engine.step(0)
+                if c["enemies"][0]["hp"] - finish["enemies"][0]["hp"] != expected:
+                    raise ValueError(f"Engine order changed for {relic} / {first}")
+            run = dict(base, combat=c, deck=[cards[k] for k in deck],
+                       relics=[base["relics"][0], dict(kind=relic, id=code)],
+                       relic_display=[base["relic_display"][0], [None, "Normal", False]])
+            pair.append(Decision(run, (1-i,)))
+        yield Case("threshold", "Akabeko_order", "switch", *pair)
+
+
+def panel(version=DEFAULT_VERSION):
     base = mechanics.template()
     with Combat() as engine:
         cards = {c["kind"]: dict(c, upgraded=0, upgradable=True)
                  for c in engine.list_catalog()["ironclad_cards"]}
-        return [*kusarigama(base), *dummy(base), *sequences(engine, base, cards), *drafts(base, cards)]
+        cases = [*kusarigama(base), *dummy(base), *sequences(engine, base, cards), *drafts(base, cards)]
+        if version == 2:
+            cases.extend(thresholds(base))
+            cases.extend(akabeko(engine, base, cards))
+            cases.extend(relic_drafts(base, cards))
+        return cases
 
 
 def score(case, pa, pb):
@@ -183,14 +304,32 @@ def score(case, pa, pb):
             correct = int(pa.index(max(pa)) == defend)
             row.update(greedy_flip=correct * gb, accuracy=(correct + gb) / 2,
                        correct_mass=(pa[defend] + b) / 2)
+        if case.metric in ("switch", "control"):
+            def other(d, p):
+                best = p.index(max(p))
+                return int(best not in d.targets and legal_actions(d.state)[best]["type"] == "play")
+
+            ca = other(case.a, pa)
+            cb = gb if case.metric == "switch" else other(case.b, pb)
+            row.update(paired_pass=ca * cb, accuracy=(ca + cb) / 2)
+            if case.metric == "control":
+                row["false_positive"] = gb
     return row
+
+
+def batches(cases):
+    for _, block in groupby(cases, key=lambda c: c.group in ("threshold", "relic_draft")):
+        items = list(block)
+        for start in range(0, len(items), 16):
+            yield items[start:start + 16]
 
 
 @torch.inference_mode()
 def evaluate(model, encoder, cases):
+    # Keep the original panel's padding and batch boundaries exactly stable.
     groups = defaultdict(list)
-    for start in range(0, len(cases), 16):
-        batch = cases[start:start + 16]
+    curves = defaultdict(lambda: defaultdict(list))
+    for batch in batches(cases):
         decisions = [d for case in batch for d in (case.a, case.b)]
         obs = collate([encoder.encode(d.state) for d in decisions], torch.device("cpu"))
         distribution = model(obs)[0]
@@ -199,14 +338,34 @@ def evaluate(model, encoder, cases):
         probs = [p[:len(legal_actions(d.state))] for p, d in zip(policy, decisions, strict=True)]
         for j, case in enumerate(batch):
             row = score(case, probs[2*j], probs[2*j+1])
-            if case.group in ("draft", "shop"):
+            if case.group in ("draft", "shop", "relic_draft"):
                 i, = case.a.targets
                 a, b = logits[2*j:2*j+2]
                 row["delta_log_odds"] = (b[i] - b[1-i]) - (a[i] - a[1-i])
+                if case.group == "relic_draft":
+                    for side, logits_row, p in (("a", a, probs[2*j]), ("b", b, probs[2*j+1])):
+                        row["skip_" + side] = p[-1]
+                        row["rank_" + side] = 1 + sum(x > logits_row[i] for x in logits_row[:3])
+            if case.group == "threshold" and case.name != "Akabeko_order":
+                c = case.a.state["combat"]
+                enemy = c["enemies"][0]
+                x = enemy["intents"][0]["attack"][0] if case.name.startswith("OrnamentalFan") else enemy["hp"]
+                curves[case.name][x].append(row)
             groups[case.group, case.name, case.metric].append(row)
-    return {f"{group}.{name}": dict(group=group, metric=metric, n=len(rows),
+    results = {}
+    for (group, name, metric), rows in sorted(groups.items()):
+        summary = dict(group=group, metric=metric, n=len(rows),
                        **{k: mean(r[k] for r in rows) for k in rows[0]})
-            for (group, name, metric), rows in sorted(groups.items())}
+        if group in ("threshold", "relic_draft"):
+            summary["order_agreement"] = mean(
+                x[k] == y[k] for x, y in zip(rows[::2], rows[1::2], strict=True)
+                for k in ("greedy_a", "greedy_b"))
+        if name in curves:
+            summary["curve"] = [dict(x=x, n=len(cell), p_a=mean(r["p_a"] for r in cell),
+                                     p_b=mean(r["p_b"] for r in cell))
+                                for x, cell in sorted(curves[name].items())]
+        results[f"{group}.{name}"] = summary
+    return results
 
 
 def snapshot(path, cases):
@@ -229,13 +388,15 @@ def snapshot(path, cases):
 def markdown(report):
     stages = report["stages"]
     lines = ["# Mechanics Benchmark", "",
-             f"Panel v{VERSION} · {report['pairs']} pairs per checkpoint. Probabilities and accuracies are percentages.",
+             f"Panel v{report['version']} · {report['pairs']} pairs per checkpoint. Probabilities and accuracies are percentages.",
              "Preference cells show target probability A → B and change in percentage points.",
              "Draft and shop cells also show the change in log odds against the rival in brackets.",
              "Flip cells show both decisions correct / individual accuracy and Strike probability A → B. Sequence cells show",
              "greedy completion / probability of completing both plays.", "",
              "| Group | Test | Metric | Pairs | " + " | ".join(stages) + " |",
              "|---|---|---|---:|" + "---:|" * len(stages)]
+    if report["version"] == 2:
+        lines.insert(7, "Switch and control cells show paired pass rate and target probabilities A → B.")
     for name, spec in next(iter(stages.values()))["results"].items():
         cells = [spec["group"], name.split(".", 1)[1], spec["metric"], str(spec["n"])]
         for stage in stages.values():
@@ -245,6 +406,8 @@ def markdown(report):
             elif r["metric"] == "flip":
                 cells.append(f"{100*r['greedy_flip']:.1f} / {100*r['accuracy']:.1f} "
                              f"({100*r['p_a']:.2f} → {100*r['p_b']:.2f})")
+            elif r["metric"] in ("switch", "control"):
+                cells.append(f"{100*r['paired_pass']:.1f} ({100*r['p_a']:.2f} → {100*r['p_b']:.2f})")
             else:
                 cells.append(f"{100*r['p_a']:.2f} → {100*r['p_b']:.2f} ({100*r['delta']:+.2f})")
                 if "delta_log_odds" in r:
@@ -262,6 +425,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoints", nargs="+", metavar="LABEL=PATH")
     parser.add_argument("--out", required=True, type=Path, help="Output directory")
+    parser.add_argument("--version", type=int, choices=(1, 2), default=DEFAULT_VERSION)
     args = parser.parse_args()
     paths = {}
     for item in args.checkpoints:
@@ -270,8 +434,8 @@ def main():
             parser.error(f"Expected a unique LABEL=PATH to a checkpoint, got {item}")
         paths[label] = Path(path)
     torch.set_num_threads(1)
-    cases = panel()
-    report = dict(version=VERSION, pairs=len(cases),
+    cases = panel(args.version)
+    report = dict(version=args.version, pairs=len(cases),
                   stages={label: snapshot(path, cases) for label, path in paths.items()})
     data = json.dumps(report, indent=2, allow_nan=False)
     args.out.mkdir(parents=True, exist_ok=True)
