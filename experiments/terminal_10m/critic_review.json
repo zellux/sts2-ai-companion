@@ -1,0 +1,1727 @@
+{
+  "checked": 112261,
+  "rechecked": 97033,
+  "stats": {
+    "turn": {
+      "total": 842,
+      "scored": 671,
+      "positive": 263,
+      "train_stable": 21,
+      "unscored": 171,
+      "controls_stable": 230,
+      "controls_retested": 10,
+      "controls_passed": 0
+    },
+    "fight": {
+      "total": 261,
+      "scored": 251,
+      "positive": 97,
+      "controls_stable": 83,
+      "unscored": 10,
+      "controls_retested": 10,
+      "controls_passed": 0
+    },
+    "map": {
+      "total": 204,
+      "scored": 203,
+      "positive": 68,
+      "train_stable": 1,
+      "controls_stable": 32,
+      "controls_retested": 10,
+      "controls_passed": 1,
+      "unscored": 1
+    }
+  },
+  "cases": [
+    {
+      "mode": "turn",
+      "step": 313,
+      "seed": "QMS1TRAIN44",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 5.327487737,
+      "favors": 8,
+      "probability": 0.004281394,
+      "actor": "Offering+@None",
+      "candidate": "end",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1413,
+          72
+        ],
+        [
+          24,
+          1413,
+          72
+        ],
+        [
+          24,
+          1553,
+          72
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 288,
+      "seed": "QMS1TRAIN2022",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 3.010466322,
+      "favors": 7,
+      "probability": 0.201606985,
+      "actor": "RestSite@6,3",
+      "candidate": "Unknown@6,2",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          17,
+          779,
+          11
+        ],
+        [
+          17,
+          779,
+          11
+        ],
+        [
+          20,
+          803,
+          3
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 122,
+      "seed": "QMS1TRAIN184",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 1.916816831,
+      "favors": 8,
+      "probability": 0.000174646,
+      "actor": "Bully+@1",
+      "candidate": "Bash@1",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1818,
+          48
+        ],
+        [
+          24,
+          1818,
+          48
+        ],
+        [
+          24,
+          2088,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 122,
+      "seed": "QMS1TRAIN113",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 1.596353948,
+      "favors": 8,
+      "probability": 0.064938486,
+      "actor": "StrengthPotion",
+      "candidate": "Hemokinesis@1",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1128,
+          0
+        ],
+        [
+          24,
+          1128,
+          0
+        ],
+        [
+          24,
+          1392,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 26,
+      "seed": "QMS1TRAIN138",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.446047448,
+      "favors": 8,
+      "probability": 4.3e-08,
+      "actor": "Pillage@1",
+      "candidate": "StrikeIronclad@2",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1671,
+          0
+        ],
+        [
+          24,
+          1671,
+          0
+        ],
+        [
+          24,
+          1767,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 59,
+      "seed": "QMS1TRAIN194",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.410643965,
+      "favors": 8,
+      "probability": 0.004813981,
+      "actor": "StrikeIronclad@3",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1416,
+          0
+        ],
+        [
+          24,
+          1416,
+          0
+        ],
+        [
+          24,
+          1480,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 10,
+      "seed": "QMS1TRAIN29",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.275057182,
+      "favors": 8,
+      "probability": 1.0106e-05,
+      "actor": "StrikeIronclad@3",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1656,
+          0
+        ],
+        [
+          24,
+          1656,
+          0
+        ],
+        [
+          24,
+          1728,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 20,
+      "seed": "QMS1TRAIN62",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.182784349,
+      "favors": 8,
+      "probability": 2.3e-08,
+      "actor": "Bash@2",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1704,
+          24
+        ],
+        [
+          24,
+          1758,
+          24
+        ],
+        [
+          24,
+          1860,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 98,
+      "seed": "QMS1TRAIN113",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.181546807,
+      "favors": 8,
+      "probability": 0.160774082,
+      "actor": "FightMe@2",
+      "candidate": "FightMe@1",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1200,
+          0
+        ],
+        [
+          24,
+          1224,
+          0
+        ],
+        [
+          24,
+          1392,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 99,
+      "seed": "QMS1TRAIN128",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.164733827,
+      "favors": 8,
+      "probability": 0.005635566,
+      "actor": "StrikeIronclad@1",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1224,
+          72
+        ],
+        [
+          24,
+          1224,
+          72
+        ],
+        [
+          24,
+          1296,
+          72
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 65,
+      "seed": "QMS1TRAIN116",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.162235647,
+      "favors": 8,
+      "probability": 2.018e-06,
+      "actor": "StrikeIronclad@2",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1464,
+          0
+        ],
+        [
+          24,
+          1464,
+          0
+        ],
+        [
+          24,
+          1584,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 260,
+      "seed": "QMS1TRAIN166",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.157303922,
+      "favors": 8,
+      "probability": 2.7364e-05,
+      "actor": "GiantRock+@3",
+      "candidate": "VulnerablePotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1272,
+          48
+        ],
+        [
+          24,
+          1272,
+          48
+        ],
+        [
+          24,
+          1409,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 67,
+      "seed": "QMS1TRAIN204",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.150461495,
+      "favors": 8,
+      "probability": 0.000370814,
+      "actor": "SetupStrike@1",
+      "candidate": "PerfectedStrike@1",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1680,
+          24
+        ],
+        [
+          24,
+          1680,
+          24
+        ],
+        [
+          24,
+          1800,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 37,
+      "seed": "QMS1TRAIN29",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.139506534,
+      "favors": 8,
+      "probability": 7.711e-06,
+      "actor": "StrikeIronclad@1",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1512,
+          24
+        ],
+        [
+          24,
+          1512,
+          24
+        ],
+        [
+          24,
+          1632,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 29,
+      "seed": "QMS1TRAIN34",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.129882991,
+      "favors": 8,
+      "probability": 9.671e-06,
+      "actor": "StrikeIronclad@1",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1776,
+          0
+        ],
+        [
+          24,
+          1776,
+          0
+        ],
+        [
+          24,
+          1846,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 19,
+      "seed": "QMS1TRAIN143",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.102355331,
+      "favors": 8,
+      "probability": 9.16e-07,
+      "actor": "StrikeIronclad@1",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1872,
+          0
+        ],
+        [
+          24,
+          1872,
+          0
+        ],
+        [
+          24,
+          1992,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 150,
+      "seed": "QMS1TRAIN8",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.081900507,
+      "favors": 8,
+      "probability": 8e-09,
+      "actor": "Thunderclap@None",
+      "candidate": "StrikeIronclad@3",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1764,
+          24
+        ],
+        [
+          24,
+          1716,
+          24
+        ],
+        [
+          24,
+          1887,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 34,
+      "seed": "QMS1TRAIN28",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.04382506,
+      "favors": 8,
+      "probability": 3.11e-07,
+      "actor": "StrikeIronclad@2",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1749,
+          24
+        ],
+        [
+          24,
+          1749,
+          24
+        ],
+        [
+          24,
+          1917,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 10,
+      "seed": "QMS1TRAIN35",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.040108711,
+      "favors": 8,
+      "probability": 3.861e-06,
+      "actor": "StrikeIronclad@2",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1536,
+          0
+        ],
+        [
+          24,
+          1536,
+          0
+        ],
+        [
+          24,
+          1656,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 173,
+      "seed": "QMS1TRAIN177",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.028517842,
+      "favors": 8,
+      "probability": 0.004114781,
+      "actor": "DefendIronclad@None",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1512,
+          48
+        ],
+        [
+          24,
+          1512,
+          48
+        ],
+        [
+          24,
+          1560,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 6,
+      "seed": "QMS1TRAIN127",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.011353195,
+      "favors": 8,
+      "probability": 2.1552e-05,
+      "actor": "StrikeIronclad@2",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          2064,
+          0
+        ],
+        [
+          24,
+          2064,
+          0
+        ],
+        [
+          24,
+          2181,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 95,
+      "seed": "QMS1TRAIN125",
+      "source": "train",
+      "scored": true,
+      "delta_pp": 0.000354648,
+      "favors": 8,
+      "probability": 0.003636975,
+      "actor": "Dismantle@1",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          24,
+          1584,
+          0
+        ],
+        [
+          24,
+          1584,
+          0
+        ],
+        [
+          24,
+          1704,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 333,
+      "seed": "QMS1TRAIN119",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.000701241,
+      "favors": 6,
+      "probability": 3.0341e-05,
+      "actor": "Monster@11,5",
+      "candidate": "Elite@11,4",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": true,
+      "totals24": [
+        [
+          20,
+          733,
+          7
+        ],
+        [
+          20,
+          733,
+          7
+        ],
+        [
+          23,
+          896,
+          9
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 304,
+      "seed": "QMS1TRAIN164",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 11.315782368,
+      "favors": 8,
+      "probability": 3.194e-06,
+      "actor": "Peck@1",
+      "candidate": "Inferno+@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1416,
+          0
+        ],
+        [
+          24,
+          1416,
+          0
+        ],
+        [
+          24,
+          1416,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 352,
+      "seed": "QMS1TRAIN25",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 10.971643031,
+      "favors": 8,
+      "probability": 0.012170457,
+      "actor": "GiantRock+@1",
+      "candidate": "BlockPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          2,
+          39,
+          0
+        ],
+        [
+          6,
+          211,
+          0
+        ],
+        [
+          5,
+          145,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 382,
+      "seed": "QMS1TRAIN148",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 10.299579985,
+      "favors": 8,
+      "probability": 0.023721211,
+      "actor": "Unknown@10,4",
+      "candidate": "RestSite@10,3",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          20,
+          711,
+          2
+        ],
+        [
+          20,
+          711,
+          2
+        ],
+        [
+          14,
+          377,
+          1
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 276,
+      "seed": "QMS1TRAIN76",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 9.319155198,
+      "favors": 8,
+      "probability": 3.4e-08,
+      "actor": "TrueGrit@None",
+      "candidate": "PowerPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1668,
+          62
+        ],
+        [
+          24,
+          1820,
+          40
+        ],
+        [
+          24,
+          1787,
+          41
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 355,
+      "seed": "QMS1TRAIN57",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 7.355314493,
+      "favors": 8,
+      "probability": 4.96e-07,
+      "actor": "StrikeIronclad@2",
+      "candidate": "AttackPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          2258,
+          72
+        ],
+        [
+          24,
+          2329,
+          45
+        ],
+        [
+          24,
+          2386,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 275,
+      "seed": "QMS1TRAIN84",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 7.021206245,
+      "favors": 8,
+      "probability": 1.11e-07,
+      "actor": "StrikeIronclad@1",
+      "candidate": "AttackPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1746,
+          48
+        ],
+        [
+          24,
+          1828,
+          45
+        ],
+        [
+          24,
+          1990,
+          45
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 426,
+      "seed": "QMS1TRAIN139",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 6.775397062,
+      "favors": 8,
+      "probability": 0.072063118,
+      "actor": "DefendIronclad@None",
+      "candidate": "end",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1088,
+          0
+        ],
+        [
+          24,
+          1088,
+          0
+        ],
+        [
+          24,
+          1088,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 302,
+      "seed": "QMS1TRAIN6",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 5.831593275,
+      "favors": 8,
+      "probability": 8.6e-08,
+      "actor": "Conflagration@None",
+      "candidate": "TouchOfInsanity",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1219,
+          72
+        ],
+        [
+          24,
+          1599,
+          48
+        ],
+        [
+          24,
+          1667,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 202,
+      "seed": "QMS1TRAIN177",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 5.716144666,
+      "favors": 8,
+      "probability": 1.09e-07,
+      "actor": "RestSite@10,3",
+      "candidate": "Elite@10,2",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          21,
+          541,
+          27
+        ],
+        [
+          21,
+          608,
+          33
+        ],
+        [
+          20,
+          553,
+          18
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 504,
+      "seed": "QMS1TRAIN188",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 5.668534711,
+      "favors": 7,
+      "probability": 0.225223675,
+      "actor": "Bash@1",
+      "candidate": "Pillage@1",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 348,
+      "seed": "QMS1TRAIN46",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 5.589461699,
+      "favors": 7,
+      "probability": 6.1e-08,
+      "actor": "RestSite@8,6",
+      "candidate": "Monster@8,5",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          17,
+          723,
+          0
+        ],
+        [
+          13,
+          458,
+          0
+        ],
+        [
+          6,
+          144,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 310,
+      "seed": "QMS1TRAIN53",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 5.252216384,
+      "favors": 8,
+      "probability": 0.003517559,
+      "actor": "end",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1992,
+          72
+        ],
+        [
+          24,
+          1992,
+          72
+        ],
+        [
+          24,
+          1992,
+          72
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 226,
+      "seed": "QMS1TRAIN39",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.961204156,
+      "favors": 8,
+      "probability": 1.465e-05,
+      "actor": "end",
+      "candidate": "CureAll",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1032,
+          72
+        ],
+        [
+          24,
+          1152,
+          48
+        ],
+        [
+          24,
+          1206,
+          48
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 242,
+      "seed": "QMS1TRAIN75",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.846525844,
+      "favors": 8,
+      "probability": 0.245852947,
+      "actor": "end",
+      "candidate": "PowerPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          870,
+          6
+        ],
+        [
+          24,
+          823,
+          12
+        ],
+        [
+          24,
+          841,
+          10
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 323,
+      "seed": "QMS1TRAIN178",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.792182148,
+      "favors": 8,
+      "probability": 9.4e-08,
+      "actor": "Stomp@None",
+      "candidate": "DefendIronclad@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          2336,
+          24
+        ],
+        [
+          24,
+          2336,
+          24
+        ],
+        [
+          24,
+          2336,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 384,
+      "seed": "QMS1TRAIN92",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.672495648,
+      "favors": 6,
+      "probability": 0.226485674,
+      "actor": "PerfectedStrike+@1",
+      "candidate": "PerfectedStrike+@1",
+      "example_worlds": 7,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1240,
+          0
+        ],
+        [
+          24,
+          1240,
+          0
+        ],
+        [
+          24,
+          1242,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 289,
+      "seed": "QMS1TRAIN92",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.653346539,
+      "favors": 8,
+      "probability": 4.664e-06,
+      "actor": "Break+@1",
+      "candidate": "BattleTrance+@None",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          2208,
+          72
+        ],
+        [
+          24,
+          2208,
+          72
+        ],
+        [
+          24,
+          2208,
+          72
+        ]
+      ]
+    },
+    {
+      "mode": "turn",
+      "step": 358,
+      "seed": "QMS1TRAIN38",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.276389256,
+      "favors": 8,
+      "probability": 0.251454264,
+      "actor": "PotionShapedRock",
+      "candidate": "end",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          6,
+          176,
+          0
+        ],
+        [
+          6,
+          176,
+          0
+        ],
+        [
+          8,
+          156,
+          0
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 185,
+      "seed": "QMS1TRAIN2004",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 4.245701991,
+      "favors": 8,
+      "probability": 9.8e-08,
+      "actor": "RestSite@7,5",
+      "candidate": "Elite@7,4",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1332,
+          48
+        ],
+        [
+          24,
+          1273,
+          52
+        ],
+        [
+          24,
+          1270,
+          55
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 309,
+      "seed": "QMS1TRAIN154",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 3.887175769,
+      "favors": 8,
+      "probability": 0.032752704,
+      "actor": "Anger@1",
+      "candidate": "AttackPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1910,
+          23
+        ],
+        [
+          24,
+          2117,
+          3
+        ],
+        [
+          24,
+          2104,
+          4
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 108,
+      "seed": "QMS1TRAIN25",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 3.769569099,
+      "favors": 8,
+      "probability": 2.043e-06,
+      "actor": "Bully+@1",
+      "candidate": "RadiantTincture",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          1830,
+          48
+        ],
+        [
+          24,
+          1984,
+          24
+        ],
+        [
+          24,
+          1942,
+          24
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 393,
+      "seed": "QMS1TRAIN46",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 3.485032916,
+      "favors": 8,
+      "probability": 2.6473e-05,
+      "actor": "Taunt@1",
+      "candidate": "PommelStrike@2",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          24,
+          700,
+          10
+        ],
+        [
+          19,
+          530,
+          11
+        ],
+        [
+          15,
+          404,
+          8
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 351,
+      "seed": "QMS1TRAIN107",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.983349562,
+      "favors": 8,
+      "probability": 0.006112051,
+      "actor": "TwinStrike+@1",
+      "candidate": "EnergyPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          20,
+          722,
+          13
+        ],
+        [
+          22,
+          832,
+          2
+        ],
+        [
+          22,
+          823,
+          2
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 176,
+      "seed": "QMS1TRAIN76",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.804837935,
+      "favors": 8,
+      "probability": 1.68e-07,
+      "actor": "Monster@9,4",
+      "candidate": "Elite@9,2",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          23,
+          665,
+          57
+        ],
+        [
+          18,
+          553,
+          32
+        ],
+        [
+          22,
+          662,
+          54
+        ]
+      ]
+    },
+    {
+      "mode": "fight",
+      "step": 248,
+      "seed": "QMS1TRAIN119",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.573429048,
+      "favors": 8,
+      "probability": 2.733e-06,
+      "actor": "FranticEscape@None",
+      "candidate": "RegenPotion",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          22,
+          555,
+          60
+        ],
+        [
+          22,
+          685,
+          40
+        ],
+        [
+          20,
+          600,
+          31
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 227,
+      "seed": "QMS1TRAIN2019",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.267600223,
+      "favors": 7,
+      "probability": 0.001338244,
+      "actor": "Shop@5,0",
+      "candidate": "Unknown@5,1",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          23,
+          1139,
+          64
+        ],
+        [
+          24,
+          1283,
+          70
+        ],
+        [
+          22,
+          1201,
+          64
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 230,
+      "seed": "QMS1TRAIN2054",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 2.050562669,
+      "favors": 7,
+      "probability": 0.044407003,
+      "actor": "Unknown@7,3",
+      "candidate": "Elite@7,2",
+      "example_worlds": 8,
+      "root_change": true,
+      "passed24": false,
+      "totals24": [
+        [
+          20,
+          509,
+          23
+        ],
+        [
+          9,
+          273,
+          6
+        ],
+        [
+          14,
+          311,
+          18
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 234,
+      "seed": "QMS1TRAIN174",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 1.690947369,
+      "favors": 6,
+      "probability": 4e-08,
+      "actor": "Unknown@12,1",
+      "candidate": "Monster@12,3",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          23,
+          830,
+          30
+        ],
+        [
+          23,
+          830,
+          30
+        ],
+        [
+          20,
+          735,
+          25
+        ]
+      ]
+    },
+    {
+      "mode": "map",
+      "step": 70,
+      "seed": "QMS1TRAIN2029",
+      "source": "controls",
+      "scored": true,
+      "delta_pp": 1.478456089,
+      "favors": 8,
+      "probability": 0.023409045,
+      "actor": "Unknown@11,3",
+      "candidate": "RestSite@11,2",
+      "example_worlds": 8,
+      "root_change": false,
+      "passed24": false,
+      "totals24": [
+        [
+          23,
+          501,
+          66
+        ],
+        [
+          23,
+          501,
+          66
+        ],
+        [
+          23,
+          634,
+          39
+        ]
+      ]
+    }
+  ],
+  "confirmations": [
+    {
+      "seed": "QMS1TRAIN119",
+      "step": 333,
+      "act": 3,
+      "checked": 17102,
+      "pairs": {
+        "10": 17,
+        "11": 54,
+        "00": 8,
+        "01": 17
+      }
+    },
+    {
+      "seed": "QMS1TRAIN148",
+      "step": 382,
+      "act": 3,
+      "checked": 31103,
+      "pairs": {
+        "11": 54,
+        "00": 11,
+        "10": 20,
+        "01": 11
+      }
+    }
+  ]
+}
