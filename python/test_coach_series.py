@@ -31,6 +31,22 @@ class SeriesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Series(self.path, 10, "other")
 
+    def test_mandatory_timeline_between_games(self):
+        from coach_series import series_frame
+        series = Series(self.path, 10, "digest")
+        series.accept(frame("a", "NMapScreen", "travel"), 1)
+        series.accept(frame("a", "GameOver", "return_menu", result_id="1", won=True, floor=48, act=3), 2)
+        for t in ("timeline_open", "timeline_reveal", "timeline_continue", "timeline_confirm", "timeline_back"):
+            manual = frame("b", "StartRun", t, status="manual")
+            self.assertEqual(series_frame(manual)["status"], "run")
+            self.assertEqual(manual["status"], "manual")
+            self.assertEqual(series.accept(series_frame(manual), 3), t == "timeline_open")
+        self.assertFalse(series.accept(frame("b", "StartRun", "solo"), 4))
+        self.assertEqual(series.wins, 1)
+        unrelated = frame("b", "StartRun", "abandon", status="manual")
+        self.assertEqual(series_frame(unrelated)["status"], "manual")
+        self.assertEqual(series_frame(dict(manual, token=None))["status"], "manual")
+
     def test_unrelated_game_or_unverified_result(self):
         series = Series(self.path, 10, "digest")
         with self.assertRaises(ValueError):

@@ -3,6 +3,22 @@ import json
 from pathlib import Path
 
 
+TIMELINE = {"timeline_open", "timeline_reveal", "timeline_continue", "timeline_confirm", "timeline_back"}
+
+
+def series_frame(frame):
+    """Only the opt-in series client can promote mandatory timeline controls."""
+    if not frame or not frame.get("token"):
+        return frame
+    actions = frame.get("actions", [])
+    if (frame.get("status") == "manual" and frame.get("screen") == "StartRun"
+            and len(actions) == 1 and actions[0]["type"] in TIMELINE):
+        return dict(frame, status="run")
+    if frame.get("status") == "finished" and frame.get("screen") == "GameOver":
+        return dict(frame, status="run")
+    return frame
+
+
 class Series:
     def __init__(self, path: Path, goal: int, checkpoint: str):
         if goal < 1:
@@ -46,7 +62,7 @@ class Series:
         menu = live.get("screen") == "StartRun"
         new = sid != self.session
         if new:
-            if self.session and not (self.returning and menu and live["actions"][0]["type"] == "solo"):
+            if self.session and not (self.returning and menu and live["actions"][0]["type"] in ("solo", "timeline_open")):
                 raise ValueError("Unexpected session change")
             self.session, self.returning, self.playing = sid, False, False
         if live.get("screen") == "GameOver":

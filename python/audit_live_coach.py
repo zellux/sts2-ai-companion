@@ -11,7 +11,7 @@ import torch
 from coach_f5 import LiveAdapter
 from sts2_rl.terminal_10m.checkpoint import migrate_inputs
 from sts2_rl.terminal_10m.input_guard import InputGuard
-from coach_series import Series
+from coach_series import Series, TIMELINE, series_frame
 from live_coach import ADDRESS, AutoCombat, StableDecision, receive
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
@@ -64,8 +64,8 @@ def main():
                 return
             time.sleep(.03)
             frame, stamp = receive(sock, stamp)
-            if series and frame and frame.get("status") == "finished" and frame.get("screen") == "GameOver" and frame.get("token"):
-                frame = dict(frame, status="run")
+            if series:
+                frame = series_frame(frame)
             if not series and sent and time.time() * 1000 - stamp >= 12000:
                 raise TimeoutError("Lost game connection")
             live = stable.update(frame, stamp)
@@ -94,6 +94,8 @@ def main():
                     return
                 if series and live.get("screen") == "GameOver":
                     record(result=live["won"], wins=series.wins)
+                    state, indices = None, [0]
+                elif series and live.get("screen") == "StartRun" and live["actions"][0]["type"] in TIMELINE:
                     state, indices = None, [0]
                 else:
                     state, indices = adapter.prepare(live)

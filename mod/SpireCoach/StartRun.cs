@@ -1,4 +1,8 @@
 using Godot;
+using MegaCrit.Sts2.Core.Nodes.Screens.Timeline;
+using MegaCrit.Sts2.Core.Nodes.Screens.Timeline.UnlockScreens;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Timeline;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
@@ -15,6 +19,8 @@ internal sealed class StartRun
 {
     public string Id { get; } = Guid.NewGuid().ToString("N");
     public bool Loading { get; private set; }
+
+    private bool mandatoryTimeline;
 
     public object Read(List<Func<bool>> moves)
     {
@@ -35,7 +41,7 @@ internal sealed class StartRun
                 else ((NClickableControl)button).ForceClick();
                 return true;
             });
-            return new {status="run", screen="StartRun", act=0, floor=0, hp=0, max_hp=0, gold=0,
+            return new {status=type.StartsWith("timeline_") ? "manual" : "run", screen="StartRun", act=0, floor=0, hp=0, max_hp=0, gold=0,
                 deck=Array.Empty<string>(), actions=new[]{new {type, kind=type, label=type, cost=0,
                     id=button.GetInstanceId().ToString()}}};
         }
@@ -45,7 +51,35 @@ internal sealed class StartRun
         {
             var resume = menu.GetNodeOrNull<NMainMenuTextButton>("MainMenuTextButtons/ContinueButton");
             if (resume?.Visible == true) return Offer(resume, "resume");
-            return Offer(menu.GetNodeOrNull<NMainMenuTextButton>("MainMenuTextButtons/SingleplayerButton"), "solo");
+            var play = menu.GetNodeOrNull<NMainMenuTextButton>("MainMenuTextButtons/SingleplayerButton");
+            if (play is {IsEnabled:false} && !SaveManager.Instance.HasRunSave &&
+                SaveManager.Instance.GetDiscoveredEpochCount() > 0)
+            {
+                var timeline = menu.GetNodeOrNull<NMainMenuTextButton>("MainMenuTextButtons/TimelineButton");
+                return Offer(timeline, "timeline_open", () => {
+                    mandatoryTimeline = true;
+                    timeline!.ForceClick();
+                });
+            }
+            if (play is {IsEnabled:true}) mandatoryTimeline = false;
+            return Offer(play, "solo");
+        }
+        // Only follow a forced unlock that this launch opened. Never browse completed chapters.
+        if (mandatoryTimeline && sub is NTimelineScreen page)
+        {
+            var holder = page.GetNodeOrNull<Control>("%UnlockScreenHolder");
+            var unlock = holder?.GetChildren().OfType<NUnlockScreen>().FirstOrDefault(n => n.IsVisibleInTree());
+            if (unlock != null)
+                return Offer(unlock.GetNodeOrNull<NClickableControl>("ConfirmButton"), "timeline_confirm");
+            var inspect = page.GetNodeOrNull<NEpochInspectScreen>("%EpochInspectScreen");
+            if (inspect?.IsVisibleInTree() == true)
+                return Offer(inspect.GetNodeOrNull<NClickableControl>("%CloseButton"), "timeline_continue");
+            var slot = page.FindChildren("*", "", true, false).OfType<NEpochSlot>()
+                .FirstOrDefault(n => n.State == EpochSlotState.Obtained && n.IsVisibleInTree() && n.IsEnabled);
+            if (slot != null) return Offer(slot, "timeline_reveal");
+            if (SaveManager.Instance.GetDiscoveredEpochCount() == 0 && !page.IsScreenQueued())
+                return Offer(page.GetNodeOrNull<NClickableControl>("BackButton"), "timeline_back");
+            return new {status="busy"};
         }
         if (sub is NSingleplayerSubmenu solo)
             return Offer(solo.GetNodeOrNull<NClickableControl>("StandardButton"), "standard");
