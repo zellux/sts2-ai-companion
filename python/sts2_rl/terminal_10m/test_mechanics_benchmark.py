@@ -135,3 +135,21 @@ class RelicPanelTests(unittest.TestCase):
                                  ["relic"] if f6 else [])
                 if not f6:
                     self.assertAlmostEqual(results["threshold." + case.name]["delta"], 0, places=6)
+
+
+class AkabekoAuditTests(unittest.TestCase):
+    def test_order_and_lethal_grid(self):
+        from .akabeko_audit import audit_panel
+        cases = audit_panel()
+        self.assertEqual(len(cases), 144)
+        for lethal, order in zip(cases[::2], cases[1::2], strict=True):
+            self.assertEqual(lethal.name, order.name)
+            setup, hit = order.name.split("_")
+            self.assertEqual(order.a.state["relics"][-1]["kind"], "OldCoin")
+            self.assertEqual(order.b.state["relics"][-1]["kind"], "Akabeko")
+            for d, expected in ((order.a, hit), (order.b, hit), (lethal.a, hit), (lethal.b, setup)):
+                action = legal_actions(d.state)[d.targets[0]]
+                self.assertEqual(d.state["combat"]["hand"][action["slot"]]["kind"], expected)
+            self.assertGreater(lethal.b.state["combat"]["enemies"][0]["hp"], 0)
+        for i in range(0, len(cases), 4):
+            self.assertNotEqual(cases[i].a.targets, cases[i+2].a.targets)
