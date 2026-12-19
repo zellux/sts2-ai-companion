@@ -49,6 +49,8 @@ def load_weights(path: Path, model: RunTransformer) -> None:
         weights.update({"printed." + k: v for k, v in model.printed.state_dict().items()})
     if model.relic_inputs is not None and payload["settings"]["arm"] != "F8":
         weights.update({"relic_inputs." + k: v for k, v in model.relic_inputs.state_dict().items()})
+    if model.instance_projection is not None and not payload["settings"].get("card_instances"):
+        weights["instance_projection.weight"] = torch.zeros_like(model.instance_projection.weight)
     saved = weights["value_head.weight"].shape[0]
     current = model.value_head.out_features
     if "history" in model.groups and "projections.history.weight" not in weights:

@@ -60,6 +60,7 @@ def main() -> None:
     )["settings"]
     f6 = settings.get("arm") in ("F6", "F7", "F8")
     encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, f8=settings.get("arm") == "F8",
+                         card_instances=settings.get("card_instances", False),
                          history=settings.get("history", False), raw_cards=settings.get("raw_cards", False))
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",

@@ -191,6 +191,7 @@ def run(
     printed_attacks: bool = False,
     card_inputs: Path | None = None,
     relic_inputs: Path | None = None,
+    card_instances: bool = False,
 ):
     if probe_every < 0 or (probe_every and not f6):
         raise ValueError("probe-every requires F6 and a nonnegative interval")
@@ -246,6 +247,10 @@ def run(
             raise ValueError("F8 requires --card-inputs and --aux-coef")
         raw_relics = relic_inputs.read_bytes()
         cfg.update(arm="F8", relic_inputs_sha256=hashlib.sha256(raw_relics).hexdigest())
+    if card_instances:
+        if not f6:
+            raise ValueError("--card-instances requires --f6")
+        cfg["card_instances"] = True
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -257,7 +262,7 @@ def run(
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
     damage_head = f6 and aux_coef > 0
-    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6, f8=f8)
+    encoder = RunEncoder(p0=p0, history=history, raw_cards=raw_cards, f6=f6, f8=f8, card_instances=card_instances)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -312,7 +317,8 @@ def run(
     with ExitStack() as stack:
         pool = (
             stack.enter_context(ParallelCurriculumPool(
-                rollout_procs, engines_per_proc, cfg["max_steps"], trace_damage=damage_head, f8=f8, p0=p0, history=history, raw_cards=raw_cards, f6=f6,
+                rollout_procs, engines_per_proc, cfg["max_steps"], trace_damage=damage_head, f8=f8,
+                card_instances=card_instances, p0=p0, history=history, raw_cards=raw_cards, f6=f6,
             ))
             if rollout_procs > 0 else None
         )
@@ -462,6 +468,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
+    parser.add_argument("--card-instances", action="store_true", help="track individual visible combat cards")
     parser.add_argument("--relic-inputs", type=Path, help="F8 numeric relic catalog")
     parser.add_argument("--card-inputs", type=Path, help="numeric JSON from the card_text compiler")
     parser.add_argument("--printed-attacks", action="store_true", help="add static Ironclad damage and block clauses")
@@ -523,7 +530,8 @@ def main():
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
             keep_every=args.keep_every, p0=args.p0, history=args.history,
             raw_cards=args.raw_cards, aux_coef=args.aux_coef, device_name=args.device, f6=args.f6, probe_every=args.probe_every,
-            printed_attacks=args.printed_attacks, card_inputs=args.card_inputs, relic_inputs=args.relic_inputs)
+            printed_attacks=args.printed_attacks, card_inputs=args.card_inputs, relic_inputs=args.relic_inputs,
+            card_instances=args.card_instances)
 
 
 if __name__ == "__main__":
