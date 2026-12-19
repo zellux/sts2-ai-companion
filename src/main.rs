@@ -54,7 +54,17 @@ struct RunSession {
     swap: bool,
 }
 
+fn branch_display(obs: &mut Value, branch: &Combat, run: &RunState) {
+    let cs = branch.state();
+    let visible: Vec<_> = cs.player.relics.iter().map(|r| {
+        let data = cs.relic_data(r.id);
+        json!([r.kind.counter(data, Some(cs)), format!("{:?}", r.kind.status(data, Some(cs), run)), r.melted])
+    }).collect();
+    obs["relic_display"] = json!(visible);
+}
+
 struct SearchArena {
+    from_run: bool,
     branches: Vec<Option<Combat>>,
     encounter_id: String,
     room_str: String,
@@ -1547,7 +1557,10 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     let mut branch = det_world.clone();
                     if let Some(act) = legal.get(cand_idx) {
                         if branch.apply(act.clone()).is_ok() {
-                            let snap = observe_combat(&branch, &enc_id, &room_str, b_id)?;
+                            let mut snap = observe_combat(&branch, &enc_id, &room_str, b_id)?;
+                            if source == "run" {
+                                branch_display(&mut snap, &branch, state.run.as_ref().unwrap().run.state());
+                            }
                             snapshots.push(snap);
                             let alive = matches!(branch.status(), Status::PlayerTurn | Status::Decision);
                             branches.push(if alive { Some(branch) } else { None });
@@ -1562,7 +1575,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     b_id += 1;
                 }
             }
-            state.arena = Some(SearchArena { branches, encounter_id: enc_id, room_str });
+            state.arena = Some(SearchArena { from_run: source == "run", branches, encounter_id: enc_id, room_str });
             Ok(json!({"branches": snapshots}))
         }
         Some("search_step") => {
@@ -1580,7 +1593,11 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                             let _ = branch.apply(act.clone());
                         }
                     }
-                    let snap = observe_combat(branch, &arena.encounter_id, &arena.room_str, i as u64)?;
+                    let mut snap = observe_combat(branch, &arena.encounter_id, &arena.room_str, i as u64)?;
+                    if arena.from_run {
+                        let session = state.run.as_ref().ok_or("missing search run")?;
+                        branch_display(&mut snap, branch, session.run.state());
+                    }
                     let alive = matches!(branch.status(), Status::PlayerTurn | Status::Decision);
                     snapshots.push(snap);
                     if !alive {
