@@ -1283,8 +1283,8 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             Ok(json!({"encounters": list}))
         }
         Some("list_catalog") => Ok(list_catalog()),
-        Some("strike_kinds") => Ok(json!(CardKind::ALL.iter().filter(|k| k.is_strike())
-            .map(|k| format!("{k:?}")).collect::<Vec<_>>())),
+        Some("strike_kinds") => Ok(json!({"kinds": CardKind::ALL.iter().filter(|k| k.is_strike())
+            .map(|k| format!("{k:?}")).collect::<Vec<_>>()})),
         Some("reset") => {
             state.combat = Some(start(&req)?);
             observe(state.combat.as_ref().ok_or("reset first")?)
