@@ -40,3 +40,33 @@ Hold Burning Blood fixed. Remove Akabeko entirely in the plain arm. Replay both 
 - **Lethal** compares 19–22 HP without Akabeko against 31–34 HP with it (40 pairs). Both must choose the better order to kill. HP differs across arms, so do not attribute all changes to the relic.
 
 The last two comparisons reuse the same active observations. There are 140 distinct two-step probes. The original Nibbit subsets are included in totals. Joint passes are intersections on matched cases. These behaviors permit alternative explanations such as reacting to damage previews or lethal opportunities. They cannot establish an internal representation of Vulnerable or Vigor.
+
+## Ironclad tactics
+
+[Review individual decisions](../mechanics_v1/index.html#tactical) · [Frozen results](tactical.json) · [Fixtures](../../../python/sts2_rl/terminal_10m/tactical.jsonl)
+
+Adapted from the supplied STS2 Tactical Bench cases and answers. The original IDs remain stable. C23–24 are out of scope for this Ironclad panel. C08 has no surviving line and serves as an unscored check on the solver. C28–33 replay the unique C05 prefix through the actual decision states, including the Headbutt choice and F6 instance history. They isolate remaining depth and do not increase the main denominator. The panel is independent of the 572 pairs above.
+
+| Checkpoint | Viable first play / 24 | Complete / 24 | Both contrasts / 7 |
+| --- | ---: | ---: | ---: |
+| F5 R100 | 11 | 8 | 0 |
+| F5 R900 | 11 | 6 | 0 |
+| F5 R1800 | 10 | 6 | 0 |
+| F6 R87 | 12 | 6 | 0 |
+
+All four chose Thunderclap then Strike on A for C21 and C22. Swapping the attacks changes which enemy must die. The single success on C21 therefore does not establish target selection by incoming damage. Only F5 R100 completed the unique C17 retrieval line. A fixed hand order and a single greedy rollout per fixture cannot establish a broad regression.
+
+The opt-in bridge deals the requested cards against one or two Nibbits. Bag of Preparation expands the opening hand when needed. A setup play creates the required discard slot, hand size or HP-loss history. The runner removes setup-only cards, relics and play counts from observations. It overlays fixed attack intents and 100 max HP per target. The bridge enumerates player actions and mandatory choices using the local engine. Every legal end-turn point is scored against the sum of the surviving enemies' scripted attacks, without running their native AI. For tactics, require lethal whenever possible, otherwise survival. C11–12 maximize effective damage. The runner checks the goal, damage ceiling and full set of accepted lines against the supplied answers before scoring.
+
+The policy receives ordinary encoded observations and all legal actions, with no task text, reference moves, future draws or solution masks. Greedy traces stop at the first irreversible mistake. A target and any mandatory pick count as part of one play. Ending early misses the next required play. Either side of a pair may have several valid solutions. Both sides must complete to pass. No auxiliary lethal prediction is inferred from the policy.
+
+Use the checkpoint arguments from Reproduce. The optional feature only enables offline tree construction. Restore the ordinary binary afterwards.
+
+```sh
+cargo build --release --locked --features tactical
+STS_TACTICAL=1 .venv/bin/python -m unittest sts2_rl.terminal_10m.test_tactical
+.venv/bin/python -m sts2_rl.terminal_10m.tactical --out "$out/tactical.json" "$@"
+cargo build --release --locked
+```
+
+The recorded run built trees locally and transferred the compressed observation trees to the CPU evaluator on the checkpoint host. The checkpoint digests match benchmark.json. The report embeds the same JSON in the tacticalData script for offline viewing.
