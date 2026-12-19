@@ -31,6 +31,41 @@ The floor 2 opening screen and snapshot agreed on 80/80 HP, 99 gold, three energ
 
 On the training host the running worker executable matched the release binary by SHA-256. Both checkouts had identical src/main.rs and stage2/encoder.py hashes. A separate process used Combat.reset with seed 0, encounter 16 (SLIMES_WEAK) and deck Bash, StrikeIronclad, DefendIronclad. Play Bash on TWIG_SLIME_M at 28 HP. Inspect each Strike action before stepping the same target. The three previews were 6, 9 and 6. RunEncoder(f6=True).combat.encode produced 9 for that target after multiplying column 23 by damage_scale. This isolates the mechanic without replaying the entire live run or validating optimizer updates.
 
-The Rust bridge queries card_preview with a target. The live Exporter sends only hand DynamicVars.IntValue and omits play.preview. The shared Stage2Encoder falls back to the hand value. The target's Vulnerable stacks were present. The command and game resolution were correct. The live preview defect remains open.
+The Rust bridge queries card_preview with a target. The live Exporter sends only hand DynamicVars.IntValue and omits play.preview. The shared Stage2Encoder falls back to the hand value. The target's Vulnerable stacks were present. The command and game resolution were correct. This describes the initial build. The follow-up below fixes the missing action preview.
 
-Use one shared input contract and validation path. Query each engine for target-specific values and keep hand and action previews distinct. Test two targets with and without Vulnerable in the same hand. Require action previews for live F6 before automated play once the exporter supports them. Check the F5 search projection separately because it currently applies modifiers itself.
+## Follow-up with shared previews
+
+Commits 5554e91, c5f9263 and 78ef254 route both sources through src/preview.rs. The game supplies cloned display variables per hand card and play. The simulator supplies card_preview values. Both feed the same hit rules, RunEncoder and collate. F6 rejects a missing play preview. F5 lookahead skips its legacy modifier calculation when a resolved action preview is present. Search remains approximate after hypothetical changes to powers or hand size.
+
+Run the following checks after rebuilding both components.
+
+```sh
+cargo build --release --locked
+.venv/bin/python python/check.py
+.venv/bin/python -m unittest discover -s python -p 'test_*coach*.py'
+PYTHONPATH=python .venv/bin/python -m unittest sts2_rl.terminal_10m.test_f6 sts2_rl.terminal_10m.test_mechanics sts2_rl.terminal_10m.test_env
+```
+
+All 27 coach tests and 12 learner tests passed. The Bash regression uses encounter 16, seed 0, no relics and the three-card deck above. It compares all eight collated groups including masks and IDs against a simulated wire packet with independently specified display values. The same simulator probe on the unchanged 4090 checkout and the patched Mac produced matching SHA-256 prefixes for each group. Relic and potion groups were empty. This is a controlled input comparison. Actual game observations below come from different fights.
+
+### Live continuation
+
+The client used the same pinned weights. After a restart it sent 15 commands before the new guard caught a stale reference to unprocessed actions in the Python adapter. The client stopped before playing a card. After fixing the reference, three bounded sessions sent 38, 30 and 3 commands. All 86 commands matched the game log in order. The next restart restored the floor 13 rewards. Repeating the selections produced an identical visible run snapshot on the map. Another 26 commands matched the new log. The 112 accepted commands include these repeated selections.
+
+| Floor | Comparison | Observed result |
+| --- | --- | --- |
+| 6 | Taunt followed by a Vulnerable target | Hand Strike 6, action Strike 9. The chosen Fiend Fire dealt 3 × 10, from 33 HP to 3. |
+| 8 | Strength 2 plus Vulnerable | Strike dealt 12, from 81 to 69. Later Twin Strike dealt 20, from 23 to 3. |
+| 13 | Paper Phrog, Strike Dummy and four spawned Wrigglers | Fiend Fire killed the parasite. Strike dealt 11 to an unmarked Wriggler, from 21 to 10. |
+| 14 | Strike Dummy and Vulnerable with Paper Phrog | Strike dealt 15, from 34 to 19. |
+| 16 | Rest with Stone Humidifier | Both game and decoded heal feature showed 27 at 65/90 HP. Healing capped at 90 and the relic raised maximum HP by 5. The resulting health was 95/95. |
+| 17 | Vantom with eight Slippery stacks | Twin Strike predicted 2 HP damage. HP went from 173 to 171 and stacks from 8 to 6. The client stopped on turn one. |
+
+For each sent attack with positive predicted HP damage and a same-turn successor retaining the enemy count and target type, compare action column 23 multiplied by damage_scale against the HP delta, capped at starting HP. All 16 comparable attacks matched. Three positive block previews also matched the same-turn block delta. These checks exclude kills that remove targets and cannot disambiguate every reordering of identical enemies.
+
+### Additional findings
+
+- Rest decisions on floors 7 and 9 encoded zero healing. Commit 90f64aa passes the game API's heal amount through to the shared macro encoder. Verified on floor 16.
+- In the floor 11 shop, four affordable cards preceded the first potion, assigning it position 4 instead of category index 0. The updated exporter looks up the original index within the full category and keeps UI commands separate. The build and adapter test passed. A second live shop has not yet been checked.
+- The Mac exports Self and the training simulator exports Myself for Defend. The protocol only lists Self_. Both map to the same unknown category. Changing this would shift the trained input distribution. Leave it for paired model evaluation.
+- Brief room transitions exposed the previous screen with the new floor number. No stale command was accepted in these traces. StatusCard quantity, special selection prompts and full-run parity remain outside the verified coverage.
