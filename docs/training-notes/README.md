@@ -8,3 +8,4 @@ Read from top to bottom. The checkpoint column identifies the latest saved model
 | 2026-12-19 11:42:21 | F8 R17 | F7 v3 R347–363 and F8 R1–17 | [More gradient samples per second, one additional fixed-seed win](2026-12-19-f8-r017-sample-usage.md) |
 | 2026-12-19 12:45:38 | F8 R50 | F7 v3 R314–363 and F8 C R1–50 | [More samples reached PPO per hour while fewer games finished](2026-12-19-f8-r050-timing.md) |
 | 2026-12-19 12:59:29 | F8 R56 | F8 C frozen R40, timed during R55–57 | [Larger inference batches reduced rollout time](2026-12-19-f8-r056-rollout.md) |
+| 2026-12-19 13:14:53 | F8 R64 | F8 C R58–62 vs R63–64 | [Production collection reached 5,559 decisions per second](2026-12-19-f8-r064-rollout-switch.md) |
