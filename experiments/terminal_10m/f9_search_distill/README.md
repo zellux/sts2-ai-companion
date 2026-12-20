@@ -31,3 +31,35 @@ dropping the incomplete tail. The first pass streams shards in order, then two
 shuffled passes finish the run. Each step adds 128 unchanged boss and 256
 other decisions for KL retention. Only the final transformer block and policy
 head change. No evaluation or live policy update runs here.
+
+## Split collection on Mac Studio
+
+For the split run, keep the WSL trainer running and **do not restart f9-collect**.
+The WSL collector stopped after 463 complete shards at update 28. The remaining
+561 IDs in `mac.ids` are 461, 463–467 and 469–1023. Each ID k covers the four
+seeds F9DSTA followed by the six-digit suffix 4k through 4k+3. The Mac
+uses the same isolated runtime sources, simulator crates, input contract and
+parent weight. It runs spawned CPU workers. Floating point results may vary
+by platform.
+
+On each host the run directory is `target/f9_search_distill`. Keep the Mac
+worktree and ignored runtime until training is complete. The Mac has two
+disjoint lists, `low` below 512 and `high` from 512 onward. After checking
+`tmux ls`, restart only missing sessions with unfinished work from the Mac
+run directory. The staged mac.sh sets thread limits and runs mac.py using
+the main checkout's virtual environment. The staged sync.py has the SSH
+destination configured locally. The portable copy here reads F9_SSH_HOST.
+
+```sh
+tmux new-session -d -s f9-mac-low 'bash mac.sh low 6'
+tmux new-session -d -s f9-mac-high 'bash mac.sh high 8'
+tmux new-session -d -s f9-mac-sync '~/projects/sts2-ai-companion/.venv/bin/python -u sync.py >>sync.log 2>&1'
+tail -f low.log high.log sync.log
+```
+
+Only use trusted shards over SSH. The WSL receiver checks ownership, SHA256,
+gzip and sample alignment before linking the complete file into data without
+overwriting existing shards. Identical retries are accepted. Mac sent markers
+follow the remote acknowledgment. Check mac.received and train.log on WSL.
+For a lost remote file, remove only its corresponding Mac sent marker before
+resuming sync. Preserve all other data, the ownership manifest and latest.pt.
