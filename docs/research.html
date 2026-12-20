@@ -187,7 +187,6 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>如果打赢了最后一战，F5 的第五项就从 0 变成 1。按 F4 的规则，这一局早在第一幕结束时就拿到了 1 分，最后一战的输赢不会改变得分。</p>
 <p>具体实现时，网络每次出牌仍然只给出一套动作概率，另外分别估计五个目标的回报。训练时，程序对每个目标都算一遍实际表现比预期好多少，再加权合起来调整出牌概率，<a href="tutorial-rl-from-scratch.md#f5--five-heads-and-a-shared-policy">通关这一项至少占 25%</a>。</p>
 <p>比如第一幕多打了一场精英，后来输给了第三幕的 Boss。这次选路对最后的输赢起了多大作用？强化学习里把这类问题叫作信用分配。现在，除了最后的输赢，前四个目标的结果也能给这次选路提供反馈。到了最后一战，前四个目标都已经完成，出牌就只看能不能通关。</p>
-<p>回头看，这段经历让我想起 Rich Sutton 的<a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a>。我对这篇文章的理解是，随着可用的算力增加，搜索和学习这些能用上更多计算的通用方法往往能走得更远。最初我们花了不少时间琢磨一次升级该给多少分。到 F5，花时间琢磨的是，一局游戏已经打完了，里面还有多少经验没用上。</p>
 <h2 id="story-engine">四　训练时间花在了哪里</h2>
 <p>做 F4 时，有一轮 512 局在 4090 上跑了 150 秒。光是让模型把这批游戏打完，就用了 105 秒。看了下<a href="../experiments/terminal_10m/collection_throughput.md">采集快结束时的 38 秒</a>，这段时间里 GPU 的平均利用率只有 14%。每出一张牌都要问一次模型，两次询问之间，时间花在哪儿了？</p>
 <p>早期实现中，每出一张牌，Rust 模拟器都要把局面序列化为 JSON，Python 再解析并整理成数组。到 F5 后期，每轮有二十多万次决策。即使每次只省下 0.1 毫秒，一轮也能省下 20 多秒。</p>
@@ -212,7 +211,11 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <a href="images/sts2-f5-r1203.png" target="_blank" rel="noopener"><img class="snapshot" width="2000" height="828" src="images/sts2-f5-r1203.png" alt="F5 到第 1203 轮的分幕曲线，点击放大"></a>
 <small>图中六项比例都按全部开局计算。看板对比的是最初 5 轮和最近 5 轮，所以上图右下角的 28.3% 和表里最近 50 轮的 27.2% 略有差别。</small>
 <p>从第 1,000 轮到第 1,203 轮，两个统计窗口的最终战到达率分别为 69.1% 和 69.4%，几乎没变。到达后的胜率却从 35.0% 提高到 39.2%。两项相乘，整局通关率就从 24.2% 提高到 27.2%。</p>
-<p>另一次独立评测中，我们把参数固定在第 1,757 轮，用铁甲战士在最低难度 A0 上另打了 128 局，<a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局</a>。</p>
+<h3 id="story-f5-results">F5 和早期双模型的通关率</h3>
+<p>双模型后来也一直在改。我们用搜索的结果教宏观模型选路、抓牌，做了五轮蒸馏。关掉搜索，让两个模型自己做决定，<a href="../experiments/it11_final/summary.md">3,000 局里的通关率是 23.5%</a>。</p>
+<p>F5 练到第 1,757 轮时，我们固定模型参数，让它用铁甲战士在最低难度 A0 上另打了 128 局，<a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。这次的成绩超过了双模型，不过两次评测用的是不同批次的地图，具体领先多少还得在同一批地图上再比。后来开始训练 F6 时，我们沿用了 <a href="../experiments/terminal_10m/f6.md">F5 第 1,800 轮的参数</a>。</p>
+<p>F5 是当时我们练出来的模型里表现最好的一组。这个结果让我想起 Rich Sutton 的<a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a>。最初为了让模型多升几次牌，我们得定一个血量门槛，还得决定血量超过这个门槛时，升级该加多少分。到了 F5，模型在营火选了休息还是升级，训练程序都不给分。这次选择得到的反馈，来自后面几个阶段的结果，比如能不能走到第二幕 Boss 面前，能不能打赢它。</p>
+<p>我对这篇文章的理解是，算力越充裕，越值得把它用在搜索和学习这些通用方法上。就拿营火来说，同样剩下半管血，手里有没有一张特别值得升级的牌，可能就会改变选择。F5 让模型从大量对局里自己去学，什么情况下值得放弃这次回血的机会。</p>
 <h3 id="story-act-rates">分开看各幕的通过率</h3>
 <p>我对前面那段停在 15% 左右的训练更感兴趣。把当时连续 75 轮的记录翻出来，每 25 轮合在一起看，最后一战的胜率其实一直在往上涨。</p>
 <div class="table"><table>
