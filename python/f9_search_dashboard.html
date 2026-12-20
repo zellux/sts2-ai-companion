@@ -1,106 +1,274 @@
-<!doctype html>
-<html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>F9 A · 终王搜索蒸馏</title>
 <style>
+:root{--bg:#f5f4ee;--card:#fff;--ink:#1c343a;--muted:#526c67;--teal:#12786a;--orange:#b8551f;--blue:#285f99;--purple:#73428f;--red:#b43636;--line:#e4eae7}
 *{box-sizing:border-box}
-body{margin:auto;max-width:1150px;padding:24px 20px 48px;background:#f4f5f1;color:#172f35;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-nav,header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-nav{justify-content:flex-start;gap:18px;font-size:14px}
-a{color:#006f63;text-underline-offset:4px}
-header{margin:24px 0 18px}
-h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px)}h2{font-size:17px}
-p,small,footer{color:#52696d;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;margin-bottom:16px}
-article{padding:20px;background:white;border:1px solid #dbe4df;border-radius:16px;min-width:0}
-strong{font-size:30px;letter-spacing:-1px}span{font-size:13px;color:#52696d}
-.badge{border-radius:30px;padding:4px 12px;font-weight:600;background:#e0f5ec;color:#13664f}
-.warn{background:#fff1dd;color:#934000}
-.bar{background:#e7eeeb;height:10px;border-radius:10px;overflow:hidden;margin:12px 0}
-.bar i{display:block;background:#087f70;height:100%}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;border-top:1px solid #edf0ee;padding-top:12px}
-.stats b{display:block;font-size:18px}
-svg{display:block;width:100%;margin:12px 0}
-.scroll{overflow:auto}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-size:14px}
-td,th{padding:9px;border-bottom:1px solid #e7eeeb}th{color:#486366}th:first-child,td:first-child{text-align:left}
-footer{margin:16px 0}
-@media(max-width:520px){body{padding:16px 12px}article{padding:14px}.stats b{font-size:15px}}
+body{max-width:1180px;margin:auto;padding:24px 20px 48px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,sans-serif}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+small,.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+h1{margin:4px 0 0;font-size:24px;letter-spacing:-.01em}
+h2{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:#e6f3f0;color:var(--teal)}
+.pill.warn{background:#fbeee6;color:var(--orange)}
+.pill.up{background:#e3f4ea;color:#146c43}
+.pill.down{background:#fbe8e8;color:var(--red)}
+.pill.shift{background:#e7f0fb;color:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .label{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .val{font-size:24px;font-weight:700;margin:4px 0 2px;line-height:1.2}
+.kpi .sub{font-size:12.5px;color:var(--muted)}
+.bar{height:7px;background:#eaf0ee;border-radius:999px;overflow:hidden;margin-top:8px;position:relative}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#22a08c);border-radius:999px}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+article{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px;margin:14px 0}
+.grid2 article{margin:0}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc}
+.mini-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
+.mini-title{font-weight:700;font-size:13.5px;color:var(--ink)}
+.mini-meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dash{width:14px;height:0;border-top:2px dashed;display:inline-block}
+.stats-strip{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 12px;background:#f8faf9;border-radius:10px;font-size:13px;margin:6px 0 10px}
+.stats-strip b{color:var(--ink)}
+section.scroll{overflow-x:auto}
+svg{width:100%;min-width:520px;display:block}
+.grid2 svg{min-width:380px}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13.5px}
+td,th{text-align:right;padding:7px 8px;border-bottom:1px solid #edf2f0}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr.shifted{background:#f4f8fd}
+tr.baseline{background:#faf6ef}
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stage{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;background:#fafbfa}
+.stage.cur{border-color:var(--teal);background:#edf7f5}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+button{border:1px solid #cad6d2;background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font:13px inherit;cursor:pointer}
+button:hover{background:#f2f6f5}
+button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px;color:var(--muted)}
+svg{font-size:11.5px;fill:#5b736e}.mini svg{min-width:0}
+body{font-variant-numeric:tabular-nums}
+nav,.note{font-size:13px;margin-bottom:8px}
+nav a{display:inline-block;margin-right:14px}
+.grid2 article{min-width:0}
+.grid2 svg{min-width:0}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.mini-title{font-size:15px}
+.mini-meta{font-size:13px}
+.mini b{font-size:21px}
+button{font:inherit;font-size:13px}
+@media(max-width:560px){body{padding:14px 10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi,article{padding:12px}.kpi .val{font-size:19px}h1{font-size:21px}}
 </style>
-<nav><a href="/history/">F 系列全景</a><a href="/f8/">F8 C 组</a><a href="/f9-gae/">旧 F9 · 双 GAE</a></nav>
-<header><div><h1>F9 A · 终王搜索蒸馏</h1><p>铁甲战士 A0 · 第三幕终王 · 父模型与冻结老师 F8 R120 v3</p></div><span id="refresh" aria-live="polite">读取日志中…</span></header>
-<div class="grid">
-<article>
-<div class="line"><h2>局面采集</h2><span id="collect" class="badge"></span></div>
-<div class="line"><div><strong id="games">—</strong> / 4,096 局</div><b id="pct"></b></div>
-<div class="bar"><i id="fill"></i></div>
-<p id="shards"></p>
-<div class="stats"><div>模型输入检查<b id="checked"></b></div><div>搜索次数<b id="searches"></b></div><div>分片报错<b id="errors"></b></div></div>
-</article>
-<article>
-<div class="line"><h2>策略训练</h2><span id="train" class="badge"></span></div>
-<div class="line"><div><strong id="step">—</strong> 步已保存</div><b id="epoch"></b></div>
-<div class="bar" style="background:linear-gradient(90deg,#087f70 25%,#5473ba 25% 50%,#c7d6ed 50%)"></div>
-<p>Batch 512 · 改选 CE 128 · 未改选 KL 128 · 其他 KL 256</p>
-<div class="stats"><div>Loss<b id="loss"></b></div><div>梯度范数<b id="grad"></b></div><div>策略头最大 Δ<b id="delta"></b></div></div>
-</article>
-<article><h2>蒸馏损失</h2><svg id="lossPlot" viewBox="0 0 440 150" role="img" aria-label="逐步损失"></svg><p>改选交叉熵 + 0.5 × 未改选 KL + 0.5 × 其他 KL</p></article>
-<article><h2>裁剪前梯度范数</h2><svg id="gradPlot" viewBox="0 0 440 150" role="img" aria-label="逐步梯度范数"></svg><p>裁剪阈值 1.0 · 仅更新策略头和最后一个 Transformer 块</p></article>
-<article><h2>搜索样本</h2><div class="stats"><div>终王改选<b id="changed"></b></div><div>终王未改选<b id="same"></b></div><div>其他样本<b id="other"></b></div></div><p id="ratio"></p></article>
-<article><h2>搜索工作量</h2><div class="stats"><div>搜索分支<b id="branches"></b></div><div>展开节点<b id="nodes"></b></div><div>价值头估值<b id="value_leaves"></b></div></div><p>前 2 个候选 · 4 个成对世界 · 最多 8 个动作</p></article>
+<nav><a href="/history/">F 系列全景</a><a href="/">F5</a><a href="/f6/">F6 历史</a><a href="/f7/">F7 历史</a><a href="/f8/">F8 C 组</a><a href="/f9-gae/">旧 F9 双 GAE</a></nav>
+<div class="top">
+  <div><small>IRONCLAD A0 · 10.93M TRANSFORMER · F8 R120 v3 · Batch 512 · AdamW</small>
+  <h1>F9 A · 终王搜索蒸馏实时看板</h1></div>
+  <div><span id="collect" class="pill"></span> <span id="train" class="pill"></span></div>
 </div>
-<article><div class="line"><h2>最近 12 次保存</h2><a href="/f9/state.json">完整指标 JSON</a></div>
-<div class="scroll"><table><thead><tr><th>更新步</th><th>遍数</th><th>分片 ID</th><th>Loss</th><th>梯度范数</th><th>策略头最大 Δ</th></tr></thead><tbody id="recent"></tbody></table></div></article>
-<footer id="times"></footer>
+<aside class="stats-strip" style="background:#e3efe9;color:#165b52;padding:10px 16px">
+  <b id="refresh" aria-live="polite">读取日志中…</b><span id="times"></span>
+</aside>
+<div class="kpis" id="kpis"></div>
+<article>
+  <div class="toolbar"><h2>1. 当前训练进度 <span class="pill" id="epoch"></span></h2>
+    <div id="range"><button data-size="20" class="active">最近 20 步</button> <button data-size="0">全部更新</button></div>
+  </div>
+  <div class="stats-strip" id="summary"></div>
+  <div class="legend"><span><i class="dot" style="background:var(--orange)"></i>单步蒸馏损失</span><span><i class="dot" style="background:var(--teal)"></i>5 步移动平均</span></div>
+  <section class="scroll" id="loss"></section>
+  <div class="stages" id="stages"></div>
+</article>
+<article>
+  <div class="toolbar"><h2>2. 第三幕终王搜索 <span class="pill shift">前 2 个候选 · 4 个成对世界 · 最多 8 个动作</span></h2>
+  <div id="axis"><button data-scale="auto" class="active">自适应纵轴</button> <button data-scale="full">统一 0–100%</button></div></div>
+  <div class="note muted">按分片完成顺序，每 16 片（64 局）汇总一次，末组包含已完成的分片。横轴为组号。高置信度或缺少有效备选动作的决策会跳过搜索。</div>
+  <div class="mini-grid" id="search"></div>
+  <div class="stats-strip" id="work"></div>
+</article>
+<div class="grid2">
+  <article><h2>3. 梯度范数与裁剪</h2><div class="legend"><span><i class="dot" style="background:var(--purple)"></i>裁剪前梯度范数</span><span><i class="dash" style="border-color:var(--red)"></i>裁剪阈值 1.0</span></div>
+  <section id="grad"></section></article>
+  <article><h2>4. 策略头更新幅度</h2><div class="legend"><span><i class="dot" style="background:var(--blue)"></i>单步最大绝对权重变化（× 10⁻⁶）</span></div><section id="delta"></section></article>
+</div>
+<article>
+  <h2>5. 训练动态 <span class="pill" id="step"></span></h2>
+  <section class="scroll"><table>
+    <thead><tr><th>更新区间</th><th>步数</th><th>平均 Loss</th><th>平均梯度范数</th><th>梯度裁剪率</th><th>平均最大 Δ</th><th>训练样本（含重复）</th></tr></thead>
+    <tbody id="windows"></tbody>
+  </table></section>
+  <div class="stats-strip"><span>策略头 LR <b>1e-5</b></span><span>最后一块 LR <b>3e-6</b></span><span>其余参数冻结</span><span>损失 = 改选 CE + 0.5 × 未改选 KL + 0.5 × 其他 KL</span></div>
+  <div class="note muted">当前采训日志未记录胜率、楼层、策略熵或分项 KL。搜索改选率只描述老师的选择。<a href="/f9-gae/">查看旧 F9 的 Boss 胜率、PPO 指标与 dev 历史 →</a></div>
+</article>
+<article>
+  <h2>6. 搜索样本与批次分配</h2>
+  <section class="scroll"><table>
+    <thead><tr><th>决策类型</th><th>监督方式</th><th>累计采集</th><th>采集占比</th><th>每批使用</th><th>批内占比</th></tr></thead>
+    <tbody id="pools"></tbody>
+  </table></section>
+  <div class="note muted">终王未改选包括跳过搜索的决策。其他样本来自终王战以外的多选局面。</div>
+</article>
+<article>
+  <div class="toolbar"><h2>7. 逐步记录</h2><div id="filter">
+    <button data-mode="recent" class="active">最近 20 步</button> <button data-mode="edges">各遍首末步</button> <button data-mode="all">全部</button>
+  </div></div>
+  <div class="note muted">浅黄为首步，浅蓝为新一遍的首步。分片 ID 从 0 开始，第二遍起随机打乱读取顺序。</div>
+  <section class="scroll" style="max-height:520px"><table>
+    <thead><tr><th>更新步</th><th>遍数</th><th>分片 ID</th><th>Loss</th><th>5 步均值</th><th>梯度范数</th><th>梯度裁剪</th><th>策略头最大 Δ</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table></section>
+</article>
+<div class="foot"><a href="/f9/state.json">完整指标 JSON</a><span>每 30 秒自动刷新 · 时间按浏览器本地时区显示</span></div>
 <script>
 const el=id=>document.getElementById(id);
-const put=(id,x)=>el(id).textContent=x;
-const num=n=>n.toLocaleString('en-US');
+const put=(id,text)=>el(id).textContent=text;
+const num=v=>v.toLocaleString('en-US');
+const pct=(x,n)=>n?(100*x/n).toFixed(2)+'%':'—';
 const clock=t=>new Date(t*1000).toLocaleTimeString('zh-CN',{hour12:false});
-function plot(rows,key,color){
-  const svg=el(key+'Plot');
-  if(!rows.length)return;
-  const values=rows.map(r=>r[key]);
-  const high=Math.max(...values),low=Math.min(...values);
-  const x=i=>54+370*i/Math.max(1,rows.length-1);
-  const y=v=>12+104*(high-v)/(high-low||1);
-  let marks='';
-  for(const v of new Set([low,(high+low)/2,high])){
-    marks+='<path stroke="#e6ebe9" d="M54 '+y(v)+'H430"/><text x="0" y="'+(y(v)+4)+'">'+v.toFixed(3)+'</text>';
+const sum=(a,f)=>a.reduce((v,r)=>v+f(r),0);
+const mean=(a,key)=>sum(a,r=>r[key])/a.length;
+let data, size=20, full=false, mode='recent';
+
+function chart(id,labels,series,{width=480,height=190,reference=null,percent=false,precision=2}={}){
+  const values=series.flatMap(s=>s.values).filter(Number.isFinite);
+  if(!values.length){put(id,'等待数据');return}
+  if(reference!==null)values.push(reference);
+  const min=Math.min(...values), max=Math.max(...values);
+  const margin=Math.max((max-min)*.12,0.001);
+  const lo=percent&&full?0:Math.max(0,min-margin);
+  const hi=percent&&full?100:Math.min(percent?100:Infinity,max+margin);
+  const x=i=>labels.length===1?width/2:52+i*(width-80)/(labels.length-1);
+  const y=v=>height-28-(v-lo)*(height-46)/(hi-lo);
+  let svg='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+series[0].name+'">';
+  for(let i=0;i<=4;i++){
+    const v=lo+i*(hi-lo)/4;
+    svg+='<path stroke="#e8eeec" d="M52 '+y(v)+'H'+(width-28)+'"/><text x="45" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(percent?1:precision)+(percent?'%':'')+'</text>';
   }
-  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
-  const dots=values.map((v,i)=>'<circle fill="'+color+'" cx="'+x(i)+'" cy="'+y(v)+'" r="2.6"><title>Step '+rows[i].step+' · '+v.toFixed(5)+'</title></circle>').join('');
-  svg.innerHTML='<g fill="#52696d" font-size="12">'+marks+'<polyline points="'+points+'" stroke="'+color+'" fill="none" stroke-width="2"/>'+dots+'<text x="54" y="142">Step '+rows[0].step+'</text><text x="430" y="142" text-anchor="end">Step '+rows.at(-1).step+'</text></g>';
+  if(reference!==null)svg+='<path stroke="var(--red)" stroke-dasharray="5 4" d="M52 '+y(reference)+'H'+(width-28)+'"/>';
+  const gap=Math.ceil(labels.length/(width/65));
+  labels.forEach((label,i)=>{
+    if(i===labels.length-1 || (i%gap===0 && labels.length-1-i>=gap/2))
+      svg+='<text x="'+x(i)+'" y="'+(height-7)+'" text-anchor="middle">'+label+'</text>';
+  });
+  for(const {values,color,name} of series){
+    let d='',points='',pen=false;
+    values.forEach((v,i)=>{
+      if(!Number.isFinite(v)){pen=false;return}
+      d+=(pen?'L':'M')+x(i)+' '+y(v);
+      pen=true;
+      points+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(labels.length>60?2:3)+'"><title>'+labels[i]+' · '+name+' '+v.toFixed(precision)+(percent?'%':'')+'</title></circle>';
+    });
+    svg+='<path d="'+d+'" stroke="'+color+'" stroke-width="2" fill="none"/><g fill="'+color+'">'+points+'</g>';
+  }
+  el(id).innerHTML=svg+'</svg>';
 }
-async function render(){
+function row(id,values,style=''){
+  const tr=el(id).insertRow();
+  tr.className=style;
+  values.forEach(v=>tr.insertCell().textContent=v);
+}
+function card(label,value,sub,bar=''){
+  return '<div class="kpi"><div class="label">'+label+'</div><div class="val">'+value+'</div><div class="sub">'+sub+'</div>'+bar+'</div>';
+}
+function strip(id,entries){
+  el(id).innerHTML=entries.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join('');
+}
+function render(){
+  if(!data)return;
+  const {processes,totals:t,updates:u,shards,epoch,completed,groups}=data;
+  const last=u.at(-1), recent=u.slice(-5);
+  for(const id of ['collect','train']){
+    const done=id==='collect'?shards===1024:completed===3;
+    put(id,(id==='collect'?'采集':'训练')+(done?'已完成':processes[id].active?'运行中':'进程未运行'));
+    el(id).classList.toggle('warn',!done&&!processes[id].active);
+  }
+  put('times','采集写入 '+clock(processes.collect.updated)+' · 训练写入 '+clock(processes.train.updated));
+  const changed=t.changed||0,same=t.same||0,other=t.other||0;
+  el('kpis').innerHTML=[
+    card('采集进度 · '+pct(shards,1024),num(shards*4)+' / 4,096 局',shards+' / 1,024 个分片','<div class="bar"><i style="width:'+100*shards/1024+'%"></i></div>'),
+    card('已保存的训练进度',(last?.step||0)+' 步','第 '+epoch+' / 3 遍 · 每步 512 个样本'),
+    card('最新蒸馏损失',last?.loss.toFixed(4)??'—','近 '+recent.length+' 步平均 '+(last?mean(recent,'loss').toFixed(4):'—')),
+    card('搜索后的改选率',pct(changed,t.searches),num(changed)+' 次改选 / '+num(t.searches||0)+' 次搜索')
+  ].join('');
+  put('epoch','第 '+epoch+' 遍');
+  put('step','Step '+(last?.step||0));
+  const rows=u.map((r,i)=>({...r,ma:mean(u.slice(Math.max(0,i-4),i+1),'loss'),first:i===0||r.epoch!==u[i-1].epoch,
+    end:i===u.length-1||r.epoch!==u[i+1].epoch}));
+  const view=rows.slice(-size), labels=view.map(r=>'S'+r.step);
+  if(last)strip('summary',[['首步 Loss',view[0].loss.toFixed(4)],['最低 Loss',Math.min(...view.map(r=>r.loss)).toFixed(4)],
+    ['梯度裁剪率',pct(view.filter(r=>r.grad>1).length,view.length)],['最新梯度范数',last.grad.toFixed(3)],['最大 Δ',last.delta.toExponential(2)]]);
+  chart('loss',labels,[{values:view.map(r=>r.loss),color:'var(--orange)',name:'Loss'},
+    {values:view.map(r=>r.ma),color:'var(--teal)',name:'5 步均值'}],{width:960,height:230,precision:4});
+  chart('grad',labels,[{values:view.map(r=>r.grad),color:'var(--purple)',name:'梯度范数'}],{reference:1});
+  chart('delta',labels,[{values:view.map(r=>r.delta*1e6),color:'var(--blue)',name:'最大 Δ × 10⁶'}],{precision:3});
+  el('stages').innerHTML=[1,2,3].map(e=>{
+    const a=rows.filter(r=>r.epoch===e);
+    return '<div class="stage '+(e===epoch?'cur':'')+'"><b>第 '+e+' 遍</b> · '+(completed>=e?'已完成':epoch===e?'当前':'待训练')+
+      (a.length?' · S'+a[0].step+'–'+a.at(-1).step+' · 平均 Loss '+mean(a,'loss').toFixed(4):'')+'</div>';
+  }).join('');
+  el('search').replaceChildren();
+  const metrics=[
+    ['搜索覆盖率','实际搜索 / 全部终王决策',r=>r.searches||0,r=>r.changed+r.same,'var(--teal)'],
+    ['搜索后的改选率','改选 / 实际搜索',r=>r.changed,r=>r.searches,'var(--orange)'],
+    ['分支终局率','到达终局的分支 / 全部搜索分支',r=>r.terminal_leaves||0,r=>r.branches,'var(--blue)']
+  ];
+  metrics.forEach(([name,desc,a,b,color],i)=>{
+    const id='group'+i;
+    const box=document.createElement('div');
+    box.className='mini';
+    box.innerHTML='<div class="mini-head"><span class="mini-title">'+name+'</span><b style="color:'+color+'">'+pct(a(t),b(t))+'</b></div><div class="mini-meta">'+desc+'</div><div id="'+id+'"></div>';
+    el('search').append(box);
+    chart(id,groups.map((g,j)=>'G'+(j+1)),[{name,color,values:groups.map(g=>b(g)?100*a(g)/b(g):null)}],{width:340,height:160,percent:true});
+  });
+  strip('work',[['输入检查',num(t.checked||0)],['完成分片报错',t.errors||0],['分支',num(t.branches||0)],['展开节点',num(t.nodes||0)],
+    ['价值头估值',num(t.value_leaves||0)],['终局',num(t.terminal_leaves||0)],['末组分片',groups.at(-1)?.shards||0]]);
+  for(const id of ['windows','pools','recent'])el(id).replaceChildren();
+  function windowRow(label,a){
+    row('windows',[label,a.length,mean(a,'loss').toFixed(4),mean(a,'grad').toFixed(3),
+      pct(a.filter(r=>r.grad>1).length,a.length),mean(a,'delta').toExponential(3),num(a.length*512)]);
+  }
+  if(last)windowRow('累计',u);
+  for(let end=u.length;end>0&&end>u.length-30;end-=10){
+    const a=u.slice(Math.max(0,end-10),end);
+    windowRow('S'+a[0].step+'–'+a.at(-1).step,a);
+  }
+  for(const [kind,method,n,batch] of [['终王改选','CE',changed,128],['终王未改选','KL',same,128],['其他','KL',other,256]])
+    row('pools',[kind,method,num(n),pct(n,changed+same+other),batch,pct(batch,512)]);
+  const show=mode==='recent'?rows.slice(-20):mode==='edges'?rows.filter(r=>r.first||r.end):rows;
+  for(const r of show.slice().reverse()){
+    row('recent',['S'+r.step,r.epoch,r.shard,r.loss.toFixed(5),r.ma.toFixed(5),r.grad.toFixed(4),r.grad>1?'是':'否',r.delta.toExponential(3)],
+        r.step===1?'baseline':r.first?'shifted':'');
+  }
+}
+for(const id of ['axis','range','filter']){
+  el(id).onclick=e=>{
+    if(e.target.tagName!=='BUTTON')return;
+    for(const b of el(id).querySelectorAll('button'))b.classList.toggle('active',b===e.target);
+    const d=e.target.dataset;
+    if(id==='axis')full=d.scale==='full';
+    if(id==='range')size=Number(d.size);
+    if(id==='filter')mode=d.mode;
+    render();
+  };
+}
+async function refresh(){
   try{
     const response=await fetch('/f9/state.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw Error();
-    const {processes,totals:t,updates:u,shards,epoch,completed}=await response.json();
-    for(const id of ['collect','train']){
-      const done=id==='collect'?shards===1024:completed===3;
-      put(id,done?'已完成':processes[id].active?'运行中':'进程未运行');
-      el(id).classList.toggle('warn',!done&&!processes[id].active);
-    }
-    const pct=(100*shards/1024).toFixed(1)+'%';
-    put('games',num(shards*4));put('pct',pct);el('fill').style.width=pct;
-    put('shards',shards+' / 1,024 个分片已写入 · 每片 4 局');
-    for(const key of ['checked','searches','errors','changed','same','other','branches','nodes','value_leaves'])put(key,num(t[key]||0));
-    put('ratio','终王样本改选率 '+(t.changed+t.same?(100*t.changed/(t.changed+t.same)).toFixed(2)+'%':'—'));
-    const last=u.at(-1);
-    put('step',last?.step??0);put('epoch','第 '+epoch+' / 3 遍');
-    put('loss',last?.loss.toFixed(4)??'—');put('grad',last?.grad.toFixed(3)??'—');put('delta',last?.delta.toExponential(2)??'—');
-    plot(u,'loss','#087f70');plot(u,'grad','#5473ba');
-    el('recent').replaceChildren();
-    for(const r of u.slice(-12).reverse()){
-      const tr=el('recent').insertRow();
-      for(const v of [r.step,r.epoch,r.shard,r.loss.toFixed(5),r.grad.toFixed(4),r.delta.toExponential(3)])tr.insertCell().textContent=v;
-    }
-    put('times','最近写入 · 采集 '+clock(processes.collect.updated)+' · 训练 '+clock(processes.train.updated)+' · 按浏览器本地时间显示');
-    put('refresh','刷新于 '+clock(Date.now()/1000)+' · 每 30 秒更新');
-  }catch{put('refresh','读取失败，30 秒后重试')}
-  setTimeout(render,30000);
+    data=await response.json();
+    render();
+    put('refresh','刷新于 '+clock(Date.now()/1000));
+  }catch(error){
+    console.error(error);
+    put('refresh','数据更新失败，30 秒后重试');
+  }
+  setTimeout(refresh,30000);
 }
-render();
+refresh();
 </script>
 </html>

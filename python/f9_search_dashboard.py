@@ -40,7 +40,13 @@ def snapshot(root):
                 step = int(words[1])
                 rows[step] = dict(step=step, epoch=epoch, shard=shard,
                                   loss=float(words[5]), grad=float(words[7]), delta=float(words[9]))
-    for item in shards.values():
+    # Completion order matters because the collector writes out of seed order.
+    groups = []
+    for index, item in enumerate(shards.values()):
         totals.update(item)
-    return dict(processes=processes, totals=totals, shards=len(shards), epoch=epoch,
+        if index % 16 == 0:
+            groups.append(Counter())
+        groups[-1].update(item)
+        groups[-1]["shards"] += 1
+    return dict(groups=groups, processes=processes, totals=totals, shards=len(shards), epoch=epoch,
                 completed=completed, updates=[rows[k] for k in sorted(rows)])
