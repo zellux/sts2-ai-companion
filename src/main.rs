@@ -368,6 +368,11 @@ fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
         "is_x_cost": card.energy_cost.costs_x,
         "upgraded": card.upgrade_level,
         "gains_block": card.gains_block(),
+        "glow": s.glows_gold(id),
+        "replays": card.base_replay_count,
+        "exhaust_next": card.exhaust_on_next_play,
+        "affliction": card.affliction.map(|a| (format!("{:?}", a.kind), a.amount)),
+        "enchant": card.enchantment.map(|e| (format!("{:?}", e.kind), format!("{:?}", e.status), e.amount, e.extra_damage)),
         "bound": card.affliction.is_some_and(|a| a.kind == AfflictionKind::Bound),
         "keywords": keywords_json(s, id),
         "preview": preview_summary(s, id, None, PreviewMode::Normal),
@@ -405,6 +410,22 @@ fn visible_pile(c: &Combat, pile: &[CardId]) -> Vec<(String, u8, i32, bool, u32,
     rows
 }
 
+// Never enumerate the draw stack in its private order. Include only visible modifiers.
+fn public_modifiers(s: &CombatState, pile: &[CardId]) -> Vec<String> {
+    let mut rows = Vec::new();
+    for &id in pile {
+        let card = s.card(id);
+        if let Some(e) = card.enchantment {
+            rows.push(format!("{:?}:{}:e:{:?}:{:?}:{}", card.kind, card.upgrade_level, e.kind, e.status, e.amount));
+        }
+        if let Some(a) = card.affliction {
+            rows.push(format!("{:?}:{}:a:{:?}:{}", card.kind, card.upgrade_level, a.kind, a.amount));
+        }
+    }
+    rows.sort_unstable();
+    rows
+}
+
 fn observe_combat(
     c: &Combat,
     encounter_id: &str,
@@ -431,7 +452,22 @@ fn observe_combat(
             .iter()
             .map(|v| json!([format!("{:?}", v.kind), v.amount]))
             .collect();
-        json!({"id":id.0,"hp":x.hp,"max_hp":x.max_hp,"block":x.block,"powers":powers})
+        let mut counters = Vec::new();
+        for power in &x.powers {
+            let payload = match s.power_data(power.id) {
+                PowerData::Panache(d) => json!(d.cards_left),
+                PowerData::Automation(d) => json!(d.cards_left),
+                PowerData::Surrounded(d) => json!(format!("{:?}", d.facing)),
+                PowerData::Reattach(d) => json!(d.is_reviving),
+                PowerData::Swipe(d) => json!(d.stolen.map(|cid| format!("{:?}", s.card(cid).kind))),
+                PowerData::HardenedShell(d) => json!(d.damage_received_this_turn),
+                PowerData::TheBomb(d) => json!(d.damage.to_int_truncating()),
+                PowerData::ToricToughness(d) => json!(d.block.to_int_truncating()),
+                _ => continue,
+            };
+            counters.push(json!([format!("{:?}", power.kind), power.amount, payload]));
+        }
+        json!({"id":id.0,"hp":x.hp,"max_hp":x.max_hp,"block":x.block,"powers":powers,"public_counters":counters})
     };
     let enemies: Vec<_> = s
         .enemies
@@ -590,6 +626,16 @@ fn observe_combat(
         "hp_loss_hits_this_combat": s.hp_loss_hits_this_combat(p.creature),
         "cards_drawn_this_combat": s.history_count(HistoryTag::CardDrawn),
         "plays_this_turn": s.history_this_turn(HistoryTag::CardPlayStarted).len(),
+        "turn_plays": s.history_this_turn(HistoryTag::CardPlayStarted).iter().filter_map(|h| {
+            if let sts2_core::combat::HistoryKind::CardPlayStarted(play) = &h.kind {
+                let c = s.card(play.card);
+                Some((format!("{:?}", c.kind), format!("{:?}", c.card_type())))
+            } else { None }
+        }).collect::<Vec<_>>(),
+        "live_gold": p.gold,
+        "turn_exhaust": s.history_this_turn(HistoryTag::CardExhausted).len(),
+        "turn_discard": s.history_this_turn(HistoryTag::CardDiscarded).len(),
+        "pile_modifiers": [public_modifiers(s,&p.draw),public_modifiers(s,&p.discard),public_modifiers(s,&p.exhaust)],
         "player": creature(p.creature),
         "energy": p.energy,
         "max_energy": s.max_energy(),
@@ -733,6 +779,8 @@ fn run_card_json(rc: RunCard) -> Value {
     let is_x_cost = kind_opt.map(|k| k.has_energy_cost_x()).unwrap_or(false);
     json!({
         "id": rc.id,
+        "counter": rc.counter,
+        "enchant": rc.enchantment.map(|e| (format!("{:?}", e.kind), format!("{:?}", e.status), e.amount, e.extra_damage)),
         "kind": kind_str,
         // Distinct from the combat field so old macro policies keep their inputs.
         "base_gains_block": kind_opt.is_some_and(|k| k.gains_block()),
@@ -1268,6 +1316,39 @@ fn observe_run(sess: &RunSession) -> Result<Value, String> {
         s.relics.iter().map(|r| display(r.kind, &r.data, None, r.melted)).collect()
     };
     out["relic_display"] = json!(visible);
+    if !matches!(dec, RunDecision::Combat(_)) {
+        let mut coat = Vec::new();
+        for r in &s.relics {
+            if let sts2_core::content::relics::RelicData::FurCoat(d) = &r.data {
+                if d.coords_set && d.fur_coat_act_index == s.act_index as i32 {
+                    for i in 0..d.len() {
+                        coat.push(MapCoord { col: d.cols[i] as usize, row: d.rows[i] as usize });
+                    }
+                }
+            }
+        }
+        out["public_map"] = json!(s.map.points().iter().map(|p| {
+            let edges: Vec<_> = p.children.iter().map(|q| (q.col,q.row)).collect();
+            (p.coord.col,p.coord.row,format!("{:?}",p.kind),edges,
+                s.visited.contains(&p.coord),s.spoils_quest==Some(p.coord),coat.contains(&p.coord))
+        }).collect::<Vec<_>>());
+        out["removals"] = json!(s.card_shop_removals_used);
+    }
+    if let RunDecision::CardSelect(sel) = &dec {
+        let cards = sel.cards(&s.deck);
+        let detail = match sel.purpose {
+            SelectPurpose::Enchant {kind,amount} | SelectPurpose::EnchantUpTo {kind,amount} =>
+                json!([format!("{kind:?}"),amount]),
+            SelectPurpose::Remove {damage} => json!(["damage",damage]),
+            SelectPurpose::ShopRemoval {cost,..} => json!(["cost",cost]),
+            SelectPurpose::Cook => json!("cook"),
+            SelectPurpose::ChooseACard {extra} => json!(extra),
+            SelectPurpose::Relic {relic} | SelectPurpose::RelicUpTo {relic} => json!(s.relics[relic].kind.id()),
+            _ => Value::Null,
+        };
+        out["selection"] = json!({"prompt":format!("{:?}",sel.prompt(s)),"detail":detail,
+            "min":sel.min(),"max":sel.count,"picked":sel.picked.iter().map(|&i| (i,run_card_json(cards[i]))).collect::<Vec<_>>()});
+    }
 
     if let RunDecision::Combat(combat) = dec {
         let (enc_id, room_str) = match s.room {
