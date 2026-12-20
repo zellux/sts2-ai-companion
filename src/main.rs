@@ -383,6 +383,28 @@ fn observe(sess: &Session) -> Result<Value, String> {
     )
 }
 
+/// Public card attributes only. Sort the complete tuple so even different
+/// upgrades of the same card cannot encode their position in a hidden pile.
+fn visible_pile(c: &Combat, pile: &[CardId]) -> Vec<(String, u8, i32, bool, u32, bool, bool, i32, i32)> {
+    let s = c.state();
+    let mut rows: Vec<_> = pile.iter().map(|&id| {
+        let card = s.card(id);
+        (
+            format!("{:?}", card.kind),
+            card.upgrade_level,
+            c.energy_cost(id),
+            card.energy_cost.costs_x,
+            card.base_replay_count,
+            card.exhaust_on_next_play || s.keywords(id).contains(CardKeyword::Exhaust),
+            s.keywords(id).contains(CardKeyword::Retain),
+            card.enchantment.map_or(0, |e| e.amount),
+            card.enchantment.map_or(0, |e| e.extra_damage),
+        )
+    }).collect();
+    rows.sort_unstable();
+    rows
+}
+
 fn observe_combat(
     c: &Combat,
     encounter_id: &str,
@@ -579,6 +601,7 @@ fn observe_combat(
         "draw_count": p.draw.len(),
         "discard_count": p.discard.len(),
         "exhaust_count": p.exhaust.len(),
+        "pile_details": [visible_pile(c, &p.draw), visible_pile(c, &p.discard), visible_pile(c, &p.exhaust)],
         "draw_pile": draw_pile,
         "discard_pile": discard_pile,
         "exhaust_pile": exhaust_pile,
