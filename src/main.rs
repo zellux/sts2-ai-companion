@@ -1426,7 +1426,8 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let act1 = parse_act1(req["act1"].as_str())?;
             let run = Run::new(character, &seed_str, ascension, UnlockState::all(), act1)
                 .map_err(|e| format!("{e:?}"))?;
-            let run = if req["audit_play"] == true { run.with_events() } else { run };
+            // Track public shuffle animations. Raw combat events never enter observations.
+            let run = run.with_events();
             let swap = req["swap_potions"].as_bool().unwrap_or(false);
             state.run = Some(RunSession { run, snapshot_id: 0, swap });
             observe_run(state.run.as_ref().ok_or("run_reset failed")?)
@@ -1498,9 +1499,24 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 }
                 _ => None,
             };
+            let seen = sess.run.combat().map(|c| c.events().len());
             apply_bridge_action(&mut sess.run, a)?;
             sess.snapshot_id += 1;
             let mut result = observe_run(sess)?;
+            if let (Some(start), Some(c)) = (seen, sess.run.combat()) {
+                use sts2_core::combat::Event;
+                let mut draws_since_shuffle: Option<usize> = None;
+                for event in c.events().iter().skip(start) {
+                    match event {
+                        Event::Shuffled => draws_since_shuffle = Some(0),
+                        Event::CardDrawn(_) => {
+                            if let Some(n) = &mut draws_since_shuffle { *n += 1; }
+                        }
+                        _ => {}
+                    }
+                }
+                result["combat"]["draws_since_shuffle"] = json!(draws_since_shuffle);
+            }
             if let Some((seen, round, mut evidence)) = audit {
                 if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
                     if c.state().round == round {
