@@ -40,7 +40,7 @@ class Inputs:
             width, ids = encoder.groups[name]
             encoder.groups[name] = width + count, ids
 
-        if self.version == 3:
+        if self.version >= 3:
             width, ids = encoder.groups["action"]
             encoder.groups["action"] = (width + len(SCALES), (*ids[:-2], *ROLES.values(), *ids[-2:]))
 
@@ -85,7 +85,7 @@ class Inputs:
                        card["kind"] in self.new_strikes)
 
         candidates = extend("action")
-        if self.version == 3:
+        if self.version >= 3:
             t = obs["action"]
             values = np.zeros((len(actions), len(SCALES)), np.float32)
             ids = np.zeros((len(ROLES), len(actions)), np.int64)

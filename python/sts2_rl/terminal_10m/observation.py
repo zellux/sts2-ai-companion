@@ -13,6 +13,7 @@ from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
 from .env import legal_actions
 from .identities import MONSTER_INDEX, STRIKES, visible_ids
 from .inputs import Inputs
+from . import visible_v4
 from .p0 import EXTRA, append_visible
 
 
@@ -27,7 +28,10 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
-                 guard=None, event_offers=False) -> None:
+                 guard=None, event_offers=False, v4=False) -> None:
+        if v4 and not event_offers:
+            raise ValueError("v4 requires v3 event offers")
+        self.v4 = v4
         self.guard = guard
         self.p0 = p0
         self.f6 = f6
@@ -72,14 +76,20 @@ class RunEncoder:
         self.base_action_dim = self.groups["action"][0]
         if self.inputs:
             self.inputs.layout(self)
+        self.snapshot_groups = self.groups.copy() if v4 else self.groups
+        if v4:
+            self.inputs.version = 4
+            visible_v4.layout(self)
         if p0:
             for key, count in EXTRA.items():
                 width, vocab = self.groups[key]
                 self.groups[key] = (width + count, vocab)
 
-    def advance(self, state, successor):
+    def advance(self, state, successor, action=None):
         if self.f6 and state["phase"] == successor["phase"] == "combat":
             successor["_card_instances"] = visible_ids(state)[0]
+            if self.v4:
+                visible_v4.advance(state, successor, action)
 
     def encode(self, state: dict[str, Any]) -> Observation:
         if self.guard is not None:
@@ -90,7 +100,7 @@ class RunEncoder:
 
         is_combat = state["phase"] == "combat"
         event_rows = []
-        if self.inputs and self.inputs.version == 3 and not is_combat:
+        if self.inputs and self.inputs.version >= 3 and not is_combat:
             try:
                 event_rows = list(self.inputs.event_rows(state))
             except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
@@ -103,7 +113,7 @@ class RunEncoder:
         run_features = np.append(macro["state_vec"], np.float32(is_combat))
         obs: Observation = {"run": Tokens(run_features[None, :])}
         for name in ("combat", "enemy", "hand", "pile"):
-            width, vocab = self.groups[name]
+            width, vocab = self.snapshot_groups[name]
             obs[name] = Tokens(np.empty((0, width), np.float32),
                                tuple(np.empty(0, np.int64) for _ in vocab))
 
@@ -178,6 +188,13 @@ class RunEncoder:
             self.inputs.append(obs, combat, actions, event_rows)
         if self.p0:
             append_visible(obs, combat, actions)
+        if self.v4:
+            try:
+                visible_v4.append(obs, combat, actions, protocol)
+            except (KeyError, IndexError, ValueError, TypeError, AttributeError) as exc:
+                if self.guard:
+                    self.guard.report(state, [f"v4: {exc}"])
+                raise
         return obs
 
 

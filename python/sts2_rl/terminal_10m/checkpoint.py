@@ -42,6 +42,31 @@ def save(
         temporary.unlink(missing_ok=True)
 
 
+def widen_v4(model, weights, optimizer=None):
+    """Insert zero columns ahead of old ID columns, preserving AdamW step and all moments."""
+    from .visible_v4 import WIDTHS
+    if not model.v4:
+        raise ValueError("requires v4 destination")
+    states = {}
+    if optimizer is not None:
+        group, = optimizer["param_groups"]
+        states = {name: optimizer["state"].get(idx, {}) for name, idx in
+                  zip(dict(model.named_parameters()), group["params"], strict=True)}
+    for group in (*WIDTHS, "pile"):
+        name = f"projections.{group}.weight"
+        dest = model.projections[group].weight
+        offset = model.groups[group][0] - WIDTHS.get(group, 0)
+        state = states.get(name, {})
+        for container, key in [(weights, name), *((state, k) for k in
+                               ("exp_avg", "exp_avg_sq", "max_exp_avg_sq") if k in state)]:
+            x = container[key]
+            expected = offset if group in ("combat", "pile") else dest.shape[1] - WIDTHS[group]
+            if x.shape != (dest.shape[0], expected):
+                raise ValueError(f"unexpected v3 dimensions for {name} {key}")
+            zeros = x.new_zeros(x.shape[0], dest.shape[1] - expected)
+            container[key] = torch.cat([x[:, :offset], zeros, x[:, offset:]], dim=1)
+
+
 def migrate_inputs(model, weights, optimizer=None):
     """Widen legacy tensors in memory, including AdamW moments in parameter order."""
     inputs = model.inputs
@@ -99,6 +124,9 @@ def load_weights(path: Path, model: RunTransformer) -> None:
     if payload["format_version"] != 1:
         raise ValueError("unsupported checkpoint format")
     weights = dict(payload["model"])
+    if model.v4:
+        if payload.get("input_version") != 4 or payload["settings"].get("input_version") != 4:
+            raise ValueError("v4 inference requires a v4 checkpoint")
     if model.f6 and payload["settings"]["arm"] == "F5":
         # New display columns precede the existing ID embedding.
         key = "projections.relic.weight"
@@ -126,13 +154,21 @@ def load_weights(path: Path, model: RunTransformer) -> None:
 
 
 def load(
-    path: Path, model: RunTransformer, optimizer: torch.optim.Optimizer, device: torch.device
+    path: Path, model: RunTransformer, optimizer: torch.optim.Optimizer, device: torch.device,
+    *, from_v3=False,
 ) -> tuple[int, int, dict]:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1 or payload["device_type"] != device.type:
         raise ValueError("checkpoint version or device type does not match")
     version = payload.get("input_version", 1)
     expected = model.inputs.version if model.inputs else 1
+    if from_v3:
+        if expected != 4 or version != 3 or payload["settings"].get("input_version") != 3:
+            raise ValueError("only v3 to v4 migration is supported")
+        widen_v4(model, payload["model"], payload["optimizer"])
+        expected = 3
+    elif expected == 4 and version != 4:
+        raise ValueError("v4 resume requires v4 weights")
     if (version not in (1, expected) or payload["settings"].get("input_version", version) != version
             or (payload["settings"].get("arm") in ("F7", "F8") and version != expected)):
         raise ValueError("unsupported checkpoint input version")

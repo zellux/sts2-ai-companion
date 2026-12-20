@@ -59,7 +59,16 @@ def main() -> None:
         args.checkpoint, map_location="meta", weights_only=True
     )["settings"]
     f6 = settings.get("relic_display", False)
-    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, event_offers=settings.get("input_version") == 3)
+    version = settings.get("input_version", 1)
+    guard = None
+    if version == 4:
+        from .f7 import configure, preflight
+        engine, digest = preflight()
+        if digest != settings["vocabulary_sha256"]:
+            raise ValueError("input registry mismatch")
+        guard = configure(engine, args.checkpoint.parent)
+    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6,
+                         event_offers=version >= 3, v4=version == 4, guard=guard)
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}

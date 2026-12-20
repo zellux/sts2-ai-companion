@@ -101,7 +101,7 @@ def _episode_steps(
         observation = encoder.encode(state)
         choice = yield state, observation
         result = env.step(choice.action)
-        encoder.advance(state, result.state)
+        encoder.advance(state, result.state, choice.action)
         phase = state["phase"]
         phases[phase] += 1
         if phase == "combat" and result.state["phase"] != "combat":
