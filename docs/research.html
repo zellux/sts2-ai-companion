@@ -222,7 +222,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>回头看，两条路线其实越走越近了。双模型一直把战斗和地图上的决策分开，但早期给具体操作打分的规则，后来陆续去掉了不少。</p>
 <p>比如最早练战斗模型时，赢了也要按掉血量扣分。打完普通怪还得接着往下走，少掉点血当然有用。可在 A0 难度，过了这一幕就能回满血。于是从第 7 次迭代起，打赢 Boss 就给 1 分，剩 1 点血和满血过关得分一样。普通战和精英战还保留着掉血惩罚。</p>
 <p>宏观模型的变化更大。最初在营火选升级该加多少分，血量多高还选休息该扣多少分，都得我们来定。后来做搜索蒸馏时，这些分数就用不上了。选休息和选升级各往后打几层，看看哪种选择更有希望通关，也参考最后能走到哪一层。宏观模型学的是搜索做出的选择。</p>
-<p>这让我想起 Rich Sutton 的<a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a>。我对这篇文章的理解是，算力越充裕，越值得把它用在搜索和学习这些通用方法上。拿营火来说，双模型后来靠搜索比较休息和升级的后果，F5 则从大量对局里学，什么情况下值得放弃这次回血的机会。两边最后都不用我们再给升级标个价了。</p>
+<p>这其实又是一个 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a> 的例子。</p>
 <h3 id="story-act-rates">分开看各幕的通过率</h3>
 <p>我对前面那段停在 15% 左右的训练更感兴趣。把当时连续 75 轮的记录翻出来，每 25 轮合在一起看，最后一战的胜率其实一直在往上涨。</p>
 <div class="table"><table>
