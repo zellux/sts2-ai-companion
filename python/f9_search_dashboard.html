@@ -69,11 +69,11 @@ button{font:inherit;font-size:13px}
 <div class="top">
   <div><small>IRONCLAD A0 · 10.93M TRANSFORMER · F8 R120 v3 · Batch 512 · AdamW</small>
   <h1>F9 A · 终王搜索蒸馏实时看板</h1></div>
-  <div><span id="collect" class="pill"></span> <span id="train" class="pill"></span></div>
+  <div><span id="collect" class="pill"></span> <span id="sync" class="pill"></span> <span id="train" class="pill"></span></div>
 </div>
 <aside class="stats-strip" style="background:#e3efe9;color:#165b52;padding:10px 16px">
   <b id="refresh" aria-live="polite">读取日志中…</b><span id="times"></span>
-</aside>
+<span id="sources"></span></aside>
 <div class="kpis" id="kpis"></div>
 <article>
   <div class="toolbar"><h2>1. 当前训练进度 <span class="pill" id="epoch"></span></h2>
@@ -87,7 +87,7 @@ button{font:inherit;font-size:13px}
 <article>
   <div class="toolbar"><h2>2. 第三幕终王搜索 <span class="pill shift">前 2 个候选 · 4 个成对世界 · 最多 8 个动作</span></h2>
   <div id="axis"><button data-scale="auto" class="active">自适应纵轴</button> <button data-scale="full">统一 0–100%</button></div></div>
-  <div class="note muted">按分片完成顺序，每 16 片（64 局）汇总一次，末组包含已完成的分片。横轴为组号。高置信度或缺少有效备选动作的决策会跳过搜索。</div>
+  <div class="note muted">按分片在训练机上的落盘顺序，每 16 片（64 局）汇总一次，末组包含已完成的分片。横轴为组号。高置信度或缺少有效备选动作的决策会跳过搜索。</div>
   <div class="mini-grid" id="search"></div>
   <div class="stats-strip" id="work"></div>
 </article>
@@ -182,18 +182,24 @@ function render(){
   if(!data)return;
   const {processes,totals:t,updates:u,shards,epoch,completed,groups}=data;
   const last=u.at(-1), recent=u.slice(-5);
-  for(const id of ['collect','train']){
-    const done=id==='collect'?shards===1024:completed===3;
-    put(id,(id==='collect'?'采集':'训练')+(done?'已完成':processes[id].active?'运行中':'进程未运行'));
-    el(id).classList.toggle('warn',!done&&!processes[id].active);
+  const c=data.coverage, allStats=c.stats===shards && c.counts===shards;
+  const time=t=>t?new Date(t*1000).toLocaleString('zh-CN',{hour12:false}):'暂无记录';
+  for(const [id,name,done] of [['collect','生成',c.generated===1024],['sync','同步',c.received===c.assigned],['train','训练',data.finished]]){
+    const p=processes[id];
+    el(id).hidden=id==='sync'&&!c.assigned;
+    put(id,name+(done?'已完成':p.active?'运行中':p.active===false?'未运行':'待完成'));
+    el(id).classList.toggle('warn',!done&&p.active===false);
   }
-  put('times','采集写入 '+clock(processes.collect.updated)+' · 训练写入 '+clock(processes.train.updated));
+  put('times','生成 '+time(processes.collect.updated)+(c.assigned?' · 同步 '+time(processes.sync.updated):'')+' · 训练 '+time(processes.train.updated));
+  put('sources','4090 本地 '+c.local+' 片'+(c.assigned?' · Mac 已生成'+(c.generation_known?' ':'至少 ')+c.mac+' / '+c.assigned+' 片 · 已同步 '+c.received+' 片':'')+
+    (allStats?'':' · 样本计数覆盖 '+c.counts+' 片，搜索统计覆盖 '+c.stats+' 片，缺失部分未计入')+
+    (completed===3&&!data.finished?' · 最终检查点待确认':''));
   const changed=t.changed||0,same=t.same||0,other=t.other||0;
   el('kpis').innerHTML=[
-    card('采集进度 · '+pct(shards,1024),num(shards*4)+' / 4,096 局',shards+' / 1,024 个分片','<div class="bar"><i style="width:'+100*shards/1024+'%"></i></div>'),
+    card('训练机已接收 · '+pct(shards,1024),num(shards*4)+' / 4,096 局',shards+' / 1,024 个分片','<div class="bar"><i style="width:'+100*shards/1024+'%"></i></div>'),
     card('已保存的训练进度',(last?.step||0)+' 步','第 '+epoch+' / 3 遍 · 每步 512 个样本'),
     card('最新蒸馏损失',last?.loss.toFixed(4)??'—','近 '+recent.length+' 步平均 '+(last?mean(recent,'loss').toFixed(4):'—')),
-    card('搜索后的改选率',pct(changed,t.searches),num(changed)+' 次改选 / '+num(t.searches||0)+' 次搜索')
+    card('搜索后的改选率',allStats?pct(changed,t.searches):'—',num(changed)+' 次改选 / '+(allStats?num(t.searches||0):'统计不全')+' 次搜索')
   ].join('');
   put('epoch','第 '+epoch+' 遍');
   put('step','Step '+(last?.step||0));
@@ -221,11 +227,12 @@ function render(){
     const id='group'+i;
     const box=document.createElement('div');
     box.className='mini';
-    box.innerHTML='<div class="mini-head"><span class="mini-title">'+name+'</span><b style="color:'+color+'">'+pct(a(t),b(t))+'</b></div><div class="mini-meta">'+desc+'</div><div id="'+id+'"></div>';
+    box.innerHTML='<div class="mini-head"><span class="mini-title">'+name+'</span><b style="color:'+color+'">'+(allStats?pct(a(t),b(t)):'—')+'</b></div><div class="mini-meta">'+desc+'</div><div id="'+id+'"></div>';
     el('search').append(box);
-    chart(id,groups.map((g,j)=>'G'+(j+1)),[{name,color,values:groups.map(g=>b(g)?100*a(g)/b(g):null)}],{width:340,height:160,percent:true});
+    chart(id,groups.map((g,j)=>'G'+(j+1)),[{name,color,values:groups.map(g=>allStats&&b(g)?100*a(g)/b(g):null)}],{width:340,height:160,percent:true});
   });
-  strip('work',[['输入检查',num(t.checked||0)],['完成分片报错',t.errors||0],['分支',num(t.branches||0)],['展开节点',num(t.nodes||0)],
+  if(!allStats)put('work','部分搜索统计缺失，暂不计算比例。');
+  else strip('work',[['输入检查',num(t.checked||0)],['完成分片报错',t.errors||0],['分支',num(t.branches||0)],['展开节点',num(t.nodes||0)],
     ['价值头估值',num(t.value_leaves||0)],['终局',num(t.terminal_leaves||0)],['末组分片',groups.at(-1)?.shards||0]]);
   for(const id of ['windows','pools','recent'])el(id).replaceChildren();
   function windowRow(label,a){
