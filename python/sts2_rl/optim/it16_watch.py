@@ -48,8 +48,12 @@ def main(start, end):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--f9', action='store_true')
-    if parser.parse_args().f9:
+    parser.add_argument('--rounds', type=int, help='Total training rounds including resumed rounds')
+    args = parser.parse_args()
+    if args.rounds is not None and args.rounds < 1:
+        parser.error('--rounds must be positive')
+    if args.f9:
         ROOT, OUT = Path('target/terminal_10m_f9'), Path('target/f9_eval/ppo')
-        main(0, 50)
+        main(0, args.rounds or 50)
     else:
-        main(100, 427)
+        main(100, args.rounds or 427)
