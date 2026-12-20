@@ -59,7 +59,8 @@ nav b,.brand{display:none}nav a{font-size:14px;padding:7px 11px;gap:5px}header{p
 nav a[href="#story"]{white-space:normal;line-height:1.5}
 .chapters{padding:16px 22px;background:#f2eede;columns:2;list-style:none;line-height:2}
 .chapters li{break-inside:avoid}
-#story h2,#story h3{scroll-margin-top:20px}
+#story h4{margin:1.5em 0 .4em;font-size:1.05em;line-height:1.5;break-after:avoid}
+#story h2,#story h3,#story h4{scroll-margin-top:20px}
 #story h3{margin:1.7em 0 .45em;font-size:1.17em;line-height:1.5;color:var(--accent);break-after:avoid}
 @media(max-width:760px){.chapters{columns:1}nav a[href="#story"]{white-space:nowrap}}
 /* Keep the entire article readable when a preview strips scripts or fragments. */
@@ -68,7 +69,7 @@ body:not(.interactive) #logit-lab,.interactive .static-summary{display:none}
 body:not(.interactive) .shell,body:not(.interactive) main,body:not(.interactive) #reader{height:auto;overflow:visible}
 body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:start;z-index:1}
 @media(max-width:800px){
- body:not(.interactive) article,body:not(.interactive) #story :is(h2,h3){scroll-margin-top:72px}
+ body:not(.interactive) article,body:not(.interactive) #story :is(h2,h3,h4){scroll-margin-top:72px}
 }
 </style>
 </head>
@@ -103,10 +104,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-why">一　为什么用《杀戮尖塔 2》学强化学习</a></li>
 <li><a href="#story-reward">二　给战斗模型和宏观模型设计奖励</a></li>
 <li><a href="#story-goals">三　端到端训练中的奖励设计</a></li>
-<li><a href="#story-engine">四　训练时间花在了哪里</a></li>
-<li><a href="#story-curves">五　从训练曲线看打法的变化</a></li>
-<li><a href="#story-mechanics">六　出牌顺序的配对测试</a></li>
-<li><a href="#story-logits">七　遗物对出牌偏好的影响</a></li>
+<li><a href="#story-curves">四　从训练曲线看打法的变化</a></li>
+<li><a href="#story-mechanics">五　出牌顺序的配对测试</a></li>
+<li><a href="#story-logits">六　遗物对出牌偏好的影响</a></li>
 </ol>
 <h2 id="story-why">一　为什么用《杀戮尖塔 2》学强化学习</h2>
 <p>我觉得《杀戮尖塔 2》很适合用来学强化学习，主要是因为在这个游戏里，打好一场战斗、打过这一幕和打通整局游戏，往往要在同一个回合里一起考虑。</p>
@@ -187,14 +187,15 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>如果打赢了最后一战，F5 的第五项就从 0 变成 1。按 F4 的规则，这一局早在第一幕结束时就拿到了 1 分，最后一战的输赢不会改变得分。</p>
 <p>具体实现时，网络每次出牌仍然只给出一套动作概率，另外分别估计五个目标的回报。训练时，程序对每个目标都算一遍实际表现比预期好多少，再加权合起来调整出牌概率，<a href="tutorial-rl-from-scratch.md#f5--five-heads-and-a-shared-policy">通关这一项至少占 25%</a>。</p>
 <p>比如第一幕多打了一场精英，后来输给了第三幕的 Boss。这次选路对最后的输赢起了多大作用？强化学习里把这类问题叫作信用分配。现在，除了最后的输赢，前四个目标的结果也能给这次选路提供反馈。到了最后一战，前四个目标都已经完成，出牌就只看能不能通关。</p>
-<h2 id="story-engine">四　训练时间花在了哪里</h2>
-<p>做 F4 时，有一轮 512 局在 4090 上跑了 150 秒。光是让模型把这批游戏打完，就用了 105 秒。看了下<a href="../experiments/terminal_10m/collection_throughput.md">采集快结束时的 38 秒</a>，这段时间里 GPU 的平均利用率只有 14%。每出一张牌都要问一次模型，两次询问之间，时间花在哪儿了？</p>
+<h4 id="story-engine">加快 F5 的对局采集</h4>
+<p>跑 F4 的时候，我们注意到，模型在模拟器里打游戏时，CPU 和 GPU 的利用率都不高。准备开始跑 F5 之前，我们先把一轮端到端训练拆开计时，想看看哪里还能再快一点。</p>
+<p>F4 第 96 轮在 RTX 4090 上跑了 150 秒，其中 105 秒花在采集 512 局对战数据上。我们看了<a href="../experiments/terminal_10m/collection_throughput.md">采集快结束时的 38 秒</a>，这段时间里 GPU 的平均利用率只有 14.3%。作为对照，更新模型参数时采样的 44 秒里，这个数字是 78.5%。于是我们先去看，从模拟器打出一张牌到模型能选下一张牌，中间要做多少工作。</p>
 <p>早期实现中，每出一张牌，Rust 模拟器都要把局面序列化为 JSON，Python 再解析并整理成数组。到 F5 后期，每轮有二十多万次决策。即使每次只省下 0.1 毫秒，一轮也能省下 20 多秒。</p>
 <p>F5 用 NumPy 批量操作替换了部分逐条处理数据的 Python 循环。在相同的 128 局对照中，采集和训练总耗时从 30.7 秒降至 26.6 秒，缩短约 13%。两次运行的五万多次决策和更新后的模型权重完全一致。</p>
-<h3 id="story-timing">提前停止更新对训练耗时的影响</h3>
+<h4 id="story-timing">比较每轮耗时，还得看模型更新了多少次</h4>
 <p>模型在同一批数据上更新几次以后，如果打法跟采集这批数据时相比已经变了太多，训练程序会提前停下来，去打下一批。<a href="../experiments/terminal_10m/collection_throughput.md">F5 第 881 到 910 轮</a>里，提前停的 23 轮平均用时 55.55 秒，其余 7 轮要 79.97 秒。这 30 轮平均每小时打了约三万局。光看一轮用了多少秒，很容易把少做了几次更新也算成程序跑得更快了。</p>
 <p>对照两次运行的结果，还有一类错误查不出来。我们检查过 27 局进入第三幕的游戏，发现模型看到的每回合能量上限居然全是 3。按游戏规则，拿到某些遗物后上限会增加。查到模拟器接口，才发现它一直传的是基础值。换成计算过遗物效果的数值，记录里才出现了 4 和 5。</p>
-<h2 id="story-curves">五　从训练曲线看打法的变化</h2>
+<h2 id="story-curves">四　从训练曲线看打法的变化</h2>
 <p>有一阵子，通关率一直在 15% 到 16% 左右。我当时以为模型差不多就能练到这个水平了。后来没改训练方法，让它继续跑，到第 1,000 轮，通关率已经过了 24%。</p>
 <p>下面这些数是从 F5 开始算的。每行往回取 50 轮，一共 25,600 局。这段时间里模型一直在更新，所以表里的是训练过程中的通关率。</p>
 <div class="table"><table>
@@ -245,7 +246,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>我们想过，碰到这种牌，能不能在训练时把它被选中的概率稍微调高一点。等模型有机会试过了，再把额外的权重去掉，看看它自己还拿不拿，通关率有没有变。</p>
 <p>我一直想试，又有点舍不得改。当时通关率还在往上涨，前面又有过一次以为练到头了，过几十轮再看却还在进步的经历。我也想知道，就按现在的办法练下去，它能打到什么水平。</p>
 <p>到第 1,757 轮，另一批地图里又出现了 83 次<span data-sts="BurningPact">燃烧契约</span>，模型还是一次没拿。这些记录里自然也就找不到它拿到牌以后会怎么打的例子。</p>
-<h2 id="story-mechanics">六　出牌顺序的配对测试</h2>
+<h2 id="story-mechanics">五　出牌顺序的配对测试</h2>
 <p>只想知道模型会不会用一张牌，其实不用等它自己抓到。可以直接把牌放进手里，再给它出一道题。</p>
 <p>例如，角色有 3 点能量，手里只有<span data-sts="Bash">痛击</span>和<span data-sts="TwinStrike">双重打击</span>。敌人没有格挡和易伤。先出前者造成 8 点伤害并施加易伤，后者的两段伤害就从每段 5 点变成 7 点，合计 22 点。</p>
 <p>加入遗物<span data-sts="Akabeko">赤牛</span>后，第一次攻击的每一段都多打 8 点。先出两段攻击能获得两次加成，最优顺序随之翻转。</p>
@@ -269,7 +270,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>我们把敌人的血量依次改成 31、32、33、34 点，每个血量都重做上面十组题。刚才一组也没答对的 F6 第 87 轮，这次 40 组里有 37 组能根据有没有<span data-sts="Akabeko">赤牛</span>换个顺序。</p>
 <p>再移除遗物，把血量改为 19 至 22 点。这时只有先出<span data-sts="Bash">痛击</span>才能击杀敌人。同一个模型在 40 次里只做对 6 次。</p>
 <p>所以在<a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">这套测试</a>里，敌人剩多少血也得记下来。同一个模型，同样两张牌，光是把击杀所需的伤害换了个范围，结果就差这么多。</p>
-<h2 id="story-logits">七　遗物对出牌偏好的影响</h2>
+<h2 id="story-logits">六　遗物对出牌偏好的影响</h2>
 <p>回到第一张成绩表。F5 第 900 轮还能答对 8 组，到第 1,800 轮一组也没答对了。看录像，后一个版本有没有遗物都先挂易伤。可要是遗物让它差一点就换了顺序，光看最后打出来的牌就看不出来。</p>
 <p>实验固定一种敌人，用不影响战斗的<span data-sts="OldCoin">古钱币</span>作对照，交换两张牌的位置各测一次。模型给每个合法动作的原始分数叫作 logit。用<span data-sts="TwinStrike">双重打击</span>的分数减去<span data-sts="Bash">痛击</span>的分数，得到两者概率之比的自然对数。分差大于零，前者更可能先出。</p>
 <p>第 1,800 轮在对照条件下的平均分差是 −13.33。换上<span data-sts="Akabeko">赤牛</span>以后，分差变成了 −2.73。往正确的方向挪了 10.60，仍然没过零。</p>
@@ -420,7 +421,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </ul></details>
 <details><summary>代码和版本</summary>
 <p><a href="../python/sts2_rl/terminal_10m/lineage_probe.py">营火与路线</a> · <a href="../python/sts2_rl/terminal_10m/skill_history.py">技能测试</a> · <a href="../python/sts2_rl/terminal_10m/skill_controls.py">特征对照</a> · <a href="../python/sts2_rl/terminal_10m/opening_turn.py">首战交接</a></p>
-<p>开发博客原文与截图来自训练分支 feat/terminal-10m 的 6fcbf48，<a href="sts2-training-story.zh.md">历史原稿</a>与<a href="training-notes/README.md">训练素材索引</a>可供查阅。<a href="#story-mechanics">第六章</a>使用<a href="../experiments/terminal_10m/mechanics_lineage/bash.json">四份冻结模型的配对结果</a>。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
+<p>开发博客原文与截图来自训练分支 feat/terminal-10m 的 6fcbf48，<a href="sts2-training-story.zh.md">历史原稿</a>与<a href="training-notes/README.md">训练素材索引</a>可供查阅。<a href="#story-mechanics">第五章</a>使用<a href="../experiments/terminal_10m/mechanics_lineage/bash.json">四份冻结模型的配对结果</a>。该版本的行为审计记录在 experiments/terminal_10m/behavior_handoff.md。主页使用曲线文件中截至 R1757 的汇总，阅读无需模型权重和训练日志。</p>
 </details>
 </article>
 <iframe id="report" hidden title="研究报告"></iframe>
@@ -494,7 +495,7 @@ function setupLab(){
 for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3)[id]')].map(h=>['#'+h.id,h]));
+const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4)[id]')].map(h=>['#'+h.id,h]));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
