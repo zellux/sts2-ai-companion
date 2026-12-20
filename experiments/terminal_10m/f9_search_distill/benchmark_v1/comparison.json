@@ -1,0 +1,779 @@
+{
+  "config": {
+    "bridge": "6f24d3a5c189aa073140faf92168786f84da0a19976203f2ac45f93ec249dd99",
+    "protocol": "3f2d86d76c16cf45d91d52b0dfdfd24dbccda813dd01c5e28f5080e48ce5814b",
+    "models": {
+      "F8-120": "941c2cdd25d6d3d11d49af80194d43e6f22b3e4296e11175cd8a4828c3354a89",
+      "F9A-186": "1035227160c41a9786c383e6ad7fc7a5c771e1d21cf7d0cfc84c2c3605dc61fe"
+    },
+    "suite_sha256": "9481127e6211d53082d7caadd5060b18fdc0eec8be1a55fd2ef32fbf3db29008",
+    "device": "Mac Studio CPU FP32",
+    "greedy": true,
+    "search": false,
+    "batch": 8,
+    "limit": 2500,
+    "bootstrap": 5000,
+    "bootstrap_seed": 36352,
+    "tactical_engine": "3950af4acdb9b0db6e2796aa0b5376ded93780a4ec40d969132c33bc9e7fc7ba",
+    "started_utc": "2026-12-20T06:38:30+00:00",
+    "finished_utc": "2026-12-20T06:53:28+00:00",
+    "script_sha256": "539e9c89b0388cebbb9862a916d9f62ac041b29e840d2fce635aee7822db7103",
+    "main_revision": "33d67b7",
+    "runtime_revision": "bdfecd855563d629e93893af5966df9bc57f3e40"
+  },
+  "models": {
+    "F8-120": {
+      "A": {
+        "completed": 1998,
+        "timeouts": 2,
+        "passes": [
+          1949,
+          1783,
+          1101
+        ],
+        "arrivals": [
+          1986,
+          1899,
+          1732
+        ],
+        "mean_floor": 45.666166166166164,
+        "shared_arrivals": [
+          1986,
+          1899,
+          1732
+        ],
+        "shared_passes": [
+          1949,
+          1783,
+          1101
+        ],
+        "limits": [
+          "QB1FULL001190",
+          "QB1FULL001773"
+        ],
+        "natural": {
+          "TEST_SUBJECT_BOSS": {
+            "n": 576,
+            "wins": 279
+          },
+          "AEONGLASS_BOSS": {
+            "n": 590,
+            "wins": 450
+          },
+          "QUEEN_BOSS": {
+            "n": 566,
+            "wins": 372
+          }
+        }
+      },
+      "B": {
+        "correct": 114,
+        "success": {
+          "flip": 16,
+          "switch": 24,
+          "sequence": 10,
+          "control": 64
+        },
+        "totals": {
+          "preference": 402,
+          "flip": 40,
+          "switch": 50,
+          "sequence": 24,
+          "control": 64
+        },
+        "preference_delta": {
+          "combat.kusarigama_combo": 0.0007281526147077481,
+          "combat.kusarigama_multi": 1.5235820190658464e-07,
+          "draft.Bloodletting_Rupture": -2.561830561376155e-05,
+          "draft.BurningPact_FeelNoPain": -1.636149586185335e-07,
+          "draft.Inflame_TwinStrike": 3.5762786865234375e-07,
+          "draft.ShrugItOff_BodySlam": 2.834857468769769e-07,
+          "draft.StrikeDummy_TwinStrike": 1.986821492513021e-07,
+          "order.PenNib_bare": -0.00010785535960167181,
+          "order.PenNib_display_only": -2.922552084783092e-07,
+          "order.PenNib_preview_only": 0.012365005217361613,
+          "relic.kusarigama_safe_above": 0.005497668054886162,
+          "relic.kusarigama_safe_base": 1.142422358194987e-07,
+          "relic.kusarigama_safe_bonus": 0.002108876903851827,
+          "relic.kusarigama_single_above": 0.0007776457723593921,
+          "relic.kusarigama_single_base": -5.161017179489136e-05,
+          "relic_draft.Akabeko_TwinStrike": -8.940696716308594e-07,
+          "relic_draft.LetterOpener_BattleTrance": 0.27622258550157613,
+          "relic_draft.OrnamentalFan_Anger": -3.973642985026042e-06,
+          "relic_draft.PenNib_Uppercut": -1.0331471761067708e-06,
+          "shop.kusarigama_shop": -6.04766106941194e-06,
+          "threshold.PenNib_base": 0.0002767095963160197,
+          "threshold.PenNib_display_only": 0.0025853286303269365,
+          "threshold.PenNib_preview_only": 0.9359988023837408,
+          "threshold.PenNib_safe": 0.2394577895756811
+        }
+      },
+      "C": {
+        "all": {
+          "total": 2000,
+          "first": 1315,
+          "complete": 822
+        },
+        "lethal": {
+          "total": 400,
+          "first": 239,
+          "complete": 170
+        },
+        "survive": {
+          "total": 300,
+          "first": 288,
+          "complete": 269
+        },
+        "combo": {
+          "total": 400,
+          "first": 235,
+          "complete": 141
+        },
+        "balance": {
+          "total": 300,
+          "first": 211,
+          "complete": 61
+        },
+        "targets": {
+          "total": 200,
+          "first": 150,
+          "complete": 119
+        },
+        "nib": {
+          "total": 200,
+          "first": 108,
+          "complete": 62
+        },
+        "cycle": {
+          "total": 200,
+          "first": 84,
+          "complete": 0
+        }
+      },
+      "D": {
+        "monster": {
+          "n": 500,
+          "survived": 0.996,
+          "hp_cost": 5.798
+        },
+        "all": {
+          "n": 2000,
+          "survived": 0.8935,
+          "hp_cost": 31.9445
+        },
+        "elite": {
+          "n": 500,
+          "survived": 0.98,
+          "hp_cost": 20.406
+        },
+        "boss1": {
+          "n": 250,
+          "survived": 0.984,
+          "hp_cost": 36.776
+        },
+        "boss2": {
+          "n": 300,
+          "survived": 0.9533333333333334,
+          "hp_cost": 43.00333333333333
+        },
+        "boss3": {
+          "n": 450,
+          "survived": 0.5933333333333334,
+          "hp_cost": 63.76
+        }
+      },
+      "E": {
+        "draft": {
+          "n": 600,
+          "act_clear": 0.8622916666666667,
+          "free_choice_in_pair": 0.4866666666666667,
+          "exact_tie": 0.0
+        },
+        "all": {
+          "n": 2000,
+          "act_clear": 0.8569375,
+          "free_choice_in_pair": 0.826,
+          "exact_tie": 0.0
+        },
+        "route": {
+          "n": 400,
+          "act_clear": 0.8459375,
+          "free_choice_in_pair": 0.9975,
+          "exact_tie": 0.0
+        },
+        "shop": {
+          "n": 300,
+          "act_clear": 0.8445833333333334,
+          "free_choice_in_pair": 0.9533333333333334,
+          "exact_tie": 0.0
+        },
+        "remove": {
+          "n": 200,
+          "act_clear": 0.92375,
+          "free_choice_in_pair": 0.9,
+          "exact_tie": 0.0
+        },
+        "rest": {
+          "n": 300,
+          "act_clear": 0.8375,
+          "free_choice_in_pair": 1.0,
+          "exact_tie": 0.0
+        },
+        "event": {
+          "n": 200,
+          "act_clear": 0.84375,
+          "free_choice_in_pair": 0.975,
+          "exact_tie": 0.0
+        }
+      },
+      "F": {
+        "natural": {
+          "n": 300,
+          "mse": 0.021674186482334063,
+          "forecast": 0.23641863363444524,
+          "reference": 0.24079565255246982,
+          "raw_win_rate": 0.5016666666666667,
+          "raw_rate_mse": 0.13905602780873066
+        },
+        "all": {
+          "n": 1000,
+          "mse": 0.023789871312694097,
+          "forecast": 0.237820215567157,
+          "reference": 0.23709682476674943,
+          "raw_win_rate": 0.48075,
+          "raw_rate_mse": 0.128290496327938
+        },
+        "danger": {
+          "n": 200,
+          "mse": 0.03301769891148529,
+          "forecast": 0.2608633164133062,
+          "reference": 0.278503834200334,
+          "raw_win_rate": 0.448125,
+          "raw_rate_mse": 0.11353998408264497
+        },
+        "boss": {
+          "n": 200,
+          "mse": 0.030122539822577482,
+          "forecast": 0.29091232192353345,
+          "reference": 0.28572680640667014,
+          "raw_win_rate": 0.48875,
+          "raw_rate_mse": 0.10393745022738346
+        },
+        "macro": {
+          "n": 200,
+          "mse": 0.021985077794180304,
+          "forecast": 0.22936868102275185,
+          "reference": 0.21544182362810246,
+          "raw_win_rate": 0.489375,
+          "raw_rate_mse": 0.13062580720987638
+        },
+        "disagreement": {
+          "n": 100,
+          "mse": 0.0026255206234526308,
+          "forecast": 0.10665761604905129,
+          "reference": 0.08923636153987145,
+          "raw_win_rate": 0.45,
+          "raw_rate_mse": 0.16953039681337814
+        }
+      },
+      "fixed_bosses": {
+        "QUEEN_BOSS": {
+          "n": 147,
+          "wins": 102,
+          "cost": 57.82993197278912
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 160,
+          "wins": 61,
+          "cost": 73.95
+        },
+        "AEONGLASS_BOSS": {
+          "n": 143,
+          "wins": 104,
+          "cost": 58.45454545454545
+        }
+      }
+    },
+    "F9A-186": {
+      "A": {
+        "completed": 1998,
+        "timeouts": 2,
+        "passes": [
+          1948,
+          1782,
+          1096
+        ],
+        "arrivals": [
+          1983,
+          1906,
+          1738
+        ],
+        "mean_floor": 45.687187187187185,
+        "shared_arrivals": [
+          1983,
+          1906,
+          1738
+        ],
+        "shared_passes": [
+          1948,
+          1782,
+          1096
+        ],
+        "limits": [
+          "QB1FULL001190",
+          "QB1FULL001773"
+        ],
+        "natural": {
+          "TEST_SUBJECT_BOSS": {
+            "n": 581,
+            "wins": 280
+          },
+          "AEONGLASS_BOSS": {
+            "n": 591,
+            "wins": 446
+          },
+          "QUEEN_BOSS": {
+            "n": 566,
+            "wins": 370
+          }
+        }
+      },
+      "B": {
+        "correct": 114,
+        "success": {
+          "flip": 16,
+          "switch": 24,
+          "sequence": 10,
+          "control": 64
+        },
+        "totals": {
+          "preference": 402,
+          "flip": 40,
+          "switch": 50,
+          "sequence": 24,
+          "control": 64
+        },
+        "preference_delta": {
+          "combat.kusarigama_combo": 0.0010521065754195054,
+          "combat.kusarigama_multi": 8.229406868546599e-07,
+          "draft.Bloodletting_Rupture": -9.475192359786888e-05,
+          "draft.BurningPact_FeelNoPain": -6.115574109344379e-07,
+          "draft.Inflame_TwinStrike": 9.5367431640625e-07,
+          "draft.ShrugItOff_BodySlam": 6.146347004687414e-07,
+          "draft.StrikeDummy_TwinStrike": -3.9736429850260414e-08,
+          "order.PenNib_bare": -0.00021938171084912028,
+          "order.PenNib_display_only": 6.17892510490492e-08,
+          "order.PenNib_preview_only": 0.047610904342946014,
+          "relic.kusarigama_safe_above": 0.004904480651021004,
+          "relic.kusarigama_safe_base": 9.884436925252278e-07,
+          "relic.kusarigama_safe_bonus": 0.003540265063444773,
+          "relic.kusarigama_single_above": 0.0018304039040231146,
+          "relic.kusarigama_single_base": -0.00019562492767969766,
+          "relic_draft.Akabeko_TwinStrike": -2.7219454447428384e-06,
+          "relic_draft.LetterOpener_BattleTrance": 0.259825918066781,
+          "relic_draft.OrnamentalFan_Anger": -1.1523564656575521e-05,
+          "relic_draft.PenNib_Uppercut": -5.364418029785156e-06,
+          "shop.kusarigama_shop": -9.196019012354858e-06,
+          "threshold.PenNib_base": 0.001075384517510732,
+          "threshold.PenNib_display_only": 0.0034249553767343364,
+          "threshold.PenNib_preview_only": 0.9097146159037948,
+          "threshold.PenNib_safe": 0.23594345217570661
+        }
+      },
+      "C": {
+        "all": {
+          "total": 2000,
+          "first": 1314,
+          "complete": 822
+        },
+        "lethal": {
+          "total": 400,
+          "first": 239,
+          "complete": 170
+        },
+        "survive": {
+          "total": 300,
+          "first": 288,
+          "complete": 269
+        },
+        "combo": {
+          "total": 400,
+          "first": 236,
+          "complete": 144
+        },
+        "balance": {
+          "total": 300,
+          "first": 211,
+          "complete": 60
+        },
+        "targets": {
+          "total": 200,
+          "first": 150,
+          "complete": 119
+        },
+        "nib": {
+          "total": 200,
+          "first": 106,
+          "complete": 60
+        },
+        "cycle": {
+          "total": 200,
+          "first": 84,
+          "complete": 0
+        }
+      },
+      "D": {
+        "monster": {
+          "n": 500,
+          "survived": 0.996,
+          "hp_cost": 5.822
+        },
+        "all": {
+          "n": 2000,
+          "survived": 0.892,
+          "hp_cost": 31.8465
+        },
+        "elite": {
+          "n": 500,
+          "survived": 0.98,
+          "hp_cost": 20.372
+        },
+        "boss1": {
+          "n": 250,
+          "survived": 0.98,
+          "hp_cost": 36.544
+        },
+        "boss2": {
+          "n": 300,
+          "survived": 0.95,
+          "hp_cost": 42.78666666666667
+        },
+        "boss3": {
+          "n": 450,
+          "survived": 0.5911111111111111,
+          "hp_cost": 63.60888888888889
+        }
+      },
+      "E": {
+        "draft": {
+          "n": 600,
+          "act_clear": 0.8614583333333333,
+          "free_choice_in_pair": 0.4866666666666667,
+          "exact_tie": 0.0
+        },
+        "all": {
+          "n": 2000,
+          "act_clear": 0.8566875,
+          "free_choice_in_pair": 0.826,
+          "exact_tie": 0.0
+        },
+        "route": {
+          "n": 400,
+          "act_clear": 0.8459375,
+          "free_choice_in_pair": 0.9975,
+          "exact_tie": 0.0
+        },
+        "shop": {
+          "n": 300,
+          "act_clear": 0.8445833333333334,
+          "free_choice_in_pair": 0.9533333333333334,
+          "exact_tie": 0.0
+        },
+        "remove": {
+          "n": 200,
+          "act_clear": 0.92375,
+          "free_choice_in_pair": 0.9,
+          "exact_tie": 0.0
+        },
+        "rest": {
+          "n": 300,
+          "act_clear": 0.8375,
+          "free_choice_in_pair": 1.0,
+          "exact_tie": 0.0
+        },
+        "event": {
+          "n": 200,
+          "act_clear": 0.84375,
+          "free_choice_in_pair": 0.975,
+          "exact_tie": 0.0
+        }
+      },
+      "F": {
+        "natural": {
+          "n": 300,
+          "mse": 0.021675676255795983,
+          "forecast": 0.23825152430984115,
+          "reference": 0.24079565255246982,
+          "raw_win_rate": 0.5016666666666667,
+          "raw_rate_mse": 0.13772907213738403
+        },
+        "all": {
+          "n": 1000,
+          "mse": 0.024008163423013654,
+          "forecast": 0.2393787390740472,
+          "reference": 0.23709682476674943,
+          "raw_win_rate": 0.48075,
+          "raw_rate_mse": 0.1272925030611006
+        },
+        "danger": {
+          "n": 200,
+          "mse": 0.03314112299869702,
+          "forecast": 0.26252295028956724,
+          "reference": 0.278503834200334,
+          "raw_win_rate": 0.448125,
+          "raw_rate_mse": 0.11258111595672535
+        },
+        "boss": {
+          "n": 200,
+          "mse": 0.030629891698814703,
+          "forecast": 0.2916455531412794,
+          "reference": 0.28572680640667014,
+          "raw_win_rate": 0.48875,
+          "raw_rate_mse": 0.10316229343998806
+        },
+        "macro": {
+          "n": 200,
+          "mse": 0.022404618074392365,
+          "forecast": 0.2312156042260176,
+          "reference": 0.21544182362810246,
+          "raw_win_rate": 0.489375,
+          "raw_rate_mse": 0.1299011223244442
+        },
+        "disagreement": {
+          "n": 100,
+          "mse": 0.002703339918940411,
+          "forecast": 0.10826460249722004,
+          "reference": 0.08923636153987145,
+          "raw_win_rate": 0.45,
+          "raw_rate_mse": 0.1684487507565387
+        }
+      },
+      "fixed_bosses": {
+        "QUEEN_BOSS": {
+          "n": 147,
+          "wins": 101,
+          "cost": 57.44897959183673
+        },
+        "TEST_SUBJECT_BOSS": {
+          "n": 160,
+          "wins": 60,
+          "cost": 73.8
+        },
+        "AEONGLASS_BOSS": {
+          "n": 143,
+          "wins": 105,
+          "cost": 58.53846153846154
+        }
+      }
+    }
+  },
+  "paired": {
+    "A-final_arrival": {
+      "F9A-186 vs F8-120": {
+        "delta": 0.003003003003003003,
+        "ci95": [
+          -0.006006006006005982,
+          0.012012012012011963
+        ],
+        "higher": 44,
+        "lower": 38
+      }
+    },
+    "A-pass1": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0005005005005005005,
+        "ci95": [
+          -0.004004004004004025,
+          0.0025025025025025016
+        ],
+        "higher": 5,
+        "lower": 6
+      }
+    },
+    "A-pass2": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0005005005005005005,
+        "ci95": [
+          -0.008508508508508483,
+          0.007507507507507505
+        ],
+        "higher": 33,
+        "lower": 34
+      }
+    },
+    "A-pass3": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0025025025025025025,
+        "ci95": [
+          -0.01751751751751751,
+          0.012012012012011963
+        ],
+        "higher": 111,
+        "lower": 116
+      }
+    },
+    "C-complete": {
+      "F9A-186 vs F8-120": {
+        "delta": 0.0,
+        "ci95": [
+          -0.0025000000000000022,
+          0.0025000000000000022
+        ],
+        "higher": 3,
+        "lower": 3
+      }
+    },
+    "D-survived": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0015,
+        "ci95": [
+          -0.004953192807288559,
+          0.0015267369910293258
+        ],
+        "higher": 4,
+        "lower": 7
+      }
+    },
+    "D-hp_cost": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.098,
+        "ci95": [
+          -0.25773605337079947,
+          0.06715312078236581
+        ],
+        "higher": 39,
+        "lower": 62
+      }
+    },
+    "D-boss1": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.004,
+        "ci95": [
+          -0.01200000000000001,
+          0.0
+        ],
+        "higher": 0,
+        "lower": 1
+      }
+    },
+    "D-boss2": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0033333333333333335,
+        "ci95": [
+          -0.010000000000000009,
+          0.0
+        ],
+        "higher": 0,
+        "lower": 1
+      }
+    },
+    "D-boss3": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.0022222222222222222,
+        "ci95": [
+          -0.015555555555555545,
+          0.011111111111111072
+        ],
+        "higher": 4,
+        "lower": 5
+      }
+    },
+    "E-act_clear": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.00025,
+        "ci95": [
+          -0.0007575757575757347,
+          0.0
+        ],
+        "higher": 0,
+        "lower": 1
+      }
+    },
+    "F-mse": {
+      "F9A-186 vs F8-120": {
+        "delta": 0.00021829211031955452,
+        "ci95": [
+          -1.355347274433378e-05,
+          0.00047076639050371027
+        ],
+        "higher": 549,
+        "lower": 451
+      }
+    },
+    "D-QUEEN_BOSS": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.006802721088435374,
+        "ci95": [
+          -0.020408163265306145,
+          0.0
+        ],
+        "higher": 0,
+        "lower": 1
+      }
+    },
+    "D-TEST_SUBJECT_BOSS": {
+      "F9A-186 vs F8-120": {
+        "delta": -0.00625,
+        "ci95": [
+          -0.03125,
+          0.012500000000000011
+        ],
+        "higher": 1,
+        "lower": 2
+      }
+    },
+    "D-AEONGLASS_BOSS": {
+      "F9A-186 vs F8-120": {
+        "delta": 0.006993006993006993,
+        "ci95": [
+          -0.020979020979021046,
+          0.034965034965035
+        ],
+        "higher": 3,
+        "lower": 2
+      }
+    }
+  },
+  "checks": {
+    "replay_and_inference": 461541,
+    "full_runs": 1616848,
+    "errors": 0
+  },
+  "shared_games": 1998,
+  "macro_changes": {
+    "F9A-186 vs F8-120": {
+      "pair_switches": {
+        "draft": 3
+      },
+      "free_switches": {
+        "draft": 6
+      }
+    }
+  },
+  "seed_audit": {
+    "training_prefix": "F9DSTA",
+    "training_n": 4096,
+    "A": 2000,
+    "overlap": 0,
+    "F8_prefix": "F6HUD",
+    "F8_n": 61440,
+    "F8_overlap": 0,
+    "D": 651,
+    "E": 220,
+    "F": 219
+  },
+  "E_evidence": {
+    "status": {
+      "unresolved": 1995,
+      "first": 4,
+      "second": 1
+    },
+    "ties": 1289,
+    "inconclusive": 706
+  },
+  "refreshed": {
+    "D": 0,
+    "E": 200,
+    "F": 46
+  }
+}
