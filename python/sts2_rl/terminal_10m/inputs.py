@@ -93,6 +93,9 @@ class Inputs:
                 values[i], ids[:, i] = row, roles
             obs["action"] = type(t)(np.concatenate((t.features, values), axis=1),
                                     (*t.ids[:-2], *ids, *t.ids[-2:]))
+        if self.version >= 5:
+            end = -len(SCALES)
+            candidates = obs['action'].features[:, end-self.extra['action']:end]
         if combat is not None:
             powers(extend("combat")[0], combat["player"])
             enemies = sorted((e for e in combat["enemies"] if e["hp"] > 0), key=lambda e: int(e["id"]))

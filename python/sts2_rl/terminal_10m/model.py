@@ -33,6 +33,7 @@ class RunTransformer(nn.Module):
             for name, size in encoder.vocab_sizes.items()
         })
         self.v4 = encoder.v4
+        self.v5 = encoder.v5
         self.projections = nn.ModuleDict({
             name: nn.Linear(feature_dim + sum(v in self.embeddings for v in vocab) * embedding_dim
                             + (PILE_FIELDS * embedding_dim if self.v4 and name == "pile" else 0), width)
@@ -70,6 +71,8 @@ class RunTransformer(nn.Module):
                 detail = batch["pile_cards"]
                 attrs = detail.features[..., 1:]
                 mask = detail.features[..., :1] == torch.arange(3, device=attrs.device)
+                if self.v5:
+                    mask = mask & detail.mask.unsqueeze(-1)
                 coeff = (mask.unsqueeze(-1) * attrs.unsqueeze(-2)).flatten(2)
                 cards = self.embeddings["card"](detail.ids[0])
                 pooled = torch.bmm(coeff.transpose(1, 2), cards)

@@ -13,7 +13,7 @@ from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
 from .env import legal_actions
 from .identities import MONSTER_INDEX, STRIKES, visible_ids
 from .inputs import Inputs
-from . import visible_v4
+from . import visible_v4, visible_v5
 from .p0 import EXTRA, append_visible
 
 
@@ -28,7 +28,9 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
-                 guard=None, event_offers=False, v4=False) -> None:
+                 guard=None, event_offers=False, v4=False, v5=False) -> None:
+        self.v5 = v5
+        v4 = v4 or v5
         if v4 and not event_offers:
             raise ValueError("v4 requires v3 event offers")
         self.v4 = v4
@@ -78,8 +80,8 @@ class RunEncoder:
             self.inputs.layout(self)
         self.snapshot_groups = self.groups.copy() if v4 else self.groups
         if v4:
-            self.inputs.version = 4
-            visible_v4.layout(self)
+            self.inputs.version = 5 if v5 else 4
+            (visible_v5 if v5 else visible_v4).layout(self)
         if p0:
             for key, count in EXTRA.items():
                 width, vocab = self.groups[key]
@@ -87,9 +89,11 @@ class RunEncoder:
 
     def advance(self, state, successor, action=None):
         if self.f6 and state["phase"] == successor["phase"] == "combat":
-            successor["_card_instances"] = visible_ids(state)[0]
-            if self.v4:
+            successor["_card_instances"] = visible_ids(state, public_only=self.v5)[0]
+            if self.v4 and not self.v5:
                 visible_v4.advance(state, successor, action)
+        if self.v5:
+            visible_v5.advance(state, successor, action)
 
     def encode(self, state: dict[str, Any]) -> Observation:
         if self.guard is not None:
@@ -160,7 +164,7 @@ class RunEncoder:
                 ordered = sorted(combat["enemies"], key=lambda enemy: int(enemy["id"]))
                 kinds = np.asarray([MONSTER_INDEX[e["monster_id"]] for e in ordered if e["hp"] > 0], np.int64)
                 obs["enemy"] = Tokens(obs["enemy"].features, (kinds,))
-                _, hand_ids, action_ids = visible_ids(state)
+                _, hand_ids, action_ids = visible_ids(state, public_only=self.v5)
                 hand_tokens = obs["hand"]
                 obs["hand"] = Tokens(hand_tokens.features, (*hand_tokens.ids,
                                      self.strikes[hand_tokens.ids[0]], hand_ids))
@@ -190,10 +194,13 @@ class RunEncoder:
             append_visible(obs, combat, actions)
         if self.v4:
             try:
-                visible_v4.append(obs, combat, actions, protocol)
+                if self.v5:
+                    visible_v5.append(obs, state, combat, actions, protocol)
+                else:
+                    visible_v4.append(obs, combat, actions, protocol)
             except (KeyError, IndexError, ValueError, TypeError, AttributeError) as exc:
                 if self.guard:
-                    self.guard.report(state, [f"v4: {exc}"])
+                    self.guard.report(state, [f"v{self.inputs.version}: {exc}"])
                 raise
         return obs
 
