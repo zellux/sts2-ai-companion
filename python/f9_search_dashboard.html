@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F9 A · 终王搜索蒸馏</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1150px;padding:24px 20px 48px;background:#f4f5f1;color:#172f35;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav,header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{justify-content:flex-start;gap:18px;font-size:14px}
+a{color:#006f63;text-underline-offset:4px}
+header{margin:24px 0 18px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px)}h2{font-size:17px}
+p,small,footer{color:#52696d;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;margin-bottom:16px}
+article{padding:20px;background:white;border:1px solid #dbe4df;border-radius:16px;min-width:0}
+strong{font-size:30px;letter-spacing:-1px}span{font-size:13px;color:#52696d}
+.badge{border-radius:30px;padding:4px 12px;font-weight:600;background:#e0f5ec;color:#13664f}
+.warn{background:#fff1dd;color:#934000}
+.bar{background:#e7eeeb;height:10px;border-radius:10px;overflow:hidden;margin:12px 0}
+.bar i{display:block;background:#087f70;height:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;border-top:1px solid #edf0ee;padding-top:12px}
+.stats b{display:block;font-size:18px}
+svg{display:block;width:100%;margin:12px 0}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-size:14px}
+td,th{padding:9px;border-bottom:1px solid #e7eeeb}th{color:#486366}th:first-child,td:first-child{text-align:left}
+footer{margin:16px 0}
+@media(max-width:520px){body{padding:16px 12px}article{padding:14px}.stats b{font-size:15px}}
+</style>
+<nav><a href="/history/">F 系列全景</a><a href="/f8/">F8 C 组</a><a href="/f9-gae/">旧 F9 · 双 GAE</a></nav>
+<header><div><h1>F9 A · 终王搜索蒸馏</h1><p>铁甲战士 A0 · 第三幕终王 · 父模型与冻结老师 F8 R120 v3</p></div><span id="refresh" aria-live="polite">读取日志中…</span></header>
+<div class="grid">
+<article>
+<div class="line"><h2>局面采集</h2><span id="collect" class="badge"></span></div>
+<div class="line"><div><strong id="games">—</strong> / 4,096 局</div><b id="pct"></b></div>
+<div class="bar"><i id="fill"></i></div>
+<p id="shards"></p>
+<div class="stats"><div>模型输入检查<b id="checked"></b></div><div>搜索次数<b id="searches"></b></div><div>分片报错<b id="errors"></b></div></div>
+</article>
+<article>
+<div class="line"><h2>策略训练</h2><span id="train" class="badge"></span></div>
+<div class="line"><div><strong id="step">—</strong> 步已保存</div><b id="epoch"></b></div>
+<div class="bar" style="background:linear-gradient(90deg,#087f70 25%,#5473ba 25% 50%,#c7d6ed 50%)"></div>
+<p>Batch 512 · 改选 CE 128 · 未改选 KL 128 · 其他 KL 256</p>
+<div class="stats"><div>Loss<b id="loss"></b></div><div>梯度范数<b id="grad"></b></div><div>策略头最大 Δ<b id="delta"></b></div></div>
+</article>
+<article><h2>蒸馏损失</h2><svg id="lossPlot" viewBox="0 0 440 150" role="img" aria-label="逐步损失"></svg><p>改选交叉熵 + 0.5 × 未改选 KL + 0.5 × 其他 KL</p></article>
+<article><h2>裁剪前梯度范数</h2><svg id="gradPlot" viewBox="0 0 440 150" role="img" aria-label="逐步梯度范数"></svg><p>裁剪阈值 1.0 · 仅更新策略头和最后一个 Transformer 块</p></article>
+<article><h2>搜索样本</h2><div class="stats"><div>终王改选<b id="changed"></b></div><div>终王未改选<b id="same"></b></div><div>其他样本<b id="other"></b></div></div><p id="ratio"></p></article>
+<article><h2>搜索工作量</h2><div class="stats"><div>搜索分支<b id="branches"></b></div><div>展开节点<b id="nodes"></b></div><div>价值头估值<b id="value_leaves"></b></div></div><p>前 2 个候选 · 4 个成对世界 · 最多 8 个动作</p></article>
+</div>
+<article><div class="line"><h2>最近 12 次保存</h2><a href="/f9/state.json">完整指标 JSON</a></div>
+<div class="scroll"><table><thead><tr><th>更新步</th><th>遍数</th><th>分片 ID</th><th>Loss</th><th>梯度范数</th><th>策略头最大 Δ</th></tr></thead><tbody id="recent"></tbody></table></div></article>
+<footer id="times"></footer>
+<script>
+const el=id=>document.getElementById(id);
+const put=(id,x)=>el(id).textContent=x;
+const num=n=>n.toLocaleString('en-US');
+const clock=t=>new Date(t*1000).toLocaleTimeString('zh-CN',{hour12:false});
+function plot(rows,key,color){
+  const svg=el(key+'Plot');
+  if(!rows.length)return;
+  const values=rows.map(r=>r[key]);
+  const high=Math.max(...values),low=Math.min(...values);
+  const x=i=>54+370*i/Math.max(1,rows.length-1);
+  const y=v=>12+104*(high-v)/(high-low||1);
+  let marks='';
+  for(const v of new Set([low,(high+low)/2,high])){
+    marks+='<path stroke="#e6ebe9" d="M54 '+y(v)+'H430"/><text x="0" y="'+(y(v)+4)+'">'+v.toFixed(3)+'</text>';
+  }
+  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
+  const dots=values.map((v,i)=>'<circle fill="'+color+'" cx="'+x(i)+'" cy="'+y(v)+'" r="2.6"><title>Step '+rows[i].step+' · '+v.toFixed(5)+'</title></circle>').join('');
+  svg.innerHTML='<g fill="#52696d" font-size="12">'+marks+'<polyline points="'+points+'" stroke="'+color+'" fill="none" stroke-width="2"/>'+dots+'<text x="54" y="142">Step '+rows[0].step+'</text><text x="430" y="142" text-anchor="end">Step '+rows.at(-1).step+'</text></g>';
+}
+async function render(){
+  try{
+    const response=await fetch('/f9/state.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error();
+    const {processes,totals:t,updates:u,shards,epoch,completed}=await response.json();
+    for(const id of ['collect','train']){
+      const done=id==='collect'?shards===1024:completed===3;
+      put(id,done?'已完成':processes[id].active?'运行中':'进程未运行');
+      el(id).classList.toggle('warn',!done&&!processes[id].active);
+    }
+    const pct=(100*shards/1024).toFixed(1)+'%';
+    put('games',num(shards*4));put('pct',pct);el('fill').style.width=pct;
+    put('shards',shards+' / 1,024 个分片已写入 · 每片 4 局');
+    for(const key of ['checked','searches','errors','changed','same','other','branches','nodes','value_leaves'])put(key,num(t[key]||0));
+    put('ratio','终王样本改选率 '+(t.changed+t.same?(100*t.changed/(t.changed+t.same)).toFixed(2)+'%':'—'));
+    const last=u.at(-1);
+    put('step',last?.step??0);put('epoch','第 '+epoch+' / 3 遍');
+    put('loss',last?.loss.toFixed(4)??'—');put('grad',last?.grad.toFixed(3)??'—');put('delta',last?.delta.toExponential(2)??'—');
+    plot(u,'loss','#087f70');plot(u,'grad','#5473ba');
+    el('recent').replaceChildren();
+    for(const r of u.slice(-12).reverse()){
+      const tr=el('recent').insertRow();
+      for(const v of [r.step,r.epoch,r.shard,r.loss.toFixed(5),r.grad.toFixed(4),r.delta.toExponential(3)])tr.insertCell().textContent=v;
+    }
+    put('times','最近写入 · 采集 '+clock(processes.collect.updated)+' · 训练 '+clock(processes.train.updated)+' · 按浏览器本地时间显示');
+    put('refresh','刷新于 '+clock(Date.now()/1000)+' · 每 30 秒更新');
+  }catch{put('refresh','读取失败，30 秒后重试')}
+  setTimeout(render,30000);
+}
+render();
+</script>
+</html>
