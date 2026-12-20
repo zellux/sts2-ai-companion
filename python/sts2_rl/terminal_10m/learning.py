@@ -90,6 +90,8 @@ def play_episode(
 def _episode_steps(
     env: FullRunEnv, encoder: RunEncoder, seed: str
 ) -> Generator[tuple[dict, Observation], Choice, Episode]:
+    if isinstance(env, FullRunEnv):
+        env.swap_potions = getattr(encoder, "v5", False)
     result = env.reset(seed)
     observations = []
     choices = []

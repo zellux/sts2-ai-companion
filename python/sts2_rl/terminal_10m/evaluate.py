@@ -77,7 +77,7 @@ def main() -> None:
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
-        config.update(p0=encoder.p0, f6=f6, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
+        config.update(swap_potions=encoder.v5, p0=encoder.p0, f6=f6, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
 
     seeds, milestone_wins = load_split(args.split)
     start = perf_counter()

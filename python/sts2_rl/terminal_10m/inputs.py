@@ -46,6 +46,22 @@ class Inputs:
 
     def event_rows(self, state):
         for i, action in enumerate(state["actions"]):
+            if self.version >= 5 and action["type"] == "swap_potion":
+                slot = action["discard_slot"]
+                held = {p["slot"]: p["kind"] for p in state["potions"]}
+                if (held.get(slot) != action["discard_kind"]
+                        or action["via"] not in ("claim_reward", "buy_potion")):
+                    raise ValueError("invalid potion exchange")
+                # Use the existing distinct give/get potion embeddings as well
+                # as the ordinary potion ID on the underlying claim/buy.
+                ids = [0] * len(ROLES)
+                for role, key in (("give_potion", "discard_kind"), ("get_potion", "kind")):
+                    value = self.role_tables[role].get(action[key], 0)
+                    if value < 2:
+                        raise ValueError(f"unknown {role} in swap")
+                    ids[list(ROLES).index(role)] = value
+                yield i, [0] * len(SCALES), ids
+                continue
             if action["type"] != "event_option":
                 continue
             fields = resolve(action, state)

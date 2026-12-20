@@ -109,6 +109,13 @@ def advance(state, nxt, index):
     c["_enemy_history"] = history
 
 
+def candidate_id(row, idx):
+    # Keep exact IDs in new columns without activating unrelated learned roles.
+    if not 2 <= idx < 32768:
+        raise ValueError("invalid candidate item ID")
+    row[:15] = [(idx >> k) & 1 for k in range(15)]
+
+
 def card_fields(row, card):
     enchant = card.get("enchant")
     aff = card.get("affliction")
@@ -174,6 +181,26 @@ def append(obs, state, c, actions, protocol):
         nodes = world(rows["run"][0], state)
         selected = dict(state.get("selection",{}).get("picked", ()))
         for row, a in zip(rows["action"], actions, strict=True):
+            if a["type"] == "swap_potion":
+                row[53:56] = (1, (a["discard_slot"] + 1) / 5, a["via"] == "buy_potion")
+            elif a["type"] == "skip_reward" and a.get("reward_kind") == "potion":
+                # The only record of a blocked reward can be the skip action.
+                # The original potion embedding is used for taking or using a potion.
+                # Reusing it here would change the meaning of a learned skip.
+                candidate_id(row, protocol.potion_to_idx[a["kind"]])
+                row[15] = 1
+            elif a["type"] == "select_bundle":
+                # Scroll Boxes presents three cards. Preserve exact public IDs
+                # and upgrades even when the legacy bundle sketches collide.
+                cards = sorted((protocol.card_to_idx[c["kind"]], int(c["upgraded"])) for c in a["cards"])
+                if len(cards) != 3:
+                    raise ValueError("unexpected Scroll Boxes bundle size")
+                for j, (idx, upgrade) in enumerate(cards):
+                    start = 16 * j
+                    candidate_id(row[start:], idx)
+                    row[start + 15] = upgrade
+            elif a["type"] == "event_option":
+                tag(row[56:], "event:" + a["event_id"] + "/" + a["text_key"])
             if a.get("card"):
                 card_fields(row, a["card"])
             if "reward_index" in a:

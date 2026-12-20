@@ -105,7 +105,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                     env.current = None
                     _send_request(
                         env.engine,
-                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
                     )
                     init_slots.append((env, idx, seed))
 
@@ -169,7 +169,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                                 env.current = None
                                 _send_request(
                                     env.engine,
-                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
                                 )
                                 need_reset.append((env, n_idx, n_seed))
 

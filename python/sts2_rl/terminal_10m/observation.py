@@ -113,7 +113,14 @@ class RunEncoder:
                 self.guard.report(state, [f"event offer: {exc}"])
         # The ONNX teachers have fixed limits. The learner preserves every legal candidate.
         self.macro.max_actions = 0 if is_combat else len(actions)
-        macro = self.macro.encode(state)
+        # The underlying claim/buy retains the usual price, reward and potion
+        # embedding. Keep the bridge list intact for execution and PPO replay.
+        macro_state = state
+        if self.v5 and not is_combat and any(a["type"] == "swap_potion" for a in actions):
+            macro_state = dict(state, actions=[
+                dict(a, type=a["via"]) if a["type"] == "swap_potion" else a for a in actions
+            ])
+        macro = self.macro.encode(macro_state)
         run_features = np.append(macro["state_vec"], np.float32(is_combat))
         obs: Observation = {"run": Tokens(run_features[None, :])}
         for name in ("combat", "enemy", "hand", "pile"):
