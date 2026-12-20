@@ -64,6 +64,11 @@ nav a{display:inline-block;margin-right:14px}
 .mini b{font-size:21px}
 button{font:inherit;font-size:13px}
 @media(max-width:560px){body{padding:14px 10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi,article{padding:12px}.kpi .val{font-size:19px}h1{font-size:21px}}
+#devKpis .kpi{background:#f6faf9}#devKpis .kpi:first-child{background:#e3f3ef;color:#115c51}
+#battle .note{margin:8px 0}#battle .scroll{border-radius:6px}
+#battle td:nth-child(2),#battle th:nth-child(2){text-align:right}
+#battle td:first-child,#battle th:first-child{position:sticky;left:0;background:#f7f9f8;font-weight:600}
+@media(max-width:560px){#devKpis .val{font-size:17px}#devKpis .kpi{padding:9px}#battle td,#battle th{font-size:12px;padding:6px}}
 </style>
 <nav><a href="/history/">F 系列全景</a><a href="/">F5</a><a href="/f6/">F6 历史</a><a href="/f7/">F7 历史</a><a href="/f8/">F8 C 组</a><a href="/f9-gae/">旧 F9 双 GAE</a></nav>
 <div class="top">
@@ -71,6 +76,21 @@ button{font:inherit;font-size:13px}
   <h1>F9 A · 终王搜索蒸馏实时看板</h1></div>
   <div><span id="collect" class="pill"></span> <span id="sync" class="pill"></span> <span id="train" class="pill"></span></div>
 </div>
+<article id="battle">
+  <h2>无搜索整局实战 <span class="pill shift">固定 dev · 同种子配对</span></h2>
+  <div id="devNote" class="note muted">暂无通过核验的实战记录</div>
+  <div id="devBody" hidden>
+    <div class="kpis" id="devKpis"></div>
+    <section class="scroll"><table><thead><tr><th>模型</th><th>通关率</th><th>首战胜率</th><th>通过楼层均值 / 中位</th><th>对父模型翻赢 / 翻输</th><th>超时 / 异常</th></tr></thead><tbody id="devRows"></tbody></table></section>
+    <p class="note muted">翻赢指父模型输、学生赢，翻输相反。每个断点只测一次，小样本仅看趋势。手机可横滑表格。</p>
+    <div class="toolbar"><h2>各幕 Boss 进度</h2><div id="acts"><button data-act="0">第一幕</button> <button data-act="1">第二幕</button> <button class="active" data-act="2">第三幕</button></div></div>
+    <section class="scroll"><table><thead><tr><th>模型</th><th>到达 / 总局</th><th>通过 / 总局</th><th>进战后胜率 · 通过 / 到达</th></tr></thead><tbody id="actRows"></tbody></table></section>
+    <h2 style="margin-top:16px">各终王进战后胜率</h2>
+    <section class="scroll"><table><thead><tr><th>模型</th><th>实验体</th><th>永世沙漏</th><th>女王</th></tr></thead><tbody id="bossRows"></tbody></table></section>
+    <p class="note muted" id="devTime"></p>
+  </div>
+</article>
+<div class="stats-strip" id="lineage"></div>
 <aside class="stats-strip" style="background:#e3efe9;color:#165b52;padding:10px 16px">
   <b id="refresh" aria-live="polite">读取日志中…</b><span id="times"></span>
 <span id="sources"></span></aside>
@@ -178,9 +198,45 @@ function card(label,value,sub,bar=''){
 function strip(id,entries){
   el(id).innerHTML=entries.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join('');
 }
+let act=2;
+el('acts').onclick=e=>{
+  if(e.target.dataset.act===undefined)return;
+  act=Number(e.target.dataset.act);
+  for(const b of el('acts').children)b.classList.toggle('active',b===e.target);
+  battle();
+};
+function battle(){
+  const d=data?.dev, ms=d?.models, last=ms?.at(-1);
+  el('devBody').hidden=!last;
+  if(!last){put('devNote','暂无通过核验的实战记录');return}
+  const frac=(x,n)=>n?pct(x,n)+' · '+x+'/'+n:'—';
+  const boss=(m,key)=>m.bosses[key]||{};
+  const label=m=>m.epoch?'F9 第 '+m.epoch+' 遍 · S'+m.step:'F8 R'+m.step;
+  const subject=boss(last,'TEST_SUBJECT_BOSS');
+  const delta=100*(last.wins/last.n-ms[0].wins/ms[0].n);
+  put('devNote','铁甲 A0 · Overgrowth · 贪心决策 · 每个模型 '+last.n+' 局 · 上限 '+d.max_steps+' 步 · '+d.device);
+  el('devKpis').innerHTML=[
+    card(label(last)+' 通关率',pct(last.wins,last.n),last.wins+' 胜 / '+last.n+' 局'),
+    card('相对 F8 R120',last.epoch?(delta>0?'+':'')+delta.toFixed(2)+' 个百分点':'—',last.epoch?last.paired+' 对 · 翻赢 '+last.gained+' · 翻输 '+last.lost:'等待学生评测'),
+    card('终王进战后胜率',pct(last.acts[2].passed,last.acts[2].arrived),last.acts[2].passed+' 胜 / 到达 '+last.acts[2].arrived+' 局'),
+    card('实验体进战后胜率',pct(subject.passed,subject.arrived),subject.arrived?subject.passed+' 胜 / 到达 '+subject.arrived+' 局':'暂无对局')
+  ].join('');
+  for(const id of ['devRows','actRows','bossRows'])el(id).replaceChildren();
+  for(const m of ms){
+    const style=m===last?'shifted':m.epoch?'':'baseline';
+    const b=m.acts[act];
+    row('devRows',[label(m),frac(m.wins,m.n),frac(m.first,m.n),m.mean_cleared.toFixed(2)+' / '+m.median_cleared,m.epoch?m.gained+' / '+m.lost:'—',m.timeouts+' / '+m.errors],style);
+    row('actRows',[label(m),frac(b.arrived,m.n),frac(b.passed,m.n),frac(b.passed,b.arrived)],style);
+    row('bossRows',[label(m),...['TEST_SUBJECT_BOSS','AEONGLASS_BOSS','QUEEN_BOSS'].map(k=>{const b=boss(m,k);return frac(b.passed,b.arrived)})],style);
+  }
+  put('devTime','评测时间 '+new Date(ms[0].started).toLocaleString('zh-CN')+' 至 '+new Date(last.finished).toLocaleString('zh-CN')+' · 实验体多形态合计一场。各模型到达终王的局数可能不同。');
+}
+
 function render(){
   if(!data)return;
   const {processes,totals:t,updates:u,shards,epoch,completed,groups}=data;
+  battle();
+  put('lineage','搜索数据 '+data.search_generations+' 代 · 教师始终冻结为 '+data.teacher+' · 学生未参与新一轮搜索 · 同一批分片已训练 '+completed+' 遍，共 '+(u.at(-1)?.step||0)+' 步');
   const last=u.at(-1), recent=u.slice(-5);
   const c=data.coverage, allStats=c.stats===shards && c.counts===shards;
   const time=t=>t?new Date(t*1000).toLocaleString('zh-CN',{hour12:false}):'暂无记录';

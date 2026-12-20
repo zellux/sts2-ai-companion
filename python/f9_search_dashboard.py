@@ -22,6 +22,46 @@ def parse(line):
                             same=int(same), other=int(other), errors=int(errors))
 
 
+def dev_results(root):
+    """Return paired counts only for this run's verified checkpoint files."""
+    path = root / "dev60.json"
+    if not path.exists():
+        return None
+    report = json.loads(path.read_text())
+    if (report["split"], report["mode"], report["search"], report["character"],
+        report["ascension"], report["act1"]) != ("stage6_dev", "greedy", False, "Ironclad", 0, "Overgrowth"):
+        return None
+    seeds = json.loads((root / "contracts/stage6_3act_seeds.json").read_text())["dev"]
+    models = report.pop("models")
+    if not models or len(set(seeds)) != 60:
+        return None
+    results = []
+    for epoch, m in enumerate(models):
+        ck = root / (f"epoch-{epoch}.pt" if epoch else "../terminal_10m_f8/tier-120.pt")
+        runs = m.pop("runs")
+        if (m["epoch"] != epoch or [r["seed"] for r in runs] != seeds
+                or m.pop("verified_mtime_ns") != ck.stat().st_mtime_ns):
+            return None
+        wins = {r["seed"] for r in runs if r["phase"] == "victory"}
+        valid = {r["seed"] for r in runs if r["phase"] in ("victory","game_over")}
+        if not epoch:
+            parent, parent_valid = wins, valid
+        paired = valid & parent_valid
+        acts = [dict(arrived=sum(i in r["arrivals"] for r in runs),
+                     passed=sum(i in r["passes"] for r in runs)) for i in (1,2,3)]
+        bosses = {}
+        for name in {r["boss"] for r in runs if r["boss"]}:
+            group = [r for r in runs if r["boss"] == name]
+            bosses[name] = dict(arrived=len(group), passed=sum(3 in r["passes"] for r in group))
+        limited = sum(r["truncation"] == "step_limit" for r in runs)
+        results.append(dict(m, n=len(runs), wins=len(wins), first=sum(r["first"] for r in runs),
+                            paired=len(paired), gained=len((wins-parent)&paired), lost=len((parent-wins)&paired),
+                            acts=acts, bosses=bosses, timeouts=limited, errors=len(runs)-len(valid)-limited,
+                            mean_cleared=sum(r["cleared"] for r in runs)/len(runs),
+                            median_cleared=sorted(r["cleared"] for r in runs)[(len(runs)-1)//2]))
+    return dict(report, models=results)
+
+
 def snapshot(root):
     totals = Counter()
     rows = {}
@@ -104,5 +144,10 @@ def snapshot(root):
             groups.append(Counter())
         groups[-1].update(item)
         groups[-1]["shards"] += 1
-    return dict(groups=groups, processes=processes, totals=totals, shards=len(files), coverage=coverage, finished=finished, epoch=epoch,
+    try:
+        dev = dev_results(root)
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        dev = None
+    return dict(dev=dev, search_generations=1, teacher="F8-R120 v3", student_search=False,
+                groups=groups, processes=processes, totals=totals, shards=len(files), coverage=coverage, finished=finished, epoch=epoch,
                 completed=completed, updates=[rows[k] for k in sorted(rows)])
