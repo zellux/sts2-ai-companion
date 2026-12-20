@@ -63,3 +63,31 @@ overwriting existing shards. Identical retries are accepted. Mac sent markers
 follow the remote acknowledgment. Check mac.received and train.log on WSL.
 For a lost remote file, remove only its corresponding Mac sent marker before
 resuming sync. Preserve all other data, the ownership manifest and latest.pt.
+
+### Split dashboard
+
+The 4090 dashboard change is in training checkout commit ea2470a.
+The existing sts2-f5-web.service imports python/f9_search_dashboard.py and
+reads python/f9_search_dashboard.html. Restore those two files from that
+revision if needed after preserving newer edits. Reload only that user
+service when updating Python. Verify /f9/ and /f9/state.json on port 8765.
+The web process reads aggregate data only. It never unpickles samples.
+
+For each fresh run use clean run directories, the matching mac.ids ownership
+manifest on both hosts and the same low.log and high.log naming convention.
+Copy mac_metrics.py alongside sync.py on Mac and export F9_SSH_HOST for the
+portable script. Sync publishes generation times and aggregate records via
+SSH on startup, periodically and at exit. To repair missing metrics without
+sending any training data, run from the Mac run directory with the host set.
+
+```sh
+python3 -c 'import os,mac_metrics; print(mac_metrics.publish(os.environ["F9_SSH_HOST"]))'
+```
+
+mac.metrics.json is atomically replaced only for a matching ownership
+manifest. The generation count includes reported Mac shards still in transit.
+The training machine counts only published numbered gzip files, deduplicated
+by ID. mac.received supplies pool sizes when detailed statistics are missing.
+The dashboard shows coverage in that case and suppresses incomplete rates.
+Completion uses epoch markers and the final checkpoint hard link. Remote
+process liveness is unknown between reports. No Mac PID is inferred from WSL.

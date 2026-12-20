@@ -1,10 +1,22 @@
 import hashlib,subprocess,time,os
 from pathlib import Path
+from mac_metrics import publish
+
+def report():
+    try:
+        print("metrics",publish(os.environ["F9_SSH_HOST"]))
+    except (subprocess.SubprocessError,OSError) as exc:
+        print("metrics unavailable",exc)
+
+deadline=0
 ids=set(map(int,Path("mac.ids").read_text().split()))
 print("sync",os.getpid(),len(ids))
 sent=Path("sent")
 sent.mkdir(exist_ok=True)
 while ids:
+    if time.monotonic() >= deadline:
+        report()
+        deadline=time.monotonic()+30
     for k in sorted(ids):
         path=Path(f"data/{k:04}.gz")
         if not path.exists():
@@ -32,3 +44,5 @@ while ids:
         break
     else:
         time.sleep(1)
+
+report()
