@@ -1,0 +1,69 @@
+*{box-sizing:border-box}
+:root{--ink:#1e3330;--muted:#657771;--accent:#116654;--line:#dbe2dd;--paper:#fbfbf7}
+body{background:var(--paper);color:var(--ink);font:17px/1.95 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:4px}
+button{cursor:pointer;background:none;border:0;font:inherit;color:var(--accent)}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+header div{max-width:1150px;margin:auto;height:62px;padding:0 24px;display:flex;gap:24px;align-items:center;font-size:14px}
+header a,nav a,.paging a{text-decoration:none}
+.brand{font-weight:700;letter-spacing:.05em}
+.brand span,#where{font-weight:400;color:var(--muted)}
+.edition{margin-left:auto;white-space:nowrap}
+#progress{position:absolute;bottom:-1px;height:3px;background:#b95530;width:0}
+main{display:grid;grid-template-columns:256px minmax(0,710px);gap:clamp(34px,6vw,90px);max-width:1150px;margin:auto;padding:0 24px}
+nav{position:sticky;top:88px;align-self:start;max-height:calc(100dvh - 105px);overflow:auto;font-size:14px;line-height:1.6}
+nav a{display:flex;gap:12px;padding:12px;color:var(--muted);border-left:2px solid transparent}
+nav a span{font:13px/1.8 ui-monospace,monospace;color:#8a795f}
+nav .home{font-weight:650;color:var(--ink);margin-bottom:10px}
+nav [aria-current],nav a:hover{background:#e9f1ea;color:#104e41;border-color:var(--accent)}
+nav .minor{font-size:13px;padding:6px 8px 6px 42px}
+#mode{margin:16px 12px;border:1px solid #b6cbc1;border-radius:20px;padding:5px 14px}
+article{min-width:0;padding:55px 0 16vh;overflow-wrap:anywhere}
+article,article :is(h2,h3,h4,[id]){scroll-margin-top:82px}
+h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.45;letter-spacing:-.025em}
+h1{font-size:clamp(30px,4vw,46px);margin:.25em 0 .7em}
+h2{font-size:clamp(24px,3vw,30px);border-top:1px solid #b8cbc3;margin:2.45em 0 .8em;padding-top:1.35em}
+h3{font-size:21px;margin:2em 0 .6em;color:var(--accent);line-height:1.55}
+h4{line-height:1.6;margin-top:1.9em}
+p{margin:1em 0}
+.kicker{font-size:13px;color:#a34a24;letter-spacing:.1em;font-weight:650}
+.lede{font-size:19px}
+.table{overflow:auto}
+table{font-size:14px;white-space:nowrap;width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+th{background:#ebf1ea}
+:is(th,td):first-child{text-align:left}
+#menu,#logit-lab{display:none}
+.ready #logit-lab{display:block}
+.ready .static-summary{display:none}
+#logit-lab{margin:22px 0;padding:15px;background:white;border:1px solid var(--line);font-size:14px}
+.lab-tools,.paging{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.lab-tools{margin:12px 0}
+select{font:inherit;padding:6px;background:white;border:1px solid #b6cbc1;color:var(--accent)}
+#lab-plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+#lab-plots text{font-size:13px;text-anchor:middle;fill:var(--ink)}
+#lab-plots svg{width:100%}
+figcaption{font-size:13px;color:var(--muted)}
+.paging{border-top:1px solid var(--line);padding-top:16px;margin-top:3em;font-size:15px}
+.paging a{max-width:48%}
+.paging a:last-child{text-align:right;margin-left:auto}
+[data-sts].game-pill{touch-action:manipulation;cursor:pointer}
+@media(max-width:900px){
+ main{display:block;max-width:740px;padding:0 19px}
+ header div{height:54px;gap:10px;padding:0 14px}
+ .ready #menu{display:block;min-height:44px}
+ .ready .brand{display:none}
+ #where{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+ nav{position:static;max-height:none;margin-top:18px}
+ .ready nav{display:none;position:fixed;z-index:4;top:55px;left:0;margin:0;max-height:calc(100dvh - 55px);width:min(86vw,345px);padding:12px 12px 30px;background:var(--paper);overscroll-behavior:contain}
+ .ready nav.open{display:block}
+ #shade{position:fixed;inset:55px 0 0;background:#142a284a;z-index:3}
+ article{padding-top:30px;font-size:16.5px;line-height:1.88}
+ h3{font-size:19px}.lede{font-size:18px}
+ table{font-size:13px}td,th{padding:7px}
+ #lab-detail td,#lab-detail th{font-size:12px;padding:5px 3px}
+}
+#menu{white-space:nowrap;flex-shrink:0}
+h1,h2,h3{text-wrap:balance}
+@media(max-width:480px){h1{font-size:7.25vw}.kicker{letter-spacing:0;font-size:12px}}
