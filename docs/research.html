@@ -216,27 +216,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>单看第三幕 Boss 战，胜率从 10.7% 提高到 15.7%，还是有八成多的对局打不过去。等战斗模型接手时，牌组和遗物早就定下来了。要是能在前两幕就选得好一些呢？</p>
 <p>这次我们固定战斗模型，改进宏观模型。比如战后有三张牌可选，就从同一个存档出发，每张牌都拿一次，分别往后打四层。为了减少运气的影响，每个选项都试 12 次。四层之后游戏通常还没结束，我们又用三万局游戏的记录训练了一个模型，根据当时的牌组、遗物和血量，估计继续打下去的通关概率。</p>
 <p>拿同一批 420 张地图做对照，宏观模型自己选，通关率是 5.0%，拿不准时用搜索帮它选，通关率提高到了 9.05%。我们又把搜索的结果拿来教宏观模型。<a href="../experiments/it11_final/summary.md">第 11 次迭代</a>里，每轮蒸馏完都关掉搜索，另打 3,000 局。第五轮的通关率到了 23.5%，第六轮是 23.4%。</p>
-<p>我们把 F5 第 800 轮和蒸馏过五轮的双模型放到<a href="../experiments/terminal_10m/it11_comparison.json">同一批 600 张地图</a>上，都不做搜索。F5 通关了 114 局（19.0%），双模型通关了 139 局（23.2%）。</p>
-<h3 id="story-f5-resume">F5 继续训练后的表现</h3>
-<p>F5 沿用原来的训练方法继续练，到第 1,000 轮，通关率已经超过了 24%。</p>
-<p>下面这些数是从 F5 开始算的。每行往回取 50 轮，一共 25,600 局。这段时间里模型一直在更新，所以表里的是训练过程中的通关率。</p>
-<div class="table"><table>
-<tr><th>F5 训练轮次</th><th>A0 通关率</th></tr>
-<tr><td>50</td><td>2.5%</td></tr>
-<tr><td>250</td><td>8.5%</td></tr>
-<tr><td>500</td><td>15.1%</td></tr>
-<tr><td>750</td><td>19.4%</td></tr>
-<tr><td>1,000</td><td>24.2%</td></tr>
-<tr><td>1,100</td><td>22.0%</td></tr>
-<tr><td>1,140</td><td>24.6%</td></tr>
-<tr><td>1,203</td><td>27.2%</td></tr>
-</table></div>
-<a href="images/sts2-f5-r1203.png" target="_blank" rel="noopener"><img class="snapshot" width="2000" height="828" src="images/sts2-f5-r1203.png" alt="F5 到第 1203 轮的分幕曲线，点击放大"></a>
-<small>图中六项比例都按全部开局计算。看板对比的是最初 5 轮和最近 5 轮，所以上图右下角的 28.3% 和表里最近 50 轮的 27.2% 略有差别。</small>
-<p>从第 1,000 轮到第 1,203 轮，两个统计窗口的最终战到达率分别为 69.1% 和 69.4%，几乎没变。到达后的胜率却从 35.0% 提高到 39.2%。两项相乘，整局通关率就从 24.2% 提高到 27.2%。</p>
-<h3 id="story-f5-results">固定模型参数后的通关率</h3>
 <p>双模型后来又改进了药水的取舍。到<a href="../experiments/it15_combat/README.md">第 15 次迭代</a>，我们固定两个模型的参数，在同一批 600 张开发用地图上测了三遍。双模型直接决策能通关 140 局（23.3%），只在 Boss 战用搜索能通关 182 局（30.3%），精英战也用搜索则能通关 192 局（32.0%）。</p>
-<p>F5 练到第 1,757 轮时，我们固定模型参数，让它用铁甲战士在最低难度 A0 上另打了 128 局，全程不用搜索，<a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。F5 的通关率已经接近双模型开搜索时的水平。两次评测用的地图不同，单凭这不到一个百分点的差距还分不出谁更强。后来开始训练 F6 时，我们沿用了 <a href="../experiments/terminal_10m/f6.md">F5 第 1,800 轮的参数</a>。</p>
+<h3 id="story-f5-results"><span id="story-f5-resume">F5 的最终表现</span></h3>
+<p>F5 练了 1,800 轮。训练接近尾声时，我们固定了第 1,757 轮的模型参数，让它用铁甲战士在最低难度 A0 上另打了 128 局。全程不开搜索，<a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。F5 的通关率已经接近双模型开搜索时的水平。两次评测用的地图不同，单凭这不到一个百分点的差距还分不出谁更强。</p>
 <p>最初我们还要靠双模型示范怎么过第一幕。后来两条路线都关掉搜索，通关率更高的反倒是从零开始练的 F5。这让我想起 Rich Sutton 的<a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a>。最初为了让模型多升几次牌，我们得定一个血量门槛，还得决定血量超过这个门槛时，升级该加多少分。到了 F5，模型在营火选了休息还是升级，训练程序都不给分。这次选择得到的反馈，来自后面几个阶段的结果，比如能不能走到第二幕 Boss 面前，能不能打赢它。</p>
 <p>我对这篇文章的理解是，算力越充裕，越值得把它用在搜索和学习这些通用方法上。就拿营火来说，同样剩下半管血，手里有没有一张特别值得升级的牌，可能就会改变选择。F5 让模型从大量对局里自己去学，什么情况下值得放弃这次回血的机会。</p>
 <h3 id="story-act-rates">分开看各幕的通过率</h3>
@@ -518,6 +500,7 @@ for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
 const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing)[id]')].map(h=>['#'+h.id,h]));
+chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
