@@ -1,0 +1,29 @@
+[
+  {
+    "round": 100,
+    "raw_path": "target/terminal_10m_f8/tier-100.pt",
+    "raw_sha256": "daa920de346f86fa4c09145255eb4e98136d4aab395c5352f3e556f40dc5b2f8",
+    "history_path": "target/f8_eval/ppo/history-100.pt",
+    "history_sha256": "1e7c6bb4f40d28724d8b9a8e675a82004520df6d5717344f2cc23f91e7ca958f",
+    "verified": 125,
+    "different_from_raw": 0
+  },
+  {
+    "round": 110,
+    "raw_path": "target/f8_eval/ppo/110.pt",
+    "raw_sha256": "c75f9b00bca6261edcaa6502a4b0f9a9f201191b22ec63bbce0116008fab2f7f",
+    "history_path": "target/f8_eval/ppo/history-110.pt",
+    "history_sha256": "2c139498934aee4e354da31d57caa7704a16ed658b0bdd8a2cdc9296569ffce3",
+    "verified": 125,
+    "different_from_raw": 125
+  },
+  {
+    "round": 120,
+    "raw_path": "target/terminal_10m_f8/tier-120.pt",
+    "raw_sha256": "941c2cdd25d6d3d11d49af80194d43e6f22b3e4296e11175cd8a4828c3354a89",
+    "history_path": "target/f8_eval/ppo/history-120.pt",
+    "history_sha256": "8e16ce1c6ff85e83760e22ebcd5de2af5d56b7162767a7014eb8344ab0b3168f",
+    "verified": 125,
+    "different_from_raw": 125
+  }
+]
