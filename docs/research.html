@@ -60,7 +60,7 @@ nav a[href="#story"]{white-space:normal;line-height:1.5}
 .chapters{padding:16px 22px;background:#f2eede;columns:2;list-style:none;line-height:2}
 .chapters li{break-inside:avoid}
 #story h4{margin:1.5em 0 .4em;font-size:1.05em;line-height:1.5;break-after:avoid}
-#story h2,#story h3,#story h4{scroll-margin-top:20px}
+#story h2,#story h3,#story h4,#story-timing{scroll-margin-top:20px}
 #story h3{margin:1.7em 0 .45em;font-size:1.17em;line-height:1.5;color:var(--accent);break-after:avoid}
 @media(max-width:760px){.chapters{columns:1}nav a[href="#story"]{white-space:nowrap}}
 /* Keep the entire article readable when a preview strips scripts or fragments. */
@@ -69,7 +69,7 @@ body:not(.interactive) #logit-lab,.interactive .static-summary{display:none}
 body:not(.interactive) .shell,body:not(.interactive) main,body:not(.interactive) #reader{height:auto;overflow:visible}
 body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:start;z-index:1}
 @media(max-width:800px){
- body:not(.interactive) article,body:not(.interactive) #story :is(h2,h3,h4){scroll-margin-top:72px}
+ body:not(.interactive) article,body:not(.interactive) #story :is(h2,h3,h4,#story-timing){scroll-margin-top:72px}
 }
 </style>
 </head>
@@ -191,9 +191,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>跑 F4 的时候，我们注意到，模型在模拟器里打游戏时，CPU 和 GPU 的利用率都不高。准备开始跑 F5 之前，我们先把一轮端到端训练拆开计时，想看看哪里还能再快一点。</p>
 <p>F4 第 96 轮在 RTX 4090 上跑了 150 秒，其中 105 秒花在采集 512 局对战数据上。我们看了<a href="../experiments/terminal_10m/collection_throughput.md">采集快结束时的 38 秒</a>，这段时间里 GPU 的平均利用率只有 14.3%。作为对照，更新模型参数时采样的 44 秒里，这个数字是 78.5%。于是我们先去看，从模拟器打出一张牌到模型能选下一张牌，中间要做多少工作。</p>
 <p>早期实现中，每出一张牌，Rust 模拟器都要把局面序列化为 JSON，Python 再解析并整理成数组。到 F5 后期，每轮有二十多万次决策。即使每次只省下 0.1 毫秒，一轮也能省下 20 多秒。</p>
-<p>F5 用 NumPy 批量操作替换了部分逐条处理数据的 Python 循环。在相同的 128 局对照中，采集和训练总耗时从 30.7 秒降至 26.6 秒，缩短约 13%。两次运行的五万多次决策和更新后的模型权重完全一致。</p>
-<h4 id="story-timing">比较每轮耗时，还得看模型更新了多少次</h4>
-<p>模型在同一批数据上更新几次以后，如果打法跟采集这批数据时相比已经变了太多，训练程序会提前停下来，去打下一批。<a href="../experiments/terminal_10m/collection_throughput.md">F5 第 881 到 910 轮</a>里，提前停的 23 轮平均用时 55.55 秒，其余 7 轮要 79.97 秒。这 30 轮平均每小时打了约三万局。光看一轮用了多少秒，很容易把少做了几次更新也算成程序跑得更快了。</p>
+<p id="story-timing">F5 用 NumPy 批量操作替换了部分逐条处理数据的 Python 循环。在相同的 128 局对照中，采集和训练总耗时从 30.7 秒降至 26.6 秒，缩短约 13%。两次运行的五万多次决策和更新后的模型权重完全一致。实际训练时，<a href="../experiments/terminal_10m/collection_throughput.md">F5 第 881 到 910 轮</a>平均每小时打了约三万局，其中有些轮次因为 PPO 提前停止更新，用时也会短一些。</p>
 <p>对照两次运行的结果，还有一类错误查不出来。我们检查过 27 局进入第三幕的游戏，发现模型看到的每回合能量上限居然全是 3。按游戏规则，拿到某些遗物后上限会增加。查到模拟器接口，才发现它一直传的是基础值。换成计算过遗物效果的数值，记录里才出现了 4 和 5。</p>
 <h2 id="story-curves">四　从训练曲线看打法的变化</h2>
 <p>有一阵子，通关率一直在 15% 到 16% 左右。我当时以为模型差不多就能练到这个水平了。后来没改训练方法，让它继续跑，到第 1,000 轮，通关率已经过了 24%。</p>
@@ -495,7 +493,7 @@ function setupLab(){
 for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4)[id]')].map(h=>['#'+h.id,h]));
+const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing)[id]')].map(h=>['#'+h.id,h]));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
