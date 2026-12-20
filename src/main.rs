@@ -357,6 +357,23 @@ fn keywords_json(s: &CombatState, card_id: CardId) -> Vec<&'static str> {
     out
 }
 
+// Explicit allow-list of displayable per-copy counters, never serialize
+// the generic CardData debug payload or private engine identities.
+fn card_counter(s: &CombatState, id: CardId) -> i64 {
+    use sts2_core::content::cards::CardData;
+    match &s.card(id).data {
+        CardData::Rampage(d) => d.extra_damage_from_plays.into(),
+        CardData::TheScythe(d) => d.current_damage.into(),
+        CardData::Maul(d) => d.extra_damage_from_maul_plays.into(),
+        CardData::Claw(d) => d.extra_damage_from_claw_plays.into(),
+        CardData::KinglyPunch(d) => d.extra_damage.into(),
+        CardData::GeneticAlgorithm(d) => d.increased_block.into(),
+        CardData::Wither(d) => d.fake_upgrade_level.into(),
+        CardData::Counter(n) => (*n).into(),
+        _ => 0,
+    }
+}
+
 fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
     let card = s.card(id);
     json!({
@@ -369,6 +386,7 @@ fn card_json(c: &Combat, s: &CombatState, id: CardId) -> Value {
         "upgraded": card.upgrade_level,
         "gains_block": card.gains_block(),
         "glow": s.glows_gold(id),
+        "counter": card_counter(s, id),
         "replays": card.base_replay_count,
         "exhaust_next": card.exhaust_on_next_play,
         "affliction": card.affliction.map(|a| (format!("{:?}", a.kind), a.amount)),
@@ -415,6 +433,10 @@ fn public_modifiers(s: &CombatState, pile: &[CardId]) -> Vec<String> {
     let mut rows = Vec::new();
     for &id in pile {
         let card = s.card(id);
+        let count = card_counter(s, id);
+        if count != 0 {
+            rows.push(format!("{:?}:{}:counter:{count}", card.kind, card.upgrade_level));
+        }
         if let Some(e) = card.enchantment {
             rows.push(format!("{:?}:{}:e:{:?}:{:?}:{}", card.kind, card.upgrade_level, e.kind, e.status, e.amount));
         }
