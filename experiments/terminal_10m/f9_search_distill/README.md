@@ -91,3 +91,39 @@ by ID. mac.received supplies pool sizes when detailed statistics are missing.
 The dashboard shows coverage in that case and suppresses incomplete rates.
 Completion uses epoch markers and the final checkpoint hard link. Remote
 process liveness is unknown between reports. No Mac PID is inferred from WSL.
+
+### Greedy dev checkpoints
+
+The [paired report](dev60.json) records 60 Stage 6 dev seeds per model on
+Mac Studio, 2026-12-20 06:31:24–06:32:22 UTC. F8 R120 passed 30/60.
+F9 A at steps 62, 124 and 186 passed 29, 31 and 31 respectively. At S186
+four losses became wins and three wins became losses. Test Subject fell
+from 6/18 to 5/18. All 240 runs terminated without truncation. The small
+paired sample is exploratory.
+
+The collectors on both machines ran the same collect.py (SHA256
+`7d59bf8141dd9a3da9b33d5bbdcfa1ab89e633859fd48ce491c40dba6eadb6e6`
+in the staged runtime). Mac workers call the same init and shard functions.
+Only tier-120.pt supplies the frozen prior, continuation and victory head.
+A single generation of 1,024 shards supplied three passes. Each pass consumed
+62 full groups of 128 overrides and dropped 107 remaining corrections.
+The student checkpoints never supplied search labels.
+
+To reproduce, stage dev60.py and dev60.sh next to collect.py in the Mac
+run directory with the matching epoch-1.pt through epoch-3.pt and parent.
+Run `bash dev60.sh` there. The evaluator uses one greedy CPU FP32 policy
+per checkpoint with six simultaneous runs per worker and the F8 CurriculumEnv
+progress definitions. The first win counts a successful combat exit.
+Each act's arrival and pass rates divide by all starts. Conditional boss
+wins divide by arrivals. The floor median uses the lower middle observation.
+No rollout or search statistics contribute to the dev results.
+
+For publishing, place publish_dev.py in the WSL project's target directory.
+From the Mac run directory with F9_SSH_HOST set, run the following after a
+successful evaluation. The publisher checks checkpoint hashes and seed order
+before replacing the report. Dashboard revision 3c02378 rereads it on each
+refresh. Changed checkpoint timestamps hide stale results until republished.
+
+```sh
+ssh "$F9_SSH_HOST" 'cd ~/projects/sts2-terminal-10m/target/f9_search_distill && python3 ../publish_dev.py' < dev60.json
+```
