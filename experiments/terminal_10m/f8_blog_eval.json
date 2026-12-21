@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-21",
+  "character": "Ironclad",
+  "denominator": "All starts, including truncations as non-wins",
+  "history": {
+    "source": "history37/complete.json",
+    "seed_prefix": "X37HIST",
+    "ascension": 0,
+    "policy": "greedy",
+    "models": {
+      "F7-R363": {
+        "sha256": "8c29294c1df709e56d13f5cb5dce5cd9e1618235a3aff30f6916bde3a04cb245",
+        "n": 4096,
+        "wins": 2120,
+        "trunc": 0
+      },
+      "F8-R180": {
+        "sha256": "ba9c8fd49226d34b9834f275401da4e4a92f5b5c96deeaaf273781cbcd3896d0",
+        "n": 4096,
+        "wins": 2309,
+        "trunc": 2
+      },
+      "F8-R532": {
+        "sha256": "542e6b352493adef58e7b2ce16da58e9ef6324945e4a38cad5408eadf20637a9",
+        "n": 4096,
+        "wins": 2303,
+        "trunc": 0
+      },
+      "F8v4-R100": {
+        "sha256": "3ddb97da40fda2a7a47bc2cc8aa40ab7462950488779e24550fd94ff5631be91",
+        "n": 4096,
+        "wins": 2186,
+        "trunc": 0
+      },
+      "F8v5-R100": {
+        "sha256": "d39f10e5b121d0c1e247f36bc744a07805f2d083d396fb298aed442fb4dcc4ff",
+        "n": 4096,
+        "wins": 2393,
+        "trunc": 0
+      },
+      "F8v5-R200": {
+        "sha256": "3580b749e45261dfd3a407d2f8739de128030823cc75d0d774f807316126bf0f",
+        "n": 4096,
+        "wins": 2275,
+        "trunc": 1
+      }
+    },
+    "v5_R200_vs_R100": {
+      "n": 4096,
+      "wins_a": 2275,
+      "wins_b": 2393,
+      "rate_a_pct": 55.54,
+      "rate_b_pct": 58.42,
+      "g": 588,
+      "l": 706,
+      "pp": -2.88,
+      "ci": [
+        -4.61,
+        -1.12
+      ]
+    }
+  },
+  "ascensions": {
+    "source": "ascension43/summary_levels.csv",
+    "checkpoint": "F8v5-R100",
+    "policy": "CPU FP32 greedy, no adaptation",
+    "act1": "Overgrowth",
+    "seeds": "X43ASC000000 through X43ASC000999",
+    "max_steps": 2500,
+    "metadata": {
+      "complete": true,
+      "model": "F8v5-R100",
+      "weight_sha": "d39f10e5b121d0c1e247f36bc744a07805f2d083d396fb298aed442fb4dcc4ff",
+      "bridge_shas": [
+        "bf349b66b1fd96c3a9025183a84d5d71f02ed8ef2e37b8ce0a20c44b7fc718e9"
+      ],
+      "adapter_shas": [
+        "170eefd6ad7c62803f8b1a844e8a5b1a552d34abced4138cbcd4e32f597dabd2"
+      ],
+      "game_versions": [
+        "sts2-0.111.0"
+      ],
+      "max_steps": 2500,
+      "swap_potions": true,
+      "total_runs_verified": 11000,
+      "common_paired_seeds": 1000,
+      "guard_checked_total": 4073244,
+      "guard_checked_by_level": {
+        "A0": 400274,
+        "A1": 402845,
+        "A2": 402913,
+        "A3": 397701,
+        "A4": 392289,
+        "A5": 381487,
+        "A6": 382496,
+        "A7": 382892,
+        "A8": 363828,
+        "A9": 282444,
+        "A10": 284075
+      },
+      "guard_errors": 0,
+      "worker_cpu_hours": 7.26,
+      "generated_at": "2026-12-21 04:23:32"
+    },
+    "levels": [
+      {
+        "ascension": 0,
+        "runs": 1000,
+        "wins": 610,
+        "truncs": 0,
+        "act3_reached": 915,
+        "act3_boss1_reached": 899,
+        "act3_boss1_won": 610,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 1,
+        "runs": 1000,
+        "wins": 649,
+        "truncs": 1,
+        "act3_reached": 899,
+        "act3_boss1_reached": 882,
+        "act3_boss1_won": 649,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 2,
+        "runs": 1000,
+        "wins": 573,
+        "truncs": 1,
+        "act3_reached": 873,
+        "act3_boss1_reached": 852,
+        "act3_boss1_won": 573,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 3,
+        "runs": 1000,
+        "wins": 533,
+        "truncs": 1,
+        "act3_reached": 849,
+        "act3_boss1_reached": 813,
+        "act3_boss1_won": 533,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 4,
+        "runs": 1000,
+        "wins": 457,
+        "truncs": 1,
+        "act3_reached": 829,
+        "act3_boss1_reached": 792,
+        "act3_boss1_won": 457,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 5,
+        "runs": 1000,
+        "wins": 412,
+        "truncs": 0,
+        "act3_reached": 775,
+        "act3_boss1_reached": 725,
+        "act3_boss1_won": 412,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 6,
+        "runs": 1000,
+        "wins": 418,
+        "truncs": 0,
+        "act3_reached": 775,
+        "act3_boss1_reached": 727,
+        "act3_boss1_won": 418,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 7,
+        "runs": 1000,
+        "wins": 362,
+        "truncs": 1,
+        "act3_reached": 760,
+        "act3_boss1_reached": 703,
+        "act3_boss1_won": 362,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 8,
+        "runs": 1000,
+        "wins": 242,
+        "truncs": 1,
+        "act3_reached": 635,
+        "act3_boss1_reached": 554,
+        "act3_boss1_won": 242,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 9,
+        "runs": 1000,
+        "wins": 84,
+        "truncs": 0,
+        "act3_reached": 351,
+        "act3_boss1_reached": 274,
+        "act3_boss1_won": 84,
+        "act3_boss2_reached": 0,
+        "act3_boss2_won": 0
+      },
+      {
+        "ascension": 10,
+        "runs": 1000,
+        "wins": 3,
+        "truncs": 0,
+        "act3_reached": 351,
+        "act3_boss1_reached": 274,
+        "act3_boss1_won": 84,
+        "act3_boss2_reached": 84,
+        "act3_boss2_won": 3
+      }
+    ]
+  },
+  "search": {
+    "source": "search_v1_r180/SRCH1R180_/matched_summary.json",
+    "checkpoint": "F8-R180",
+    "ascension": 0,
+    "gate": "Search below top action probability, by Act 2 and Act 3 boss. Null disables search.",
+    "weight_sha": "ba9c8fd49226d34b9834f275401da4e4a92f5b5c96deeaaf273781cbcd3896d0",
+    "bridge_sha": "47f7dbaec7936f15eeae8bb30a160f17473a7e4ade24987d7a84a3b20946c965",
+    "contract": "3f2d86d76c16cf45d91d52b0dfdfd24dbccda813dd01c5e28f5080e48ce5814b",
+    "worlds": 4,
+    "depth": 8,
+    "prior_weight": 0.02,
+    "min_second_prior": 0.0001,
+    "arms": {
+      "b3_g60": [
+        null,
+        0.6
+      ],
+      "b3_g75": [
+        null,
+        0.75
+      ],
+      "b3_g90": [
+        null,
+        0.9
+      ],
+      "b23_g75": [
+        0.75,
+        0.75
+      ]
+    },
+    "tag": "SRCH1R180_",
+    "n": 2048,
+    "clean_n": 2047,
+    "checked": 5938950,
+    "errors": 0,
+    "full": {
+      "base": {
+        "wins": 1125,
+        "losses": 923,
+        "pct": 54.932
+      },
+      "b3_g60": {
+        "wins": 1166,
+        "losses": 882,
+        "pct": 56.934,
+        "vs_base": {
+          "n": 2048,
+          "gained": 65,
+          "lost": 24,
+          "delta_pp": 2.002,
+          "ci95_pp": [
+            1.123,
+            2.93
+          ]
+        }
+      },
+      "b3_g75": {
+        "wins": 1189,
+        "losses": 859,
+        "pct": 58.057,
+        "vs_base": {
+          "n": 2048,
+          "gained": 102,
+          "lost": 38,
+          "delta_pp": 3.125,
+          "ci95_pp": [
+            2.002,
+            4.248
+          ]
+        }
+      },
+      "b3_g90": {
+        "wins": 1202,
+        "losses": 846,
+        "pct": 58.691,
+        "vs_base": {
+          "n": 2048,
+          "gained": 121,
+          "lost": 44,
+          "delta_pp": 3.76,
+          "ci95_pp": [
+            2.539,
+            4.98
+          ]
+        }
+      },
+      "b23_g75": {
+        "wins": 1192,
+        "losses": 856,
+        "pct": 58.203,
+        "vs_base": {
+          "n": 2048,
+          "gained": 151,
+          "lost": 84,
+          "delta_pp": 3.271,
+          "ci95_pp": [
+            1.807,
+            4.736
+          ]
+        }
+      }
+    }
+  }
+}
