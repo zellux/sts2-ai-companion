@@ -512,6 +512,15 @@
   }
 
   const local = window.STSLocal || {};
+  // Register private relics before dynamic tables choose their fallback labels.
+  for (const [key, item] of Object.entries(local)) {
+    if (item.kind !== "relic" || Object.hasOwn(entries, key)) continue;
+    entries[key] = {
+      type: "game", kind: "relic",
+      zh: { cat: "遗物", title: item.zh.name, desc: item.zh.effect },
+      en: { cat: "Relic", title: item.en.name, desc: item.en.effect }
+    };
+  }
   const tip = document.createElement("aside");
   tip.id = "sts-ref-tip";
   tip.setAttribute("role", "tooltip");
