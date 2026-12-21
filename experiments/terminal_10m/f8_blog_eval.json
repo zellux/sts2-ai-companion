@@ -112,7 +112,11 @@
         "act3_boss1_reached": 899,
         "act3_boss1_won": 610,
         "act3_boss2_reached": 0,
-        "act3_boss2_won": 0
+        "act3_boss2_won": 0,
+        "act1_map_elite_nodes_total": 5000,
+        "elite_fights": 2157,
+        "elite_wins": 2133,
+        "end_relics_total": 13788
       },
       {
         "ascension": 1,
@@ -123,7 +127,11 @@
         "act3_boss1_reached": 882,
         "act3_boss1_won": 649,
         "act3_boss2_reached": 0,
-        "act3_boss2_won": 0
+        "act3_boss2_won": 0,
+        "act1_map_elite_nodes_total": 7970,
+        "elite_fights": 3459,
+        "elite_wins": 3424,
+        "end_relics_total": 14870
       },
       {
         "ascension": 2,
@@ -224,7 +232,14 @@
         "act3_boss2_reached": 84,
         "act3_boss2_won": 3
       }
-    ]
+    ],
+    "A1_minus_A0": {
+      "diff": 0.039,
+      "ci95_low": 0.003,
+      "ci95_high": 0.075,
+      "mcnemar_p": 0.0365779,
+      "holm_p": 0.0731559
+    }
   },
   "search": {
     "source": "search_v1_r180/SRCH1R180_/matched_summary.json",
