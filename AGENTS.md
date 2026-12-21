@@ -11,6 +11,12 @@ This repository is the **Slay the Spire 2 (STS2) AI Companion** reinforcement le
 - Under the title, record the date and time with UTC offset, the inclusive evidence windows with run IDs, and any parent or comparison checkpoint. If rounds restart, name the run version or arm and its parent so that two runs with the same round numbers remain distinguishable. Mark missing historical information as unknown.
 - Separate observations, interpretation and next checks. Link supporting evidence and add a dated row to the chronological index in `docs/training-notes/README.md`. Preserve earlier snapshots when adding later findings.
 
+## Training notes and blog ownership
+- Any training, simulator, optimization or evaluation thread can drop a standalone English Markdown note in [docs/training-notes/](docs/training-notes/README.md). Use a unique date, run and topic in the filename. No coordinator, numbering, shared index edit or approval is needed. Link the evidence and distinguish observations from hypotheses. Keep reports in experiments/ and continue the Wiki and handbook work below.
+- Only the dedicated blog thread selects, checks and rewrites material for the Chinese long-form article in [docs/research.html#story](docs/research.html#story). Preserve chapter anchors. Other threads leave the article alone. The existing Chinese Markdown draft is a frozen historical source. Do not maintain a second copy.
+- Follow the [blog writing style](docs/AGENTS.md#writing-style). Keep hypotheses distinct from conclusions and report what changed after a fix or retest.
+- Keep notes lightweight. Never include private exports, raw snapshots, personal saves or checkpoints.
+
 ## Game Card References
 - Use the shared [STSRefs card preview](docs/refs/README.md) wherever cards appear in HTML, including blog posts, reports, tables, and interactive charts. In the Wiki, reuse the existing `data-term` integration. Follow [the working example](docs/refs/index.html).
 - For local HTML, load `docs/refs/refs.css` in the head, then `docs/refs/local.js` **before** `docs/refs/refs.js` at the end of the body. Adjust paths relative to the page. STSRefs reads `window.STSLocal` once at startup. Loading only `refs.js` gives text and category icons even when local card art exists.
