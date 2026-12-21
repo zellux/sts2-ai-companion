@@ -264,6 +264,7 @@ fn combat_config(req: &Value) -> Result<(CombatConfig, &'static EncounterInfo), 
     let mut cfg = CombatConfig::new(Character::Ironclad, &format!("W1S{seed}"), 0)
         .map_err(|e| format!("{e:?}"))?
         .with_encounter(encounter);
+    cfg.record_events = req["trace_damage"] == true;
     cfg.room_type = match entry.room {
         EncounterRoom::Monster => RoomType::Monster,
         EncounterRoom::Elite => RoomType::Elite,
@@ -1422,6 +1423,12 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             Ok(json!({"encounters": list}))
         }
         Some("live_previews") => preview::live(&req),
+        Some("relic_catalog") => Ok(json!(RelicKind::ALL.iter().map(|k| {
+            let vars: serde_json::Map<String, Value> = k.canonical_vars().iter()
+                .filter_map(|v| Some((v.name.to_string(), json!(v.value?.to_int_truncating()))))
+                .collect();
+            json!({"id": k.id(), "kind": format!("{k:?}"), "vars": vars})
+        }).collect::<Vec<_>>())),
         Some("list_catalog") => Ok(list_catalog()),
         Some("strike_kinds") => Ok(json!({"kinds": CardKind::ALL.iter().filter(|k| k.is_strike())
             .map(|k| format!("{k:?}")).collect::<Vec<_>>()})),
@@ -1441,9 +1448,15 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 .as_u64()
                 .and_then(|n| actions.get(n as usize))
                 .ok_or("illegal action index")?;
+            let seen = sess.combat.events().len();
             sess.combat.apply(a.clone()).map_err(|e| format!("{e:?}"))?;
             sess.snapshot_id += 1;
-            observe(sess)
+            let mut result = observe(sess)?;
+            // Offline labels only. Keep these out of full runs and feature encoders.
+            if req["trace_damage"] == true {
+                result["damage_events"] = damage_events(&sess.combat.events()[seen..]);
+            }
+            Ok(result)
         }
         Some("run_reset") => {
             let seed_str = if let Some(s) = req["seed"].as_str() {
@@ -1516,6 +1529,8 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let actions = bridge_run_actions(sess);
             let idx = req["index"].as_u64().ok_or("missing index")? as usize;
             let a = actions.get(idx).ok_or("illegal run action index")?.clone();
+            let trace = sess.run.combat().filter(|_| req["trace_damage"] == true)
+                .map(|c| (c.events().len(), c.state().round));
             // Optional offline audit. Sample raw display variables before the play and
             // attach evidence only to its successor, including combat exits.
             let audit = match &a {
@@ -1566,6 +1581,26 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     }
                 }
                 result["_audit"] = evidence;
+            }
+            // Sum already resolved damage (including self damage) before healing can
+            // obscure it in the net HP change. Only emit at a finished fight boundary.
+            if req["trace_damage"] == true {
+                if let Some(c) = sess.run.ended_combat() {
+                    let player = c.state().player.creature;
+                    let lost: i64 = c.events().iter().filter_map(|e| match e {
+                        sts2_core::combat::Event::Damage { receiver, hp_lost, .. }
+                            if *receiver == player => Some(i64::from(*hp_lost)),
+                        _ => None,
+                    }).sum();
+                    result["_combat_hp_lost"] = json!(lost);
+                }
+            }
+            if let Some((seen, round)) = trace {
+                if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
+                    if c.state().round == round {
+                        result["_damage"] = damage_events(&c.events()[seen..]);
+                    }
+                }
             }
             Ok(result)
         }
@@ -1783,4 +1818,16 @@ fn main() {
             state.bin_out.clear();
         }
     }
+}
+
+fn damage_events(events: &[sts2_core::combat::Event]) -> Value {
+    let mut damage = Vec::new();
+    for event in events {
+        if let sts2_core::combat::Event::Damage { receiver, blocked, hp_lost, .. } = event {
+            damage.push(json!({
+                "receiver": receiver.0, "blocked": blocked, "hp_lost": hp_lost
+            }));
+        }
+    }
+    json!(damage)
 }

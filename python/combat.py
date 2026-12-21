@@ -9,7 +9,8 @@ ENGINE = ROOT / "target" / "release" / ("combat-bridge.exe" if os.name == "nt" e
 
 
 class Combat:
-    def __init__(self):
+    def __init__(self, *, trace_run_damage=False):
+        self.trace_run_damage = trace_run_damage
         self.process = subprocess.Popen(
             [str(ENGINE)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         )
@@ -47,8 +48,10 @@ class Combat:
         relics=None,
         potions=None,
         no_relic=False,
+        trace_damage=False,
     ):
-        options = {}
+        self._trace_damage = trace_damage
+        options = {"trace_damage": True} if trace_damage else {}
         if max_hp is not None:
             options["max_hp"] = max_hp
         if max_energy is not None:
@@ -64,6 +67,8 @@ class Combat:
 
     def step(self, index):
         """Use an index into the most recent state's actions list."""
+        if getattr(self, "_trace_damage", False):
+            return self._request(op="step", index=index, trace_damage=True)
         return self._request(op="step", index=index)
 
     def run_reset(self, seed, *, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=False):
@@ -73,13 +78,15 @@ class Combat:
         a full belt cannot take), always after every other action, so the other indices are unchanged.
         """
         req = dict(op="run_reset", seed=seed, character=character, ascension=ascension, act1=act1)
+        if self.trace_run_damage:
+            req["trace_damage"] = True
         if swap_potions:
             req["swap_potions"] = True
         return self._request(**req)
 
     def run_step(self, index):
         """Apply an accepted action index in the active full run (combat or macro)."""
-        return self._request(op="run_step", index=index)
+        return self._request(op="run_step", index=index, trace_damage=self.trace_run_damage)
 
     def run_save(self, slot="0"):
         """Keep a copy of the current run in a named slot (macro search fork)."""

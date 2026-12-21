@@ -1,0 +1,928 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F 组 · 自动楼层课程实时看板</title>
+<style>
+:root{--bg:#f5f4ee;--card:#fff;--ink:#1c343a;--muted:#526c67;--teal:#12786a;--orange:#b8551f;--blue:#285f99;--purple:#73428f;--red:#b43636;--line:#e4eae7}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:24px 20px 48px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,sans-serif}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+small,.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+h1{margin:4px 0 0;font-size:24px;letter-spacing:-.01em}
+h2{margin:0 0 8px;font-size:16.5px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:#e6f3f0;color:var(--teal)}
+.pill.warn{background:#fbeee6;color:var(--orange)}
+.pill.up{background:#e3f4ea;color:#146c43}
+.pill.down{background:#fbe8e8;color:var(--red)}
+.pill.shift{background:#e7f0fb;color:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .label{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .val{font-size:24px;font-weight:700;margin:4px 0 2px;line-height:1.2}
+.kpi .sub{font-size:12.5px;color:var(--muted)}
+.bar{height:7px;background:#eaf0ee;border-radius:999px;overflow:hidden;margin-top:8px;position:relative}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#22a08c);border-radius:999px}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+article{background:var(--card);border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:14px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px;margin:14px 0}
+.grid2 article{margin:0}
+#boss-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.boss-act{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:12px;min-width:0}
+.boss-act h3{margin:0;padding:5px 10px;border-left:4px solid var(--act);background:#f3f7f6;color:var(--act);font-size:15px}
+@media(max-width:959px){#boss-grid{grid-template-columns:1fr;row-gap:22px}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfdfc}
+.mini-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}
+.mini-title{font-weight:700;font-size:13.5px;color:var(--ink)}
+.mini-meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.mini svg{min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend span[hidden]{display:none}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dash{width:14px;height:0;border-top:2px dashed;display:inline-block}
+.stats-strip{display:flex;flex-wrap:wrap;gap:8px 18px;padding:8px 12px;background:#f8faf9;border-radius:10px;font-size:13px;margin:6px 0 10px}
+.stats-strip b{color:var(--ink)}
+section.scroll{overflow-x:auto}
+svg{width:100%;min-width:520px;display:block}
+.grid2 svg{min-width:380px}
+#floors svg{min-width:0}
+#floor-controls{display:flex;gap:5px;flex-wrap:wrap}
+#floor-controls button{font-size:12px}
+#floor-summary{font-variant-numeric:tabular-nums;margin:4px 0 0}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13.5px}
+td,th{text-align:right;padding:7px 8px;border-bottom:1px solid #edf2f0}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr.shifted{background:#f4f8fd}
+tr.baseline{background:#faf6ef}
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stage{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;background:#fafbfa}
+.stage.cur{border-color:var(--teal);background:#edf7f5}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+button{border:1px solid #cad6d2;background:#fff;color:var(--ink);border-radius:8px;padding:4px 10px;font:13px inherit;cursor:pointer}
+button:hover{background:#f2f6f5}
+button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px;color:var(--muted)}
+</style>
+<div class="top">
+  <div>
+    <small id="subtitle">IRONCLAD A0 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程</small>
+    <h1 id="title">F 组 · 自动楼层课程实时看板</h1>
+  </div>
+  <div id="status"></div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+<article id="mixed-panel" hidden>
+  <h2>每局一个目标 · 训练分配与实际表现</h2>
+  <p class="muted">每轮开始前随机分配。按最近五轮各目标的胜负波动和相对前五轮的回落调整比例。每局只在首次达标时给 1 分。全体达成率取自所有完整训练局，可跨轮比较。</p>
+  <section class="scroll"><table><thead><tr><th>目标</th><th>本轮分配</th><th>分配局达标</th><th>候选决策</th><th>全体达成率</th><th>近五轮全体</th></tr></thead><tbody id="mix-rows"></tbody></table></section>
+</article>
+
+<article>
+  <h2>
+    <span>1. 当前卡点进度放大</span>
+    <span id="stage-badge"></span>
+  </h2>
+  <div class="muted" id="stage-desc" style="font-size:13px;margin-bottom:6px">
+    只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。
+  </div>
+  <div class="stats-strip" id="stage-stats"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--orange)"></i>单轮目标达成率</span>
+    <span><i class="dot" style="background:var(--teal)"></i>5 轮移动平均</span>
+    <span><i class="dash" style="border-color:var(--red)"></i><span id="promote-legend">升级线</span></span>
+    <span><i class="dash" style="border-color:#93a6a1"></i>50% 参考线</span>
+  </div>
+  <section class="scroll" id="bottleneck"></section>
+  <div class="stages" id="stages"></div>
+</article>
+
+<article>
+  <div class="toolbar">
+    <h2 style="margin:0">
+      <span>2. Boss 战胜率与各幕进度</span>
+      <span id="boss-badges"></span>
+    </h2>
+    <div>
+      <button id="btn-boss-auto" class="active">自适应纵轴（看斜率）</button>
+      <button id="btn-boss-full">统一 0–100% 纵轴</button>
+    </div>
+  </div>
+  <div class="muted" style="font-size:13px;margin-bottom:6px">
+    <b>进入率与通过率</b> 按所有开局计算，实线为 5 轮移动平均，虚线为线性趋势。
+    <b>进战后胜率</b> 只统计进入该幕 Boss 战的对局，粗线为近 10 轮击败总数 ÷ 进入总数。
+  </div>
+  <div id="boss-grid"></div>
+</article>
+
+<div class="grid2">
+  <article>
+    <h2>3. 全程目标达成率（按目标分段）</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--orange)"></i>本轮目标达成率</span>
+      <span><i class="dot" style="background:#88b8af"></i>首战胜率</span>
+      <span><i class="dash" style="border-color:var(--red)"></i>90% 升级线</span>
+      <span><i class="dash" style="border-color:#b7c6c2"></i>竖线 = 目标切换</span>
+    </div>
+    <section class="scroll" id="rates"></section>
+  </article>
+  <article>
+    <div class="toolbar">
+      <h2 style="margin:0">4. 楼层推进</h2>
+      <div id="floor-controls" role="group" aria-label="楼层图范围">
+        <button data-mode="recent">近 30 轮</button>
+        <button data-mode="all">全部轮次</button>
+        <button data-mode="zero">全程从零起</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--teal)"></i>通过中位</span>
+      <span><i class="dot" style="background:var(--orange)"></i>到达中位</span>
+      <span><i class="dot" style="background:var(--ink)"></i>平均通过</span>
+      <span><i class="dash" style="border-color:var(--blue)"></i>本轮课程目标</span>
+    </div>
+    <section class="scroll" id="floors"></section>
+    <div class="mini-meta" id="floor-summary" aria-live="polite"></div>
+  </article>
+</div>
+
+<div class="grid2">
+  <article>
+    <h2>5. 探索与价值拟合（Entropy / Value EV）</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--purple)"></i>策略熵 Entropy</span>
+      <span><i class="dot" style="background:var(--teal)"></i>价值解释方差 EV</span>
+    </div>
+    <section class="scroll" id="ent-chart"></section>
+  </article>
+  <article>
+    <h2>6. 更新幅度（Policy KL）</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--blue)"></i>Policy KL</span>
+      <span><i class="dash" style="border-color:var(--red)"></i>0.01 早停阈值</span>
+      <span><i class="dot" style="background:var(--red)"></i>触发早停</span>
+    </div>
+    <section class="scroll" id="kl-chart"></section>
+  </article>
+</div>
+
+<div id="aux-panel" hidden>
+  <div class="grid2">
+    <article>
+      <h2>7. 辅助损失 · Auxiliary loss</h2>
+      <div class="stats-strip" id="aux-stats"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--blue)"></i>每轮原始损失</span>
+        <span><i class="dash" style="border-color:var(--teal)"></i>近 10 轮按样本数加权</span></div>
+      <section class="scroll" id="aux-chart"></section>
+      <div class="mini-meta" id="aux-note"></div>
+    </article>
+    <article>
+      <h2>辅助头预测 · 固定测试集</h2>
+      <div class="mini-meta" id="attack-note">等待首次评估</div>
+      <section class="scroll" id="attack-scores"></section>
+      <div class="mini-meta">前三项为平均绝对误差，斩杀为 Brier 分数，均越低越好。各分组可能重叠。</div>
+    </article>
+  </div>
+  <article>
+    <h2>分项损失 <span class="pill" id="parts-round"></span></h2>
+    <div id="parts-controls" class="legend"></div>
+    <section class="scroll" id="parts-chart"></section>
+    <div class="mini-meta">点击图例单独查看，再次点击恢复全部。掉血、格挡、段数分别除以 20、10、2 后计算 Smooth L1，斩杀使用二元交叉熵。分项仅从开始记录时显示。</div>
+  </article>
+</div>
+
+<article>
+  <div class="toolbar">
+    <h2 style="margin:0" id="records-title">7. 逐轮记录</h2>
+    <div>
+      <button id="btn-all" class="active">最近 20 轮</button>
+      <button id="btn-shift">只看目标切换与首末轮</button>
+    </div>
+  </div>
+  <div class="muted" style="font-size:13px;margin-bottom:8px">
+    默认显示最近 20 轮。切换到首末轮可查看第 1 轮基线。浅蓝行表示目标切换，浅黄行为第 1 轮基线。
+  </div>
+  <section class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>轮</th><th>目标</th><th>达成 (率)</th><th>首战</th><th>到达/通过中位</th><th>平均通过</th>
+          <th>一幕 Boss(到/过)</th><th>二幕 Boss</th><th>三幕 Boss</th><th>Victory</th><th>截断</th>
+          <th>Entropy</th><th>KL</th><th>更新/计划步</th><th>决策(用/候)</th><th>策略/价值损</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</article>
+
+<div class="foot">
+  <div><a href="curve.json">每轮统计 JSON</a> · <a href="state.json">检查点状态 JSON</a></div>
+  <div>运行中每 60 秒自动刷新 · 对局表现来自更新前的策略，损失来自训练更新</div>
+</div>
+
+<script>
+const data = __DATA__;
+const cfg = data.config || {};
+const mixed = cfg.arm === 'F4';
+const isFiveHead = ['F5', 'F6', 'F7', 'F8','F9','F10'].includes(cfg.arm);
+const isF2 = cfg.arm === 'F2';
+const rows = Array.isArray(data.training) ? data.training : [];
+if (data.fields && rows.length) {
+  rows.forEach((values, i) => {
+    rows[i] = Object.fromEntries(values.map((v, j) => [data.fields[j], v]));
+  });
+  Object.assign(rows.at(-1), data.heads);
+}
+const el = id => document.getElementById(id);
+const label = t => t === -500 ? '5头全里程碑' : t === -400 ? '混合课程' : t === -202 ? '到达二幕 Boss' : t === -203 ? '到达三幕 Boss' : t === 0 ? '赢首战' : t === -101 ? '击败一幕 Boss' : t === -102 ? '击败二幕 Boss' : t === -1 ? '三幕通关(击败三幕Boss)' : '通过第 ' + t + ' 层';
+const shortLabel = t => t === -500 ? '5头' + cfg.arm : t === -400 ? '混合' : t === 0 ? '首战' : t === -101 ? 'B1' : t === -102 ? 'B2' : t === -1 ? '通关' : 'F' + t;
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const fmtPct = v => v.toFixed(1) + '%';
+const avg = arr => arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
+
+function promoteRule(target) {
+  if (isFiveHead) return {pct:null, text:'5头自然里程碑 + GAE'};
+  if (mixed) return {pct:null, text:'混合目标'};
+  if (target === -1) return { pct: null, text: '最终目标（三幕通关）' };
+  if (target === -101 || target === -102) {
+    const p = Math.round(100 * (cfg.boss_exit ?? 0.50));
+    return { pct: p, text: p + '% Boss 出关线' };
+  }
+  const p = Math.round(100 * (isF2 ? (cfg.floor_promote ?? 0.75) : 0.90));
+  return { pct: p, text: p + '% 自动升级线' };
+}
+
+if (isFiveHead) {
+  document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (['F9','F10'].includes(cfg.arm) ? '10.61M' : cfg.arm === 'F8' ? '10.58M' : cfg.arm !== 'F5' ? '10.54M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  const panel = el('mixed-panel');
+  panel.hidden = false;
+  panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
+  panel.querySelector('p').textContent = '每局完整对局同时监督 5 个独立头（BCEWithLogitsLoss，不截断后半局）；每头独立 GAE + 独立标准化后按未达成里程碑加权聚合。';
+  panel.querySelector('thead tr').innerHTML = '<th>里程碑头</th><th>优势权重</th><th>有效监督步</th><th>BCE Loss</th><th>解释方差 EV</th><th>本轮达成率</th><th>近五轮均值</th>';
+  el('promote-legend').parentElement.hidden = true;
+  el('stage-badge').previousElementSibling.textContent = '1. 三幕通关率进度';
+  el('btn-shift').textContent = '只看首末轮';
+  for (const id of ['rates','floors']) {
+    const p = el(id).closest('article');
+    p.querySelector('h2').textContent = id === 'rates' ? '3. 三幕通关率与首战胜率' : '4. 楼层推进';
+    p.querySelectorAll('.legend .dash').forEach(line => line.parentElement.hidden = true);
+  }
+  const f5Goals = [-101, -202, -102, -203, -1];
+  const f5Outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2], r=>r.wins];
+  const latest = rows.at(-1);
+  if (latest && Array.isArray(latest.head_explained_variance)) {
+    f5Goals.forEach((g, i) => {
+      const tr = el('mix-rows').insertRow();
+      const rate = r => pct(f5Outcomes[i](r), r.size);
+      const w = (latest.head_weights || [])[i];
+      const steps = (latest.head_valid_steps || [])[i];
+      const vl = (latest.head_value_loss || [])[i];
+      const ev = (latest.head_explained_variance || [])[i];
+      for (const v of [
+        label(g),
+        w != null ? (100 * w).toFixed(1) + '%' : '-',
+        steps != null ? steps.toLocaleString() : '-',
+        vl != null ? vl.toFixed(4) : '-',
+        ev != null ? ev.toFixed(3) : '-',
+        fmtPct(rate(latest)),
+        fmtPct(avg(rows.slice(-5).map(rate))),
+      ]) tr.insertCell().textContent = v;
+    });
+  }
+} else if (mixed) {
+  document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('mixed-panel').hidden = false;
+  el('promote-legend').parentElement.hidden = true;
+  el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
+  el('btn-shift').textContent = '只看首末轮';
+  for (const id of ['rates','floors']) {
+    const panel = el(id).closest('article');
+    panel.querySelector('h2').textContent = id === 'rates' ? '3. 混合达成率与首战胜率' : '4. 楼层推进';
+    panel.querySelectorAll('.legend .dash').forEach(line => line.parentElement.hidden = true);
+  }
+  const outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2]];
+  const latest = rows.at(-1);
+  if (latest) latest.mix.forEach((m,i)=>{
+    const tr = el('mix-rows').insertRow();
+    const rate = r=>pct(outcomes[i](r),r.size);
+    for(const v of [label(m.goal),m.count,m.hits+'/'+m.count,m.steps,fmtPct(rate(latest)),fmtPct(avg(rows.slice(-5).map(rate)))])
+      tr.insertCell().textContent = v;
+  });
+} else if (isF2) {
+  const sz = cfg.size || 256, mb = cfg.batch_size || 64;
+  const tag = sz === 256 && mb === 64 ? '' : ' (' + sz + ' 局/轮 · MB' + mb + ')';
+  document.title = 'F2 组' + tag + ' · Boss 关卡 + 滞后课程实时看板';
+  el('title').textContent = 'F2 组' + tag + ' · Boss 关卡 + 滞后课程实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · 10.35M TRANSFORMER · ' + sz + ' 局/轮 · MB' + mb + ' · PPO + KL · Boss 门槛切入 + 防回退滞后';
+} else {
+  el('subtitle').textContent = 'IRONCLAD A0 · 随机初始化 · 10.35M TRANSFORMER · PPO + KL · 自动楼层课程';
+}
+
+function movingAvg(series, win) {
+  return series.map((pt, idx) => {
+    const start = Math.max(0, idx - win + 1);
+    const slice = series.slice(start, idx + 1).filter(v => v !== null && !Number.isNaN(v));
+    return slice.length ? avg(slice) : null;
+  });
+}
+
+// Header status
+const last = rows.at(-1) || null;
+const first = rows[0] || null;
+el('status').innerHTML =
+  '<span class="pill">' + data.status + '</span> ' +
+  '<span class="muted">' + data.updated + ' · 第 ' + rows.length + ' 轮 · 共 ' + (last ? last.games.toLocaleString() : 0) + ' 局</span>';
+
+// Segment contiguous target runs
+const stages = [];
+for (const r of rows) {
+  const cur = stages.at(-1);
+  if (!cur || cur.target !== r.target) {
+    stages.push({ target: r.target, rows: [r] });
+  } else {
+    cur.rows.push(r);
+  }
+}
+const curStage = stages.at(-1) || null;
+
+// KPI cards
+if (last && first && curStage) {
+  const curRates = curStage.rows.map(r => pct(r.hits, r.size));
+  const curLast = curRates.at(-1);
+  const curFirst = curRates[0];
+  const curMax = Math.max(...curRates);
+  const recent5 = avg(curRates.slice(-5));
+  const early5 = avg(curRates.slice(0, Math.min(5, curRates.length)));
+  const trendDelta = recent5 - early5;
+  const rule = promoteRule(curStage.target);
+  const gapPromote = rule.pct === null ? 0 : Math.max(0, rule.pct - recent5);
+  const floorDelta = last.mean_cleared - first.mean_cleared;
+  const totA1P = rows.reduce((s, r) => s + r.boss_passes[0], 0);
+  const totA2A = rows.reduce((s, r) => s + r.boss_arrivals[1], 0);
+  const totA2P = rows.reduce((s, r) => s + r.boss_passes[1], 0);
+  const totA3A = rows.reduce((s, r) => s + r.boss_arrivals[2], 0);
+  const totWin = rows.reduce((s, r) => s + r.wins, 0);
+
+  el('promote-legend').textContent = rule.text;
+  el('stage-desc').innerHTML = isFiveHead
+    ? '全程曲线每 10 轮采样，保留首轮和最新一轮。圆点按图宽稀疏显示。累计、移动平均与趋势线均按完整逐轮数据计算。'
+    : mixed ? '分配比例会变。请结合下方各幕 Boss 到达率、通过率和完整局 Victory 判断进展。' : isF2
+    ? '只看停留在当前目标的连续轮次。Boss 关卡达到 <b>' + Math.round(100 * (cfg.boss_exit ?? 0.5)) + '%</b> 出关；普通楼层达到 <b>' + Math.round(100 * (cfg.floor_promote ?? 0.75)) + '%</b> 推进，或下幕 Boss 到达≥<b>' + Math.round(100 * (cfg.boss_arrive_promote ?? 0.7)) + '%</b> / 击败≥<b>' + Math.round(100 * (cfg.boss_pass_promote ?? 0.2)) + '%</b> 时直接切入 Boss 关卡。'
+    : '只看停留在当前目标的连续轮次，直接观察卡点成功率是否仍在爬升。达到 <b>90%（231/256）</b> 饱和线或下一层中位数过半（<b>50%</b>）时，课程会自动升级到下一层。';
+
+  el('kpis').innerHTML = [
+    '<div class="kpi"><div class="label">当前卡点课程目标</div>' +
+      '<div class="val">' + label(data.target) + '</div>' +
+      '<div class="sub">当前阶段已连续 <b>' + curStage.rows.length + ' 轮</b>（R' + curStage.rows[0].round + '→R' + last.round + '）</div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, recent5).toFixed(1) + '%"></i>' +
+      (rule.pct !== null ? '<span class="mark" style="left:' + rule.pct + '%" title="' + rule.text + '"></span>' : '') + '</div>' +
+    '</div>',
+    '<div class="kpi"><div class="label">当前目标达成率（最新 / 近5轮均）</div>' +
+      '<div class="val">' + fmtPct(curLast) + ' <span style="font-size:15px;color:var(--muted)">/ ' + fmtPct(recent5) + '</span></div>' +
+      '<div class="sub">本阶段首轮 ' + fmtPct(curFirst) + ' · 峰值 ' + fmtPct(curMax) + ' · ' +
+        (mixed ? '按局分配' : rule.pct === null ? '终局通关冲刺中' : (gapPromote > 0 ? '近5轮距 ' + rule.pct + '% 升级线差 <b>' + gapPromote.toFixed(1) + 'pp</b>' : '<b style="color:var(--teal)">已达 ' + rule.pct + '% 升级线</b>')) + '</div>' +
+    '</div>',
+    '<div class="kpi"><div class="label">平均通过楼层（对比第 1 轮起点）</div>' +
+      '<div class="val">' + last.mean_cleared.toFixed(2) + ' 层 <span class="pill ' + (floorDelta >= 0 ? 'up' : 'down') + '">' + (floorDelta >= 0 ? '+' : '') + floorDelta.toFixed(2) + '</span></div>' +
+      '<div class="sub">最新中位到达/通过 <b>' + last.median_reached + ' / ' + last.median_cleared + '</b> · 第1轮起点 ' + first.mean_cleared.toFixed(2) + ' (' + first.median_reached + '/' + first.median_cleared + ')</div>' +
+    '</div>',
+    '<div class="kpi"><div class="label">固定里程碑 · Boss 进度</div>' +
+      '<div class="val">一幕 ' + last.boss_arrivals[0] + ' 到 / ' + last.boss_passes[0] + ' 过</div>' +
+      '<div class="sub">累计：过一幕 <b>' + totA1P + '</b> · 二幕 ' + totA2A + '到/' + totA2P + '过 · 三幕到 ' + totA3A + ' · Victory <b>' + totWin + '</b></div>' +
+    '</div>'
+  ].join('');
+
+  el('stage-badge').innerHTML =
+    '<span class="pill shift">' + label(curStage.target) + ' · R' + curStage.rows[0].round + '–R' + last.round + '（共 ' + curStage.rows.length + ' 轮）</span> ' +
+    '<span class="pill ' + (trendDelta >= 0 ? 'up' : 'down') + '">近5轮 vs 前5轮 ' + (trendDelta >= 0 ? '+' : '') + trendDelta.toFixed(1) + 'pp</span>';
+
+  el('stage-stats').innerHTML =
+    '<span>本阶段首轮 R' + curStage.rows[0].round + '：<b>' + curStage.rows[0].hits + '/' + curStage.rows[0].size + ' (' + fmtPct(curFirst) + ')</b></span>' +
+    '<span>最新一轮 R' + last.round + '：<b>' + last.hits + '/' + last.size + ' (' + fmtPct(curLast) + ')</b></span>' +
+    '<span>近 5 轮均值：<b>' + fmtPct(recent5) + '</b></span>' +
+    '<span>本阶段最高：<b>' + fmtPct(curMax) + '</b></span>' +
+    (rule.pct !== null ? '<span>升级门槛 (' + rule.pct + '%)：<b>' + Math.ceil(rule.pct / 100 * last.size) + '/' + last.size + '</b></span>' : '');
+
+  el('boss-badges').innerHTML =
+    '<span class="pill">R' + last.round + ' 一幕过 ' + fmtPct(pct(last.boss_passes[0], last.size)) + ' (' + last.boss_passes[0] + '/' + last.boss_arrivals[0] + ')</span>' +
+    '<span class="pill shift">二幕 ' + last.boss_arrivals[1] + '到/' + last.boss_passes[1] + '过</span>' +
+    '<span class="pill warn">三幕到 ' + last.boss_arrivals[2] + ' · Win ' + last.wins + '</span>';
+
+  // Stage history pills
+  el('stages').innerHTML = stages.map((st, idx) => {
+    const r0 = st.rows[0], r1 = st.rows.at(-1);
+    const p0 = pct(r0.hits, r0.size), p1 = pct(r1.hits, r1.size);
+    const pm = Math.max(...st.rows.map(r => pct(r.hits, r.size)));
+    return '<div class="stage' + (idx === stages.length - 1 ? ' cur' : '') + '">' +
+      '<b>' + shortLabel(st.target) + '</b> · R' + r0.round + (r0.round === r1.round ? '' : '–' + r1.round) +
+      ' (' + st.rows.length + '轮)<br>' +
+      '<span class="muted">' + p0.toFixed(0) + '% → ' + p1.toFixed(0) + '% (峰 ' + pm.toFixed(0) + '%)</span></div>';
+  }).join('');
+} else {
+  el('kpis').innerHTML = '<div class="kpi"><div class="label">等待首轮完成</div><div class="val">尚无轮次数据</div></div>';
+}
+
+// Generic SVG line plot helper
+function makePlot(containerId, plotRows, opts) {
+  if (!plotRows.length) { el(containerId).innerHTML = '<div class="muted" style="padding:18px 0">暂无数据</div>'; return; }
+  const W = opts.width || 960, H = opts.height || 230;
+  const padL = 52, padR = 24, padT = 18, padB = 30;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const minY = opts.minY ?? 0, maxY = opts.maxY ?? 100;
+  const spanY = Math.max(1e-9, maxY - minY);
+  const xAt = i => padL + (plotRows.length === 1 ? iw / 2 : i * iw / (plotRows.length - 1));
+  // Sample only at draw time so x positions and statistics remain in real rounds.
+  const lastIndex = plotRows.length - 1;
+  const thin = !opts.allPoints && isFiveHead && plotRows.length > 30;
+  const showPoint = i => !thin || i === 0 || i === lastIndex ||
+    (plotRows[i].round % 10 === 0 && lastIndex - i >= 5);
+  // Space markers independently of line vertices, reserving room for both endpoints.
+  const minGap = 10;
+  const dotStep = 10 * Math.max(1, Math.ceil(minGap * lastIndex / (10 * iw)));
+  const showDot = i => !thin || i === 0 || i === lastIndex ||
+    (plotRows[i].round % dotStep === 0 && xAt(i) - xAt(0) >= minGap &&
+     xAt(lastIndex) - xAt(i) >= minGap);
+  const yAt = v => padT + ih - ((v - minY) / spanY) * ih;
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+  // Y grid
+  const ticks = opts.yTicks || [minY, minY + spanY / 2, maxY];
+  for (const tv of ticks) {
+    const y = yAt(tv);
+    svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#e8eeec"/>';
+    const txt = opts.yFmt ? opts.yFmt(tv) : (Number.isInteger(tv) ? tv : tv.toFixed(2)) + (opts.unit || '');
+    svg += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11.5" fill="#5b736e">' + txt + '</text>';
+  }
+  // Horizontal reference lines
+  for (const hl of (opts.hLines || [])) {
+    if (hl.y < minY || hl.y > maxY) continue;
+    const y = yAt(hl.y);
+    svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + hl.color + '" stroke-dasharray="5 4" stroke-width="1.4"/>';
+    if (hl.label) {
+      svg += '<text x="' + (W - padR - 2) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="' + hl.color + '">' + hl.label + '</text>';
+    }
+  }
+  // Vertical dividers (e.g., target switches)
+  for (const vl of (opts.vLines || [])) {
+    const x = xAt(vl.i);
+    svg += '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#c7d5d1" stroke-dasharray="3 3"/>';
+    if (vl.label) {
+      svg += '<text x="' + (x + 3).toFixed(1) + '" y="' + (padT + 11) + '" font-size="10.5" fill="#526c67">' + vl.label + '</text>';
+    }
+  }
+  // X labels
+  const step = Math.max(1, Math.ceil(plotRows.length / (opts.maxXTicks || 12)));
+  plotRows.forEach((r, i) => {
+    if (i === 0 || i === plotRows.length - 1 || (i % step === 0 && plotRows.length - 1 - i >= step / 2)) {
+      svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11.5" fill="#5b736e">R' + r.round + '</text>';
+    }
+  });
+  // Series
+  for (const s of opts.series) {
+    const vals = s.values;
+    // Build segments (break on null or explicit breakIndices)
+    let seg = [];
+    const flush = () => {
+      if (seg.length >= 2) {
+        const pts = seg.map(([i, v]) => xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1)).join(' ');
+        svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.width || 2) + '"' +
+          (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') +
+          (s.opacity ? ' opacity="' + s.opacity + '"' : '') +
+          ' points="' + pts + '"/>';
+      }
+      seg = [];
+    };
+    vals.forEach((v, i) => {
+      if (!showPoint(i)) return;
+      if (v === null || Number.isNaN(v)) { flush(); return; }
+      if (s.breakOnTarget && i > 0 && plotRows[i].target !== plotRows[i - 1].target) flush();
+      if (s.step && seg.length) {
+        const prevV = seg.at(-1)[1];
+        seg.push([i, prevV]);
+      }
+      seg.push([i, v]);
+    });
+    flush();
+    if (s.dots !== false) {
+      vals.forEach((v, i) => {
+        if (!showPoint(i) || !showDot(i) || v === null || Number.isNaN(v)) return;
+        const r = plotRows[i];
+        const col = (s.dotColor && s.dotColor(r, i)) || s.color;
+        const rad = (s.dotRadius && s.dotRadius(r, i)) || (s.r || 3);
+        const tip = s.tip ? s.tip(r, v) : ('R' + r.round + ' · ' + s.name + ': ' + v.toFixed(2) + (opts.unit || ''));
+        svg += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(v).toFixed(1) + '" r="' + rad + '" fill="' + col + '"' +
+          (s.opacity ? ' opacity="' + s.opacity + '"' : '') + '><title>' + tip + '</title></circle>';
+      });
+    }
+  }
+  svg += '</svg>';
+  el(containerId).innerHTML = svg;
+}
+
+// 1. Bottleneck zoom chart
+if (curStage) {
+  const bRows = curStage.rows;
+  const raw = bRows.map(r => pct(r.hits, r.size));
+  const ma5 = movingAvg(raw, 5);
+  const rule = promoteRule(curStage.target);
+  const lo = Math.max(0, Math.floor((Math.min(...raw, rule.pct ?? 50) - 10) / 10) * 10);
+  const hi = Math.min(100, Math.max(rule.pct ? rule.pct + 10 : 100, Math.ceil((Math.max(...raw) + 8) / 10) * 10));
+  const hLines = [{ y: 50, color: '#93a6a1', label: '50%' }];
+  if (rule.pct !== null && rule.pct !== 50) hLines.unshift({ y: rule.pct, color: '#b43636', label: rule.text });
+  else if (rule.pct === 50) hLines[0] = { y: 50, color: '#b43636', label: rule.text };
+  makePlot('bottleneck', bRows, {
+    width: 1060, height: 245, minY: lo, maxY: hi, unit: '%',
+    yTicks: [lo, Math.round((lo + hi) / 2), ...(rule.pct ? [rule.pct] : []), hi].filter((v, i, a) => v >= lo && v <= hi && a.indexOf(v) === i).sort((a, b) => a - b),
+    hLines,
+    series: [
+      { name: '单轮达成率', values: raw, color: '#b8551f', width: 1.7, opacity: 0.72, r: 3.5,
+        tip: (r, v) => 'R' + r.round + ' (' + label(r.target) + ') · 达成 ' + r.hits + '/' + r.size + ' (' + v.toFixed(1) + '%) · 一幕过 ' + r.boss_passes[0] + ' · 二幕过 ' + r.boss_passes[1] },
+      { name: '5轮移动平均', values: ma5, color: '#12786a', width: 3, dots: false }
+    ]
+  });
+}
+
+function linearTrend(vals) {
+  const n = vals.length;
+  if (n < 2) return { slope: 0, line: vals.slice() };
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (let i = 0; i < n; i++) { sx += i; sy += vals[i]; sxx += i * i; sxy += i * vals[i]; }
+  const denom = n * sxx - sx * sx;
+  const slope = denom ? (n * sxy - sx * sy) / denom : 0;
+  const intercept = (sy - slope * sx) / n;
+  return { slope, line: vals.map((_, i) => intercept + slope * i) };
+}
+
+// Pool counts over the window, weighting each fight equally.
+function bossFightSeries(act) {
+  let wins = 0, fights = 0;
+  const single = [];
+  const rolling = rows.map((row, i) => {
+    const entered = row.boss_arrivals[act], passed = row.boss_passes[act];
+    single.push(entered ? pct(passed, entered) : null);
+    wins += passed;
+    fights += entered;
+    if (i >= 10) {
+      wins -= rows[i - 10].boss_passes[act];
+      fights -= rows[i - 10].boss_arrivals[act];
+    }
+    return fights ? pct(wins, fights) : null;
+  });
+  return { single, rolling, wins, fights };
+}
+
+function renderBossFight(grid, name, act, color) {
+  const { single, rolling, wins, fights } = bossFightSeries(act);
+  const id = 'boss-fight-' + (act + 1);
+  const rate = fights ? rolling.at(-1).toFixed(2) + '%' : '—';
+  const latest = single.at(-1) === null ? '—' : single.at(-1).toFixed(2) + '%';
+  grid.insertAdjacentHTML('beforeend',
+    '<div class="mini"><div class="mini-head"><span class="mini-title">' + name +
+    ' Boss 进战后胜率</span><span class="pill">近 ' + Math.min(10, rows.length) + ' 轮 ' + rate +
+    '</span></div><div class="mini-meta">击败 ' + wins + ' / 进入 ' + fights +
+    ' · R' + last.round + ' 单轮 ' + latest + '</div><div id="' + id + '"></div></div>');
+  const valid = single.concat(rolling).filter(v => v !== null);
+  if (!valid.length) {
+    el(id).textContent = '尚未进入该幕 Boss 战';
+    return;
+  }
+  const lo = Math.min(...valid), hi = Math.max(...valid);
+  const pad = Math.max(1, (hi - lo) * 0.12);
+  const minY = bossAutoScale ? Math.max(0, lo - pad) : 0;
+  const maxY = bossAutoScale ? Math.min(100, hi + pad) : 100;
+  makePlot(id, rows, {
+    width: 360, height: 155, minY, maxY, maxXTicks: 5, unit: '%',
+    yFmt: v => v.toFixed(maxY - minY < 10 ? 1 : 0) + '%',
+    series: [
+      { name: '单轮胜率', values: single, color, width: 1, opacity: 0.3, r: 2,
+        tip: (r, v) => 'R' + r.round + ' · ' + name + ' Boss ' + r.boss_passes[act] +
+          '/' + r.boss_arrivals[act] + ' (' + v.toFixed(2) + '%)' },
+      { name: '近 10 轮胜率', values: rolling, color, width: 2.6, r: 2.5 }
+    ]
+  });
+}
+
+let bossAutoScale = true;
+function renderBossGrid() {
+  const grid = el('boss-grid');
+  if (!rows.length) { grid.innerHTML = '<div class="muted" style="padding:12px 0">暂无数据</div>'; return; }
+  grid.replaceChildren();
+  const defs = [];
+  const colors = ['#12786a', '#73428f', '#285f99'];
+  ['第一幕', '第二幕', '第三幕'].forEach((name, act) => {
+    const color = colors[act];
+    const column = document.createElement('section');
+    column.className = 'boss-act';
+    column.style.setProperty('--act', color);
+    column.innerHTML = '<h3>' + name + '</h3>';
+    grid.append(column);
+    const entered = r => r.boss_arrivals[act];
+    const passed = r => act === 2 ? r.wins : r.boss_passes[act];
+    const arrival = { id: 'ms-a' + (act + 1) + 'a', title: name + ' Boss 进入率',
+      color, get: r => pct(entered(r), r.size), cnt: entered };
+    const clear = { id: act === 2 ? 'ms-win' : 'ms-a' + (act + 1) + 'p',
+      title: act === 2 ? '三幕通关率' : name + '通过率',
+      color, get: r => pct(passed(r), r.size), cnt: passed };
+    defs.push(arrival, clear);
+    column.insertAdjacentHTML('beforeend', milestoneCard(arrival));
+    renderBossFight(column, name, act, color);
+    column.insertAdjacentHTML('beforeend', milestoneCard(clear));
+  });
+
+  function milestoneCard(d) {
+    const vals = rows.map(d.get);
+    const tr = linearTrend(vals);
+    const slope10 = tr.slope * 10;
+    const recent = avg(vals.slice(-5));
+    const early = avg(vals.slice(0, Math.min(5, vals.length)));
+    const delta = recent - early;
+    const totalCnt = rows.reduce((s, r) => s + d.cnt(r), 0);
+    const flatEps = Math.max(0.15, (Math.max(...vals) - Math.min(...vals)) * 0.03);
+    const cls = Math.abs(slope10) < flatEps ? '' : (slope10 > 0 ? ' up' : ' down');
+    const arrow = Math.abs(slope10) < flatEps ? '→ ' : (slope10 > 0 ? '↗ ' : '↘ ');
+    const prec = Math.max(...vals) < 5 ? 2 : 1;
+    return '<div class="mini">' +
+      '<div class="mini-head">' +
+        '<span class="mini-title">' + d.title + '</span>' +
+        '<span class="pill' + cls + '">' + arrow + (slope10 >= 0 ? '+' : '') + slope10.toFixed(prec) + 'pp / 10轮</span>' +
+      '</div>' +
+      '<div class="mini-meta">前5轮 ' + early.toFixed(prec) + '% → 近5轮 <b>' + recent.toFixed(prec) + '%</b> (' + (delta >= 0 ? '+' : '') + delta.toFixed(prec) + 'pp) · 累计 ' + totalCnt.toLocaleString() + '</div>' +
+      '<div id="' + d.id + '"></div>' +
+    '</div>';
+  }
+
+  for (const d of defs) {
+    const vals = rows.map(d.get);
+    const ma = movingAvg(vals, 5);
+    const tr = linearTrend(vals);
+    const vMin = Math.min(...vals, ...tr.line);
+    const vMax = Math.max(...vals, ...tr.line);
+    let minY = 0, maxY = 100;
+    if (bossAutoScale) {
+      const span = Math.max(0.5, vMax - vMin);
+      const pad = span * 0.16;
+      minY = Math.max(0, vMin - pad);
+      maxY = Math.min(100, vMax + pad);
+      if (maxY - minY < 0.5) maxY = Math.min(100, minY + 1);
+    }
+    const prec = (maxY - minY) < 5 ? 2 : (maxY - minY) < 20 ? 1 : 0;
+    makePlot(d.id, rows, {
+      width: 360, height: 155, minY, maxY, unit: '%', maxXTicks: 5,
+      yTicks: [minY, (minY + maxY) / 2, maxY],
+      yFmt: v => v.toFixed(prec) + '%',
+      series: [
+        { name: d.title, values: vals, color: d.color, width: 1.1, opacity: 0.35, r: 2.2,
+          tip: (r, v) => 'R' + r.round + ' · ' + d.title + ' ' + d.cnt(r) + '/' + r.size + ' (' + v.toFixed(2) + '%)' },
+        { name: '趋势线', values: tr.line, color: '#526c67', width: 1.4, dash: '4 3', dots: false },
+        { name: '5轮均', values: ma, color: d.color, width: 2.6, dots: false }
+      ]
+    });
+  }
+}
+el('btn-boss-auto').onclick = () => { bossAutoScale = true; el('btn-boss-auto').classList.add('active'); el('btn-boss-full').classList.remove('active'); renderBossGrid(); };
+el('btn-boss-full').onclick = () => { bossAutoScale = false; el('btn-boss-full').classList.add('active'); el('btn-boss-auto').classList.remove('active'); renderBossGrid(); };
+renderBossGrid();
+
+// 3. All-rounds segmented goal hit rate
+if (rows.length) {
+  const switches = [];
+  rows.forEach((r, i) => {
+    if (i === 0 || r.target !== rows[i - 1].target) switches.push({ i, label: shortLabel(r.target) });
+  });
+  const flProm = Math.round(100 * (isF2 ? (cfg.floor_promote ?? 0.75) : 0.90));
+  makePlot('rates', rows, {
+    width: 540, height: 225, minY: 0, maxY: 100, unit: '%', maxXTicks: 8,
+    yTicks: [0, 25, 50, flProm, 100].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b),
+    hLines: mixed ? [] : [{ y: flProm, color: '#b43636', label: flProm + '%' }],
+    vLines: switches,
+    series: [
+      { name: '首战胜率', values: rows.map(r => pct(r.first_wins, r.size)), color: '#88b8af', width: 1.5, r: 2,
+        tip: (r, v) => 'R' + r.round + ' · 首战 ' + r.first_wins + '/' + r.size + ' (' + v.toFixed(1) + '%)' },
+      { name: '目标达成率', values: rows.map(r => pct(r.hits, r.size)), color: '#b8551f', width: 2.2, r: 2.8, breakOnTarget: true,
+        tip: (r, v) => 'R' + r.round + ' (' + label(r.target) + ') · 达成 ' + r.hits + '/' + r.size + ' (' + v.toFixed(1) + '%)' }
+    ]
+  });
+}
+
+// 4. Show raw per-round values. Keep the zero-based context available.
+function renderFloors(mode) {
+  const visible = mode === 'recent' ? rows.slice(-30) : rows;
+  const last = visible.at(-1);
+  const targets = visible.map(r => r.target > 0 ? r.target : null);
+  const means = visible.map(r => r.mean_cleared);
+  const reached = visible.map(r => r.median_reached);
+  const cleared = visible.map(r => r.median_cleared);
+  const values = [...means, ...reached, ...cleared, ...targets.filter(v => v !== null)];
+  const low = mode === 'zero' ? 0 : Math.max(0, Math.min(...values) - 0.25);
+  const high = Math.max(...values) + 0.25;
+  const tick = [0.5, 1, 2, 5, 10].find(t => high - low <= 6 * t) || 10;
+  const minY = Math.floor(low / tick) * tick;
+  const maxY = Math.ceil(high / tick) * tick;
+  const yTicks = [];
+  for (let y = minY; y <= maxY; y += tick) yTicks.push(y);
+  const compact = el('floors').clientWidth < 430;
+  const dense = visible.length > 50;
+  makePlot('floors', visible, {
+    width: compact ? 350 : 520, height: 244, minY, maxY, yTicks, unit: '层',
+    maxXTicks: compact ? 5 : 8,
+    series: [
+      { name: '课程目标', values: targets, color: '#285f99', width: 1.6, dash: '4 3', step: true, dots: false },
+      { name: '到达中位', values: reached, color: '#b8551f', width: 1.8, step: true, r: dense ? 1 : 2 },
+      { name: '通过中位', values: cleared, color: '#12786a', width: 1.8, step: true, r: dense ? 1 : 2 },
+      { name: '平均通过', values: means, color: '#1c343a', width: 2.3, r: dense ? 1.6 : 3 }
+    ]
+  });
+  let streak = 1;
+  while (streak < rows.length && rows.at(-1 - streak).median_cleared === last.median_cleared) streak++;
+  el('floor-summary').textContent = 'R' + visible[0].round + '–' + last.round +
+    ' · 平均通过 ' + Math.min(...means).toFixed(2) + '–' + Math.max(...means).toFixed(2) +
+    ' 层，最新 ' + last.mean_cleared.toFixed(2) + ' 层 · 通过中位数连续 ' + streak +
+    ' 轮为 ' + last.median_cleared + ' 层';
+  for (const button of el('floor-controls').querySelectorAll('button')) {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+if (rows.length) {
+  let floorMode = 'recent';
+  for (const button of el('floor-controls').querySelectorAll('button')) {
+    button.onclick = () => { floorMode = button.dataset.mode; renderFloors(floorMode); };
+  }
+  window.addEventListener('resize', () => renderFloors(floorMode));
+  renderFloors(floorMode);
+} else {
+  el('floor-controls').replaceChildren();
+}
+
+// 5. Entropy & Explained Variance
+if (rows.length) {
+  const entVals = rows.map(r => r.entropy);
+  const evVals = rows.map(r => r.explained_variance);
+  const maxY = Math.max(1.5, Math.ceil(Math.max(...entVals, ...evVals) * 10) / 10);
+  const minY = Math.min(0, Math.floor(Math.min(...evVals) * 10) / 10);
+  makePlot('ent-chart', rows, {
+    width: 540, height: 210, minY, maxY, maxXTicks: 8,
+    yTicks: [minY, 0, Math.round(maxY * 5) / 10, maxY].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b),
+    hLines: [{ y: 0, color: '#cad5d1', label: '0' }],
+    series: [
+      { name: 'Entropy', values: entVals, color: '#73428f', width: 2.2, r: 2.4 },
+      { name: 'Value EV', values: evVals, color: '#12786a', width: 1.8, r: 2.2 }
+    ]
+  });
+}
+
+// 6. Policy KL
+if (rows.length) {
+  const klVals = rows.map(r => r.policy_kl);
+  const maxKl = Math.max(0.012, Math.ceil(Math.max(...klVals) * 1000) / 1000);
+  makePlot('kl-chart', rows, {
+    width: 540, height: 210, minY: 0, maxY: maxKl, maxXTicks: 8,
+    yTicks: [0, 0.005, 0.01, maxKl].filter((v, i, a) => v <= maxKl && a.indexOf(v) === i).sort((a, b) => a - b),
+    yFmt: v => v.toFixed(3),
+    hLines: [{ y: 0.01, color: '#b43636', label: '0.01 早停线' }],
+    series: [
+      { name: 'Policy KL', values: klVals, color: '#285f99', width: 2,
+        dotColor: r => r.early_stop ? '#b43636' : '#285f99',
+        dotRadius: r => r.early_stop ? 4.2 : 2.5,
+        tip: (r, v) => 'R' + r.round + ' · KL=' + v.toFixed(5) + (r.early_stop ? ' (触发早停)' : '') + ' · 步 ' + r.optimizer_steps + '/' + r.planned_steps }
+    ]
+  });
+}
+
+const hasAux = ['F7','F8','F9','F10'].includes(cfg.arm);
+if (hasAux) {
+  el('aux-panel').hidden = false;
+  el('records-title').textContent = '8. 逐轮记录';
+  for (const title of ['辅助损失', '有效样本', '掉血损失', '格挡损失', '段数损失', '斩杀损失']) {
+    const th = document.createElement('th');
+    th.textContent = title;
+    el('rows').closest('table').tHead.rows[0].append(th);
+  }
+  const rounds = rows.filter(r => Number.isFinite(r.aux_loss));
+  const raw = rounds.map(r => r.aux_samples > 0 ? r.aux_loss : null);
+  const smooth = rounds.map((r, i) => {
+    const window = rounds.slice(Math.max(0, i - 9), i + 1);
+    const count = window.reduce((n, v) => n + v.aux_samples, 0);
+    return count ? window.reduce((n, v) => n + v.aux_samples * v.aux_loss, 0) / count : null;
+  });
+  const high = Math.max(0.01, Math.ceil(Math.max(0, ...raw) * 100) / 100);
+  const fmt = v => v == null ? '—' : v.toFixed(4);
+  const tail = rounds.at(-1);
+  el('aux-stats').innerHTML = tail ? '<span>R' + tail.round + ' 原始 <b>' + fmt(raw.at(-1)) +
+    '</b></span><span>均线 <b>' + fmt(smooth.at(-1)) + '</b></span><span>有效样本 <b>' +
+    tail.aux_samples.toLocaleString() + '</b></span>' : '等待首次辅助更新';
+  el('aux-note').textContent = '伤害、格挡、段数和斩杀四项取平均。权重 ' + cfg.aux_coef +
+    (raw.at(-1) == null ? '' : '，本轮原始均值 × 权重 ≈ ' + (raw.at(-1) * cfg.aux_coef).toFixed(6)) +
+    '。仅计入参与更新的有效攻击。';
+  makePlot('aux-chart', rounds, {
+    width: 540, height: 210, minY: 0, maxY: high, maxXTicks: 7, allPoints: true,
+    yTicks: [0, high/4, high/2, high*3/4, high], yFmt: v => v.toFixed(3),
+    series: [
+      {values: raw, color: '#285f99', r: 2.6,
+       tip: (r,v) => 'R' + r.round + ' · 损失 ' + fmt(v) + ' · ' + r.aux_samples + ' 个样本'},
+      {values: smooth, color: '#12786a', dash: '5 4', dots: false}
+    ]
+  });
+  const parts = rounds.filter(r => r.aux_losses);
+  const specs = [['hp','掉血','#285f99'], ['block','格挡','#12786a'],
+                 ['hits','段数','#73428f'], ['lethal','斩杀','#b8551f']];
+  function drawParts(selected) {
+    const end = parts.at(-1);
+    el('parts-round').textContent = end ? (parts.length > 1 ? 'R' + parts[0].round + ' – ' : '') + 'R' + end.round : '等待分项数据';
+    el('parts-controls').replaceChildren();
+    const series = [];
+    for (const [key, name, color] of specs) {
+      const button = document.createElement('button');
+      button.textContent = name + '  ' + fmt(end?.aux_samples ? end.aux_losses[key] : null);
+      button.style.color = color;
+      button.style.borderColor = color;
+      button.style.opacity = selected && selected !== key ? 0.55 : 1;
+      button.setAttribute('aria-pressed', String(!selected || selected === key));
+      button.onclick = () => drawParts(selected === key ? null : key);
+      el('parts-controls').append(button);
+      if (!selected || selected === key) series.push({
+        name, color, values: parts.map(r => r.aux_samples ? r.aux_losses[key] : null),
+        tip: (r,v) => 'R' + r.round + ' · ' + name + ' ' + v.toFixed(6)
+      });
+    }
+    const maxY = Math.max(0.0001, ...series.flatMap(s => s.values)) * 1.08;
+    makePlot('parts-chart', parts, {series, allPoints:true, maxY, height:205,
+      yTicks:[0, maxY/4, maxY/2, maxY*3/4, maxY], yFmt:v => v.toFixed(maxY < 0.01 ? 5 : 3)});
+  }
+  drawParts(null);
+  const a = data.attack;
+  if (a) {
+    el('attack-note').textContent = 'R' + a.round + (rounds.length && a.round >= rounds[0].round ?
+      ' · 已训练辅助头' : ' · 训练前基线') + ' · 每 20 轮评估';
+    const labels = {all:'全部', blocked_target:'有格挡', multi_hit:'多段', repeat_play:'重复出牌', slippery_encounter:'Vantom'};
+    const table = document.createElement('table');
+    const header = table.createTHead().insertRow();
+    for (const title of ['场景','样本','掉血','格挡','段数','斩杀']) {
+      const th = document.createElement('th');
+      th.textContent = title;
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [key, label] of Object.entries(labels)) {
+      const v = a.scores[key];
+      if (!v) continue;
+      const tr = body.insertRow();
+      for (const cell of [label, a.counts[key], v.hp_mae.toFixed(2), v.blocked_mae.toFixed(2),
+                          v.hits_mae.toFixed(3), fmt(v.lethal_brier)]) tr.insertCell().textContent = cell;
+    }
+    el('attack-scores').append(table);
+  }
+}
+
+// 7. Table with filter toggle
+let onlyShifts = false;
+function renderTable() {
+  const tbody = el('rows');
+  tbody.innerHTML = '';
+  const rev = (onlyShifts ? [...rows] : rows.slice(-20)).reverse();
+  for (let idx = 0; idx < rev.length; idx++) {
+    const r = rev[idx];
+    const prev = rows[r.round - 2];
+    const shifted = !prev || prev.target !== r.target;
+    const isEdge = r.round === 1 || r.round === rows.length;
+    if (onlyShifts && !shifted && !isEdge) continue;
+    const tr = tbody.insertRow();
+    if (r.round === 1) tr.className = 'baseline';
+    else if (shifted) tr.className = 'shifted';
+    const cells = [
+      'R' + r.round + (r.round === 1 ? ' (起点)' : ''),
+      label(r.target) + (shifted && r.round > 1 ? ' •' : ''),
+      r.hits + '/' + r.size + ' (' + pct(r.hits, r.size).toFixed(1) + '%)',
+      r.first_wins,
+      r.median_reached + ' / ' + r.median_cleared,
+      r.mean_cleared.toFixed(2),
+      r.boss_arrivals[0] + ' / ' + r.boss_passes[0],
+      r.boss_arrivals[1] + ' / ' + r.boss_passes[1],
+      r.boss_arrivals[2] + ' / ' + r.boss_passes[2],
+      r.wins,
+      r.truncations,
+      r.entropy.toFixed(2),
+      r.policy_kl.toFixed(5) + (r.early_stop ? ' !' : ''),
+      r.optimizer_steps + ' / ' + r.planned_steps,
+      r.optimized_transitions + ' / ' + r.transitions,
+      r.actor_loss.toPrecision(2) + ' / ' + r.value_loss.toPrecision(2)
+    ];
+    if (hasAux) {
+      cells.push(r.aux_samples > 0 ? r.aux_loss.toFixed(4) : '—', r.aux_samples ?? '—');
+      for (const k of ['hp', 'block', 'hits', 'lethal']) {
+        cells.push(r.aux_samples && r.aux_losses ? r.aux_losses[k].toFixed(5) : '—');
+      }
+    }
+    for (const v of cells) tr.insertCell().textContent = v;
+  }
+}
+el('btn-all').onclick = () => { onlyShifts = false; el('btn-all').classList.add('active'); el('btn-shift').classList.remove('active'); renderTable(); };
+el('btn-shift').onclick = () => { onlyShifts = true; el('btn-shift').classList.add('active'); el('btn-all').classList.remove('active'); renderTable(); };
+renderTable();
+
+if (!['暂停', '完成'].includes(data.status)) setTimeout(() => location.reload(), 60000);
+</script></html>
