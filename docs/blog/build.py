@@ -113,7 +113,8 @@ def build(private=False, first=1, last=None):
     source = (DOCS / "research.html").read_text()
     story = source.split('<article id="story">',1)[1].split('</article>',1)[0]
     story = re.sub('<ol class="chapters".*?</ol>', '', story, flags=re.S)
-    story = story.split('<details><summary>测试记录与复现方法')[0]
+    story = story.split('<!-- end of reading editions -->', 1)[0]
+    story = re.sub(r'<details><summary>测试记录与复现方法</summary>.*?</details>', '', story, flags=re.S)
     story = re.sub(r'<a href="(?!https://)[^"]*"[^>]*>(.*?)</a>',r'\1',story,flags=re.S)
     headings = list(HEADING.finditer(story))
     last = last or len(headings)
