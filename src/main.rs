@@ -2,6 +2,7 @@
 //! Supports both Stage 1 (starter Ironclad normal combats) and Stage 2 (full Ironclad card/relic/
 //! potion pools, upgrades, Elites/Bosses, UsePotion, and Decision/ChooseCards prompts).
 mod features;
+mod preview;
 #[cfg(feature = "tactical")]
 mod tactical;
 
@@ -15,7 +16,7 @@ use sts2_core::{
     content::{
         afflictions::AfflictionKind,
         ancients::AncientOption,
-        cards::{CardKeyword, CardKind, PreviewMode, Var},
+        cards::{CardKeyword, CardKind, PreviewMode},
         encounters::Encounter,
         potions::PotionKind,
         powers::{PowerData, PowerKind},
@@ -331,71 +332,20 @@ fn preview_summary(
     target: Option<CreatureId>,
     mode: PreviewMode,
 ) -> Value {
-    let mut damage: i64 = 0;
-    let mut block: i64 = 0;
-    let mut cards: i64 = 0;
-    let mut energy: i64 = 0;
-    let mut repeat: i64 = 1;
-    let mut hp_loss: i64 = 0;
-    let mut vulnerable: i64 = 0;
-    let mut weak: i64 = 0;
-    let mut strength: i64 = 0;
-
-    if s.in_progress {
-        for (var, val) in s.card_preview(card_id, target, mode) {
-            let n = i64::from(val.to_int_truncating());
-            match var {
-                Var::Damage | Var::CalculatedDamage => damage = damage.max(n),
-                Var::Block | Var::CalculatedBlock => block = block.max(n),
-                Var::Cards => cards = cards.max(n),
-                Var::Energy => energy = energy.max(n),
-                Var::Repeat | Var::Named("CalculatedHits") => repeat = repeat.max(n),
-                Var::HpLoss => hp_loss = hp_loss.max(n),
-                Var::Power(PowerKind::Vulnerable) => vulnerable = vulnerable.max(n),
-                Var::Power(PowerKind::Weak) => weak = weak.max(n),
-                Var::Power(PowerKind::Strength) => strength = strength.max(n),
-                _ => {}
-            }
-        }
-
-        // card_preview supplies display variables. These on-play rules determine
-        // which hits actually occur. Only project cards in the current hand.
-        if s.player.hand.contains(&card_id) {
-            match s.card(card_id).kind {
-                CardKind::TwinStrike | CardKind::Thrash => repeat = 2,
-                CardKind::Dismantle if target.is_some_and(|id| {
-                    s.creature(id).has_power(PowerKind::Vulnerable)
-                }) => repeat = 2,
-                CardKind::Spite if !s.lost_hp_this_turn(s.player.creature) => repeat = 1,
-                CardKind::FiendFire => {
-                    // The played card leaves hand before the other cards exhaust.
-                    let hits = s.player.hand.len().saturating_sub(1);
-                    if hits == 0 {
-                        damage = 0;
-                    }
-                    repeat = hits.max(1) as i64;
-                }
-                CardKind::PactsEnd => {
-                    if (s.player.exhaust.len() as i64) < cards {
-                        damage = 0;
-                    }
-                    cards = 0; // Exhaust threshold, not a draw.
-                }
-                _ => {}
-            }
-        }
-    }
-    json!({
-        "damage": damage,
-        "block": block,
-        "cards": cards,
-        "energy": energy,
-        "repeat": repeat,
-        "hp_loss": hp_loss,
-        "vulnerable": vulnerable,
-        "weak": weak,
-        "strength": strength,
-    })
+    let in_hand = s.in_progress && s.player.hand.contains(&card_id);
+    let vars = if s.in_progress {
+        s.card_preview(card_id, target, mode)
+    } else {
+        Vec::new()
+    };
+    preview::summarize(
+        vars.into_iter().map(|(key, value)| (key.to_string(), i64::from(value.to_int_truncating()))),
+        in_hand.then(|| s.card(card_id).kind),
+        s.player.hand.len(),
+        s.player.exhaust.len(),
+        target.is_some_and(|id| s.creature(id).has_power(PowerKind::Vulnerable)),
+        s.card(card_id).kind == CardKind::Spite && s.lost_hp_this_turn(s.player.creature),
+    )
 }
 
 fn keywords_json(s: &CombatState, card_id: CardId) -> Vec<&'static str> {
@@ -793,6 +743,62 @@ fn potion_kind_str(id: &str) -> String {
         .unwrap_or_else(|| id.to_string())
 }
 
+/// Only quantities and identities shown before the click. Never serialize EventData,
+/// the relic bag, the sphere board or the random stream into a policy observation.
+fn event_offer(room: &sts2_core::run::EventRoom, s: &RunState, idx: usize) -> Value {
+    use sts2_core::content::events::{EventData, EventKind, EventVar};
+    let opt = &room.options[idx];
+    let action = opt.action.expect("legal event option");
+    let mut offer = json!({});
+    for (name, value) in room.vars(s) {
+        if let EventVar::Number(n) = value {
+            offer[name] = json!(n.to_int_truncating());
+        }
+    }
+    let i = action.arg;
+    match (&room.data, action.tag) {
+        (EventData::RelicTrader { owned, new }, "TRADE") => {
+            offer["give_relic"] = json!(relic_kind_str(s.relics[owned[i]].id()));
+            offer["get_relic"] = json!(relic_kind_str(new[i]));
+        }
+        (EventData::FakeMerchant { relics }, "BUY") => {
+            let (id, price) = relics[i];
+            offer["get_relic"] = json!(relic_kind_str(id.expect("stocked item")));
+            offer["Price"] = json!(price);
+        }
+        (EventData::Relic(id), "FEATURED_ITEM") => {
+            offer["get_relic"] = json!(relic_kind_str(id));
+        }
+        (EventData::SlipperyBridge { card, .. }, "OVERCOME") => {
+            offer["give_card"] = run_card_json(s.deck[*card].clone())["kind"].clone();
+        }
+        (EventData::EndlessConveyor { current, .. }, "GRAB") => {
+            offer["dish"] = json!(current);
+        }
+        (EventData::FutureOfPotions { types }, "POTION") => {
+            let (_, kind) = types.iter().find(|(slot, _)| *slot == i).expect("held potion");
+            offer["card_type"] = json!(format!("{kind:?}"));
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "POTION") if room.kind == EventKind::RanwidTheElder => {
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "LIFT") if room.kind == EventKind::StoneOfAllTime => {
+            offer["give_potion"] = json!(potion_kind_str(s.potions[i].expect("held potion")));
+        }
+        (_, "RELIC") if room.kind == EventKind::RanwidTheElder => {
+            offer["give_relic"] = json!(relic_kind_str(s.relics[i].id()));
+        }
+        (_, "TAKE") if room.kind == EventKind::DollRoom => {
+            let dolls = [RelicKind::DaughterOfTheWind, RelicKind::MrStruggles, RelicKind::BingBong];
+            offer["get_relic"] = json!(format!("{:?}", dolls[i]));
+        }
+        _ => {}
+    }
+    json!({"type":"event_option", "index":idx, "event_id":format!("{:?}", room.kind),
+           "text_key":opt.text_key, "tag":action.tag, "offer":offer})
+}
+
 fn map_node_lookahead(map: &ActMap, start: MapCoord) -> Value {
     use std::collections::{HashSet, VecDeque};
     let mut visited = HashSet::new();
@@ -965,17 +971,10 @@ fn describe_run_action(run: &Run, s: &RunState, act: &RunAction) -> Value {
             json!({"type": "ancient_option", "index": idx, "relic_id": rid, "relic_kind": rkind})
         }
         RunAction::EventOption(idx) => {
-            let (ev_id, text_key, tag) = match run.pending_decision() {
-                RunDecision::Event(room) => {
-                    let ev = format!("{:?}", room.kind);
-                    let opt = room.options.get(*idx);
-                    let tk = opt.map(|o| o.text_key.clone()).unwrap_or_default();
-                    let tg = opt.and_then(|o| o.action).map(|a| a.tag).unwrap_or("");
-                    (ev, tk, tg.to_string())
-                }
-                _ => ("".into(), "".into(), "".into()),
+            let RunDecision::Event(room) = run.pending_decision() else {
+                unreachable!("event option outside an event")
             };
-            json!({"type": "event_option", "index": idx, "event_id": ev_id, "text_key": text_key, "tag": tag})
+            event_offer(room, s, *idx)
         }
         RunAction::ChooseNode(coord) => {
             let pt_kind = s
@@ -1296,6 +1295,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 .collect();
             Ok(json!({"encounters": list}))
         }
+        Some("live_previews") => preview::live(&req),
         Some("list_catalog") => Ok(list_catalog()),
         Some("strike_kinds") => Ok(json!({"kinds": CardKind::ALL.iter().filter(|k| k.is_strike())
             .map(|k| format!("{k:?}")).collect::<Vec<_>>()})),

@@ -12,6 +12,56 @@ def screen(*items, name="NRewardsScreen", hp=70):
 
 
 class RunChoices(unittest.TestCase):
+    def test_returned_card_reward(self):
+        state = screen(("reward", "CardReward"), ("reward", "SpecialCardReward"))
+        card = dict(kind="Inflame", upgraded=1)
+        state["actions"][1]["features"] = {"card": card}
+        obs, indices = LiveAdapter().prepare(state)
+        self.assertEqual(indices, [0, 1])
+        self.assertEqual(obs["actions"][1], dict(type="claim_reward", reward_kind="special_card",
+                                                 card=card, gold=0))
+
+    def test_simulator_option_tags(self):
+        from coach_event_tags import event_tag
+        self.assertEqual(event_tag("TABLET_OF_TRUTH.pages.INITIAL.options.DECIPHER_1"), "DECIPHER")
+        self.assertEqual(event_tag("TABLET_OF_TRUTH.pages.DECIPHER_2.options.DECIPHER"), "DECIPHER")
+        self.assertEqual(event_tag("THIS_OR_THAT.pages.INITIAL.options.PLAIN"), "PLAIN")
+        self.assertEqual(event_tag("UNKNOWN.pages.INITIAL.options.PLAIN"), "")
+
+    def test_v3_event_packets(self):
+        from sts2_rl.terminal_10m.event_inputs import resolve
+        cases = [
+            ("WhisperingHollow", "WHISPERING_HOLLOW.pages.INITIAL.options.GOLD", {"Gold": 34}, "pay", 34),
+            ("DollRoom", "玩偶", {"get_relic": "MrStruggles"}, "get_relic", "MrStruggles"),
+            ("FakeMerchant", "FAKE_MERCHANT.pages.INITIAL.options.FAKE_MANGO",
+             {"get_relic": "FakeMango", "Price": 51}, "pay", 51),
+            ("RelicTrader", "RELIC_TRADER.pages.INITIAL.options.TOP",
+             {"give_relic": "Anchor", "get_relic": "Vajra"}, "give_relic", "Anchor"),
+            ("TheFutureOfPotions", "THE_FUTURE_OF_POTIONS.pages.INITIAL.options.POTION",
+             {"give_potion": "FoulPotion", "card_type": "Skill"}, "skill", 1),
+        ]
+        for event, key, offer, field, expected in cases:
+            state = screen(("event", key), ("event", key), name="NEventRoom")
+            for a in state["actions"]:
+                a["features"] = dict(ancient=False, event_id=event, offer=offer)
+            obs, _ = LiveAdapter(event_offers=True).prepare(state)
+            self.assertEqual(resolve(obs["actions"][0], obs)[field], expected)
+            old, _ = LiveAdapter().prepare(state)
+            self.assertNotIn("offer", old["actions"][0])
+
+    def test_event_relic_does_not_imply_ancient(self):
+        for key, flag, phase, tag in [
+            ("HUNGRY_FOR_MUSHROOMS.pages.INITIAL.options.BIG_MUSHROOM", {}, "event", "BIG_MUSHROOM"),
+            ("RELIC_TRADER.pages.INITIAL.options.TOP", {"ancient": False}, "event", "TRADE"),
+            ("VAKUU.pages.INITIAL.options.WHISPERING_EARRING", {"ancient": True}, "ancient", None),
+        ]:
+            state = screen(("event", key), ("event", key), name="NEventRoom")
+            for a in state["actions"]:
+                a["features"] = dict(relic_kind="BigMushroom", **flag)
+            obs, _ = LiveAdapter().prepare(state)
+            self.assertEqual(obs["phase"], phase)
+            self.assertEqual(obs["actions"][0].get("tag"), tag)
+
     def test_shop_card_identity(self):
         from sts2_rl.terminal_10m.observation import RunEncoder
         from sts2_rl.terminal_10m.test_env import run_state
@@ -64,6 +114,27 @@ class RunChoices(unittest.TestCase):
         self.assertEqual(adapter.prepare(s), (None, [0]))
         s = screen(("dialogue", "next"), ("event", "a"), ("event", "b"), name="NEventRoom")
         self.assertEqual(adapter.prepare(s)[1], [1, 2])
+
+    def test_shop_inventory_positions_are_separate_from_buttons(self):
+        state = screen(("buy", "NMerchantCard"), ("buy", "NMerchantPotion"),
+                       ("buy", "NMerchantCardRemoval"), ("leave_shop", "leave"),
+                       name="NMerchantInventory")
+        state["actions"][0]["features"] = {"index": 3}
+        state["actions"][1]["features"] = {"index": 0, "kind": "SkillPotion"}
+        model, buttons = LiveAdapter().prepare(state)
+        self.assertEqual(buttons, [0, 1, 2, 3])
+        self.assertEqual([a.get("index") for a in model["actions"]], [3, 0, None, None])
+        self.assertTrue(all("slot" not in a for a in model["actions"]))
+
+    def test_rest_heal_from_game(self):
+        from coach_decision import run_child
+        state = screen(("camp", "HEAL"), ("camp", "SMITH"), name="NRestSiteRoom")
+        state["run"] = dict(hp=10, max_hp=80, gold=20)
+        state["actions"][0]["features"] = {"heal_amount": 31}
+        model, _ = LiveAdapter().prepare(state)
+        heal = model["actions"][0]
+        self.assertEqual(heal["heal_amount"], 31)
+        self.assertEqual(run_child(model, heal)["hp"], 41)
 
     def test_room_choices(self):
         policy = LiveAdapter()

@@ -5,11 +5,14 @@ import numpy as np
 
 from ..stage7_opt.protocol_7c import _signed_hash_add
 from .identities import STRIKES
+from .event_inputs import ROLES, SCALES, resolve
 from .input_catalog import PATH
 
 
 class Inputs:
-    def __init__(self, protocol):
+    def __init__(self, protocol, event_offers=False):
+        self.version = 3 if event_offers else 2
+        self.role_tables = {role: getattr(protocol, name + "_to_idx") for role, name in ROLES.items()}
         extra = json.loads(PATH.read_text())
         self.cards = len(protocol.card_to_idx)
         self.potions = len(protocol.potion_to_idx)
@@ -37,7 +40,27 @@ class Inputs:
             width, ids = encoder.groups[name]
             encoder.groups[name] = width + count, ids
 
-    def append(self, obs, combat, actions):
+        if self.version == 3:
+            width, ids = encoder.groups["action"]
+            encoder.groups["action"] = (width + len(SCALES), (*ids[:-2], *ROLES.values(), *ids[-2:]))
+
+    def event_rows(self, state):
+        for i, action in enumerate(state["actions"]):
+            if action["type"] != "event_option":
+                continue
+            fields = resolve(action, state)
+            ids = []
+            for role, table in self.role_tables.items():
+                present = role in fields
+                value = fields.pop(role, None)
+                if role in action["offer"] and value is None:
+                    raise ValueError(f"unexpected {role} in {action['text_key']}")
+                if present and table.get(value, 0) < 2:
+                    raise ValueError(f"unknown {role} {value}")
+                ids.append(0 if value is None else table[value])
+            yield i, [fields.get(k, 0) / scale for k, scale in SCALES.items()], ids
+
+    def append(self, obs, combat, actions, event_rows):
         for key, order in self.order.items():
             token = obs[key]
             if len(token.features):
@@ -62,6 +85,14 @@ class Inputs:
                        card["kind"] in self.new_strikes)
 
         candidates = extend("action")
+        if self.version == 3:
+            t = obs["action"]
+            values = np.zeros((len(actions), len(SCALES)), np.float32)
+            ids = np.zeros((len(ROLES), len(actions)), np.int64)
+            for i, row, roles in event_rows:
+                values[i], ids[:, i] = row, roles
+            obs["action"] = type(t)(np.concatenate((t.features, values), axis=1),
+                                    (*t.ids[:-2], *ids, *t.ids[-2:]))
         if combat is not None:
             powers(extend("combat")[0], combat["player"])
             enemies = sorted((e for e in combat["enemies"] if e["hp"] > 0), key=lambda e: int(e["id"]))

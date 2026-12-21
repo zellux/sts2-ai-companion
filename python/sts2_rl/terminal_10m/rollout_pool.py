@@ -73,7 +73,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     from .f7 import configure
-    encoder = RunEncoder(p0=p0, f6=f6, guard=configure(*strict_run) if strict_run else None)
+    encoder = RunEncoder(p0=p0, f6=f6, event_offers=bool(strict_run), guard=configure(*strict_run) if strict_run else None)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]

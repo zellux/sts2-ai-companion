@@ -166,6 +166,26 @@ class MultiHeadF5Tests(unittest.TestCase):
         # Check ep_unsup (row 16): only head 0 is True; heads 1..4 are masked False.
         self.assertEqual(batch.masks[16].tolist(), [True, False, False, False, False])
 
+        episodes = [ep_win, ep_loss, ep_lim, ep_unsup]
+        progress = [p, p_loss, p_lim, p_unsup]
+        dual = MultiHeadTrainingBatch.build(
+            episodes, progress, num_heads=5, gamma=gamma, gae_lambda=lam,
+            victory_long_lambda=0.995, victory_long_weight=0.25)
+        long = MultiHeadTrainingBatch.build(
+            episodes, progress, num_heads=5, gamma=gamma, gae_lambda=0.995)
+        np.testing.assert_array_equal(dual.masks, batch.masks)
+        np.testing.assert_array_equal(dual.returns, batch.returns)
+        np.testing.assert_array_equal(dual.advantages[:, :4], batch.advantages[:, :4])
+        valid = batch.masks[:, 4]
+        short_v = batch.advantages[valid, 4]
+        long_v = long.advantages[valid, 4]
+        expected = (0.75 * (short_v - short_v.mean()) / short_v.std()
+                    + 0.25 * (long_v - long_v.mean()) / long_v.std())
+        np.testing.assert_allclose(dual.advantages[valid, 4], expected, atol=1e-6)
+        self.assertEqual(dual.advantages[16, 4], 0)
+        self.assertIsNone(batch.trace_metrics)
+        self.assertAlmostEqual(dual.trace_metrics["victory_long_std"], float(long_v.std()))
+
     def test_warm_start_f4_to_f5_and_eval_back_compat(self):
         device = _device()
         encoder = RunEncoder()
@@ -260,7 +280,10 @@ class MultiHeadF5Tests(unittest.TestCase):
         self.assertEqual(len(warm["head_explained_variance"]), 5)
         self.assertEqual(len(warm["head_value_loss"]), 5)
 
-        # 2. Joint PPO + GAE update: both actor and critic update cleanly!
+        # 2. Exercise the victory mixture through a joint optimizer step.
+        data = MultiHeadTrainingBatch.build(
+            pool_runs, pool_prog, num_heads=5, victory_long_lambda=0.995, victory_long_weight=0.25)
+        self.assertIsNotNone(data.trace_metrics)
         joint = update_multihead(
             model, opt, data, device,
             head_weights=weights, batch_size=16, epochs=1,

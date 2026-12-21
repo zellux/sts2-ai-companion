@@ -8,7 +8,9 @@ from sts2_rl.terminal_10m.checkpoint import migrate_inputs
 from sts2_rl.terminal_10m.input_guard import InputGuard
 from sts2_rl.terminal_10m.model import RunTransformer
 from sts2_rl.terminal_10m.observation import RunEncoder, collate
+from coach_event_tags import DOLLS, event_tag, visible_tag
 from coach_run import MENU
+from coach_previews import with_previews
 
 
 def checkpoint():
@@ -46,18 +48,26 @@ class F5:
                 for o, p, v in zip(obs, policy.probs.tolist(), values.tolist(), strict=True)]
 
 
-def macro_action(a, index, screen, phase):
+def macro_action(a, index, screen, phase, *, event_offers=False):
     t, k = a["type"], a["kind"]
     f = a.get("features") or {}
     if t == "travel":
         return {"type": "choose_node", "point_type": k, **f}
     if t == "event":
         if phase == "ancient":
-            return dict(type="ancient_option", index=index, **f)
-        return dict(type="event_option", index=index, text_key=k,
+            return dict(type="ancient_option", index=index, relic_kind=f.get("relic_kind"))
+        if event_offers:
+            event = f.get("event_id") or k.split(".")[0].title().replace("_", "")
+            offer = f.get("offer")
+            if event == "DollRoom" and offer and offer.get("get_relic"):
+                # The bridge hashes the English raw relic title, even on a localized client.
+                k = DOLLS.get(offer["get_relic"], k)
+            return dict(type="event_option", index=index, text_key=k, event_id=event, offer=offer,
+                        tag=visible_tag(k, event, second=f.get("second", False)))
+        return dict(type="event_option", index=index, text_key=k, tag=event_tag(k),
                     event_id=k.split(".")[0].title().replace("_", ""))
     if t == "camp":
-        return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k)
+        return dict(type="rest_option", index=index, kind="HEAL" if k == "REST" else k, **f)
     if t == "confirm":
         return dict(type="confirm_select")
     if t == "choose":
@@ -67,13 +77,16 @@ def macro_action(a, index, screen, phase):
                         if p in screen.lower()), "other")
         return dict(type="select_card", index=index, purpose=purpose, **f)
     if t == "reward":
-        kind = k.removesuffix("Reward").lower()
+        kind = {"SpecialCardReward": "special_card", "WaxRelicReward": "wax_relic"}.get(
+            k, k.removesuffix("Reward").lower())
         return dict(type="claim_reward", reward_kind=kind,
                     gold=int(a["label"]) if kind == "gold" else 0, **f)
     if t == "buy":
         action = {"NMerchantCard": "buy_card", "NMerchantRelic": "buy_relic",
                   "NMerchantPotion": "buy_potion", "NMerchantCardRemoval": "remove_card"}[k]
-        return dict(type=action, slot=index, price=a["cost"], **f)
+        if f.get("index", 0) < 0:
+            raise ValueError("Shop entry missing from game inventory")
+        return dict(type=action, price=a["cost"], **f)
     if t == "skip":
         return dict(type="skip_reward", reward_kind="card")
     if t == "relic":
@@ -86,7 +99,8 @@ def macro_action(a, index, screen, phase):
 
 
 class LiveAdapter:
-    def __init__(self):
+    def __init__(self, *, event_offers=False):
+        self.event_offers = event_offers
         self.shop = None
         self.open_reward = None
         self.skipped = set()
@@ -108,8 +122,10 @@ class LiveAdapter:
     def prepare(self, state):
         actions = state["actions"]
         if state["status"] == "play":
+            if "lost_hp_this_turn" in state and any("preview_vars" in c for c in state["hand"]):
+                state = with_previews(state)
             indices = list(live_candidates(state))
-            combat = dict(state, actions=[actions[i] for i in indices])
+            combat = dict(state, actions=[state["actions"][i] for i in indices])
             combat.pop("run")
             return dict(state["run"], phase="combat", actions=[], combat=combat), indices
         screen = state["screen"]
@@ -156,14 +172,21 @@ class LiveAdapter:
                        dict(type="choose_pick", card=actions[i]["features"]["card"])
                        for i in indices]
             combat = dict(state["combat_view"], actions=options, decision={})
+            if "lost_hp_this_turn" in combat:
+                combat = with_previews(combat)
             return dict(state["run"], phase="combat", actions=[], combat=combat), indices
         if "confirm" in types:
             phase = "card_select"
         elif "travel" in types:
             phase = "map"
         elif "event" in types:
-            phase = "ancient" if any((a.get("features") or {}).get("relic_kind")
-                                     for a in actions) else "event"
+            events = [a for a in actions if a["type"] == "event"]
+            def ancient(a):
+                f = a.get("features") or {}
+                # Legacy plugins exposed only the offered relic.
+                return f.get("ancient", bool(f.get("relic_kind")) and
+                             not a["kind"].startswith("HUNGRY_FOR_MUSHROOMS."))
+            phase = "ancient" if any(map(ancient, events)) else "event"
         elif "camp" in types:
             phase = "rest_site"
         elif "buy" in types or "leave_shop" in types:
@@ -176,7 +199,8 @@ class LiveAdapter:
             phase = "treasure"
         else:
             phase = "card_select"
-        options = [macro_action(actions[i], j, screen, phase) for j, i in enumerate(indices)]
+        options = [macro_action(actions[i], j, screen, phase, event_offers=self.event_offers)
+                   for j, i in enumerate(indices)]
         return dict(state["run"], phase=phase, actions=options), indices
 
 

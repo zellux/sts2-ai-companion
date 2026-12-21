@@ -4,12 +4,16 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
+using MegaCrit.Sts2.Core.Nodes.Screens.GameOverScreen;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -33,6 +37,7 @@ public static class Exporter
     private static StartRun? launch;
     private static string? session;
     private static ulong next;
+    private static bool returning;
     private static string? version;
     private static string? error;
 
@@ -93,21 +98,28 @@ public static class Exporter
     private static object[] Powers(Creature c) => c.Powers.Where(p => p.IsVisible)
         .Select(p => new object[]{PowerKind(p.GetType().Name), p.Amount}).ToArray();
 
-    internal static object Card(CardModel c, int id)
+    // Assign opaque IDs only to visible cards. Moving a card between slots keeps its identity.
+    private sealed record CardIdentity(int Value);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CardModel, CardIdentity> CardIds = new();
+    private static int nextCardId;
+    private static int CardId(CardModel card) => CardIds.GetValue(card, _ => new(++nextCardId)).Value;
+
+    // Query the game's display API on a copy. Never leave a hovered target on the real card.
+    private static Dictionary<string, int> Preview(CardModel card, CardPreviewMode mode, Creature? target)
     {
-        int Value(string key, int fallback = 0) =>
-            c.DynamicVars.TryGetValue(key, out var v) ? v.IntValue : fallback;
-        return new {
-            id, kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
-            cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
-            upgraded = c.CurrentUpgradeLevel, gains_block = Value("Block") > 0,
-            keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
-            preview = new { hp_loss = Value("HpLoss"), energy = Value("Energy"),
-                damage = Value("Damage"), block = Value("Block"), cards = Value("Cards"),
-                repeat = Value("Repeat", 1), vulnerable = Value("VulnerablePower"),
-                weak = Value("WeakPower"), strength = Value("StrengthPower") }
-        };
+        var vars = card.DynamicVars.Clone(card);
+        vars.ClearPreview();
+        card.UpdateDynamicVarPreview(mode, target, vars);
+        return vars.ToDictionary(pair => pair.Key, pair => (int)pair.Value.PreviewValue);
     }
+
+    internal static object Card(CardModel c) => new {
+        id = CardId(c), kind = c.GetType().Name, label = c.Title, card_type = c.Type.ToString(),
+        cost = c.EnergyCost.GetWithModifiers(CostModifiers.All), is_x_cost = c.EnergyCost.CostsX,
+        upgraded = c.CurrentUpgradeLevel, gains_block = c.GainsBlock,
+        keywords = c.Keywords.Select(k => k.ToString()), target_type = c.TargetType.ToString(),
+        preview_vars = Preview(c, CardPreviewMode.Normal, null)
+    };
 
     private static object Capture(List<Func<bool>> moves)
     {
@@ -115,6 +127,36 @@ public static class Exporter
         var cm = CombatManager.Instance;
         var rm = RunManager.Instance;
         var run = rm.DebugOnlyGetState();
+        // Ordinary clients disarm on finished. Only the explicit series client
+        // can request a return after the game has displayed its own result.
+        if (!rm.IsCleaningUp && run != null && run.GameMode == GameMode.Standard &&
+            rm.NetService?.Type == NetGameType.Singleplayer && run.Players.Count == 1 &&
+            run.AscensionLevel == 0 && run.Players[0].Character.GetType().Name == "Ironclad" &&
+            NOverlayStack.Instance?.Peek() is NGameOverScreen end && end.IsVisibleInTree() &&
+            NModalContainer.Instance?.OpenModal == null && NGame.Instance is {} game)
+        {
+            battle = null;
+            launch = null;
+            session ??= Guid.NewGuid().ToString("N");
+            if (returning) return new {status = "finished"};
+            var won = rm.History?.Win ?? run.CurrentRoom?.IsVictoryRoom ?? false;
+            var resultId = end.GetInstanceId().ToString();
+            var nextButton = end.GetNodeOrNull<NClickableControl>("%ContinueButton");
+            var menuButton = end.GetNodeOrNull<NClickableControl>("%MainMenuButton");
+            if (nextButton is {IsEnabled:true} || menuButton is {IsEnabled:true})
+            {
+                moves.Add(() => {
+                    returning = true;
+                    GD.Print($"[SpireCoach] series result={resultId} won={won}");
+                    _ = game.ReturnToMainMenuAfterRun();
+                    return true;
+                });
+            }
+            return new {status = "finished", screen = "GameOver", won, result_id = resultId,
+                floor = run.TotalFloor, act = run.CurrentActIndex + 1,
+                actions = new[] {new {type = "return_menu"}}};
+        }
+        returning = false;
         if (run == null || !rm.IsInProgress || rm.IsCleaningUp || run.IsGameOver)
         {
             combat = null;
@@ -122,7 +164,7 @@ public static class Exporter
             activeRun = null;
             if (run?.IsGameOver == true || rm.IsCleaningUp)
             {
-                session = null;
+                // Keep the run identity until the result screen finishes animating.
                 launch = null;
                 return new {status = "finished"};
             }
@@ -186,13 +228,15 @@ public static class Exporter
                     if (card.IsValidTarget(targets[j]))
                     {
                         var target = targets[j];
-                        actions.Add(new {type = "play", slot = i, card_id = i, target = j + 1});
+                        actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = j + 1,
+                            preview_vars = Preview(card, CardPreviewMode.MultiCreatureTargeting, target)});
                         moves.Add(() => card.TryManualPlay(target));
                     }
             }
             else if (card.IsValidTarget(null))
             {
-                actions.Add(new {type = "play", slot = i, card_id = i, target = (int?)null});
+                actions.Add(new {type = "play", slot = i, card_id = CardId(card), target = (int?)null,
+                    preview_vars = Preview(card, CardPreviewMode.MultiCreatureTargeting, null)});
                 moves.Add(() => card.TryManualPlay(null));
             }
         }
@@ -230,6 +274,8 @@ public static class Exporter
             status = "play", run = RunFeatures.Snapshot(run), phase_verified = true, act = run.CurrentActIndex + 1, floor = run.TotalFloor, room = state.Encounter?.RoomType.ToString(), round = state.RoundNumber,
             energy = pc.Energy, max_energy = pc.MaxEnergy,
             player = new {hp = me.CurrentHp, max_hp = me.MaxHp, block = me.Block, powers = Powers(me)},
+            lost_hp_this_turn = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>()
+                .Any(entry => entry.Receiver == me && entry.HappenedThisTurn(state) && entry.Result.UnblockedDamage > 0),
             hand = pc.Hand.Cards.Select(Card).ToArray(), actions,
             relics = p.Relics.Select(r => r.GetType().Name),
             potions = p.Potions.Select(b => new {kind = b.GetType().Name, slot = p.GetPotionSlotIndex(b)}),

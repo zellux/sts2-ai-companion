@@ -406,6 +406,7 @@ class MultiHeadTrainingBatch:
     advantages: np.ndarray
     masks: np.ndarray
     act3_boss_steps: int
+    trace_metrics: dict | None = None
 
     @classmethod
     def build(
@@ -416,7 +417,14 @@ class MultiHeadTrainingBatch:
         num_heads: int,
         gamma: float = 0.996,
         gae_lambda: float = 0.95,
+        victory_long_lambda: float | None = None,
+        victory_long_weight: float = 0.0,
     ) -> MultiHeadTrainingBatch:
+        dual = victory_long_lambda is not None
+        if (dual and (num_heads != 5 or not gae_lambda < victory_long_lambda <= 1
+                      or not 0 < victory_long_weight < 1)) or (not dual and victory_long_weight != 0):
+            raise ValueError("invalid victory trace configuration")
+        long_chunks = []
         if len(episodes) != len(progresses):
             raise ValueError("episodes and progresses must have equal length")
         if not 0.0 < gamma <= 1.0 or not 0.0 <= gae_lambda <= 1.0:
@@ -442,6 +450,7 @@ class MultiHeadTrainingBatch:
 
             ep_returns = np.zeros((length, num_heads), dtype=np.float32)
             ep_adv = np.zeros((length, num_heads), dtype=np.float32)
+            ep_long = np.zeros(length, dtype=np.float32) if dual else None
             ep_mask = np.zeros((length, num_heads), dtype=bool)
 
             for k in range(num_heads):
@@ -465,7 +474,7 @@ class MultiHeadTrainingBatch:
 
                 ep_mask[:t_end, k] = True
                 g = tail_v
-                gae = 0.0
+                gae = long_gae = 0.0
                 next_v = tail_v
                 for t in range(t_end - 1, -1, -1):
                     r = 1.0 if (hit_k and t == t_end - 1) else 0.0
@@ -474,6 +483,9 @@ class MultiHeadTrainingBatch:
                     delta = r + gamma * next_v - old_v[t, k]
                     gae = delta + gamma * gae_lambda * gae
                     ep_adv[t, k] = gae
+                    if dual and k == 4:
+                        long_gae = delta + gamma * victory_long_lambda * long_gae
+                        ep_long[t] = long_gae
                     next_v = old_v[t, k]
 
             keep = ep_mask.any(axis=1)
@@ -492,6 +504,8 @@ class MultiHeadTrainingBatch:
             ret_chunks.append(ep_returns[keep_idx])
             adv_chunks.append(ep_adv[keep_idx])
             mask_chunks.append(ep_mask[keep_idx])
+            if dual:
+                long_chunks.append(ep_long[ep_mask[:, 4]])
 
         if not obs_all:
             return cls(
@@ -499,14 +513,23 @@ class MultiHeadTrainingBatch:
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), np.float32),
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), bool), 0,
             )
+        advantages = np.concatenate(adv_chunks)
+        masks = np.concatenate(mask_chunks)
+        trace_metrics = None
+        if dual and masks[:, 4].any():
+            from ..optim.it17_dual_gae import mix_victory
+            valid = masks[:, 4]
+            advantages[valid, 4], trace_metrics = mix_victory(
+                advantages[valid, 4], np.concatenate(long_chunks), victory_long_weight)
         return cls(
+            trace_metrics=trace_metrics,
             observations=obs_all,
             actions=np.concatenate(act_chunks),
             old_log_probs=np.concatenate(lp_chunks),
             old_values=np.concatenate(val_chunks),
             returns=np.concatenate(ret_chunks),
-            advantages=np.concatenate(adv_chunks),
-            masks=np.concatenate(mask_chunks),
+            advantages=advantages,
+            masks=masks,
             act3_boss_steps=act3_boss_steps,
         )
 
@@ -525,13 +548,15 @@ def update_multihead(
     vf_clip: float = 0.25,
     target_kl: float | None = 0.01,
     kl_interval: int = 32,
+    probe_size: int = 512,
+    log_diagnostics: bool = False,
     bf16: bool = False,
     critic_only: bool = False,
     critic_warmup_lr: float = 1e-4,
 ) -> dict[str, Any]:
     if not model.value_logits or model.num_value_heads != len(head_weights):
         raise ValueError("update_multihead requires a multi-head value_logits model matching head_weights")
-    if target_kl is not None and (not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1):
+    if target_kl is not None and (not np.isfinite(target_kl) or target_kl <= 0 or kl_interval < 1 or probe_size < 1):
         raise ValueError("KL early stopping needs a positive threshold and interval")
     size = len(data.actions)
     if not size:
@@ -578,7 +603,7 @@ def update_multihead(
     policy_probes = []
     diagnostics: dict[str, Any] = {}
     if target_kl is not None:
-        sample = np.random.default_rng(42).choice(size, min(size, 512), replace=False)
+        sample = np.random.default_rng(42).choice(size, min(size, probe_size), replace=False)
         with torch.no_grad():
             for offset in range(0, len(sample), batch_size):
                 obs = collate([data.observations[i] for i in sample[offset:offset + batch_size]], device)
@@ -606,6 +631,7 @@ def update_multihead(
     before = {name: weight.detach().clone() for name, weight in probes.items()}
 
     # In critic-only warmup, freeze backbone + policy head completely so policy KL stays identically 0.
+    kl_trace = []
     active_opt = optimizer
     frozen_params = []
     if critic_only:
@@ -687,6 +713,7 @@ def update_multihead(
                 if policy_probes and not critic_only and len(metrics) % kl_interval == 0:
                     checked = len(metrics)
                     kl = probe_kl(model, policy_probes, bf16=use_bf16)
+                    kl_trace.append([checked, kl])
                     if kl >= target_kl:
                         stopped = checked < diagnostics["planned_steps"]
                         break
@@ -709,7 +736,15 @@ def update_multihead(
             clip_fraction=clipped,
             optimized_transitions=used,
         )
-    actor, value, entropy, grad_norm = torch.stack(metrics).mean(0).tolist()
+    values = torch.stack(metrics)
+    if log_diagnostics:
+        norms = values[:, 3].float()
+        if policy_probes and checked != len(metrics):
+            kl_trace.append([len(metrics), kl])
+        diagnostics.update(grad_clip_rate=float((norms > 1).float().mean()),
+                           grad_p50=float(norms.median()), grad_p95=float(norms.quantile(0.95)),
+                           grad_max=float(norms.max()), kl_trace=kl_trace)
+    actor, value, entropy, grad_norm = values.mean(0).tolist()
     head_vloss = [
         float((head_loss_sums[k] / head_loss_counts[k]).item()) if head_loss_counts[k].item() > 0 else 0.0
         for k in range(num_heads)

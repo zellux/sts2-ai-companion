@@ -18,6 +18,9 @@ class InputGuard:
             issues = sorted(audit([state], live=self.live)["unresolved"])
         except (KeyError, TypeError, ValueError, IndexError, AttributeError) as exc:
             issues = [f"{type(exc).__name__}: {exc}"]
+        self.report(state, issues)
+
+    def report(self, state, issues):
         if not issues or (self.live and self.reported.issuperset(issues)):
             return
         message = f"Input contract violation: {issues}"

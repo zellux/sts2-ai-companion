@@ -19,7 +19,7 @@ def examples(target="Myself"):
     c = battle["combat"]
     c.update(hand=[card], relics=[], draw_pile=["TheBomb", "Bash"])
     c["player"]["powers"] = [["PrepTime", 2]]
-    c["actions"] += [dict(type="play", slot=0), dict(type="choose_pick", card=card)]
+    c["actions"] += [dict(type="play", slot=0, preview={"damage": 0, "block": 0}), dict(type="choose_pick", card=card)]
     for s in (shop, battle):
         s.update(deck=[card], relic_display=[])
     return shop, battle

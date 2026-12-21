@@ -166,6 +166,31 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
   </article>
 </div>
 
+<article id="ppo" hidden>
+  <h2>PPO 训练动态 <span class="pill" id="ppo-round"></span></h2>
+  <p class="muted">全局统计取自训练日志。梯度范数为裁剪前均值，梯度裁剪率按混合批次统计，阈值 1。概率比裁剪边界为 0.8 和 1.2。</p>
+  <section class="scroll"><table>
+    <thead><tr><th>训练轮次</th><th>胜率</th><th>Approx KL</th><th>概率比越界</th><th>策略熵</th><th>梯度范数</th><th>梯度裁剪率</th><th>价值 EV</th><th>优势标准差</th></tr></thead>
+    <tbody id="ppo-live"></tbody>
+  </table></section>
+  <details><summary>逐轮训练指标</summary><section class="scroll" style="max-height:320px"><table>
+    <thead><tr><th>轮次</th><th>胜率</th><th>Approx KL</th><th>概率比越界</th><th>策略熵</th><th>梯度范数</th><th>梯度裁剪率</th><th>价值 EV</th><th>优势标准差</th></tr></thead>
+    <tbody id="ppo-rounds"></tbody>
+  </table></section></details>
+  <h2 style="margin-top:18px">分决策复测 <select id="ppo-select" aria-label="复测轮次"></select></h2>
+  <p class="muted" id="ppo-status">等待独立评测结果</p>
+  <section class="scroll"><table>
+    <thead><tr><th>类型</th><th>固定局面数</th><th>10 轮首选变化</th><th>抽样决策数</th><th>Approx KL</th><th>概率比越界</th><th>策略熵</th><th>胜利 EV</th><th>胜利优势标准差</th></tr></thead>
+    <tbody id="ppo-probes"></tbody>
+  </table></section>
+  <p class="muted">固定库按三幕和六类决策分层抽样，仅收录多选局面。其余分项用前一轮策略独立采样 48 局，对比更新前后概率。EV 和原始短程 GAE 取更新前胜利头，与训练多头汇总口径不同。其他决策只计入抽样总数。</p>
+  <h2>首选变化率与固定 dev 胜率</h2>
+  <p class="muted">EMA 从 <span id="ppo-origin">R100</span> 开始，每 10 轮取 80% 旧均值和 20% 当前权重。两者使用相同 60 个种子贪心评测。— 表示未测。</p>
+  <section class="scroll" style="max-height:320px"><table>
+    <thead><tr><th>区间</th><th>总计</th><th>战斗</th><th>选牌奖励</th><th>商店</th><th>地图</th><th>休息点</th><th>事件</th><th>Raw</th><th>EMA</th></tr></thead>
+    <tbody id="ppo-history"></tbody>
+  </table></section>
+</article>
 <article>
   <div class="toolbar">
     <h2 style="margin:0">7. 逐轮记录</h2>
@@ -193,14 +218,14 @@ button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
 
 <div class="foot">
   <div><a href="curve.json">每轮统计 JSON</a> · <a href="state.json">检查点状态 JSON</a></div>
-  <div>运行中每 60 秒自动刷新 · 所有数值均为更新前训练局表现</div>
+  <div>运行中每 60 秒自动刷新 · 训练胜率按更新前采样局计算</div>
 </div>
 
 <script>
 const data = __DATA__;
 const cfg = data.config || {};
 const mixed = cfg.arm === 'F4';
-const isF5 = ['F5', 'F6', 'F7'].includes(cfg.arm);
+const isF5 = ['F5', 'F6', 'F7', 'F8', 'F9'].includes(cfg.arm);
 const isF2 = cfg.arm === 'F2';
 const rows = Array.isArray(data.training) ? data.training : [];
 if (data.fields && rows.length) {
@@ -230,7 +255,7 @@ function promoteRule(target) {
 
 if (isF5) {
   document.title = el('title').textContent = cfg.arm + ' 组 · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
@@ -247,6 +272,28 @@ if (isF5) {
   const f5Goals = [-101, -202, -102, -203, -1];
   const f5Outcomes = [r=>r.boss_passes[0], r=>r.boss_arrivals[1], r=>r.boss_passes[1], r=>r.boss_arrivals[2], r=>r.wins];
   const latest = rows.at(-1);
+  function showAdaptiveStats(latest) {
+    if (latest?.next_lr == null) return;
+    if (cfg.arm === 'F9' && latest.victory_sign_disagreement != null) {
+      el('subtitle').textContent += ' · 胜利头长短期优势异号率 ' + (100 * latest.victory_sign_disagreement).toFixed(1) + '%';
+    }
+    el('subtitle').textContent += (cfg.arm === 'F9' ? ' · F9' : ' · C 组') + ' · Batch ' + cfg.batch_size +
+      ' · LR ' + latest.learning_rate.toExponential(2) + ' → ' + latest.next_lr.toExponential(2) +
+      ' · 样本利用率 ' + (latest.sample_usage * 100).toFixed(1) + '%' +
+      ' · 梯度裁剪率 ' + (latest.grad_clip_rate * 100).toFixed(1) + '%';
+  }
+  if (cfg.arm === 'F9') {
+    el('subtitle').textContent += ' · 胜利头长程 λ=' + cfg.victory_long_lambda + '（' + (100 * cfg.victory_long_weight) + '%）';
+  }
+  if (['F8', 'F9'].includes(cfg.arm) && latest) {
+    if (latest.next_lr != null) showAdaptiveStats(latest);
+    else if (location.protocol.startsWith('http')) {
+      // The running trainer can still have the previous compact serializer in memory.
+      fetch('curve.json', {cache: 'no-store'}).then(r => r.json())
+        .then(chart => showAdaptiveStats(chart.training.find(r => r.round === latest.round)))
+        .catch(() => {});
+    }
+  }
   if (latest && Array.isArray(latest.head_explained_variance)) {
     f5Goals.forEach((g, i) => {
       const tr = el('mix-rows').insertRow();
@@ -268,7 +315,7 @@ if (isF5) {
   }
 } else if (mixed) {
   document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
   el('mixed-panel').hidden = false;
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';
@@ -809,4 +856,65 @@ el('btn-shift').onclick = () => { onlyShifts = true; el('btn-shift').classList.a
 renderTable();
 
 if (!['暂停', '完成'].includes(data.status)) setTimeout(() => location.reload(), 60000);
+
+if (['F8','F9'].includes(cfg.arm) && location.protocol.startsWith('http')) {
+  const get = id => document.getElementById('ppo-' + id);
+  const kinds = ['all','combat','card_reward','shop','map','rest_site','event'];
+  const labels = ['总计','战斗','选牌奖励','商店','地图','休息点','事件'];
+  const fmt = (v,n=3) => Number.isFinite(v) ? v.toFixed(n) : '—';
+  const rate = v => Number.isFinite(v) ? fmt(v*100,2)+'%' : '—';
+  const row = (id,values) => {
+    const tr = get(id).insertRow();
+    for (const value of values) tr.insertCell().textContent = value;
+  };
+  const read = async name => {
+    const r = await fetch(name+'.json',{cache:'no-store'});
+    if (!r.ok) throw Error(name);
+    return r.json();
+  };
+  document.getElementById('ppo').hidden = false;
+  if (cfg.arm === 'F9') get('origin').textContent = 'F9 R0';
+  read('curve').then(({training:t}) => {
+    if (!t.length) return;
+    get('round').textContent = cfg.arm+' R'+t.at(-1).round;
+    function group(id, block) {
+      const avg = key => block.reduce((s,b)=>s+b[key],0)/block.length;
+      row(id, ['R'+block[0].round+(block.length>1?'–'+block.at(-1).round:''),
+        rate(avg('wins')/avg('size')),fmt(avg('approx_kl'),5),rate(avg('clip_fraction')),
+        fmt(avg('entropy')),fmt(avg('grad_norm')),rate(avg('grad_clip_rate')),
+        fmt(avg('explained_variance')),fmt(avg('advantage_std'))]);
+    }
+    group('live',t.slice(-1));
+    for (let end=t.length; end>=10 && end>t.length-30; end-=10) group('live',t.slice(end-10,end));
+    for (const b of t.reverse()) group('rounds',[b]);
+  }).catch(()=>get('round').textContent='训练数据暂不可用');
+  if (cfg.arm === 'F9' && rows.length < 10) {
+    get('status').textContent = 'R10 首次复测 · 固定库沿用 F8 的 10,000 个局面';
+  } else read('ppo').then(records => {
+    const samples = records.filter(r=>r.bank).reverse();
+    if (!samples.length) return;
+    const select = get('select');
+    const change = b => rate(b.changed/b.count);
+    for (const r of samples) {
+      select.add(new Option(cfg.arm+' R'+r.round));
+      const score = k => r.dev ? rate(r.dev[k]/r.dev.runs)+' ('+r.dev[k]+'/'+r.dev.runs+')' : '—';
+      row('history',['R'+(r.round-10)+'–'+r.round,...kinds.map(k=>change(r.bank[k])),score('raw'),score('ema')]);
+    }
+    select.onchange = () => {
+      const r = samples[select.selectedIndex];
+      get('status').textContent = '固定库 R'+(r.round-10)+' → R'+r.round+' · 独立抽样 R'+(r.round-1)+' → R'+r.round;
+      if (r.investigate?.length) {
+        const names = r.investigate.map(k=>labels[kinds.indexOf(k)]);
+        get('status').textContent += ' · 需排查，150 轮平台期且连续 15 次变化率 ≥ 15% · '+names.join('、');
+      }
+      get('probes').replaceChildren();
+      kinds.forEach((k,i)=>{
+        const p = r.probe[k] || {};
+        row('probes',[labels[i],r.bank[k].count,change(r.bank[k]),p.count??0,fmt(p.approx_kl,5),
+          rate(p.clip_fraction),fmt(p.entropy),fmt(p.explained_variance),fmt(p.advantage_std)]);
+      });
+    };
+    select.onchange();
+  }).catch(()=>get('status').textContent='独立评测暂不可用');
+}
 </script></html>

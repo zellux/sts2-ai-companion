@@ -4,7 +4,7 @@ import json
 
 def dashboard_data(chart):
     rows = chart.get("training", [])
-    if chart["config"]["arm"] not in ("F5", "F6", "F7") or not rows or "fields" in chart:
+    if chart["config"]["arm"] not in ("F5", "F6", "F7", "F8", "F9") or not rows or "fields" in chart:
         return chart
     chart = chart.copy()
     # All rounds feed the plots. Only the first and last 20 can appear in the table.
@@ -13,6 +13,10 @@ def dashboard_data(chart):
               "policy_kl early_stop optimizer_steps planned_steps").split()
     details = "games truncations optimized_transitions transitions actor_loss value_loss".split()
     heads = "head_explained_variance head_weights head_valid_steps head_value_loss".split()
+    if chart["config"]["arm"] in ("F8", "F9"):
+        heads.extend(["learning_rate", "next_lr", "sample_usage", "grad_clip_rate"])
+    if chart["config"]["arm"] == "F9":
+        heads.extend(["victory_short_std", "victory_long_std", "victory_sign_disagreement"])
     chart["training"] = [
         [row.get(k) for k in fields + (details if i == 0 or i >= len(rows) - 20 else [])]
         for i, row in enumerate(rows)

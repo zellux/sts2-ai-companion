@@ -1,0 +1,370 @@
+[
+  {
+    "receive_s": 7.372460941885947,
+    "collate_s": 2.372855696012266,
+    "policy_s": 6.212793624290498,
+    "first200_s": 3.7005076100031147,
+    "split": {
+      "collection": {
+        "seconds": 16.07283290999476,
+        "n": 50873,
+        "ticks": 976,
+        "receive_s": 7.3495100368745625,
+        "collate_s": 2.368230072039296,
+        "policy_s": 6.143365683281445
+      }
+    },
+    "start": "2026-12-19T12:54:13-08:00",
+    "seconds": 16.190625789997284,
+    "decisions": 50892,
+    "dps": 3143.300367762285,
+    "ticks": 991,
+    "first200_n": 12800,
+    "min_available_mib": 2812,
+    "peak_mib": 352.7490234375,
+    "procs": 4,
+    "engines": 16,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.442585045209853,
+      "_recv_state": 4.026494671910768,
+      "guard_s": 2.5622750244510826,
+      "checked": 50892,
+      "encode_s": 11.458614748262335,
+      "_pack_observations": 0.42082152877992485,
+      "send_s": 4.369701088857255
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 4.829857461023494,
+    "collate_s": 3.4765513037564233,
+    "policy_s": 9.469174242651206,
+    "first200_s": 3.837082804995589,
+    "split": {
+      "update": {
+        "seconds": 18.313887651005643,
+        "n": 50762,
+        "ticks": 976,
+        "receive_s": 4.817381535074674,
+        "collate_s": 3.4738200337596936,
+        "policy_s": 9.377635737677338
+      }
+    },
+    "start": "2026-12-19T12:54:42-08:00",
+    "seconds": 18.42178575300204,
+    "decisions": 50777,
+    "dps": 2756.3560167735263,
+    "ticks": 986,
+    "first200_n": 12800,
+    "min_available_mib": 2109,
+    "peak_mib": 352.17626953125,
+    "procs": 8,
+    "engines": 8,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.608700932789361,
+      "_recv_state": 5.8475946175458375,
+      "guard_s": 2.736266226202133,
+      "checked": 50777,
+      "encode_s": 12.002939112615422,
+      "_pack_observations": 0.41224480283563025,
+      "send_s": 1.3056418073974783
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 4.335135730594629,
+    "collate_s": 3.7364461091056,
+    "policy_s": 5.964152120941435,
+    "first200_s": 6.325297538001905,
+    "split": {
+      "update": {
+        "seconds": 14.332608695011004,
+        "n": 50778,
+        "ticks": 512,
+        "receive_s": 4.313958087659557,
+        "collate_s": 3.7326528100966243,
+        "policy_s": 5.851890365927829
+      }
+    },
+    "start": "2026-12-19T12:55:13-08:00",
+    "seconds": 14.472986399996444,
+    "decisions": 50813,
+    "dps": 3510.885631731989,
+    "ticks": 521,
+    "first200_n": 25442,
+    "min_available_mib": 2179,
+    "peak_mib": 537.908203125,
+    "procs": 8,
+    "engines": 16,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.8601717849087436,
+      "_recv_state": 4.861759622159298,
+      "guard_s": 2.5764463415107457,
+      "checked": 50813,
+      "encode_s": 11.495816817463492,
+      "_pack_observations": 0.3844756153121125,
+      "send_s": 6.5482777579454705
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 6.337303262029309,
+    "collate_s": 2.6374711147655034,
+    "policy_s": 6.835430742241442,
+    "first200_s": 5.193505618997733,
+    "split": {
+      "update": {
+        "seconds": 6.057580697990488,
+        "n": 23040,
+        "ticks": 240,
+        "receive_s": 2.3583736900327494,
+        "collate_s": 1.2829284888721304,
+        "policy_s": 2.2462103960860986
+      },
+      "collection": {
+        "seconds": 9.739423641993199,
+        "n": 26818,
+        "ticks": 672,
+        "receive_s": 3.7906949719472323,
+        "collate_s": 1.2816893708950374,
+        "policy_s": 4.429082314163679
+      }
+    },
+    "start": "2026-12-19T12:55:38-08:00",
+    "seconds": 16.23218312699464,
+    "decisions": 51397,
+    "dps": 3166.3639818432766,
+    "ticks": 931,
+    "first200_n": 19200,
+    "min_available_mib": 2708,
+    "peak_mib": 450.17529296875,
+    "procs": 6,
+    "engines": 16,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.5947160351788625,
+      "_recv_state": 4.890187080411124,
+      "guard_s": 2.840375558647793,
+      "checked": 51397,
+      "encode_s": 13.124080620065797,
+      "_pack_observations": 0.42449525829579215,
+      "send_s": 5.770927746925736
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 7.681690005687415,
+    "collate_s": 2.350881512858905,
+    "policy_s": 10.354763268973329,
+    "first200_s": 2.1394293350022053,
+    "split": {
+      "collection": {
+        "seconds": 20.619070486005512,
+        "n": 51658,
+        "ticks": 1824,
+        "receive_s": 7.66817276366055,
+        "collate_s": 2.3466868758696364,
+        "policy_s": 10.299164949989063
+      }
+    },
+    "start": "2026-12-19T12:56:03-08:00",
+    "seconds": 20.693543593995855,
+    "decisions": 51670,
+    "dps": 2496.9140623644485,
+    "ticks": 1836,
+    "first200_n": 6400,
+    "min_available_mib": 3433,
+    "peak_mib": 257.81298828125,
+    "procs": 4,
+    "engines": 8,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.1961308260069927,
+      "_recv_state": 4.817528179846704,
+      "guard_s": 2.597369220238761,
+      "checked": 51670,
+      "encode_s": 11.399887172141462,
+      "_pack_observations": 0.4207725979213137,
+      "send_s": 1.1764435330114793
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 4.440600442860159,
+    "collate_s": 1.9876290280371904,
+    "policy_s": 3.7313617570180213,
+    "first200_s": 4.494005425993237,
+    "split": {
+      "collection": {
+        "seconds": 10.46782773900486,
+        "n": 50778,
+        "ticks": 512,
+        "receive_s": 4.422019680947415,
+        "collate_s": 1.9841939880425343,
+        "policy_s": 3.685988242024905
+      }
+    },
+    "start": "2026-12-19T12:56:47-08:00",
+    "seconds": 10.54460016899975,
+    "decisions": 50813,
+    "dps": 4818.86455490138,
+    "ticks": 521,
+    "first200_n": 25442,
+    "min_available_mib": 2120,
+    "peak_mib": 537.908203125,
+    "procs": 8,
+    "engines": 16,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.9073346479126485,
+      "_recv_state": 4.918469269410707,
+      "guard_s": 2.675046062708134,
+      "checked": 50813,
+      "encode_s": 11.859665830503218,
+      "_pack_observations": 0.3950945393589791,
+      "send_s": 6.584446567518171
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 7.275723824539455,
+    "collate_s": 3.717427708194009,
+    "policy_s": 18.430893487064168,
+    "first200_s": 3.3741812060034135,
+    "split": {
+      "update": {
+        "seconds": 29.595867697003996,
+        "n": 51658,
+        "ticks": 1824,
+        "receive_s": 7.259892174552078,
+        "collate_s": 3.7143666152114747,
+        "policy_s": 18.306106365082087
+      }
+    },
+    "start": "2026-12-19T12:57:22-08:00",
+    "seconds": 29.741281976996106,
+    "decisions": 51670,
+    "dps": 1737.3158305672575,
+    "ticks": 1836,
+    "first200_n": 6400,
+    "min_available_mib": 3286,
+    "peak_mib": 257.81298828125,
+    "procs": 4,
+    "engines": 8,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.0689562445622869,
+      "_recv_state": 5.0966242140566465,
+      "guard_s": 2.4210285213484894,
+      "checked": 51670,
+      "encode_s": 10.632283484126674,
+      "_pack_observations": 0.4041477888240479,
+      "send_s": 1.171895509454771
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 5.327029265274177,
+    "collate_s": 2.3619849249662366,
+    "policy_s": 4.4191134647262516,
+    "first200_s": 5.553023984000902,
+    "split": {
+      "collection": {
+        "seconds": 12.462122862998513,
+        "n": 50778,
+        "ticks": 512,
+        "receive_s": 5.30549748132762,
+        "collate_s": 2.358076082979096,
+        "policy_s": 4.372474737741868
+      }
+    },
+    "start": "2026-12-19T12:58:27-08:00",
+    "seconds": 12.536480016002315,
+    "decisions": 50813,
+    "dps": 4053.211103526607,
+    "ticks": 521,
+    "first200_n": 25442,
+    "min_available_mib": 2619,
+    "peak_mib": 537.908203125,
+    "procs": 8,
+    "engines": 16,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 2.207061432811315,
+      "_recv_state": 5.241316039580852,
+      "guard_s": 3.1463279780437006,
+      "checked": 50813,
+      "encode_s": 14.79055006809358,
+      "_pack_observations": 0.5221173791214824,
+      "send_s": 8.47777852100262
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  },
+  {
+    "receive_s": 8.00016492541181,
+    "collate_s": 2.6560359297145624,
+    "policy_s": 10.999802263118909,
+    "first200_s": 2.4360104520019377,
+    "split": {
+      "collection": {
+        "seconds": 21.925653401995078,
+        "n": 51658,
+        "ticks": 1824,
+        "receive_s": 7.986432528414298,
+        "collate_s": 2.652986369706923,
+        "policy_s": 10.947868039162131
+      }
+    },
+    "start": "2026-12-19T12:58:50-08:00",
+    "seconds": 21.995689185001538,
+    "decisions": 51670,
+    "dps": 2349.096660050681,
+    "ticks": 1836,
+    "first200_n": 6400,
+    "min_available_mib": 3875,
+    "peak_mib": 257.81298828125,
+    "procs": 4,
+    "engines": 8,
+    "games": 128,
+    "worker_totals": {
+      "items": 128,
+      "_send_request": 1.2332253236527322,
+      "_recv_state": 4.9453906882117735,
+      "guard_s": 2.679699247586541,
+      "checked": 51670,
+      "encode_s": 11.798901210931945,
+      "_pack_observations": 0.4425220208358951,
+      "send_s": 1.2740742737369146
+    },
+    "input_errors": 0,
+    "checkpoint": "de02790e55b0c04792edf85c90cef7fa903b4de10c45d7e0f388928190fe43df",
+    "engine": "0e92cfe6c0af6e0f2ee00016893f588c4be68c9d8c10837696318a487a23ea88"
+  }
+]

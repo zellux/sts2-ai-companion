@@ -1626,7 +1626,7 @@
         <span id="brand-title">STS2 AI Companion · RL 实战手记</span>
       </div>
       <div class="top-actions">
-        <span id="topbar-status">端到端主线 · F → F5</span>
+        <span id="topbar-status">端到端主线 · F → F8</span>
         <button class="pill-btn lang-btn" id="lang-toggle" type="button" title="Switch language / 切换语言">EN</button>
         <button class="pill-btn" id="theme-toggle" type="button">切换深色</button>
       </div>
@@ -1669,7 +1669,7 @@
 <h2 id="tracks">第一部分 · F 系列从零训练</h2>
 <p><a href="research.html#story-logits">开发博客 · 模型把遗物忘了吗？</a> · <a href="../experiments/terminal_10m/mechanics_v3/index.html">机制测试 v3 · 580 组配对题</a></p>
 <p><strong>第一部分 · 端到端训练</strong>　从随机初始化开始，同一个策略决定出牌、选牌、选路和营火操作。先看 F5 如何把一局的结果分配到几百个决策，再读<a href="#view-early">A–E 早期尝试</a>里的失败尝试。</p>
-<p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–13）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
+<p><strong>第二部分 · 分模块训练</strong>　<a href="#view-history">基础能力（Stage 1–6，Stage 3 暂缓）</a>从单场战斗走向三幕。<a href="#view-stage7">持续优化（迭代 1–16）</a>记录人工奖励、策略分工、搜索和蒸馏。<a href="#view-playerlog">玩家日志</a>保留了各阶段学到的打法。</p>
 <p><a href="#view-comparison">比较迭代速度和通关率 →</a> · <a href="#view-transformer">逐阶段读 F 组实验细节</a></p><h2 id="f-journey">从 F 到 F5，每次改动解决了什么？</h2><p>从随机权重开始，横轴一直累计，换目标和回退都不清零。表里取每个阶段最后 20 轮的训练对局，结束楼层包含阵亡层。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1733,7 +1733,7 @@
 <h2 id="en-tracks">Part I · Training F from scratch</h2>
 <p><a href="research.html#story-logits">Blog · Did the model forget the relic? (Chinese)</a> · <a href="../experiments/terminal_10m/mechanics_v3/index.html">Mechanics v3 · 580 paired tests</a></p>
 <p><strong>Part I · End-to-end training</strong> starts with random weights. One policy plays cards, drafts, chooses paths and uses campfires. Start with F5 and then read the <a href="#view-early">A–E background</a> to see how earlier attempts assigned credit across hundreds of decisions.</p>
-<p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–13</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
+<p><strong>Part II · Modular training</strong> covers <a href="#view-history">Foundation, Stages 1–6 with Stage 3 deferred</a>, from individual fights to full runs. <a href="#view-stage7">Optimization, Iterations 1–16</a> covers handcrafted rewards, specialist policies, search and distillation. The <a href="#view-playerlog">player log</a> records how play changed.</p>
 <p><a href="#view-comparison">Compare training speed and win rates →</a> · <a href="#view-transformer">F curriculum in detail</a></p><h2 id="en-f-journey">How the curriculum changed</h2><p>Each stage below changes how the policy learns from a full run. The numbers are cumulative training rounds. The final columns pool the last 20 rounds of each stage.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2345,9 +2345,9 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">持续优化 · 迭代</span>
-              <h3>持续优化 · 迭代 1–13</h3>
+              <h3>持续优化 · 迭代 1–16</h3>
             </div>
-            <span class="stage-pill done">It-15 已评估</span>
+            <span class="stage-pill done">It-16 训练中</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             基础能力覆盖 Stage 1–6，Stage 3 实机助手暂缓。持续优化从 It-01 开始，原 Stage 7A–7G 对应 It-01–07。100 局三幕盲测记录到 It-11。此后先用配对开发集区分新动作和重新训练各自带来的变化。
@@ -2728,9 +2728,9 @@
           <div class="journey-top">
             <div class="journey-title-wrap">
               <span class="stage-label" style="color:var(--accent);">Optimization · Iterations</span>
-              <h3>Optimization · Iterations 1–13</h3>
+              <h3>Optimization · Iterations 1–16</h3>
             </div>
-            <span class="stage-pill done">It-15 evaluated</span>
+            <span class="stage-pill done">It-16 running</span>
           </div>
           <p style="margin:0 0 8px; font-size:13.8px; color:var(--text);">
             Foundation covers Stages 1–6, with Stage 3 deferred. Optimization starts at It-01. Former Stages 7A–7G correspond to It-01–07. The 100-run blind series ends at It-11. Later experiments use paired development maps to separate the effects of new actions and retraining.
@@ -5232,6 +5232,7 @@ F17 [Boss 战]      69→23 HP → 击杀未见 Boss VANTOM_BOSS！收获 Barric
             <tr><td><a href="#s13-intro">It-13</a></td><td>—</td><td>固定轨迹下的探索对照</td></tr>
             <tr><td><a href="#s14-intro">It-14</a></td><td>—</td><td>在线更新短测</td></tr>
             <tr><td><a href="#s15-intro">It-15</a></td><td>—</td><td>战斗搜索与用药</td></tr>
+            <tr><td><a href="#s16-intro">It-16</a></td><td>—</td><td>F8 C 组 · 自适应学习率</td></tr>
           </tbody>
         </table>
       </div>
@@ -6418,6 +6419,12 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>纯策略通关 140 局，只在 Boss 战搜索通关 182 局，精英和 Boss 战都搜索通关 192 局。两组搜索均使用 3 个候选、6 个模拟世界、18 步深度和相同的血量损失系数。每场搜索战斗另从完全相同的开局重放纯策略，以观察单场收益。本轮没有训练、修改损失函数或导出新模型。</p>
 <p>在 168 局中，第三幕精英战第一次想主动用药时，尝试把该瓶留到战斗结束。两条分支都到达最终 Boss 的 143 局中，平均库存从 1.48 瓶增至 1.96 瓶。14 局由输变赢，16 局由赢变输。统一留药未显示明确收益，按局面决定留哪瓶仍待验证。</p>
 <p><a href="../experiments/it15_combat/report.json">评估结果</a> · <a href="../experiments/it15_combat/reserve.json">留药实验</a></p>
+<h2 id="s16-intro">It-16 · F8 C 组 · 自适应学习率</h2>
+<p>F8 接续 F7 v3 第 363 轮。F7 第 261–360 轮中，有 86 轮因 KL 达到阈值而提前结束更新，只有 47.31% 的采集决策直接参与梯度更新。减小更新步幅后，能否在维持胜率和训练速度的同时用上更多样本？</p>
+<p>继续使用 10,927,430 个参数、五个价值头和 v3 严格输入检查。继承 AdamW 动量、CPU 与 CUDA 随机状态和最近十轮里程碑记录。剩余 427 轮从 F6HUD293376 开始，每轮 512 局。沿用现有种子序列，按当前策略继续采集对局，不引入新数据源。</p>
+<p>C 组把小批量从 128 提高到 256，KL 探针从 512 个状态扩大到 2,048 个，每 16 步检查一次，仍相隔 4,096 条决策。平均 KL ≥ 0.01 时结束本轮更新。每轮最多训练一遍，PPO 裁剪 0.2，梯度范数上限 1，γ 为 0.996，GAE λ 为 0.95，价值权重 0.5，价值 logit 裁剪 0.25，熵系数 0。</p>
+<p>AdamW 学习率从 4e-6 起步，范围为 [1e-6, 8e-6]。样本利用率等于参与梯度更新的决策数除以采集决策数。每五轮取一次中位数。利用率低于 40% 时乘 0.85，达到 40% 但低于 70% 时乘 0.95，达到 95% 且 KL 中位数低于 0.007 时乘 1.10，其余保持。单轮 KL &gt; 0.015 时优先把下一轮学习率乘 0.80，并重新累计五轮。恢复训练时读取优化器状态和轮次记录。</p>
+<p>切换前后固定开发集 60 局的逐局摘要完全一致，均胜 30 局。F8 首轮训练胜 220/512，开发集胜 27/60。204,632 条决策通过检查并全部参与更新。800 步后 KL 为 0.00650，更新耗时 58.6 秒，99.6% 的更新步在裁剪前梯度范数超过 1。要同时比较利用率、每轮耗时和固定种子胜率。单轮不足以证明提升。尚未导出新版 ONNX 或验证其一致性。</p>
       <div class="roadmap-grid">
         <div class="stage-card">
           <div class="stage-head"><span class="stage-label">Stage 3 · Finale</span><span class="stage-pill deferred">实机 + AI 私教收官</span></div>
@@ -6458,6 +6465,7 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
             <tr><td><a href="#en-s13-intro">It-13</a></td><td>—</td><td>Exploration on fixed trajectories</td></tr>
             <tr><td><a href="#en-s14-intro">It-14</a></td><td>—</td><td>Short online KL screen</td></tr>
             <tr><td><a href="#en-s15-intro">It-15</a></td><td>—</td><td>Combat search and potion use</td></tr>
+            <tr><td><a href="#en-s16-intro">It-16</a></td><td>—</td><td>F8 arm C · Adaptive learning rate</td></tr>
           </tbody>
         </table>
       </div>
@@ -6994,12 +7002,20 @@ ort_cpu_latency_ms_p95:  0.205 ms   (100% drop-in compatible with Stage 3 C# Ove
 <p>Pure play won 140 games, Boss search won 182 and Elite plus Boss search won 192. Both searches used three candidates, six worlds, depth 18 and the same HP penalty. Replay each searched encounter from its exact opening state with greedy combat to isolate local effects. No training, loss changes or ONNX exports were required.</p>
 <p>In 168 runs, delay the first voluntary Act 3 Elite potion until that fight ends. Among 143 pairs reaching the final Boss in both branches, mean inventory rose from 1.48 to 1.96. Fourteen losses became wins and sixteen wins became losses. This simple delay showed no clear gain. It leaves the value of context-dependent reservations open.</p>
 <p><a href="../experiments/it15_combat/report.json">Results</a> · <a href="../experiments/it15_combat/reserve.json">Reservation probe</a></p>
+<h2 id="en-s16-intro">It-16 · F8 arm C · Adaptive learning rate</h2>
+<p>F8 starts from F7 v3 round 363. In F7 rounds 261–360, 86 of 100 updates stopped early at the KL threshold. Only 47.31% of collected decisions entered gradient minibatches. Can smaller updates use more of each rollout while preserving win rate and throughput?</p>
+<p>The 10,927,430-parameter policy retains all five value heads, AdamW moments, CPU and CUDA RNG states, the last ten milestone summaries and the strict v3 input checks. The remaining 427 rounds start at F6HUD293376 with 512 games each. There is no new data source. The policy continues to collect fresh trajectories on the existing seed stream.</p>
+<p>Arm C uses minibatches of 256 instead of 128. The KL probe grows from 512 to 2,048 states. Checking every 16 instead of 32 optimizer steps keeps the interval at 4,096 decisions. Stop the round’s updates at mean KL ≥ 0.01. Keep one epoch, PPO clipping at 0.2, gradient norm limit 1, γ 0.996, GAE λ 0.95, value weight 0.5, value logit clip 0.25 and entropy coefficient 0.</p>
+<p>Start AdamW at 4e-6 and clamp the rate to [1e-6, 8e-6]. Usage is optimized decisions divided by collected decisions. Every five rounds use the window medians. Below 40% usage multiply by 0.85. From 40% to below 70% multiply by 0.95. At ≥95% with median KL &lt; 0.007 multiply by 1.10. Otherwise hold. A single KL &gt; 0.015 takes precedence, multiplying the next rate by 0.80 and clearing the window. Resume from the saved optimizer and round history.</p>
+<p>All 60 fixed development episode summaries matched at the handoff (30 wins). F8 R1 won 220/512 training games and 27/60 development games. All 204,632 decisions passed validation and entered the update. KL ended at 0.00650 after 800 steps. The update took 58.6 seconds and 99.6% of gradient norms exceeded 1 before clipping. Compare usage, time per round and fixed-seed wins together. One round cannot establish an improvement. No new ONNX export or parity result is available yet.</p>
       </div>
       </section>
 
       <!-- ==================== VIEW: TRANSFORMER TRAINING ==================== -->
       <section class="wiki-view" data-view="transformer">
 <div class="lang-pane" data-lang="zh">
+<h2>F8 C 组 · 自适应学习率</h2>
+<p>F8 接续 F7 v3 第 363 轮。F7 第 261–360 轮中，有 86 轮因 KL 达到阈值而提前结束更新，只有 47.31% 的采集决策直接参与梯度更新。减小更新步幅后，能否在维持胜率和训练速度的同时用上更多样本？ <a href="#s16-intro">查看迭代 16 的参数与首轮结果</a></p>
 <h2>F6 · 可见状态与身份标识</h2>
 <p>F6 继承 F5 R1800 权重，重置优化器、种子序列和轮次。保留动态预览、卡种 ID、升级标志、五头 PPO 和奖励，加入敌人种类 ID、战斗内卡牌实例 ID、共享打击标签和遗物可见计数与状态。初始化时 60 个开发集种子逐局胜负与 F5 一致，共 29 胜。旧 F6 至 F10 已弃用。 <a href="../experiments/terminal_10m/f6.md">训练日志</a></p>
 <h2>2026-12-18 · 战斗历史实验</h2>
@@ -7140,6 +7156,8 @@ for t in reversed(range(T)):
 
 </div>
 <div class="lang-pane" data-lang="en">
+<h2>F8 arm C · Adaptive learning rate</h2>
+<p>F8 starts from F7 v3 round 363. In F7 rounds 261–360, 86 of 100 updates stopped early at the KL threshold. Only 47.31% of collected decisions entered gradient minibatches. Can smaller updates use more of each rollout while preserving win rate and throughput? <a href="#en-s16-intro">Iteration 16 settings and first results</a></p>
 <h2>F6 · Visible state and identity</h2>
 <p>F6 starts from F5 R1800 with fresh AdamW state, seeds and round numbering. It keeps dynamic previews, card IDs, upgrade flags, five-head PPO and rewards. It adds enemy kind IDs, combat-local card identities, a shared Strike tag and visible relic counters and status. Initial wins matched F5 on all 60 dev seeds (29 wins). The previous F6–F10 series is deprecated. <a href="../experiments/terminal_10m/f6.md">Training log</a></p>
 <h2>2026-12-18 · Combat history experiment</h2>
@@ -9580,7 +9598,7 @@ for t in reversed(range(T)):
       zh: {
         docTitle: "杀戮尖塔 2 · 端到端与分模块训练",
         brand: "STS2 AI Companion · RL 实战手记",
-        topStatus: "端到端主线 · F → F5",
+        topStatus: "端到端主线 · F → F8",
         langBtn: "EN",
         themeLight: "切换浅色",
         themeDark: "切换深色",
@@ -9590,7 +9608,7 @@ for t in reversed(range(T)):
         nextDir: "下一篇 →",
         views: [
           { id: "overview", group: "home", label: "第一部分 · 端到端训练" },
-          { id: "transformer", group: "build", label: "F → F5 · 训练细节" },
+          { id: "transformer", group: "build", label: "F → F8 · 训练细节" },
           { id: "comparison", group: "compare", label: "迭代速度与通关率" },
           { id: "early", group: "build", label: "A–E · 早期尝试" },
           { id: "history", group: "results", label: "第二部分 · 分模块训练" },
@@ -9658,7 +9676,7 @@ for t in reversed(range(T)):
       en: {
         docTitle: "Slay the Spire 2 · End-to-End and Modular RL",
         brand: "STS2 AI Companion · RL Wiki",
-        topStatus: "End-to-end RL · F → F5",
+        topStatus: "End-to-end RL · F → F8",
         langBtn: "中文",
         themeLight: "Light",
         themeDark: "Dark",
@@ -9668,7 +9686,7 @@ for t in reversed(range(T)):
         nextDir: "Next →",
         views: [
           { id: "overview", group: "home", label: "I · End-to-end RL" },
-          { id: "transformer", group: "build", label: "F → F5 · Training details" },
+          { id: "transformer", group: "build", label: "F → F8 · Training details" },
           { id: "comparison", group: "compare", label: "Training speed and win rates" },
           { id: "early", group: "build", label: "A–E · Early attempts" },
           { id: "history", group: "results", label: "II · Modular RL" },
@@ -9998,6 +10016,7 @@ for t in reversed(range(T)):
         [en ? "en-s13-intro" : "s13-intro", en ? "It-13 · Exploration controls" : "迭代 13 · 探索对照"],
         [en ? "en-s14-intro" : "s14-intro", en ? "It-14 · Online screen" : "迭代 14 · 在线更新短测"],
         [en ? "en-s15-intro" : "s15-intro", en ? "It-15 · Combat search" : "迭代 15 · 战斗搜索"],
+        [en ? "en-s16-intro" : "s16-intro", en ? "It-16 · Adaptive PPO" : "迭代 16 · 自适应 PPO"],
       ]);
       group("reference-menu", en ? "Tools" : "资料", entries("reference"));
       markNavigation();

@@ -1,4 +1,6 @@
 using Godot;
+using MegaCrit.Sts2.Core.Models;
+using System.Reflection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -7,6 +9,7 @@ using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Entities.Merchant;
+using MegaCrit.Sts2.Core.Entities.RestSite;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Events;
@@ -27,6 +30,10 @@ namespace SpireCoach;
 // supply a node path or method name. All callbacks are rebuilt on every frame.
 internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
 {
+    // v0.111.1 exposes no public CardModel accessor for this reward.
+    private static readonly FieldInfo? SpecialCard = typeof(SpecialCardReward)
+        .GetField("_card", BindingFlags.NonPublic | BindingFlags.Instance);
+
     private readonly Player player = run.Players[0];
     private readonly List<object> choices = new();
     private static bool Visible(CanvasItem n) =>
@@ -80,12 +87,17 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 glow.GetShaderParameter("width").AsSingle() > 0.001f)
                 continue;
             Add(h, "choose", card.GetType().Name, card.Title,
-                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = root is NPlayerHand ? Exporter.Card(card, choices.Count) : RunFeatures.Card(card)});
+                () => h.EmitSignal(NCardHolder.SignalName.Pressed, h), features: new {card = root is NPlayerHand ? Exporter.Card(card) : RunFeatures.Card(card)});
         }
     }
 
-    private void Shop(NMerchantInventory shop)
+    private void Shop(NMerchantInventory shop, bool fake = false)
     {
+        // Training indices are per inventory category, before filtering for affordability.
+        if (shop.Inventory is not {} inventory) return;
+        var cards = inventory.CardEntries.ToList();
+        var relics = inventory.RelicEntries.ToList();
+        var potions = inventory.PotionEntries.ToList();
         foreach (var slot in shop.GetAllSlots())
         {
             if (!Visible(slot) || slot.Entry is not {IsStocked:true, EnoughGold:true} entry ||
@@ -98,17 +110,32 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 MerchantPotionEntry p => p.Model?.Title.GetFormattedText() ?? kind,
                 _ => kind
             };
+            if (fake)
+            {
+                if (entry is MerchantRelicEntry { Model: {} item })
+                    Add(slot, "event", $"FAKE_MERCHANT.pages.INITIAL.options.{item.Id.Entry}", label,
+                        () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
+                        new {ancient = false, event_id = "FakeMerchant",
+                             offer = new {Price = entry.Cost, get_relic = item.GetType().Name}});
+                continue;
+            }
             Add(slot, "buy", kind, label, () => _ = entry.OnTryPurchaseWrapper(shop.Inventory, false), entry.Cost,
                 entry switch {
                     MerchantCardEntry c when c.CreationResult?.Card is {} card =>
-                        new {card = RunFeatures.Card(card), on_sale = c.IsOnSale},
-                    MerchantRelicEntry r => new {kind = r.Model?.GetType().Name},
-                    MerchantPotionEntry p => new {kind = p.Model?.GetType().Name},
+                        new {index = cards.IndexOf(c), card = RunFeatures.Card(card), on_sale = c.IsOnSale},
+                    MerchantRelicEntry r => new {index = relics.IndexOf(r), kind = r.Model?.GetType().Name},
+                    MerchantPotionEntry p => new {index = potions.IndexOf(p), kind = p.Model?.GetType().Name},
                     _ => null
                 });
         }
         foreach (var b in VisibleChildren<NClickableControl>(shop))
-            if (b.GetType().Name == "NBackButton") Button(b, "leave_shop");
+            if (b.GetType().Name == "NBackButton")
+            {
+                if (fake)
+                    Button(b, "event", "FAKE_MERCHANT.pages.INITIAL.options.LEAVE",
+                        features: new {ancient = false, event_id = "FakeMerchant", offer = new {}});
+                else Button(b, "leave_shop");
+            }
     }
 
     private void Options(Node root, bool selection)
@@ -122,6 +149,8 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                     Button(b, "reward", reward.GetType().Name,
                         reward is GoldReward gold ? gold.Amount.ToString() : reward.GetType().Name,
                         reward switch {
+                            SpecialCardReward special when SpecialCard?.GetValue(special) is CardModel returned =>
+                                new {card = RunFeatures.Card(returned)},
                             PotionReward p => new {kind = p.Potion?.GetType().Name},
                             RelicReward relic => new {kind = relic.Relic?.GetType().Name},
                             _ => null
@@ -133,10 +162,13 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
                 case NEventOptionButton e when e.Option is {IsLocked:false} opt:
                     if (opt.WillKillPlayer?.Invoke(player) != true)
                         Button(b, opt.IsProceed ? "proceed" : "event", opt.TextKey ?? "Event",
-                            opt.Title?.GetFormattedText(), new {relic_kind = opt.Relic?.GetType().Name});
+                            opt.Title?.GetFormattedText(), EventOffers.Read(e.Event, player,
+                                opt.TextKey ?? "Event", e.Event?.CurrentOptions.ToList().IndexOf(opt) ?? -1, opt.Relic));
                     break;
                 case NRestSiteButton rest when rest.Option is {IsEnabled:true} option:
-                    Button(b, "camp", option.OptionId);
+                    Button(b, "camp", option.OptionId, features: new {
+                        heal_amount = option is HealRestSiteOption ? (int)HealRestSiteOption.GetHealAmount(player) : 0
+                    });
                     break;
                 case NConfirmButton when selection:
                     Button(b, "confirm");
@@ -247,7 +279,10 @@ internal sealed class RunDecisions(RunState run, List<Func<bool>> moves)
         {
             root = (Node?)scene.EventRoom ?? (Node?)scene.RestSiteRoom ?? (Node?)scene.TreasureRoom ?? scene.CombatRoom;
             if (root == null) return new {status="busy"};
-            Options(root, false);
+            if (scene.EventRoom != null &&
+                VisibleChildren<NFakeMerchantInventory>(root).FirstOrDefault(x => x.IsOpen) is {} fake)
+                Shop(fake, fake: true);
+            else Options(root, false);
         }
         return new {
             status = choices.Count > 0 ? "run" : "busy",

@@ -1,0 +1,94 @@
+{
+  "source": "target/terminal_10m_fN/curve.json, training rows, inclusive rounds, 512 games per round",
+  "aggregation": "Usage is pooled over decisions. Other means and sample SD weight rounds equally. Gradient norm precedes clipping.",
+  "windows": [
+    {
+      "arm": "F5",
+      "first": 3,
+      "last": 102,
+      "early_stops": 31,
+      "collected": 18355816,
+      "optimized": 15176140,
+      "usage_pct": 82.68,
+      "value_loss_sd": 0.02423,
+      "value_loss_mean": 0.428586,
+      "entropy_mean": 0.295205,
+      "grad_norm_mean": 1.591695,
+      "policy_kl_mean": 0.006292
+    },
+    {
+      "arm": "F5",
+      "first": 601,
+      "last": 700,
+      "early_stops": 57,
+      "collected": 20410134,
+      "optimized": 14059783,
+      "usage_pct": 68.89,
+      "value_loss_sd": 0.00827,
+      "value_loss_mean": 0.499093,
+      "entropy_mean": 0.280868,
+      "grad_norm_mean": 2.918935,
+      "policy_kl_mean": 0.009245
+    },
+    {
+      "arm": "F5",
+      "first": 1701,
+      "last": 1800,
+      "early_stops": 89,
+      "collected": 20083905,
+      "optimized": 8598075,
+      "usage_pct": 42.81,
+      "value_loss_sd": 0.00597,
+      "value_loss_mean": 0.534587,
+      "entropy_mean": 0.192321,
+      "grad_norm_mean": 3.556009,
+      "policy_kl_mean": 0.011519
+    },
+    {
+      "arm": "F6",
+      "first": 161,
+      "last": 210,
+      "early_stops": 38,
+      "collected": 10026142,
+      "optimized": 5714853,
+      "usage_pct": 57.0,
+      "value_loss_sd": 0.0046,
+      "value_loss_mean": 0.539584,
+      "entropy_mean": 0.194306,
+      "grad_norm_mean": 3.623564,
+      "policy_kl_mean": 0.010346
+    },
+    {
+      "arm": "F7",
+      "first": 314,
+      "last": 363,
+      "early_stops": 42,
+      "collected": 9910261,
+      "optimized": 4664858,
+      "usage_pct": 47.07,
+      "value_loss_sd": 0.00435,
+      "value_loss_mean": 0.542949,
+      "entropy_mean": 0.181387,
+      "grad_norm_mean": 3.9185,
+      "policy_kl_mean": 0.011143
+    },
+    {
+      "arm": "F8",
+      "first": 1,
+      "last": 9,
+      "early_stops": 1,
+      "collected": 1843892,
+      "optimized": 1791702,
+      "usage_pct": 97.17,
+      "value_loss_sd": 0.005,
+      "value_loss_mean": 0.546516,
+      "entropy_mean": 0.15752,
+      "grad_norm_mean": 2.879867,
+      "policy_kl_mean": 0.005591,
+      "grad_clip_rate_range": [
+        0.992527961730957,
+        0.9974969029426575
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import tempfile
 import torch
 
 from .model import RunTransformer
+from .event_inputs import ROLES, SCALES
 
 
 def save(
@@ -22,7 +23,7 @@ def save(
 ) -> None:
     payload = {
         "format_version": 1,
-        "input_version": 2 if model.inputs else 1,
+        "input_version": model.inputs.version if model.inputs else 1,
         "model": model.state_dict(),
         "optimizer": optimizer.state_dict(),
         "device_type": device.type,
@@ -57,6 +58,11 @@ def migrate_inputs(model, weights, optimizer=None):
 
     def expand(name, axis, count, source=None, target=None):
         shape = list(model.state_dict()[name].shape)
+        if inputs.version == 3 and name == "projections.action.weight":
+            # The extra role embeddings follow the three existing embeddings.
+            # Keep the old moments aligned with those three blocks.
+            shape[1] -= len(ROLES) * model.embeddings["card"].embedding_dim
+            count += len(SCALES)
         shape[axis] -= count
         state = states.get(name, {})
         for container, key in [(weights, name), *((state, k) for k in
@@ -74,7 +80,10 @@ def migrate_inputs(model, weights, optimizer=None):
             size = shape.copy()
             size[axis] = count
             new = x.new_zeros(size) if source is None else x.narrow(axis, source, 1).expand(size)
-            container[key] = torch.cat([before, new, after], dim=axis)
+            widened = torch.cat([before, new, after], dim=axis)
+            if inputs.version == 3 and name == "projections.action.weight":
+                widened = torch.nn.functional.pad(widened, (0, len(ROLES) * model.embeddings["card"].embedding_dim))
+            container[key] = widened
 
     for key, old in (("card", inputs.cards), ("potion", inputs.potions)):
         expand(f"embeddings.{key}.weight", 0, model.embeddings[key].num_embeddings - old, 1)
@@ -123,7 +132,9 @@ def load(
     if payload["format_version"] != 1 or payload["device_type"] != device.type:
         raise ValueError("checkpoint version or device type does not match")
     version = payload.get("input_version", 1)
-    if version not in (1, 2) or (payload["settings"].get("arm") == "F7" and version != 2):
+    expected = model.inputs.version if model.inputs else 1
+    if (version not in (1, expected) or payload["settings"].get("input_version", version) != version
+            or (payload["settings"].get("arm") in ("F7", "F8", "F9") and version != expected)):
         raise ValueError("unsupported checkpoint input version")
     if model.inputs and (version == 1) != (payload["model"]["embeddings.card.weight"].shape[0] == model.inputs.cards):
         raise ValueError("checkpoint vocabulary and input version disagree")

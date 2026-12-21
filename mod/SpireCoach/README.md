@@ -4,7 +4,7 @@ The v0.111.1 adapter runs in the Steam game under .NET 9. The companion runs sep
 
 The coach needs the end-to-end terminal 10M F5 checkpoint. It loads the highest numbered `tier-*.pt` in `terminal-data/` or `target/terminal_10m_f5/` in that order. To pin a local file, set `SPIRE_COACH_F5` to its full path before launching. The client verifies the F5 arm and five-head network shape. Missing or incompatible weights stop startup. Keep checkpoints outside Git.
 
-1. With the game closed and .NET 9 SDK available, run `mod/SpireCoach/install-mac.sh`. For a nonstandard Steam library, set `STS2_APP` to the full path of SlayTheSpire2.app. The installer copies only the plugin and its manifest.
+1. Build the local preview helper with `cargo build --release --locked` from the repository root. Keep `target/release/combat-bridge` alongside the checkout. Rebuild it when updating the plugin. With the game closed and .NET 9 SDK available, run `mod/SpireCoach/install-mac.sh`. For a nonstandard Steam library, set `STS2_APP` to the full path of SlayTheSpire2.app. The installer copies only the plugin and its manifest.
 2. Launch through Steam. Review the game's mod notice and enable Spire Coach. Restart if prompted. Check the active profile because the game can switch to separate modded saves.
 3. Open `desktop/SpireCoach.command` in Finder with the repo virtual environment installed. Leave the game windowed and move or resize the coach as needed. Use the toolbar to switch between English and Chinese or toggle Always on top. The language choice persists locally.
 4. Choose a mode below when the corresponding button becomes available.
@@ -37,6 +37,12 @@ The game adapter samples at most once every 80 ms. It waits for the action synch
 - Combat projections update energy, cards, health, block, targets and some powers. Branches stop at a known draw boundary. Map branches compare visible connections. Some reward, deck and shop actions update inventory or gold in a copy. Hidden rooms, random outcomes, triggered effects, conditional damage and potion effects are incompletely modeled. Where no successor can be projected, the layer compares the leading action with alternatives on restricted candidate lists. With just two opaque choices this adds no information.
 - Only the first move is sent. The next move uses a fresh game observation. The search never executes speculative branches in the game or reads the seed, future draw order or private saves. Unrecognized dialogs and special event minigames may need manual intervention.
 
+### Shared model inputs
+
+The plugin exports game display variables for each card and legal play. It queries a cloned variable set in Normal mode for a hand card and MultiCreatureTargeting mode for each play. The client batches these values into the local bridge's stateless `live_previews` operation. Both simulator and game use [the same Rust function](../../src/preview.rs) for variable selection and hit rules, followed by RunEncoder and collate. Only the underlying game and simulator compute their respective display values. The local bridge receives no command token or game save. The F6 encoder rejects plays without a preview.
+
+The desktop window still uses F5. For the greedy F6 client and the bounded command budget, see the [live audit](../../experiments/terminal_10m/f6-live-audit.md). Run one client at a time. Restarting the client mid-fight loses the mapping of previously seen card instances.
+
 ### Transport
 
 The adapter sends JSON over UDP on 127.0.0.1 port 47222. Packets above 8,000 bytes use gzip. Snapshots omit seed and draw order. An action names a current candidate by index. The game regenerates legal moves and checks a single-use token and a 300 ms freshness limit. This local protocol does not authenticate the application. Another local process binding the port while the coach is absent could receive snapshots and issue commands. Disable the mod for strictly unassisted play.
@@ -60,3 +66,13 @@ This was an integration run across builds. It included two game restarts with Co
 ### Windows portability
 
 All five C# source files share the game's managed mod entry point, Godot controls and loopback transport. The project defaults to .NET 9 AnyCPU. A win-x64 cross-build on the Mac compiled with CS8012 because the available game reference targets ARM64. Build against the matching Windows game assemblies for validation. Check the location of `release_info.json` relative to the loaded assembly, mod discovery, the F5 checkpoint path, Tk fonts and loopback reconnect on Windows. The Mac installer and Finder launcher are platform-specific. The earlier Windows read-only client does not contain this decision layer.
+
+### Opt-in consecutive runs
+
+Only the audit CLI with `--wins` plays multiple games. Finish the first run from its current decision or the main menu. The client requires the foreground game-over screen and a ready end-screen button. It records the game's win flag once per result screen and uses the game's post-run return to the main menu between games. It starts another standard single-player Ironclad A0 game only from a fresh solo menu. Normal desktop controls still stop at run end.
+
+```sh
+.venv/bin/python python/audit_live_coach.py target/live-audit/tier-118.pt target/live-audit/series.jsonl --wins 10
+```
+
+Use a fresh JSONL path per experiment. The sibling `series.progress.json` stores the checkpoint digest, goal, completed outcomes and latest decision. For an intentional restart use the same path and weights. A client restart during combat loses earlier card instance history. A manual screen pauses play. The client resumes from a supported screen in the same session. Create `series.progress.stop` beside the log to stop the client. A command already received may finish. The tenth victory stops the client before it leaves the result screen. Keep logs under target and inspect game acceptance separately from sent commands.

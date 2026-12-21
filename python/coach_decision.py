@@ -34,19 +34,23 @@ def combat_child(root, action):
     state["hp"] = player["hp"]
     powers = dict(player["powers"])
     block = p.get("block", 0)
-    if block:
+    if block and not action.get("preview"):
         block = max(0, block + powers.get("Dexterity", 0))
-        player["block"] += int(block * (.75 if powers.get("Frail", 0) > 0 else 1))
+        block = int(block * (.75 if powers.get("Frail", 0) > 0 else 1))
+    player["block"] += block
     for e in c["enemies"]:
         if e["id"] != action.get("target") and card.get("target_type") != "AllEnemies":
             continue
         ep = dict(e["powers"])
         if p.get("damage", 0) > 0:
-            hit = max(0, p["damage"] + powers.get("Strength", 0))
-            if powers.get("Weak", 0) > 0:
-                hit *= .75
-            if ep.get("Vulnerable", 0) > 0:
-                hit *= 1.5
+            hit = p["damage"]
+            # Engine action previews already include the current modifiers.
+            if not action.get("preview"):
+                hit = max(0, hit + powers.get("Strength", 0))
+                if powers.get("Weak", 0) > 0:
+                    hit *= .75
+                if ep.get("Vulnerable", 0) > 0:
+                    hit *= 1.5
             damage = int(hit) * max(1, p.get("repeat", 1))
             e["hp"] -= max(0, damage - e["block"])
             e["block"] = max(0, e["block"] - damage)
@@ -117,7 +121,7 @@ def run_child(root, action):
                 match["upgraded"] += 1
                 match["upgradable"] = False
     elif t == "rest_option" and action["kind"] == "HEAL":
-        state["hp"] = min(state["max_hp"], state["hp"] + int(.3 * state["max_hp"]))
+        state["hp"] = min(state["max_hp"], state["hp"] + action.get("heal_amount", int(.3 * state["max_hp"])))
     elif t == "claim_reward" and action["reward_kind"] == "gold":
         state["gold"] += action["gold"]
     elif t == "choose_node" and action.get("children"):
