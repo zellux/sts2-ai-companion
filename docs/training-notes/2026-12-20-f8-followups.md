@@ -8,6 +8,7 @@ Chapter 7 combines reports from two development branches. The revisions below id
 | Trial configuration, no paired outcome in this report | ed6877e | `experiments/it17_dual_gae/README.md` |
 | Final boss routing and search cost | 33d67b7 | `experiments/terminal_10m/boss_switch/README.md` |
 | Distillation setup and development outcomes | ea02c56 | `experiments/terminal_10m/f9_search_distill/README.md` |
+| Collection, sampling pools and per-group mean loss weights | af3b99b | `experiments/terminal_10m/f9_search_distill/collect.py` and `train.py` in the same directory |
 | Search student versus frozen parent | 2740baa | `experiments/terminal_10m/f9_search_distill/benchmark_v1/comparison.json` |
 | Fixed-state decision changes and preliminary EMA comparison | ab13941 | `docs/training-notes/2026-12-19-f8-r112-ppo.md` |
 | Exponential moving average versus frozen parent | 9a85723 | `experiments/terminal_10m/f8_ema/benchmark_v1/comparison.json` |
