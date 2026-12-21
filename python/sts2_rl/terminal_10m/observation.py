@@ -13,6 +13,7 @@ from ..stage7_opt.protocol_7e import STAGE7E_PROTOCOL_PATH, Cycle5MacroEncoder
 from .env import legal_actions
 from .identities import MONSTER_INDEX, STRIKES, visible_ids
 from .inputs import Inputs
+from . import visible_v4, visible_v5
 from .p0 import EXTRA, append_visible
 
 
@@ -27,7 +28,12 @@ Observation = dict[str, Tokens]
 
 class RunEncoder:
     def __init__(self, *, p0: bool = False, f6: bool = False, inputs_v2: bool | None = None,
-                 guard=None, event_offers=False) -> None:
+                 guard=None, event_offers=False, v4=False, v5=False) -> None:
+        self.v5 = v5
+        v4 = v4 or v5
+        if v4 and not event_offers:
+            raise ValueError("v4 requires v3 event offers")
+        self.v4 = v4
         self.guard = guard
         self.p0 = p0
         self.f6 = f6
@@ -72,14 +78,22 @@ class RunEncoder:
         self.base_action_dim = self.groups["action"][0]
         if self.inputs:
             self.inputs.layout(self)
+        self.snapshot_groups = self.groups.copy() if v4 else self.groups
+        if v4:
+            self.inputs.version = 5 if v5 else 4
+            (visible_v5 if v5 else visible_v4).layout(self)
         if p0:
             for key, count in EXTRA.items():
                 width, vocab = self.groups[key]
                 self.groups[key] = (width + count, vocab)
 
-    def advance(self, state, successor):
+    def advance(self, state, successor, action=None):
         if self.f6 and state["phase"] == successor["phase"] == "combat":
-            successor["_card_instances"] = visible_ids(state)[0]
+            successor["_card_instances"] = visible_ids(state, public_only=self.v5)[0]
+            if self.v4 and not self.v5:
+                visible_v4.advance(state, successor, action)
+        if self.v5:
+            visible_v5.advance(state, successor, action)
 
     def encode(self, state: dict[str, Any]) -> Observation:
         if self.guard is not None:
@@ -90,7 +104,7 @@ class RunEncoder:
 
         is_combat = state["phase"] == "combat"
         event_rows = []
-        if self.inputs and self.inputs.version == 3 and not is_combat:
+        if self.inputs and self.inputs.version >= 3 and not is_combat:
             try:
                 event_rows = list(self.inputs.event_rows(state))
             except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
@@ -99,11 +113,18 @@ class RunEncoder:
                 self.guard.report(state, [f"event offer: {exc}"])
         # The ONNX teachers have fixed limits. The learner preserves every legal candidate.
         self.macro.max_actions = 0 if is_combat else len(actions)
-        macro = self.macro.encode(state)
+        # The underlying claim/buy retains the usual price, reward and potion
+        # embedding. Keep the bridge list intact for execution and PPO replay.
+        macro_state = state
+        if self.v5 and not is_combat and any(a["type"] == "swap_potion" for a in actions):
+            macro_state = dict(state, actions=[
+                dict(a, type=a["via"]) if a["type"] == "swap_potion" else a for a in actions
+            ])
+        macro = self.macro.encode(macro_state)
         run_features = np.append(macro["state_vec"], np.float32(is_combat))
         obs: Observation = {"run": Tokens(run_features[None, :])}
         for name in ("combat", "enemy", "hand", "pile"):
-            width, vocab = self.groups[name]
+            width, vocab = self.snapshot_groups[name]
             obs[name] = Tokens(np.empty((0, width), np.float32),
                                tuple(np.empty(0, np.int64) for _ in vocab))
 
@@ -150,7 +171,7 @@ class RunEncoder:
                 ordered = sorted(combat["enemies"], key=lambda enemy: int(enemy["id"]))
                 kinds = np.asarray([MONSTER_INDEX[e["monster_id"]] for e in ordered if e["hp"] > 0], np.int64)
                 obs["enemy"] = Tokens(obs["enemy"].features, (kinds,))
-                _, hand_ids, action_ids = visible_ids(state)
+                _, hand_ids, action_ids = visible_ids(state, public_only=self.v5)
                 hand_tokens = obs["hand"]
                 obs["hand"] = Tokens(hand_tokens.features, (*hand_tokens.ids,
                                      self.strikes[hand_tokens.ids[0]], hand_ids))
@@ -178,6 +199,16 @@ class RunEncoder:
             self.inputs.append(obs, combat, actions, event_rows)
         if self.p0:
             append_visible(obs, combat, actions)
+        if self.v4:
+            try:
+                if self.v5:
+                    visible_v5.append(obs, state, combat, actions, protocol)
+                else:
+                    visible_v4.append(obs, combat, actions, protocol)
+            except (KeyError, IndexError, ValueError, TypeError, AttributeError) as exc:
+                if self.guard:
+                    self.guard.report(state, [f"v{self.inputs.version}: {exc}"])
+                raise
         return obs
 
 

@@ -30,7 +30,7 @@ UltimateStrike
 """.split()
 
 
-def visible_ids(state):
+def visible_ids(state, *, public_only=False):
     combat = state["combat"]
     mapping = state.get("_card_instances", {}).copy()
 
@@ -43,7 +43,9 @@ def visible_ids(state):
         if action["type"] == "play":
             actions[i] = hand[action["slot"]]
         elif action["type"] == "choose_pick":
-            actions[i] = identify(action.get("card_id", action["card"].get("id")))
+            # Newly seen pile candidates must not inherit engine traversal order.
+            raw = action.get("card_id", action["card"].get("id"))
+            actions[i] = mapping.get(raw, 0) if public_only else identify(raw)
     return mapping, np.asarray(hand, np.int64), actions
 
 

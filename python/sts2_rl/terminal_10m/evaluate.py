@@ -59,7 +59,16 @@ def main() -> None:
         args.checkpoint, map_location="meta", weights_only=True
     )["settings"]
     f6 = settings.get("relic_display", False)
-    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6, event_offers=settings.get("input_version") == 3)
+    version = settings.get("input_version", 1)
+    guard = None
+    if version in (4,5):
+        from .f7 import configure, preflight
+        engine, digest = preflight()
+        if digest != settings["vocabulary_sha256"]:
+            raise ValueError("input registry mismatch")
+        guard = configure(engine, args.checkpoint.parent)
+    encoder = RunEncoder(p0=args.p0 or settings.get("p0", False), f6=f6,
+                         event_offers=version >= 3, v4=version == 4, v5=version == 5, guard=guard)
     device = torch.device("cpu" if args.teacher else args.device)
     config: dict = {"policy": "7e+7f" if args.teacher else "terminal-10m",
                     "device": str(device), "max_steps": args.max_steps}
@@ -68,7 +77,7 @@ def main() -> None:
         checkpoint.load_weights(args.checkpoint, model)
         with args.checkpoint.open("rb") as handle:
             config["checkpoint_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
-        config.update(p0=encoder.p0, f6=f6, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
+        config.update(swap_potions=encoder.v5, p0=encoder.p0, f6=f6, checkpoint=str(args.checkpoint), sample=args.sample, seed=args.seed, workers=args.workers)
 
     seeds, milestone_wins = load_split(args.split)
     start = perf_counter()

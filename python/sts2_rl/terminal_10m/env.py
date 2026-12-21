@@ -62,6 +62,7 @@ class FullRunEnv:
     def __init__(self, engine: Combat, max_steps: int = 2500):
         if max_steps < 1:
             raise ValueError("max_steps must be positive")
+        self.swap_potions = False
         self.engine = engine
         self.max_steps = max_steps
         self.current: Transition | None = None
@@ -70,7 +71,8 @@ class FullRunEnv:
     def reset(self, seed: str) -> Transition:
         self.steps = 0
         self.current = self._transition(
-            self.engine.run_reset(seed, character="Ironclad", ascension=0, act1="Overgrowth")
+            self.engine.run_reset(seed, character="Ironclad", ascension=0, act1="Overgrowth",
+                                  **({"swap_potions": True} if self.swap_potions else {}))
         )
         return self.current
 

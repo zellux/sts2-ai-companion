@@ -40,12 +40,28 @@ class Inputs:
             width, ids = encoder.groups[name]
             encoder.groups[name] = width + count, ids
 
-        if self.version == 3:
+        if self.version >= 3:
             width, ids = encoder.groups["action"]
             encoder.groups["action"] = (width + len(SCALES), (*ids[:-2], *ROLES.values(), *ids[-2:]))
 
     def event_rows(self, state):
         for i, action in enumerate(state["actions"]):
+            if self.version >= 5 and action["type"] == "swap_potion":
+                slot = action["discard_slot"]
+                held = {p["slot"]: p["kind"] for p in state["potions"]}
+                if (held.get(slot) != action["discard_kind"]
+                        or action["via"] not in ("claim_reward", "buy_potion")):
+                    raise ValueError("invalid potion exchange")
+                # Use the existing distinct give/get potion embeddings as well
+                # as the ordinary potion ID on the underlying claim/buy.
+                ids = [0] * len(ROLES)
+                for role, key in (("give_potion", "discard_kind"), ("get_potion", "kind")):
+                    value = self.role_tables[role].get(action[key], 0)
+                    if value < 2:
+                        raise ValueError(f"unknown {role} in swap")
+                    ids[list(ROLES).index(role)] = value
+                yield i, [0] * len(SCALES), ids
+                continue
             if action["type"] != "event_option":
                 continue
             fields = resolve(action, state)
@@ -85,7 +101,7 @@ class Inputs:
                        card["kind"] in self.new_strikes)
 
         candidates = extend("action")
-        if self.version == 3:
+        if self.version >= 3:
             t = obs["action"]
             values = np.zeros((len(actions), len(SCALES)), np.float32)
             ids = np.zeros((len(ROLES), len(actions)), np.int64)
@@ -93,6 +109,9 @@ class Inputs:
                 values[i], ids[:, i] = row, roles
             obs["action"] = type(t)(np.concatenate((t.features, values), axis=1),
                                     (*t.ids[:-2], *ids, *t.ids[-2:]))
+        if self.version >= 5:
+            end = -len(SCALES)
+            candidates = obs['action'].features[:, end-self.extra['action']:end]
         if combat is not None:
             powers(extend("combat")[0], combat["player"])
             enemies = sorted((e for e in combat["enemies"] if e["hp"] > 0), key=lambda e: int(e["id"]))

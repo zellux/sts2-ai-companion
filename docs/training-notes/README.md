@@ -12,3 +12,5 @@ Read from top to bottom. The checkpoint column identifies the latest saved model
 | 2026-12-19 13:16:24 | F8 R65 | F8 C R1–65 and greedy R0/20/40/60 | [Sampled wins stayed near 49%](2026-12-19-f8-r065-trend.md) |
 | 2026-12-19 14:28:22 | F8 R112 | F8 C R100–110 bank, R109–110 probe, R110 dev and R103–112 training | [Choice changes varied by decision type](2026-12-19-f8-r112-ppo.md) |
 | 2026-12-19 14:41:51 | F8 R120 | F8 C R94–113, R100–110 bank and R109–110 probe | [Testing longer credit assignment for victory](2026-12-19-f8-r120-dual-gae.md) |
+| 2026-12-20 11:36:00 | F8 v5 R0 | v4 R40 offline migration, v4 R100 intended parent | [Continue the last v4 checkpoint with corrected public observations](2026-12-20-f8-v5.md) |
+| 2026-12-20 12:01:00 | F8 v5 R0 | v4 R40 candidate coverage and v5 packed rollout | [Full-belt actions and macro candidate coverage](2026-12-20-f8-v5-candidates.md) |

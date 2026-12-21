@@ -184,9 +184,16 @@ def run(
     f7: bool = False,
     f8: bool = False,
     f9: bool = False,
+    v4: bool = False,
+    v5: bool = False,
 ):
     if rollout_procs < 0 or engines_per_proc < 1 or keep_every < 0:
         raise ValueError("rollout_procs and keep_every must be non-negative and engines_per_proc positive")
+    if v4 and v5:
+        raise ValueError("select exactly one visible layout")
+    visible = v4 or v5
+    if visible and not f8:
+        raise ValueError("visible layouts require --f8 and matching parent weights")
     if f9:
         from ..optim import it17_dual_gae
         if f8 or f7 or f6 or p0 or initial is None or first_offset is None or critic_warmup_rounds:
@@ -241,6 +248,12 @@ def run(
         it16_adaptive.configure(cfg)
     if f9:
         it17_dual_gae.configure(cfg)
+    if visible:
+        cfg["input_version"] = 5 if v5 else 4
+        cfg["visible_schema"] = hashlib.sha256(b"".join(
+            Path(__file__).with_name(f).read_bytes() for f in
+            (("visible_v4.py", "visible_v5.py", "model.py", "identities.py", "inputs.py", "observation.py")
+             if v5 else ("visible_v4.py",)))).hexdigest()
     device = torch.device(device_name)
     if bf16 and device.type != "cuda":
         raise ValueError("--bf16 requires CUDA")
@@ -251,7 +264,7 @@ def run(
         if not multi_head or not (out / "state.json").exists():
             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
         cfg["p0"] = True
-    encoder = RunEncoder(p0=p0, f6=f6, event_offers=f7, guard=configure(*strict_run) if f7 else None)
+    encoder = RunEncoder(p0=p0, f6=f6, event_offers=f7, v4=v4, v5=v5, guard=configure(*strict_run) if f7 else None)
     model = RunTransformer(
         encoder,
         num_value_heads=cfg.get("num_value_heads", 1),
@@ -276,10 +289,24 @@ def run(
         if f7:
             if (out / "initial.pt").exists():
                 raise FileExistsError(f"incomplete {cfg['arm']} run, preserve the initial checkpoint")
-            cursor, updates, saved = checkpoint.load(initial, model, optimizer, device)
+            cursor, updates, saved = checkpoint.load(initial, model, optimizer, device, from_v3=v4, from_v4=v5)
             if f9:
                 state["parent_controller"] = it17_dual_gae.controller_history(
                     initial, cursor, updates, saved, cfg, optimizer)
+            elif visible:
+                if v5 and saved.get("visible_schema") != hashlib.sha256(
+                        Path(__file__).with_name("visible_v4.py").read_bytes()).hexdigest():
+                    raise ValueError("parent v4 input schema changed")
+                if (saved.get("arm") != "F8" or saved["input_version"] != (4 if v5 else 3)
+                        or cursor != first or cursor != saved["first_offset"] + updates * size
+                        or any(saved[k] != cfg[k] for k in cfg if k not in
+                               ("input_version", "first_offset", "initial_path", "initial_sha256", "visible_schema"))):
+                    raise ValueError("visible fork requires matching F8 parent, config and cursor")
+                history = json.loads(initial.with_name("state.json").read_text())["batches"]
+                window = history[max(0, updates - cfg["lr_window"]):updates]
+                if not window or window[-1]["round"] != updates or window[-1]["next_lr"] != optimizer.param_groups[0]["lr"]:
+                    raise ValueError("missing or mismatched parent LR history")
+                state["parent_controller"] = window
             elif f8:
                 it16_adaptive.validate_parent(cursor, updates, saved, cfg)
                 for group in optimizer.param_groups:
@@ -304,7 +331,7 @@ def run(
     with ExitStack() as stack:
         pool = (
             stack.enter_context(ParallelCurriculumPool(
-                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, f6=f6, strict_run=strict_run,
+                rollout_procs, engines_per_proc, cfg["max_steps"], p0=p0, f6=f6, strict_run=strict_run, v4=v4, v5=v5,
             ))
             if rollout_procs > 0 else None
         )
@@ -380,7 +407,7 @@ def run(
                     critic_warmup_lr=cfg["critic_warmup_lr"],
                 )
                 if adaptive:
-                    history = state["parent_controller"] + batches[-cfg["lr_window"]:] if f9 else batches
+                    history = state["parent_controller"] + batches[-cfg["lr_window"]:] if f9 else state.get("parent_controller", []) + batches
                     it16_adaptive.adjust(optimizer, cfg, history, metrics)
                     if data.trace_metrics:
                         metrics.update(data.trace_metrics)
@@ -464,6 +491,8 @@ def main():
     parser.add_argument("--rounds", type=int, required=True)
     parser.add_argument("--mixed", action="store_true", help="mix retention and progression goals per game")
     parser.add_argument("--f9", action="store_true", help="fork F8 with dual victory GAE")
+    parser.add_argument("--v5", action="store_true", help="continue F8 v4 with corrected public inputs")
+    parser.add_argument("--v4", action="store_true", help="fork an F8 v3 checkpoint with visible combat memory")
     parser.add_argument("--f8", action="store_true", help="arm C: fork F7 v3 with adaptive AdamW LR")
     parser.add_argument("--f7", action="store_true", help="fork F6 with optimizer state and strict v3 inputs")
     parser.add_argument("--f6", action="store_true", help="F5 five-head PPO with visible relic state")
@@ -517,7 +546,8 @@ def main():
             critic_warmup_rounds=args.critic_warmup_rounds, critic_warmup_lr=args.critic_warmup_lr,
             critic_warmup_epochs=args.critic_warmup_epochs, value_coef=args.value_coef, vf_clip=args.vf_clip,
             rollout_procs=args.rollout_procs, engines_per_proc=args.engines_per_proc, bf16=args.bf16,
-            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7, f8=args.f8, f9=args.f9)
+            keep_every=args.keep_every, p0=args.p0, device_name=args.device, f6=args.f6, f7=args.f7, f8=args.f8, f9=args.f9,
+            v4=args.v4, v5=args.v5)
 
 
 if __name__ == "__main__":

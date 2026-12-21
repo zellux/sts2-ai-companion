@@ -90,6 +90,8 @@ def play_episode(
 def _episode_steps(
     env: FullRunEnv, encoder: RunEncoder, seed: str
 ) -> Generator[tuple[dict, Observation], Choice, Episode]:
+    if isinstance(env, FullRunEnv):
+        env.swap_potions = getattr(encoder, "v5", False)
     result = env.reset(seed)
     observations = []
     choices = []
@@ -101,7 +103,7 @@ def _episode_steps(
         observation = encoder.encode(state)
         choice = yield state, observation
         result = env.step(choice.action)
-        encoder.advance(state, result.state)
+        encoder.advance(state, result.state, choice.action)
         phase = state["phase"]
         phases[phase] += 1
         if phase == "combat" and result.state["phase"] != "combat":

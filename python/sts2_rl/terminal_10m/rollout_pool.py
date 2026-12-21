@@ -69,11 +69,11 @@ def _unpack_observations(packed: _WireRows) -> list[Observation]:
 
 
 def _worker_main(conn, num_engines: int, max_steps: int,
-                 p0: bool = False, f6: bool = False, strict_run=None) -> None:
+                 p0: bool = False, f6: bool = False, strict_run=None, v4=False, v5=False) -> None:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
     from .f7 import configure
-    encoder = RunEncoder(p0=p0, f6=f6, event_offers=bool(strict_run), guard=configure(*strict_run) if strict_run else None)
+    encoder = RunEncoder(p0=p0, f6=f6, event_offers=bool(strict_run), v4=v4, v5=v5, guard=configure(*strict_run) if strict_run else None)
     try:
         with ExitStack() as stack:
             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
@@ -105,7 +105,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                     env.current = None
                     _send_request(
                         env.engine,
-                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
                     )
                     init_slots.append((env, idx, seed))
 
@@ -150,7 +150,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                         phases[phase] += 1
                         if phase == "combat" and tr.state["phase"] != "combat":
                             combat_exits += 1
-                        encoder.advance(before, tr.state)
+                        encoder.advance(before, tr.state, op_index(action))
                         step_rewards.append(tr.reward)
                         if not tr.done:
                             obs = encoder.encode(tr.state)
@@ -169,7 +169,7 @@ def _worker_main(conn, num_engines: int, max_steps: int,
                                 env.current = None
                                 _send_request(
                                     env.engine,
-                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth"),
+                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
                                 )
                                 need_reset.append((env, n_idx, n_seed))
 
@@ -208,8 +208,10 @@ class ParallelCurriculumPool:
     """Persistent pool of spawned CPU workers, each pipelining multiple Combat engines."""
 
     def __init__(self, procs: int, engines_per_proc: int, max_steps: int = 2500, *,
-                 p0: bool = False, f6: bool = False, strict_run=None) -> None:
+                 p0: bool = False, f6: bool = False, strict_run=None, v4=False, v5=False) -> None:
         self.strict_run = strict_run
+        self.v4 = v4
+        self.v5 = v5
         self.f6 = f6
         self.p0 = p0
         if procs < 1 or engines_per_proc < 1 or max_steps < 1:
@@ -225,7 +227,7 @@ class ParallelCurriculumPool:
         try:
             for _ in range(self.procs_count):
                 parent, child = ctx.Pipe()
-                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.f6, self.strict_run)
+                args = (child, self.engines_per_proc, self.max_steps, self.p0, self.f6, self.strict_run, self.v4, self.v5)
                 proc = ctx.Process(target=_worker_main, args=args)
                 proc.start()
                 child.close()

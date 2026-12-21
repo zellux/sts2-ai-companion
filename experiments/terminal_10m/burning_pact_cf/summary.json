@@ -1,0 +1,212 @@
+{
+ "sources": 256,
+ "runs_end": {
+  "game_over": 121,
+  "victory": 134,
+  "card_select": 1
+ },
+ "checked": 445591,
+ "seconds": 2678.710081455938,
+ "entries": 768,
+ "entry_status": {
+  "window": 636,
+  "exit": 132
+ },
+ "windows": 636,
+ "not_restored": 0,
+ "by_split": {
+  "train": 452,
+  "dev": 99,
+  "holdout": 85
+ },
+ "by_room": {
+  "Monster": 422,
+  "Boss": 116,
+  "Elite": 98
+ },
+ "by_act": {
+  "0": 284,
+  "1": 209,
+  "2": 143
+ },
+ "f8_greedy_plays_bp_at_window": 0,
+ "p_bp_quantiles": [
+  0.0,
+  0.0,
+  0.000731,
+  0.011541
+ ],
+ "b_true_bp_played": 10,
+ "b_true_targets": {
+  "Wither+0": 2,
+  "Greed+0": 1,
+  "SpoilsMap+0": 1,
+  "Infection+0": 1,
+  "Unrelenting+0": 1,
+  "PerfectedStrike+1": 1,
+  "Stampede+0": 1,
+  "DefendIronclad+0": 1,
+  "Mangle+0": 1,
+  "Clumsy+0": 1,
+  "Wound+0": 1
+ },
+ "eval_b_any_bp_played": 24,
+ "A_vs_B_true": {
+  "n": 636,
+  "a_wins": 615,
+  "b_wins": 615,
+  "mean_hp_a": 59.14150943396226,
+  "mean_hp_b": 57.62893081761006
+ },
+ "screen": {
+  "screen_better": 224,
+  "win_label": 1,
+  "hp_label": 35,
+  "verify_gained": 62,
+  "verify_lost": 59
+ },
+ "screen_ties_all_equal": 96,
+ "orig_screen_losses": 37,
+ "any_cand_flip_in_screen": 44,
+ "labels": 36,
+ "labels_by_split": {
+  "holdout": 7,
+  "train": 26,
+  "dev": 3
+ },
+ "labels_by_room": {
+  "Monster": 25,
+  "Elite": 10,
+  "Boss": 1
+ },
+ "label_kind": {
+  "hp": 35,
+  "win": 1
+ },
+ "label_targets": {
+  "bp:Clumsy+0": 2,
+  "bp:None": 1,
+  "bp:StrikeIronclad+0": 3,
+  "bp:DefendIronclad+0": 16,
+  "bp:Bludgeon+1": 1,
+  "bp:Havoc+1": 1,
+  "bp:Burn+0": 1,
+  "bp:Impervious+1": 1,
+  "bp:FightMe+0": 1,
+  "bp:Uppercut+0": 1,
+  "bp:FightMe+1": 1,
+  "bp:PerfectedStrike+1": 1,
+  "bp:Bash+0": 1,
+  "bp:Breakthrough+0": 1,
+  "bp:Stomp+0": 1,
+  "bp:Exterminate+0": 1,
+  "bp:Dismantle+0": 1,
+  "bp:DrumOfBattle+0": 1
+ },
+ "label_orig_action": {
+  "not-bp": 36
+ },
+ "label_target_rank_in_f8_pick_probs": {
+  "0": 7,
+  "3": 7,
+  "2": 10,
+  "1": 8,
+  "8": 1,
+  "4": 2
+ },
+ "eval_C_minus_B": {
+  "train": {
+   "pairs": 7232,
+   "gained": 2,
+   "lost": 1,
+   "win_pp": 0.013827433628318585,
+   "win_ci": [
+    0.0,
+    0.04232505643340858
+   ],
+   "hp_both_win": 0.2835541474654378,
+   "hp_ci": [
+    0.1481534090909091,
+    0.44299118566960477
+   ],
+   "b_win_rate": null
+  },
+  "dev": {
+   "pairs": 1584,
+   "gained": 0,
+   "lost": 0,
+   "win_pp": 0.0,
+   "win_ci": [
+    0.0,
+    0.0
+   ],
+   "hp_both_win": 0.2369109947643979,
+   "hp_ci": [
+    0.0,
+    0.5471698113207547
+   ],
+   "b_win_rate": null
+  },
+  "holdout": {
+   "pairs": 1360,
+   "gained": 0,
+   "lost": 0,
+   "win_pp": 0.0,
+   "win_ci": [
+    0.0,
+    0.0
+   ],
+   "hp_both_win": 0.5787461773700305,
+   "hp_ci": [
+    0.19252187748607796,
+    1.03125
+   ],
+   "b_win_rate": null
+  },
+  "all": {
+   "pairs": 10176,
+   "gained": 2,
+   "lost": 1,
+   "win_pp": 0.009827044025157234,
+   "win_ci": [
+    0.0,
+    0.030096308186195825
+   ],
+   "hp_both_win": 0.31574642126789365,
+   "hp_ci": [
+    0.19697580645161292,
+    0.44865475456972687
+   ],
+   "b_win_rate": null
+  }
+ },
+ "eval_labelled_only": {
+  "train": {
+   "windows": 26,
+   "gained": 2,
+   "lost": 1,
+   "hp_gain_mean": 4.724852071005917
+  },
+  "dev": {
+   "windows": 3,
+   "gained": 0,
+   "lost": 0,
+   "hp_gain_mean": 7.541666666666667
+  },
+  "holdout": {
+   "windows": 7,
+   "gained": 0,
+   "lost": 0,
+   "hp_gain_mean": 6.758928571428571
+  },
+  "all": {
+   "windows": 36,
+   "gained": 2,
+   "lost": 1,
+   "hp_gain_mean": 5.355101495726496
+  }
+ },
+ "cost": {
+  "seconds_per_source": 10.463711255687258
+ }
+}
