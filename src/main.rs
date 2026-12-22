@@ -55,6 +55,22 @@ struct RunSession {
     swap: bool,
 }
 
+/// Public draw count since the last shuffle in this action, if it shuffled.
+fn draws_since_shuffle(combat: &Combat, start: usize) -> Option<usize> {
+    use sts2_core::combat::Event;
+    let mut draws = None;
+    for event in combat.events().iter().skip(start) {
+        match event {
+            Event::Shuffled => draws = Some(0),
+            Event::CardDrawn(_) => {
+                if let Some(n) = &mut draws { *n += 1; }
+            }
+            _ => {}
+        }
+    }
+    draws
+}
+
 fn branch_display(obs: &mut Value, branch: &Combat, run: &RunState) {
     let cs = branch.state();
     let visible: Vec<_> = cs.player.relics.iter().map(|r| {
@@ -1551,18 +1567,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             sess.snapshot_id += 1;
             let mut result = observe_run(sess)?;
             if let (Some(start), Some(c)) = (seen, sess.run.combat()) {
-                use sts2_core::combat::Event;
-                let mut draws_since_shuffle: Option<usize> = None;
-                for event in c.events().iter().skip(start) {
-                    match event {
-                        Event::Shuffled => draws_since_shuffle = Some(0),
-                        Event::CardDrawn(_) => {
-                            if let Some(n) = &mut draws_since_shuffle { *n += 1; }
-                        }
-                        _ => {}
-                    }
-                }
-                result["combat"]["draws_since_shuffle"] = json!(draws_since_shuffle);
+                result["combat"]["draws_since_shuffle"] = json!(draws_since_shuffle(c, start));
             }
             if let Some((seen, round, mut evidence)) = audit {
                 if let Some(c) = sess.run.ended_combat().or_else(|| sess.run.combat()) {
@@ -1740,9 +1745,11 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                 for &cand_idx in &candidates {
                     let mut branch = det_world.clone();
                     if let Some(act) = legal.get(cand_idx) {
+                        let start = branch.events().len();
                         if branch.apply(act.clone()).is_ok() {
                             let mut snap = observe_combat(&branch, &enc_id, &room_str, b_id)?;
                             if source == "run" {
+                                snap["draws_since_shuffle"] = json!(draws_since_shuffle(&branch, start));
                                 branch_display(&mut snap, &branch, state.run.as_ref().unwrap().run.state());
                             }
                             snapshots.push(snap);
@@ -1771,6 +1778,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
             let mut snapshots = Vec::with_capacity(arena.branches.len());
             for (i, slot) in arena.branches.iter_mut().enumerate() {
                 if let Some(branch) = slot.as_mut() {
+                    let start = branch.events().len();
                     if let Some(idx) = act_arr[i].as_u64() {
                         let legal = branch.legal_actions();
                         if let Some(act) = legal.get(idx as usize) {
@@ -1780,6 +1788,7 @@ fn respond(state: &mut BridgeState, line: &str) -> Result<Value, String> {
                     let mut snap = observe_combat(branch, &arena.encounter_id, &arena.room_str, i as u64)?;
                     if arena.from_run {
                         let session = state.run.as_ref().ok_or("missing search run")?;
+                        snap["draws_since_shuffle"] = json!(draws_since_shuffle(branch, start));
                         branch_display(&mut snap, branch, session.run.state());
                     }
                     let alive = matches!(branch.status(), Status::PlayerTurn | Status::Decision);
