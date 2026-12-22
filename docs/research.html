@@ -324,9 +324,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p id="story-timing">同一张 RTX 4090，每轮同样打 512 局，<a href="../experiments/terminal_10m/collection_throughput.md">F5 第 881 到 910 轮</a>平均只用 32.6 秒采集对局，整轮耗时降到 61.4 秒，每小时能打约 3 万局。另一次<a href="../experiments/terminal_10m/throughput_redesign.md">128 局对照实验</a>中，用 NumPy 批量处理数据替代部分 Python 循环，采集和训练的总耗时缩短了 13%。</p>
 <p>F5 是我第一次把端到端模型长时间练下去。每轮 512 局，一共跑了 1,800 轮，打了 921,600 局。</p>
 <figure id="story-f5-curve" style="margin:22px 0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" style="display:block;width:100%;height:auto" role="img" aria-label="F5 训练通关率，前 50 轮为 2.49%，第 1,708 至 1,757 轮为 36.47%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" style="display:block;width:100%;height:auto" role="img" aria-label="F5 训练通关率（无搜索），前 50 轮为 2.49%，第 1,708 至 1,757 轮为 36.47%">
 <g fill="#506962" font-size="18" font-family="sans-serif">
-<text x="54" y="21" font-weight="bold" fill="#175e50">F5 训练通关率</text>
+<text x="54" y="21" font-weight="bold" fill="#175e50">F5 训练通关率（无搜索）</text>
 <path d="M54 237H591" stroke="#d6e3df"/><text x="46" y="243" text-anchor="end">0%</text>
 <path d="M54 187H591" stroke="#d6e3df"/><text x="46" y="193" text-anchor="end">10%</text>
 <path d="M54 137H591" stroke="#d6e3df"/><text x="46" y="143" text-anchor="end">20%</text>
@@ -439,7 +439,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-f5-f8-rates">从 F5 到 F8，整局通关率提高了多少？</h3>
 <p>下面四个版本分别是 F6、F7、F8 和 F8 v4 开始训练时继承的模型。我们固定各版的权重，用铁甲战士打<a href="../experiments/terminal_10m/f8_blog_eval.json">同一批 4,096 个 A0 开局</a>。每局从第一层开始，关闭搜索，每一步都选概率最高的动作。超时也计入总局数，按未通关处理。</p>
 <div class="table"><table>
-<tr><th>模型</th><th>通关局数</th><th>整局通关率</th></tr>
+<tr><th>模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
 <tr><td>F5 第 1,800 轮</td><td>1,780</td><td>43.46%</td></tr>
 <tr><td>F6 第 210 轮</td><td>1,875</td><td>45.78%</td></tr>
 <tr><td>F7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
@@ -587,7 +587,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-f8-results">F8 在 A0 的整局通关率</h3>
 <p>把各版铁甲战士放到同一批 4,096 个开局上，从第一层开始打，关闭搜索，每一步都选模型给出概率最高的动作。原版 F8 练到第 532 轮。另一条分支从第 180 轮接着练，先后换用 v4 和 v5 的输入格式。每次换格式，轮次都从零重新计数。</p>
 <div class="table"><table>
-<tr><th>模型</th><th>通关局数</th><th>整局通关率</th></tr>
+<tr><th>模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
 <tr><td>F7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
 <tr><td>F8 第 180 轮</td><td>2,309</td><td>56.37%</td></tr>
 <tr><td>F8 第 532 轮</td><td>2,303</td><td>56.23%</td></tr>
