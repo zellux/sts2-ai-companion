@@ -98,14 +98,12 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <article id="story">
 <div class="kicker">训练实验　/　《杀戮尖塔 2》　·　铁甲战士　·　难度0训练，难度0至难度10评测</div>
 <h1>从《杀戮尖塔》学强化学习</h1>
-<p class="lede" id="story-why">最近想用强化学习（RL）试着让 AI 玩一些游戏。研究了一下，觉得《杀戮尖塔 2》是个很不错的选择。</p>
-<h3 id="story-game-choice">为什么选《杀戮尖塔 2》</h3>
-<p>一局《杀戮尖塔 2》分三幕。玩家从一副很弱的牌开始，一边爬塔，一边往牌组里加牌。每幕最后都要打 Boss，输了就得从第一幕重新开始。</p>
+<p id="story-why">最近想用强化学习（RL）试着让 AI 玩一些游戏。研究了一下，觉得《杀戮尖塔 2》是个很不错的选择。这个游戏一局分三幕，玩家从一副简单的初始牌开始，一边爬塔，一边选牌加入牌组。每幕最后都要打 Boss，输了就得从第一幕重新开始。</p>
 <figure class="game-scene" style="margin:24px 0">
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="铁甲战士持剑攻击敌人，画面下方是本回合手牌" style="display:block;width:100%;height:auto;border-radius:5px">
 <figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">铁甲战士的一回合。模型每打出一张牌，都要根据新的局面再选下一步。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
 </figure>
-<p>我觉得这个游戏很适合拿来做强化学习实验，有这么几个原因。</p>
+<h3 id="story-game-choice">为什么选《杀戮尖塔 2》</h3>
 <ul>
 <li><strong>长期目标有时和眼前的目标冲突。</strong>选路时，玩家需要决定要不要绕路多打一场精英战。这一战可能要多掉 10 点血，但赢来的遗物可能让接下来的战斗都轻松一些。</li>
 <li><strong>资源管理（resource management）。</strong>现在用掉一瓶药水，能少掉 10 点血。可下一场就是 Boss 战，玩家要不要把这瓶药水留到那时再用？</li>
