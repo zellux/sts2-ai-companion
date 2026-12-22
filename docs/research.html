@@ -660,7 +660,70 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>第一次修复复用了领取和使用药水的编码。在一个固定局面中，模型选择跳过的概率从约 4% 升至接近 100%。复用同一组输入会让原有权重直接作用于含义不同的动作。v5 改用独立的输入列表示跳过的药水，同时加入奖励和商店中的替换动作。</p>
 <p>在迁移权重后的 18 局测试中，164 次决策允许替换药水，模型实际替换了 58 次。复测确认模型可以执行此前缺失的动作。v5 同期还修复了牌堆补齐时把空位计为卡牌、部分事件标记未写入模型输入的问题。要估计药水替换的贡献，需要固定权重和其余输入，只切换是否允许替换。</p>
 <h3 id="story-f5-f8-rates">从 F5 到 F8，整局通关率提高了多少？</h3>
-<p>下面四个版本分别是 F6、F7、F8 和 F8 v4 开始训练时继承的模型。我们固定各版的权重，用铁甲战士打<a href="../experiments/terminal_10m/f8_blog_eval.json">同一批 4,096 个难度0开局</a>。每局从第一层开始，关闭搜索，每一步都选概率最高的动作。超时也计入总局数，按未通关处理。</p>
+<p>从 F5 第 20 轮到原版 F8 第 180 轮，我们选了 23 个模型存档，各用铁甲战士打<a href="../experiments/terminal_10m/f8_blog_eval.json">同一批 96 个难度0开局</a>。每次从第一层开始，关闭搜索，选择概率最高的动作。F5 第 20 轮通关 4 局，F5 第 1,800 轮通关 44 局，F8 第 180 轮通关 57 局。</p>
+<figure id="story-lineage-curve" style="margin:22px 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 548" style="display:block;width:100%;height:auto" role="img" aria-labelledby="lineage-title lineage-desc">
+<title id="lineage-title">F5 到 F8 的整局通关率（无搜索）</title>
+<desc id="lineage-desc">各版在相同的 96 个开局上的通关局数。F5-R20 4 局，F5-R160 10 局，F5-R300 12 局，F5-R460 15 局，F5-R600 14 局，F5-R760 21 局，F5-R900 17 局，F5-R1000 22 局，F5-R1060 29 局，F5-R1200 29 局，F5-R1360 40 局，F5-R1500 38 局，F5-R1660 43 局，F5-R1800 44 局，F6-R160 50 局，F6-R210 40 局，F7-R160 47 局，F7-R300 43 局，F7-R363 53 局，F8-R20 47 局，F8-R120 51 局，F8-R160 60 局，F8-R180 57 局。</desc>
+<g font-family="sans-serif" font-size="19" fill="#29483f">
+<text x="4" y="24" font-size="22" font-weight="bold">整局通关率（无搜索）</text>
+<text x="704" y="24" text-anchor="end">每个存档 96 局</text>
+<path d="M58 320.0H652" stroke="#cedbd4"/><text x="50" y="326.0" text-anchor="end">0%</text>
+<path d="M58 248.0H652" stroke="#cedbd4"/><text x="50" y="254.0" text-anchor="end">20%</text>
+<path d="M58 176.0H652" stroke="#cedbd4"/><text x="50" y="182.0" text-anchor="end">40%</text>
+<path d="M58 104.0H652" stroke="#cedbd4"/><text x="50" y="110.0" text-anchor="end">60%</text>
+<text x="233" y="65" text-anchor="middle" font-weight="bold">F5</text>
+<text x="436" y="65" text-anchor="middle" font-weight="bold">F6</text>
+<text x="503" y="65" text-anchor="middle" font-weight="bold">F7</text>
+<text x="598" y="65" text-anchor="middle" font-weight="bold">F8</text>
+<path d="M409 43V337" stroke="#a3512e" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M463 43V337" stroke="#a3512e" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M544 43V337" stroke="#a3512e" stroke-width="1.8" stroke-dasharray="6 5"/>
+<polyline stroke="#136c5b" stroke-width="3.3" stroke-linejoin="round" fill="none" points="58,305.0 85,282.5 112,275.0 139,263.75 166,267.5 193,241.25 220,256.25 247,237.5 274,211.25 301,211.25 328,170.0 355,177.5 382,158.75 409,155.0 436,132.5 463,170.0 490,143.75 517,158.75 544,121.25 571,143.75 598,128.75 625,95.0 652,106.25"/>
+<circle cx="58" cy="305.0" r="6" fill="#a3512e" stroke="white" stroke-width="1.4"><title>F5 第 20 轮 · 4/96（4.2%）</title></circle>
+<circle cx="85" cy="282.5" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 160 轮 · 10/96（10.4%）</title></circle>
+<circle cx="112" cy="275.0" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 300 轮 · 12/96（12.5%）</title></circle>
+<circle cx="139" cy="263.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 460 轮 · 15/96（15.6%）</title></circle>
+<circle cx="166" cy="267.5" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 600 轮 · 14/96（14.6%）</title></circle>
+<circle cx="193" cy="241.25" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 760 轮 · 21/96（21.9%）</title></circle>
+<circle cx="220" cy="256.25" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 900 轮 · 17/96（17.7%）</title></circle>
+<circle cx="247" cy="237.5" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1000 轮 · 22/96（22.9%）</title></circle>
+<circle cx="274" cy="211.25" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1060 轮 · 29/96（30.2%）</title></circle>
+<circle cx="301" cy="211.25" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1200 轮 · 29/96（30.2%）</title></circle>
+<circle cx="328" cy="170.0" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1360 轮 · 40/96（41.7%）</title></circle>
+<circle cx="355" cy="177.5" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1500 轮 · 38/96（39.6%）</title></circle>
+<circle cx="382" cy="158.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F5 第 1660 轮 · 43/96（44.8%）</title></circle>
+<circle cx="409" cy="155.0" r="6" fill="#a3512e" stroke="white" stroke-width="1.4"><title>F5 第 1800 轮 · 44/96（45.8%）</title></circle>
+<circle cx="436" cy="132.5" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F6 第 160 轮 · 50/96（52.1%）</title></circle>
+<circle cx="463" cy="170.0" r="6" fill="#a3512e" stroke="white" stroke-width="1.4"><title>F6 第 210 轮 · 40/96（41.7%）</title></circle>
+<circle cx="490" cy="143.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F7 第 160 轮 · 47/96（49.0%）</title></circle>
+<circle cx="517" cy="158.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F7 第 300 轮 · 43/96（44.8%）</title></circle>
+<circle cx="544" cy="121.25" r="6" fill="#a3512e" stroke="white" stroke-width="1.4"><title>F7 第 363 轮 · 53/96（55.2%）</title></circle>
+<circle cx="571" cy="143.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F8 第 20 轮 · 47/96（49.0%）</title></circle>
+<circle cx="598" cy="128.75" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F8 第 120 轮 · 51/96（53.1%）</title></circle>
+<circle cx="625" cy="95.0" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F8 第 160 轮 · 60/96（62.5%）</title></circle>
+<circle cx="652" cy="106.25" r="4.5" fill="#136c5b" stroke="white" stroke-width="1.4"><title>F8 第 180 轮 · 57/96（59.4%）</title></circle>
+<text x="68" y="261.0" text-anchor="middle" font-weight="bold" fill="#135d50">4.2%</text>
+<text x="220" y="287.25" text-anchor="middle" font-weight="bold" fill="#135d50">17.7%</text>
+<text x="371" y="193.0" text-anchor="middle" font-weight="bold" fill="#135d50">45.8%</text>
+<text x="499" y="213.0" text-anchor="middle" font-weight="bold" fill="#135d50">41.7%</text>
+<text x="503" y="91.25" text-anchor="middle" font-weight="bold" fill="#135d50">55.2%</text>
+<text x="669" y="139.25" text-anchor="middle" font-weight="bold" fill="#135d50">59.4%</text>
+<text x="58" y="355">第 20 轮</text><text x="652" y="355" text-anchor="end">第 180 轮</text>
+<text x="42" y="391" fill="#944526" font-weight="bold">F5 起点</text><text x="218" y="391">每局按五个目标打分，加入整局通关奖励</text>
+<circle cx="409" cy="350" r="13" fill="#a3512e"/><text x="409" y="356" fill="white" text-anchor="middle">1</text>
+<circle cx="16" cy="430" r="13" fill="#a3512e"/><text x="16" y="436" fill="white" text-anchor="middle">1</text>
+<text x="42" y="436" fill="#944526" font-weight="bold">F5 第 1,800 轮</text><text x="218" y="436">F6 补上遗物计数和敌人类型等信息</text>
+<circle cx="463" cy="350" r="13" fill="#a3512e"/><text x="463" y="356" fill="white" text-anchor="middle">2</text>
+<circle cx="16" cy="475" r="13" fill="#a3512e"/><text x="16" y="481" fill="white" text-anchor="middle">2</text>
+<text x="42" y="481" fill="#944526" font-weight="bold">F6 第 210 轮</text><text x="218" y="481">F7 为事件选项补上价格、数量和物品</text>
+<circle cx="544" cy="350" r="13" fill="#a3512e"/><text x="544" y="356" fill="white" text-anchor="middle">3</text>
+<circle cx="16" cy="520" r="13" fill="#a3512e"/><text x="16" y="526" fill="white" text-anchor="middle">3</text>
+<text x="42" y="526" fill="#944526" font-weight="bold">F7 第 363 轮</text><text x="218" y="526">F8 增大训练批次，动态调整学习率</text>
+</g></svg>
+<figcaption>横轴按存档先后等距排列，间隔的训练轮数不同。虚线标出下一代模型继承权重的位置。第一个点的 96 局中有 2 局超时，计为未通关。</figcaption>
+</figure>
+<p>这 96 个开局也用于观察模型选牌，样本较小，每多赢一局，通关率就变动约 1.04 个百分点。例如，F6 第 210 轮只赢了 40 局，比 F5 第 1,800 轮少 4 局。把这两个版本和后续的 F7、F8 放到另一批 4,096 个难度0开局上，仍然关闭搜索，F6 反而比 F5 多赢了 95 局。</p>
 <div class="table"><table>
 <tr><th>模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
 <tr><td>F5 第 1,800 轮</td><td>1,780</td><td>43.46%</td></tr>
@@ -668,7 +731,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>F7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
 <tr><td>原版 F8 第 180 轮</td><td>2,309</td><td>56.37%</td></tr>
 </table></div>
-<p>F7 首次在这组对照中赢下超过一半的开局。原版 F8 比 F5 多赢了 529 局，通关率提高了 12.92 个百分点。沿着 v4、v5 这条分支继续训练，<a href="#story-f8-results">v5 第 100 轮</a>赢了 2,393 局（58.42%），比 F5 多赢 613 局。各代模型的输入和训练时长都在变，单凭这组成绩无法分出每项改动的贡献。</p>
+<p>在这 4,096 局中，F7 的通关率超过了一半。原版 F8 第 180 轮比 F5 第 1,800 轮多赢了 529 局，通关率提高了 12.92 个百分点。沿着 v4、v5 这条分支继续训练，<a href="#story-f8-results">v5 第 100 轮</a>赢了 2,393 局（58.42%），比 F5 多赢 613 局。各代模型的输入和训练时长都在变，单凭这组成绩无法分出每项改动的贡献。</p>
+<p>同一个模型在出牌前多算几步，又能多赢多少局？在<a href="#story-search-budget">第七章的搜索实验</a>中，原版 F8 第 180 轮另打了 2,048 个开局。关闭搜索时通关 1,125 局（54.93%），只在最终战用 90% 的门槛触发搜索时通关 1,202 局（58.69%）。这 77 局的增益来自原版 F8 的同图对照，不能直接加到 v5 的成绩上。</p>
 <h2 id="story-logits">六　模型到底学到了什么</h2>
 <p>一张牌摆在面前，模型一次也没选过，能说明它不会用这张牌吗？要分清模型偏好什么、又能做到什么，我们先看它在对局里怎么选，再给它几道有明确答案的战术题。</p>
 <h3 id="story-picks">战后选牌的频率与样本覆盖</h3>
