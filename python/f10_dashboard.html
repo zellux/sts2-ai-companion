@@ -4,6 +4,13 @@
 *{box-sizing:border-box}body{background:#f5f4ee;color:#19363b;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums;margin:28px auto;padding:0 16px;max-width:1100px}
 a,h2{color:#086f65}h1{font-size:28px;margin:18px 0 0}h2{font-size:17px;margin:0 0 8px}p{margin:5px 0}small,footer{color:#526c67}section{background:white;border:1px solid #dfe7e4;border-radius:14px;padding:18px;margin:14px 0;overflow:auto}
 progress{width:100%;accent-color:#08766c}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}strong{display:block;font-size:23px}canvas{width:100%;height:245px;display:block}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}th,td{padding:6px 10px;border-bottom:1px solid #eee}th:first-child,td:first-child{text-align:left}#error{color:#963c16}
+#benchmark .scroll{overflow:auto;margin:10px 0}
+#bench th:first-child{position:sticky;left:0;background:white}
+#bench td:last-child,#bench thead th:last-child{background:#edf7f3;color:#07594f;font-weight:650}
+#bench tbody th{font-weight:500}
+#bench small{display:block;font-size:12px;font-weight:400}
+#bench tr:nth-last-child(2)>*{border-top:2px solid #dfe7e4}
+#benchmark summary{cursor:pointer;color:#086f65}
 </style>
 <nav><a href="/history/">F 系列全景</a>　<a href="/f9-explore/">F9 探索与历史评测</a></nav>
 <h1>F10 · 全局 γ = 1</h1><p>F10 R0 继承 F9 R800，五个价值头取消折扣，GAE λ = 0.95。每轮 410 局正常采样，102 局探索。</p>
@@ -11,6 +18,16 @@ progress{width:100%;accent-color:#08766c}#metrics{display:grid;grid-template-col
 <section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="400" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
 <section><h2>训练通关率 · 最近 10 轮滚动平均</h2><p style="color:#08766c">● F10 γ = 1　<span style="color:#a85322">● F9 γ = 0.996</span></p><canvas id="plot" aria-label="同轮训练通关率"></canvas><small id="compare"></small></section>
 <section><h2>独立评测</h2><p id="evals">F10 每 100 轮评测一次，尚无已验证结果。训练通关率包含探索局。</p></section>
+<section id="benchmark">
+<h2>Benchmark V1 · 固定评测</h2>
+<small>F9 R800 是 F10 的起点。每 100 轮更新，↓ 表示越低越好。</small>
+<div class="scroll" tabindex="0"><table id="bench" aria-label="各检查点固定评测对比"></table></div>
+<p id="coverage"></p>
+<small>F 项对照 γ = 0.996 的折扣回报，F10 训练使用 γ = 1。误差同时受目标差异影响。</small>
+<details><summary>评分口径</summary>
+<p>A、开发集和里程碑按各检查点与冻结 F8 v5 R200 共同完成的局数计分。分母可能不同，固定集和新种子分开统计。</p>
+<p>B 只统计有标准答案的机制题，另有 402 对偏好题不计分。B、C 对缺失属性使用中性值。D–F 使用旧动作空间。E、F 以 F6 R87 续局为参考。</p>
+</details></section>
 <section><h2>最近 20 轮</h2><table><thead><tr><th>轮次</th><th>通关 / 512</th><th>正常 / 410</th><th>探索 / 102</th><th>F9 同种子 / 512</th><th>策略 KL</th><th>更新步数</th><th>输入错误</th><th>耗时</th></tr></thead><tbody id="rows"></tbody></table></section>
 <script>
 const el=id=>document.getElementById(id), sum=(a,k)=>a.reduce((v,r)=>v+r[k],0), pct=x=>(100*x).toFixed(2)+'%'
@@ -29,6 +46,25 @@ function draw(){
  for(let i of new Set(Array.from({length:ticks+1},(_,j)=>Math.round(j*(rows.length-1)/ticks))))g.fillText('R'+rows[i].round,x(i),235)
  series.forEach((a,k)=>{g.strokeStyle=k?'#a85322':'#08766c';g.lineWidth=2;g.beginPath();a.forEach((v,i)=>{g.lineTo(x(i),y(v));g.strokeRect(x(i)-1,y(v)-1,2,2)});g.stroke()})
 }
+function benchmark(evaluations){
+ const reports=evaluations.filter(e=>e.benchmark && e.parent_benchmark)
+ const table=el('bench')
+ if(!reports.length){table.textContent='等待已验证的固定评测结果';return}
+ const columns=[['F9 R800',reports[0].parent_benchmark],...reports.map(e=>['F10 R'+e.round,e.benchmark])]
+ const labels=[
+  ['A','A · 整局通关'],['B','B · 机制答对'],['first','C · 战术首步'],['complete','C · 战术全解'],
+  ['D','D · 战斗胜率'],['hp','平均损失 HP ↓'],['boss','终王胜率'],['subject','实验体胜率'],
+  ['E','E · 参考通关率'],['F','F · 价值均方误差 ↓'],['dev','开发集通关'],['milestone','里程碑通关']
+ ]
+ function cell(key,m){
+  const score=key==='hp'?m.value.toFixed(2):key==='F'?m.value.toFixed(5):pct(m.value??m.count/m.n)
+  const sample=m.count==null?'n = '+m.n:m.count+' / '+m.n
+  return '<td>'+score+'<small>'+sample+'</small></td>'
+ }
+ table.innerHTML='<thead><tr><th scope="col">指标</th>'+columns.map(([name])=>'<th scope="col">'+name+'</th>').join('')+'</tr></thead><tbody>'+
+  labels.map(([key,label])=>'<tr><th scope="row">'+label+'</th>'+columns.map(([,scores])=>cell(key,scores[key])).join('')+'</tr>').join('')+'</tbody>'
+ el('coverage').textContent=columns.filter(([,s])=>s.A.n<s.A.scheduled).map(([name,s])=>name+' 的 A 项排除 '+(s.A.scheduled-s.A.n)+' 对截断局。').join(' ')
+}
 async function refresh(){
  try{
  const res=await fetch('/f10/data.json',{cache:'no-store'});if(!res.ok)throw Error()
@@ -41,7 +77,7 @@ async function refresh(){
  el('compare').textContent=b.length?'同种子对照 · F10 R1–R'+b.at(-1).round+' 与 F9 R'+(s.parent+1)+'–R'+b.at(-1).checkpoint_round+'，F10 通关 '+sum(b,'wins')+' 局，F9 通关 '+sum(b,'baseline')+' 局，各 '+sum(b,'size').toLocaleString()+' 局。前 10 轮按已有轮数计算。':'暂无同轮数据'
  el('rows').innerHTML=rows.slice(-20).reverse().map(r=>'<tr>'+['R'+r.round,r.wins,r.normal,r.explore,r.baseline??'—',r.policy_kl.toFixed(5),r.optimizer_steps,r.input_errors,Math.round(r.seconds)+' 秒'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  if(s.evaluations.length)el('evals').textContent=s.evaluations.map(e=>'R'+e.round+' · 新种子 '+e.boost+'/'+e.n+'，冻结 F8 v5 R200 '+e.control+'/'+e.n+'，差值 '+e.pp+' 个百分点，95% 区间 '+e.ci.join(' 至 ')).join(' ｜ ')
- draw();el('error').textContent=''
+ benchmark(s.evaluations);draw();el('error').textContent=''
  }catch{el('error').textContent='无法读取最新数据，请检查训练服务。'}
 }
 addEventListener('resize',draw);refresh();setInterval(refresh,60000)
