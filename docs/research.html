@@ -740,8 +740,13 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>只看 Boss 前的营火，几个版本几乎一样。把营火往前挪九层，差别就出来了。到 v5 第 1,757 轮，模型在第 7 层更愿意升级。再把血量从七成降到四成半，仍在第 7 层，休息概率又回到 <strong class="ms-key">98.7%</strong>。</p>
 <p>这个习惯也曾经消失过。第 500 轮已经能看到楼层的影响，再练 80 轮，模型又几乎逢火必睡。</p>
 <h3 id="story-player-route">少打的精英，主要是哪几场？</h3>
-<p>离开营火，地图上有条路通往精英。打赢能拿遗物，打输就得重开。我们另取 166 个可以绕开精英的岔路口，把同一局的血量分别调到上限的 35% 和 95%，看模型给精英路线多大概率。</p>
-<p>端到端 v4 在两种血量下都给了约 31%。到 v5 第 1,757 轮，接近满血时仍有 32.5%，残血时只剩 <strong class="ms-contrast">7.4%</strong>。如果只统计一局平均打了几场精英，很容易漏掉这个变化。模型主要避开了自己血量不足时的那几场。</p>
+<p>打精英能拿遗物，可还剩三成多血，你会绕路吗？我们挑了 166 个能绕开精英的岔路口，每个存档只改血量，比较模型选择精英路线的平均概率。</p>
+<div class="table"><table>
+<tr><th>端到端模型</th><th>剩 95% 血量</th><th>剩 35% 血量</th></tr>
+<tr><td>v4</td><td>约 31%</td><td>约 31%</td></tr>
+<tr><td>v5 第 1,757 轮</td><td>32.5%</td><td><strong class="ms-contrast">7.4%</strong></td></tr>
+</table></div>
+<p>接近满血时，两个版本差不多。<strong class="ms-key">v5 主要在残血时绕开精英。</strong></p>
 <h3 id="story-player-shop">进了商店，有钱就该删牌吗？</h3>
 <p>一张没升级的<span data-sts="StrikeIronclad">打击</span>花 1 点能量，打 6 点伤害。到了后期，抽到它就少了一次抽到关键牌的机会。可在第一幕，花钱删掉它，下一场战斗也就少了一张能立刻打伤害的牌。</p>
 <p>端到端 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
@@ -771,13 +776,25 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-bench-pairs">只剩 1 点血，先杀左边还是右边？</h3>
 <p>你还剩 3 点能量，手牌为<span data-sts="StrikeIronclad">打击</span>和<span data-sts="FlameBarrier">火焰屏障</span>。两个敌人各剩 6 点血。左侧敌人单次攻击造成 18 点伤害，右侧敌人攻击三次，每次造成 6 点伤害。两边的总伤害都是 18，杀哪个都行吗？</p>
 <p>存活条件是用<span data-sts="StrikeIronclad">打击</span>击杀单次攻击的敌人。<span data-sts="FlameBarrier">火焰屏障</span>提供 12 点格挡，能挡住另一名敌人的前两次攻击。每次反弹 4 点伤害，第二次反弹即可在第三次攻击前击杀敌人。</p>
-<p>四个受测版本均选择左侧敌人，全部通过。交换两个敌人的攻击方式后，四个版本<strong class="ms-contrast">仍然选择左侧敌人，全部失败</strong>。单独使用第一题，无法区分按攻击方式选目标和固定选择左侧这两种策略。</p>
+<p>把两个敌人的攻击方式对调，再让同样的四个版本各打一次。</p>
+<div class="table"><table>
+<tr><th>左敌伤害</th><th>右敌伤害</th><th>该杀谁</th><th>四个版本的选择</th></tr>
+<tr><td>18 × 1</td><td>6 × 3</td><td>左边</td><td><strong class="ms-result">全选左，全部存活</strong></td></tr>
+<tr><td>6 × 3</td><td>18 × 1</td><td>右边</td><td><strong class="ms-contrast">全选左，全部阵亡</strong></td></tr>
+</table></div>
+<p>只看第一局，很容易以为模型算过反伤。换个位置才发现，四个版本都没跟着换目标。</p>
 <h3 id="story-bench-tactics">第一张牌打对了，这回合就能赢吗？</h3>
 <p>要单独考察出牌能力，可以把测试缩小到一个回合。给定手牌、能量和敌人下一步打算做的事，让模拟器把可能的出牌顺序试一遍，找出所有能在这回合击杀敌人的打法。其他题也可以要求活下来，或在能活下来的前提下尽量多打伤害。模型看到的仍是平常的游戏画面所提供的信息，评分程序才知道考的是什么。</p>
 <p>只要第一步还能接出一种正确打法，就算起手选对。要拿到整道题的分数，还得自己把剩下几步走完。</p>
-<p>在 2,000 道战术题中，v8 第 52 轮的首步正确率为<strong class="ms-result"> 67.6%</strong>（1,351 题），完整解题率为<strong class="ms-contrast"> 42.3%</strong>（846 题）。也就是说，有 505 道题起手选对了，却在后面几步出了错。</p>
-<p>有 200 道题要求先将弃牌堆中的牌放回抽牌堆顶，再将其抽回。六个版本均未完整解出这组题中的任何一道。</p>
-<p>v7 第 180 轮完整解出 872 道题（43.6%），是六个版本中得分最高的版本。其整局通关率为 48.15%，低于 v8 第 52 轮的 53.86%。两项指标的排名并不一致。</p>
+<p>让两个版本做同一套 2,000 道战术题，再对照它们在整局评测里的通关率。</p>
+<div class="table"><table>
+<tr><th>评测项目</th><th>v7 第 180 轮</th><th>v8 第 52 轮</th></tr>
+<tr><td>起手选对</td><td>1,333 题<br>66.7%</td><td>1,351 题<br>67.6%</td></tr>
+<tr><td>完整解出</td><td><strong class="ms-result">872 题<br>43.6%</strong></td><td>846 题<br>42.3%</td></tr>
+<tr><td>整局通关率</td><td>48.15%</td><td><strong class="ms-result">53.86%</strong></td></tr>
+</table></div>
+<p>v8 更常通关，战术题却比 v7 少解出 26 道。光是起手选对、后面几步出错的，v8 就有 505 道。</p>
+<p>六个受测版本里，v7 第 180 轮完整解出的题最多。可有一组题，六个版本都交了白卷。要先把弃牌堆里的一张牌放回抽牌堆顶，再把它抽回来，<strong class="ms-contrast">200 道题没有一道完整做对</strong>。</p>
 <h3 id="story-bench-order">有了赤牛，还要先挂易伤吗？</h3>
 <p>我想看看，模型会不会为了让多段攻击吃到遗物的加成，把平时顺手的出牌顺序倒过来。</p>
 <p>角色有 3 点能量，手里只有<span data-sts="Bash">痛击</span>和<span data-sts="TwinStrike">双重打击</span>。敌人没有格挡和易伤。先出前者造成 8 点伤害并施加易伤，后者的两段伤害就从每段 5 点变成 7 点，合计 22 点。</p>
@@ -799,8 +816,13 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <h4 id="story-lethal">多打这 4 点就能斩杀，模型算得出来吗？</h4>
 <p>敌人血量超过 34 点时，两种出牌顺序均无法在本回合击杀。血量为 32 点时，造成 34 点伤害可以击杀，造成 30 点伤害则会让敌人获得一次出手机会。</p>
-<p>将敌人血量分别设为 31、32、33、34 点，每个血量重复十组配对测试。v6 第 87 轮在原始血量下的配对通过率为 0/10，在这一区间内则有 37/40 组能根据是否装备<span data-sts="Akabeko">赤牛</span>选择正确顺序。</p>
-<p>再移除遗物，把血量改为 19 至 22 点。这时只有先出<span data-sts="Bash">痛击</span>才能击杀敌人。同一个模型在 40 次里只做对 6 次。</p>
+<p>我们让 v6 第 87 轮再打一次。每个血量测十组，前两行要求有无赤牛都选对，最后一行只测没有赤牛时能否斩杀。</p>
+<div class="table"><table>
+<tr><th>敌人血量</th><th>考什么</th><th>答对</th></tr>
+<tr><td>开战原值</td><td>能否随遗物换顺序</td><td>0 / 10 组</td></tr>
+<tr><td>31 至 34 点</td><td>有赤牛能斩杀<br>无赤牛也选对</td><td><strong class="ms-result">37 / 40 组</strong></td></tr>
+<tr><td>19 至 22 点</td><td>无赤牛，先出<span data-sts="Bash">痛击</span><br>才能斩杀</td><td><strong class="ms-contrast">6 / 40 次</strong></td></tr>
+</table></div>
 <p><a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">这套测试</a>保留敌人的原始血量做对照，原因就在这里。敌人还有 32 点血时，「多打几点伤害」恰好等于「这一回合能赢」。把血量调到 34 点以上，两种打法都杀不掉它，这两个目标就分开了。</p>
 <h4 id="story-relic-preference">出牌顺序没变，模型注意到赤牛了吗？</h4>
 <p>回到刚才那组出牌顺序题。用敌人开战时的血量测试，v5 第 900 轮能答对 10 组里的 8 组，练到第 1,800 轮，一组都答不对了。有没有遗物，它都先打能施加易伤的那张牌。</p>
@@ -846,7 +868,12 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>两种条件下均选对的余量</td><td>翻转余量 M = S − |B|</td></tr>
 </table></div>
 <p>在数轴上，两个分差分别是 B − S 和 B + S。只有 S 大于 |B|，两者才会分居零点两侧。因此先按每组题计算翻转余量，再求平均，避免方向相反的错误相互抵消。</p>
-<p>第 1,800 轮的偏好中点为 −8.03，敏感度为 5.30，翻转余量为 −2.73。第 900 轮的偏好中点为 +3.31，敏感度为 4.64，翻转余量为 +1.33。对于这名敌人和两种手牌位置，后期模型对遗物的反应更大，但优先施加易伤的偏好也更强。</p>
+<div class="table"><table>
+<tr><th>端到端 v5</th><th>偏好中点 B</th><th>敏感度 S</th><th>翻转余量 M</th></tr>
+<tr><td>第 900 轮</td><td>+3.31</td><td>4.64</td><td><strong class="ms-result">+1.33</strong></td></tr>
+<tr><td>第 1,800 轮</td><td>−8.03</td><td>5.30</td><td><strong class="ms-contrast">−2.73</strong></td></tr>
+</table></div>
+<p>对于这名敌人和两种手牌位置，后期模型对遗物的反应更大，但优先施加易伤的偏好也更强。</p>
 <details><summary>测试记录与复现方法</summary>
 <p>这类测试里，选牌和出牌的判分方式也有区别。580 组机制测试中，178 组有明确的判分规则，另外 402 组只记录动作偏好的变化。例如，<span data-sts="BurningPact">燃烧契约</span>可以消耗手牌，<span data-sts="FeelNoPain">无惧疼痛</span>则在消耗牌时提供格挡。配对测试比较牌组中加入前者后，模型选择后者的概率是否提高，不预设唯一正确的选牌结果。</p>
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
