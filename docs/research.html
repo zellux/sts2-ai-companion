@@ -131,10 +131,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-curves">三　搜索与蒸馏：双模型的进一步优化</a></li>
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
 <li><a href="#story-iterations">五　端到端 v5 到 v8 的后续优化</a></li>
-<li><a href="#story-logits">六　模型到底学到了什么</a></li>
+<li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
 <li><a href="#story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</a></li>
-<li><a href="#story-player">八　从玩家角度理解模型的进化</a></li>
-<li><a href="#story-next">九　后续优化方向</a></li>
+<li><a href="#story-next">八　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　双模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -726,24 +725,61 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>在这 4,096 局中，v7 的通关率超过了一半。原版 v8 第 180 轮比 v5 第 1,800 轮多赢了 529 局，<strong class="ms-result">通关率提高了 12.92 个百分点</strong>。沿着 v8.4、v8.5 这条分支继续训练，<a href="#story-f8-results">v8.5 第 100 轮</a>赢了 2,393 局（58.42%），比 v5 多赢 613 局。各代模型的输入和训练时长都在变，单凭这组成绩无法分出每项改动的贡献。</p>
 <p>同一个模型在出牌前多算几步，又能多赢多少局？在<a href="#story-search-budget">第七章的搜索实验</a>中，原版 v8 第 180 轮另打了 2,048 个开局。关闭搜索时通关 1,125 局（54.93%），只在最终战用 90% 的门槛触发搜索时通关 1,202 局（58.69%）。这 77 局的增益来自原版 v8 的同图对照，不能直接加到 v8.5 的成绩上。</p>
-<h2 id="story-logits">六　模型到底学到了什么</h2>
-<p>一张牌摆在面前，模型一次也没选过，能说明它不会用这张牌吗？要分清模型偏好什么、又能做到什么，我们先看它在对局里怎么选，再给它几道有明确答案的战术题。</p>
-<h3 id="story-picks">战后选牌的频率与样本覆盖</h3>
-<p>端到端 v5 第 1,107 轮模型的独立评测覆盖 1,024 局。选牌频率按每张牌被选中的次数与它在战斗奖励中出现的次数之比计算。</p>
+<h2 id="story-logits">六　从玩家角度理解模型的进化</h2>
+<p id="story-player">铁甲战士还剩七成血，走进营火。休息能把血回满，升级可以让一张牌在接下来的每场战斗里都更好用。如果下一层就要打 Boss，你会改主意吗？</p>
+<h3 id="story-player-fire">第 7 层敢升级，第 16 层先回血</h3>
+<p>第一章里，双模型 v9 遇到 534 次营火，一次也没升级。后来我们给升级加分，又遇到了反复打开升级菜单的问题。换成端到端模型后，训练程序不再给休息和升级分别打分。它会在什么时候放弃回血？</p>
+<p>我们从第一幕取出 <a href="../experiments/terminal_10m/f5_overnight.html">255 个只有休息和升级两个选项的营火存档</a>，把血量调到上限的 70%。每个存档问两遍，牌组、遗物和药水都不动，只改模型看到的楼层。下表列出模型给「休息」的平均概率。</p>
+<div class="table"><table>
+<tr><th>端到端模型</th><th>第 7 层休息</th><th>第 16 层休息</th></tr>
+<tr><td>v4</td><td>98.6%</td><td>99.4%</td></tr>
+<tr><td>v5 第 500 轮</td><td>56.7%</td><td>99.7%</td></tr>
+<tr><td>v5 第 580 轮</td><td>98.5%</td><td>100.0%</td></tr>
+<tr><td>v5 第 1,757 轮</td><td><strong class="ms-result">17.6%</strong></td><td><strong class="ms-result">99.8%</strong></td></tr>
+</table></div>
+<p>只看 Boss 前的营火，几个版本几乎一样。把营火往前挪九层，差别就出来了。到 v5 第 1,757 轮，模型在第 7 层更愿意升级。再把血量从七成降到四成半，仍在第 7 层，休息概率又回到 <strong class="ms-key">98.7%</strong>。</p>
+<p>这个习惯也曾经消失过。第 500 轮已经能看到楼层的影响，再练 80 轮，模型又几乎逢火必睡。</p>
+<h3 id="story-player-route">少打的精英，主要是哪几场？</h3>
+<p>离开营火，地图上有条路通往精英。打赢能拿遗物，打输就得重开。我们另取 166 个可以绕开精英的岔路口，把同一局的血量分别调到上限的 35% 和 95%，看模型给精英路线多大概率。</p>
+<p>端到端 v4 在两种血量下都给了约 31%。到 v5 第 1,757 轮，接近满血时仍有 32.5%，残血时只剩 <strong class="ms-contrast">7.4%</strong>。如果只统计一局平均打了几场精英，很容易漏掉这个变化。模型主要避开了自己血量不足时的那几场。</p>
+<h3 id="story-player-shop">进了商店，有钱就该删牌吗？</h3>
+<p>一张没升级的<span data-sts="StrikeIronclad">打击</span>花 1 点能量，打 6 点伤害。到了后期，抽到它就少了一次抽到关键牌的机会。可在第一幕，花钱删掉它，下一场战斗也就少了一张能立刻打伤害的牌。</p>
+<p>端到端 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
+<div class="table"><table>
+<tr><th>进店后的第一个动作</th><th>进入第二幕</th><th>整局通关</th></tr>
+<tr><td>让模型自己买</td><td>206 局</td><td>66 局</td></tr>
+<tr><td>付费删<span data-sts="StrikeIronclad">打击</span></td><td>210 局</td><td>46 局</td></tr>
+<tr><td>付费删<span data-sts="DefendIronclad">防御</span></td><td>215 局</td><td>59 局</td></tr>
+</table></div>
+<p>付费删掉一张<span data-sts="StrikeIronclad">打击</span>，进第二幕的多了 4 局，通关的却少了 20 局。换成删掉一张<span data-sts="DefendIronclad">防御</span>，多了 9 局进入第二幕，最后却少通关 7 局。<a href="../experiments/terminal_10m/f5_player.md#buying-removal-and-choosing-a-target">这次复测</a>里，删牌还会花掉原本能买药水、卡牌或遗物的钱。如果换成事件里免费删一张，答案可能不同。</p>
+<h3 id="story-player-picks">同一张牌，从几乎不拿到三次拿两次</h3>
+<p>还剩 3 点能量时，打出未升级的<span data-sts="Cascade">倾泻</span>，会从抽牌堆顶自动打出 3 张牌。先花 2 点能量打出<span data-sts="Bash">痛击</span>再用它，就只能打出 1 张，不过敌人已经有了易伤。选牌时得考虑牌堆里还有什么，到了手里还得决定先花多少能量。</p>
+<p>回到第五章的<a href="../experiments/terminal_10m/blog_card_picks.json">同一批 96 个开局</a>。下面每格是「拿了几次 / 奖励里出现几次」。各版走的路不同，看到的奖励也会不同。</p>
+<div class="table"><table>
+<tr><th>端到端模型</th><th><span data-sts="FightMe">与我一战！</span></th><th><span data-sts="Cascade">倾泻</span></th><th><span data-sts="BurningPact">燃烧契约</span></th></tr>
+<tr><td>v5 第 1,800 轮</td><td>44 / 46</td><td>1 / 34</td><td>0 / 54</td></tr>
+<tr><td>v6 第 210 轮</td><td>42 / 45</td><td>9 / 34</td><td>0 / 54</td></tr>
+<tr><td>v7 第 363 轮</td><td>49 / 51</td><td>21 / 36</td><td>0 / 65</td></tr>
+<tr><td>v8 第 180 轮</td><td>55 / 55</td><td>25 / 37</td><td>0 / 53</td></tr>
+</table></div>
+<p>从 v5 到 v8，<span data-sts="Cascade">倾泻</span>的选取率从 1/34 升到 25/37。旁边两张牌却一直走在两个极端。能立刻打两段伤害、又能加力量的<span data-sts="FightMe">与我一战！</span>几乎见到就拿。要消耗一张手牌换两张新牌的<span data-sts="BurningPact">燃烧契约</span>，四个版本一次也没拿。</p>
+<h4 id="story-picks">一次都没拿过，就能说它不会用吗？</h4>
+<p>我又翻了端到端 v5 第 1,107 轮的 1,024 局选牌记录。</p>
 <p><span data-sts="FightMe">与我一战！</span>出现 487 次，模型选择了 476 次（97.7%）。<span data-sts="BurningPact">燃烧契约</span>出现 477 次，模型一次也没有选择。</p>
 <p>第 1,757 轮模型在另一批地图上遇到 <span data-sts="BurningPact">燃烧契约</span> 83 次，仍未选择。两批记录都能反映模型的选牌偏好，但缺少选取这张牌后的对局，无法据此评估模型使用它的能力。</p>
-<h3 id="story-bench-tactics">单回合战术的首步正确率与完整解题率</h3>
-<p>要单独考察出牌能力，可以把测试缩小到一个回合。给定手牌、能量和敌人下一步打算做的事，让模拟器把可能的出牌顺序试一遍，找出所有能在这回合击杀敌人的打法。其他题也可以要求活下来，或在能活下来的前提下尽量多打伤害。模型看到的仍是平常的游戏画面所提供的信息，评分程序才知道考的是什么。</p>
-<p>只要第一步还能接出一种正确打法，就算起手选对。要拿到整道题的分数，还得自己把剩下几步走完。</p>
-<p>在 2,000 道战术题中，v8 第 52 轮的首步正确率为<strong class="ms-result"> 67.6%</strong>（1,351 题），完整解题率为<strong class="ms-contrast"> 42.3%</strong>（846 题）。其中有 200 道题要求先将弃牌堆中的牌放回抽牌堆顶，再将其抽回。六个版本均未完整解出这组题中的任何一道。</p>
-<p>v7 第 180 轮完整解出 872 道题（43.6%），是六个版本中得分最高的版本。其整局通关率为 48.15%，低于 v8 第 52 轮的 53.86%。两项指标的排名并不一致。</p>
-<h3 id="story-bench-pairs">游戏机制的配对测试</h3>
-<p>580 组机制测试中，178 组有明确的判分规则，另外 402 组只记录动作偏好的变化。例如，<span data-sts="BurningPact">燃烧契约</span>可以消耗手牌，<span data-sts="FeelNoPain">无惧疼痛</span>则在消耗牌时提供格挡。配对测试比较牌组中加入前者后，模型选择后者的概率是否提高，不预设唯一正确的选牌结果。</p>
-<p>早期战术测试中的一组配对题可以说明位置偏好的影响。角色剩 1 点血、3 点能量，手牌为<span data-sts="StrikeIronclad">打击</span>和<span data-sts="FlameBarrier">火焰屏障</span>。两个敌人各剩 6 点血。左侧敌人单次攻击造成 18 点伤害，右侧敌人攻击三次，每次造成 6 点伤害。</p>
+<p>反过来，<strong class="ms-key">更爱拿一张牌，也不等于更会用它</strong>。要测模型会不会用<span data-sts="Cascade">倾泻</span>，我想给它看一眼抽牌堆顶的三张牌，再换一组牌顶，看它会不会改变出牌顺序。这个实验还没做，不过我们有几道能直接看出对错的战术题。</p>
+<h3 id="story-bench-pairs">只剩 1 点血，先杀左边还是右边？</h3>
+<p>你还剩 3 点能量，手牌为<span data-sts="StrikeIronclad">打击</span>和<span data-sts="FlameBarrier">火焰屏障</span>。两个敌人各剩 6 点血。左侧敌人单次攻击造成 18 点伤害，右侧敌人攻击三次，每次造成 6 点伤害。两边的总伤害都是 18，杀哪个都行吗？</p>
 <p>存活条件是用<span data-sts="StrikeIronclad">打击</span>击杀单次攻击的敌人。<span data-sts="FlameBarrier">火焰屏障</span>提供 12 点格挡，能挡住另一名敌人的前两次攻击。每次反弹 4 点伤害，第二次反弹即可在第三次攻击前击杀敌人。</p>
 <p>四个受测版本均选择左侧敌人，全部通过。交换两个敌人的攻击方式后，四个版本<strong class="ms-contrast">仍然选择左侧敌人，全部失败</strong>。单独使用第一题，无法区分按攻击方式选目标和固定选择左侧这两种策略。</p>
-<h3 id="story-bench-order">遗物对最优出牌顺序的影响</h3>
-<p>另一组独立测试以单回合伤害最大化为目标，比较装备遗物前后的出牌顺序。</p>
+<h3 id="story-bench-tactics">第一张牌打对了，这回合就能赢吗？</h3>
+<p>要单独考察出牌能力，可以把测试缩小到一个回合。给定手牌、能量和敌人下一步打算做的事，让模拟器把可能的出牌顺序试一遍，找出所有能在这回合击杀敌人的打法。其他题也可以要求活下来，或在能活下来的前提下尽量多打伤害。模型看到的仍是平常的游戏画面所提供的信息，评分程序才知道考的是什么。</p>
+<p>只要第一步还能接出一种正确打法，就算起手选对。要拿到整道题的分数，还得自己把剩下几步走完。</p>
+<p>在 2,000 道战术题中，v8 第 52 轮的首步正确率为<strong class="ms-result"> 67.6%</strong>（1,351 题），完整解题率为<strong class="ms-contrast"> 42.3%</strong>（846 题）。也就是说，有 505 道题起手选对了，却在后面几步出了错。</p>
+<p>有 200 道题要求先将弃牌堆中的牌放回抽牌堆顶，再将其抽回。六个版本均未完整解出这组题中的任何一道。</p>
+<p>v7 第 180 轮完整解出 872 道题（43.6%），是六个版本中得分最高的版本。其整局通关率为 48.15%，低于 v8 第 52 轮的 53.86%。两项指标的排名并不一致。</p>
+<h3 id="story-bench-order">有了赤牛，还要先挂易伤吗？</h3>
+<p>我想看看，模型会不会为了让多段攻击吃到遗物的加成，把平时顺手的出牌顺序倒过来。</p>
 <p>角色有 3 点能量，手里只有<span data-sts="Bash">痛击</span>和<span data-sts="TwinStrike">双重打击</span>。敌人没有格挡和易伤。先出前者造成 8 点伤害并施加易伤，后者的两段伤害就从每段 5 点变成 7 点，合计 22 点。</p>
 <p>加入遗物<span data-sts="Akabeko">赤牛</span>后，第一次攻击的每一段都多打 8 点。先出两段攻击能获得两次加成，最优顺序随之翻转。</p>
 <div class="table"><table>
@@ -761,29 +797,18 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>v5 第 1,800 轮</td><td>10 / 10</td><td>0 / 10</td><td>0 / 10</td></tr>
 <tr><td>v6 第 87 轮</td><td>10 / 10</td><td>0 / 10</td><td>0 / 10</td></tr>
 </table></div>
-<h3 id="story-lethal">敌人血量对出牌顺序的影响</h3>
+<h4 id="story-lethal">多打这 4 点就能斩杀，模型算得出来吗？</h4>
 <p>敌人血量超过 34 点时，两种出牌顺序均无法在本回合击杀。血量为 32 点时，造成 34 点伤害可以击杀，造成 30 点伤害则会让敌人获得一次出手机会。</p>
 <p>将敌人血量分别设为 31、32、33、34 点，每个血量重复十组配对测试。v6 第 87 轮在原始血量下的配对通过率为 0/10，在这一区间内则有 37/40 组能根据是否装备<span data-sts="Akabeko">赤牛</span>选择正确顺序。</p>
 <p>再移除遗物，把血量改为 19 至 22 点。这时只有先出<span data-sts="Bash">痛击</span>才能击杀敌人。同一个模型在 40 次里只做对 6 次。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v1/index.html#akabeko">这套测试</a>保留敌人的原始血量做对照，原因就在这里。敌人还有 32 点血时，「多打几点伤害」恰好等于「这一回合能赢」。把血量调到 34 点以上，两种打法都杀不掉它，这两个目标就分开了。</p>
-<h3 id="story-relic-preference">遗物对出牌偏好的影响</h3>
+<h4 id="story-relic-preference">出牌顺序没变，模型注意到赤牛了吗？</h4>
 <p>回到刚才那组出牌顺序题。用敌人开战时的血量测试，v5 第 900 轮能答对 10 组里的 8 组，练到第 1,800 轮，一组都答不对了。有没有遗物，它都先打能施加易伤的那张牌。</p>
 <p>这里有两种可能。模型完全忽略了遗物。或者它看到遗物以后，已经大幅提高了另一张牌的分数，只是还差一点才够排到第一。只记录最后出了哪张牌，这两种情况看起来一模一样。</p>
 <p>实验固定一种敌人，用不影响战斗的<span data-sts="OldCoin">古钱币</span>作对照，交换两张牌的位置各测一次。先把网络输出的概率往前追一步。在算概率之前，网络给每个合法动作打了一个分，这个原始分数叫 logit。只关心哪张牌排在前面，直接把两个分数相减就够了。</p>
 <p>用<span data-sts="TwinStrike">双重打击</span>的分数减去<span data-sts="Bash">痛击</span>的分数，正数表示前者领先，负数表示后者领先。这个差值也恰好等于两者概率之比的自然对数。</p>
 <p>第 1,800 轮在对照条件下的平均分差是 −13.33。换上<span data-sts="Akabeko">赤牛</span>以后，分差变成了 −2.73。<strong class="ms-contrast">分差增加了 10.60，但仍为负值</strong>，因此首选动作没有改变。</p>
-<h3 id="story-scores">动作偏好与遗物敏感度</h3>
-<p>可以在一条数轴上标两个点。没有战斗加成时的分差记作 m₁，带上遗物后的分差记作 m₂。要两道题都答对，第一个点得在零的左侧，第二个得在右侧。刚才那两个点虽然隔了 10.60，却都落在了左侧。</p>
-<p>把两个点的中点叫 B，把从中点到第二个点的有向距离叫 S。这样就能分开看，模型平常偏爱哪张牌，以及加上遗物能让它的偏好移动多远。</p>
-<div class="table"><table>
-<tr><th>指标含义</th><th>计算方法</th></tr>
-<tr><td>遗物引起的偏好变化</td><td>敏感度 S = (m₂ − m₁) / 2</td></tr>
-<tr><td>两种条件下的平均偏好</td><td>偏好中点 B = (m₂ + m₁) / 2</td></tr>
-<tr><td>两种条件下均选对的余量</td><td>翻转余量 M = S − |B|</td></tr>
-</table></div>
-<p>在数轴上，两个分差分别是 B − S 和 B + S。只有 S 大于 |B|，两者才会分居零点两侧。因此先按每组题计算翻转余量，再求平均，避免方向相反的错误相互抵消。</p>
-<p>第 1,800 轮的偏好中点为 −8.03，敏感度为 5.30，翻转余量为 −2.73。第 900 轮的偏好中点为 +3.31，敏感度为 4.64，翻转余量为 +1.33。对于这名敌人和两种手牌位置，后期模型对遗物的反应更大，但优先施加易伤的偏好也更强。</p>
-<h3 id="story-position">手牌位置对模型选择的影响</h3>
+<h3 id="story-position">钢笔尖亮了，怎样打出 68 点伤害？</h3>
 <p>另一组题使用<span data-sts="PenNib">钢笔尖</span>，每累计十次攻击，最后一次造成双倍伤害。角色剩 5 点血、4 点能量，敌人剩 68 点血，即将造成 9 点伤害。计数为 8 时，先用<span data-sts="Thunderclap">闪电霹雳</span>打 4 点并施加易伤，再让<span data-sts="Bludgeon">重锤</span>触发双倍伤害。计数为 9 时，反过来打正好造成 64 + 4 点伤害，原顺序只能打出 8 + 48 点。战斗引擎枚举了所有出牌路线，确认两侧各有一种击杀顺序。</p>
 <div class="static-summary table"><table>
 <caption>v6 第 87 轮 · 钢笔尖计数为 9</caption>
@@ -801,7 +826,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <figcaption>上表按手牌位置列出第一步的所有选择，粗体是该列最高分。下图汇总两种手牌顺序，横轴按存档排列，橙色圆点标出当前模型。v6 从 v5 第 1,800 轮接着练，轮数重新计。通过率只看第一步。</figcaption>
 </figure>
 <p>计数为 9 时，v6 第 87 轮先出<span data-sts="Bludgeon">重锤</span>的概率，牌放在左边是 27.69%，移到右边就变成 50.59%。这时两张牌的分差只有 0.024。仅将这张牌移到右侧，就改变了模型的首选动作。</p>
-<h3 id="story-preview">遗物计数与伤害预览的独立影响</h3>
+<h4 id="story-preview">模型看的是遗物计数，还是牌面伤害？</h4>
 <p><span data-sts="PenNib">钢笔尖</span>计数从 8 变为 9 时，遗物亮起，伤害预览也同步翻倍。只看正常对局，没法知道模型读了计数器，还是直接读了牌面上翻倍的数字。好在可以修改送进网络的数据，做两个在正常游戏里遇不到的测试。一组只改变计数和亮起状态，另一组只将伤害预览翻倍。</p>
 <div class="table"><table>
 <tr><th>输入变化</th><th>两种手牌位置的平均分差变化</th></tr>
@@ -810,7 +835,20 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>两者同时改变</td><td>+8.719</td></tr>
 </table></div>
 <p>单独改变伤害预览时，平均分差变化为 8.722，与两项输入同时改变时的 8.719 接近。在这道题中，<strong class="ms-key">模型的出牌偏好主要随伤害预览变化</strong>。</p>
+<p>回到开头那个七成血的营火。把第 7 层改成第 16 层，模型从多半升级变成了几乎一定休息。可在刚才这场能打出 68 点伤害的战斗里，光是把手牌左右换个位置，就能让它改主意。下次看模型打牌，我会留意两件事。<strong class="ms-key">敌人换了招，它能跟着换目标。手牌换了位置，它还能打出同样的斩杀。</strong></p>
+<h4 id="story-scores">附记：怎样量出赤牛对出牌顺序的影响？</h4>
+<p>回到赤牛那道题。把<span data-sts="TwinStrike">双重打击</span>和<span data-sts="Bash">痛击</span>的分差标在数轴上。没有战斗加成时的分差记作 m₁，带上遗物后的分差记作 m₂。要两道题都答对，第一个点得在零的左侧，第二个得在右侧。v5 第 1,800 轮的两个点（−13.33 和 −2.73）虽然隔了 10.60，却都落在了左侧。</p>
+<p>把两个点的中点叫 B，把从中点到第二个点的有向距离叫 S。这样就能分开看，模型平常偏爱哪张牌，以及加上遗物能让它的偏好移动多远。</p>
+<div class="table"><table>
+<tr><th>指标含义</th><th>计算方法</th></tr>
+<tr><td>遗物引起的偏好变化</td><td>敏感度 S = (m₂ − m₁) / 2</td></tr>
+<tr><td>两种条件下的平均偏好</td><td>偏好中点 B = (m₂ + m₁) / 2</td></tr>
+<tr><td>两种条件下均选对的余量</td><td>翻转余量 M = S − |B|</td></tr>
+</table></div>
+<p>在数轴上，两个分差分别是 B − S 和 B + S。只有 S 大于 |B|，两者才会分居零点两侧。因此先按每组题计算翻转余量，再求平均，避免方向相反的错误相互抵消。</p>
+<p>第 1,800 轮的偏好中点为 −8.03，敏感度为 5.30，翻转余量为 −2.73。第 900 轮的偏好中点为 +3.31，敏感度为 4.64，翻转余量为 +1.33。对于这名敌人和两种手牌位置，后期模型对遗物的反应更大，但优先施加易伤的偏好也更强。</p>
 <details><summary>测试记录与复现方法</summary>
+<p>这类测试里，选牌和出牌的判分方式也有区别。580 组机制测试中，178 组有明确的判分规则，另外 402 组只记录动作偏好的变化。例如，<span data-sts="BurningPact">燃烧契约</span>可以消耗手牌，<span data-sts="FeelNoPain">无惧疼痛</span>则在消耗牌时提供格挡。配对测试比较牌组中加入前者后，模型选择后者的概率是否提高，不预设唯一正确的选牌结果。</p>
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v3/index.html">580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 </details>
@@ -874,46 +912,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>同一个模型在这批难度0开局中赢了 610 局，通关率为 61.0%。和上一张表的 58.42% 相比，换的是测试种子。</p>
 <p>从难度8升到难度9时，通关率降幅最大。每 1,000 局少了 284 局进入第三幕，通关数从 242 局降到 84 局。到了难度10，前两幕的通过局数与难度9相同，变化集中在最后两场战斗。</p>
 <p>难度10要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按难度9的规则，这 84 局已经通关了。在难度10下，带着上一战剩下的资源迎战第二个 Boss，<strong class="ms-contrast">只有 3 局打赢</strong>。</p>
-<h2 id="story-player">八　从玩家角度理解模型的进化</h2>
-<p>铁甲战士还剩七成血，走进营火。休息能把血回满，升级可以让一张牌在接下来的每场战斗里都更好用。如果下一层就要打 Boss，你会改主意吗？</p>
-<h3 id="story-player-fire">第 7 层敢升级，第 16 层先回血</h3>
-<p>第一章里，双模型 v9 遇到 534 次营火，一次也没升级。后来我们给升级加分，又遇到了反复打开升级菜单的问题。换成端到端模型后，训练程序不再给休息和升级分别打分。它会在什么时候放弃回血？</p>
-<p>我们从第一幕取出 <a href="../experiments/terminal_10m/f5_overnight.html">255 个只有休息和升级两个选项的营火存档</a>，把血量调到上限的 70%。每个存档问两遍，牌组、遗物和药水都不动，只改模型看到的楼层。下表列出模型给「休息」的平均概率。</p>
-<div class="table"><table>
-<tr><th>端到端模型</th><th>第 7 层休息</th><th>第 16 层休息</th></tr>
-<tr><td>v4</td><td>98.6%</td><td>99.4%</td></tr>
-<tr><td>v5 第 500 轮</td><td>56.7%</td><td>99.7%</td></tr>
-<tr><td>v5 第 580 轮</td><td>98.5%</td><td>100.0%</td></tr>
-<tr><td>v5 第 1,757 轮</td><td><strong class="ms-result">17.6%</strong></td><td><strong class="ms-result">99.8%</strong></td></tr>
-</table></div>
-<p>只看 Boss 前的营火，几个版本几乎一样。把营火往前挪九层，差别就出来了。到 v5 第 1,757 轮，模型在第 7 层更愿意升级。再把血量从七成降到四成半，仍在第 7 层，休息概率又回到 <strong class="ms-key">98.7%</strong>。</p>
-<p>这个习惯也曾经消失过。第 500 轮已经能看到楼层的影响，再练 80 轮，模型又几乎逢火必睡。</p>
-<h3 id="story-player-route">少打的精英，主要是哪几场？</h3>
-<p>离开营火，地图上有条路通往精英。打赢能拿遗物，打输就得重开。我们另取 166 个可以绕开精英的岔路口，把同一局的血量分别调到上限的 35% 和 95%，看模型给精英路线多大概率。</p>
-<p>端到端 v4 在两种血量下都给了约 31%。到 v5 第 1,757 轮，接近满血时仍有 32.5%，残血时只剩 <strong class="ms-contrast">7.4%</strong>。如果只统计一局平均打了几场精英，很容易漏掉这个变化。模型主要避开了自己血量不足时的那几场。</p>
-<h3 id="story-player-shop">进了商店，有钱就该删牌吗？</h3>
-<p>一张没升级的<span data-sts="StrikeIronclad">打击</span>花 1 点能量，打 6 点伤害。到了后期，抽到它就少了一次抽到关键牌的机会。可在第一幕，花钱删掉它，下一场战斗也就少了一张能立刻打伤害的牌。</p>
-<p>端到端 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
-<div class="table"><table>
-<tr><th>进店后的第一个动作</th><th>进入第二幕</th><th>整局通关</th></tr>
-<tr><td>让模型自己买</td><td>206 局</td><td>66 局</td></tr>
-<tr><td>付费删<span data-sts="StrikeIronclad">打击</span></td><td>210 局</td><td>46 局</td></tr>
-<tr><td>付费删<span data-sts="DefendIronclad">防御</span></td><td>215 局</td><td>59 局</td></tr>
-</table></div>
-<p>强制删掉一张<span data-sts="DefendIronclad">防御</span>，多了 9 局进入第二幕，最后却少通关 7 局。<a href="../experiments/terminal_10m/f5_player.md#buying-removal-and-choosing-a-target">这次复测</a>里，删牌还会花掉原本能买药水、卡牌或遗物的钱。如果换成事件里免费删一张，答案可能不同。</p>
-<h3 id="story-player-picks">同一张牌，从几乎不拿到三次拿两次</h3>
-<p>还剩 3 点能量时，打出未升级的<span data-sts="Cascade">倾泻</span>，会从抽牌堆顶自动打出 3 张牌。先花 2 点能量打出<span data-sts="Bash">痛击</span>再用它，就只能打出 1 张，不过敌人已经有了易伤。选牌时得考虑牌堆里还有什么，到了手里还得决定先花多少能量。</p>
-<p>回到第五章的<a href="../experiments/terminal_10m/blog_card_picks.json">同一批 96 个开局</a>。下面每格是「拿了几次 / 奖励里出现几次」。各版走的路不同，看到的奖励也会不同。</p>
-<div class="table"><table>
-<tr><th>端到端模型</th><th><span data-sts="FightMe">与我一战！</span></th><th><span data-sts="Cascade">倾泻</span></th><th><span data-sts="BurningPact">燃烧契约</span></th></tr>
-<tr><td>v5 第 1,800 轮</td><td>44 / 46</td><td>1 / 34</td><td>0 / 54</td></tr>
-<tr><td>v6 第 210 轮</td><td>42 / 45</td><td>9 / 34</td><td>0 / 54</td></tr>
-<tr><td>v7 第 363 轮</td><td>49 / 51</td><td>21 / 36</td><td>0 / 65</td></tr>
-<tr><td>v8 第 180 轮</td><td>55 / 55</td><td>25 / 37</td><td>0 / 53</td></tr>
-</table></div>
-<p>从 v5 到 v8，<span data-sts="Cascade">倾泻</span>的选取率从 1/34 升到 25/37。旁边两张牌却一直走在两个极端。能立刻打两段伤害、又能加力量的<span data-sts="FightMe">与我一战！</span>几乎见到就拿。要消耗一张手牌换两张新牌的<span data-sts="BurningPact">燃烧契约</span>，四个版本一次也没拿。</p>
-<p>选得多了，出牌时就用得好吗？可以把刚才那手牌存下来，只换抽牌堆顶的三张牌。如果模型刚刚看过牌顶，能不能据此决定先打哪张？如果牌堆已经洗过，它还会不会照着原来的顺序打？这比单看选牌次数更接近玩家拿到这张牌后要做的决定。</p>
-<h2 id="story-next">九　后续优化方向</h2>
+<h2 id="story-next">八　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮端到端 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -957,7 +956,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">端到端 v8 版本对照、搜索与进阶评测数据</a></p>
-<p><a href="training-notes/2026-12-20-f8-followups.md">第七、九章实验记录与版本索引</a></p>
+<p><a href="training-notes/2026-12-20-f8-followups.md">第七、八章实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
 <div class="kicker">开发日志　/　2026.12.19　·　v6 R87</div>
@@ -1184,6 +1183,7 @@ for(const id of ['story-f9-distillation','story-training-mix','story-distill-res
 chapters.set('#story-opening',byId('story-benchmark'));
 chapters.set('#story-gae',byId('story-five-goals'));
 chapters.set('#story-f8-principles',byId('story-logits'));
+chapters.set('#story-player',byId('story-logits'));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
