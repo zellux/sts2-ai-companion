@@ -473,60 +473,115 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h2 id="story-mechanics">四　如何评估模型的进步</h2>
 <p>整局通关率涨了，模型究竟在哪一幕有了进步？我们先把 F5 的训练记录按三幕拆开看。</p>
 <h3 id="story-act-rates">整局通关率与各幕通过率</h3>
-<p>F5 第 526 至 600 轮，每 25 轮打了 12,800 局。第二组打赢最终 Boss 的比例提高了，整局通关率却降了。沿着每一列往下看，可以看到差距出在哪一步。</p>
+<p>F5 第 526 至 600 轮，每 25 轮打了 12,800 局。第二组打赢最终 Boss 的比例提高了，整局通关率却降了。把同一阶段的三组成绩放在一起，就能看出第二组在哪一步落后了。</p>
 <figure id="story-act-flow" style="margin:22px 0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 546" style="display:block;width:100%;height:auto" role="img" aria-labelledby="act-flow-title act-flow-desc">
-<title id="act-flow-title">F5 三组训练对局从开局到通关的局数及逐步通过率</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 858" style="display:block;width:100%;height:auto" role="img" aria-labelledby="act-flow-title act-flow-desc">
+<title id="act-flow-title">F5 三组训练对局在各阶段的通过率与整局通关率</title>
 <desc id="act-flow-desc">第 526 至 550 轮，开局 12,800 局，通过第一幕 11,615 局（90.7%），通过第二幕 8,326 局（71.7%），进入最终战 7,507 局（90.2%），通关 2,028 局（27.0%），整局通关率 15.8%。第 551 至 575 轮，开局 12,800 局，通过第一幕 11,525 局（90.0%），通过第二幕 7,884 局（68.4%），进入最终战 7,013 局（89.0%），通关 1,944 局（27.7%），整局通关率 15.2%。第 576 至 600 轮，开局 12,800 局，通过第一幕 11,743 局（91.7%），通过第二幕 8,397 局（71.5%），进入最终战 7,579 局（90.3%），通关 2,110 局（27.8%），整局通关率 16.5%。</desc>
-<g font-family="sans-serif" font-size="21" fill="#203b35">
-<rect x="286" y="0" width="154" height="539" rx="8" fill="#fcf2e8"/>
-<path d="M0 47H600M0 469H600" stroke="#b8cdc4"/>
-<text x="3" y="31" font-weight="bold">F5 训练轮次</text>
-<text x="3" y="83" font-weight="bold">开局</text>
-<text x="3" y="171" font-weight="bold">通过第一幕</text>
-<text x="3" y="127" font-size="18" fill="#52665e">第一幕通过率</text>
-<text x="3" y="259" font-weight="bold">通过第二幕</text>
-<text x="3" y="215" font-size="18" fill="#52665e">第二幕通过率</text>
-<text x="3" y="347" font-weight="bold">进入最终战</text>
-<text x="3" y="303" font-size="18" fill="#52665e">最终战到达率</text>
-<text x="3" y="435" font-weight="bold">通关</text>
-<text x="3" y="391" font-size="18" fill="#52665e">最终战胜率</text>
-<text x="3" y="514" font-weight="bold">整局通关率</text>
-<g text-anchor="middle" transform="translate(207 0)"><text y="31" font-weight="bold">526–550</text>
-<text y="83" font-size="24" font-weight="bold">12,800</text><rect x="-67" y="91" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="91" width="134.00" height="8" rx="4" fill="#17685c"/>
-<text y="127" fill="#17685c" font-size="20">↓ 90.7%</text>
-<text y="171" font-size="24" font-weight="bold">11,615</text><rect x="-67" y="179" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="179" width="121.59" height="8" rx="4" fill="#17685c"/>
-<text y="215" fill="#17685c" font-size="20">↓ 71.7%</text>
-<text y="259" font-size="24" font-weight="bold">8,326</text><rect x="-67" y="267" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="267" width="87.16" height="8" rx="4" fill="#17685c"/>
-<text y="303" fill="#17685c" font-size="20">↓ 90.2%</text>
-<text y="347" font-size="24" font-weight="bold">7,507</text><rect x="-67" y="355" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="355" width="78.59" height="8" rx="4" fill="#17685c"/>
-<text y="391" fill="#17685c" font-size="20">↓ 27.0%</text>
-<text y="435" font-size="24" font-weight="bold">2,028</text><rect x="-67" y="443" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="443" width="21.23" height="8" rx="4" fill="#17685c"/>
-<text y="515" font-size="28" font-weight="bold" fill="#17685c">15.8%</text></g>
-<g text-anchor="middle" transform="translate(363 0)"><text y="31" font-weight="bold">551–575</text>
-<text y="83" font-size="24" font-weight="bold">12,800</text><rect x="-67" y="91" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="91" width="134.00" height="8" rx="4" fill="#974817"/>
-<text y="127" fill="#974817" font-size="20">↓ 90.0%</text>
-<text y="171" font-size="24" font-weight="bold">11,525</text><rect x="-67" y="179" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="179" width="120.65" height="8" rx="4" fill="#974817"/>
-<text y="215" fill="#974817" font-size="20">↓ 68.4%</text>
-<text y="259" font-size="24" font-weight="bold">7,884</text><rect x="-67" y="267" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="267" width="82.54" height="8" rx="4" fill="#974817"/>
-<text y="303" fill="#974817" font-size="20">↓ 89.0%</text>
-<text y="347" font-size="24" font-weight="bold">7,013</text><rect x="-67" y="355" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="355" width="73.42" height="8" rx="4" fill="#974817"/>
-<text y="391" fill="#974817" font-size="20">↓ 27.7%</text>
-<text y="435" font-size="24" font-weight="bold">1,944</text><rect x="-67" y="443" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="443" width="20.35" height="8" rx="4" fill="#974817"/>
-<text y="515" font-size="28" font-weight="bold" fill="#974817">15.2%</text></g>
-<g text-anchor="middle" transform="translate(519 0)"><text y="31" font-weight="bold">576–600</text>
-<text y="83" font-size="24" font-weight="bold">12,800</text><rect x="-67" y="91" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="91" width="134.00" height="8" rx="4" fill="#17685c"/>
-<text y="127" fill="#17685c" font-size="20">↓ 91.7%</text>
-<text y="171" font-size="24" font-weight="bold">11,743</text><rect x="-67" y="179" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="179" width="122.93" height="8" rx="4" fill="#17685c"/>
-<text y="215" fill="#17685c" font-size="20">↓ 71.5%</text>
-<text y="259" font-size="24" font-weight="bold">8,397</text><rect x="-67" y="267" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="267" width="87.91" height="8" rx="4" fill="#17685c"/>
-<text y="303" fill="#17685c" font-size="20">↓ 90.3%</text>
-<text y="347" font-size="24" font-weight="bold">7,579</text><rect x="-67" y="355" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="355" width="79.34" height="8" rx="4" fill="#17685c"/>
-<text y="391" fill="#17685c" font-size="20">↓ 27.8%</text>
-<text y="435" font-size="24" font-weight="bold">2,110</text><rect x="-67" y="443" width="134" height="8" rx="4" fill="#e2e8e4"/><rect x="-67" y="443" width="22.09" height="8" rx="4" fill="#17685c"/>
-<text y="515" font-size="28" font-weight="bold" fill="#17685c">16.5%</text></g>
+<g font-family="sans-serif" font-size="20" fill="#203b35">
+<text x="6" y="24">训练轮次</text><text x="120" y="24">比例（0–100%）</text><text x="554" y="24" text-anchor="end">局数</text>
+<g transform="translate(0 38)">
+<rect width="560" height="38" fill="#eaf1eb"/>
+<text x="6" y="26" font-size="22" font-weight="bold">通过第一幕</text>
+<text x="554" y="26" text-anchor="end">通过局数 / 全部开局</text>
+<g transform="translate(0 65)">
+<text x="6" y="0">526–550</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="150.63" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.7%</text>
+<text x="554" y="0" text-anchor="end">11,615 / 12,800</text></g>
+<g transform="translate(0 102)">
+<text x="6" y="0">551–575</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.46" height="15" rx="3" fill="#994923"/>
+<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">90.0%</text>
+<text x="554" y="0" text-anchor="end">11,525 / 12,800</text></g>
+<g transform="translate(0 139)">
+<text x="6" y="0">576–600</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="152.29" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">91.7%</text>
+<text x="554" y="0" text-anchor="end">11,743 / 12,800</text></g>
+</g>
+<g transform="translate(0 202)">
+<rect width="560" height="38" fill="#eaf1eb"/>
+<text x="6" y="26" font-size="22" font-weight="bold">通过第二幕</text>
+<text x="554" y="26" text-anchor="end">通过局数 / 进入第二幕</text>
+<g transform="translate(0 65)">
+<text x="6" y="0">526–550</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="118.99" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">71.7%</text>
+<text x="554" y="0" text-anchor="end">8,326 / 11,615</text></g>
+<g transform="translate(0 102)">
+<text x="6" y="0">551–575</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="113.56" height="15" rx="3" fill="#994923"/>
+<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">68.4%</text>
+<text x="554" y="0" text-anchor="end">7,884 / 11,525</text></g>
+<g transform="translate(0 139)">
+<text x="6" y="0">576–600</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="118.70" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">71.5%</text>
+<text x="554" y="0" text-anchor="end">8,397 / 11,743</text></g>
+</g>
+<g transform="translate(0 366)">
+<rect width="560" height="38" fill="#eaf1eb"/>
+<text x="6" y="26" font-size="22" font-weight="bold">进入最终战</text>
+<text x="554" y="26" text-anchor="end">到达局数 / 进入第三幕</text>
+<g transform="translate(0 65)">
+<text x="6" y="0">526–550</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.67" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.2%</text>
+<text x="554" y="0" text-anchor="end">7,507 / 8,326</text></g>
+<g transform="translate(0 102)">
+<text x="6" y="0">551–575</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="147.66" height="15" rx="3" fill="#994923"/>
+<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">89.0%</text>
+<text x="554" y="0" text-anchor="end">7,013 / 7,884</text></g>
+<g transform="translate(0 139)">
+<text x="6" y="0">576–600</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.83" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.3%</text>
+<text x="554" y="0" text-anchor="end">7,579 / 8,397</text></g>
+</g>
+<g transform="translate(0 530)">
+<rect width="560" height="38" fill="#eaf1eb"/>
+<text x="6" y="26" font-size="22" font-weight="bold">通过最终 Boss 战</text>
+<text x="554" y="26" text-anchor="end">通过局数 / 进入最终战</text>
+<g transform="translate(0 65)">
+<text x="6" y="0">526–550</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="44.84" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">27.0%</text>
+<text x="554" y="0" text-anchor="end">2,028 / 7,507</text></g>
+<g transform="translate(0 102)">
+<text x="6" y="0">551–575</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="46.02" height="15" rx="3" fill="#994923"/>
+<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">27.7%</text>
+<text x="554" y="0" text-anchor="end">1,944 / 7,013</text></g>
+<g transform="translate(0 139)">
+<text x="6" y="0">576–600</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="46.21" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">27.8%</text>
+<text x="554" y="0" text-anchor="end">2,110 / 7,579</text></g>
+</g>
+<g transform="translate(0 694)">
+<rect width="560" height="38" fill="#eaf1eb"/>
+<text x="6" y="26" font-size="22" font-weight="bold">整局通关</text>
+<text x="554" y="26" text-anchor="end">通关局数 / 全部开局</text>
+<g transform="translate(0 65)">
+<text x="6" y="0">526–550</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="26.30" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">15.8%</text>
+<text x="554" y="0" text-anchor="end">2,028 / 12,800</text></g>
+<g transform="translate(0 102)">
+<text x="6" y="0">551–575</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="25.21" height="15" rx="3" fill="#994923"/>
+<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">15.2%</text>
+<text x="554" y="0" text-anchor="end">1,944 / 12,800</text></g>
+<g transform="translate(0 139)">
+<text x="6" y="0">576–600</text>
+<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="27.36" height="15" rx="3" fill="#17685c"/>
+<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">16.5%</text>
+<text x="554" y="0" text-anchor="end">2,110 / 12,800</text></g>
+</g>
 </g></svg>
-<figcaption>横条表示剩余局数占全部开局的比例。箭头旁的百分比只看上一步留下的对局。例如，第二组有 7,013 局进入最终战，赢了 1,944 局。除以 7,013 是最终战胜率（27.7%），除以 12,800 是整局通关率（15.2%）。</figcaption>
+<figcaption>橙色标出第 551 至 575 轮。这组有 1,944 局通过最终 Boss 战，占进入最终战的 7,013 局的 27.7%。算上此前就失败的对局，整局通关率为 15.2%（1,944 / 12,800）。</figcaption>
 </figure>
 <p>第二组比第一组少了 494 局进入最终战，最后少通关 84 局。第三组打到最终战的局数回升到 7,579 局，整局通关率也升到 16.5%。各组带进最终战的牌组和资源可能不同，单看最终战胜率，还不能判断模型是否更会打 Boss。</p>
 <h3 id="story-benchmark"><span id="story-opening">Ironclad Benchmark V1：第一套铁甲战士基准测试集</span></h3>
