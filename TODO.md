@@ -24,6 +24,15 @@
 - [ ] **Q6 · Are potion exchanges worth the cost?** Split free swaps from purchases. Track gold spent, discarded potions, replacements used before the next boss and wins against a keep-current branch. [Candidate audit](docs/training-notes/2026-12-20-f8-v5-candidates.md)
 - [ ] **Q7 · Which colorless cards remain unexplored?** F8 v5 R60 chose only 15 of 53 offered cards in 2,048 evaluation runs. Repeat on F9 by shop, event and reward source. Count passive gains separately. Training summaries cannot reconstruct historical picks. Local evidence in `target/colorless32/report.md`.
 - [ ] **Q8 · Did exploration change preferences or just exposure?** Compare forced and natural picks, actual play and raw logit margins on fixed offers. Use human rankings to select disagreements for testing. Local evidence in `target/embedding38/report.md` and `target/tier40/report.md`. [Mechanics benchmark](experiments/terminal_10m/mechanics_v3/README.md)
+- [ ] **Q9 · Does the coach skip too often at the first card reward?** At Act 1 floor 2 (72 HP, 113 gold), the coach showed Skip 99.9%, Expect a Fight 0.1% and Tremble 0.0% across four states at depth 1. Vicious was the leftmost card in the game. Its score was outside the displayed top three. The live checkpoint is unknown.
+
+  | Card | F8 v5 R200 picks / offers | F9 exploration R800 picks / offers |
+  | --- | --- | --- |
+  | Vicious | 11/519 | 0/514 |
+  | Expect a Fight | 0/508 | 0/489 |
+  | Tremble | 1/1,513 | 0/1,453 |
+
+  The 1,000 paired runs in `target/eval36_r800/complete.json` count offers across all floors. A different card may have been chosen. Measure first-reward skips separately. Check all four logits and candidate IDs, then replay this menu on matched opening states, forcing each pick and Skip. Compare HP lost in the next fight, Act 1 clears and full-run wins.
 
 ## Ideas to try
 
