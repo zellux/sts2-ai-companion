@@ -98,11 +98,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <article id="story">
 <div class="kicker">训练实验　/　《杀戮尖塔 2》　·　铁甲战士　·　难度0训练，难度0至难度10评测</div>
 <h1>从《杀戮尖塔》学强化学习</h1>
-<p class="lede" id="story-why">我用《杀戮尖塔 2》做了个强化学习实验，让 AI 从零开始学着爬塔。整个实验只用了一个角色，<strong class="ms-key">铁甲战士（Ironclad）</strong>。</p>
-<p>最早的战斗模型在第一幕打了 500 场普通战，一场没输。后来，我们专门为打通三幕训练了两版模型，各测了 100 局，<strong class="ms-contrast">一局都没通关</strong>。</p>
-<p>赢一场战斗和赢一整局，差别在哪儿？</p>
-<p>单独测战斗时，每场都从同一副初始牌开始。真正爬塔时，上一场多掉了 10 点血，下一场可能就得提前喝掉留给 Boss 的药。第一幕随手拿的一张牌，到了第三幕还会抽到。等你站在最终 Boss 面前，这一仗好不好打，很大程度上取决于前面几十层是怎么走过来的。</p>
-<p>既然出牌和组牌互相影响，该让 AI 分开练，还是一起学？我把两种办法都试了一遍。<strong style="color:#b05023">双模型</strong>把战斗交给一个模型，选路、组牌和资源分配交给另一个。<strong class="ms-key">端到端模型</strong>从头管到尾，战后拿哪张牌、下一场怎么用，都由同一个模型决定。</p>
+<p class="lede" id="story-why">前段时间想找个项目学一下强化学习（RL），就试着训练 AI 玩《杀戮尖塔 2》。目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>。</p>
+<p id="story-simulator">选这个游戏有个很实际的原因。网上已经有人写了开源模拟器 <a href="https://github.com/ullnorse/spireborn">Spireborn</a>，能从第一层一直打到第三幕。我不用自己实现每张牌和每件遗物的效果，也不用开着游戏等动画播完，可以同时跑很多局，收集训练数据。</p>
+<p>我最开始只练出牌。给铁甲战士一副初始牌，让它反复打第一幕的普通怪。后来想让它自己打完整局，就又练了一个模型，负责战后选牌、看地图选路、逛商店这些事。文章里把这套做法叫作<strong style="color:#b05023">双模型</strong>。</p>
+<p>两个模型分开练，有件事挺麻烦。负责出牌的模型换了打法，原来好用的牌组可能就没那么好用了，选牌的模型也得跟着调。后来我又试了<strong class="ms-key">端到端训练</strong>，让同一个模型既学怎么选牌，也学怎么打。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
@@ -164,9 +163,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="292" y="454" fill="#526c64" text-anchor="middle" font-size="20" font-weight="500">两条路线并行</text>
 <text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">端到端继续训练 →</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。双模型取 v17 蒸馏前后、v18 和 v21 的评测。端到端从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
-<p>两条路线并行训练的那段时间，双模型起初领先。它的最后一个版本 v21 在关闭搜索的情况下，600 局通关了 140 局（23.3%）。端到端 v5 练到一千轮左右追了上来，之后逐渐拉开差距。到了 v8.5 第 100 轮，<strong class="ms-key">4,096 局里有 2,393 局打通了三幕（58.42%）</strong>。</p>
-<p>这些成绩都来自难度0。把难度调高，同一个模型还能走多远？</p>
-<p>我们固定了这一版模型，直接从难度0测到难度10。<strong class="ms-key">它只在难度0练过。</strong>面对更高难度，既没有提前练习，也没有边打边学。这就是下面的零样本测试（zero-shot）。</p>
+<p>有一段时间两边都在练。双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
+<p>训练时我一直用的是难度0。最后拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。后文提到的零样本测试（zero-shot）指的就是这次实验。</p>
 <figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
 <title id="challenge-title">端到端 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="27" fill="#183f36" text-anchor="start" font-size="25" font-weight="700">各难度整局通关率</text>
@@ -216,15 +214,11 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <rect x="106" y="423" width="2.07" height="20" rx="2" fill="#087460"/>
 <text x="660" y="441" fill="#087460" text-anchor="end" font-size="23" font-weight="700">0.3%</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">橙色是训练难度，绿色是没练过的难度。关闭搜索，用同一批 1,000 个新开局在每档难度各打一次。难度0的两次评测用了不同的开局，所以两张图里的通关率略有差别。</figcaption></figure>
-<p>到了难度3，铁甲战士还能赢下一半以上的对局。难度10的最后一关要连打两个 Boss。1,000 局里有 84 局打赢了第一个，带着剩下的血量和药水接着打，<strong class="ms-contrast">只有 3 局撑到了最后</strong>。</p>
+<p>难度3还能打赢一半多。到了难度10，第三幕最后要连打两个 Boss。1,000 局里有 84 局打赢了第一个，最后只有 3 局通关。</p>
 <figure class="game-scene" style="margin:24px 0">
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="铁甲战士持剑攻击敌人，画面下方是本回合手牌" style="display:block;width:100%;height:auto;border-radius:5px">
 <figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">铁甲战士的一回合。模型每打出一张牌，都要根据新的局面再选下一步。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
 </figure>
-<p>打第一场 Boss 战时，喝掉手里最后一瓶药，可以少挨一下。要是留到第二场，它又可能救你一命。即使这局最后输了，光看结局也很难说清，问题出在刚才那瓶药，还是更早之前就该换一种组牌思路。</p>
-<p>这正是我想用强化学习解决的问题。玩家每回合都要做决定，往往还不知道下一张会抽到什么。可要判断一次选择值不值，有时得等几百步之后。这种<strong class="ms-key">延迟奖励</strong>，在游戏里几乎每局都能遇到。</p>
-<p id="story-simulator">好在游戏是回合制的。借助开源模拟器 <a href="https://github.com/ullnorse/spireborn">Spireborn</a>，我们可以在喝药前存一份档，从同一个局面往下打两遍，一遍用掉药水，一遍留着。模型也可以自己一局接一局地练，不需要先收集高手录像。</p>
-<p>不过，一开始连打到 Boss 面前都很难。我决定先把整局游戏放到一边，从最简单的一场普通战练起。</p>
 <details><summary>文章版本号与原始实验编号对照</summary>
 <p>双模型和端到端模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
 <div class="table"><table>
@@ -363,7 +357,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </div>
 </div>
 </div>
-<p>开头提到的 500 场盲测，对应表里的双模型 v1。每场都用铁甲战士的初始牌组，遇到的是难度0第一幕 Overgrowth 中训练时见过的 13 种普通遭遇，测试时换了随机种子。手写规则赢了 350 场，战斗模型赢了 500 场。v2 换了一套考题，包含 200 场普通战、150 场精英战和 150 场 Boss 战。</p>
+<p>双模型 v1 测了 500 场。每场都用铁甲战士的初始牌组，对手从第一幕 Overgrowth 的 13 种普通遭遇里抽。训练时这些敌人都见过，盲测换了一批随机种子。手写规则赢了 350 场，战斗模型赢了 500 场。v2 换了一套考题，包含 200 场普通战、150 场精英战和 150 场 Boss 战。</p>
 <p>各项成绩反映整组改动的效果，无法单独归因于奖励变化。每项实验都在同一批开局上比较，双模型 v1、v2、v4 均以手写战斗规则为对照。双模型 v8 和 v21 比较开关搜索。v9 与 v7 的无搜索版本比较。双模型 v18 至 v21 使用开发集，各行单独比较。</p>
 <p>双模型 v4 和 v5 用的是同一批 140 张地图。先把出牌交给战斗模型，配合留药规则，多了 40 局通过第一幕。再把选路、组牌等决策交给宏观模型，又多了 58 局。</p>
 <p>同样是让模型学习搜索选出的动作，在各自的 100 局盲测里，改战斗模型多通关了 1 局，改宏观模型多通关了 12 局。第三章会展开这两次实验。</p>
