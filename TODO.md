@@ -1,5 +1,13 @@
 # Project TODO
 
+## Agreed training order (2026-12-21)
+
+- [ ] **Continue F9 exploration until a plateau or R1000.** Evaluate every 100 rounds on 1,000 paired fresh starts, fixed sets and Benchmark V1. Review the trend before switching. R1000 is a cap, not an automatic trigger.
+- [ ] **Test global γ = 1 first.** Change only the per-decision discount from 0.996 across all five heads. Keep GAE λ at 0.95. Compare raw wins, decisions per win and cards per turn against continued training from the same parent. F8 v5 R200 won fewer games than R100 but took 6.12 fewer decisions on their 1,687 shared wins. This motivates the test but does not establish causality.
+- [ ] **After the γ = 1 run plateaus, test Adaptive Card Pool Dropout.** The prepared prototype samples 3, 6 or 10 popular cards from the previous 50 rounds' top 20 per run. Compare normal runs, reward restrictions and reward plus shop restrictions. Existing decks, hands and Neow offers stay intact. Evaluate unrestricted play. The prototype also removes the F9 exploration bias, so match that change in the control to isolate dropout.
+
+Local research notes under `~/.orca/bots/rl-research-bot/memory/` include `f9-explore/r1000/README.md`, `discount42/README.md` and `f10/README.md`. The earlier R500 handoff plan was superseded. The ideas below are independent candidates.
+
 ## Questions to investigate
 
 - [ ] **Q1 · Does Spire Coach undervalue Neow's Sacrifice?** The live panel showed Small Capsule 100.0%, Fishing Rod 0.0%, and Neow's Sacrifice 0.0% at Act 1, floor 1 with 80 HP and 99 gold (3 states, depth 1). These are displayed policy preferences. The player expected Neow's Sacrifice to be a strong pick. The seed and checkpoint are unknown.
@@ -45,8 +53,13 @@
 - [ ] **I2 · Isolate the exploration bonus.** F9 exploration R800 won 645/1,000 versus 591/1,000 for frozen F8 v5 R200. Compare against an equally trained continuation without the bonus from the same parent. Match seed offsets and update budgets, then evaluate without bonuses on fresh paired seeds. Local baseline in `target/eval36_r800/complete.json`.
 - [ ] **I3 · Separate boss preparation from execution.** Swap F8 v5 R200 and F9 exploration R800 policies at boss entry in both directions. Report arrival, entry HP, deck, potions and conditional wins by boss. Compare with [prior routing tests](experiments/terminal_10m/boss_switch/README.md).
 - [ ] **I4 · Test delayed Burning Pact plays.** Compare immediate use, use after attacks with spare energy and no play. Preserve known draws. Test small hands containing a status or curse on fresh cases and report how often the rule applies. [Original study](experiments/terminal_10m/burning_pact_cf/README.md) · Local follow-up in `target/burning_pact_selective/README.md`.
-- [ ] **I5 · Repeat the A0–A10 transfer test with F9 exploration.** Reuse the F8 v5 R100 protocol and paired seeds. Check where gains disappear by act and ascension. Local baseline in `target/ascension43/report_a0_a10.md`.
+- [x] **I5 · Repeat the A0–A10 transfer test with F9 exploration.** Completed at R500. Boss and elite search improved wins at 10 of 11 levels, with six significant after Holm correction. Local report in the research notes at `asc-f9/report.md`.
 - [ ] **I6 · Check the search teacher before more distillation.** Measure search versus greedy play on the same parent and held-out fights. Count both recovered wins and lost wins, then test the student over full runs. The v5 R200 combat student lost 24 net wins in 2,048 pairs in `target/f9_combat_cf/run.log`. [Earlier distillation design](experiments/terminal_10m/f9_search_distill/README.md)
 - [ ] **I7 · Revisit dual GAE only with a matched control.** The separate dual-GAE F9 R200 trial lost to F8 R120 in 5,000 paired runs (2,700 vs 2,813 wins). Before another long run, compare gradients on identical samples with fixed learning rate and update budget. [Trial design](docs/training-notes/2026-12-19-f8-r120-dual-gae.md)
+
+- [ ] **I8 · Separate drafting from execution.** Replay identical fights with the original deck, one neglected power, then an exhaust package such as Feel No Pain and Dark Embrace. Compare with forcing the same picks at actual rewards to measure opportunity cost. See `discussion-20261220/STS2-F9.html` and `power30/report.md`.
+- [ ] **I9 · Test preparation for Test Subject.** Choose cases using only information visible before phase two ends. Compare early power setup, conserving defense and the original policy through the end of the fight. Count wins gained and lost. See `ts29/README.md`.
+- [ ] **I10 · Reduce search cost.** Compare smaller search budgets for bosses and elites against the same greedy parent. Track paired wins and latency before distilling. See `f8-r520/neon-review.md` and `asc-f9/report.md`.
+- [ ] **I11 · Revisit milestone weights separately.** Test a larger victory-head weight while holding discount, GAE and exploration fixed. Check whether earlier survival regresses. See `f8-r520/neon-review.md`.
 
 Local evidence paths refer to ignored files on the analysis machine. When closing an item, add the result and a link to a shareable report or commit.
