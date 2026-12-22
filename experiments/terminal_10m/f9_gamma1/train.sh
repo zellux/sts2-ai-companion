@@ -10,5 +10,5 @@ exec .venv/bin/python -u -m sts2_rl.terminal_10m.train_curriculum \
   --f8 --v5 --first-offset 539136 --seed-prefix F6HUD \
   --initial ../f8_v5/target/terminal_10m_f8_v5/tier-200.pt --out boost \
   --device cuda --bf16 --size 512 --batch-size 256 --critic-warmup-rounds 0 \
-  --rollout-procs 8 --engines-per-proc 16 --keep-every 100 --rounds 1000 \
+  --rollout-procs 8 --engines-per-proc 16 --keep-every 100 --rounds 1200 \
   --gamma 1 --gae-lambda 0.95
