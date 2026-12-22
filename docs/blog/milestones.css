@@ -34,7 +34,7 @@
 .ms-pair{display:inline-block;font-size:clamp(10px,3vw,15px);white-space:nowrap;color:#304b43;font-variant-numeric:tabular-nums}
 #end-to-end-gains .ms-pair{font-size:clamp(10px,3.15cqi,15px)}
 #end-to-end-gains th[scope="rowgroup"]{background:#f0f4ef;text-align:left;padding:9px 4px}
-#end-to-end-gains tbody tr:last-child td{font-size:13px;color:#52665e}
+.ms-pair b{color:#08614e}
 @media(max-width:540px){
   #end-to-end-gains table{font-size:13px}
   #end-to-end-gains .ms-count{white-space:normal}
