@@ -12,6 +12,8 @@
 
   Local evidence from `target/eval36_r*/complete.json`, key `relics.boost["relic/ancient/NeowsSacrifice"]`. Seed sets vary. In the R800 comparison the frozen F8 v5 R200 parent also picked it 0/95 times. These counts cover different menus and do not establish the relic's value.
 
+  Fixed-seed check on 2,000 QB1FULL starts in each local `target/eval36_r*/{control,boost}/QB1FULL*.json` set. Both F8 v5 R200 and F9 exploration R800 assigned at least 99.9% to the top opening choice in 1,836 starts each. F9 picked Neow's Sacrifice 3, 6, 2, 0, 0, 0, 0 and 0 times out of the same 184 offers at R100 through R800. Both models chose Small Capsule over Fishing Rod and Neow's Sacrifice on QB1FULL000462 and X36R800S000568. Use these menus for I1. Neither seed identifies the live run.
+
 ### Reproducible failures and input checks
 
 - [ ] **Q2 · Why did card selection loop?** Replay F8 v5 R200 on `X37HIST003414`, Act 2 floor 23. It spent 2,346 steps selecting and deselecting cards. Compare the prompt, selected flags, legal actions and logits across one cycle. Add a regression for the cause. Local evidence in `target/discount42/report.md`.
