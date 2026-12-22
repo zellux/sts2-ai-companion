@@ -10,7 +10,7 @@ from unittest.mock import Mock
 from coach_f5 import live_candidates
 from coach_decision import Decision
 from live_coach import (
-    EN, ZH, AutoCombat, StableDecision, describe, describe_decision, load_ui, receive, save_ui, stale_state,
+    EN, ZH, AutoCombat, StableDecision, describe, describe_decision, demo_frame, panel_labels, load_ui, receive, save_ui, stale_state,
 )
 
 
@@ -37,6 +37,26 @@ class LiveCoachTest(unittest.TestCase):
             self.assertIn(slot, lines[1])
             self.assertIn("11", lines[3])
             self.assertIn(end, lines[4])
+
+    def test_panel_keeps_search_order_and_original_target_slots(self):
+        for ui in (EN, ZH):
+            state, decision = demo_frame(ui is ZH)
+            self.assertFalse(state.get("token"))
+            labels = panel_labels(state, decision, ui)
+            self.assertEqual(labels["incoming"], 12)
+            self.assertIn("#1", labels[0])
+            self.assertIn(state["hand"][0]["label"], labels[decision.prior])
+            self.assertIn("3 " + state["hand"][2]["label"], labels["line"])
+            self.assertIn(2, labels)
+
+    def test_run_panel_distinguishes_matching_rooms_and_prior_outside_top_three(self):
+        state = dict(status="run", screen="Map", act=1, floor=4, hp=60, gold=40,
+                     actions=[dict(type="travel", kind="Monster", label=f"({i}, 5)") for i in range(4)])
+        decision = Decision([(2, .2), (1, .1), (0, .1)], 4, 1, 3)
+        labels = panel_labels(state, decision, ZH)
+        self.assertIn("(2, 5)", labels[2])
+        self.assertIn("(3, 5)", labels[3])
+        self.assertIn("40", labels["context"][1])
 
     def test_auto(self):
         auto, sock = AutoCombat(), Mock()

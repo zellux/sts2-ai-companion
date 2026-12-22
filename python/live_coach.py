@@ -78,26 +78,34 @@ def save_ui(ui, path=LANGUAGE_FILE):
     path.write_text("zh" if ui is ZH else "en")
 
 
+def combat_label(state, index, ui, *, numbered=False):
+    action = state["actions"][index]
+    if action["type"] == "end":
+        return ui["end"]
+    slot = action["slot"]
+    if action["type"] == "potion":
+        text = ui["potion"].format(name=action.get("label") or action["potion_kind"])
+    else:
+        card = state["hand"][slot]
+        text = ui["slot"].format(slot=slot + 1, name=card.get("label") or card["kind"])
+    if action.get("target") is not None:
+        enemy = next(e for e in state["enemies"] if e["id"] == action["target"])
+        prefix = f"#{enemy['id']}  " if numbered else ""
+        text += ui["target"].format(kind=prefix + enemy["kind"], hp=enemy["hp"])
+    return text
+
+
+def incoming_damage(state):
+    return sum(hit * times for e in state["enemies"] for i in e["intents"]
+               if i.get("attack") for hit, times in [i["attack"]])
+
+
 def describe(state, ranking, ui=EN):
     def label(index):
-        action = state["actions"][index]
-        if action["type"] == "end":
-            return ui["end"]
-        slot = action["slot"]
-        if action["type"] == "potion":
-            text = ui["potion"].format(name=action.get("label") or action["potion_kind"])
-        else:
-            card = state["hand"][slot]
-            name = card.get("label") or card["kind"]
-            text = ui["slot"].format(slot=slot + 1, name=name)
-        if action.get("target") is not None:
-            enemy = next(e for e in state["enemies"] if e["id"] == action["target"])
-            text += ui["target"].format(**enemy)
-        return text
+        return combat_label(state, index, ui)
 
     player = state["player"]
-    incoming = sum(hit * times for e in state["enemies"] for i in e["intents"]
-                   if i.get("attack") for hit, times in [i["attack"]])
+    incoming = incoming_damage(state)
     index, prob = ranking[0]
     others = "\n".join(f"{label(i)}   {p:.1%}" for i, p in ranking[1:])
     return (ui["hud"].format(round=state["round"], energy=state["energy"], hp=player["hp"]),
@@ -258,86 +266,103 @@ class AutoCombat:
         return True
 
 
+def panel_labels(state, decision, ui):
+    """Format the ranked choices and projected plays from the same observation."""
+    play = state["status"] == "play"
+    labels = {}
+    for index in dict.fromkeys([i for i, _ in decision.ranking] + [decision.prior]):
+        if play:
+            text = combat_label(state, index, ui, numbered=True)
+        else:
+            text = describe_run(state, index, ui is ZH)[1]
+            action = state["actions"][index]
+            if action["type"] == "travel" and action.get("label"):
+                text += "  " + action["label"]
+            if action["type"] == "relic":
+                relic = (action.get("features") or {}).get("relic_kind")
+                if relic:
+                    text += " · " + relic
+            if action["type"] == "bundle":
+                text += f"  #{index+1}"
+        labels[index] = text
+    if play:
+        labels["incoming"] = incoming_damage(state)
+        turn = state["round"]
+        context = f"第 {turn} 回合" if ui is ZH else f"Turn {turn}"
+        if "floor" in state:
+            context = (f"第 {state['floor']} 层" if ui is ZH else f"Floor {state['floor']}") + "   /   " + context
+        labels["context"] = context, ""
+        steps = []
+        for slot, target in decision.line:
+            card = state["hand"][slot]
+            name = card.get("label") or card["kind"]
+            steps.append(f"{slot+1} {name}" + (f" → #{target}" if target is not None else ""))
+        labels["line"] = "  ›  ".join(steps)
+    else:
+        context, _, detail, _, _ = describe_run(state, decision.ranking[0][0], ui is ZH)
+        labels["context"] = context, detail
+    return labels
+
+
+def demo_frame(zh):
+    from coach_decision import Decision
+    names = ("防御", "痛击", "打击") if zh else ("Defend", "Bash", "Strike")
+    state = dict(status="play", round=3, floor=9, energy=3, draw_count=6, discard_count=4, exhaust_count=0, player=dict(hp=52, block=5),
+                 hand=[dict(label=name) for name in names],
+                 enemies=[dict(id=1, kind="守卫" if zh else "Guard", hp=28,
+                               intents=[dict(attack=[6, 2])])],
+                 actions=[dict(type="play", slot=1, target=1), dict(type="play", slot=0),
+                          dict(type="play", slot=2, target=1)])
+    return state, Decision([(0, .37), (1, .51), (2, .12)], 18, 3, 1, ((1, 1), (2, 1)))
+
+
 def main():
     import tkinter as tk
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--auto-current", action="store_true", help="Arm only the first live frame if playable")
     parser.add_argument("--auto-run", action="store_true", help="Arm the currently observed run only")
+    parser.add_argument("--demo", action="store_true", help="Show an offline example without game access")
     args = parser.parse_args()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(ADDRESS)
-    sock.setblocking(False)
-    policy = DecisionLayer()
+    if args.demo and (args.auto_current or args.auto_run):
+        parser.error("Demo mode cannot control the game")
+    from coach_panel import Panel
+    if not args.demo:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.bind(ADDRESS)
+        sock.setblocking(False)
+        policy = DecisionLayer()
     stable = StableDecision()
     root = tk.Tk()
     icon = tk.PhotoImage(file=str(ROOT / "desktop/coach.png"))
-    root.iconphoto(True, icon)
-    badge = icon.subsample(18)
     ui = load_ui()
-    root.geometry("262x500-7+94")
-    root.minsize(255, 400)
-    root.configure(bg="#131e26")
-    toolbar = tk.Frame(root, bg="#131e26")
-    toolbar.pack(fill="x", padx=8, pady=(6, 0))
-    tk.Label(toolbar, image=badge, bg="#131e26").pack(side="left")
-    pinned = tk.BooleanVar(value=False)
-    pin = tk.Checkbutton(toolbar, variable=pinned, bg="#131e26", fg="#80efd0",
-                         font=("PingFang SC", 12),
-                         command=lambda: root.attributes("-topmost", pinned.get()))
-    pin.pack(side="left")
-    switch = tk.Button(toolbar, font=("PingFang SC", 12))
-    switch.pack(side="right")
     auto = AutoCombat()
-    action = tk.Button(root, font=("PingFang SC", 13))
-    action.pack(fill="x", padx=12, pady=4)
-    run_action = tk.Button(root, font=("PingFang SC", 13))
-    run_action.pack(fill="x", padx=12)
-    choice = None
-    labels = []
-    for size, color in [(13, "#94b6bf"), (18, "#80efd0"), (13, "#ffcf88"),
-                        (12, "#afc3ca"), (13, "#e1ecef")]:
-        widget = tk.Label(root, bg="#131e26", fg=color, anchor="w", justify="left",
-                          font=("PingFang SC", size), wraplength=235)
-        widget.pack(fill="x", padx=13, pady=7)
-        labels.append(widget)
-    footer = tk.Label(root, bg="#131e26",
-             fg="#94b6bf", font=("PingFang SC", 11))
-    footer.pack(side="bottom", pady=10)
     current = {"status": "offline"}
-    stamp = 0
+    stamp = ms = 0
+    choice = decision = None
 
-    decision = None
     def render():
-        nonlocal choice, decision
+        nonlocal choice, decision, current, ms
         choice = None
-        root.title(ui["title"])
-        pin.configure(text=ui["pin"])
-        switch.configure(text="English" if ui is ZH else "中文")
-        footer.configure(text=ui["footer"])
+        if args.demo:
+            current, decision = demo_frame(ui is ZH)
         try:
             status = current["status"]
+            labels = {}
             if status in ("play", "run"):
                 if decision is None:
+                    start = time.perf_counter()
                     decision = policy.decide(current)
+                    ms = round((time.perf_counter()-start)*1000)
+                labels = panel_labels(current, decision, ui)
                 choice = decision.ranking[0][0]
-                lines = describe_decision(current, decision, ui)
-            else:
-                lines = (ui["title"] + "   /   STS2", ui[status], ui["scope"], "", "")
-            print(status, current.get("screen", ""), lines[1], current.get("controls") or "", flush=True)
+            print(status, current.get("screen", ""), labels.get(choice, ""), flush=True)
+            panel.update(current, decision, auto, ui, ui is ZH, labels, ms)
         except Exception as exc:
             print(type(exc).__name__, str(exc)[:160], flush=True)
             auto.stop()
-            lines = ("", ui["invalid"], "", "", "")
-        ready = choice is not None and current.get("token")
-        run_enabled = auto.session or (not auto.battle and ready and current.get("session"))
-        run_action.configure(text=ui["stop_run" if auto.session else "run"],
-                             state="normal" if run_enabled else "disabled")
-        enabled = auto.battle or (not auto.session and ready and current["status"] == "play")
-        action.configure(text=ui["stop" if auto.battle else "auto"],
-                         state="normal" if enabled else "disabled")
-        for widget, text in zip(labels, lines):
-            widget.configure(text=text)
+            choice = decision = None
+            panel.update({"status": "invalid"}, None, auto, ui, ui is ZH, {}, 0)
 
     def toggle():
         nonlocal ui
@@ -379,11 +404,10 @@ def main():
             render()
         root.after(30, tick)
 
-    run_action.configure(command=lambda: toggle_auto(True))
-    action.configure(command=toggle_auto)
-    switch.configure(command=toggle)
+    panel = Panel(root, icon, toggle, toggle_auto, args.demo)
     render()
-    tick()
+    if not args.demo:
+        tick()
     root.mainloop()
 
 
