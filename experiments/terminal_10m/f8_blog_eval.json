@@ -2,6 +2,133 @@
   "date": "2026-12-21",
   "character": "Ironclad",
   "denominator": "All starts, including truncations as non-wins",
+  "early_history": {
+    "source": "f8_card_watch/long/results and f8_card_watch/results/180.json",
+    "seed_prefix": "X8SC",
+    "seed_range": "000000-000095",
+    "ascension": 0,
+    "policy": "greedy",
+    "search": false,
+    "n": 96,
+    "usage": "Descriptive screen only. Shared with exploration diagnostics. Excludes the F5 R1840 side branch.",
+    "models": {
+      "F5-R20": {
+        "sha256": "723891d5f73d3da36ab571b3a3061c6a6b1947c0746fedfbb743f8563fa258a1",
+        "wins": 4,
+        "trunc": 2
+      },
+      "F5-R160": {
+        "sha256": "e63b614065534ef141743d305671ab16297d648ac7e89d5a3df9c9f24be9f296",
+        "wins": 10,
+        "trunc": 0
+      },
+      "F5-R300": {
+        "sha256": "3a49a670a1ab787b1a342df928d54d151f82401274410bcb21c47129c3139049",
+        "wins": 12,
+        "trunc": 0
+      },
+      "F5-R460": {
+        "sha256": "6c2fd1e4903ec0ba0c008edc1d69d8130dc169eac14e65aabc503b759dca5d12",
+        "wins": 15,
+        "trunc": 0
+      },
+      "F5-R600": {
+        "sha256": "b822309de583850de607a4b4324c32664b50da3ad7df7e16d8769b3e71252adf",
+        "wins": 14,
+        "trunc": 0
+      },
+      "F5-R760": {
+        "sha256": "b12bec2d9c4e53b585e2f193cfa62f8a264dd21ea9129f31951800ed346f500f",
+        "wins": 21,
+        "trunc": 0
+      },
+      "F5-R900": {
+        "sha256": "8269dcaa2bb7f8e57be0034c91c85a241fcc5eafe5c894839bbecffa65b25a26",
+        "wins": 17,
+        "trunc": 0
+      },
+      "F5-R1000": {
+        "sha256": "e1d9e78581d9e70eca10fda6adda92b7c9a5829b3389b3784fac4e31d82beba4",
+        "wins": 22,
+        "trunc": 0
+      },
+      "F5-R1060": {
+        "sha256": "3e5f284d92d50eb869534b5895c985dc150af73e89fcc4160611e207a53a81b8",
+        "wins": 29,
+        "trunc": 0
+      },
+      "F5-R1200": {
+        "sha256": "3e76e03005f4cf1840b741c629b39f0675434d97701b408a115bf7e79ecd8fc7",
+        "wins": 29,
+        "trunc": 0
+      },
+      "F5-R1360": {
+        "sha256": "80578cd3928b104817efdfcc7cdc2461ff4336d00d1a270596c5652bc7b939d9",
+        "wins": 40,
+        "trunc": 0
+      },
+      "F5-R1500": {
+        "sha256": "49a9c59bf888fe702b8ccecbaa21696127e2a9d8b0e88777b1fefe3a0613ac27",
+        "wins": 38,
+        "trunc": 0
+      },
+      "F5-R1660": {
+        "sha256": "a518c48c903cab9a3b149e5f1dbf21a678db3d0153375822edf06487bd110f64",
+        "wins": 43,
+        "trunc": 0
+      },
+      "F5-R1800": {
+        "sha256": "9078097c2ecefca960bcb616a9ed3aa9feb1d9ef4dbda8597801b32366e8ab2e",
+        "wins": 44,
+        "trunc": 0
+      },
+      "F6-R160": {
+        "sha256": "1f98800c4dd5a65fa868aed7cadaa3e0c602eb6a5d5a2a8437170529bc50f41d",
+        "wins": 50,
+        "trunc": 0
+      },
+      "F6-R210": {
+        "sha256": "48ddaae16a7431a8aea138aea641716d36bf2fdb54d308a8e4f37836a370e75e",
+        "wins": 40,
+        "trunc": 0
+      },
+      "F7-R160": {
+        "sha256": "65c71c60a2512e6b1630e3bb83321d821445af4d59d08009f8b6039332ab0aae",
+        "wins": 47,
+        "trunc": 0
+      },
+      "F7-R300": {
+        "sha256": "068706a65770af4cfececefd71f61e0ef77c0dd629c1d546aa8bf2b0488c0f07",
+        "wins": 43,
+        "trunc": 0
+      },
+      "F7-R363": {
+        "sha256": "8c29294c1df709e56d13f5cb5dce5cd9e1618235a3aff30f6916bde3a04cb245",
+        "wins": 53,
+        "trunc": 0
+      },
+      "F8-R20": {
+        "sha256": "5610a36a489f6610d6b23368f80fa614add778faee2031da94780ebba5666054",
+        "wins": 47,
+        "trunc": 0
+      },
+      "F8-R120": {
+        "sha256": "941c2cdd25d6d3d11d49af80194d43e6f22b3e4296e11175cd8a4828c3354a89",
+        "wins": 51,
+        "trunc": 0
+      },
+      "F8-R160": {
+        "sha256": "c9da68012b9615177944df541a87aea82db493c1346ccfda3e21ed3d1cef8501",
+        "wins": 60,
+        "trunc": 0
+      },
+      "F8-R180": {
+        "sha256": "ba9c8fd49226d34b9834f275401da4e4a92f5b5c96deeaaf273781cbcd3896d0",
+        "wins": 57,
+        "trunc": 0
+      }
+    }
+  },
   "history": {
     "source": "history37/complete.json",
     "seed_prefix": "X37HIST",
