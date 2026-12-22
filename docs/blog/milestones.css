@@ -17,7 +17,7 @@
 .ms-note{margin-top:5px;color:#52665e;font-size:13px;line-height:1.65}
 .ms-paused{padding:9px;color:#586b64;font-size:13px;border-bottom:1px solid #dce3dd}
 
-#dual-gains{container-type:inline-size}
+#dual-gains,#end-to-end-gains{container-type:inline-size}
 .ms-step a{color:inherit;text-decoration-color:#a6b6ad}
 .ms-row:hover{background:#eff4ed}
 @container (min-width:580px){
@@ -30,12 +30,14 @@
 }
 
 #end-to-end-gains table{table-layout:fixed;white-space:normal}
-#end-to-end-gains :is(td,th){padding:6px 4px}
+#end-to-end-gains :is(td,th){padding:6px 2px;text-align:center}
+.ms-pair{display:inline-block;font-size:clamp(10px,3vw,15px);white-space:nowrap;color:#304b43;font-variant-numeric:tabular-nums}
+#end-to-end-gains .ms-pair{font-size:clamp(10px,3.15cqi,15px)}
 #end-to-end-gains th[scope="rowgroup"]{background:#f0f4ef;text-align:left;padding:9px 4px}
 #end-to-end-gains tbody tr:last-child td{font-size:13px;color:#52665e}
 @media(max-width:540px){
   #end-to-end-gains table{font-size:13px}
-  #end-to-end-gains :is(td,th){padding-inline:2px}
+  #end-to-end-gains .ms-count{white-space:normal}
 }
 
 /* Prose emphasis shared with both reading editions. */
