@@ -39,3 +39,9 @@ The changed openings show no measured net advantage under F10 continuation. Neit
 | Remaining offer | 142 | 5 |
 
 All three won on 96 seeds and lost on 10. Against the remaining offer, Sacrifice gained 21 and lost 27, a difference of −3.26 percentage points (paired 95% bootstrap interval −10.87 to +3.82, same procedure as above). Switching from the F10 pick to the remaining offer gained 24 and lost 24 (−7.61 to +7.61 points). The eight Sacrifice-only wins are retrospective. Identifying them from visible opening information would require independent validation. This comparison does not measure the effect of forcing a known weak relic.
+
+## Replay audit · Equal totals
+
+2026-12-22 10:13 UTC−08:00. F10 R200, same 184 fixed A seeds. Reset three copies per seed, verify equal initial states, recompute the greedy pick from the live menu, identify Sacrifice by kind and derive the remaining index by exclusion. Check that all three immediate successor states differ. Replay in batches of four seed triples in a fresh directory. All 552 opening identities and terminal outcomes matched the previous records. The greedy and remaining arms differed in run length on 182 seeds.
+
+Both won 118, only the greedy pick won 24, only the remaining offer won 24 and both lost 18. On QB1FULL000049 Arcane Scroll lost and Kaleidoscope won. On QB1FULL000325 Lava Rock won and Kaleidoscope lost. Conditional on 48 discordant pairs, independent fair signs would produce an exact split with probability C(48,24)/2^48 = 11.46%. This illustrative probability does not establish equal policy quality.
