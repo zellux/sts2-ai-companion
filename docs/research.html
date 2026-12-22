@@ -499,7 +499,38 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>前面那 40 局的差距就出在 F8 第 52 轮和 F7 第 363 轮之间。把两个模型都赢或都输的地图划掉，剩下 650 张。其中 345 局只有 F8 赢，305 局只有 F7 赢。两数相减是 40，除以全部 1,996 局，差了 2.00 个百分点。</p>
 <p>这也能看出为什么多赢 40 局还不能确定新版更强。两边有几百局胜负互换，净差相对小。按地图配对估计的差值有个 95% 置信区间，从 −0.45 到 +4.51 个百分点，里面还包括零。</p>
-<p>再用相同的战斗存档复测。用 F6 第 87 轮的 2,000 个战斗存档，其中 450 个为最终 Boss 战。两个模型接手时的牌组、血量、遗物和药水均相同。在这 450 场战斗中，F7 赢了 264 场（58.7%），F8 赢了 261 场（58.0%）。换成同一批牌组后，F8 连那一点领先也没有了。这个结果没有证实「新版更会打 Boss」的猜测，也不足以证明那 40 局全靠组牌赢来。</p>
+<p>把起点从第一层移到最终 Boss 战前，再看这两个模型。我们从 F6 第 87 轮留下的 2,000 个战斗存档中，取出全部 450 个最终战存档。每个存档都让 F7 和 F8 各打一遍，双方接手时的牌组、血量、遗物和药水完全相同。</p>
+<figure id="story-boss-pairs" style="margin:22px 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 334" style="display:block;width:100%;height:auto" role="img" aria-label="450 个相同的最终战存档中，两版都赢 238 场，都输 163 场。胜负不同的 49 场里，只有 F7 赢的有 26 场，只有 F8 赢的有 23 场。F7 共赢 264 场，F8 共赢 261 场。">
+<g font-family="sans-serif" font-size="20" fill="#284d46">
+<text x="10" y="25" font-weight="bold">同一批最终战存档 · 450 场</text>
+<text x="10" y="65">都赢 238 场</text>
+<text x="550" y="65" text-anchor="end">都输 163 场</text>
+<rect x="10" y="78" width="285.6" height="30" fill="#a4c9bb"/>
+<rect x="295.6" y="78" width="31.2" height="30" fill="#186c60"/>
+<rect x="326.8" y="78" width="27.6" height="30" fill="#a95126"/>
+<rect x="354.4" y="78" width="195.6" height="30" fill="#d8dfdc"/>
+<path d="M295.6 112L10 180H550L354.4 112Z" fill="#edf2ef"/>
+<path d="M295.6 112L10 180M354.4 112L550 180" stroke="#9aafa6" fill="none"/>
+<text x="288" y="166" text-anchor="middle" font-weight="bold">胜负不同的 49 场</text>
+<rect x="10" y="180" width="286.53" height="46" fill="#186c60"/>
+<rect x="296.53" y="180" width="253.47" height="46" fill="#a95126"/>
+<g fill="white" text-anchor="middle" font-weight="bold">
+<text x="153" y="210">只有 F7 赢 · 26 场</text>
+<text x="423" y="210">只有 F8 赢 · 23 场</text>
+</g>
+<g font-weight="bold">
+<text x="10" y="267" fill="#186c60">F7 第 363 轮</text>
+<text x="10" y="308" fill="#a95126">F8 第 52 轮</text>
+</g>
+<g text-anchor="end">
+<text x="550" y="267">238 + 26 = 264 胜（58.7%）</text>
+<text x="550" y="308">238 + 23 = 261 胜（58.0%）</text>
+</g>
+</g></svg>
+<figcaption>上图按全部 450 场计算，下图只放大胜负不同的 49 场。两版在另外 401 场中的胜负相同。<a href="../experiments/terminal_10m/benchmark_v1/comparison.json">查看配对记录</a></figcaption>
+</figure>
+<p>从第一层开始，F8 比 F7 多通关 40 局。换成相同的最终战存档，F8 反而少赢了 3 场。这次复测没有显示出 F8 在最终战中的优势，也无法确定那 40 局里有多少是靠组牌赢下的。</p>
 <p>宏观决策测试包含 2,000 个局面。以战后选牌为例，分别模拟拿牌和跳过两种选择，在八组配对的随机条件下由同一参考模型继续游戏，比较当前幕的通过率。价值估计测试另取 1,000 个局面，将模型预测的回报与参考模型续打八次的平均折扣回报比较。</p>
 <h2 id="story-iterations">五　从 F5 到 F8：端到端模型的后续优化</h2>
 <p>从 F5 到 F8，我们希望模型做决定时能看到的信息和玩家一致。检查旧版输入时，我们发现有些信息明明显示在游戏界面上，模型却没收到。后面几版陆续补上了这些遗漏，没有给模型提供玩家看不到的额外信息。</p>
