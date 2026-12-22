@@ -35,7 +35,7 @@ article p{margin:13px 0}article small,figcaption{display:block;font-size:14px;co
 figure{margin:22px 0}figure svg,.snapshot{display:block;width:100%;height:auto}
 .range{display:flex;gap:14px;align-items:center;margin:8px 0}input{min-width:0;flex:1;accent-color:var(--accent)}
 output{font-size:14px;font-weight:600;color:var(--accent)}
-.table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+.table{overflow:auto}#dual-gains table{white-space:normal}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
 th,td{text-align:right;border-bottom:1px solid var(--line);padding:6px 9px}td:first-child,th:first-child{text-align:left}
 .read{display:block;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);padding:17px 0}
 .read strong{display:block;color:var(--accent);font-size:18px}.read:hover strong{text-decoration:underline}
@@ -122,59 +122,19 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </ol>
 <h2 id="story-reward">一　双模型：给战斗和宏观决策分别设计奖励</h2>
 <p>最初的两个模型以战斗为界分工。进入战斗后，战斗模型决定出哪张牌、打哪个敌人。离开战斗后，选路、抓牌、逛商店、处理地图事件，都归宏观模型管。</p>
-<figure id="dual-gains" style="margin:24px 0;font-size:14px;line-height:1.6;color:#203b35;background:#f3f6f1;padding:16px;border-top:2px solid #226652;font-variant-numeric:tabular-nums">
-<div style="font-size:18px;font-weight:700">从单场战斗到整局通关：八次对照实验</div>
-<div style="font-size:13px;color:#51655e;margin:4px 0 12px"><span style="color:#788f98">■</span> 对照组　<span style="color:#13705b">■</span> 提升幅度　　横条全长为 100%</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/m2_summary.md">阶段 1</a>　<strong>用初始牌组打普通怪</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+30 个百分点</strong>普通战胜率　70% → 100%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:100%;height:10px"><div style="background:#899fa7;width:70%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">500 场中，350 胜 → 500 胜</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/stage2_summary.md">阶段 2</a>　<strong>扩充牌池，加入精英和 Boss</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+21.2 个百分点</strong>单场胜率　69.2% → 90.4%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:90.4%;height:10px"><div style="background:#899fa7;width:76.549%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">500 场中，346 胜 → 452 胜</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/stage4_fullrun/summary.md">阶段 4</a>　<strong>战斗模型配合留药规则</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+28.6 个百分点</strong>第一幕通过率　7.1% → 35.7%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:35.714%;height:10px"><div style="background:#899fa7;width:20%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">140 局中，10 局 → 50 局</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/stage5_macro/summary.md">阶段 5</a>　<strong>用宏观模型替代手写规则</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+41.4 个百分点</strong>第一幕通过率　35.7% → 77.1%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:77.14%;height:10px"><div style="background:#899fa7;width:46.296%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">140 局中，50 局 → 108 局</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/stage7f_eval/summary.md">迭代 6</a>　<strong>修复营火升级奖励循环</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+8 个百分点</strong>第二幕通过率　27% → 35%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:35%;height:10px"><div style="background:#899fa7;width:77.143%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">100 局中，27 局 → 35 局</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/it09_final/summary.md">迭代 9</a>　<strong>用搜索结果训练战斗模型</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+1 个百分点</strong>整局通关率　4% → 5%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:5%;height:10px"><div style="background:#899fa7;width:80%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">100 局中，4 局 → 5 局</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/it11_final/summary.md">迭代 11</a>　<strong>用搜索结果训练宏观模型</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+12 个百分点</strong>整局通关率　3% → 15%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:15%;height:10px"><div style="background:#899fa7;width:20%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">100 局中，3 局 → 15 局</div>
-</div>
-<div style="padding:11px 0;border-top:1px solid #d3dfd6">
-<div><a href="../experiments/it15_combat/README.md">迭代 15</a>　<strong>在精英战和 Boss 战开启搜索</strong></div>
-<div style="font-size:13px;margin:4px 0 7px;color:#465b55"><strong style="float:right;color:#106650">+8.7 个百分点</strong>整局通关率　23.3% → 32%</div>
-<div aria-hidden="true" style="background:#e0e7e2;height:10px;clear:both"><div style="background:#13705b;width:32%;height:10px"><div style="background:#899fa7;width:72.917%;height:10px"></div></div></div>
-<div style="font-size:12px;color:#51655e;margin-top:3px">600 局中，140 局 → 192 局</div>
-</div>
-<figcaption style="border-top:1px solid #cddbd2;padding-top:10px;font-size:13px;line-height:1.65;color:#465b55">每行使用相同的战斗开局或地图种子。阶段 1、2、4 都以手写战斗规则为对照，阶段 3 的实机助手未做胜率对照。仅最后一组在评测时开启搜索。各行提升不能相加。</figcaption>
-</figure>
+<div class="table" id="dual-gains"><table>
+<tr><th>节点与改动</th><th>评测指标</th><th>对照 → 改进</th><th>提升<br>（百分点）</th></tr>
+<tr><td><a href="../experiments/m2_summary.md">阶段 1</a>　初始牌组打第一幕普通怪</td><td>单场胜率（500 场）</td><td>70% → 100%</td><td>+30</td></tr>
+<tr><td><a href="../experiments/stage2_summary.md">阶段 2</a>　第一幕扩充牌池，加入精英和 Boss</td><td>单场胜率（500 场）</td><td>69.2% → 90.4%</td><td>+21.2</td></tr>
+<tr><td><a href="../experiments/stage4_fullrun/summary.md">阶段 4</a>　战斗模型配合留药规则</td><td>第一幕通过率（140 局）</td><td>7.1% → 35.7%</td><td>+28.6</td></tr>
+<tr><td><a href="../experiments/stage5_macro/summary.md">阶段 5</a>　宏观模型接手选路和组牌</td><td>第一幕通过率（140 局）</td><td>35.7% → 77.1%</td><td>+41.4</td></tr>
+<tr><td><a href="../experiments/stage7f_eval/summary.md">迭代 6</a>　修复营火升级奖励循环</td><td>第二幕通过率（100 局）</td><td>27% → 35%</td><td>+8</td></tr>
+<tr><td><a href="../experiments/it09_final/summary.md">迭代 9</a>　战斗模型学习搜索结果</td><td>整局通关率（100 局）</td><td>4% → 5%</td><td>+1</td></tr>
+<tr><td><a href="../experiments/it11_final/summary.md">迭代 11</a>　宏观模型学习搜索结果</td><td>整局通关率（100 局）</td><td>3% → 15%</td><td>+12</td></tr>
+<tr><td><a href="../experiments/it15_combat/README.md">迭代 15</a>　精英战和 Boss 战开启搜索</td><td>整局通关率（600 局）</td><td>23.3% → 32.0%</td><td>+8.7</td></tr>
+</table></div>
+<p>阶段 1 的 100% 只指这 500 场单独开打的盲测。铁甲战士使用初始牌组，敌人来自 A0 第一幕 Overgrowth 中训练时见过的 13 种普通遭遇，测试换了随机种子。手写规则赢了 350 场，战斗模型赢了 500 场。阶段 2 换了一套考题，包含 200 场普通战、150 场精英战和 150 场 Boss 战。</p>
+<p>每行在同一批开局上比较，阶段 1、2、4 均以手写战斗规则为对照。阶段 3 的实机助手没有胜率对照。只有迭代 15 在评测时开启搜索。</p>
 <p>阶段 4 和 5 用的是同一批 140 张地图。先把出牌交给战斗模型，配合留药规则，多了 40 局通过第一幕。再把选路、组牌等决策交给宏观模型，又多了 58 局。</p>
 <p>同样是让模型学习搜索选出的动作，在各自的 100 局盲测里，改战斗模型多通关了 1 局，改宏观模型多通关了 12 局。第三章会展开这两次实验。</p>
 <p>这两个模型有点相互依赖。要练习出牌，得先有人组一副牌。要判断牌组得好不好，又得有人拿它去打。第一步最容易做的是把战斗以外的选择先写成规则。</p>
