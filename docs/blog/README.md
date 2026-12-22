@@ -10,8 +10,8 @@ python3 docs/blog/build.py --local-art
 python3 docs/blog/build.py --local-art --chapters 1 4
 ```
 
-- `public/index.html` and `public/wechat.html` use text and diagrams without private game art.
-- `private/index.html` and `private/wechat.html` include the available illustrations from the local, ignored STSRefs overlay. Keep them on the private preview network. Omit private assets from published bundles.
-- A chapter range creates a separate static excerpt such as `wechat-1-4.html`. Chapter numbers are one-based and inclusive. It does not overwrite the complete editions.
+- `public/index.html` and `public/single.html` use text and diagrams without private game art.
+- `private/index.html` and `private/single.html` include the available illustrations from the local, ignored STSRefs overlay. Keep them on the private preview network. Omit private assets from published bundles.
+- A chapter range creates a separate static excerpt such as `single-1-4.html`. Chapter numbers are one-based and inclusive. It does not overwrite the complete editions.
 
-The web edition supports direct chapter links, continuous and single-chapter reading, the interactive lab, and touch previews. The WeChat edition uses no scripts and keeps styles inline. It is a reading and layout preview. Check image uploads and formatting in the publishing editor before sending. Rebuild after changing the canonical article, lab or card references.
+The web edition supports direct chapter links, continuous and single-chapter reading, the interactive lab, and touch previews. The separately linked single-page edition uses no scripts and keeps styles inline. It is a reading and layout preview. Check image uploads and formatting in the publishing editor before sending. Rebuild after changing the canonical article, lab or card references.

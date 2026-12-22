@@ -62,7 +62,7 @@ def illustrate(body, art, static):
     return body
 
 
-def wechat(body, art):
+def single(body, art):
     body = re.sub('<figure id="logit-lab">.*?</figure>', '', body, flags=re.S)
     body = illustrate(body, art, True)
     # Inline the typography and keep table cells wrappable in a narrow editor.
@@ -100,7 +100,7 @@ def web(body, source, art):
 {MILESTONES}</style>
 <header><div><button id="menu" aria-controls="contents" aria-expanded="false">☰　目录</button>
 <a class="brand" href="#story">杀戮尖塔 2　<span>强化学习</span></a>
-<span id="where"></span><a class="edition" href="wechat.html">公众号版 ↗</a></div><i id="progress"></i></header>
+<span id="where"></span></div><i id="progress"></i></header>
 <div id="shade" hidden></div>
 <main><nav id="contents" aria-label="章节导航"><a class="home" href="#story">从《杀戮尖塔》学强化学习</a>
 {''.join(nav)}
@@ -133,18 +133,19 @@ def build(private=False, first=1, last=None):
     pages = {}
     if first == 1 and last == len(headings):
         pages["index.html"] = web(story,source,art)
-        name = "wechat.html"
+        name = "single.html"
     else:
-        name = f"wechat-{first}-{last}.html"
+        name = f"single-{first}-{last}.html"
         end = headings[last].start() if last < len(headings) else len(story)
         intro = story[:headings[0].start()] if first == 1 else f'<h1>{title}</h1>'
         story = intro + story[headings[first-1].start():end]
-    pages[name] = wechat(story,art)
+    pages[name] = single(story,art)
     folder = OUT / ("private" if private else "public")
     folder.mkdir(exist_ok=True,parents=True)
     for name, content in pages.items():
         path = folder / name
-        path.write_text(prefix+content+'</body></html>')
+        page_prefix = prefix if name == 'index.html' else prefix.replace('</title>', ' · 单页版</title>')
+        path.write_text(page_prefix+content+'</body></html>')
         print(path)
 
 

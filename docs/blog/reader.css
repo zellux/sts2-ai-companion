@@ -9,7 +9,6 @@ header div{max-width:1150px;margin:auto;height:62px;padding:0 24px;display:flex;
 header a,nav a,.paging a{text-decoration:none}
 .brand{font-weight:700;letter-spacing:.05em}
 .brand span,#where{font-weight:400;color:var(--muted)}
-.edition{margin-left:auto;white-space:nowrap}
 #progress{position:absolute;bottom:-1px;height:3px;background:#b95530;width:0}
 main{display:grid;grid-template-columns:256px minmax(0,710px);gap:clamp(34px,6vw,90px);max-width:1150px;margin:auto;padding:0 24px}
 nav{position:sticky;top:88px;align-self:start;max-height:calc(100dvh - 105px);overflow:auto;font-size:14px;line-height:1.6}
