@@ -24,8 +24,8 @@
   .ms-row{display:grid;grid-template-columns:1fr 228px;column-gap:12px;align-items:baseline}
   .ms-score{margin:0;text-align:right}
   .ms-score b{width:72px}
-  .ms-note{margin:3px 0 0 62px;grid-column:1/-1;font-size:14px}
-  .ms-step{display:inline-block;width:52px}
+  .ms-note{margin:3px 0 0 94px;grid-column:1/-1;font-size:14px}
+  .ms-step{display:inline-block;width:84px}
   .ms-heading,.ms-row,.ms-paused{padding-inline:14px}
 }
 
