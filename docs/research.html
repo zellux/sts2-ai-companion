@@ -595,119 +595,57 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <figcaption>在同一批地图上，双模型只搜 Boss 战比无搜索多通关 42 局，把搜索扩大到精英战又多通关 10 局。端到端 v5 使用另一批地图，不能据此判断两种模型的强弱。</figcaption>
 </figure>
 <h2 id="story-mechanics">四　如何评估模型的进步</h2>
-<p>整局通关率涨了，模型究竟在哪一幕有了进步？我们先把端到端 v5 的训练记录按三幕拆开看。</p>
-<h3 id="story-act-rates">整局通关率与各幕通过率</h3>
-<p>端到端 v5 第 526 至 600 轮，每 25 轮打了 12,800 局。第二组<strong class="ms-contrast">打赢最终 Boss 的比例提高了，整局通关率却降了</strong>。把同一阶段的三组成绩放在一起，就能看出第二组在哪一步落后了。</p>
-<figure id="story-act-flow" style="margin:22px 0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 858" style="display:block;width:100%;height:auto" role="img" aria-labelledby="act-flow-title act-flow-desc">
-<title id="act-flow-title">v5 三组训练对局在各阶段的通过率与整局通关率</title>
-<desc id="act-flow-desc">第 526 至 550 轮，开局 12,800 局，通过第一幕 11,615 局（90.7%），通过第二幕 8,326 局（71.7%），进入最终战 7,507 局（90.2%），通关 2,028 局（27.0%），整局通关率 15.8%。第 551 至 575 轮，开局 12,800 局，通过第一幕 11,525 局（90.0%），通过第二幕 7,884 局（68.4%），进入最终战 7,013 局（89.0%），通关 1,944 局（27.7%），整局通关率 15.2%。第 576 至 600 轮，开局 12,800 局，通过第一幕 11,743 局（91.7%），通过第二幕 8,397 局（71.5%），进入最终战 7,579 局（90.3%），通关 2,110 局（27.8%），整局通关率 16.5%。</desc>
-<g font-family="sans-serif" font-size="20" fill="#203b35">
-<text x="6" y="24">训练轮次</text><text x="120" y="24">比例（0–100%）</text><text x="554" y="24" text-anchor="end">局数</text>
-<g transform="translate(0 38)">
-<rect width="560" height="38" fill="#eaf1eb"/>
-<text x="6" y="26" font-size="22" font-weight="bold">通过第一幕</text>
-<text x="554" y="26" text-anchor="end">通过局数 / 全部开局</text>
-<g transform="translate(0 65)">
-<text x="6" y="0">526–550</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="150.63" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.7%</text>
-<text x="554" y="0" text-anchor="end">11,615 / 12,800</text></g>
-<g transform="translate(0 102)">
-<text x="6" y="0">551–575</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.46" height="15" rx="3" fill="#994923"/>
-<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">90.0%</text>
-<text x="554" y="0" text-anchor="end">11,525 / 12,800</text></g>
-<g transform="translate(0 139)">
-<text x="6" y="0">576–600</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="152.29" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">91.7%</text>
-<text x="554" y="0" text-anchor="end">11,743 / 12,800</text></g>
-</g>
-<g transform="translate(0 202)">
-<rect width="560" height="38" fill="#eaf1eb"/>
-<text x="6" y="26" font-size="22" font-weight="bold">通过第二幕</text>
-<text x="554" y="26" text-anchor="end">通过局数 / 进入第二幕</text>
-<g transform="translate(0 65)">
-<text x="6" y="0">526–550</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="118.99" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">71.7%</text>
-<text x="554" y="0" text-anchor="end">8,326 / 11,615</text></g>
-<g transform="translate(0 102)">
-<text x="6" y="0">551–575</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="113.56" height="15" rx="3" fill="#994923"/>
-<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">68.4%</text>
-<text x="554" y="0" text-anchor="end">7,884 / 11,525</text></g>
-<g transform="translate(0 139)">
-<text x="6" y="0">576–600</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="118.70" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">71.5%</text>
-<text x="554" y="0" text-anchor="end">8,397 / 11,743</text></g>
-</g>
-<g transform="translate(0 366)">
-<rect width="560" height="38" fill="#eaf1eb"/>
-<text x="6" y="26" font-size="22" font-weight="bold">进入最终战</text>
-<text x="554" y="26" text-anchor="end">到达局数 / 进入第三幕</text>
-<g transform="translate(0 65)">
-<text x="6" y="0">526–550</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.67" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.2%</text>
-<text x="554" y="0" text-anchor="end">7,507 / 8,326</text></g>
-<g transform="translate(0 102)">
-<text x="6" y="0">551–575</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="147.66" height="15" rx="3" fill="#994923"/>
-<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">89.0%</text>
-<text x="554" y="0" text-anchor="end">7,013 / 7,884</text></g>
-<g transform="translate(0 139)">
-<text x="6" y="0">576–600</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="149.83" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">90.3%</text>
-<text x="554" y="0" text-anchor="end">7,579 / 8,397</text></g>
-</g>
-<g transform="translate(0 530)">
-<rect width="560" height="38" fill="#eaf1eb"/>
-<text x="6" y="26" font-size="22" font-weight="bold">通过最终 Boss 战</text>
-<text x="554" y="26" text-anchor="end">通过局数 / 进入最终战</text>
-<g transform="translate(0 65)">
-<text x="6" y="0">526–550</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="44.84" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">27.0%</text>
-<text x="554" y="0" text-anchor="end">2,028 / 7,507</text></g>
-<g transform="translate(0 102)">
-<text x="6" y="0">551–575</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="46.02" height="15" rx="3" fill="#994923"/>
-<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">27.7%</text>
-<text x="554" y="0" text-anchor="end">1,944 / 7,013</text></g>
-<g transform="translate(0 139)">
-<text x="6" y="0">576–600</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="46.21" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">27.8%</text>
-<text x="554" y="0" text-anchor="end">2,110 / 7,579</text></g>
-</g>
-<g transform="translate(0 694)">
-<rect width="560" height="38" fill="#eaf1eb"/>
-<text x="6" y="26" font-size="22" font-weight="bold">整局通关</text>
-<text x="554" y="26" text-anchor="end">通关局数 / 全部开局</text>
-<g transform="translate(0 65)">
-<text x="6" y="0">526–550</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="26.30" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">15.8%</text>
-<text x="554" y="0" text-anchor="end">2,028 / 12,800</text></g>
-<g transform="translate(0 102)">
-<text x="6" y="0">551–575</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="25.21" height="15" rx="3" fill="#994923"/>
-<text x="369" y="0" text-anchor="end" fill="#994923" font-weight="bold">15.2%</text>
-<text x="554" y="0" text-anchor="end">1,944 / 12,800</text></g>
-<g transform="translate(0 139)">
-<text x="6" y="0">576–600</text>
-<rect x="120" y="-15" width="166" height="15" rx="3" fill="#e4eae7"/><rect x="120" y="-15" width="27.36" height="15" rx="3" fill="#17685c"/>
-<text x="369" y="0" text-anchor="end" fill="#17685c" font-weight="bold">16.5%</text>
-<text x="554" y="0" text-anchor="end">2,110 / 12,800</text></g>
-</g>
+<h3 id="story-act-rates">最终 Boss 胜率连涨，整局通关率为什么反而跌了？</h3>
+<p>端到端 v5 练到第 575 轮时，最近 25 轮比前 25 轮少通关了 84 局。可只看打到最终 Boss 的对局，胜率还在往上走。</p>
+<p>一局要通关，先得活着走到最终 Boss 面前，再打赢它。<strong class="ms-key">整局通关率就是这两个概率相乘。</strong></p>
+<figure id="story-act-flow" style="margin:24px 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 472" style="display:block;width:100%;height:auto" role="img" aria-labelledby="act-flow-title act-flow-desc">
+<title id="act-flow-title">最终战胜率逐段上升，中间少了 494 局打到最终战，整局通关率短暂回落</title>
+<desc id="act-flow-desc">端到端 v5 连续三段训练，每段 12,800 局。进入最终战的局数为 7,507、7,013、7,579，最终战胜率为 27.0%、27.7%、27.8%，整局通关率为 15.8%、15.2%、16.5%。</desc>
+<g font-family="system-ui,sans-serif" fill="#203b35" text-anchor="middle">
+<rect x="255" y="0" width="165" height="465" rx="10" fill="#fcf0e4"/>
+<path d="M0 52H610 M0 230H610" fill="none" stroke="#c5d5cf" stroke-width="1.5"/>
+<text x="2" y="34" fill="#203b35" font-size="21" font-weight="700" text-anchor="start">训练轮次</text>
+<text x="2" y="93" fill="#203b35" font-size="21" font-weight="700" text-anchor="start">到达最终战</text>
+<text x="2" y="187" fill="#203b35" font-size="21" font-weight="700" text-anchor="start">最终战胜率</text>
+<text x="2" y="270" fill="#203b35" font-size="21" font-weight="700" text-anchor="start">整局通关率</text>
+<text x="2" y="123" fill="#506960" font-size="18" font-weight="400" text-anchor="start">占全部开局</text>
+<text x="2" y="215" fill="#506960" font-size="18" font-weight="400" text-anchor="start">只看进战后</text>
+<text x="2" y="299" fill="#506960" font-size="18" font-weight="400" text-anchor="start">占全部开局</text>
+<path d="M170 340.4 L337 391.0 L516 291.1" fill="none" stroke="#086d5c" stroke-width="5" stroke-linejoin="round"/>
+<text x="170" y="34" fill="#203b35" font-size="21" font-weight="650" text-anchor="middle">526–550</text>
+<text x="170" y="94" fill="#203b35" font-size="28" font-weight="750" text-anchor="middle">58.6%</text>
+<text x="170" y="123" fill="#506960" font-size="20" font-weight="500" text-anchor="middle">7,507 局</text>
+<text x="170" y="154" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">×</text>
+<text x="170" y="188" fill="#086d5c" font-size="28" font-weight="750" text-anchor="middle">27.0%</text>
+<text x="170" y="222" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">=</text>
+<circle cx="170" cy="340.4" r="9" fill="#086d5c" stroke="white" stroke-width="3"/>
+<text x="170" y="319.4" fill="#086d5c" font-size="32" font-weight="750" text-anchor="middle">15.8%</text>
+<text x="170" y="394.4" fill="#203b35" font-size="21" font-weight="500" text-anchor="middle">2,028 局</text>
+<text x="337" y="34" fill="#ad451e" font-size="21" font-weight="650" text-anchor="middle">551–575</text>
+<text x="337" y="94" fill="#ad451e" font-size="28" font-weight="750" text-anchor="middle">54.8%</text>
+<text x="337" y="123" fill="#ad451e" font-size="20" font-weight="500" text-anchor="middle">7,013 局</text>
+<text x="337" y="154" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">×</text>
+<text x="337" y="188" fill="#086d5c" font-size="28" font-weight="750" text-anchor="middle">27.7%</text>
+<text x="337" y="222" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">=</text>
+<circle cx="337" cy="391.0" r="9" fill="#ad451e" stroke="white" stroke-width="3"/>
+<text x="337" y="348.0" fill="#ad451e" font-size="32" font-weight="750" text-anchor="middle">15.2%</text>
+<text x="337" y="427.0" fill="#ad451e" font-size="21" font-weight="500" text-anchor="middle">1,944 局</text>
+<text x="516" y="34" fill="#203b35" font-size="21" font-weight="650" text-anchor="middle">576–600</text>
+<text x="516" y="94" fill="#203b35" font-size="28" font-weight="750" text-anchor="middle">59.2%</text>
+<text x="516" y="123" fill="#506960" font-size="20" font-weight="500" text-anchor="middle">7,579 局</text>
+<text x="516" y="154" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">×</text>
+<text x="516" y="188" fill="#086d5c" font-size="28" font-weight="750" text-anchor="middle">27.8%</text>
+<text x="516" y="222" fill="#506960" font-size="24" font-weight="500" text-anchor="middle">=</text>
+<circle cx="516" cy="291.1" r="9" fill="#086d5c" stroke="white" stroke-width="3"/>
+<text x="516" y="270.1" fill="#086d5c" font-size="32" font-weight="750" text-anchor="middle">16.5%</text>
+<text x="516" y="345.1" fill="#203b35" font-size="21" font-weight="500" text-anchor="middle">2,110 局</text>
+<text x="337" y="455" fill="#ad451e" font-size="21" font-weight="700" text-anchor="middle">少赢 84 局</text>
 </g></svg>
-<figcaption>橙色标出第 551 至 575 轮。这组有 1,944 局通过最终 Boss 战，占进入最终战的 7,013 局的 27.7%。算上此前就失败的对局，整局通关率为 15.2%（1,944 / 12,800）。</figcaption>
+<figcaption>每段训练各 12,800 局。中间这段进入最终战的比例降到 54.8%，抵消了最终战胜率的提升。</figcaption>
 </figure>
-<p>第二组比第一组少了 494 局进入最终战，最后少通关 84 局。第三组打到最终战的局数回升到 7,579 局，整局通关率也升到 16.5%。各组带进最终战的牌组和资源可能不同，单看最终战胜率，还不能判断模型是否更会打 Boss。</p>
+<p>中间这段，<strong class="ms-contrast">少了 494 局打到最终 Boss 面前</strong>。多输的局里，第一幕占 90 局，第二幕占 <strong class="ms-contrast">352 局</strong>，第三幕见到 Boss 之前占 52 局。最大的缺口出在第二幕。</p>
+<p>接下来 25 轮，打进最终战的局数回到 7,579 局，整局通关率也升到 <strong class="ms-result">16.5%</strong>，超过了回落前的 15.8%。这三段里，最终战胜率一直在涨，但能走到这里的牌组、血量和药水也在变。要单看出牌有没有进步，得把同一场战斗交给不同的模型来打。</p>
 <h3 id="story-benchmark"><span id="story-opening">Ironclad Benchmark V1：第一套铁甲战士基准测试集</span></h3>
 <p>有两版模型打了同样的 1,996 张地图。新版只比旧版多见到最终 Boss 三次，却多通关了 40 局。很容易猜测，新版学会打 Boss 了。</p>
 <p>但如果它学会的是提前留一瓶药，或者少往牌组里塞几张用不上的牌，也可能得到这个结果。分辨这两种解释，有一个简单的办法。<strong class="ms-key">把进战前的游戏存下来</strong>，让两个模型接手完全相同的牌组、血量和药水，再各打一遍。</p>
