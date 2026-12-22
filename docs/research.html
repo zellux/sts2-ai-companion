@@ -421,6 +421,18 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p id="story-search">这样，从同一份战后存档出发，三张候选牌各拿一次，<strong class="ms-key">每个选项往下打四层，重复 12 次</strong>。四层之后还没打完的对局，就由价值模型估分。</p>
 <p>在相同的 420 张地图上，宏观模型直接决策的通关率为 5.0%，在低置信度局面启用搜索后为 9.05%。<a href="../experiments/it11_final/summary.md">双模型 v17</a> 使用搜索结果蒸馏宏观模型。每轮蒸馏后关闭搜索，另打 3,000 局。第五轮通关率为 23.5%，第六轮为 23.4%。</p>
 <p>回到第一章那批固定的 100 张盲测地图。关闭搜索，战斗模型保持不变，只替换宏观模型，<strong class="ms-result">通关数从 3 局增加到 15 局</strong>。这次多赢了 12 局。前面两轮战斗蒸馏多赢了 1 局。两次实验的起点不同，不能据此断定改进组牌总比改进出牌更有效。</p>
+<h3 id="story-removal-search">删牌三选一，三个选项都是打击</h3>
+<p>早期的双模型删掉<span data-sts="StrikeIronclad">打击</span>能得分，牌组里还有打击却删了<span data-sts="DefendIronclad">防御</span>就要扣分。到了双模型 v18，这条奖励已经取消，改由搜索比较删哪张牌更好。可搜索最多只试模型排在前面的三个选项，同名牌的每一张都占一个位置。</p>
+<p>我们翻了 <a href="../experiments/it12_diag/removal_bias.md">3,000 局搜索记录</a>，只看第一幕里两种牌都能删、也确实启动了搜索的局面。</p>
+<div class="table"><table>
+<tr><th>删牌时实际比较了什么</th><th>次数</th></tr>
+<tr><td>两种牌都能删的搜索</td><td>1,479</td></tr>
+<tr><td>三个候选全是<span data-sts="StrikeIronclad">打击</span></td><td>1,471</td></tr>
+<tr><td>同时比较过<span data-sts="StrikeIronclad">打击</span>和<span data-sts="DefendIronclad">防御</span></td><td><strong class="ms-contrast">0</strong></td></tr>
+</table></div>
+<p>如果第一幕第一次要删未升级的打击时，改删一张未升级的防御，之后让原模型接着打，结果会怎样？6,000 局里有 2,835 局符合条件。323 局由负转胜，275 局由胜转负，总通关数从 1,391 增至 1,439。</p>
+<p>多赢的 48 局还不足以定出一条通用的删牌顺序。这里更值得留意的是，<strong class="ms-key">旧模型决定了搜索能看到哪些选项</strong>。删防御连候选都进不去，搜索也就没机会教模型改掉这个习惯。</p>
+<h4 id="story-dual-search-scope">把搜索从 Boss 战扩展到精英战</h4>
 <p>双模型随后增加了替换药水的能力。<a href="../experiments/it15_combat/README.md">双模型 v21</a> 固定两个模型的参数，在同一批 600 张开发用地图上比较三种搜索设置。双模型直接决策能通关 140 局（23.3%），只在 Boss 战用搜索能通关 182 局（30.3%），精英战也用搜索则能通关 192 局（32.0%）。</p>
 <h3 id="story-f5-results"><span id="story-f5-resume">双模型 v21 与端到端 v5 的通关率对照</span></h3>
 <p>再看同时训练的端到端模型。我们固定端到端 v5 第 1,757 轮的参数，关闭搜索，用铁甲战士在难度0下独立评测 128 局。端到端 v5 <a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。该结果接近双模型开启精英战和 Boss 战搜索时的 32.0%。由于评测使用了不同的地图，两组数据不足以判断哪种方案更强。</p>
@@ -626,8 +638,35 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </figure>
 <p>从第一层开始，v8 比 v7 <strong class="ms-result">多通关 40 局</strong>。换成相同的最终战存档，v8 反而<strong class="ms-contrast">少赢了 3 场</strong>。这次复测没有显示出 v8 在最终战中的优势，也无法确定那 40 局里有多少是靠组牌赢下的。</p>
 <p>宏观决策测试包含 2,000 个局面。以战后选牌为例，分别模拟拿牌和跳过两种选择，在八组配对的随机条件下由同一参考模型继续游戏，比较当前幕的通过率。价值估计测试另取 1,000 个局面，将模型预测的回报与参考模型续打八次的平均折扣回报比较。</p>
+<h3 id="story-boss-handoff">在最终 Boss 门口交换存档</h3>
+<p>要把战前准备和临场出牌分开看，可以让两个版本互相接手对方打到最后一战的存档。端到端 v5 做过一次这样的<a href="../experiments/terminal_10m/behavior_handoff.md">交叉测试</a>。第 960 轮和第 1,220 轮各打同一批 256 个开局，分别有 179 局和 182 局见到最终 Boss。</p>
+<p>每份存档保留当时的牌组、遗物、血量、药水和随机状态。两个版本各从这里打三次，下表是最终战胜率。</p>
+<div class="table"><table>
+<tr><th>谁打到门口</th><th>第 960 轮<br>接手</th><th>第 1,220 轮<br>接手</th></tr>
+<tr><td>第 960 轮</td><td>33.3%</td><td>35.0%</td></tr>
+<tr><td>第 1,220 轮</td><td><strong class="ms-result">47.1%</strong></td><td>42.9%</td></tr>
+</table></div>
+<p>胜率最高的组合是<strong class="ms-key">新版打到门口，旧版接手出牌</strong>。两批存档来自不同的对局，可能有一批恰好更容易。只看两个版本都走到最终战的 141 个开局，换用新版准备的存档，旧版接手时胜率提高了 14.89 个百分点，新版接手时也提高了 11.35 个百分点。</p>
+<h4 id="story-potion-saving">普通战少喝的药，带到最终战了吗？</h4>
+<p>进战时能直接数出来的一项差别，是药水栏里还剩几瓶。我们把同一批对局往前翻，只统计至少有一瓶药能用的普通战。一场里用了几瓶都只算一次。</p>
+<div class="table"><table>
+<tr><th>用药习惯</th><th>第 960 轮</th><th>第 1,220 轮</th></tr>
+<tr><td>普通战用药比例</td><td>80.5%</td><td><strong class="ms-key">50.1%</strong></td></tr>
+<tr><td>最终战开场有药</td><td>70.4%</td><td>83.0%</td></tr>
+<tr><td>开场平均药水数</td><td>1.1 瓶</td><td>1.6 瓶</td></tr>
+</table></div>
+<p>到了 Boss 战，两个版本的用药比例都在 91% 左右。让新版重打自己带来的 182 份最终战存档，禁止主动喝药后，胜率从 42.9% 降到 30.0%。药水在最后一战确实帮了忙。至于前面哪一瓶值得省，还得把喝与不喝两条路都从当时的普通战打到最后，连省药后提前阵亡的局也算进去。</p>
 <h2 id="story-iterations">五　端到端 v5 到 v8 的后续优化</h2>
 <p>从 v5 到 v8，我们希望模型做决定时能看到的信息和玩家一致。检查旧版输入时，我们发现有些信息明明显示在游戏界面上，模型却没收到。后面几版陆续补上了这些遗漏，没有给模型提供玩家看不到的额外信息。</p>
+<h3 id="story-attack-preview">敌人剩 11 点血，能斩杀却显示打不死</h3>
+<p>第三章里，端到端 v5 第 1,757 轮在 128 局里赢了 42 局。后来我们发现，模型收到的伤害预览有时连攻击次数都算错了。比如升级后的<span data-sts="TwinStrike">双重打击</span>能打死剩 11 点血的敌人，模拟器也确实判定敌人死亡，可出牌前传给模型的斩杀标记却是「否」。</p>
+<p>我们让铁甲战士的 37 张攻击牌分别以升级前、升级后两种形态，在七种条件下各打一次，逐一核对预览伤害和敌人实际掉血。<a href="../experiments/terminal_10m/f5_attack_previews.md">检查出错的局面</a>后，我们修正了多段攻击等效果的预览，固定模型权重，<a href="../experiments/terminal_10m/f5_preview_fix.md">重跑原来的测试</a>。</p>
+<div class="table"><table>
+<tr><th>复测项目</th><th>修复前</th><th>修复后</th></tr>
+<tr><td>518 次攻击中预览出错</td><td>100 次</td><td><strong class="ms-result">0 次</strong></td></tr>
+<tr><td>128 局无搜索通关数</td><td>42 局</td><td>48 局</td></tr>
+</table></div>
+<p>这 518 次单敌人测试里，预览和实际伤害已经对上了。整局复测有 9 局由负转胜，3 局由胜转负。只有 12 局改变了胜负，还不能确定换一批地图也能提高通关率。</p>
 <h3 id="story-f6-inputs">端到端 v6　补上战斗中看得见的细节</h3>
 <p>以<span data-sts="PenNib">钢笔尖</span>为例，每打出 10 张攻击牌，第 10 张的伤害翻倍。玩家能直接看到遗物上的计数，v5 只知道自己有这件遗物，<strong class="ms-contrast">看不到计数</strong>。</p>
 <p>假设手里有两张攻击牌，一张伤害低，一张伤害高。计数是 8 时，先出伤害低的那张，就能让第二张翻倍。计数是 7 时，两张都打完也触发不了。v5 虽然能看到伤害预览，但这两种局面下，下一张攻击牌都不会翻倍，光看预览分不出区别。</p>
@@ -782,6 +821,17 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>付费删<span data-sts="DefendIronclad">防御</span></td><td>215 局</td><td>59 局</td></tr>
 </table></div>
 <p>付费删掉一张<span data-sts="StrikeIronclad">打击</span>，进第二幕的多了 4 局，通关的却少了 20 局。换成删掉一张<span data-sts="DefendIronclad">防御</span>，多了 9 局进入第二幕，最后却少通关 7 局。<a href="../experiments/terminal_10m/f5_player.md#buying-removal-and-choosing-a-target">这次复测</a>里，删牌还会花掉原本能买药水、卡牌或遗物的钱。如果换成事件里免费删一张，答案可能不同。</p>
+<h3 id="story-boss-identity">把地图上的 Boss 换掉，抓牌会跟着变吗？</h3>
+<p>我们让端到端 v5 第 433 轮把同一批 60 个开局各打三次。每幕进 Boss 房之前，一次告诉模型真实的 Boss，一次隐藏身份，一次换成同一区域的另一个 Boss。实际遇到的敌人始终相同，进入 Boss 战就恢复真实信息。</p>
+<p>三次走的路线可能不同。为了单看抓牌，我们又取出正常对局里的 711 个选牌局面，固定牌组和奖励，只改模型看到的 Boss 身份。</p>
+<div class="table"><table>
+<tr><th>进战前的信息</th><th>整局通关<br>共 60 局</th><th>直接改选<br>共 711 次</th></tr>
+<tr><td>真实 Boss</td><td>9 局</td><td>对照</td></tr>
+<tr><td>隐藏身份</td><td>11 局</td><td>4 次</td></tr>
+<tr><td>换成另一个 Boss</td><td>14 局</td><td>4 次</td></tr>
+</table></div>
+<p>这里的「直接改选」只算当场换了选牌或跳过等动作。隐藏身份后有 23 次、换掉身份后有 25 次先做了别的事，无法从这一步判断最终拿了什么。</p>
+<p>更接近最终战的第三幕有 163 个选牌局面，两种改法都<strong class="ms-key">没有一次直接改变选牌</strong>。在<a href="../experiments/terminal_10m/f5_boss_ablation.md">这次测试</a>里，这版模型很少根据 Boss 身份调整抓牌。至于报错名字反而多赢的 5 局，样本太小，还不能说错误信息有帮助。</p>
 <h3 id="story-player-picks">同一张牌，从几乎不拿到三次拿两次</h3>
 <p>还剩 3 点能量时，打出未升级的<span data-sts="Cascade">倾泻</span>，会从抽牌堆顶自动打出 3 张牌。先花 2 点能量打出<span data-sts="Bash">痛击</span>再用它，就只能打出 1 张，不过敌人已经有了易伤。选牌时得考虑牌堆里还有什么，到了手里还得决定先花多少能量。</p>
 <p>回到第五章的<a href="../experiments/terminal_10m/blog_card_picks.json">同一批 96 个开局</a>。下面每格是「拿了几次 / 奖励里出现几次」。各版走的路不同，看到的奖励也会不同。</p>
