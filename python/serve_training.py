@@ -6,10 +6,12 @@ from ipaddress import ip_address, ip_network
 from pathlib import Path
 from html import escape
 
+from f10_dashboard import snapshot as gamma_snapshot
 from training_snapshot import ROOT, live_data
 
 
 routes = {"/": "index.html", "/index.html": "index.html", "/curve.json": "curve.json", "/state.json": "state.json"}
+
 
 class Dashboard(BaseHTTPRequestHandler):
     timeout = 10
@@ -28,10 +30,17 @@ class Dashboard(BaseHTTPRequestHandler):
             root, name = ROOT / "docs", "training.html"
         if path == "/history/data.json":
             name = "progress.json"
+        if path in ("/f10", "/f10/", "/f10/index.html"):
+            root, name = ROOT / "python", "f10_dashboard.html"
+        if path == "/f10/data.json":
+            name = "f10.json"
         if not name:
             return self.send_error(404)
         try:
-            body = json.dumps(live_data()).encode() if name == "progress.json" else (root/name).read_bytes()
+            if name == "f10.json":
+                body = json.dumps(gamma_snapshot(ROOT / "target"), allow_nan=False).encode()
+            else:
+                body = json.dumps(live_data()).encode() if name == "progress.json" else (root/name).read_bytes()
         except (OSError, ValueError, KeyError):
             return self.send_error(503)
         html = name.endswith(".html")
@@ -47,6 +56,14 @@ class Dashboard(BaseHTTPRequestHandler):
             if lines:
                 extra = '<aside style="padding:10px 16px;background:#e3efe9;border-radius:10px;margin-bottom:16px;color:#165b52"><strong>'+(arm.upper()+' · 每 25 分钟巡检' if arm else 'F5 · 历史记录')+'</strong><br>'+escape(lines[-1])+'</aside>'
                 body = body.replace(b'<div class="kpis"', extra.encode()+b'<div class="kpis"', 1)
+        if name in ("index.html", "training.html", "explore36.html", "search.html"):
+            banner = """<p style="background:#deeee8;padding:10px 14px;border-radius:10px">
+<a href="/f10/" style="color:#07685d;font-weight:700">F10 · γ = 1 实时训练 →</a>　<span id="gamma-progress"></span></p>
+<script>(()=>{async function update(){const node=document.getElementById('gamma-progress')
+try{const r=await fetch('/f10/data.json',{cache:'no-store'}),s=await r.json()
+node.textContent=s.status+' · 已保存 R'+(s.parent+s.rows.length)+' / R'+s.goal}
+catch{node.textContent='进度暂不可用'}}update();setInterval(update,60000)})()</script>"""
+            body = body.replace(b'</h1>', b'</h1>' + banner.encode(), 1)
         self.send_response(200)
         self.send_header("Content-Type", ("text/html" if html else "text/plain" if name=="health.log" else "application/json")+"; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
