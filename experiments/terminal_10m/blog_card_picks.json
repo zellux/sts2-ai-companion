@@ -1,0 +1,63 @@
+{
+  "source": "Same X8SC screen as f8_blog_eval.json early_history. Ironclad, A0, greedy, no search.",
+  "unit": "Resolved reward groups offering the named card, counted once per group, including skips. Routes and offers can differ across models.",
+  "runs": 96,
+  "models": {
+    "F5-R1800": {
+      "FightMe": {
+        "offers": 46,
+        "picks": 44
+      },
+      "Cascade": {
+        "offers": 34,
+        "picks": 1
+      },
+      "BurningPact": {
+        "offers": 54,
+        "picks": 0
+      }
+    },
+    "F6-R210": {
+      "FightMe": {
+        "offers": 45,
+        "picks": 42
+      },
+      "Cascade": {
+        "offers": 34,
+        "picks": 9
+      },
+      "BurningPact": {
+        "offers": 54,
+        "picks": 0
+      }
+    },
+    "F7-R363": {
+      "FightMe": {
+        "offers": 51,
+        "picks": 49
+      },
+      "Cascade": {
+        "offers": 36,
+        "picks": 21
+      },
+      "BurningPact": {
+        "offers": 65,
+        "picks": 0
+      }
+    },
+    "F8-R180": {
+      "FightMe": {
+        "offers": 55,
+        "picks": 55
+      },
+      "Cascade": {
+        "offers": 37,
+        "picks": 25
+      },
+      "BurningPact": {
+        "offers": 53,
+        "picks": 0
+      }
+    }
+  }
+}
