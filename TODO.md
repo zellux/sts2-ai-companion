@@ -3,6 +3,7 @@
 ## Questions to investigate
 
 - [ ] **Q1 · Does Spire Coach undervalue Neow's Sacrifice?** The live panel showed Small Capsule 100.0%, Fishing Rod 0.0%, and Neow's Sacrifice 0.0% at Act 1, floor 1 with 80 HP and 99 gold (3 states, depth 1). These are displayed policy preferences. The player expected Neow's Sacrifice to be a strong pick. The seed and checkpoint are unknown.
+  - [Matched replay and forced choices](experiments/terminal_10m/neow_q1.md) reproduced the display and isolated the R300–R400 change. The original live inputs and the training cause remain unknown.
   - Check the three option IDs, offer details and indices through the [live adapter](python/coach_f5.py) against simulator inputs. Inspect logits and unrounded probabilities to see why the display is so extreme.
   - In the F9 exploration evaluations below, the policy stopped picking it after R300 at the sampled milestones. Replay identical menus across checkpoints, especially R300–R400. Separate the sacrifice cost, competing offers and option order. The live checkpoint is unknown.
 
@@ -39,7 +40,8 @@
 ## Ideas to try
 
 
-- [ ] **I1 · Q1 · Compare the three opening picks on matched seeds.** Force each pick from the same opening state, then use the same policy for the rest of each run. Compare Act 1 clear rates and full-run win rates, recording the cost of Neow's Sacrifice for each start.
+- [x] **I1 · Q1 · Compare the three opening picks on matched seeds.** Force each pick from the same opening state, then use the same policy for the rest of each run. Compare Act 1 clear rates and full-run win rates, recording the cost of Neow's Sacrifice for each start.
+  - [R800 pilot](experiments/terminal_10m/neow_q1.md) covered 16 matched seeds, three forced choices and a delayed-use control.
 - [ ] **I2 · Isolate the exploration bonus.** F9 exploration R800 won 645/1,000 versus 591/1,000 for frozen F8 v5 R200. Compare against an equally trained continuation without the bonus from the same parent. Match seed offsets and update budgets, then evaluate without bonuses on fresh paired seeds. Local baseline in `target/eval36_r800/complete.json`.
 - [ ] **I3 · Separate boss preparation from execution.** Swap F8 v5 R200 and F9 exploration R800 policies at boss entry in both directions. Report arrival, entry HP, deck, potions and conditional wins by boss. Compare with [prior routing tests](experiments/terminal_10m/boss_switch/README.md).
 - [ ] **I4 · Test delayed Burning Pact plays.** Compare immediate use, use after attacks with spare energy and no play. Preserve known draws. Test small hands containing a status or curse on fresh cases and report how often the rule applies. [Original study](experiments/terminal_10m/burning_pact_cf/README.md) · Local follow-up in `target/burning_pact_selective/README.md`.
