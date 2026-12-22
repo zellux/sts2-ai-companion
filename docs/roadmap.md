@@ -61,6 +61,17 @@ First hold out-of-combat choices fixed to a rule heuristic to isolate how combat
 
 Always report pure-policy vs search-augmented win rates and latency separately so test-time compute is never conflated with model quality.
 
+## Deferred idea · LLM-assisted card synergy discovery
+
+Recorded 22 December 2026. Low priority, unscheduled. Can a reverse curriculum help the policy learn profitable card interactions it currently misses?
+
+1. Strip human-written strategy fields from the 85 Ironclad cards before giving them to the LLM. Exclude relics from this pilot.
+2. Ask the LLM to generate about 100 interaction hypotheses, each specifying trigger conditions, action order and target selection.
+3. Verify each proposed mechanic in the Mac Studio simulator. Separately, use independent randomized continuations to estimate the benefit of playing the sequence.
+4. Select 10 verified combinations the current policy misses and for which continuations show clear room for improvement.
+5. Allocate 10–20% of the RTX 4090 training budget to reverse curriculum training on those combinations.
+6. Compare standard PPO, the current F9 approach and the proposed curriculum under equal compute budgets.
+
 ## Repository Layout
 
 | Directory | Responsibility |
