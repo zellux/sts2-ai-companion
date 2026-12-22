@@ -1,7 +1,12 @@
 """Live metrics for the gamma-one fork, excluding the inherited F9 history."""
 import json
+import re
 import time
 from pathlib import Path
+
+
+PARENT = 800
+GOAL = 200
 
 
 def snapshot(target: Path):
@@ -11,26 +16,31 @@ def snapshot(target: Path):
     if (curve["config"]["gamma"], curve["config"]["gae_lambda"], baseline["config"]["gamma"]) != (1, .95, .996):
         raise ValueError("unexpected comparison")
     rows = []
-    for batch in curve["training"][800:]:
+    for batch in curve["training"][PARENT:]:
         r = batch["round"]
-        if r != len(rows) + 801:
+        if r != PARENT + len(rows) + 1:
             raise ValueError("non-contiguous F10 history")
         prior = baseline["training"][r - 1] if r <= len(baseline["training"]) else None
         if prior and (prior["first"], prior["size"]) != (batch["first"], batch["size"]):
             raise ValueError("unmatched seed range")
         traffic = json.loads((root / f"boost/traffic-{r:03}.json").read_bytes())
         rows.append(dict(
-            **{key: batch[key] for key in ("round", "wins", "size", "seconds", "inputs_checked",
+            round=r - PARENT, checkpoint_round=r,
+            **{key: batch[key] for key in ("wins", "size", "seconds", "inputs_checked",
                                           "input_errors", "policy_kl", "optimizer_steps")},
             normal=traffic["normal"]["wins"], explore=traffic["explore"]["wins"],
             baseline=prior["wins"] if prior else None))
-    status = curve["status"]
+    # The trainer uses absolute rounds for seeds, schedules and checkpoint filenames.
+    status = re.sub(r"第 (\d+) 轮", lambda m: f"第 {int(m[1]) - PARENT} 轮", curve["status"])
     if status not in ("完成", "暂停") and time.time() - (root / "run.log").stat().st_mtime > 1200:
         status = "超过 20 分钟未更新"
     evaluations = []
-    for r in (900, 1000):
+    for r in (PARENT + 100, PARENT + GOAL):
         path = root / f"eval-{r}.json"
         if path.is_file():
-            evaluations.append(json.loads(path.read_bytes()))
+            report = json.loads(path.read_bytes())
+            if report["round"] != r:
+                raise ValueError("evaluation checkpoint mismatch")
+            evaluations.append(dict(report, round=r - PARENT, checkpoint_round=r))
     return dict(status=status, updated=curve["updated"], rows=rows, evaluations=evaluations,
-                parent=800, goal=1000, baseline_round=len(baseline["training"]))
+                parent=PARENT, goal=GOAL, baseline_round=len(baseline["training"]))

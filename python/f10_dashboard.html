@@ -6,12 +6,12 @@ a,h2{color:#086f65}h1{font-size:28px;margin:18px 0 0}h2{font-size:17px;margin:0 
 progress{width:100%;accent-color:#08766c}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}strong{display:block;font-size:23px}canvas{width:100%;height:245px;display:block}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}th,td{padding:6px 10px;border-bottom:1px solid #eee}th:first-child,td:first-child{text-align:left}#error{color:#963c16}
 </style>
 <nav><a href="/history/">F 系列全景</a>　<a href="/f9-explore/">F9 探索与历史评测</a></nav>
-<h1>F10 · 全局 γ = 1</h1><p>从 F9 R800 分叉，五个价值头取消折扣，GAE λ = 0.95。每轮 410 局正常采样，102 局探索。</p>
+<h1>F10 · 全局 γ = 1</h1><p>F10 R0 继承 F9 R800，五个价值头取消折扣，GAE λ = 0.95。每轮 410 局正常采样，102 局探索。</p>
 <p id="error" role="alert"></p>
 <section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="200" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
 <section><h2>训练通关率 · 最近 10 轮滚动平均</h2><p style="color:#08766c">● F10 γ = 1　<span style="color:#a85322">● F9 γ = 0.996</span></p><canvas id="plot" aria-label="同轮训练通关率"></canvas><small id="compare"></small></section>
-<section><h2>独立评测</h2><p id="evals">尚无已验证结果。训练通关率包含探索局。</p></section>
-<section><h2>最近 20 轮</h2><table><thead><tr><th>轮次</th><th>通关 / 512</th><th>正常 / 410</th><th>探索 / 102</th><th>F9 / 512</th><th>策略 KL</th><th>更新步数</th><th>输入错误</th><th>耗时</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section><h2>独立评测</h2><p id="evals">计划在 F10 R100 和 R200 评测，尚无已验证结果。训练通关率包含探索局。</p></section>
+<section><h2>最近 20 轮</h2><table><thead><tr><th>轮次</th><th>通关 / 512</th><th>正常 / 410</th><th>探索 / 102</th><th>F9 同种子 / 512</th><th>策略 KL</th><th>更新步数</th><th>输入错误</th><th>耗时</th></tr></thead><tbody id="rows"></tbody></table></section>
 <script>
 const el=id=>document.getElementById(id), sum=(a,k)=>a.reduce((v,r)=>v+r[k],0), pct=x=>(100*x).toFixed(2)+'%'
 let rows=[]
@@ -34,11 +34,11 @@ async function refresh(){
  const res=await fetch('/f10/data.json',{cache:'no-store'});if(!res.ok)throw Error()
  const s=await res.json();rows=s.rows
  const a=rows.slice(-10),b=rows.filter(r=>r.baseline!=null),n=rows.length
- el('status').textContent=s.status+'　·　已保存 R'+(800+n)+' / R1000　·　新训练 '+n+' / 200 轮'
- el('bar').value=n
+ el('status').textContent=s.status+'　·　已保存 R'+n+' / R'+s.goal
+ el('bar').max=s.goal;el('bar').value=n
  if(n)el('metrics').innerHTML=[['近 '+a.length+' 轮通关率',pct(sum(a,'wins')/sum(a,'size'))],['正常采样',pct(sum(a,'normal')/(410*a.length))],['探索采样',pct(sum(a,'explore')/(102*a.length))],['累计检查决策',sum(rows,'inputs_checked').toLocaleString()],['累计输入错误',sum(rows,'input_errors')]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
  el('stamp').textContent='4090 · '+s.updated.replace('T',' ')+' 太平洋时间 · 每分钟刷新'
- el('compare').textContent=b.length?'共同训练区间 R801–R'+b.at(-1).round+'，F10 通关 '+sum(b,'wins')+' 局，F9 通关 '+sum(b,'baseline')+' 局，各 '+sum(b,'size').toLocaleString()+' 局。前 10 轮按已有轮数计算。':'暂无同轮数据'
+ el('compare').textContent=b.length?'同种子对照 · F10 R1–R'+b.at(-1).round+' 与 F9 R'+(s.parent+1)+'–R'+b.at(-1).checkpoint_round+'，F10 通关 '+sum(b,'wins')+' 局，F9 通关 '+sum(b,'baseline')+' 局，各 '+sum(b,'size').toLocaleString()+' 局。前 10 轮按已有轮数计算。':'暂无同轮数据'
  el('rows').innerHTML=rows.slice(-20).reverse().map(r=>'<tr>'+['R'+r.round,r.wins,r.normal,r.explore,r.baseline??'—',r.policy_kl.toFixed(5),r.optimizer_steps,r.input_errors,Math.round(r.seconds)+' 秒'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  if(s.evaluations.length)el('evals').textContent=s.evaluations.map(e=>'R'+e.round+' · 新种子 '+e.boost+'/'+e.n+'，冻结 F8 v5 R200 '+e.control+'/'+e.n+'，差值 '+e.pp+' 个百分点，95% 区间 '+e.ci.join(' 至 ')).join(' ｜ ')
  draw();el('error').textContent=''

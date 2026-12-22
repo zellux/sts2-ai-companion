@@ -61,7 +61,7 @@ class Dashboard(BaseHTTPRequestHandler):
 <a href="/f10/" style="color:#07685d;font-weight:700">F10 · γ = 1 实时训练 →</a>　<span id="gamma-progress"></span></p>
 <script>(()=>{async function update(){const node=document.getElementById('gamma-progress')
 try{const r=await fetch('/f10/data.json',{cache:'no-store'}),s=await r.json()
-node.textContent=s.status+' · 已保存 R'+(s.parent+s.rows.length)+' / R'+s.goal}
+node.textContent=s.status+' · 已保存 R'+s.rows.length+' / R'+s.goal}
 catch{node.textContent='进度暂不可用'}}update();setInterval(update,60000)})()</script>"""
             body = body.replace(b'</h1>', b'</h1>' + banner.encode(), 1)
         self.send_response(200)
