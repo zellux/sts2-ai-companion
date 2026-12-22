@@ -10,6 +10,8 @@ The modular training history covers Foundation Stages 1–6 (Stage 3 live testin
 
 **[F5 research notebook (Chinese)](docs/research.html)** · Start here for the training story, progress through R1757, interactive behavior studies, and the experiment and data index. Open the page locally from this checkout.
 
+[Project TODO](TODO.md) · Ideas to try and questions to investigate.
+
 [Training guidance log](docs/training-notes/README.md) · Round-by-round findings, evidence windows and follow-up checks.
 
 [Terminal 10M training dashboard](docs/training.html) · Historical snapshot. Refresh it with `python3 python/training_snapshot.py` when all ten local training curves and per-round full-game logs are available.
