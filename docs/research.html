@@ -133,7 +133,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-iterations">五　端到端 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　模型到底学到了什么</a></li>
 <li><a href="#story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</a></li>
-<li><a href="#story-next">八　后续优化方向</a></li>
+<li><a href="#story-player">八　从玩家角度理解模型的进化</a></li>
+<li><a href="#story-next">九　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　双模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -873,7 +874,46 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>同一个模型在这批难度0开局中赢了 610 局，通关率为 61.0%。和上一张表的 58.42% 相比，换的是测试种子。</p>
 <p>从难度8升到难度9时，通关率降幅最大。每 1,000 局少了 284 局进入第三幕，通关数从 242 局降到 84 局。到了难度10，前两幕的通过局数与难度9相同，变化集中在最后两场战斗。</p>
 <p>难度10要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按难度9的规则，这 84 局已经通关了。在难度10下，带着上一战剩下的资源迎战第二个 Boss，<strong class="ms-contrast">只有 3 局打赢</strong>。</p>
-<h2 id="story-next">八　后续优化方向</h2>
+<h2 id="story-player">八　从玩家角度理解模型的进化</h2>
+<p>铁甲战士还剩七成血，走进营火。休息能把血回满，升级可以让一张牌在接下来的每场战斗里都更好用。如果下一层就要打 Boss，你会改主意吗？</p>
+<h3 id="story-player-fire">第 7 层敢升级，第 16 层先回血</h3>
+<p>第一章里，双模型 v9 遇到 534 次营火，一次也没升级。后来我们给升级加分，又遇到了反复打开升级菜单的问题。换成端到端模型后，训练程序不再给休息和升级分别打分。它会在什么时候放弃回血？</p>
+<p>我们从第一幕取出 <a href="../experiments/terminal_10m/f5_overnight.html">255 个只有休息和升级两个选项的营火存档</a>，把血量调到上限的 70%。每个存档问两遍，牌组、遗物和药水都不动，只改模型看到的楼层。下表列出模型给「休息」的平均概率。</p>
+<div class="table"><table>
+<tr><th>端到端模型</th><th>第 7 层休息</th><th>第 16 层休息</th></tr>
+<tr><td>v4</td><td>98.6%</td><td>99.4%</td></tr>
+<tr><td>v5 第 500 轮</td><td>56.7%</td><td>99.7%</td></tr>
+<tr><td>v5 第 580 轮</td><td>98.5%</td><td>100.0%</td></tr>
+<tr><td>v5 第 1,757 轮</td><td><strong class="ms-result">17.6%</strong></td><td><strong class="ms-result">99.8%</strong></td></tr>
+</table></div>
+<p>只看 Boss 前的营火，几个版本几乎一样。把营火往前挪九层，差别就出来了。到 v5 第 1,757 轮，模型在第 7 层更愿意升级。再把血量从七成降到四成半，仍在第 7 层，休息概率又回到 <strong class="ms-key">98.7%</strong>。</p>
+<p>这个习惯也曾经消失过。第 500 轮已经能看到楼层的影响，再练 80 轮，模型又几乎逢火必睡。</p>
+<h3 id="story-player-route">少打的精英，主要是哪几场？</h3>
+<p>离开营火，地图上有条路通往精英。打赢能拿遗物，打输就得重开。我们另取 166 个可以绕开精英的岔路口，把同一局的血量分别调到上限的 35% 和 95%，看模型给精英路线多大概率。</p>
+<p>端到端 v4 在两种血量下都给了约 31%。到 v5 第 1,757 轮，接近满血时仍有 32.5%，残血时只剩 <strong class="ms-contrast">7.4%</strong>。如果只统计一局平均打了几场精英，很容易漏掉这个变化。模型主要避开了自己血量不足时的那几场。</p>
+<h3 id="story-player-shop">进了商店，有钱就该删牌吗？</h3>
+<p>一张没升级的<span data-sts="StrikeIronclad">打击</span>花 1 点能量，打 6 点伤害。到了后期，抽到它就少了一次抽到关键牌的机会。可在第一幕，花钱删掉它，下一场战斗也就少了一张能立刻打伤害的牌。</p>
+<p>端到端 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
+<div class="table"><table>
+<tr><th>进店后的第一个动作</th><th>进入第二幕</th><th>整局通关</th></tr>
+<tr><td>让模型自己买</td><td>206 局</td><td>66 局</td></tr>
+<tr><td>付费删<span data-sts="StrikeIronclad">打击</span></td><td>210 局</td><td>46 局</td></tr>
+<tr><td>付费删<span data-sts="DefendIronclad">防御</span></td><td>215 局</td><td>59 局</td></tr>
+</table></div>
+<p>强制删掉一张<span data-sts="DefendIronclad">防御</span>，多了 9 局进入第二幕，最后却少通关 7 局。<a href="../experiments/terminal_10m/f5_player.md#buying-removal-and-choosing-a-target">这次复测</a>里，删牌还会花掉原本能买药水、卡牌或遗物的钱。如果换成事件里免费删一张，答案可能不同。</p>
+<h3 id="story-player-picks">同一张牌，从几乎不拿到三次拿两次</h3>
+<p>还剩 3 点能量时，打出未升级的<span data-sts="Cascade">倾泻</span>，会从抽牌堆顶自动打出 3 张牌。先花 2 点能量打出<span data-sts="Bash">痛击</span>再用它，就只能打出 1 张，不过敌人已经有了易伤。选牌时得考虑牌堆里还有什么，到了手里还得决定先花多少能量。</p>
+<p>回到第五章的<a href="../experiments/terminal_10m/blog_card_picks.json">同一批 96 个开局</a>。下面每格是「拿了几次 / 奖励里出现几次」。各版走的路不同，看到的奖励也会不同。</p>
+<div class="table"><table>
+<tr><th>端到端模型</th><th><span data-sts="FightMe">与我一战！</span></th><th><span data-sts="Cascade">倾泻</span></th><th><span data-sts="BurningPact">燃烧契约</span></th></tr>
+<tr><td>v5 第 1,800 轮</td><td>44 / 46</td><td>1 / 34</td><td>0 / 54</td></tr>
+<tr><td>v6 第 210 轮</td><td>42 / 45</td><td>9 / 34</td><td>0 / 54</td></tr>
+<tr><td>v7 第 363 轮</td><td>49 / 51</td><td>21 / 36</td><td>0 / 65</td></tr>
+<tr><td>v8 第 180 轮</td><td>55 / 55</td><td>25 / 37</td><td>0 / 53</td></tr>
+</table></div>
+<p>从 v5 到 v8，<span data-sts="Cascade">倾泻</span>的选取率从 1/34 升到 25/37。旁边两张牌却一直走在两个极端。能立刻打两段伤害、又能加力量的<span data-sts="FightMe">与我一战！</span>几乎见到就拿。要消耗一张手牌换两张新牌的<span data-sts="BurningPact">燃烧契约</span>，四个版本一次也没拿。</p>
+<p>选得多了，出牌时就用得好吗？可以把刚才那手牌存下来，只换抽牌堆顶的三张牌。如果模型刚刚看过牌顶，能不能据此决定先打哪张？如果牌堆已经洗过，它还会不会照着原来的顺序打？这比单看选牌次数更接近玩家拿到这张牌后要做的决定。</p>
+<h2 id="story-next">九　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮端到端 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -917,7 +957,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">端到端 v8 版本对照、搜索与进阶评测数据</a></p>
-<p><a href="training-notes/2026-12-20-f8-followups.md">第七、八章实验记录与版本索引</a></p>
+<p><a href="training-notes/2026-12-20-f8-followups.md">第七、九章实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
 <div class="kicker">开发日志　/　2026.12.19　·　v6 R87</div>
