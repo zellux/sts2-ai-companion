@@ -89,7 +89,8 @@ def single(body, art):
 
 def web(body, source, art):
     body = illustrate(body, art, False)
-    nav = []
+    # Keep the overview in the reader navigation without renumbering chapter excerpts.
+    nav = ['<a href="#story-results">目前的结果</a>']
     for i, (key, title) in enumerate(HEADING.findall(body), 1):
         nav.append(f'<a href="#{key}"><span>{i:02}</span>{title.split("　",1)[-1]}</a>')
     data = re.search('<script type="application/json" id="order-data">.*?</script>',source,re.S)[0]

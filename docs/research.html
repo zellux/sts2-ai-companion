@@ -99,24 +99,28 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div class="kicker">训练实验　/　《杀戮尖塔 2》　·　铁甲战士　·　难度0训练，难度0至难度10评测</div>
 <h1>从《杀戮尖塔》学强化学习</h1>
 <p class="lede" id="story-why">最近想用强化学习（RL）试着让 AI 玩一些游戏。研究了一下，觉得《杀戮尖塔 2》是个很不错的选择。</p>
-<p>我想自己从头跑一遍训练过程，看看让模型从第一局开始自己打，最后能学会哪些打法。比如给 Boss 留一瓶药，或者为了多拿一件遗物，绕路去打精英。这些经验如果不写进程序里，模型自己能不能学到？</p>
 <h3 id="story-game-choice">为什么选《杀戮尖塔 2》</h3>
-<p>没玩过的话，可以把它理解成一个边打怪边组牌的游戏。每局开始时只有一副很简单的牌。打赢一场战斗，通常可以从几张牌里选一张加入牌组，也可以一张都不拿。一路上还要自己选路线、逛商店、在营火休息或升级卡牌。打完三幕，击败最后的 Boss，就算通关。</p>
+<p>一局《杀戮尖塔 2》分三幕。玩家从一副很弱的牌开始，一边爬塔，一边往牌组里加牌。每幕最后都要打 Boss，输了就得从第一幕重新开始。</p>
 <figure class="game-scene" style="margin:24px 0">
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="铁甲战士持剑攻击敌人，画面下方是本回合手牌" style="display:block;width:100%;height:auto;border-radius:5px">
 <figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">铁甲战士的一回合。模型每打出一张牌，都要根据新的局面再选下一步。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
 </figure>
-<p>我觉得这个游戏适合做强化学习实验，主要是因为一局里有很多不同的决策，有些当场就能看出好坏，有些要打很久才知道。</p>
+<p>我觉得这个游戏很适合拿来做强化学习实验，有这么几个原因。</p>
 <ul>
-<li><strong>出牌时，信息并不完整。</strong>敌人这回合打算做什么，屏幕上写得很清楚。可刚洗完牌，你只知道抽牌堆里还有哪些牌，不知道下一张会抽到什么。手里剩最后一点能量，是直接打出去，还是花掉它再抽一张，得看牌堆里还剩什么。</li>
-<li><strong>选路时，要权衡眼前的风险和以后的收益。</strong>多打一场精英战，可能多掉十几点血，也可能拿到一件后面每场战斗都用得上的遗物。药水也是一样，现在喝掉能少挨一下，留到下一场可能更有用。</li>
-<li><strong>组牌的效果有时要过很久才看得出来。</strong>第一幕拿了一张牌，到了第三幕才凑齐和它配合的牌。等这一局打完，模型要从最后的输赢里判断几百步之前那次选牌的价值。这就是强化学习里常见的延迟奖励问题。</li>
+<li><strong>长期目标有时和眼前的目标冲突。</strong>选路时，玩家需要决定要不要绕路多打一场精英战。这一战可能要多掉 10 点血，但赢来的遗物可能让接下来的战斗都轻松一些。</li>
+<li><strong>资源管理（resource management）。</strong>现在用掉一瓶药水，能少掉 10 点血。可下一场就是 Boss 战，玩家要不要把这瓶药水留到那时再用？</li>
+<li><strong>部分可观测性（partial observability）。</strong>刚洗完牌，玩家知道抽牌堆里有哪些牌，却不知道下一张会抽到什么。模型也得在这种情况下决定，要不要花掉最后一点能量来抽牌。</li>
+<li><strong>延迟奖励（delayed reward）。</strong>第一幕拿的一张牌，可能直到第三幕才发挥关键作用。模型要怎样从最终的胜利中学到，几百步之前选这张牌有多大价值？</li>
 </ul>
-<p id="story-simulator">实际做起来也有几个方便的地方。它是单人游戏，敌人按游戏规则行动，模型可以自己打，不用先训练一个对手，也不需要收集高手录像。回合制又很适合做对照实验，同一手牌可以让模型直接出，也可以多给它几秒钟，先试几种出牌顺序再决定。</p>
-<p>还有一个很实际的原因。已经有人写好了开源模拟器 <a href="https://github.com/ullnorse/spireborn">Spireborn</a>，能从第一层一直打到第三幕。我省下了自己实现卡牌和遗物效果的工夫，还能在一台机器上同时跑很多局。</p>
-<h3 id="story-results">目前的结果</h3>
-<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，训练时一直用难度0。我先后试了两种做法，有一段时间两边在同时跑。</p>
-<p>图里橙色的是<strong style="color:#b05023">双模型</strong>。我先练了一个模型负责战斗，后来又练了一个负责选路、组牌和购物。绿色的是<strong class="ms-key">端到端模型</strong>，从第一层到最终 Boss，所有决定都交给同一个模型。</p>
+<p>实际做起实验来，还有几个方便的地方。</p>
+<ul>
+<li><strong>回合制游戏不需要实时操作。</strong>模型可以用 1 毫秒直接选一个动作，也可以花 10 秒搜索不同的出牌顺序。游戏会停在同一个局面等它做决定，方便我们比较多花这些时间能多赢多少局。</li>
+<li id="story-simulator"><strong>有现成的开源模拟器。</strong>用 <a href="https://github.com/ullnorse/spireborn">Spireborn</a> 就能从第一层一直打到第三幕，省去了自己实现整套游戏规则的工夫。</li>
+<li><strong>模型自己就能玩。</strong>这是个单人游戏，敌人按游戏规则行动。哪怕没有一局高手录像，也不用先训练一个对手，模型自己打完第一局就有了训练数据。</li>
+</ul>
+<p>真正动手做的时候，我绕了些弯路。最初为了做个对照，我把战斗和选路组牌分给两个模型，分别设计奖励。后来想<strong class="ms-key">用一个模型打完整局</strong>，就先让它模仿这两个模型。结果转到强化学习时，光是让它别忘掉已经学会的打法，就得额外花不少工夫。于是我又试了试从零开始训练。</p>
+<h2 class="overview-heading" id="story-results">目前的结果</h2>
+<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，训练难度一直是 0。下面这张图里，橙线是分开练出牌和组牌的<strong style="color:#b05023">双模型</strong>，绿线是用一个模型打完整局的<strong class="ms-key">端到端模型</strong>。两条路线有一段时间在同时训练。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
@@ -244,6 +248,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>双模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应双模型 v15。端到端 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
 <ol class="chapters" aria-label="文章目录">
+<li><a href="#story-results">目前的结果</a></li>
 <li><a href="#story-reward">一　双模型与人工奖励</a></li>
 <li><a href="#story-goals">二　端到端训练的尝试（v1–v5）</a></li>
 <li><a href="#story-curves">三　搜索与蒸馏：双模型的进一步优化</a></li>
