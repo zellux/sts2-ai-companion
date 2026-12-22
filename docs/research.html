@@ -115,7 +115,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>真正动手做的时候，我绕了些弯路。最初为了做个对照，我把战斗和选路组牌分给两个模型，分别设计奖励。后来想<strong class="ms-key">用一个模型打完整局</strong>，就先让它模仿这两个模型。结果转到强化学习时，光是让它别忘掉已经学会的打法，就得额外花不少工夫。于是我又试了试从零开始训练。</p>
 <ol class="chapters" aria-label="文章目录">
 <li><a href="#story-reward">一　双模型与人工奖励</a></li>
-<li><a href="#story-goals">二　端到端训练的尝试</a></li>
+<li><a href="#story-goals">二　端到端训练的尝试（F1 - F5）</a></li>
 <li><a href="#story-curves">三　搜索与蒸馏：双模型的进一步优化</a></li>
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
 <li><a href="#story-iterations">五　从 F5 到 F8：端到端模型的后续优化</a></li>
@@ -277,63 +277,45 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><a href="../experiments/stage7f_eval/summary.md">F 轮</a>固定 E 轮的战斗模型，继续训练宏观模型。只有在牌组中已升级的牌数增加后，程序才发放升级奖励。取消操作扣 0.08 分。商店删牌也改为在确认卡牌已移除后发放奖励。</p>
 <p>在相同的 100 张地图上复测，<strong class="ms-result">超时从 13 局降至 0 局</strong>。616 次营火决策中有 242 次选择升级。关闭搜索后，第一幕通过率从 72% 提高到 88%，第二幕通过率从 27% 提高到 35%，三幕通关率为 1%。</p>
 <p>固定阈值还会造成奖励跳变。例如，血量上限为 80 时，同一张攻击牌在剩余 40 点血时升级可得 0.08 分，剩余 39 点血时只能得 0.02 分。两种局面的实际收益差异未必与分值差异相符。</p>
-<h2 id="story-goals">二　端到端训练的尝试</h2>
+<h2 id="story-goals">二　端到端训练的尝试（F1 - F5）</h2>
 <div class="milestones" id="end-to-end-gains">
-<div class="ms-group" role="group" aria-label="训练期间的通过率变化">
-<div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">01</span>训练期间的变化</div>
-<div class="ms-paused"><span class="ms-step"><a href="#story-imitation">A–E</a></span>先模仿双模型，再用整局输赢训练。从 F 开始，模型从零学起。</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-scratch">F</a></span>第一幕通过率</div>
-<div class="ms-score"><b class="ms-up">+29.7</b>0%<span class="ms-arrow">→</span><strong class="ms-after">29.7%</strong></div>
-<div class="ms-note">按上一轮的中位楼层设定目标。第 1 轮和第 95 轮各 256 局。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-boss-gate">F2</a></span>第一幕通过率</div>
-<div class="ms-score"><b class="ms-up">+32.4</b>21.1%<span class="ms-arrow">→</span><strong class="ms-after">53.5%</strong></div>
-<div class="ms-note">把打赢第一幕 Boss 设为目标。第 1 轮和第 21 轮各 256 局。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-mixed">F3</a></span>第二幕通过率</div>
-<div class="ms-score"><b class="ms-down">−4.07</b>16.45%<span class="ms-arrow">→</span><strong class="ms-after">12.38%</strong></div>
-<div class="ms-note">集中练第二幕 Boss，能见到它的对局却变少了。前 10 轮和最后 10 轮各 5,120 局。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-mixed">F4</a></span>整局通关率</div>
-<div class="ms-score"><b class="ms-up">+0.64</b>0.61%<span class="ms-arrow">→</span><strong class="ms-after">1.25%</strong></div>
-<div class="ms-note">每局分配一个阶段目标。第 1 至 10 轮和第 31 至 40 轮各 5,120 局。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-five-goals">F5</a></span>整局通关率</div>
-<div class="ms-score"><b class="ms-up">+33.98</b>2.49%<span class="ms-arrow">→</span><strong class="ms-after">36.47%</strong></div>
-<div class="ms-note">每局按五个目标打分。第 1 至 50 轮和第 1,708 至 1,757 轮各 25,600 局。</div>
-</div>
-<div class="ms-paused">各行只比较本版训练的两个时段。通过率都以全部开局为分母。</div>
-</div>
-<div class="ms-group" role="group" aria-label="固定模型的整局通关率（无搜索）">
-<div class="ms-heading"><span class="ms-number">02</span>整局通关率（无搜索）</div>
-<div class="ms-paused">固定各版模型，在同一批 4,096 个难度0开局上评测。本章讲到 F5，浅色部分见第五章。</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-f5-curve">F5</a></span>第 1,800 轮</div>
-<div class="ms-score">1,780 局通关<span class="ms-arrow">·</span><strong class="ms-after">43.46%</strong></div>
-<div class="ms-note">把打通三幕列为第五个训练目标。</div>
-</div>
-<div class="ms-later" role="group" aria-label="第五章预告">
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-f6-inputs">F6</a></span>第 210 轮</div>
-<div class="ms-score">1,875 局通关<span class="ms-arrow">·</span><strong class="ms-after">45.78%</strong></div>
-<div class="ms-note">补上遗物计数、敌人类型等战斗信息。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-f7-events">F7</a></span>第 363 轮</div>
-<div class="ms-score">2,120 局通关<span class="ms-arrow">·</span><strong class="ms-after">51.76%</strong></div>
-<div class="ms-note">让模型看到事件中每个选项的交易条件。</div>
-</div>
-<div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="#story-f8-speed">F8</a></span>第 180 轮</div>
-<div class="ms-score">2,309 局通关<span class="ms-arrow">·</span><strong class="ms-after">56.37%</strong></div>
-<div class="ms-note">增大每批更新的样本数，动态调整学习率。</div>
-</div>
-</div>
+<div class="ms-group">
+<div class="ms-heading">训练期间的三幕通过率</div>
+<div class="ms-paused"><a href="#story-imitation">A–E</a> 先模仿双模型，再用整局输赢训练。F1 从零开始训练，原始记录中记作 F。</div>
+<div class="ms-paused">三幕通过率都以全部开局为分母。第三幕通过率就是整局通关率。变化按未四舍五入的通过率计算，单位为百分点。</div>
+<table aria-label="F1 至 F5 各训练时段的三幕通过率">
+<thead><tr><th scope="col">训练轮次</th><th scope="col">通过第一幕</th><th scope="col">通过第二幕</th><th scope="col">通过第三幕</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" colspan="4"><a href="#story-scratch">F1</a>　按上一轮的中位楼层设定目标<span class="ms-count">（各 256 局）</span></th></tr>
+<tr><td>1</td><td>0.00%</td><td>0.00%</td><td>0.00%</td></tr>
+<tr><td>95</td><td>29.69%</td><td>0.00%</td><td>0.00%</td></tr>
+<tr><td>变化</td><td><strong class="ms-result">+29.69</strong></td><td>0.00</td><td>0.00</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="4"><a href="#story-boss-gate">F2</a>　集中练习打赢第一幕 Boss<span class="ms-count">（各 256 局）</span></th></tr>
+<tr><td>1</td><td>21.09%</td><td>0.00%</td><td>0.00%</td></tr>
+<tr><td>21</td><td>53.52%</td><td>3.13%</td><td>0.00%</td></tr>
+<tr><td>变化</td><td><strong class="ms-result">+32.42</strong></td><td><strong class="ms-result">+3.13</strong></td><td>0.00</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="4"><a href="#story-mixed">F3</a>　集中练习打赢第二幕 Boss<span class="ms-count">（各 5,120 局）</span></th></tr>
+<tr><td>1–10</td><td>77.13%</td><td>16.45%</td><td>0.61%</td></tr>
+<tr><td>26–35</td><td>66.04%</td><td>12.38%</td><td>0.51%</td></tr>
+<tr><td>变化</td><td><strong class="ms-contrast">−11.09</strong></td><td><strong class="ms-contrast">−4.06</strong></td><td><strong class="ms-contrast">−0.10</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="4"><a href="#story-mixed">F4</a>　每局分配一个阶段目标<span class="ms-count">（各 5,120 局）</span></th></tr>
+<tr><td>1–10</td><td>75.68%</td><td>15.88%</td><td>0.61%</td></tr>
+<tr><td>31–40</td><td>77.62%</td><td>19.84%</td><td>1.25%</td></tr>
+<tr><td>变化</td><td><strong class="ms-result">+1.93</strong></td><td><strong class="ms-result">+3.96</strong></td><td><strong class="ms-result">+0.64</strong></td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="4"><a href="#story-five-goals">F5</a>　每局按五个目标打分<span class="ms-count">（各 25,600 局）</span></th></tr>
+<tr><td>1–50</td><td>79.76%</td><td>29.16%</td><td>2.49%</td></tr>
+<tr><td>1708–1757</td><td>95.18%</td><td>81.17%</td><td>36.47%</td></tr>
+<tr><td>变化</td><td><strong class="ms-result">+15.42</strong></td><td><strong class="ms-result">+52.02</strong></td><td><strong class="ms-result">+33.98</strong></td></tr>
+</tbody>
+</table>
 </div>
 </div>
 <p>双模型偶尔能打通三幕了，大约每 100 局能赢 1 到 3 局。这时候，我开始考虑另一种做法。能不能用一个端到端模型，把选路、抓牌、出牌都交给同一个网络，只根据最后有没有通关来给奖励？</p>
@@ -347,7 +329,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>为了稳住第一幕的通过率，我先试着<a href="../experiments/terminal_10m/adaptive_curve.md#entropy-bonus-ablation">去掉鼓励模型探索的额外奖励</a>，又试着<a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">限制每轮训练中策略的变化幅度</a>。后来我让模型<a href="../experiments/terminal_10m/branch_sampling.md">从同一个局面往下打四次</a>，还专门从<a href="../experiments/terminal_10m/success_replay.md">它自己赢过的对局里挑局面重打</a>。这四个方案分别记作 B 到 E。限制策略变化后，第一幕的表现稳了不少，但这几种办法都没能让整局通关率持续提高。</p>
 <h3 id="story-scratch">用阶段性奖励从头训练</h3>
 <p>要让刚初始化的网络也能碰到一些 1，最简单的办法是先把得分条件改得容易些。比如先练打赢第一场。这样仍然不需要告诉它出了哪张牌该加多少分。</p>
-<p>最初的模仿学习加强化学习方案记作 A。算上前面的 B 到 E，从零开始训练是我在 A 之后做的第五次尝试，顺着字母排下来就叫 F。后来，这条路线发展成了 F 系列。一直到 F8，表现最好的几个端到端模型都出自这个系列。</p>
+<p>最初的模仿学习加强化学习方案记作 A。算上前面的 B 到 E，从零开始训练是我在 A 之后做的第五次尝试，顺着字母排下来就叫 F，本文记作 F1。后来，这条路线发展成了 F 系列。一直到 F8，表现最好的几个端到端模型都出自这个系列。</p>
 <p>第一轮训练的目标是过第一关，也就是打赢第一场战斗。赢了得 1 分，输了得 0 分，后面打到第几层都不影响这一轮的得分。</p>
 <p>第一批 256 局里，模型还没更新过一次参数，就有 238 局拿到了 1 分。打通三幕太难，奖励几乎全是 0。只打赢第一场又太容易，奖励几乎全是 1。更合适的目标介于两者之间，让每批对局里都有不少成功和失败的例子。</p>
 <p>让目标跟着模型的水平往后移，这种训练方式叫<strong class="ms-key">课程学习（curriculum learning）</strong>。具体做法是，模拟器在达标后继续运行，记录每局通过的最高楼层。下一轮的目标以这批楼层的中位数为基准。第一轮的中位数为第 4 层，因此第二轮通过第 4 层才得 1 分。第三轮的目标提高到第 5 层。</p>
@@ -357,7 +339,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>按前面的中位数规则，要把训练目标推到第 17 层，得先有超过一半的开局打赢第一幕 Boss。第 95 轮的 256 局里，有 211 局见到了 Boss，打赢的只有 76 局，占全部开局的 29.7%。按这个算法，下一轮的目标仍会是第 16 层。</p>
 <p>问题就出在这里。模型一走进 Boss 房间就拿到了 1 分。接下来<strong class="ms-contrast">打赢的 76 局和输掉的 135 局，得分完全一样</strong>。模拟器虽然打完了这场战斗，训练却只用达标前的记录。模型得先在半数以上的对局里打赢 Boss，才有机会从这场战斗的胜负中学习。</p>
 <p>找到原因后，我们决定降低开始练 Boss 战的门槛。第 95 轮已经有 211 局见到了 Boss，完全可以用这些对局来学怎么打赢它，不必等到第一幕通过率达到 50%。</p>
-<p>因为选取训练目标的规则变了，我们从 F 第 95 轮保存的模型另开了一条训练分支，叫作 F2。第一轮就把目标设为「击败第一幕 Boss」，打赢得 1 分，没打赢得 0 分。50% 这个门槛留到下一步用，等到至少一半的开局都能打赢 Boss，再把训练目标推进到第二幕。</p>
+<p>因为选取训练目标的规则变了，我们从 F1 第 95 轮保存的模型另开了一条训练分支，叫作 F2。第一轮就把目标设为「击败第一幕 Boss」，打赢得 1 分，没打赢得 0 分。50% 这个门槛留到下一步用，等到至少一半的开局都能打赢 Boss，再把训练目标推进到第二幕。</p>
 <p>F2 的<a href="../experiments/terminal_10m/floor_curriculum.md#f2-74-round-summary-256-gamesround-minibatch-64">前 21 轮</a>里，每批 256 局中打赢第一幕 Boss 的局数<strong class="ms-result">从 54 局升到 137 局（53.5%）</strong>。第 22 轮，训练目标进入第二幕。</p>
 <h3 id="story-mixed">F4　按对局分配阶段目标</h3>
 <p>F3 集中练习打赢第二幕 Boss。练到后期，能打进第三幕的对局反而少了。见到第二幕 Boss 后，模型的胜率一直在 31% 左右，但每 100 局能走到它面前的，从 53 局降到了 39 局。</p>

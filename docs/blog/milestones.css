@@ -17,8 +17,7 @@
 .ms-note{margin-top:5px;color:#52665e;font-size:13px;line-height:1.65}
 .ms-paused{padding:9px;color:#586b64;font-size:13px;border-bottom:1px solid #dce3dd}
 
-.ms-later{background:#f4f6f5;opacity:.8;filter:grayscale(1)}
-#dual-gains,#end-to-end-gains{container-type:inline-size}
+#dual-gains{container-type:inline-size}
 .ms-step a{color:inherit;text-decoration-color:#a6b6ad}
 .ms-row:hover{background:#eff4ed}
 @container (min-width:580px){
@@ -30,13 +29,13 @@
   .ms-heading,.ms-row,.ms-paused{padding-inline:14px}
 }
 
-/* Short model labels leave room for the values beside them. */
-@container (min-width:440px){
-  #end-to-end-gains .ms-row{display:grid;grid-template-columns:154px 1fr;column-gap:14px;align-items:baseline}
-  #end-to-end-gains .ms-score{margin:0;text-align:left}
-  #end-to-end-gains .ms-score b{text-align:right}
-  #end-to-end-gains .ms-step{display:inline-block;width:52px}
-  #end-to-end-gains .ms-note{grid-column:1/-1;margin:3px 0 0 62px}
+#end-to-end-gains table{table-layout:fixed;white-space:normal}
+#end-to-end-gains :is(td,th){padding:6px 4px}
+#end-to-end-gains th[scope="rowgroup"]{background:#f0f4ef;text-align:left;padding:9px 4px}
+#end-to-end-gains tbody tr:last-child td{font-size:13px;color:#52665e}
+@media(max-width:540px){
+  #end-to-end-gains table{font-size:13px}
+  #end-to-end-gains :is(td,th){padding-inline:2px}
 }
 
 /* Prose emphasis shared with both reading editions. */
