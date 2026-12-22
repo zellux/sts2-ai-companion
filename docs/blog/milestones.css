@@ -29,3 +29,8 @@
   .ms-step{display:inline-block;width:52px}
   .ms-heading,.ms-row,.ms-paused{padding-inline:14px}
 }
+
+/* Prose emphasis shared with both reading editions. */
+.ms-key{color:#152e2b;font-weight:700}
+.ms-result{color:#08614e;font-weight:700;box-shadow:inset 0 -.35em #d9ede1}
+.ms-contrast{color:#9a401e;font-weight:700}
