@@ -277,6 +277,64 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>在相同的 100 张地图上复测，超时从 13 局降至 0 局。616 次营火决策中有 242 次选择升级。关闭搜索后，第一幕通过率从 72% 提高到 88%，第二幕通过率从 27% 提高到 35%，三幕通关率为 1%。</p>
 <p>固定阈值还会造成奖励跳变。例如，血量上限为 80 时，同一张攻击牌在剩余 40 点血时升级可得 0.08 分，剩余 39 点血时只能得 0.02 分。两种局面的实际收益差异未必与分值差异相符。</p>
 <h2 id="story-goals">二　端到端训练的尝试</h2>
+<div class="milestones" id="end-to-end-gains">
+<div class="ms-group" role="group" aria-label="训练期间的通过率变化">
+<div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">01</span>训练期间的变化</div>
+<div class="ms-paused"><span class="ms-step"><a href="#story-imitation">A–E</a></span>先模仿双模型，再用整局输赢训练。从 F 开始，模型从零学起。</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-scratch">F</a></span>第一幕通过率</div>
+<div class="ms-score"><b class="ms-up">+29.7</b>0%<span class="ms-arrow">→</span><strong class="ms-after">29.7%</strong></div>
+<div class="ms-note">按上一轮的中位楼层设定目标。第 1 轮和第 95 轮各 256 局。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-boss-gate">F2</a></span>第一幕通过率</div>
+<div class="ms-score"><b class="ms-up">+32.4</b>21.1%<span class="ms-arrow">→</span><strong class="ms-after">53.5%</strong></div>
+<div class="ms-note">把打赢第一幕 Boss 设为目标。第 1 轮和第 21 轮各 256 局。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-mixed">F3</a></span>第二幕通过率</div>
+<div class="ms-score"><b class="ms-down">−4.07</b>16.45%<span class="ms-arrow">→</span><strong class="ms-after">12.38%</strong></div>
+<div class="ms-note">集中练第二幕 Boss，能见到它的对局却变少了。前 10 轮和最后 10 轮各 5,120 局。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-mixed">F4</a></span>整局通关率</div>
+<div class="ms-score"><b class="ms-up">+0.64</b>0.61%<span class="ms-arrow">→</span><strong class="ms-after">1.25%</strong></div>
+<div class="ms-note">每局分配一个阶段目标。第 1 至 10 轮和第 31 至 40 轮各 5,120 局。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-five-goals">F5</a></span>整局通关率</div>
+<div class="ms-score"><b class="ms-up">+33.98</b>2.49%<span class="ms-arrow">→</span><strong class="ms-after">36.47%</strong></div>
+<div class="ms-note">每局按五个目标打分。第 1 至 50 轮和第 1,708 至 1,757 轮各 25,600 局。</div>
+</div>
+<div class="ms-paused">各行只比较本版训练的两个时段。通过率都以全部开局为分母。</div>
+</div>
+<div class="ms-group" role="group" aria-label="固定模型的整局通关率（无搜索）">
+<div class="ms-heading"><span class="ms-number">02</span>整局通关率（无搜索）</div>
+<div class="ms-paused">固定各版模型，在同一批 4,096 个 A0 开局上评测。本章讲到 F5，浅色部分见第五章。</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-f5-curve">F5</a></span>第 1,800 轮</div>
+<div class="ms-score">1,780 局通关<span class="ms-arrow">·</span><strong class="ms-after">43.46%</strong></div>
+<div class="ms-note">把打通三幕列为第五个训练目标。</div>
+</div>
+<div class="ms-later" role="group" aria-label="第五章预告">
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-f6-inputs">F6</a></span>第 210 轮</div>
+<div class="ms-score">1,875 局通关<span class="ms-arrow">·</span><strong class="ms-after">45.78%</strong></div>
+<div class="ms-note">补上遗物计数、敌人类型等战斗信息。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-f7-events">F7</a></span>第 363 轮</div>
+<div class="ms-score">2,120 局通关<span class="ms-arrow">·</span><strong class="ms-after">51.76%</strong></div>
+<div class="ms-note">让模型看到事件中每个选项的交易条件。</div>
+</div>
+<div class="ms-row">
+<div class="ms-label"><span class="ms-step"><a href="#story-f8-speed">F8</a></span>第 180 轮</div>
+<div class="ms-score">2,309 局通关<span class="ms-arrow">·</span><strong class="ms-after">56.37%</strong></div>
+<div class="ms-note">增大每批更新的样本数，动态调整学习率。</div>
+</div>
+</div>
+</div>
+</div>
 <p>双模型偶尔能打通三幕了，大约每 100 局能赢 1 到 3 局。这时候，我开始考虑另一种做法。能不能用一个端到端模型，把选路、抓牌、出牌都交给同一个网络，只根据最后有没有通关来给奖励？</p>
 <p>这样一来，我就不用事先规定在营火升级值多少分、战斗中多掉 10 点血该扣多少分。在继续改进双模型的同时，我也开始尝试端到端训练。</p>
 <p>最初的奖励规则很简单，打通三幕得 1 分，否则得 0 分。麻烦出在第一批数据里。一个刚初始化的网络几乎不可能打通三幕。第一场就输了，得 0 分。好不容易打到最后一战才输，还是 0 分。光看这一列数字，连哪一局打得比较好都分不出来。</p>

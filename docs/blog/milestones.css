@@ -17,7 +17,8 @@
 .ms-note{margin-top:5px;color:#52665e;font-size:13px;line-height:1.65}
 .ms-paused{padding:9px;color:#586b64;font-size:13px;border-bottom:1px solid #dce3dd}
 
-#dual-gains{container-type:inline-size}
+.ms-later{background:#f4f6f5;opacity:.8;filter:grayscale(1)}
+#dual-gains,#end-to-end-gains{container-type:inline-size}
 .ms-step a{color:inherit;text-decoration-color:#a6b6ad}
 .ms-row:hover{background:#eff4ed}
 @container (min-width:580px){
