@@ -10,6 +10,16 @@ The coach needs the end-to-end terminal 10M F5 checkpoint. It loads the highest 
 4. Choose a mode below when the corresponding button becomes available.
 5. To uninstall, quit STS2 and move only `Contents/MacOS/mods/SpireCoach` out of the game bundle. A Steam update may require a rebuild and a fresh compatibility check.
 
+## Reading the panel
+
+Try a fixed combat example with `.venv/bin/python python/live_coach.py --demo`. It uses no checkpoint, opens no game socket and disables both auto-play buttons. Close the example and use the normal launcher for live advice.
+
+- **Mini** keeps the next move, target and controls visible in a smaller window. **Full** restores the previous height. Use the mouse wheel or arrow keys to scroll a short window. **Pin** toggles always on top.
+- **Incoming** sums displayed attack damage across enemies, including repeated hits. **Gap** subtracts current block from that sum, with a minimum of zero. It does not predict actual HP loss after powers, triggers or your next play.
+- **Search override** marks a change from the original policy choice. Percentages and bars show original policy preferences. The order reflects search. The time in milliseconds covers the local decision calculation.
+- **Projected line** shows the best scoring visible continuation found for the recommended play when it includes another card. Card positions refer to the current hand before any plays. Target numbers match the enemy list. **Projected clear** means the approximation removed all visible enemies. Recheck the advice after each move, especially when effects can change targets, damage or draws.
+- Press **Esc** with the coach window focused to stop active auto-play. This shortcut does not intercept keys in the game.
+
 ## Controls
 
 | Mode | Starts from | Stops at |
