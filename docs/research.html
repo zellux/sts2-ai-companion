@@ -711,9 +711,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>第一次修复时，我们把要跳过的药水写进了原来表示领取或使用药水的位置。拿同一个局面复测，模型选择「跳过」的概率从<strong class="ms-contrast">约 4% 升到接近 100%</strong>。旧权重把新填进去的药水信息当成了原来的用途。最后我们给「跳过」单独留了一组输入，并把替换动作加进奖励和商店。</p>
 <p>v8.5 从 v8.4 第 100 轮接着练。刚迁移完权重，还没更新参数，我们就让模型打了 18 局。164 次可以换药的机会里，它<strong class="ms-result">换了 58 次</strong>。这说明模型已经能执行这个动作。换得值不值，还得比较同一局里换与不换的结果。</p>
-<h4 id="story-f8-observations">另一局的牌堆长度，怎么会影响这一局？</h4>
-<p>处理多局游戏时，程序把长短不同的牌堆补到同样长度，方便一起送进网络。v8.4 在汇总抽牌堆时，把补出来的空位也算了进去。程序要把汇总值除以牌数的平方根。和另一局更长的牌堆一起计算时，补的空位越多，分母就越大。游戏里的牌一张没变，传给模型的数值却变了。<a href="../training-notes/2026-12-20-f8-v5.md">v8.5</a> 在汇总时排除了空位。</p>
-<p>我们还发现，部分事件选项的标记写进了一份副本，模型实际收到的那份数据没有更新。原来的交易物品信息仍在。v8.5 修复了这些标记，也补上了地图节点之间的连线，以及多选时已经选了哪些牌。</p>
+<p id="story-f8-observations"><a href="../training-notes/2026-12-20-f8-v5.md">v8.5</a> 还补上了地图节点之间的连线、部分事件选项的标记，以及多选时已经选了哪些牌。</p>
 <p>在<a href="#story-f8-results">同一批 4,096 个难度0开局</a>上关闭搜索，v8.4 第 100 轮通关 2,186 局（53.37%），v8.5 第 100 轮通关 2,393 局（58.42%）。<strong class="ms-result">多赢的 207 局</strong>包含继续训练和多项改动的共同影响。要单独估计换药的作用，还得固定模型和输入，只切换是否允许替换。</p>
 <h3 id="story-f5-f8-rates">从端到端 v5 到 v8，整局通关率提高了多少？</h3>
 <p>从 v5 第 20 轮到原版 v8 第 180 轮，我们选了 23 个模型存档，各用铁甲战士打<a href="../experiments/terminal_10m/f8_blog_eval.json">同一批 96 个难度0开局</a>。每次从第一层开始，关闭搜索，选择概率最高的动作。v5 第 20 轮通关 4 局，v5 第 1,800 轮通关 44 局，v8 第 180 轮通关 57 局。</p>
@@ -1286,6 +1284,7 @@ chapters.set('#story-opening',byId('story-benchmark'));
 chapters.set('#story-gae',byId('story-five-goals'));
 chapters.set('#story-f8-principles',byId('story-logits'));
 chapters.set('#story-player',byId('story-logits'));
+chapters.set('#story-f8-observations',byId('story-f8-swaps'));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
