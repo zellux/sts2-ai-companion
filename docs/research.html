@@ -121,7 +121,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-iterations">五　从 F5 到 F8：端到端模型的后续优化</a></li>
 <li><a href="#story-logits">六　模型到底学到了什么</a></li>
 <li><a href="#story-after-f8">七　F8 的搜索效果与高难度零样本挑战</a></li>
-<li><a href="#story-next">八　未完待续</a></li>
+<li><a href="#story-next">八　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　双模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -882,7 +882,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>同一个模型在这批难度0开局中赢了 610 局，通关率为 61.0%。和上一张表的 58.42% 相比，换的是测试种子。</p>
 <p>从难度8升到难度9时，通关率降幅最大。每 1,000 局少了 284 局进入第三幕，通关数从 242 局降到 84 局。到了难度10，前两幕的通过局数与难度9相同，变化集中在最后两场战斗。</p>
 <p>难度10要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按难度9的规则，这 84 局已经通关了。在难度10下，带着上一战剩下的资源迎战第二个 Boss，只有 3 局打赢。</p>
-<h2 id="story-next">八　未完待续</h2>
+<h2 id="story-next">八　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮 F8 v5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 F8 在难度0靠搜索多赢了 77 局。换成 v5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
