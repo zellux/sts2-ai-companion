@@ -97,7 +97,7 @@ def web(body, source, art):
 <a class="brand" href="#story">杀戮尖塔 2　<span>强化学习</span></a>
 <span id="where"></span><a class="edition" href="wechat.html">公众号版 ↗</a></div><i id="progress"></i></header>
 <div id="shade" hidden></div>
-<main><nav id="contents" aria-label="章节导航"><a class="home" href="#story">从《杀戮尖塔》学深度学习</a>
+<main><nav id="contents" aria-label="章节导航"><a class="home" href="#story">从《杀戮尖塔》学强化学习</a>
 {''.join(nav)}
 <button id="mode" hidden>分章阅读</button></nav>
 <article id="story">{body}</article></main>
