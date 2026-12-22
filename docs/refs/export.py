@@ -59,6 +59,8 @@ def thumbnail(data):
     encoding, w, h, _, fmt = struct.unpack_from("<IHHII", data, 36)
     if encoding in (1, 2):
         image = Image.open(io.BytesIO(data[56:]))
+    elif encoding == 0 and fmt == 19:  # Godot FORMAT_DXT5
+        image = Image.frombytes("RGBA", (w, h), data[52:], "bcn", (3, "DXT5"))
     elif encoding == 0 and fmt == 22:
         image = Image.frombytes("RGBA", (w, h), data[52:], "bcn", (7, "BC7"))
     else:
@@ -110,9 +112,9 @@ def export(pack, images, *, catalog=None, describe=None):
             record[lang] = info
         if len(record) != 2:
             continue
-        source = portraits.get(code.lower())
+        source = portraits.get(code.lower()) or portraits.get(code.lower() + "_ironclad")
         if images and source and kind != "boss":
-            path = re.search(rb'path(?:\.bptc)?="res://([^"]+)"', pack.read(source))
+            path = re.search(rb'path(?:\.(?:bptc|s3tc))?="res://([^"]+)"', pack.read(source))
             if path and path[1].decode() in pack.files:
                 image = thumbnail(pack.read(path[1].decode()))
                 if image:

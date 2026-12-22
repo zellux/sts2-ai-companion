@@ -33,3 +33,14 @@ python3 docs/refs/export.py --text-only "/path/to/Slay the Spire 2.pck"
 The exporter reads an unencrypted Godot v3 pack and limits the overlay to matching library entries. It writes a private, gitignored `local.js`. Keep this file out of published bundles. Without it, the browser may report a missing optional script and uses the bundled bilingual descriptions and category icons.
 
 Names, move lists and supported effect text come from the installed English and Simplified Chinese tables. Base numbers in `VALUES`, upgrade notes and tactics are editorial and should be reviewed after balance changes. Effects with unresolved game variables fall back to the handbook. Monster animation sheets use the category icon. Game versions can differ from the training simulator.
+
+### Private F9 dashboard
+
+From the repository root, build the current bridge and export the local overlay from the installed v0.111.1 pack.
+
+```sh
+cargo build --release --locked --bin combat-bridge
+python3 docs/refs/export_dashboard.py "/mnt/d/Steam/steamapps/common/Slay the Spire 2/SlayTheSpire2.pck"
+```
+
+The dashboard exporter matches exact simulator IDs and resolves localized relic templates with initial values outside combat. Card type, cost and upgrade comparisons come from the shared catalog. Rebuild with this command after a general export to restore dashboard coverage. The private LAN server must serve `/refs/local.js` before the page loads `/refs/refs.js`. Keep the generated file out of Git and public deployments.

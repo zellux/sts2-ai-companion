@@ -31,3 +31,14 @@
 #sts-ref-tip div, #sts-ref-tip footer { font-size: 13px; color: #ccd5e0; margin-top: 9px; }
 #sts-ref-tip footer { border-top: 1px solid #ffffff26; padding-top: 9px; color: #f0d599; }
 .gloss-card .sts-thumb { width: 42px; height: 34px; object-fit: contain; border-radius: 4px; }
+#sts-ref-tip[data-kind=card] { width: min(370px, 100vw - 16px); }
+#sts-ref-tip b {
+  display: inline-block; margin-left: 9px; padding: 1px 8px;
+  color: #ffdc88; background: #ffcf5720; border: 1px solid #ffcf5759;
+  border-radius: 12px; font-size: 13px;
+}
+#sts-ref-tip .sts-upgrade {
+  padding: 8px 10px; border-radius: 6px; background: #73efaf14;
+  font-size: 14px; color: #e2f9ec; font-variant-numeric: tabular-nums;
+}
+#sts-ref-tip .sts-upgrade span { margin-right: 10px; font-weight: 700; color: #8be7ad; }
