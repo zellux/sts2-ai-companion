@@ -118,6 +118,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </ul>
 <p>真正动手做的时候，我绕了些弯路。最初为了做个对照，我把战斗和选路组牌分给两个模型，分别设计奖励。后来想<strong class="ms-key">用一个模型打完整局</strong>，就先让它模仿这两个模型。结果转到强化学习时，光是让它别忘掉已经学会的打法，就得额外花不少工夫。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
+<p><a href="#story-gamma">端到端 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
 <p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，训练难度一直是 0。下面这张图里，橙线是分开练出牌和组牌的<strong style="color:#b05023">双模型</strong>，绿线是用一个模型打完整局的<strong class="ms-key">端到端模型</strong>。两条路线有一段时间在同时训练。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
@@ -180,7 +181,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="292" y="454" fill="#526c64" text-anchor="middle" font-size="20" font-weight="500">两条路线并行</text>
 <text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">端到端继续训练 →</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。双模型取 v17 蒸馏前后、v18 和 v21 的评测。端到端从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
-<p>有一段时间两边都在练。双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
+<p>双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
 <p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。后文提到的零样本测试（zero-shot）指的就是这次实验。</p>
 <figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
 <title id="challenge-title">端到端 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
@@ -242,6 +243,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>端到端 v1</td><td>F（此前的 A–E 为预实验）</td></tr>
 <tr><td>端到端 v2–v8</td><td>F2–F8</td></tr>
 <tr><td>端到端 v8.4、v8.5</td><td>F8 v4、F8 v5</td></tr>
+<tr><td>端到端 v9、v10</td><td>F9 低频探索、F10 γ = 1</td></tr>
 </table></div>
 <p>双模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应双模型 v15。端到端 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
@@ -254,7 +256,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-iterations">五　端到端 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
 <li><a href="#story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</a></li>
-<li><a href="#story-next">八　后续优化方向</a></li>
+<li><a href="#story-gamma">八　从 v8 到 v10，几百步后的胜利值多少？</a></li>
+<li><a href="#story-next">九　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　双模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -1081,7 +1084,35 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>同一个模型在这批难度0开局中赢了 610 局，通关率为 61.0%。和上一张表的 58.42% 相比，换的是测试种子。</p>
 <p>从难度8升到难度9时，通关率降幅最大。每 1,000 局少了 284 局进入第三幕，通关数从 242 局降到 84 局。到了难度10，前两幕的通过局数与难度9相同，变化集中在最后两场战斗。</p>
 <p>难度10要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按难度9的规则，这 84 局已经通关了。在难度10下，带着上一战剩下的资源迎战第二个 Boss，<strong class="ms-contrast">只有 3 局打赢</strong>。</p>
-<h2 id="story-next">八　后续优化方向</h2>
+<h2 id="story-gamma">八　从 v8 到 v10，几百步后的胜利值多少？</h2>
+<p>第一幕选完牌，离通关还有 400 步。假设通关记 1 分，按 v8 和 v9 的算法，算到这次选牌时，这 1 分只剩下 0.20 分。如果同样能赢，少用 100 步，算回来的分数就有 0.30 分。我们评测模型时，这两局都算一胜。</p>
+<p>端到端 v10 取消了这项时间折扣。从 v9 第 800 轮接着练了 300 轮，在同一批 2,000 个难度0开局上，<strong class="ms-result">通关率从 59.95% 升到 85.15%</strong>。要看清这次变化，先得分清 v8 之后的两条训练路线。</p>
+<h3 id="story-f9-distillation">把搜索找到的打法教给 v8</h3>
+<p>第七章里，模型可以在出牌前多试几种打法。要省下每局搜索的时间，一种办法是把搜索结果存起来，让模型照着练。第一组实验从原版 v8 第 120 轮出发，把同一批教师数据学了三遍，再关掉搜索，让学生独立打完整局。</p>
+<p>在双方都打完的 1,998 个开局中，学生把 111 场败局打赢了，也输掉了原来能赢的 116 局。通关率从 55.11% 变为 54.85%。固定牌组、血量和药水，直接从同一批最终战开打，学生赢了 266 场，原模型赢了 267 场，共 450 场。<a href="../experiments/terminal_10m/f9_search_distill/benchmark_v1/comparison.json">这次蒸馏</a>没有显示出稳定收益。</p>
+<h3 id="story-f9-explore">让很少入选的牌和遗物也有机会打完整局</h3>
+<p>另一条路线从 v8.5 第 200 轮出发，保留了地图连线和换药等改动。训练时，部分对局会提高低频牌和遗物被选中的概率。这样一来，即使模型平时几乎不选某件遗物，训练数据里也能看到带着它一路打下去的结果。下文的 v9 指这条探索分支，v10 也从这里接着练。</p>
+<p>在 Benchmark V1 的 2,000 个固定开局上，冻结的 v8.5 第 200 轮通关 1,109 局，v9 第 800 轮通关 1,199 局。多练了 800 轮，净增 90 胜。要单独估计探索的贡献，还需要让 v8.5 在原有采样方式下也练满这 800 轮。</p>
+<h3 id="story-gae">把每一步的折扣系数 γ 从 0.996 改成 1</h3>
+<p>这里的一步是模型做一次决定。一个回合里连打几张牌，就要算好几步。距离通关还有 <em>n</em> 步时，胜利奖励在当前回报中的权重是 γ<sup>n</sup>。每步只扣掉 0.4%，经过 100 步还剩 67%，经过 400 步只剩 20%。同样一场胜利，打得越久，早期决策分到的回报就越少。</p>
+<p>我们从 v9 第 800 轮复制模型和优化器状态，沿用原来的训练种子顺序、学习率和探索安排，把五个目标共用的 γ 改为 1。此后，无论离通关还有多少步，胜利这一项都按 1 分计。训练时还要估计每个动作比当时的预期好多少。这一步用的广义优势估计（GAE）仍保留 λ = 0.95，远处的预测误差对当前更新的影响仍会逐步减小。</p>
+<div class="table"><table>
+<tr><th>难度0，无搜索</th><th>到达最终战</th><th>通关</th><th>整局通关率</th></tr>
+<tr><td>v9 第 800 轮</td><td>1,767</td><td>1,199 / 2,000</td><td>59.95%</td></tr>
+<tr><td>v10 第 100 轮</td><td>1,902</td><td>1,582 / 1,999</td><td>79.14%</td></tr>
+<tr><td>v10 第 200 轮</td><td>1,911</td><td>1,617 / 2,000</td><td>80.85%</td></tr>
+<tr><td>v10 第 300 轮</td><td>1,935</td><td>1,703 / 2,000</td><td>85.15%</td></tr>
+</table></div>
+<p>每次都从第一层开始，按模型给出的最高概率选动作。第 100 轮有一局达到步数上限，表中只统计完成的对局。<a href="../experiments/terminal_10m/f9_gamma1/r200.json">第 100 到 200 轮</a>在共同完成的 1,999 局里净增 34 胜，差值的 95% 置信区间为 −0.35 至 +3.75 个百分点。<a href="../experiments/terminal_10m/f9_gamma1/r300.json">第 200 到 300 轮</a>又净增 86 胜，区间为 +2.35 至 +6.25 个百分点。</p>
+<p>从 v9 到 v10 第 300 轮，616 局由负转胜，112 局由胜转负，净增 504 胜，通关率提高 25.20 个百分点（配对 95% 置信区间为 +22.80 至 +27.60）。另取 1,000 个新开局，第 300 轮赢了 851 局。要把这 25.20 个百分点中继续训练的收益和修改 γ 的收益分开，还缺一组从同一起点保留 γ = 0.996、再练 300 轮的同口径评测。</p>
+<h3 id="story-f10-final">504 个净增胜场中，336 个来自最终战败局减少</h3>
+<p>把败局按发生的位置分成两组。没走到最终战就输的，从 233 局减到 65 局，少了 168 局。走到最终战才输的，从 568 局减到 232 局，少了 336 局。后者占净增胜场的三分之二。</p>
+<p>不过，模型走到最终战时，带进场的牌组、血量和药水都可能已经变了。即使减少的败局大多发生在最后一战，也很难从这张表里判断，究竟是哪一步做得更好。开局的遗物选择提供了一个可以单独重打的例子。</p>
+<h3 id="story-f10-opening">只换开局遗物，后面都交给同一个模型</h3>
+<p>这次复测用的是 v10 第 200 轮。与 v9 相比，它在 2,000 局里多赢了 418 局。两版看到的开局三选一完全相同，其中 1,813 局连选的遗物都一样。仅在这些开局选择相同的对局里，胜场就从 1,097 增加到 1,460，已经占了净增 418 胜中的 363 胜。</p>
+<p>剩下 187 局，两版选了不同的遗物。各自打到底，v9 赢了 102 局，v10 赢了 157 局。我们把这 187 个开局各复制两份，一份拿 v9 选的遗物，一份拿 v10 选的遗物。从下一步起，两份都交给 v10 第 200 轮。</p>
+<p><strong class="ms-result">两组都赢了 157 局。</strong>换成新版的选择，有 21 局由负转胜，也有 21 局由胜转负。开局选什么确实能改变单局结果。固定后续打法后，原先看到的 55 胜差距消失了。<a href="../experiments/terminal_10m/f9_gamma1/neow.md">这 187 对复测</a>的通关率差值的 95% 置信区间仍有 −6.95 至 +6.95 个百分点，样本还不足以判定两套选法等效。</p>
+<h2 id="story-next">九　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮端到端 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -1110,7 +1141,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>这让我们怀疑，v8.5 在难度0选路时对精英过于保守，低估了多拿一件遗物对后续战斗的帮助。两次评测的差异都有不确定性。v5 只多赢了 4 局，v8.5 的差异在对十组相邻难度的比较做多重校正后，也未达到 5% 的显著性水平。</p>
 <p>更关键的是，<strong class="ms-key">近 99% 的胜率只算了模型实际打过的精英</strong>。它主动绕开的那些，可能恰好是最危险的。要检验这个猜想，可以在难度0下找出模型有机会打精英却选择绕行的岔路口，从同一份存档分别走两条路，之后都交还给模型，比较打完整局的通关率。</p>
 <h3 id="story-next-training">哪些改动值得继续训练？</h3>
-<p>还有两条思路已经做过小规模验证。把相邻几轮的模型参数取平均，能否减少决策波动？给模型更多机会使用它平时不选的牌，能否发现遗漏的打法？两次复测都没有给出足够的依据来扩大训练。</p>
+<p>还有两条思路已经做过小规模验证。把相邻几轮的模型参数取平均，能否减少决策波动？单独针对一张模型平时不选的牌做专项训练，能否发现遗漏的打法？两次复测都没有给出足够的依据来扩大训练。</p>
 <h4 id="story-ema">相邻版本的决策波动与参数平均</h4>
 <p>固定 v8 第 100 轮采集的 10,000 个局面，用第 110 轮重新决策，有 479 个局面的首选动作发生了变化。商店和战后选牌的变化比例分别为 7.6% 和 7.5%，选路只有 0.9%。如果一部分变化来自短期训练波动，对相邻版本的参数取平均，可能比直接使用最新权重更稳定。</p>
 <p>实验从第 100 轮开始，每十轮计算一次指数滑动平均（EMA），保留旧平均值的 80%，加入新权重的 20%。平均权重只用于评测。在第 110 轮的 60 张开发地图上，原模型通关 30 局，平均模型通关 36 局。其中 11 局由负转胜，5 局由胜转负。由于两者胜负不同的只有 16 局，后续在第 120 轮用更大的 Benchmark V1 样本复核。</p>
@@ -1135,7 +1166,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">端到端 v8 版本对照、搜索与进阶评测数据</a></p>
-<p><a href="training-notes/2026-12-20-f8-followups.md">第七、八章实验记录与版本索引</a></p>
+<p><a href="training-notes/2026-12-20-f8-followups.md">第七、九章的 v8 实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
 <div class="kicker">开发日志　/　2026.12.19　·　v6 R87</div>
@@ -1358,9 +1389,9 @@ const frame=byId('report'), reader=byId('reader');
 const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
-for(const id of ['story-f9-distillation','story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
+for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
 chapters.set('#story-opening',byId('story-benchmark'));
-chapters.set('#story-gae',byId('story-five-goals'));
+
 chapters.set('#story-f8-principles',byId('story-logits'));
 chapters.set('#story-player',byId('story-logits'));
 chapters.set('#story-f8-observations',byId('story-f8-swaps'));
@@ -1378,7 +1409,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　端到端 v6 R87':link.hash==='#story'?'2026.12.21　·　端到端 v5–v8':'2026.12.18　·　端到端 v5 R1757';
+ byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　端到端 v6 R87':link.hash==='#story'?'2026.12.22　·　端到端 v5–v10':'2026.12.18　·　端到端 v5 R1757';
  if(src){
   frame.title=label;
   frame.src=src;
