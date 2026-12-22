@@ -8,9 +8,9 @@ progress{width:100%;accent-color:#08766c}#metrics{display:grid;grid-template-col
 <nav><a href="/history/">F 系列全景</a>　<a href="/f9-explore/">F9 探索与历史评测</a></nav>
 <h1>F10 · 全局 γ = 1</h1><p>F10 R0 继承 F9 R800，五个价值头取消折扣，GAE λ = 0.95。每轮 410 局正常采样，102 局探索。</p>
 <p id="error" role="alert"></p>
-<section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="200" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
+<section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="400" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
 <section><h2>训练通关率 · 最近 10 轮滚动平均</h2><p style="color:#08766c">● F10 γ = 1　<span style="color:#a85322">● F9 γ = 0.996</span></p><canvas id="plot" aria-label="同轮训练通关率"></canvas><small id="compare"></small></section>
-<section><h2>独立评测</h2><p id="evals">计划在 F10 R100 和 R200 评测，尚无已验证结果。训练通关率包含探索局。</p></section>
+<section><h2>独立评测</h2><p id="evals">F10 每 100 轮评测一次，尚无已验证结果。训练通关率包含探索局。</p></section>
 <section><h2>最近 20 轮</h2><table><thead><tr><th>轮次</th><th>通关 / 512</th><th>正常 / 410</th><th>探索 / 102</th><th>F9 同种子 / 512</th><th>策略 KL</th><th>更新步数</th><th>输入错误</th><th>耗时</th></tr></thead><tbody id="rows"></tbody></table></section>
 <script>
 const el=id=>document.getElementById(id), sum=(a,k)=>a.reduce((v,r)=>v+r[k],0), pct=x=>(100*x).toFixed(2)+'%'

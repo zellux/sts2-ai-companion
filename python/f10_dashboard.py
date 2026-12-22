@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 PARENT = 800
-GOAL = 200
+GOAL = 400
 
 
 def snapshot(target: Path):
@@ -35,7 +35,7 @@ def snapshot(target: Path):
     if status not in ("完成", "暂停") and time.time() - (root / "run.log").stat().st_mtime > 1200:
         status = "超过 20 分钟未更新"
     evaluations = []
-    for r in (PARENT + 100, PARENT + GOAL):
+    for r in range(PARENT + 100, PARENT + GOAL + 1, 100):
         path = root / f"eval-{r}.json"
         if path.is_file():
             report = json.loads(path.read_bytes())
