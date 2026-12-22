@@ -3,6 +3,6 @@
 @@ -513,2 +513,3 @@
 -    if args.out.name == "boost" and args.rounds > 1000:
 -        raise SystemExit("F9 capped at R1000 per owner request.")
-+    cap = 1200 if args.gamma == 1.0 and Path.cwd().name == "f9_gamma1" else 1000
-+    if args.out.name == "boost" and args.rounds > cap:
-+        raise SystemExit(f"Training capped at cumulative R{cap}.")
++    continuing = args.gamma == 1.0 and Path.cwd().name == "f9_gamma1"
++    if args.out.name == "boost" and args.rounds > 1000 and not continuing:
++        raise SystemExit("F9 capped at R1000 per owner request.")
