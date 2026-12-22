@@ -168,6 +168,15 @@ class MultiHeadF5Tests(unittest.TestCase):
 
         episodes = [ep_win, ep_loss, ep_lim, ep_unsup]
         progress = [p, p_loss, p_lim, p_unsup]
+        undiscounted = MultiHeadTrainingBatch.build(
+            episodes, progress, num_heads=5, gamma=1.0, gae_lambda=0.95)
+        for head in range(5):
+            valid = undiscounted.masks[:7, head]
+            self.assertTrue(valid.any())
+            self.assertTrue((undiscounted.returns[:7, head][valid] == 1).all())
+        self.assertAlmostEqual(float(undiscounted.advantages[0, 4]), 0.5 * 0.95**6)
+        self.assertAlmostEqual(float(undiscounted.returns[13, 1]), 0.7)
+
         dual = MultiHeadTrainingBatch.build(
             episodes, progress, num_heads=5, gamma=gamma, gae_lambda=lam,
             victory_long_lambda=0.995, victory_long_weight=0.25)
