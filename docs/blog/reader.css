@@ -31,6 +31,8 @@ p{margin:1em 0}
 .lede{font-size:19px}
 .table{overflow:auto}
 #dual-gains table{white-space:normal}
+#dual-gains :is(td,th):nth-child(-n+2){text-align:left}
+#dual-gains :is(td,th):nth-child(2){width:33%}
 table{font-size:14px;white-space:nowrap;width:100%;border-collapse:collapse}
 th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}
 th{background:#ebf1ea}
