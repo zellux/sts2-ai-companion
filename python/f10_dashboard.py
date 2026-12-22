@@ -11,7 +11,8 @@ MILESTONE = 1000
 
 def snapshot(target: Path):
     root = target / "f9_gamma1"
-    curve = json.loads((root / "boost/curve.json").read_bytes())
+    curve_path = root / "boost/curve.json"
+    curve = json.loads(curve_path.read_bytes())
     baseline = json.loads((target / "f9_explore36/boost/curve.json").read_bytes())
     if (curve["config"]["gamma"], curve["config"]["gae_lambda"], baseline["config"]["gamma"]) != (1, .95, .996):
         raise ValueError("unexpected comparison")
@@ -32,7 +33,7 @@ def snapshot(target: Path):
             baseline=prior["wins"] if prior else None))
     # The trainer uses absolute rounds for seeds, schedules and checkpoint filenames.
     status = re.sub(r"第 (\d+) 轮", lambda m: f"第 {int(m[1]) - PARENT} 轮", curve["status"])
-    if status not in ("完成", "暂停") and time.time() - (root / "run.log").stat().st_mtime > 1200:
+    if status not in ("完成", "暂停") and time.time() - curve_path.stat().st_mtime > 1200:
         status = "超过 20 分钟未更新"
     evaluations = []
     goal = (len(rows) // MILESTONE + 1) * MILESTONE
