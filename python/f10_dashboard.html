@@ -15,7 +15,7 @@ progress{width:100%;accent-color:#08766c}#metrics{display:grid;grid-template-col
 <nav><a href="/history/">F 系列全景</a>　<a href="/f9-explore/">F9 探索与历史评测</a></nav>
 <h1>F10 · 全局 γ = 1</h1><p>F10 R0 继承 F9 R800，五个价值头取消折扣，GAE λ = 0.95。每轮 410 局正常采样，102 局探索。</p>
 <p id="error" role="alert"></p>
-<section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="400" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
+<section><h2 id="status">正在读取 4090 训练进度…</h2><progress id="bar" max="1000" value="0"></progress><div id="metrics"></div><small id="stamp"></small></section>
 <section><h2>训练通关率 · 最近 10 轮滚动平均</h2><p style="color:#08766c">● F10 γ = 1　<span style="color:#a85322">● F9 γ = 0.996</span></p><canvas id="plot" aria-label="同轮训练通关率"></canvas><small id="compare"></small></section>
 <section><h2>独立评测</h2><p id="evals">F10 每 100 轮评测一次，尚无已验证结果。训练通关率包含探索局。</p></section>
 <section id="benchmark">
@@ -70,7 +70,7 @@ async function refresh(){
  const res=await fetch('/f10/data.json',{cache:'no-store'});if(!res.ok)throw Error()
  const s=await res.json();rows=s.rows
  const a=rows.slice(-10),b=rows.filter(r=>r.baseline!=null),n=rows.length
- el('status').textContent=s.status+'　·　已保存 R'+n+' / R'+s.goal
+ el('status').textContent=s.status+'　·　已保存 R'+n+'　·　持续训练，下一里程碑 R'+s.goal
  el('bar').max=s.goal;el('bar').value=n
  if(n)el('metrics').innerHTML=[['近 '+a.length+' 轮通关率',pct(sum(a,'wins')/sum(a,'size'))],['正常采样',pct(sum(a,'normal')/(410*a.length))],['探索采样',pct(sum(a,'explore')/(102*a.length))],['累计检查决策',sum(rows,'inputs_checked').toLocaleString()],['累计输入错误',sum(rows,'input_errors')]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
  el('stamp').textContent='4090 · '+s.updated.replace('T',' ')+' 太平洋时间 · 每分钟刷新'

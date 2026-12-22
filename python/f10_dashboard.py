@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 PARENT = 800
-GOAL = 400
+MILESTONE = 1000
 
 
 def snapshot(target: Path):
@@ -35,7 +35,8 @@ def snapshot(target: Path):
     if status not in ("完成", "暂停") and time.time() - (root / "run.log").stat().st_mtime > 1200:
         status = "超过 20 分钟未更新"
     evaluations = []
-    for r in range(PARENT + 100, PARENT + GOAL + 1, 100):
+    goal = (len(rows) // MILESTONE + 1) * MILESTONE
+    for r in range(PARENT + 100, PARENT + len(rows) + 1, 100):
         path = root / f"eval-{r}.json"
         if path.is_file():
             report = json.loads(path.read_bytes())
@@ -43,4 +44,4 @@ def snapshot(target: Path):
                 raise ValueError("evaluation checkpoint mismatch")
             evaluations.append(dict(report, round=r - PARENT, checkpoint_round=r))
     return dict(status=status, updated=curve["updated"], rows=rows, evaluations=evaluations,
-                parent=PARENT, goal=GOAL, baseline_round=len(baseline["training"]))
+                parent=PARENT, goal=goal, baseline_round=len(baseline["training"]))
