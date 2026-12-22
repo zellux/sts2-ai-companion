@@ -8,6 +8,18 @@
     "ascension": 0,
     "policy": "greedy",
     "models": {
+      "F5-R1800": {
+        "sha256": "9078097c2ecefca960bcb616a9ed3aa9feb1d9ef4dbda8597801b32366e8ab2e",
+        "n": 4096,
+        "wins": 1780,
+        "trunc": 3
+      },
+      "F6-R210": {
+        "sha256": "48ddaae16a7431a8aea138aea641716d36bf2fdb54d308a8e4f37836a370e75e",
+        "n": 4096,
+        "wins": 1875,
+        "trunc": 4
+      },
       "F7-R363": {
         "sha256": "8c29294c1df709e56d13f5cb5dce5cd9e1618235a3aff30f6916bde3a04cb245",
         "n": 4096,
