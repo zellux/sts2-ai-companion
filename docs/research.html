@@ -98,16 +98,6 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div class="kicker">训练实验　/　《杀戮尖塔 2》　·　铁甲战士　·　A0 训练，A0–A10 评测</div>
 <h1>从《杀戮尖塔》学深度学习</h1>
 <p class="lede">最近想找个项目学一下强化学习（RL），就打算挑个游戏，让 AI 从头学着玩。找了一圈，发现《杀戮尖塔 2》（STS2）特别合适。</p>
-<ol class="chapters" aria-label="文章目录">
-<li><a href="#story-why">一　为什么用《杀戮尖塔 2》学强化学习</a></li>
-<li><a href="#story-reward">二　给战斗模型和宏观模型设计奖励</a></li>
-<li><a href="#story-goals">三　端到端训练中的奖励设计</a></li>
-<li><a href="#story-curves">四　F5 和双模型的通关率对比</a></li>
-<li><a href="#story-mechanics">五　用 Benchmark 评估模型的进步</a></li>
-<li><a href="#story-logits">六　遗物对出牌偏好的影响</a></li>
-<li><a href="#story-after-f8">七　F8 的通关率、搜索与跨难度测试</a></li>
-</ol>
-<h2 id="story-why">一　为什么用《杀戮尖塔 2》学强化学习</h2>
 <p>一局《杀戮尖塔 2》分三幕。你从一副很弱的牌开始，一边爬塔，一边往牌组里加牌。每幕最后都有一个 Boss，输了就得从第一幕重新开始。我选它有几个原因。</p>
 <ul>
 <li><strong>短期目标很明确。</strong>敌人这回合要打我 12 点血。手里的牌能不能凑出 12 点格挡？或者干脆在它出手前把它打倒？</li>
@@ -116,6 +106,16 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><strong>有现成的开源模拟器。</strong>用 <a href="https://github.com/ullnorse/spireborn">Spireborn</a> 就能从第一层一直打到第三幕，省去了自己实现整套游戏规则的工夫。</li>
 <li><strong>模型自己就能玩。</strong>这是个单人游戏，敌人按游戏规则行动。哪怕没有一局高手录像，也不用先训练一个对手，模型自己打完第一局就有了训练数据。</li>
 </ul>
+<ol class="chapters" aria-label="文章目录">
+<li><a href="#story-why">一　模型怎样从对局中学习</a></li>
+<li><a href="#story-reward">二　给战斗模型和宏观模型设计奖励</a></li>
+<li><a href="#story-goals">三　端到端训练中的奖励设计</a></li>
+<li><a href="#story-curves">四　F5 和双模型的通关率对比</a></li>
+<li><a href="#story-mechanics">五　用 Benchmark 评估模型的进步</a></li>
+<li><a href="#story-logits">六　遗物对出牌偏好的影响</a></li>
+<li><a href="#story-after-f8">七　F8 的通关率、搜索与跨难度测试</a></li>
+</ol>
+<h2 id="story-why">一　模型怎样从对局中学习</h2>
 <p>先从一个简单的选择开始。给神经网络看当前局面，让它给每个可选动作分配一个概率。比如到了营火，休息能回血，升级能让一张牌在往后的战斗里变强。网络可能给休息 70%，升级 30%。这组概率描述了它在这个局面下会怎么选，叫作策略（policy）。</p>
 <p>训练时按概率做选择，把游戏继续打下去。如果在某类局面里，选升级之后的结果经常比预期好，就把升级的概率往上调一点。反复做这件事，就有可能从对局结果里学出什么时候值得牺牲血量。这里最吸引人的地方是，程序很容易判断一局游戏赢没赢，至于一件遗物究竟值几点血，可以留给模型去学。</p>
 <h3 id="story-simulator">用模拟器生成训练数据</h3>
@@ -454,7 +454,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>降幅最大的一步是 A8 到 A9。每 1,000 局少了 284 局进入第三幕，通关数从 242 局降到 84 局。到了 A10，前两幕的通过局数与 A9 相同，变化集中在最后两场战斗。</p>
 <p>A10 要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按 A9 的规则，这 84 局已经通关了。在 A10，带着上一战剩下的资源迎战第二个 Boss，只有 3 局打赢。</p>
 <h3 id="story-f8-elites">精英更多的 A1，为什么反而多赢了 39 局</h3>
-<p>第一章举过一个选路的例子。多掉 10 点血，换一件遗物，值不值？从 A0 升到 A1，地图上的精英变多了，正好可以看看模型做了多少次这样的交易。</p>
+<p>开头举过一个选路的例子。多掉 10 点血，换一件遗物，值不值？从 A0 升到 A1，地图上的精英变多了，正好可以看看模型做了多少次这样的交易。</p>
 <p>两个版本都在 A1 赢得更多。F5 第 1,757 轮在同一批 128 个种子上，从 A0 的 42 胜增加到 A1 的 46 胜（32.81% → 35.94%）。F8 v5 第 100 轮在另一批 1,000 个种子上，从 610 胜增加到 649 胜（61.0% → 64.9%）。</p>
 <div class="table"><table>
 <tr><th>F8 v5 第 100 轮</th><th>A0</th><th>A1</th></tr>
