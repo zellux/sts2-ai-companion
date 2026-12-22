@@ -98,10 +98,25 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <article id="story">
 <div class="kicker">训练实验　/　《杀戮尖塔 2》　·　铁甲战士　·　难度0训练，难度0至难度10评测</div>
 <h1>从《杀戮尖塔》学强化学习</h1>
-<p class="lede" id="story-why">前段时间想找个项目学一下强化学习（RL），就试着训练 AI 玩《杀戮尖塔 2》。目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>。</p>
-<p id="story-simulator">选这个游戏有个很实际的原因。网上已经有人写了开源模拟器 <a href="https://github.com/ullnorse/spireborn">Spireborn</a>，能从第一层一直打到第三幕。我不用自己实现每张牌和每件遗物的效果，也不用开着游戏等动画播完，可以同时跑很多局，收集训练数据。</p>
-<p>我最开始只练出牌。给铁甲战士一副初始牌，让它反复打第一幕的普通怪。后来想让它自己打完整局，就又练了一个模型，负责战后选牌、看地图选路、逛商店这些事。文章里把这套做法叫作<strong style="color:#b05023">双模型</strong>。</p>
-<p>两个模型分开练，有件事挺麻烦。负责出牌的模型换了打法，原来好用的牌组可能就没那么好用了，选牌的模型也得跟着调。后来我又试了<strong class="ms-key">端到端训练</strong>，让同一个模型既学怎么选牌，也学怎么打。</p>
+<p class="lede" id="story-why">最近想用强化学习（RL）试着让 AI 玩一些游戏。研究了一下，觉得《杀戮尖塔 2》是个很不错的选择。</p>
+<p>我想自己从头跑一遍训练过程，看看让模型从第一局开始自己打，最后能学会哪些打法。比如给 Boss 留一瓶药，或者为了多拿一件遗物，绕路去打精英。这些经验如果不写进程序里，模型自己能不能学到？</p>
+<h3 id="story-game-choice">为什么选《杀戮尖塔 2》</h3>
+<p>没玩过的话，可以把它理解成一个边打怪边组牌的游戏。每局开始时只有一副很简单的牌。打赢一场战斗，通常可以从几张牌里选一张加入牌组，也可以一张都不拿。一路上还要自己选路线、逛商店、在营火休息或升级卡牌。打完三幕，击败最后的 Boss，就算通关。</p>
+<figure class="game-scene" style="margin:24px 0">
+<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="铁甲战士持剑攻击敌人，画面下方是本回合手牌" style="display:block;width:100%;height:auto;border-radius:5px">
+<figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">铁甲战士的一回合。模型每打出一张牌，都要根据新的局面再选下一步。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
+</figure>
+<p>我觉得这个游戏适合做强化学习实验，主要是因为一局里有很多不同的决策，有些当场就能看出好坏，有些要打很久才知道。</p>
+<ul>
+<li><strong>出牌时，信息并不完整。</strong>敌人这回合打算做什么，屏幕上写得很清楚。可刚洗完牌，你只知道抽牌堆里还有哪些牌，不知道下一张会抽到什么。手里剩最后一点能量，是直接打出去，还是花掉它再抽一张，得看牌堆里还剩什么。</li>
+<li><strong>选路时，要权衡眼前的风险和以后的收益。</strong>多打一场精英战，可能多掉十几点血，也可能拿到一件后面每场战斗都用得上的遗物。药水也是一样，现在喝掉能少挨一下，留到下一场可能更有用。</li>
+<li><strong>组牌的效果有时要过很久才看得出来。</strong>第一幕拿了一张牌，到了第三幕才凑齐和它配合的牌。等这一局打完，模型要从最后的输赢里判断几百步之前那次选牌的价值。这就是强化学习里常见的延迟奖励问题。</li>
+</ul>
+<p id="story-simulator">实际做起来也有几个方便的地方。它是单人游戏，敌人按游戏规则行动，模型可以自己打，不用先训练一个对手，也不需要收集高手录像。回合制又很适合做对照实验，同一手牌可以让模型直接出，也可以多给它几秒钟，先试几种出牌顺序再决定。</p>
+<p>还有一个很实际的原因。已经有人写好了开源模拟器 <a href="https://github.com/ullnorse/spireborn">Spireborn</a>，能从第一层一直打到第三幕。我省下了自己实现卡牌和遗物效果的工夫，还能在一台机器上同时跑很多局。</p>
+<h3 id="story-results">目前的结果</h3>
+<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，训练时一直用难度0。我先后试了两种做法，有一段时间两边在同时跑。</p>
+<p>图里橙色的是<strong style="color:#b05023">双模型</strong>。我先练了一个模型负责战斗，后来又练了一个负责选路、组牌和购物。绿色的是<strong class="ms-key">端到端模型</strong>，从第一层到最终 Boss，所有决定都交给同一个模型。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
@@ -164,7 +179,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">端到端继续训练 →</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。双模型取 v17 蒸馏前后、v18 和 v21 的评测。端到端从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
 <p>有一段时间两边都在练。双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
-<p>训练时我一直用的是难度0。最后拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。后文提到的零样本测试（zero-shot）指的就是这次实验。</p>
+<p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。后文提到的零样本测试（zero-shot）指的就是这次实验。</p>
 <figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
 <title id="challenge-title">端到端 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="27" fill="#183f36" text-anchor="start" font-size="25" font-weight="700">各难度整局通关率</text>
@@ -215,10 +230,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="660" y="441" fill="#087460" text-anchor="end" font-size="23" font-weight="700">0.3%</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">橙色是训练难度，绿色是没练过的难度。关闭搜索，用同一批 1,000 个新开局在每档难度各打一次。难度0的两次评测用了不同的开局，所以两张图里的通关率略有差别。</figcaption></figure>
 <p>难度3还能打赢一半多。到了难度10，第三幕最后要连打两个 Boss。1,000 局里有 84 局打赢了第一个，最后只有 3 局通关。</p>
-<figure class="game-scene" style="margin:24px 0">
-<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="铁甲战士持剑攻击敌人，画面下方是本回合手牌" style="display:block;width:100%;height:auto;border-radius:5px">
-<figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">铁甲战士的一回合。模型每打出一张牌，都要根据新的局面再选下一步。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
-</figure>
+
 <details><summary>文章版本号与原始实验编号对照</summary>
 <p>双模型和端到端模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
 <div class="table"><table>
