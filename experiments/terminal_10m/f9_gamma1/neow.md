@@ -27,3 +27,15 @@ On all 184 fixed A seeds offering Sacrifice, the F10 R200 choice won 142 and for
 ## Interpretation and next checks
 
 The changed openings show no measured net advantage under F10 continuation. Neither intervention establishes an optimal opening. On NEOWQ2229 the deployed v5 candidate still has only relic ID 223. The [opt-in v6 contract](../ancient_inputs_v6.md) also encodes potion 50 and card 347. Compare v5 and v6 from a matched parent before attributing the preference to omitted inputs.
+
+## Follow-up · All three options on the same 184 seeds
+
+2026-12-22 09:59 UTC−08:00. Same F10 R200 checkpoint and fixed A seeds as above. Replay the one remaining offer on each menu with the same guarded greedy continuation. All 184 additional runs finished. This alternative varies across 14 relics and was defined by exclusion, without an independent strength ranking.
+
+| Forced opening | Victories | Sole winning opening |
+|---|---:|---:|
+| F10 pick | 142 | 11 |
+| Neow's Sacrifice | 136 | 8 |
+| Remaining offer | 142 | 5 |
+
+All three won on 96 seeds and lost on 10. Against the remaining offer, Sacrifice gained 21 and lost 27, a difference of −3.26 percentage points (paired 95% bootstrap interval −10.87 to +3.82, same procedure as above). Switching from the F10 pick to the remaining offer gained 24 and lost 24 (−7.61 to +7.61 points). The eight Sacrifice-only wins are retrospective. Identifying them from visible opening information would require independent validation. This comparison does not measure the effect of forcing a known weak relic.
