@@ -895,6 +895,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>固定规则可能错过了适合出牌的少数局面，因此第二次测试只在搜索确认有收益时改变选择。636 个局面中，36 个达到纠正标准，其中 35 个主要改善剩余血量，<strong class="ms-contrast">只有 1 个达到胜率改善标准</strong>。换用新的随机条件复测，在 10,176 对续局中，2 场由负转胜，1 场由胜转负，单场胜率净增约 0.01 个百分点。两边都获胜时，平均多保留 0.32 点血。</p>
 <p>搜索能找到值得出牌的局面，但这类局面较少，收益又主要体现在剩余血量上。实验在此停止，没有训练专项模型，也没有测量后续整局通关率。这组测试没有计入拿这张牌时放弃其他选项的代价，不能据此判断最优选牌频率。</p>
 <p>要把选牌和出牌这两个问题放在一起测，可以回到战后奖励界面。<strong class="ms-key">从同一份存档出发</strong>，一次拿这张牌，一次选模型原本最看好的选项，继续打到整局结束。即使拿牌后能多赢几场战斗，最终还要看这能否抵消放弃另一张牌的代价。</p>
+<p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">F8 版本对照、搜索与进阶评测数据</a></p>
 <p><a href="training-notes/2026-12-20-f8-followups.md">第七、八章实验记录与版本索引</a></p>
