@@ -358,7 +358,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>营火的例子很像 Rich Sutton 在 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a> 里讨论的情形。最初要由人定下剩多少血时升级能加几分。后来有了更多计算量，双模型可以把休息和升级都试一遍，F5 可以从大量对局里学。两种方法都省去了给升级手工定价这一步。</p>
 <p>到这里，F5 只靠一个网络直接做决定，通关率已经接近双模型加搜索的成绩。接下来我把主要精力放在端到端模型上，想弄清楚它还有哪些地方可以改进。</p>
 <h2 id="story-mechanics">四　如何评估模型的进步</h2>
-<p>一局只记录输赢，很难看出模型从哪一步开始打得更好。以 F5 为例，可以先把整局拆成三幕，再把其中一场战斗单独拿出来做对照。</p>
+<p>整局通关率涨了，模型究竟在哪一幕有了进步？我们先把 F5 的训练记录按三幕拆开看。</p>
 <h3 id="story-act-rates">整局通关率与各幕通过率</h3>
 <p>F5 第 526 至 600 轮的整局通关率变化较小。按每 25 轮、12,800 局划分为三组后，第二幕通过率先降后升，最终战胜率从 27.0% 升至 27.8%。</p>
 <div class="table"><table>
@@ -369,10 +369,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>前两幕的通过率分别按进入该幕的局数计算。第三幕 Boss 战胜率只算实际打到这场战斗的对局。整局通关率则算上了所有开局。</p>
 <p>第一组有 7,507 局进入最终战，第二组有 7,013 局。进入最终战的牌组和资源分布可能随之变化。因此，单凭最终战胜率的变化，无法区分战斗策略的改进、进战条件的变化和随机波动。</p>
-<h3 id="story-opening">首战策略对后续血量的影响</h3>
-<p>训练更久的模型，第一场战斗也一定打得更好吗？可以做个小实验，只让旧模型代打第一场，从战后选牌开始就把控制权还给新模型。</p>
-<p>在<a href="../experiments/terminal_10m/skill_history.html" data-route="#skills">192 张地图</a>上，对照组全程使用第 1,757 轮模型。实验组首战使用第 900 轮模型，从战后奖励开始换回第 1,757 轮模型。实验组首战结束时平均多保留 2.89 点血。在两组均到达第一幕 Boss 的地图上，实验组仍平均多保留 1.25 点血。现有样本不足以判断第一幕通过率是否提高。</p>
-<h3 id="story-benchmark">用同一套题比较不同版本</h3>
+<h3 id="story-benchmark"><span id="story-opening">用同一套题比较不同版本</span></h3>
 <p>有两版模型打了同样的 1,996 张地图。新版只比旧版多见到最终 Boss 三次，却多通关了 40 局。很容易猜测，新版学会打 Boss 了。</p>
 <p>但如果它学会的是提前留一瓶药，或者少往牌组里塞几张用不上的牌，也可能得到这个结果。分辨这两种解释，有一个简单的办法。把进战前的游戏存下来，让两个模型接手完全相同的牌组、血量和药水，再各打一遍。</p>
 <p>把这类能反复拿来考不同版本的测试放在一起，就有了一套基准测试（benchmark）。我们给铁甲战士做的第一版叫 Ironclad Benchmark V1，分六部分，分别考察整局通关、游戏机制、单回合战术、固定开局战斗、宏观决策和价值估计。评测使用铁甲战士和 A0 难度，冻结模型参数，关闭搜索，每一步选择概率最高的动作。评测样本和答案不参与训练。</p>
@@ -824,6 +821,7 @@ const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#stor
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-f9-distillation','story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
+chapters.set('#story-opening',byId('story-benchmark'));
 chapters.set('#story-gae',byId('story-f8-principles'));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
