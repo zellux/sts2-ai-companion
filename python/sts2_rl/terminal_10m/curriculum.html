@@ -254,8 +254,8 @@ function promoteRule(target) {
 }
 
 if (isF5) {
-  document.title = el('title').textContent = cfg.arm + (cfg.input_version === 5 ? ' v5 · 公开信息修复' : cfg.input_version === 4 ? ' v4 · 战斗信息与记忆' : ' 组') + ' · 5头BCE Critic + GAE 实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 5 ? '11.54M · v5' : cfg.input_version === 4 ? '11.33M · v4' : cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
+  document.title = el('title').textContent = cfg.arm + (cfg.input_version === 6 ? ' v6 · 古神选项' : cfg.input_version === 5 ? ' v5 · 公开信息修复' : cfg.input_version === 4 ? ' v4 · 战斗信息与记忆' : ' 组') + ' · 5头BCE Critic + GAE 实时看板';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version >= 5 ? '11.54M · v' + cfg.input_version : cfg.input_version === 4 ? '11.33M · v4' : cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · 5-HEAD BCE + GAE(γ=' + cfg.gamma + ',λ=' + cfg.gae_lambda + ') + KL';
   const panel = el('mixed-panel');
   panel.hidden = false;
   panel.querySelector('h2').textContent = '5 头自然里程碑 Critic · 分头 EV / BCE / 权重与全三幕表现';
@@ -315,7 +315,7 @@ if (isF5) {
   }
 } else if (mixed) {
   document.title = el('title').textContent = 'F4 组 · 混合课程实时看板';
-  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version === 5 ? '11.54M · v5' : cfg.input_version === 4 ? '11.33M · v4' : cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
+  el('subtitle').textContent = 'IRONCLAD A0 · ' + (cfg.input_version >= 5 ? '11.54M · v' + cfg.input_version : cfg.input_version === 4 ? '11.33M · v4' : cfg.input_version === 3 ? '10.93M' : cfg.arm === 'F7' ? '10.80M' : cfg.arm === 'F6' ? '10.40M' : '10.35M') + ' TRANSFORMER · ' + cfg.size + ' 局/轮 · PPO + KL';
   el('mixed-panel').hidden = false;
   el('promote-legend').parentElement.hidden = true;
   el('stage-badge').previousElementSibling.textContent = '1. 分配目标达成率';

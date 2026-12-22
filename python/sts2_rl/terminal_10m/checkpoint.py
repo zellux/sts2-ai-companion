@@ -123,11 +123,21 @@ def migrate_inputs(model, weights, optimizer=None):
         expand(f"projections.{key}.weight", 1, count, target=target)
 
 
+def validate_v6(payload):
+    from .ancient_inputs import schema
+    settings = payload["settings"]
+    if (payload.get("input_version") != 6 or settings.get("input_version") != 6
+            or settings.get("visible_schema") != schema()):
+        raise ValueError("v6 input contract mismatch")
+
+
 def load_weights(path: Path, model: RunTransformer) -> None:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1:
         raise ValueError("unsupported checkpoint format")
     weights = dict(payload["model"])
+    if model.inputs and model.inputs.version == 6:
+        validate_v6(payload)
     if model.v4:
         if (payload.get("input_version") != model.inputs.version
                 or payload["settings"].get("input_version") != model.inputs.version):
@@ -160,14 +170,24 @@ def load_weights(path: Path, model: RunTransformer) -> None:
 
 def load(
     path: Path, model: RunTransformer, optimizer: torch.optim.Optimizer, device: torch.device,
-    *, from_v3=False, from_v4=False,
+    *, from_v3=False, from_v4=False, from_v5=False,
 ) -> tuple[int, int, dict]:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if payload["format_version"] != 1 or payload["device_type"] != device.type:
         raise ValueError("checkpoint version or device type does not match")
     version = payload.get("input_version", 1)
     expected = model.inputs.version if model.inputs else 1
-    if from_v4:
+    if expected == 6 and not from_v5:
+        validate_v6(payload)
+    if from_v5:
+        from .ancient_inputs import schema
+        if (from_v3 or from_v4 or expected != 6 or version != 5
+                or payload["settings"].get("input_version") != 5
+                or payload["settings"].get("visible_schema") != schema(False)):
+            raise ValueError("v6 requires a matching v5 parent")
+        # Same layout and parameter order. Preserve optimizer moments verbatim.
+        expected = 5
+    elif from_v4:
         if from_v3 or expected != 5 or version != 4 or payload["settings"]["input_version"] != 4:
             raise ValueError("v5 requires a v4 parent")
         widen_v4(model, payload["model"], payload["optimizer"], from_v4=True)
@@ -177,7 +197,7 @@ def load(
             raise ValueError("only v3 to v4 migration is supported")
         widen_v4(model, payload["model"], payload["optimizer"])
         expected = 3
-    elif expected in (4,5) and version != expected:
+    elif expected in (4, 5, 6) and version != expected:
         raise ValueError("visible layout mismatch on resume")
     if (version not in (1, expected) or payload["settings"].get("input_version", version) != version
             or (payload["settings"].get("arm") in ("F7", "F8", "F9") and version != expected)):
