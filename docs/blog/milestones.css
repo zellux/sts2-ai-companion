@@ -1,0 +1,30 @@
+/* Base class rules also supply inline styles for the static reading edition. */
+.milestones{margin:26px 0 20px;color:#203b35;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ms-group{margin:0 0 26px;border-top:2px solid #235c50}
+.ms-heading{background:#eaf1eb;color:#144f42;padding:9px 10px;font-size:16px;font-weight:650}
+.ms-unit{float:right;font-size:12px;line-height:25px;font-weight:400;color:#4f665f}
+.ms-number{display:inline-block;margin-right:12px;color:#a04726;font:italic 18px Georgia,serif}
+.ms-row{padding:13px 9px;border-bottom:1px solid #dce3dd}
+.ms-count{white-space:nowrap;font-size:13px;color:#586b64;font-weight:400}
+.ms-label{font-size:15px;font-weight:600}
+.ms-step{margin-right:10px;color:#556d65;font-size:13px;font-weight:500;white-space:nowrap}
+.ms-score{margin:5px 0 0;font-size:16px;color:#586b64;white-space:nowrap}
+.ms-after{color:#183b33;font-weight:650}
+.ms-arrow{color:#85978e;margin:0 6px}
+.ms-up{float:right;color:#067054;font-weight:650}
+.ms-down{float:right;color:#af4825;font-weight:650}
+.ms-even{float:right;color:#53655f;font-weight:600}
+.ms-note{margin-top:5px;color:#52665e;font-size:13px;line-height:1.65}
+.ms-paused{padding:9px;color:#586b64;font-size:13px;border-bottom:1px solid #dce3dd}
+
+#dual-gains{container-type:inline-size}
+.ms-step a{color:inherit;text-decoration-color:#a6b6ad}
+.ms-row:hover{background:#eff4ed}
+@container (min-width:580px){
+  .ms-row{display:grid;grid-template-columns:1fr 228px;column-gap:12px;align-items:baseline}
+  .ms-score{margin:0;text-align:right}
+  .ms-score b{width:72px}
+  .ms-note{margin:3px 0 0 62px;grid-column:1/-1;font-size:14px}
+  .ms-step{display:inline-block;width:52px}
+  .ms-heading,.ms-row,.ms-paused{padding-inline:14px}
+}

@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent
 OUT = DOCS.parent / "target" / "blog"
+MILESTONES = (HERE / "milestones.css").read_text()
 HEADING = re.compile(r'<h2 id="([^"]+)">(.+?)</h2>')
 
 
@@ -78,6 +79,9 @@ def wechat(body, art):
     }
     body = re.sub(r'<span data-sts="[^"]+">([^<]+)</span>', r'<strong style="color:#206351">\1</strong>', body)
     body = re.sub(r'<(\w+)([^>]*)>',lambda m: f'<{m[1]}{m[2]} style="{styles[m[1]]}">' if m[1] in styles else m[0],body)
+    # Keep compact stacked results in clients that strip stylesheets.
+    for name, rules in re.findall(r'^\.(ms-[a-z]+|milestones)\{([^}]+)\}', MILESTONES, re.M):
+        body = body.replace(f'class="{name}"', f'style="{rules}"')
     body = body.replace('<div class="kicker">','<div style="font-size:13px;color:#637770">')
     return ('<section id="story" style="max-width:660px;margin:auto;padding:24px 16px 64px;'
             'font:16px/1.9 system-ui,sans-serif;color:#283632;background:white">'+body+'</section>')
@@ -92,7 +96,8 @@ def web(body, source, art):
     lab = source[source.index('function setupLab()'):source.index("for(const a of document.querySelectorAll('a[data-route]'))")]
     overlay = json.dumps(art,ensure_ascii=False).replace('<',r'\u003c')
     return f'''<style>{(DOCS / "refs/refs.css").read_text()}
-{(HERE / "reader.css").read_text()}</style>
+{(HERE / "reader.css").read_text()}
+{MILESTONES}</style>
 <header><div><button id="menu" aria-controls="contents" aria-expanded="false">☰　目录</button>
 <a class="brand" href="#story">杀戮尖塔 2　<span>强化学习</span></a>
 <span id="where"></span><a class="edition" href="wechat.html">公众号版 ↗</a></div><i id="progress"></i></header>
