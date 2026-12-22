@@ -380,6 +380,38 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>宏观模型最初根据当前血量和营火操作直接计分。改用搜索蒸馏后，搜索根据后续通关概率和预计到达的楼层比较休息与升级，宏观模型学习搜索选出的动作。</p>
 <p>营火的例子很像 Rich Sutton 在 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a> 里讨论的情形。最初要由人定下剩多少血时升级能加几分。后来有了更多计算量，双模型可以把休息和升级都试一遍，F5 可以从大量对局里学。两种方法都省去了给升级手工定价这一步。</p>
 <p>到这里，F5 只靠一个网络直接做决定，通关率已经接近双模型加搜索的成绩。接下来我把主要精力放在端到端模型上，想弄清楚它还有哪些地方可以改进。</p>
+<figure id="story-dual-win-rates" style="margin:22px 0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 314" role="img" style="display:block;width:100%;height:auto" aria-label="A0 整局通关率。双模型无搜索 23.3%，仅搜索 Boss 战 30.3%，搜索精英战和 Boss 战 32.0%。F5 在另一批地图上无搜索 32.8%。">
+<g font-family="sans-serif" font-size="19" fill="#284d46">
+<text x="0" y="23" font-size="22" font-weight="bold">A0 整局通关率</text>
+<text x="0" y="63" font-weight="bold" fill="#147667">双模型 · 第 15 次迭代</text>
+<text x="596" y="63" text-anchor="end">同一批 600 局</text>
+<path d="M0 211H600" stroke="#c9d9d3"/>
+<text x="0" y="246" font-weight="bold" fill="#96501e">F5 · 第 1,757 轮</text>
+<text x="596" y="246" text-anchor="end">另测 128 局</text>
+<g transform="translate(0 96)">
+<text y="7">无搜索</text>
+<rect x="196" y="-11" width="224.00" height="22" rx="3" fill="#147667"/>
+<text x="596" y="7" text-anchor="end" font-weight="bold">23.3%</text>
+</g>
+<g transform="translate(0 138)">
+<text y="7">仅 Boss 战搜索</text>
+<rect x="196" y="-11" width="291.20" height="22" rx="3" fill="#147667"/>
+<text x="596" y="7" text-anchor="end" font-weight="bold">30.3%</text>
+</g>
+<g transform="translate(0 180)">
+<text y="7">精英战和 Boss 战搜索</text>
+<rect x="196" y="-11" width="307.20" height="22" rx="3" fill="#147667"/>
+<text x="596" y="7" text-anchor="end" font-weight="bold">32.0%</text>
+</g>
+<g transform="translate(0 282)">
+<text y="7">无搜索</text>
+<rect x="196" y="-11" width="315.00" height="22" rx="3" fill="#b8642d"/>
+<text x="596" y="7" text-anchor="end" font-weight="bold">32.8%</text>
+</g>
+</g></svg>
+<figcaption>在同一批地图上，双模型只搜 Boss 战比无搜索多通关 42 局，把搜索扩大到精英战又多通关 10 局。F5 使用另一批地图，不能据此判断两种模型的强弱。</figcaption>
+</figure>
 <h2 id="story-mechanics">四　如何评估模型的进步</h2>
 <p>整局通关率涨了，模型究竟在哪一幕有了进步？我们先把 F5 的训练记录按三幕拆开看。</p>
 <h3 id="story-act-rates">整局通关率与各幕通过率</h3>
