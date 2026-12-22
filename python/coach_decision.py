@@ -13,6 +13,19 @@ class Decision:
     branches: int
     depth: int
     prior: int
+    # Projected plays in original hand coordinates, never command indices.
+    line: tuple[tuple[int, int | None], ...] = ()
+    clears_board: bool = False
+
+
+def extend_line(line, action):
+    if action["type"] != "play":
+        return line
+    slot = action["slot"]
+    for removed in sorted(i for i, _ in line):
+        if removed <= slot:
+            slot += 1
+    return line + ((slot, action.get("target")),)
 
 
 def combat_child(root, action):
@@ -184,22 +197,28 @@ class DecisionLayer:
         # network assigns virtually all mass to a single move.
         scores = [p ** .15 for p in probs]
         frontier = [(i, project(state, actions[i])) for i in roots]
-        frontier = [(i, child) for i, child in frontier if child is not None]
+        frontier = [(i, child, extend_line((), actions[i]))
+                    for i, child in frontier if child is not None]
         count = depth = 0
         best = {}
+        projections = {}
         for level in range(1, 4):
             if not frontier or (level > 1 and perf_counter() - start > .14):
                 break
-            results = self.model.evaluate([child for _, child in frontier])
+            results = self.model.evaluate([child for _, child, _ in frontier])
             count += len(results)
             depth = level
             following = []
-            for (i, child), (policy, value) in zip(frontier, results, strict=True):
+            for (i, child, line), (policy, value) in zip(frontier, results, strict=True):
                 c = child.get("combat")
                 bonus = max(-.35, min(.35, 6 * (value - base)))
-                if c and state["combat"]["enemies"] and not c["enemies"]:
+                cleared = bool(c and state["combat"]["enemies"] and not c["enemies"])
+                if cleared:
                     bonus = 2.0 - .05 * level
-                best[i] = max(best.get(i, -1.), bonus)
+                if bonus > best.get(i, -1.):
+                    best[i] = bonus
+                    if line:
+                        projections[i] = (line, cleared)
                 if level == 3 or (c and c["horizon"]):
                     continue
                 options = legal_actions(child)
@@ -208,7 +227,7 @@ class DecisionLayer:
                 for j in candidates(child, policy, 2):
                     nxt = project(child, options[j])
                     if nxt is not None:
-                        following.append((i, nxt))
+                        following.append((i, nxt, extend_line(line, options[j])))
             frontier = following[:24]
         for i, bonus in best.items():
             scores[i] += bonus
@@ -229,4 +248,5 @@ class DecisionLayer:
         order = sorted(roots, key=lambda i: -scores[i])
         print(f"F5 {state['phase']} branches={count} depth={depth} prior={indices[prior]} "
               f"chosen={indices[order[0]]} ms={(perf_counter()-start)*1000:.0f}", flush=True)
-        return Decision([(indices[i], probs[i]) for i in order[:3]], count, depth, indices[prior])
+        return Decision([(indices[i], probs[i]) for i in order[:3]], count, depth,
+                        indices[prior], *projections.get(order[0], ()))

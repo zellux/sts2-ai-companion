@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from coach_decision import DecisionLayer, candidates, legal_actions, run_child
+from coach_decision import DecisionLayer, extend_line, candidates, legal_actions, run_child
 from coach_f5 import F5, checkpoint
 
 
@@ -28,6 +28,12 @@ class SearchTest(unittest.TestCase):
         self.assertGreaterEqual(d.branches, 2)
         self.assertIn(d.ranking[0][0], (0, 1))
         self.assertEqual(live, before)
+        self.assertTrue(d.clears_board)
+        self.assertEqual(sorted(d.line), [(0, 1), (1, 1)])
+
+    def test_line_tracks_original_slots_after_removals(self):
+        line = ((2, 1), (0, None))
+        self.assertEqual(extend_line(line, dict(type="play", slot=1, target=3))[-1], (3, 3))
 
     def test_already_empty_targets_do_not_grant_a_kill_bonus(self):
         live = position()
