@@ -1142,7 +1142,8 @@ chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-f9-distillation','story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
 chapters.set('#story-opening',byId('story-benchmark'));
-chapters.set('#story-gae',byId('story-f8-principles'));
+chapters.set('#story-gae',byId('story-five-goals'));
+chapters.set('#story-f8-principles',byId('story-logits'));
 function navigate(hash=location.hash){
  const chapter=chapters.has(hash);
  const link=links.find(a=>a.hash===(chapter?'#story':hash))||links[0];
