@@ -102,7 +102,14 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <ul>
 <li><strong>短期目标很明确。</strong>敌人这回合要造成 12 点伤害。玩家需要判断，手里的牌能不能凑出 12 点格挡，或者能不能在敌人出手前把它打倒。</li>
 <li><strong>长期目标有时和眼前的目标冲突。</strong>选路时，玩家需要决定要不要绕路多打一场精英战。这一战可能要多掉 10 点血，但赢来的遗物可能让接下来的战斗都轻松一些。</li>
+<li><strong>资源管理（resource management）。</strong>现在用掉一瓶药水，能少掉 10 点血。可下一场就是 Boss 战，玩家要不要把这瓶药水留到那时再用？</li>
+<li><strong>部分可观测性（partial observability）。</strong>刚洗完牌，玩家知道抽牌堆里有哪些牌，却不知道下一张会抽到什么。模型也得在这种情况下决定，要不要花掉最后一点能量来抽牌。</li>
 <li><strong>组牌很适合研究探索（exploration）。</strong>有些牌单拿一张没什么用，凑到一起却很强。如果模型第一次拿了其中一张，输了几局就再也不拿了，它还有多少机会发现这套配合？</li>
+<li><strong>延迟奖励（delayed reward）。</strong>第一幕拿的一张牌，可能直到第三幕才发挥关键作用。模型要怎样从最终的胜利中学到，几百步之前选这张牌有多大价值？</li>
+</ul>
+<p>实际做起实验来，还有几个方便的地方。</p>
+<ul>
+<li><strong>回合制游戏不需要实时操作。</strong>模型可以用 1 毫秒直接选一个动作，也可以花 10 秒搜索不同的出牌顺序。游戏会停在同一个局面等它做决定，方便我们比较多花这些时间能多赢多少局。</li>
 <li><strong>有现成的开源模拟器。</strong>用 <a href="https://github.com/ullnorse/spireborn">Spireborn</a> 就能从第一层一直打到第三幕，省去了自己实现整套游戏规则的工夫。</li>
 <li><strong>模型自己就能玩。</strong>这是个单人游戏，敌人按游戏规则行动。哪怕没有一局高手录像，也不用先训练一个对手，模型自己打完第一局就有了训练数据。</li>
 </ul>
