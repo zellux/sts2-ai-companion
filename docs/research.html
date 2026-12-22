@@ -645,7 +645,12 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <figcaption>每段训练各 12,800 局。中间这段进入最终战的比例降到 54.8%，抵消了最终战胜率的提升。</figcaption>
 </figure>
 <p>中间这段，<strong class="ms-contrast">少了 494 局打到最终 Boss 面前</strong>。多输的局里，第一幕占 90 局，第二幕占 <strong class="ms-contrast">352 局</strong>，第三幕见到 Boss 之前占 52 局。最大的缺口出在第二幕。</p>
-<p>接下来 25 轮，打进最终战的局数回到 7,579 局，整局通关率也升到 <strong class="ms-result">16.5%</strong>，超过了回落前的 15.8%。这三段里，最终战胜率一直在涨，但能走到这里的牌组、血量和药水也在变。要单看出牌有没有进步，得把同一场战斗交给不同的模型来打。</p>
+<p>接下来 25 轮，打进最终战的局数回到 7,579 局，整局通关率也升到 <strong class="ms-result">16.5%</strong>，超过了回落前的 15.8%。</p>
+<h4 id="story-late-game">为了打赢最后一战，前两幕吃了亏？</h4>
+<p>我们当时有个<a href="../experiments/terminal_10m/f5_analysis.md#hypothesis--late-game-improvement-followed-by-early-survival-recovery">假设</a>。模型可能先学会了<strong class="ms-key">怎样组出一副能打赢最终 Boss 的牌</strong>，过了一阵才学会带着这样的牌组活过前两幕。</p>
+<p>比如战后选牌，一张攻击牌能帮你在下一场战斗的第一回合杀掉小怪，另一张能力牌要先花能量打出去，之后每回合才有收益。打十几个回合的 Boss 战，后者有时间把投入赚回来。可在第二幕遇到几个小怪同时攻击，起手抽到它，可能还没等到它起作用就已经掉了一大截血。</p>
+<p>按这个猜想，模型一开始拿了太多后期才有用的牌。后来它逐渐学会<strong class="ms-key">给眼前的战斗留够伤害和格挡</strong>，能走到最后一战的局数恢复了，之前为 Boss 战做的准备也保住了。两者加在一起，整局通关率就超过了回落前的水平。</p>
+<p>曲线符合这个猜想，但还有一种解释。第二幕淘汰了更多偏弱的牌组，剩下的本来就更容易赢。要分清这两种情况，可以让不同版本从同一批开局出发，到了最终战统一交给同一个模型接手，提前阵亡的局也算进去。反过来，固定进战存档、只换出牌的模型，就能单独看临场打法有没有进步。</p>
 <h3 id="story-benchmark"><span id="story-opening">Ironclad Benchmark V1：第一套铁甲战士基准测试集</span></h3>
 <p>有两版模型打了同样的 1,996 张地图。新版只比旧版多见到最终 Boss 三次，却多通关了 40 局。很容易猜测，新版学会打 Boss 了。</p>
 <p>但如果它学会的是提前留一瓶药，或者少往牌组里塞几张用不上的牌，也可能得到这个结果。分辨这两种解释，有一个简单的办法。<strong class="ms-key">把进战前的游戏存下来</strong>，让两个模型接手完全相同的牌组、血量和药水，再各打一遍。</p>
