@@ -1,0 +1,278 @@
+{
+  "F8_R180": {
+    "dev": {
+      "base": {
+        "sources": 1536,
+        "count": 1536,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 395.66,
+        "basewins": 862,
+        "wins": 862
+      },
+      "free": {
+        "sources": 1536,
+        "count": 1536,
+        "plus": 200,
+        "minus": 206,
+        "pp": -0.391,
+        "lo": -2.963,
+        "hi": 2.181,
+        "steps": 403.43,
+        "basewins": 862,
+        "wins": 856
+      },
+      "late": {
+        "sources": 1536,
+        "count": 1536,
+        "plus": 142,
+        "minus": 174,
+        "pp": -2.083,
+        "lo": -4.35,
+        "hi": 0.183,
+        "steps": 394.91,
+        "basewins": 862,
+        "wins": 830
+      },
+      "coarse": {
+        "sources": 1536,
+        "count": 1536,
+        "plus": 69,
+        "minus": 52,
+        "pp": 1.107,
+        "lo": -0.296,
+        "hi": 2.51,
+        "steps": 397.35,
+        "basewins": 862,
+        "wins": 879
+      },
+      "rich": {
+        "sources": 1536,
+        "count": 1536,
+        "plus": 142,
+        "minus": 117,
+        "pp": 1.628,
+        "lo": -0.425,
+        "hi": 3.68,
+        "steps": 401.58,
+        "basewins": 862,
+        "wins": 887
+      }
+    },
+    "student": {
+      "base": {
+        "sources": 12288,
+        "count": 12288,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 394.85,
+        "basewins": 6908,
+        "wins": 6908
+      },
+      "auxiliary": {
+        "sources": 12288,
+        "count": 12288,
+        "plus": 657,
+        "minus": 598,
+        "pp": 0.48,
+        "lo": -0.085,
+        "hi": 1.045,
+        "steps": 395.45,
+        "basewins": 6908,
+        "wins": 6967
+      }
+    },
+    "hold": {
+      "base": {
+        "sources": 12288,
+        "count": 12288,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 396.66,
+        "basewins": 6948,
+        "wins": 6948
+      },
+      "coarse": {
+        "sources": 12288,
+        "count": 12288,
+        "plus": 469,
+        "minus": 478,
+        "pp": -0.073,
+        "lo": -0.564,
+        "hi": 0.418,
+        "steps": 397.72,
+        "basewins": 6948,
+        "wins": 6939
+      }
+    },
+    "single": {
+      "base": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 394.65,
+        "basewins": 3194,
+        "wins": 3194
+      },
+      "target": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 242,
+        "minus": 196,
+        "pp": 0.749,
+        "lo": 0.081,
+        "hi": 1.416,
+        "steps": 395.73,
+        "basewins": 3194,
+        "wins": 3240
+      }
+    },
+    "replica": {
+      "base": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 394.69,
+        "basewins": 3253,
+        "wins": 3253
+      },
+      "target": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 207,
+        "minus": 237,
+        "pp": -0.488,
+        "lo": -1.16,
+        "hi": 0.184,
+        "steps": 395.14,
+        "basewins": 3253,
+        "wins": 3223
+      }
+    },
+    "sample": {
+      "base": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 0,
+        "minus": 0,
+        "pp": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "steps": 394.74,
+        "basewins": 3146,
+        "wins": 3146
+      },
+      "temp": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 391,
+        "minus": 397,
+        "pp": -0.098,
+        "lo": -0.993,
+        "hi": 0.798,
+        "steps": 395.08,
+        "basewins": 3146,
+        "wins": 3140
+      },
+      "target": {
+        "sources": 6144,
+        "count": 6144,
+        "plus": 35,
+        "minus": 47,
+        "pp": -0.195,
+        "lo": -0.484,
+        "hi": 0.094,
+        "steps": 394.83,
+        "basewins": 3146,
+        "wins": 3134
+      }
+    },
+    "screen": {
+      "all": {
+        "sources": 752,
+        "count": 5921,
+        "plus": 608,
+        "minus": 824,
+        "pp": -3.648,
+        "lo": -6.206,
+        "hi": -1.09,
+        "steps": 216.99
+      },
+      "tail": {
+        "sources": 751,
+        "count": 4937,
+        "plus": 509,
+        "minus": 727,
+        "pp": -4.416,
+        "lo": -7.12,
+        "hi": -1.711,
+        "steps": 225.82
+      },
+      "to BURNING_PACT": {
+        "sources": 52,
+        "count": 54,
+        "plus": 0,
+        "minus": 11,
+        "pp": -20.37,
+        "lo": -31.32,
+        "hi": -9.421,
+        "steps": 207.69
+      }
+    }
+  },
+  "F9_boost_BurningPact": {
+    "R1-R50": {
+      "normal": {
+        "games": 20500,
+        "offers": 10618,
+        "picks": 5
+      },
+      "explore": {
+        "games": 5100,
+        "offers": 2715,
+        "picks": 87
+      }
+    },
+    "R751-R800": {
+      "normal": {
+        "games": 20500,
+        "offers": 10631,
+        "picks": 0
+      },
+      "explore": {
+        "games": 5100,
+        "offers": 2626,
+        "picks": 134
+      }
+    },
+    "R1-R800": {
+      "normal": {
+        "games": 328000,
+        "offers": 173181,
+        "picks": 15
+      },
+      "explore": {
+        "games": 81600,
+        "offers": 42414,
+        "picks": 2109
+      }
+    }
+  }
+}
