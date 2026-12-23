@@ -12,15 +12,20 @@ select{font:inherit;color:inherit;background:white;border:1px solid #abc6c2;bord
 th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align:left;position:sticky;left:0;background:white}thead{color:#536d6c}
 .key>*{color:#05675e;font-weight:650}.bar{width:28%;min-width:125px;background:linear-gradient(to right,#d7eee8 var(--p),transparent var(--p));background-clip:content-box}
 .bar span{padding-right:5px}#error,.bad{color:#ab4215}
-#trends{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:16px 0}
-#trends article{border-top:1px solid #dce5df;padding-top:8px}
-#trends b{font-size:16px}#trends output{font-size:19px;font-weight:650}
-#trends svg{width:100%;height:84px;display:block;touch-action:pan-y;cursor:crosshair}
-#trends small{display:flex;justify-content:space-between}
+#chart{display:block;width:100%;height:320px;touch-action:pan-y;cursor:crosshair;margin:10px 0}
+#trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:5px 14px;margin:8px 0}
+#trends button{border:0;border-top:1px solid #dfebe7;background:white;font:inherit;color:inherit;cursor:pointer;padding:6px 2px}
+#trends button:hover{background:#f4f8f6}
+#trends button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#trends b:before{content:"";display:inline-block;width:16px;border-top:3px solid var(--line);margin:0 6px 4px 0}
+#trends button:first-child b:before{border-top-style:dashed}
+#trends span.row{display:flex;justify-content:space-between;align-items:center}
+#trends small{font-size:12px}
+#reset{background:white;border:1px solid #abc6c2;border-radius:6px;color:#086f65;padding:4px 10px;cursor:pointer}
 .up{color:#067567}.down{color:#aa461b}
 #cursor{width:100%;accent-color:#08766c;margin:6px 0}
 #focus{color:#086f65;font-weight:600}
-@media(max-width:820px){#trends{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#trends header{gap:3px}}
+
 
 @media(max-width:600px){body{padding:0 10px}section{padding:12px}th,td{padding:6px}#metrics>div{width:46%}h1{font-size:23px}}
 </style></head><body>
@@ -32,10 +37,11 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 <progress id="progress" max="400" value="0"></progress><div id="metrics"></div></section>
 <section><header><h2>分难度训练表现</h2><label>统计窗口　<select id="windowSize"><option>1</option><option selected>10</option><option>25</option><option>50</option></select> 轮</label></header>
 <header style="margin-top:12px"><label>趋势指标　<select id="metric"><option>最终通关率</option><option>到第一幕 Boss</option><option>过第一幕</option><option>到第二幕 Boss</option><option>过第二幕</option><option>到第三幕 Boss</option></select></label><span id="focus"></span></header>
+<svg id="chart" role="img" aria-label="总体和 A0 至 A10 滚动胜率"></svg>
 <input id="cursor" type="range" min="1" max="1" value="1" aria-label="查看截至哪一轮的胜率">
-<small>拖动滑杆或在图上移动，联动查看同一轮。纵轴 0–100%，虚线 50%。变化为相对前一个等长窗口的百分点差，样本不足显示 —。</small>
+<header><small>移动查看各轮，点击图例隐藏或显示曲线。虚线为总体。</small><button id="reset">全部显示</button></header>
 <div id="trends"></div>
-<small>全部按实际对局加权，受各难度采样比例影响。选择最终通关率时，A10 须击败两个 Boss。</small>
+<small>变化为相对前一个等长窗口的百分点差，样本不足显示 —。总体按实际对局加权，受各难度采样比例影响。选择最终通关率时，A10 须击败两个 Boss。</small>
 </section><section><h2>各幕表现 · 最新窗口</h2>
 <p id="range"></p>
 <div class="scroll"><table><thead><tr><th>难度</th><th>通关 / 对局</th><th>过第一幕</th><th>过第二幕</th><th>到第三幕 Boss</th><th>最终通关率</th></tr></thead><tbody id="training"></tbody></table></div>
@@ -52,7 +58,11 @@ const levels=Array.from({length:11},(_,i)=>i), groups=[-1,...levels]
 let data
 function sum(arr,fn){return arr.reduce((s,r)=>s+fn(r),0)}
 let series=[],windowRounds=10
-const cursor=el('cursor')
+const cursor=el('cursor'),chart=el('chart'),hidden=new Set()
+const colors=['#223c43','#006f60','#489a30','#169aba','#3265bc','#6949af','#bc55af','#ae2766','#9b6c30','#da9600','#e46b20','#c92d24']
+function highlight(active){
+ for(const {line} of series)line.style.opacity=active&&active!==line ? .14 : 1
+}
 function inspect(round){
  cursor.value=round
  const i=Number(cursor.value)-1,k=windowRounds
@@ -65,8 +75,10 @@ function inspect(round){
   const diff=delta===null?null:Number(delta.toFixed(1))
   change.textContent=diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+' pp'
   change.className='delta '+(diff>0?'up':diff<0?'down':'')
-  card.querySelector('g').setAttribute('transform','translate('+v.x+' 0)')
-  card.querySelector('circle').setAttribute('cy',v.y)
+  const dot=series[j].line.querySelector('circle')
+  dot.setAttribute('cx',v.x)
+  dot.setAttribute('cy',v.y)
+  el('guide').setAttribute('transform','translate('+v.x+' 0)')
  })
 }
 function plot(rows,k){
@@ -77,8 +89,27 @@ function plot(rows,k){
  const hit=b=>metric===0?b.wins:metric%2?b.arrivals[(metric-1)/2]:b.passes[metric/2-1]
  const container=el('trends')
  container.replaceChildren()
+ const w=chart.clientWidth,left=42,span=w-left-18
+ const x=i=>left+span*i/Math.max(1,rows.length-1)
+ const y=v=>14+274*(1-v)
+ const ticks=Math.min(rows.length-1,Math.floor(span/58))
+ chart.innerHTML=Array.from({length:11},(_,i)=>{
+  const h=y(i/10)
+  return `<path d="M${left} ${h}h${span}" stroke="#e3ebe9"/><text x="36" y="${h+4}" text-anchor="end" font-size="12" fill="#506b69">${10*i}%</text>`
+ }).join('')+Array.from({length:ticks+1},(_,i)=>{
+  const t=Math.round(i*(rows.length-1)/Math.max(1,ticks))
+  return `<text x="${x(t)}" y="310" text-anchor="middle" font-size="12" fill="#506b69">R${t+1}</text>`
+ }).join('')+'<path id="guide" d="M0 14V288" stroke="#829793"/>'
+ const pinned=()=>Number(cursor.value)
+ let restore=pinned()
+ chart.onpointerenter=()=>{restore=pinned()}
+ chart.onpointerdown=chart.onpointermove=e=>{
+  inspect(1+Math.round((e.clientX-chart.getBoundingClientRect().left-left)/span*(rows.length-1)))
+ }
+ chart.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(restore)}
+ chart.onpointerup=()=>{restore=pinned()}
  series=groups.map(a=>{
-  const color=a===-1?'#37559a':a===10?'#aa461b':'#08766c'
+  const color=colors[a+1]
   let hits=0,n=0
   const counts=rows.map(r=>{
    const list=a===-1?r.ascensions:[r.ascensions[a]]
@@ -87,29 +118,36 @@ function plot(rows,k){
   const points=counts.map((b,i)=>{
    hits+=b.hits-(counts[i-k]?.hits||0)
    n+=b.n-(counts[i-k]?.n||0)
-   return {hits,n,rate:hits/n,x:5+210*i/Math.max(1,rows.length-1),y:78-72*hits/n}
+   return {hits,n,rate:hits/n,x:x(i),y:y(hits/n)}
   })
   const path=points.map(v=>v.x+','+v.y).join(' ')
-  const card=document.createElement('article')
-  card.innerHTML=`<header><b>${a<0?'全部':'A'+a}</b><output></output></header>
-   <small><span class="count"></span><span class="delta"></span></small>
-   <svg viewBox="0 0 220 84" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M5 6H215 M5 78H215" stroke="#e3eae8"/>
-   <path d="M5 42H215" stroke="#b6c9c4" stroke-dasharray="4 4"/>
-   <polyline points="${path}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
-   <g><path d="M0 6V78" stroke="${color}" opacity=".5"/><circle r="3.6" fill="${color}"/></g></svg>
-   <small><span>R1</span><span>R${rows.length}</span></small>`
-  const svg=card.querySelector('svg')
-  svg.onpointerdown=svg.onpointermove=e=>{
-   const box=svg.getBoundingClientRect()
-   inspect(1+Math.round(((e.clientX-box.left)*220/box.width-5)/210*(rows.length-1)))
+  const line=document.createElementNS('http://www.w3.org/2000/svg','g')
+  line.innerHTML=`<polyline points="${path}" fill="none" stroke="${color}" stroke-width="${a<0?2.8:2}" stroke-linejoin="round" stroke-dasharray="${a<0?'7 4':'none'}"/><circle r="3.6" fill="${color}" stroke="white"/>`
+  chart.append(line)
+  const card=document.createElement('button')
+  card.style.setProperty('--line',color)
+  card.innerHTML=`<span class="row"><b>${a<0?'总体':'A'+a}</b><output></output></span>
+   <span class="row"><small class="count"></small><small class="delta"></small></span>`
+  function sync(){
+   card.setAttribute('aria-pressed',String(!hidden.has(a)))
+   line.style.display=hidden.has(a)?'none':''
   }
-  svg.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(rows.length)}
+  sync()
+  card.onmouseenter=()=>highlight(hidden.has(a)?null:line)
+  card.onmouseleave=()=>highlight(null)
+  card.onclick=()=>{
+   if(hidden.has(a))hidden.delete(a)
+   else hidden.add(a)
+   sync()
+   highlight(null)
+  }
   container.append(card)
-  return {card,points}
+  return {card,points,line}
  })
  inspect(follow?rows.length:cursor.value)
 }
+el('reset').onclick=()=>{hidden.clear();render()}
+new ResizeObserver(()=>{if(data?.rows.length)plot(data.rows,windowRounds)}).observe(chart)
 cursor.oninput=()=>inspect(cursor.value)
 el('metric').onchange=render
 function evaluation(){
