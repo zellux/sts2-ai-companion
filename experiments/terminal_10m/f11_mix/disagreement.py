@@ -22,7 +22,8 @@ def init(engine, baseline, candidate):
 
 
 @torch.inference_mode()
-def probe(level):
+def probe(level, cache=False):
+    choices_log = []
     counts, differences = Counter(), Counter()
     changed = set()
     trace = hashlib.sha256()
@@ -48,6 +49,8 @@ def probe(level):
                 phase = state["phase"]
                 trace.update(f"{i}/{phase}/{size}/{a};".encode())
                 if size > 1:
+                    if cache:
+                        choices_log.append((i, phase, b))
                     counts[phase] += 1
                     differences[phase] += int(a != b)
                     if a != b:
@@ -63,14 +66,20 @@ def probe(level):
                     states[i] = nxt
         if states:
             raise ValueError("truncated reference trajectory")
+    if cache:
+        return dict(trace=trace.hexdigest(), actions=choices_log)
     return dict(trace=trace.hexdigest(), changed=len(changed),
                 phases={p: [differences[p], counts[p]] for p in sorted(counts)})
 
 
-def weights(r, digest):
+def weights(r, digest, *, captured=False):
     path = Path("target/f11_route/35.pt") if r == 35 else ev.ROOT / f"{r}.pt"
+    if captured:
+        path = ev.ROOT / "policy" / f"{r}.pt"
+        expected = path.with_suffix(".sha").read_text().strip()
+    else:
+        expected = R35_SHA if r == 35 else json.loads((ev.ROOT / f"eval-{r}.json").read_bytes())["sha"]
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    expected = R35_SHA if r == 35 else json.loads((ev.ROOT / f"eval-{r}.json").read_bytes())["sha"]
     if sha != expected:
         raise ValueError("checkpoint digest mismatch")
     ck = torch.load(path, map_location="cpu", weights_only=True)

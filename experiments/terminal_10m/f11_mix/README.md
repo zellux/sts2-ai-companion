@@ -89,3 +89,21 @@ replay consistency. Regenerate with the original local R35 checkpoint at
 `target/f11_route/35.pt` and the Studio R0 files using
 `PYTHONPATH=python .venv/bin/python experiments/terminal_10m/f11_mix/disagreement.py 35`.
 The trace digest covers trajectory slot, phase, action count and R0 choice.
+
+## Recent policy changes
+
+On the Studio run `capture_policy.sh` and `watch_rolling.sh` from this directory
+by path with Bash, using the repository root as the working directory. Use
+separate persistent sessions so CPU evaluation cannot delay checkpoint copies.
+The capture job verifies remote SHA-256 before accepting each local file under
+`target/f11_eval/policy`. It starts at R75 and samples every ten rounds through
+R395, plus R350, R390 and R400 for the final comparison. The rolling job
+also uses the saved R35. It checks the original R0 trajectory digests and
+caches only local choices for comparison. Only aggregate counts are published.
+No replacement checkpoint is used for a missing lag.
+
+Both comparison models score identical observations from R0 trajectories.
+R85 compares with R75 and R35. R95 compares with R85 only because R45 is
+unavailable. Both lags are regularly available from R125. R0 remains a
+separate historical comparison. Low recent disagreement indicates stable
+greedy choices on this panel, even if the action probabilities still move.
