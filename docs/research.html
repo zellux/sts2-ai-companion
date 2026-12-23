@@ -1180,6 +1180,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>A10</td><td>4.5%</td><td>5.0%</td><td>+0.5</td></tr>
 </table></div>
 <p>这批开局里，搜索帮得最多的是 A7，1,000 局多赢了 32 局。到了 A9，只多赢了 10 局。有个很直接的限制，A7 有 878 局走到最终战，A9 只有 496 局。剩下的 504 局，搜索还没机会出手就已经输了。</p>
+<span id="story-f8-ascension"></span>
 <h3 id="story-f10-double">A10 多赢了 10 场首战，为什么只多通关 5 局？</h3>
 <p>A10 和 A9 一样，有 496 局走到第三幕 Boss 面前。区别在于，打赢之后还得带着剩下的血量和药水再打一场。</p>
 <p>不开搜索，282 局赢下首战，其中 45 局通关。两场都允许搜索，292 局赢下首战，最后 50 局通关。<strong>即使开了搜索，打赢第一场的 292 局里，仍有 242 局输在第二场。</strong></p>
@@ -1188,41 +1189,19 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>模型给首选动作的概率低于 90%，又给次选动作超过万分之一的概率时，我们才比较这两个动作。每个动作都用同样的四组随机条件，最多往前试八步。A10 的两场 Boss 战都用这套规则。</p>
 <p>每档按开局配对，重复抽样 50,000 次估计差值的 95% 置信区间。各档单独计算，未做多重比较校正。<a href="../experiments/terminal_10m/f10_limit/README.md">评测方法</a>和<a href="../experiments/terminal_10m/f10_limit/results.json">各档胜负变化及区间</a>都保留在实验记录里。</p>
 </details>
-<h3 id="story-f8-ascension">回看 v8.5，第二个 Boss 就已经是难关</h3>
-<p>我们先让 v8.5 第 100 轮挑战全部十一档难度。每档用同样的 1,000 个开局，不开搜索，也不更新参数。前两档就有个意外。难度0赢了 610 局，难度1多了精英，反而赢了 649 局。</p>
-<p>到了难度10，有 84 局打赢了第三幕的第一个 Boss。按难度9的规则，到这里就通关了。可难度10还有第二个 Boss。带着上一场剩下的血量和药水，<strong class="ms-contrast">84 局里只有 3 局又赢了一场。</strong></p>
-<details><summary>展开十一档难度的成绩，看看败局集中在哪一幕</summary>
-<div class="table"><table>
-<tr><th>难度</th><th>进入第三幕</th><th>进入第三幕<br>首场 Boss 战</th><th>通关</th><th>通关率</th></tr>
-<tr><td>难度0</td><td>915</td><td>899</td><td>610</td><td>61.0%</td></tr>
-<tr><td>难度1</td><td>899</td><td>882</td><td>649</td><td>64.9%</td></tr>
-<tr><td>难度2</td><td>873</td><td>852</td><td>573</td><td>57.3%</td></tr>
-<tr><td>难度3</td><td>849</td><td>813</td><td>533</td><td>53.3%</td></tr>
-<tr><td>难度4</td><td>829</td><td>792</td><td>457</td><td>45.7%</td></tr>
-<tr><td>难度5</td><td>775</td><td>725</td><td>412</td><td>41.2%</td></tr>
-<tr><td>难度6</td><td>775</td><td>727</td><td>418</td><td>41.8%</td></tr>
-<tr><td>难度7</td><td>760</td><td>703</td><td>362</td><td>36.2%</td></tr>
-<tr><td>难度8</td><td>635</td><td>554</td><td>242</td><td>24.2%</td></tr>
-<tr><td>难度9</td><td>351</td><td>274</td><td>84</td><td>8.4%</td></tr>
-<tr><td>难度10</td><td>351</td><td>274</td><td>3</td><td>0.3%</td></tr>
-</table></div>
-<p>每档都用同一批 1,000 个开局，达到步数上限也计入总局数。这里难度0的 61.0% 和第五章的 58.42% 来自两批不同的开局。</p>
-</details>
-<p>v8.5 和 v10 用的是同一批开局，但中间更新过模拟器，修正了搜索时洗牌和抽牌的计数。上面这组旧成绩只用来回顾当时遇到的困难。</p>
 <h2 id="story-next">十　后续优化方向</h2>
-<h3 id="story-next-search">搜索能帮全局模型 v8.5 连过两个 Boss 吗？</h3>
-<p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
+<span id="story-subject"></span>
+<h3 id="story-next-search">A10 两场 Boss 战都开搜索，比只搜第二场好吗？</h3>
+<p>第九章里，v10 两场都开搜索比完全不开多通关了 5 局。如果只在第二场开搜索，结果会怎样？第一场赢得更轻松，也许能给下一场多留一瓶药。也可能恰好相反，搜索为了打赢眼前这一场，提前把药用掉了。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
-<h3 id="story-subject">实验体占最终战败局的一半，值得优先练吗？</h3>
-<p>我们另用原版 v8 第 52 轮打了 2,000 局。三个最终 Boss 出现的次数相近，但直接出牌时，模型在 580 场实验体战斗中只赢了 238 场。最终战共输掉 683 场，其中 342 场输给了实验体。</p>
-<div class="table"><table>
-<tr><th>最终 Boss</th><th>进战场次</th><th>直接出牌</th><th>使用搜索</th><th>净增胜场</th></tr>
-<tr><td>实验体</td><td>580</td><td>41.03%</td><td>44.14%</td><td>18</td></tr>
-<tr><td>永世沙漏</td><td>570</td><td>75.26%</td><td>80.35%</td><td>29</td></tr>
-<tr><td>女王</td><td>585</td><td>65.81%</td><td>70.60%</td><td>28</td></tr>
-</table></div>
-<p>实验体的 342 场败局中，搜索挽回了 45 场。原先能赢的 238 场中，也有 27 场改用搜索后输了。两项相抵，实验体胜率提高了 3.10 个百分点，配对差值的 95% 置信区间为 0.17 至 6.03 个百分点。单独折算到全部 2,000 局，实验体这一项贡献了 0.90 个百分点的通关率增幅。</p>
-<p><strong class="ms-contrast">实验体造成的败局最多，搜索在它身上净增的胜场却最少</strong>。要检验专项训练是否有效，可以从同一份 v8 权重出发，一组增加实验体战斗的训练样本，另一组维持三个 Boss 原有的比例。两组用相同的训练预算，先在留出的存档上分别测三个 Boss 的胜率，再从第一层开始，检查整局通关率有没有提高。</p>
+<h3 id="story-archetype-exploration">流派探索（exploration）：怎么让模型试出一整套打法？</h3>
+<p>第七章里，v9 给了冷门牌更多入选的机会。可要是我们想让它试试消耗流，光让它拿一张能消耗手牌的牌，够吗？</p>
+<p>假设第一幕遇到一张牌，每消耗一张牌就能获得格挡。手里没几张牌能触发它，模型很可能就跳过了。过了几层，遇到能主动消耗手牌的牌，牌组里又少了刚才那张能赚格挡的牌。每次单看眼前的选择，跳过都有道理。可这样一来，模型什么时候才能见到两张牌配合起来的效果？</p>
+<p>下一步想试的是，<strong class="ms-key">把探索从一次选牌延长到接下来的几次选牌</strong>。从同一个奖励界面出发，一路让模型照常选，另一路拿下第一张牌，后面几次遇到能配合的牌也优先试试。最后把没凑齐、半路就输掉的局也算进去，比较两边的整局通关率。为了等后面的配合，第一张牌值得提前拿吗？</p>
+<h3 id="story-macro-gae">宏观 GAE：打完精英才知道亏了，怎么让模型记住选路那一步？</h3>
+<p>地图上有两条路，模型挑了有精英的那条。打了几十手牌，拿到一件遗物，却掉了半管血。到了营火，只好放弃升级去休息。回头看，走这条路到底划不划算？</p>
+<p>第八章把 γ 调到了 1，可在计算广义优势估计（GAE）时，λ 仍是 0.95。每出一张牌都算一步。假设打完精英时，局面比模型预想的差，这个误差往回传 50 步，权重就只剩约 8%。</p>
+<p>我们想试试给选路、拿牌、逛商店这些决定单独算一遍 GAE。<strong class="ms-key">从选路到打完精英、开始选牌，算一个宏观步骤。</strong>战斗中怎么出牌，仍然逐步评估。这样练出来的模型，能不能更早看出哪条路值得冒险？</p>
 <h3 id="story-f8-elites">难度1的精英更多，为什么反而多赢了 39 局</h3>
 <p>开头举过一个选路的例子。多掉 10 点血，换一件遗物，值不值？从难度0升到难度1，地图上的精英变多了，正好可以看看模型做了多少次这样的交易。</p>
 <p>两个版本都在难度1下赢得更多。v5 第 1,757 轮在同一批 128 个种子上，从难度0的 42 胜增加到难度1的 46 胜（32.81% → 35.94%）。v8.5 第 100 轮在另一批 1,000 个种子上，<strong class="ms-result">从 610 胜增加到 649 胜</strong>（61.0% → 64.9%）。</p>
@@ -1494,6 +1473,8 @@ const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,#story
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
+chapters.set('#story-f8-ascension',byId('story-f10-double'));
+chapters.set('#story-subject',byId('story-next'));
 chapters.set('#story-opening',byId('story-benchmark'));
 
 chapters.set('#story-f8-principles',byId('story-logits'));
