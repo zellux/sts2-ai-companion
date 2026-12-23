@@ -24,6 +24,7 @@ Read from top to bottom. The checkpoint column identifies the latest saved model
 | 2026-12-19 14:41:51 | F8 R120 | F8 C R94–113, R100–110 bank and R109–110 probe | [Testing longer credit assignment for victory](2026-12-19-f8-r120-dual-gae.md) |
 | 2026-12-20 11:36:00 | F8 v5 R0 | v4 R40 offline migration, v4 R100 intended parent | [Continue the last v4 checkpoint with corrected public observations](2026-12-20-f8-v5.md) |
 | 2026-12-20 12:01:00 | F8 v5 R0 | v4 R40 candidate coverage and v5 packed rollout | [Full-belt actions and macro candidate coverage](2026-12-20-f8-v5-candidates.md) |
+| 2026-12-22 16:55:00 | F10 R1225 | Idle 4090 replay of R1225, production timing R1201–1225 | [Padding long action lists separately cut a full update from 70 to 50 s](2026-12-22-f10-r1225-wide-rows.md) |
 
 ## Historical sources
 
