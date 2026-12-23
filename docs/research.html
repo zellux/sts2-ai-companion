@@ -1191,9 +1191,24 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </details>
 <h2 id="story-next">十　后续优化方向</h2>
 <span id="story-subject"></span>
-<h3 id="story-next-search">A10 两场 Boss 战都开搜索，比只搜第二场好吗？</h3>
-<p>第九章里，v10 两场都开搜索比完全不开多通关了 5 局。如果只在第二场开搜索，结果会怎样？第一场赢得更轻松，也许能给下一场多留一瓶药。也可能恰好相反，搜索为了打赢眼前这一场，提前把药用掉了。</p>
-<p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
+<span id="story-next-search"></span>
+<h3 id="story-ascensions"><span id="story-ascension-input"><span id="story-ascension-mix"><span id="story-ascension-eval">训练不同难度，模型会学到哪些新打法？</span></span></span></h3>
+<p>第九章里，模型只练过 A0，就直接去打 A1 到 A10。现在我们正在训练这些难度。等训练结束，再回头看，哪些地方的打法变了？比如 A4 少了一个药水栏，模型会不会更早把药水用掉？A6 删牌变贵了，它还愿不愿意专门绕路去商店？</p>
+<p id="story-ascension-rules">游戏把难度称为「进阶」（Ascension），简写为 A。每升一级，之前的规则都保留。下表只列每级新增的变化。</p>
+<div class="table"><table>
+<tr><th>进阶</th><th>游戏内名称</th><th>本级新增规则</th></tr>
+<tr><td>A0</td><td>无进阶</td><td>使用基础规则。</td></tr>
+<tr><td>A1</td><td>精英蜂拥</td><td>地图上出现更多精英。</td></tr>
+<tr><td>A2</td><td>旅途劳顿</td><td>先古之民只回复已损失生命值的 80%。</td></tr>
+<tr><td>A3</td><td>贫穷</td><td>敌人和宝箱掉落的金币减少 25%。</td></tr>
+<tr><td>A4</td><td>收紧腰带</td><td>初始药水栏从 3 格减到 2 格。</td></tr>
+<tr><td>A5</td><td>进阶之灾</td><td>初始牌组多一张诅咒牌。</td></tr>
+<tr><td>A6</td><td>通货膨胀</td><td>商店删牌更贵，涨价幅度也更大。</td></tr>
+<tr><td>A7</td><td>稀缺</td><td>稀有牌和已升级的牌更少出现。</td></tr>
+<tr><td>A8</td><td>强韧敌人</td><td>敌人更难击杀。</td></tr>
+<tr><td>A9</td><td>致命敌人</td><td>敌人的攻击更危险。</td></tr>
+<tr><td>A10</td><td>双重Boss</td><td>第三幕末尾要连续打赢两个 Boss。</td></tr>
+</table></div>
 <h3 id="story-archetype-exploration">流派探索（exploration）：怎么让模型试出一整套打法？</h3>
 <p>第七章里，v9 给了冷门牌更多入选的机会。可要是我们想让它试试消耗流，光让它拿一张能消耗手牌的牌，够吗？</p>
 <p>假设第一幕遇到一张牌，每消耗一张牌就能获得格挡。手里没几张牌能触发它，模型很可能就跳过了。过了几层，遇到能主动消耗手牌的牌，牌组里又少了刚才那张能赚格挡的牌。每次单看眼前的选择，跳过都有道理。可这样一来，模型什么时候才能见到两张牌配合起来的效果？</p>
@@ -1226,23 +1241,6 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </figure>
 <p>铁甲战士打完一场普通战，靠初始遗物就能回一点血。换个没有这件遗物的角色，同样是挨一下换来提前一回合结束战斗，代价就变了。可敌人下一回合要打几次、地图上哪条路能走到营火，这些信息每个角色都用得上。</p>
 <p>下一步要比较两种方案。<strong class="ms-key">每个角色单独训练一个模型</strong>，或者<strong class="ms-key">共用一个模型，给每个角色加一个专门处理卡牌和独有机制的模块</strong>。给新角色同样多的训练局数，看哪种方案起步更快、最后通关率更高。共享模型还要让铁甲战士重打原来的测试集，检查学新角色时有没有忘掉旧打法。</p>
-<h3 id="story-ascensions"><span id="story-ascension-input"><span id="story-ascension-mix"><span id="story-ascension-eval">训练不同难度，模型会学到哪些新打法？</span></span></span></h3>
-<p>第九章里，模型只练过 A0，就直接去打 A1 到 A10。现在我们正在训练这些难度。等训练结束，再回头看，哪些地方的打法变了？比如 A4 少了一个药水栏，模型会不会更早把药水用掉？A6 删牌变贵了，它还愿不愿意专门绕路去商店？</p>
-<p id="story-ascension-rules">游戏把难度称为「进阶」（Ascension），简写为 A。每升一级，之前的规则都保留。下表只列每级新增的变化。</p>
-<div class="table"><table>
-<tr><th>进阶</th><th>游戏内名称</th><th>本级新增规则</th></tr>
-<tr><td>A0</td><td>无进阶</td><td>使用基础规则。</td></tr>
-<tr><td>A1</td><td>精英蜂拥</td><td>地图上出现更多精英。</td></tr>
-<tr><td>A2</td><td>旅途劳顿</td><td>先古之民只回复已损失生命值的 80%。</td></tr>
-<tr><td>A3</td><td>贫穷</td><td>敌人和宝箱掉落的金币减少 25%。</td></tr>
-<tr><td>A4</td><td>收紧腰带</td><td>初始药水栏从 3 格减到 2 格。</td></tr>
-<tr><td>A5</td><td>进阶之灾</td><td>初始牌组多一张诅咒牌。</td></tr>
-<tr><td>A6</td><td>通货膨胀</td><td>商店删牌更贵，涨价幅度也更大。</td></tr>
-<tr><td>A7</td><td>稀缺</td><td>稀有牌和已升级的牌更少出现。</td></tr>
-<tr><td>A8</td><td>强韧敌人</td><td>敌人更难击杀。</td></tr>
-<tr><td>A9</td><td>致命敌人</td><td>敌人的攻击更危险。</td></tr>
-<tr><td>A10</td><td>双重Boss</td><td>第三幕末尾要连续打赢两个 Boss。</td></tr>
-</table></div>
 <h3 id="story-next-difficulty">双 Boss 首战该给第二场留多少资源？</h3>
 <p>在 A9，喝掉最后一瓶药打赢第三幕 Boss 就通关了。到了 A10，后面还有一场。想知道什么时候值得把药留到第二场，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
 <p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
@@ -1474,6 +1472,7 @@ chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
 chapters.set('#story-f8-ascension',byId('story-f10-double'));
+chapters.set('#story-next-search',byId('story-next'));
 chapters.set('#story-subject',byId('story-next'));
 chapters.set('#story-opening',byId('story-benchmark'));
 
