@@ -257,7 +257,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
 <li><a href="#story-iterations">五　全局模型 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
-<li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局</a></li>
+<li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局 (exploration)</a></li>
 <li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？</a></li>
 <li><a href="#story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</a></li>
 <li><a href="#story-next">十　后续优化方向</a></li>
@@ -1029,7 +1029,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v3/index.html">580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 </details>
-<h2 id="story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局</h2>
+<h2 id="story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局 (exploration)</h2>
 <p>我们查了 v8 第 120 轮的选牌记录。<span data-sts="BurningPact">燃烧契约</span>出现了 527 次，它一次都没拿。</p>
 <p>这张牌要花一点能量，消耗一张手牌，再抽两张。模型是试过以后觉得不值，还是因为一直不拿，根本没学会怎么用？</p>
 <p>光看这 527 次跳过，分不出来。麻烦在于，照原来的办法继续练，它可能还是碰不到几次用这张牌的机会。</p>
