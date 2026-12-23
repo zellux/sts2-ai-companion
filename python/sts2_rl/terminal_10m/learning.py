@@ -18,6 +18,10 @@ from .model import RunTransformer
 from .observation import Observation, RunEncoder, collate
 
 
+# A few Crystal Sphere rows carry 170-200 actions and would pad the whole minibatch.
+WIDE_ACTIONS = 64
+
+
 @dataclass(frozen=True)
 class Choice:
     action: int
@@ -536,6 +540,14 @@ class MultiHeadTrainingBatch:
         )
 
 
+def micro_batches(rows: list[Observation]) -> list[list[int]]:
+    """Positions to pad together: ordinary rows, then rows with more than WIDE_ACTIONS actions."""
+    groups = ([], [])
+    for i, obs in enumerate(rows):
+        groups[len(obs["action"].features) > WIDE_ACTIONS].append(i)
+    return [group for group in groups if group]
+
+
 def update_multihead(
     model: RunTransformer,
     optimizer: torch.optim.Optimizer,
@@ -608,9 +620,11 @@ def update_multihead(
         sample = np.random.default_rng(42).choice(size, min(size, probe_size), replace=False)
         with torch.no_grad():
             for offset in range(0, len(sample), batch_size):
-                obs = collate([data.observations[i] for i in sample[offset:offset + batch_size]], device)
-                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                    policy_probes.append((obs, model(obs)[0]))
+                rows = [data.observations[i] for i in sample[offset:offset + batch_size]]
+                for group in micro_batches(rows):
+                    obs = collate([rows[i] for i in group], device)
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                        policy_probes.append((obs, model(obs)[0]))
         diagnostics = dict(
             target_kl=target_kl,
             probe_count=len(sample),
@@ -659,59 +673,62 @@ def update_multihead(
     try:
         for _ in range(epochs):
             for indices in torch.randperm(size).split(batch_size):
-                obs = collate([data.observations[i] for i in indices.tolist()], device)
-                indices = indices.to(device)
-                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                    policy, value_logits = model(obs)
-                mask_f = masks[indices].float()
-                raw_bce = F.binary_cross_entropy_with_logits(value_logits, returns[indices], reduction="none")
-                if not critic_only and vf_clip > 0.0:
-                    old_z = old_value_logits[indices]
-                    z_clipped = old_z + (value_logits - old_z).clamp(-vf_clip, vf_clip)
-                    bce_clipped = F.binary_cross_entropy_with_logits(z_clipped, returns[indices], reduction="none")
-                    bce = torch.maximum(raw_bce, bce_clipped)
-                else:
-                    bce = raw_bce
-                h_counts = mask_f.sum(dim=0)
-                h_sums = (bce * mask_f).sum(dim=0)
+                rows = [data.observations[i] for i in indices.tolist()]
+                h_counts = masks[indices.to(device)].float().sum(dim=0)
                 active_heads = h_counts > 0
-                head_bce = torch.where(active_heads, h_sums / h_counts.clamp_min(1.0), torch.zeros_like(h_sums))
-                value_loss = head_bce[active_heads].mean()
-                with torch.no_grad():
-                    head_loss_sums += (raw_bce * mask_f).sum(dim=0).double()
-                    head_loss_counts += h_counts.double()
-                    entropy = policy.entropy().mean() if critic_only else None
+                actor_loss = torch.zeros((), device=device)
+                value_loss = torch.zeros((), device=device)
+                entropy = torch.zeros((), device=device)
+                batch_drift = torch.zeros(2, device=device)
+                active_opt.zero_grad(set_to_none=True)
+                for group in micro_batches(rows):
+                    # Normalize by the whole minibatch so that accumulated gradients match one padded pass.
+                    part = indices[group].to(device)
+                    obs = collate([rows[i] for i in group], device)
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                        policy, value_logits = model(obs)
+                    mask_f = masks[part].float()
+                    raw_bce = F.binary_cross_entropy_with_logits(value_logits, returns[part], reduction="none")
+                    if not critic_only and vf_clip > 0.0:
+                        old_z = old_value_logits[part]
+                        z_clipped = old_z + (value_logits - old_z).clamp(-vf_clip, vf_clip)
+                        bce_clipped = F.binary_cross_entropy_with_logits(z_clipped, returns[part], reduction="none")
+                        bce = torch.maximum(raw_bce, bce_clipped)
+                    else:
+                        bce = raw_bce
+                    head_bce = (bce * mask_f).sum(dim=0) / h_counts.clamp_min(1.0)
+                    part_value = head_bce[active_heads].sum() / active_heads.sum()
+                    part_entropy = policy.entropy().sum() / len(rows)
+                    with torch.no_grad():
+                        head_loss_sums += (raw_bce * mask_f).sum(dim=0).double()
+                        entropy += part_entropy
+                        value_loss += part_value
 
-                if critic_only:
-                    actor_loss = torch.zeros((), device=device)
-                    loss = value_loss
-                    if policy_probes:
-                        drift.append(torch.zeros(2, device=device))
-                        used += len(indices)
-                else:
-                    log_prob = policy.log_prob(actions[indices])
-                    entropy = policy.entropy().mean()
-                    log_ratio = log_prob - old_log_probs[indices]
-                    ratio = log_ratio.exp()
-                    if policy_probes:
+                    if critic_only:
+                        loss = part_value
+                    else:
+                        log_ratio = policy.log_prob(actions[part]) - old_log_probs[part]
+                        ratio = log_ratio.exp()
+                        advantage = advantages[part]
+                        part_actor = -torch.minimum(ratio * advantage, ratio.clamp(0.8, 1.2) * advantage).sum() / len(rows)
                         with torch.no_grad():
-                            drift.append(torch.stack((
+                            actor_loss += part_actor
+                            batch_drift += torch.stack((
                                 (ratio - 1 - log_ratio).sum(),
                                 ((ratio - 1).abs() > 0.2).float().sum(),
-                            )))
-                        used += len(indices)
-                    advantage = advantages[indices]
-                    actor_loss = -torch.minimum(ratio * advantage, ratio.clamp(0.8, 1.2) * advantage).mean()
-                    loss = actor_loss + value_coef * value_loss
-                    if entropy_coef:
-                        loss = loss - entropy_coef * entropy
-
-                active_opt.zero_grad(set_to_none=True)
-                loss.backward()
+                            ))
+                        loss = part_actor + value_coef * part_value
+                        if entropy_coef:
+                            loss = loss - entropy_coef * part_entropy
+                    loss.backward()
+                head_loss_counts += h_counts.double()
+                if policy_probes:
+                    drift.append(batch_drift)
+                    used += len(rows)
                 grad_params = model.value_head.parameters() if critic_only else model.parameters()
                 norm = torch.nn.utils.clip_grad_norm_(grad_params, 1.0, error_if_nonfinite=True)
                 active_opt.step()
-                metrics.append(torch.stack((actor_loss.detach(), value_loss.detach(), entropy.detach(), norm)))
+                metrics.append(torch.stack((actor_loss, value_loss, entropy, norm)))
                 if policy_probes and not critic_only and len(metrics) % kl_interval == 0:
                     checked = len(metrics)
                     kl = probe_kl(model, policy_probes, bf16=use_bf16)

@@ -6,12 +6,13 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
 
 from combat import Combat
-from . import checkpoint
+from . import checkpoint, learning
 from .curriculum import (
     ARRIVE_ACT2,
     ARRIVE_ACT3,
@@ -33,7 +34,7 @@ from .learning import (
     update_multihead,
 )
 from .model import RunTransformer
-from .observation import RunEncoder, collate
+from .observation import RunEncoder, Tokens, collate
 from .rollout_pool import ParallelCurriculumPool
 from .test_curriculum import event, state
 from .train_curriculum import build_config
@@ -242,6 +243,58 @@ class MultiHeadF5Tests(unittest.TestCase):
                 )
             self.assertEqual(len(eval_runs), 1)
             self.assertIsNone(eval_runs[0].choices[0].values)
+
+    def test_wide_rows_update_matches_one_padded_batch(self):
+        """Fp32 weights and metrics must not depend on how a minibatch is padded."""
+        device = _device()
+        encoder = RunEncoder()
+        with Combat() as engine:
+            base = encoder.encode(engine.run_reset("S6TRB10"))
+        first = base["action"]
+        size = 24
+        lengths = [1 + i % 5 for i in range(size)]
+        lengths[3], lengths[10], lengths[17] = 90, 120, 64  # 64 stays with ordinary rows
+        rng = np.random.default_rng(3)
+        rows = []
+        for n in lengths:
+            pick = np.arange(n) % len(first.features)
+            features = first.features[pick] + rng.normal(0, 0.1, (n, first.features.shape[1])).astype(np.float32)
+            rows.append(dict(base, action=Tokens(features, tuple(ids[pick] for ids in first.ids))))
+        self.assertEqual([len(g) for g in learning.micro_batches(rows)], [22, 2])
+        self.assertEqual(learning.micro_batches(rows[3:4]), [[0]])
+        masks = rng.random((size, 5)) < 0.7
+        masks[:, 0] = False  # a head without valid steps
+        masks[:, 1] = np.arange(size) == 10  # a head only the wide rows can train
+        masks[:, 4] = True
+        values = rng.uniform(0.1, 0.9, (size, 5)).astype(np.float32)
+        data = MultiHeadTrainingBatch(
+            rows, np.array([n - 1 for n in lengths]), -np.log(np.array(lengths, dtype=np.float32)), values,
+            rng.integers(0, 2, (size, 5)).astype(np.float32), rng.normal(size=(size, 5)).astype(np.float32), masks, 0)
+
+        for critic_only in (False, True):
+            results = []
+            for limit in (10**9, learning.WIDE_ACTIONS):
+                torch.manual_seed(5)
+                model = RunTransformer(encoder, width=64, layers=2, heads=4, num_value_heads=5, value_logits=True).to(device)
+                opt = torch.optim.SGD(model.parameters(), lr=0.1)
+                start = [p.detach().clone() for p in model.parameters()]
+                passes = []
+                model.register_forward_hook(lambda m, args, out: passes.append(len(out[1])))
+                with mock.patch.object(learning, "WIDE_ACTIONS", limit):
+                    metrics = update_multihead(
+                        model, opt, data, device, head_weights=[0.2] * 5, batch_size=size, epochs=2,
+                        entropy_coef=0.01, target_kl=100.0, kl_interval=1, critic_only=critic_only,
+                        critic_warmup_lr=1e-3)
+                change = torch.cat([(p.detach() - q).flatten() for p, q in zip(model.parameters(), start, strict=True)])
+                results.append((change, metrics, passes))
+            (one, one_metrics, one_passes), (two, two_metrics, two_passes) = results
+            self.assertEqual(set(one_passes), {size})
+            self.assertEqual(set(two_passes), {22, 2})
+            self.assertGreater(one.norm().item(), 0)
+            self.assertLess(((one - two).norm() / one.norm()).item(), 1e-3)
+            self.assertEqual(one_metrics.keys(), two_metrics.keys())
+            for name, value in one_metrics.items():
+                np.testing.assert_allclose(two_metrics[name], value, rtol=1e-3, atol=1e-5, err_msg=name)
 
     def test_multihead_collection_critic_warmup_and_joint_update(self):
         device = _device()
