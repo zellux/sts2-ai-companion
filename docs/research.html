@@ -564,8 +564,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td><span data-sts="Bash">痛击</span> → <span data-sts="StrikeIronclad">打击</span></td><td>8 + 9 = 17</td><td><strong class="ms-result">战斗结束</strong></td></tr>
 </table></div>
 <p>第一张牌只差 2 点伤害。把第二张也打出去，先施加易伤的好处才显出来。敌人没机会出手，这一回合也就省下了 12 点血。搜索可以在模拟器里把两个顺序都试完，再回来选第一张。</p>
-<p>我们另取<a href="../experiments/it09_final/summary.md">1,940 场精英战和 Boss 战的开局</a>，固定进战时的牌组、血量和药水，让模型在出牌前多试几种打法。战斗模型直接决策的胜率为 69.9%。扩大搜索范围、增加模拟次数后，<strong class="ms-result">胜率为 80.0%</strong>。</p>
-<p>每次出牌都试打几遍，代价是计算时间。我们<strong class="ms-key">把搜索试过的动作和得分存下来</strong>，当作示范去训练战斗模型，希望它下次直接出牌时也能选到更好的动作。这一步就是蒸馏。</p>
+<p id="story-inference-scaling">如果不再训练，只让模型在出牌前多算几步，胜率能提高多少？这种在做决定时增加计算量、争取更好结果的做法，叫<strong class="ms-key">推理时扩展（inference-time scaling）</strong>。搜索就是其中一种办法。</p>
+<p>我们让同一个战斗模型把<a href="../experiments/it09_final/summary.md">1,940 场精英战和 Boss 战</a>各打三遍。每场都从相同的牌组、血量和药水开始。直接出牌，单场胜率是 <strong>69.9%</strong>。开常规搜索，胜率升到 <strong>77.3%</strong>。再把候选动作从 3 个增加到 6 个，每个动作模拟的随机情况从 6 种增加到 24 种，最多往前看 48 步，胜率到了 <strong class="ms-result">80.0%</strong>。</p>
+<p>开搜索把胜率提高了 7.4 个百分点。再花更多时间试打法，又提高了 2.7 个百分点。可每次出牌都要等它算一遍。能不能让模型记住搜索找到的好打法，下次直接选出来？</p>
+<p>于是我们<strong class="ms-key">把搜索试过的动作和得分存下来</strong>，当作示范去训练战斗模型。这一步就是蒸馏。</p>
 <p><a href="https://arxiv.org/pdf/2501.12948">DeepSeek-R1 的技术报告</a>里也提到了类似的思路。研究团队让模型对同一道题给出多种解法，从中挑出答案正确、推理清晰的解法，再用这些示范去训练更小的模型。放到《杀戮尖塔》里，我们让搜索程序在同一个局面下试几种打法，再让战斗模型学习其中表现更好的选择。</p>
 <h4 id="story-soft-targets">搜索分差与蒸馏目标</h4>
 <p>设想有两段搜索记录。一段里先攻击只比先防御好一点，另一段里先防御就会输。如果只把排名第一的动作存下来，训练程序看到的答案完全一样，都是先攻击。</p>
@@ -1185,6 +1187,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>A10 和 A9 一样，1,000 局里有 496 局走到第三幕 Boss 面前。区别在于，打赢之后还得带着剩下的血量和药水再打一场。</p>
 <p>不开搜索，首战胜率是 56.9%（282/496）。两场都允许搜索，首战胜率升到 58.9%（292/496）。可在这 292 局里，<strong>只有 17.1% 又赢了第二场</strong>。从第一层算起，最终通关率就只剩 5.0%（50/1,000）。</p>
 <p>逐局对照，搜索让 12 局由输变赢，也让 7 局由赢变输。净多出的 5 胜只相当于 0.5 个百分点，95% 置信区间从 −0.3 到 +1.4 个百分点。只凭这批开局，还不能确定搜索在 A10 能稳定提高通关率。</p>
+<p>第三章里，我们还试过给分立模型更多时间搜索。这次测 v10，开搜索时最多往前看八步。如果把上限加到十六步，通关率还能提高多少？每次出牌要多等多久？这次只测了开和关，还回答不了这两个问题。</p>
 <details><summary>搜索往前看多远？这 11,000 对结果怎么核对？</summary>
 <p>模型给首选动作的概率低于 90%，又给次选动作超过万分之一的概率时，我们才比较这两个动作。每个动作都用同样的四组随机条件，最多往前试八步。A10 的两场 Boss 战都用这套规则。</p>
 <p>每档按开局配对，重复抽样 50,000 次估计差值的 95% 置信区间。各档单独计算，未做多重比较校正。<a href="../experiments/terminal_10m/f10_limit/README.md">评测方法</a>和<a href="../experiments/terminal_10m/f10_limit/results.json">各档胜负变化及区间</a>都保留在实验记录里。</p>
@@ -1465,7 +1468,7 @@ function setupLab(){
 for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,#story-ascension-rules,#story-ascension-input,#story-ascension-mix,#story-ascension-eval,p#story-timing,#story-f8-results,#story-search-budget,#story-f9-distillation,#story-boss-search,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
+const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,#story-inference-scaling,#story-ascension-rules,#story-ascension-input,#story-ascension-mix,#story-ascension-eval,p#story-timing,#story-f8-results,#story-search-budget,#story-f9-distillation,#story-boss-search,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
