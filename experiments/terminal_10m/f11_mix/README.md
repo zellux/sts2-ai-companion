@@ -50,3 +50,24 @@ To pause at an update boundary, create HOLD in the F11 directory. To resume,
 remove that marker and rerun only the last command. Keep the parent checkpoint
 in place for its digest check. The trainer retains every 100th checkpoint
 and the latest saved round.
+
+## Fixed evaluation on the Studio
+
+Run `bash experiments/terminal_10m/f11_mix/watch.sh` in a persistent session
+from the repository root. It reuses downloaded checkpoints and complete
+reports. The running 4090 trainer keeps every hundredth checkpoint. The
+Studio polls for those files through R400, evaluates greedily on CPU, and
+publishes a report by atomic rename. Look for a published round in the log.
+A failed validation stops the watcher. Inspect the error before restarting.
+Keep the simulator build and input contract fixed across this series.
+
+R0 uses 704 games. Each following panel uses 512 games with fixed seeds
+F11FIX000000 onward at each level. A0 gets 128, A5 gets 64 and A10 gets 256.
+The remaining two levels receive 32 each. R100 covers A1/A2, R200 A3/A4,
+R300 A6/A7 and R400 A8/A9. Use the intersection of completed seeds at each
+level with R0. Counts of gains and losses describe changed outcomes on that
+intersection. Do not pool levels or compare this panel directly with the
+historical F10 Benchmark V1 seed stream. R0 runs the migrated F10 R400 policy
+before its first update. Evaluation uses the Studio bridge and eight CPU
+workers, with 16 games per worker batch. All raw per-seed results stay local
+to the Studio and training host. The dashboard exposes only aggregates.
