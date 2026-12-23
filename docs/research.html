@@ -118,7 +118,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </ul>
 <p>最初，我把游戏交给两个模型。一个负责战斗中怎么出牌，另一个负责选路、组牌、购物和营火决策。下文把这套组合称为<strong class="ms-key">分立模型</strong>。早期训练时，我分别给两个模型设计奖励，规定战斗中多掉一点血扣多少分，在营火升级一张牌加多少分。</p>
 <p>后来，我试着用同一个网络从第一层打到最后一战，称它为<strong class="ms-key">全局模型</strong>。我想让它从整局的结果中学会，第一幕多掉 10 点血换一件遗物，究竟值不值。最初我让它模仿分立模型，转到强化学习时却得花不少工夫才能让它记住原来的打法。于是我又试了试从零开始训练。</p>
-<h2 class="overview-heading" id="story-results">目前的结果</h2>
+<h2 class="overview-heading" id="story-results">00 目前的结果</h2>
 <p>用<strong class="ms-key">铁甲战士（Ironclad）</strong>打难度0，全局模型 v10 第 400 轮不开搜索能赢 <strong class="ms-result">85.8%</strong>。只在第三幕 Boss 战开搜索，1,000 局里从 858 胜提高到 872 胜，通关率到了 <strong class="ms-result">87.2%</strong>。</p>
 <p>分立模型的搜索范围更广。<a href="#story-f5-results">分立模型 v21</a> 在 600 局里直接出牌赢了 140 局（23.3%）。所有 Boss 战都开搜索，赢了 182 局（30.3%）。精英战也开，赢了 192 局（<strong style="color:#b05023">32.0%</strong>）。</p>
 <p>把两条训练路线放到一起看，实线是模型直接做决定的成绩，虚线是开了搜索的成绩。两套模型用的地图不同，搜索的时机也不同。</p>
@@ -287,7 +287,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>分立模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应分立模型 v15。全局模型 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
 <ol class="chapters" aria-label="文章目录">
-<li><a href="#story-results">目前的结果</a></li>
+<li><a href="#story-results">00 目前的结果</a></li>
 <li><a href="#story-reward">一　分立模型与人工奖励</a></li>
 <li><a href="#story-goals">二　全局模型如何从通关结果中学习（v1–v5）</a></li>
 <li><a href="#story-curves">三　搜索与蒸馏：分立模型的进一步优化</a></li>
