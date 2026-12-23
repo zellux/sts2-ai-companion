@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>F11 · A0–A10 混合训练</title>
+<link rel="stylesheet" href="/refs/refs.css">
 <style>
 *{box-sizing:border-box}body{margin:28px auto;padding:0 16px;max-width:1060px;background:#f5f4ee;color:#18373b;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
 a,h2{color:#086f65}h1{font-size:28px;margin:14px 0 2px}h2{font-size:18px;margin:0}p{margin:5px 0}small,footer{color:#506b69}
@@ -32,6 +33,11 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 #diffSummary strong{color:#07685d}
 #diffTable td small{display:block}
 #diffTable tbody tr:first-child{background:#eff8f6}
+#builds td small{display:block}#builds td{min-width:105px}
+#builds tbody tr:last-child{background:#eff8f6}
+#exploration h3{margin:18px 0 4px;font-size:16px}
+#exploration summary{cursor:pointer;color:#086f65}
+#exploration details{font-size:14px;margin:12px 0}
 </style></head><body>
 <nav><a href="/history/">F 系列全景</a>　<a href="/f10/">F10 历史训练与评测</a></nav>
 <h1>F11 · A0–A10 混合训练</h1>
@@ -50,6 +56,26 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 <p id="range"></p>
 <div class="scroll"><table><thead><tr><th>难度</th><th>通关 / 对局</th><th>过第一幕</th><th>过第二幕</th><th>到第三幕 Boss</th><th>最终通关率</th></tr></thead><tbody id="training"></tbody></table></div>
 <small>各列均以该难度的开局数为分母，包含探索局。A10 需要击败两个最终 Boss。每轮动态分配局数。</small>
+</section>
+<section id="exploration">
+<header><h2>探索与构筑</h2><small id="trafficRange"></small></header>
+<h3>训练中，探索加成改变了多少选牌？</h3>
+<div class="scroll"><table><thead><tr><th>采样</th><th>局数</th><th>胜率</th><th>低频牌出现</th><th>加成前概率</th><th>加成后概率</th><th>实际拿取率</th></tr></thead><tbody id="traffic"></tbody></table></div>
+<small id="rareRule"></small>
+<h3>关闭探索后，模型会主动尝试新组合吗？</h3>
+<header><label>固定种子　<select id="buildRound"></select></label><label>检查点　<select id="buildAct"><option value="1">第一幕 Boss</option><option value="2">第二幕 Boss</option><option value="3" selected>第三幕 Boss</option></select></label></header>
+<p id="buildNote"></p>
+<div class="scroll"><table id="builds"><thead><tr><th>难度</th><th>主动拿低频牌</th><th>至少两种低频牌</th><th>任一组合</th><th>消耗联动</th><th>卖血加力量</th><th>格挡转伤害</th><th>力量多段</th></tr></thead><tbody id="buildBody"></tbody></table></div>
+<small>主动拿取统计每个难度 48 局中，至所选幕结束前至少一次在卡牌奖励中选了低频牌的局数。其余列只比较两个版本都到达该幕首个 Boss 的同种子牌组。右侧四类可重叠。共存不代表实际打出配合，也不直接衡量操作难度。</small>
+<details id="rareChoices"><summary>主动选择了哪些低频牌？</summary>
+<small>R0 → 当前版本，显示拿取次数 / 出现次数。仅统计已明确选择、跳过或换取替代奖励的卡牌组，至少有一次拿取才列出。</small>
+<div class="scroll"><table><thead><tr><th>卡牌</th><th>A0</th><th>A5</th><th>A10</th></tr></thead><tbody id="rareBody"></tbody></table></div></details>
+<details id="rules"><summary>查看组合判定 · 两侧各有至少一张</summary>
+<p>消耗联动　<span data-sts="DarkEmbrace">黑暗之拥</span>、<span data-sts="FeelNoPain">无惧疼痛</span> ＋ <span data-sts="BurningPact">燃烧契约</span>、<span data-sts="Corruption">腐化</span>、<span data-sts="FiendFire">恶魔之焰</span>、<span data-sts="SecondWind">重振精神</span>、<span data-sts="TrueGrit">坚毅</span></p>
+<p>卖血加力量　<span data-sts="Rupture">撕裂</span> ＋ <span data-sts="Bloodletting">放血</span>、<span data-sts="Hemokinesis">御血术</span>、<span data-sts="Offering">祭品</span></p>
+<p>格挡转伤害　<span data-sts="BodySlam">全身撞击</span> ＋ <span data-sts="Barricade">壁垒</span>、<span data-sts="Impervious">岿然不动</span>、<span data-sts="ShrugItOff">耸肩无视</span></p>
+<p>力量多段　<span data-sts="DemonForm">恶魔形态</span>、<span data-sts="Inflame">燃烧</span>、<span data-sts="Rupture">撕裂</span> ＋ <span data-sts="SwordBoomerang">飞剑回旋镖</span>、<span data-sts="TwinStrike">双重打击</span>、<span data-sts="Whirlwind">旋风斩</span></p>
+</details>
 </section>
 <section><header><h2>策略分歧率</h2>
 <label>对比　<select id="lag"><option value="10">10 轮前</option><option value="50">50 轮前</option><option value="0">初始模型 R0</option></select></label>
@@ -161,6 +187,48 @@ new ResizeObserver(()=>{if(data?.rows.length)plot(data.rows,windowRounds)}).obse
 cursor.oninput=()=>inspect(cursor.value)
 el('metric').onchange=render
 const phaseNames={bundles:'卡包',combat:'战斗',rewards:'奖励',shop:'商店',map:'地图',event:'事件',rest_site:'休息点',card_select:'选牌',ancient:'先古之民',treasure:'宝箱'}
+function buildTable(){
+ const panel=data.builds?.find(x=>x.round===Number(el('buildRound').value))
+ el('buildBody').replaceChildren()
+ el('rareBody').replaceChildren()
+ el('buildNote').textContent=panel?'R0 → R'+panel.round+' · 同一难度内比较，下方为对应局数。':'等待固定种子回放'
+ if(!panel)return
+ const levels=panel.acts[el('buildAct').value]
+ const total=k=>Object.values(levels).flat().reduce((n,b)=>n+b.by_card[k][0],0)
+ const body=el('rareBody')
+ for(const key of Object.keys(levels[0][0].by_card).filter(total).sort((a,b)=>total(b)-total(a))){
+  const row=body.insertRow(),name=document.createElement('span')
+  name.dataset.sts=key
+  name.textContent=key
+  row.append(document.createElement('th'))
+  row.firstChild.append(name)
+  for(const a of [0,5,10])row.insertCell().textContent=levels[a].map(b=>b.by_card[key].join(' / ')).join(' → ')
+ }
+ window.STSRefs?.mount(body)
+ for(const a of [0,5,10]){
+  const [old,now]=levels[a]
+  const cells=['games','rare2','any_pair','exhaust','blood','block','strength'].map(key=>{
+   const n=key==='games'?now.n:now.matched
+   return `<td>${pct(old[key],n)} → ${pct(now[key],n)}<small>${old[key]} → ${now[key]} / ${n} 局</small></td>`
+  })
+  el('buildBody').insertRow().innerHTML='<th>A'+a+'</th>'+cells.join('')
+ }
+}
+function exploration(rows){
+ el('trafficRange').textContent='训练 R'+rows[0].round+' – R'+rows.at(-1).round+' · 跟随统计窗口'
+ el('traffic').replaceChildren()
+ if(rows.every(r=>r.traffic))for(const label of ['normal','explore']){
+  const total=key=>sum(rows,r=>r.traffic[label][key]),n=total('n'),offers=total('offers')
+  el('traffic').insertRow().innerHTML=`<th>${label==='normal'?'常规':'探索'}</th><td>${n}</td><td>${pct(total('wins'),n)}</td><td>${offers.toLocaleString()}</td><td>${pct(total('expected'),offers)}</td><td>${pct(total('shifted'),offers)}</td><td>${pct(total('picks'),offers)}</td>`
+ }
+ el('rareRule').textContent='低频牌固定为 F10 R351–400 常规局中出现至少 100 次、拿取率低于 5% 的 '+data.rare_count+' 种牌。按奖励候选出现次数计算，所有难度合计。'
+ const sel=el('buildRound'),old=sel.value,latest=sel.selectedIndex<=0
+ sel.replaceChildren(...(data.builds||[]).slice().reverse().map(b=>new Option('R'+b.round,b.round)))
+ if(!latest)sel.value=old
+ sel.hidden=!sel.options.length
+ buildTable()
+}
+el('buildRound').onchange=el('buildAct').onchange=buildTable
 function disagreement(){
  const lag=Number(el('lag').value),select=el('phase')
  const reports=lag?(data.rolling||[]).filter(r=>r.round-r.previous===lag):data.disagreements||[]
@@ -215,7 +283,7 @@ function render(){
   const s=fn=>sum(recent,r=>fn(r.ascensions[a])),total=s(b=>b.n),wins=s(b=>b.wins),rate=pct(wins,total)
   return `<tr class="${[0,5,10].includes(a)?'key':''}"><th>A${a}</th><td>${wins} / ${total}</td><td>${pct(s(b=>b.passes[0]),total)}</td><td>${pct(s(b=>b.passes[1]),total)}</td><td>${pct(s(b=>b.arrivals[2]),total)}</td><td class="bar" style="--p:${rate}"><span>${rate}</span></td></tr>`
  }).join('')
- plot(rows,k);evaluation();disagreement()
+ plot(rows,k);evaluation();disagreement();exploration(recent)
  el('health').textContent='已检查 '+sum(rows,r=>r.inputs_checked).toLocaleString()+' 个决策 · 每 60 秒刷新'
 }
 async function refresh(){
@@ -232,4 +300,7 @@ async function refresh(){
 }
 el('checkpoint').onchange=evaluation;el('windowSize').onchange=render
 refresh();setInterval(refresh,60000)
-</script></body></html>
+</script>
+<script src="/refs/local.js"></script>
+<script src="/refs/refs.js"></script>
+</body></html>
