@@ -296,7 +296,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-iterations">五　全局模型 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
 <li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局 (exploration)</a></li>
-<li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (gamma=>1)</a></li>
+<li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (γ → 1)</a></li>
 <li><a href="#story-f10-limit">九　全局模型 v10：只练过 A0，开搜索能打到哪一级？（零样本评测）</a></li>
 <li><a href="#story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</a></li>
 <li><a href="#story-next">十一　后续优化方向</a></li>
@@ -1132,7 +1132,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>按地图配对后，295 局由负转胜，307 局由胜转负。两类变化大致抵消，通关率差值的 95% 置信区间为 −2.95 至 +1.75 个百分点。第 110 轮的<strong class="ms-contrast">小样本优势未在第 120 轮的大样本中重现</strong>。两次评测同时换了权重和地图，无法将差异单独归因于样本量。该方案未达到预设的复测条件，即通关率至少提高 1.5 个百分点且区间下界大于零。</p>
 </details>
 <p>这些实验都在改模型怎么做选择。接下来，我们回头检查了一个从训练初期就一直在用的数字。它决定了第一幕选牌的时候，第三幕的胜利还值多少分。</p>
-<h2 id="story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (gamma=>1)</h2>
+<h2 id="story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (γ → 1)</h2>
 <p>假设两局都能通关。一局打得快，选完第一张牌再做 300 次决定就赢了。另一局打得慢，花了 400 步。</p>
 <p>看通关率，两局各算一胜。可在 v9 的训练里，回头给第一次选牌算分时，前一局的胜利值 0.30 分，后一局只值 0.20 分。<strong class="ms-key">同样是赢，快的那局多算了五成。</strong></p>
 <h3 id="story-gae">每一步只扣 0.4%，怎么最后只剩两成？</h3>
