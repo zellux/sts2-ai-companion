@@ -11,7 +11,17 @@ select{font:inherit;color:inherit;background:white;border:1px solid #abc6c2;bord
 .scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px;margin:8px 0}
 th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align:left;position:sticky;left:0;background:white}thead{color:#536d6c}
 .key>*{color:#05675e;font-weight:650}.bar{width:28%;min-width:125px;background:linear-gradient(to right,#d7eee8 var(--p),transparent var(--p));background-clip:content-box}
-.bar span{padding-right:5px}#error,.bad{color:#ab4215}#graph{width:100%;height:180px;display:block;margin-top:12px}
+.bar span{padding-right:5px}#error,.bad{color:#ab4215}
+#trends{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:16px 0}
+#trends article{border-top:1px solid #dce5df;padding-top:8px}
+#trends b{font-size:16px}#trends output{font-size:19px;font-weight:650}
+#trends svg{width:100%;height:84px;display:block;touch-action:pan-y;cursor:crosshair}
+#trends small{display:flex;justify-content:space-between}
+.up{color:#067567}.down{color:#aa461b}
+#cursor{width:100%;accent-color:#08766c;margin:6px 0}
+#focus{color:#086f65;font-weight:600}
+@media(max-width:820px){#trends{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#trends header{gap:3px}}
+
 @media(max-width:600px){body{padding:0 10px}section{padding:12px}th,td{padding:6px}#metrics>div{width:46%}h1{font-size:23px}}
 </style></head><body>
 <nav><a href="/history/">F 系列全景</a>　<a href="/f10/">F10 历史训练与评测</a></nav>
@@ -21,12 +31,16 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 <section><header><h2 id="status">正在读取训练进度…</h2><small id="stamp"></small></header>
 <progress id="progress" max="400" value="0"></progress><div id="metrics"></div></section>
 <section><header><h2>分难度训练表现</h2><label>统计窗口　<select id="windowSize"><option>1</option><option selected>10</option><option>25</option><option>50</option></select> 轮</label></header>
+<header style="margin-top:12px"><label>趋势指标　<select id="metric"><option>最终通关率</option><option>到第一幕 Boss</option><option>过第一幕</option><option>到第二幕 Boss</option><option>过第二幕</option><option>到第三幕 Boss</option></select></label><span id="focus"></span></header>
+<input id="cursor" type="range" min="1" max="1" value="1" aria-label="查看截至哪一轮的胜率">
+<small>拖动滑杆或在图上移动，联动查看同一轮。纵轴 0–100%，虚线 50%。变化为相对前一个等长窗口的百分点差，样本不足显示 —。</small>
+<div id="trends"></div>
+<small>全部按实际对局加权，受各难度采样比例影响。选择最终通关率时，A10 须击败两个 Boss。</small>
+</section><section><h2>各幕表现 · 最新窗口</h2>
 <p id="range"></p>
 <div class="scroll"><table><thead><tr><th>难度</th><th>通关 / 对局</th><th>过第一幕</th><th>过第二幕</th><th>到第三幕 Boss</th><th>最终通关率</th></tr></thead><tbody id="training"></tbody></table></div>
 <small>各列均以该难度的开局数为分母，包含探索局。A10 需要击败两个最终 Boss。每轮动态分配局数。</small>
 </section>
-<section><header><h2>训练通关率 · 滚动窗口</h2><div id="legend"></div></header>
-<canvas id="graph" aria-label="A0、A5、A10 训练通关率趋势"></canvas></section>
 <section><header><h2>独立评测 · 固定种子</h2><select id="checkpoint" aria-label="评测轮次"></select></header>
 <p>每 100 轮评测 512 局。A0 固定 128 局，A5 固定 64 局，A10 固定 256 局。另两个难度各 32 局，四次轮完。</p>
 <div id="evals" class="scroll"></div>
@@ -34,28 +48,70 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 <footer id="health"></footer>
 <script>
 const el=id=>document.getElementById(id),pct=(v,n)=>n?(100*v/n).toFixed(1)+'%':'—'
-const levels=Array.from({length:11},(_,i)=>i), lines=[[0,'#06786b'],[5,'#4868ad'],[10,'#b24d18']]
+const levels=Array.from({length:11},(_,i)=>i), groups=[-1,...levels]
 let data
 function sum(arr,fn){return arr.reduce((s,r)=>s+fn(r),0)}
-function plot(rows,k){
- const c=el('graph'), w=c.clientWidth, h=180, d=devicePixelRatio||1
- c.width=w*d;c.height=h*d
- const ctx=c.getContext('2d');ctx.scale(d,d);ctx.font='12px system-ui'
- const x=i=>40+(w-64)*i/Math.max(1,rows.length-1),y=v=>12+140*(1-v)
- for(const v of [0,.25,.5,.75,1]){
-  ctx.fillStyle='#526b69';ctx.fillText(v*100+'%',0,y(v)+4);ctx.fillStyle='#e4ebe8';ctx.fillRect(40,y(v),w-52,1)
- }
- ctx.fillStyle='#526b69';ctx.fillText('R1',40,175);ctx.fillText('R'+rows.length,w-40,175)
- for(const [a,color] of lines){
-  let n=0,t=0;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2
-  rows.forEach((r,i)=>{
-   const b=r.ascensions[a],old=rows[i-k]?.ascensions[a]
-   n+=b.n-(old?.n||0);t+=b.wins-(old?.wins||0)
-   ctx.lineTo(x(i),y(t/n))
-  })
-  ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(rows.length-1),y(t/n),3,0,7);ctx.fill()
- }
+let series=[],windowRounds=10
+const cursor=el('cursor')
+function inspect(round){
+ cursor.value=round
+ const i=Number(cursor.value)-1,k=windowRounds
+ el('focus').textContent='R'+Math.max(1,i+2-k)+' – R'+(i+1)
+ series.forEach(({card,points},j)=>{
+  const v=points[i],prev=points[i-k],change=card.querySelector('.delta')
+  card.querySelector('output').textContent=pct(v.hits,v.n)
+  card.querySelector('.count').textContent=v.hits+' / '+v.n
+  const delta=i+1>=2*k?100*(v.rate-prev.rate):null
+  const diff=delta===null?null:Number(delta.toFixed(1))
+  change.textContent=diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+' pp'
+  change.className='delta '+(diff>0?'up':diff<0?'down':'')
+  card.querySelector('g').setAttribute('transform','translate('+v.x+' 0)')
+  card.querySelector('circle').setAttribute('cy',v.y)
+ })
 }
+function plot(rows,k){
+ const follow=cursor.value===cursor.max
+ cursor.max=rows.length
+ windowRounds=k
+ const metric=el('metric').selectedIndex
+ const hit=b=>metric===0?b.wins:metric%2?b.arrivals[(metric-1)/2]:b.passes[metric/2-1]
+ const container=el('trends')
+ container.replaceChildren()
+ series=groups.map(a=>{
+  const color=a===-1?'#37559a':a===10?'#aa461b':'#08766c'
+  let hits=0,n=0
+  const counts=rows.map(r=>{
+   const list=a===-1?r.ascensions:[r.ascensions[a]]
+   return {hits:sum(list,hit),n:sum(list,b=>b.n)}
+  })
+  const points=counts.map((b,i)=>{
+   hits+=b.hits-(counts[i-k]?.hits||0)
+   n+=b.n-(counts[i-k]?.n||0)
+   return {hits,n,rate:hits/n,x:5+210*i/Math.max(1,rows.length-1),y:78-72*hits/n}
+  })
+  const path=points.map(v=>v.x+','+v.y).join(' ')
+  const card=document.createElement('article')
+  card.innerHTML=`<header><b>${a<0?'全部':'A'+a}</b><output></output></header>
+   <small><span class="count"></span><span class="delta"></span></small>
+   <svg viewBox="0 0 220 84" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M5 6H215 M5 78H215" stroke="#e3eae8"/>
+   <path d="M5 42H215" stroke="#b6c9c4" stroke-dasharray="4 4"/>
+   <polyline points="${path}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+   <g><path d="M0 6V78" stroke="${color}" opacity=".5"/><circle r="3.6" fill="${color}"/></g></svg>
+   <small><span>R1</span><span>R${rows.length}</span></small>`
+  const svg=card.querySelector('svg')
+  svg.onpointerdown=svg.onpointermove=e=>{
+   const box=svg.getBoundingClientRect()
+   inspect(1+Math.round(((e.clientX-box.left)*220/box.width-5)/210*(rows.length-1)))
+  }
+  svg.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(rows.length)}
+  container.append(card)
+  return {card,points}
+ })
+ inspect(follow?rows.length:cursor.value)
+}
+cursor.oninput=()=>inspect(cursor.value)
+el('metric').onchange=render
 function evaluation(){
  const report=data.evaluations.find(r=>r.round===Number(el('checkpoint').value))
  if(!report){el('evals').textContent='等待 R0 基线结果';return}
@@ -79,7 +135,6 @@ function render(){
   const s=fn=>sum(recent,r=>fn(r.ascensions[a])),total=s(b=>b.n),wins=s(b=>b.wins),rate=pct(wins,total)
   return `<tr class="${[0,5,10].includes(a)?'key':''}"><th>A${a}</th><td>${wins} / ${total}</td><td>${pct(s(b=>b.passes[0]),total)}</td><td>${pct(s(b=>b.passes[1]),total)}</td><td>${pct(s(b=>b.arrivals[2]),total)}</td><td class="bar" style="--p:${rate}"><span>${rate}</span></td></tr>`
  }).join('')
- el('legend').innerHTML=lines.map(([a,c])=>`<span style="color:${c}">● A${a}</span>`).join('　')
  plot(rows,k);evaluation()
  el('health').textContent='已检查 '+sum(rows,r=>r.inputs_checked).toLocaleString()+' 个决策 · 每 60 秒刷新'
 }
@@ -96,5 +151,5 @@ async function refresh(){
  }catch(e){el('error').textContent='刷新失败，保留上次数据 · '+e.message}
 }
 el('checkpoint').onchange=evaluation;el('windowSize').onchange=render
-addEventListener('resize',render);refresh();setInterval(refresh,60000)
+refresh();setInterval(refresh,60000)
 </script></body></html>
