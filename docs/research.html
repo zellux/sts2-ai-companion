@@ -271,7 +271,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <rect x="68" y="533" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="533" width="19.00" height="10" rx="2" fill="#087460"/>
 <text x="674" y="538" fill="#087460" text-anchor="end" font-size="23" font-weight="700">5.0%</text>
 </g></g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">每档 1,000 局。两种打法共用同一批开局，直到第三幕 Boss 战才开始分开打。A10 要连打两个 Boss，两场都可以搜索。</figcaption></figure>
-<p>不开搜索，A1 的通关率反而比 A0 高了 2.9 个百分点。到了 A8 还能赢一半多，A9 就只剩 28.2%。A10 要连赢两场，开了搜索也只有 5.0% 能通关。接下来，<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。</p>
+<p>不开搜索，A1 的通关率反而比 A0 高了 2.9 个百分点。到了 A8 还能赢一半多，A9 就只剩 28.2%。A10 要连赢两场，开了搜索也只有 5.0% 能通关。</p>
 
 <details><summary>文章版本号与原始实验编号对照</summary>
 <p>分立模型和全局模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
@@ -283,7 +283,6 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>全局模型 v2–v8</td><td>F2–F8</td></tr>
 <tr><td>全局模型 v8.4、v8.5</td><td>F8 v4、F8 v5</td></tr>
 <tr><td>全局模型 v9、v10</td><td>F9 低频探索、F10 γ = 1</td></tr>
-<tr><td>全局模型 v11</td><td>F11 混合进阶训练</td></tr>
 </table></div>
 <p>分立模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应分立模型 v15。全局模型 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
@@ -298,8 +297,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局 (exploration)</a></li>
 <li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (γ → 1)</a></li>
 <li><a href="#story-f10-limit">九　全局模型 v10：只练过 A0，开搜索能打到哪一级？（零样本评测）</a></li>
-<li><a href="#story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</a></li>
-<li><a href="#story-next">十一　后续优化方向</a></li>
+<li><a href="#story-next">十　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　分立模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -1211,52 +1209,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>每档都用同一批 1,000 个开局，达到步数上限也计入总局数。这里难度0的 61.0% 和第五章的 58.42% 来自两批不同的开局。</p>
 </details>
 <p>v8.5 和 v10 用的是同一批开局，但中间更新过模拟器，修正了搜索时洗牌和抽牌的计数。上面这组旧成绩只用来回顾当时遇到的困难。</p>
-<h2 id="story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</h2>
-<p>假设只剩一瓶药，喝了就能打赢眼前的 Boss。在 A9，这样就通关了。在 A10，下一场怎么办？</p>
-<p>要让模型学会区别对待这两种局面，得先告诉它这局打的是哪一档。全局模型 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
-<h3 id="story-ascension-rules">每升一级，游戏增加了什么</h3>
-<p>游戏把难度称为「进阶」（Ascension），简写为 A。A0 是基础规则。进阶效果逐级累加，表里每一行只列这一级新加的变化。例如到了 A6，敌人和宝箱掉落的金币已经从 A3 开始减少了，这时商人又提高了删牌价格。</p>
-<div class="table"><table>
-<tr><th>进阶</th><th>游戏内名称</th><th>本级新增规则</th></tr>
-<tr><td>A0</td><td>无进阶</td><td>使用基础规则。</td></tr>
-<tr><td>A1</td><td>精英蜂拥</td><td>地图上出现更多精英。</td></tr>
-<tr><td>A2</td><td>旅途劳顿</td><td>先古之民只回复已损失生命值的 80%。</td></tr>
-<tr><td>A3</td><td>贫穷</td><td>敌人和宝箱掉落的金币减少 25%。</td></tr>
-<tr><td>A4</td><td>收紧腰带</td><td>初始药水栏从 3 格减到 2 格。</td></tr>
-<tr><td>A5</td><td>进阶之灾</td><td>初始牌组多一张诅咒牌。</td></tr>
-<tr><td>A6</td><td>通货膨胀</td><td>商店删牌更贵，涨价幅度也更大。</td></tr>
-<tr><td>A7</td><td>稀缺</td><td>稀有牌和已升级的牌更少出现。</td></tr>
-<tr><td>A8</td><td>强韧敌人</td><td>敌人更难击杀。</td></tr>
-<tr><td>A9</td><td>致命敌人</td><td>敌人的攻击更危险。</td></tr>
-<tr><td>A10</td><td>双重Boss</td><td>第三幕末尾要连续打赢两个 Boss。</td></tr>
-</table></div>
-<p>以商店为例，在 A5，前两次删牌分别要花 75 和 100 金币，A6 变成 100 和 150 金币。整局删两次牌，开销从 175 涨到 250。到了 A7，精英战奖励里每张牌的基础稀有概率又从 10% 降到了 5%。实际抽到稀有牌的概率还会随之前的奖励变化。</p>
-<p>A8 和 A9 的区别可以用下水道蚌来说明。在 A7，它有 56 点生命和 8 层覆甲，开场的「喷射」打 10 点伤害。A8 把生命提高到 58 点、覆甲加到 9 层，第一击仍打 10 点。A9 保留这两项变化，再把第一击提高到 11 点。</p>
-<p>在<a href="#story-f8-ascension">前面的 1,000 个固定开局</a>里，v8.5 从 A8 升到 A9，进入第三幕的局数从 635 降到 351。再从 A9 升到 A10，两档都有 351 局进入第三幕，差距出现在最后。要判断训练有没有改善 A9 的成绩，可以先看有多少局能通过前两幕。到了 A10，还得单独统计打赢首战后有多少局能再赢一场。</p>
-<h3 id="story-ascension-input">累积掩码：每升一级，只多加一个向量</h3>
-<p>A4 把药水栏从三格减到两格。升到 A5，开局多了一张诅咒牌，药水栏仍然只有两格。游戏规则逐级累加，v11 也按这个顺序构造难度表示。</p>
-<p>编码器在整局状态后面加了一个十位的<strong class="ms-key">累积掩码</strong>。从左到右，每一位记录对应的进阶规则是否生效。到了第几级，前几位就填 1，其余填 0。模型的输入投影层为每一位学习一个向量，记作 Δ₁ 到 Δ₁₀。掩码中哪一位是 1，就把对应的向量加到整局状态的表示上。</p>
-<div class="table"><table>
-<tr><th>进阶</th><th>累积掩码</th><th>难度向量</th></tr>
-<tr><td>A0</td><td><code>0000000000</code></td><td>零向量</td></tr>
-<tr><td>A1</td><td><code>1000000000</code></td><td>Δ₁</td></tr>
-<tr><td>A2</td><td><code>1100000000</code></td><td>Δ₁ + Δ₂</td></tr>
-<tr><td>A4</td><td><code>1111000000</code></td><td>Δ₁ + Δ₂ + Δ₃ + Δ₄</td></tr>
-<tr><td>A5</td><td><code>1111100000</code></td><td>A4 的难度向量 + Δ₅</td></tr>
-<tr><td>A10</td><td><code>1111111111</code></td><td>A9 的难度向量 + Δ₁₀</td></tr>
-</table></div>
-<p>以第四位为例，A4 到 A10 的对局都会用到 Δ₄，也都能在训练中更新它。这样，模型不必为七档难度分别从头学习药水栏减少带来的影响。到了 A10，前九个向量继续沿用，只有 Δ₁₀ 专门由 A10 的对局学习。</p>
-<p>这种表示把规则的累积关系写进了模型。至于每条规则对胜算有什么影响，仍要从对局里学。前面的零样本测试里，v8.5 在 A1 遇到更多精英，反而比 A0 多赢了 39 局。掩码并不要求模型每升一级就把胜率估得更低。</p>
-<p>迁移时，原有参数和优化器的历史记录照原样保留，<strong class="ms-key">新增十列的权重和优化器记录全部从零开始</strong>。所以在第一次更新前，单独改变累积掩码不会改变模型的判断。游戏规则已经生效，模型仍然能从当前血量、药水栏和敌人意图中看到它们造成的变化。</p>
-<h3 id="story-ascension-mix">每轮 512 局怎么分</h3>
-<p>v11 让同一个模型混合练习 A0 到 A10。<a href="../experiments/terminal_10m/f11_mix/ascension.py">每轮拿出一半局数</a>均分给十一档，保证每档都有练习机会。另一半参考最近十轮的分档通关率，优先分给胜负比较接近的难度，同时给高进阶更大的权重。</p>
-<p>第一轮还没有历史成绩，各档的初始胜率估计都是 50%。按分配公式取整后，A0 分到 35 局，A5 分到 47 局，A10 分到 58 局。之后，如果 A10 几乎每局都输，它在第二部分分到的局数就会减少，第一部分仍然保留。各档局数定下来后，再打乱顺序分给本轮的开局。</p>
-<p>具体地说，难度为 <em>a</em>、估计通关率为 <em>p</em> 时，第二部分按 <strong>(1 + a/5) × √(p × (1 − p))</strong> 的比例分配。估计通关率时，各档都先补一胜一负。胜率相同时，A10 在这部分的权重是 A0 的三倍。难度相同时，胜率越接近一半，权重越大。</p>
-<h3 id="story-ascension-eval">把专项训练的进步和搜索的收益分开测</h3>
-<p>假如下一轮分到了更多 A10，就算每一档的通关率都没变，合在一起的胜率也可能下降。所以我们按难度分别看成绩。<a href="#story-f10-limit">第九章</a>已经测过搜索能多赢几局。现在关掉搜索，只看继续训练有没有用。</p>
-<p><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
-<p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。v8.5 的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
-<h2 id="story-next">十一　后续优化方向</h2>
+<h2 id="story-next">十　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮全局模型 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -1287,15 +1240,32 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-f10-opening">v10 更会选开局遗物了吗？</h3>
 <p>在 2,000 个开局里，v9 第 800 轮和 v10 第 200 轮有 187 次选了不同的遗物。这 187 局由各自的模型打到底，v10 多赢了 55 局。可如果只换开局遗物，后面都让 v10 来打，<a href="../experiments/terminal_10m/f9_gamma1/neow.md">两种选法都赢了 157 局</a>。</p>
 <p>换了遗物，有 21 局从输变赢，也有 21 局从赢变输。接下来想看看，这两组开局有什么不同？如果改让 v9 接手打完，两种选法还会打平吗？</p>
-<h3 id="story-next-characters">换一个角色，哪些经验能带过去？</h3>
+<h3 id="story-next-characters">训练其他角色，铁甲战士的哪些经验能带过去？</h3>
 <figure class="game-scene" style="margin:24px 0">
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/c3db69efd984ef012ae85c5b426663720152f0a4/ss_c3db69efd984ef012ae85c5b426663720152f0a4.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="角色选择界面展示另一位可选角色" style="display:block;width:100%;height:auto;border-radius:5px">
 <figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">这次只练了铁甲战士。换到其他角色，卡池和战斗机制都会变。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
 </figure>
 <p>铁甲战士打完一场普通战，靠初始遗物就能回一点血。换个没有这件遗物的角色，同样是挨一下换来提前一回合结束战斗，代价就变了。可敌人下一回合要打几次、地图上哪条路能走到营火，这些信息每个角色都用得上。</p>
 <p>下一步要比较两种方案。<strong class="ms-key">每个角色单独训练一个模型</strong>，或者<strong class="ms-key">共用一个模型，给每个角色加一个专门处理卡牌和独有机制的模块</strong>。给新角色同样多的训练局数，看哪种方案起步更快、最后通关率更高。共享模型还要让铁甲战士重打原来的测试集，检查学新角色时有没有忘掉旧打法。</p>
+<h3 id="story-ascensions"><span id="story-ascension-input"><span id="story-ascension-mix"><span id="story-ascension-eval">训练不同难度，模型会学到哪些新打法？</span></span></span></h3>
+<p>第九章里，模型只练过 A0，就直接去打 A1 到 A10。现在我们正在训练这些难度。等训练结束，再回头看，哪些地方的打法变了？比如 A4 少了一个药水栏，模型会不会更早把药水用掉？A6 删牌变贵了，它还愿不愿意专门绕路去商店？</p>
+<p id="story-ascension-rules">游戏把难度称为「进阶」（Ascension），简写为 A。每升一级，之前的规则都保留。下表只列每级新增的变化。</p>
+<div class="table"><table>
+<tr><th>进阶</th><th>游戏内名称</th><th>本级新增规则</th></tr>
+<tr><td>A0</td><td>无进阶</td><td>使用基础规则。</td></tr>
+<tr><td>A1</td><td>精英蜂拥</td><td>地图上出现更多精英。</td></tr>
+<tr><td>A2</td><td>旅途劳顿</td><td>先古之民只回复已损失生命值的 80%。</td></tr>
+<tr><td>A3</td><td>贫穷</td><td>敌人和宝箱掉落的金币减少 25%。</td></tr>
+<tr><td>A4</td><td>收紧腰带</td><td>初始药水栏从 3 格减到 2 格。</td></tr>
+<tr><td>A5</td><td>进阶之灾</td><td>初始牌组多一张诅咒牌。</td></tr>
+<tr><td>A6</td><td>通货膨胀</td><td>商店删牌更贵，涨价幅度也更大。</td></tr>
+<tr><td>A7</td><td>稀缺</td><td>稀有牌和已升级的牌更少出现。</td></tr>
+<tr><td>A8</td><td>强韧敌人</td><td>敌人更难击杀。</td></tr>
+<tr><td>A9</td><td>致命敌人</td><td>敌人的攻击更危险。</td></tr>
+<tr><td>A10</td><td>双重Boss</td><td>第三幕末尾要连续打赢两个 Boss。</td></tr>
+</table></div>
 <h3 id="story-next-difficulty">双 Boss 首战该给第二场留多少资源？</h3>
-<p>第十章的整局评测能统计训练后多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
+<p>在 A9，喝掉最后一瓶药打赢第三幕 Boss 就通关了。到了 A10，后面还有一场。想知道什么时候值得把药留到第二场，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
 <p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
@@ -1520,7 +1490,7 @@ function setupLab(){
 for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing,#story-f8-results,#story-search-budget,#story-f9-distillation,#story-boss-search,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
+const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,#story-ascension-rules,#story-ascension-input,#story-ascension-mix,#story-ascension-eval,p#story-timing,#story-f8-results,#story-search-budget,#story-f9-distillation,#story-boss-search,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
@@ -1543,7 +1513,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　全局模型 v6 R87':link.hash==='#story'?'2026.12.22　·　全局模型 v5–v11':'2026.12.18　·　全局模型 v5 R1757';
+ byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　全局模型 v6 R87':link.hash==='#story'?'2026.12.22　·　全局模型 v5–v10':'2026.12.18　·　全局模型 v5 R1757';
  if(src){
   frame.title=label;
   frame.src=src;
