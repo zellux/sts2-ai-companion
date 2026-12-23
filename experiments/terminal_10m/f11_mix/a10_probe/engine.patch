@@ -1,0 +1,24 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1524,9 +1524,21 @@
+                 }
+             }
+             sess.run.loadout_state().map_err(|_| "deck probe requires map")?.deck = deck;
++            sess.snapshot_id += 1;
++            observe_run(sess)
++        }
++        Some("run_set_hp") => {
++            let sess = state.run.as_mut().ok_or("run_reset first")?;
++            let s = sess.run.loadout_state().map_err(|_| "set_hp requires map")?;
++            s.hp = ((s.max_hp as f64) * req["frac"].as_f64().ok_or("frac")?).round() as _;
+             sess.snapshot_id += 1;
+             observe_run(sess)
+         }
++        Some("run_bosses") => {
++            let sess = state.run.as_mut().ok_or("run_reset first")?;
++            let a = sess.run.state().act();
++            Ok(json!({"boss": a.boss.id, "second": a.second_boss.map(|b| b.id)}))
++        }
+         Some("run_reseed") => {
+             // Only on the map (between rooms); elsewhere the caller steps on and retries.
+             let seed = req["seed"].as_u64().unwrap_or(1);

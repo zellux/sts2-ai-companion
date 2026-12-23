@@ -1,0 +1,8 @@
+{"checkpoint":"F11 R145","seeds":"F11DIAG000000-000959, A10, greedy CPU","starts":960,"wins":29,
+"deaths":{"act1":180,"act2":223,"act3_before_boss":69,"first_final_boss":229,"second_final_boss":230},
+"boss_entry":{"first":{"n":486,"mean_hp_fraction":0.92},"second":{"n":255,"mean_hp_fraction":0.42,"no_potions":167}},
+"second_boss_win_pct":{"actual_hp":[12.8,9.8,16.2],"full_hp":[45.2,40.5,49.8],"paired_difference":[32.4,28.4,36.5]},
+"from_first_boss_win_both_pct":{"r145":[7.3,5.6,9.0],"r0":[6.8,5.1,8.5],"r0_minus_r145":[-0.5,-1.4,0.5]},
+"mixed_groups_of_4":{"first":0.152,"second":0.208},
+"search_first_boss":{"n":305,"greedy_win_both":0.056,"search_win_both":0.026,"difference":[-0.030,-0.052,-0.007],"gains":2,"losses":11,"hp_when_both_pass":[-0.058,-0.087,-0.030]},
+"act3_two_card_additions":{"n":266,"baseline_win":0.113,"win_difference":{"ShrugItOff x2":[-0.021,-0.049,0.008],"Impervious+FlameBarrier":[-0.004,-0.032,0.024],"Taunt x2":[0.002,-0.030,0.032],"PommelStrike x2":[-0.006,-0.032,0.021]}}}
