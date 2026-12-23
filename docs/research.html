@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>端到端训练研究手册 · STS2</title>
+<title>强化学习研究手册 · STS2</title>
 <link rel="stylesheet" href="refs/refs.css">
 <link rel="stylesheet" href="blog/milestones.css">
 <style>
@@ -116,12 +116,13 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li id="story-simulator"><strong>有现成的开源模拟器。</strong>用 <a href="https://github.com/ullnorse/spireborn">Spireborn</a> 就能从第一层一直打到第三幕，省去了自己实现整套游戏规则的工夫。</li>
 <li><strong>模型自己就能玩。</strong>这是个单人游戏，敌人按游戏规则行动。哪怕没有一局高手录像，也不用先训练一个对手，模型自己打完第一局就有了训练数据。</li>
 </ul>
-<p>真正动手做的时候，我绕了些弯路。最初为了做个对照，我把战斗和选路组牌分给两个模型，分别设计奖励。后来想<strong class="ms-key">用一个模型打完整局</strong>，就先让它模仿这两个模型。结果转到强化学习时，光是让它别忘掉已经学会的打法，就得额外花不少工夫。于是我又试了试从零开始训练。</p>
+<p>最初，我把游戏交给两个模型。一个负责战斗中怎么出牌，另一个负责选路、组牌、购物和营火决策。下文把这套组合称为<strong class="ms-key">分立模型</strong>。早期训练时，我分别给两个模型设计奖励，规定战斗中多掉一点血扣多少分，在营火升级一张牌加多少分。</p>
+<p>后来，我试着用同一个网络从第一层打到最后一战，称它为<strong class="ms-key">全局模型</strong>。我想让它从整局的结果中学会，第一幕多掉 10 点血换一件遗物，究竟值不值。最初我让它模仿分立模型，转到强化学习时却得花不少工夫才能让它记住原来的打法。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
-<p><a href="#story-gamma">端到端 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
-<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，端到端 v10 及之前的版本只练难度0。<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。下面这张图里，橙线是分开练出牌和组牌的<strong style="color:#b05023">双模型</strong>，绿线是用一个模型打完整局的<strong class="ms-key">端到端模型</strong>。两条路线有一段时间在同时训练。</p>
+<p><a href="#story-gamma">全局模型 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
+<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，全局模型 v10 及之前的版本只练难度0。<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。下面这张图里，橙线代表<strong style="color:#b05023">分立模型</strong>，绿线代表<strong class="ms-key">全局模型</strong>。两条路线有一段时间在同时训练。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
-<title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
+<title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">分立模型在宏观搜索蒸馏后升至约 23%。全局模型 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于分立模型 v21 的 23.3%。全局模型 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
 <text x="675" y="27" fill="#526c64" text-anchor="end" font-size="21" font-weight="500">难度0 · 无搜索</text>
 <line x1="62" x2="664" y1="416.0" y2="416.0" stroke="#cddbd4" stroke-width="1.5" />
@@ -132,10 +133,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="53" y="237.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">40%</text>
 <line x1="62" x2="664" y1="137.0" y2="137.0" stroke="#cddbd4" stroke-width="1.5" />
 <text x="53" y="144.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">60%</text>
-<text x="102" y="68" fill="#b05023" text-anchor="middle" font-size="20" font-weight="700">双模型 v17</text>
+<text x="102" y="68" fill="#b05023" text-anchor="middle" font-size="20" font-weight="700">分立模型 v17</text>
 <text x="102" y="96" fill="#b05023" text-anchor="middle" font-size="20" font-weight="500">组牌蒸馏</text>
 <line x1="102" x2="102" y1="108" y2="416" stroke="#b05023" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
-<text x="204" y="83" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">端到端 v5</text>
+<text x="190" y="83" fill="#087460" text-anchor="start" font-size="20" font-weight="700">全局模型 v5</text>
 <line x1="204" x2="204" y1="94" y2="416" stroke="#087460" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
 <text x="469" y="68" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">v6、v7</text>
 <text x="469" y="96" fill="#087460" text-anchor="middle" font-size="20" font-weight="500">补全信息</text>
@@ -173,18 +174,18 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <circle cx="621" cy="167.83" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
 <circle cx="656" cy="144.33" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
 <text x="171" y="286" fill="#b05023" text-anchor="middle" font-size="21" font-weight="700">23.5%</text>
-<text x="406" y="315" fill="#b05023" text-anchor="start" font-size="22" font-weight="700">双模型 v21 · 23.3%</text>
+<text x="406" y="315" fill="#b05023" text-anchor="start" font-size="22" font-weight="700">分立模型 v21 · 23.3%</text>
 <text x="162" y="395" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">4.2%</text>
 <text x="660" y="123" fill="#087460" text-anchor="end" font-size="22" font-weight="700">v8.5 · 58.42%</text>
 <text x="318" y="249" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">30.2%</text>
-<text x="66" y="454" fill="#526c64" text-anchor="start" font-size="20" font-weight="500">双模型先行</text>
+<text x="66" y="454" fill="#526c64" text-anchor="start" font-size="20" font-weight="500">分立模型先行</text>
 <text x="292" y="454" fill="#526c64" text-anchor="middle" font-size="20" font-weight="500">两条路线并行</text>
-<text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">端到端继续训练 →</text>
-</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。双模型取 v17 蒸馏前后、v18 和 v21 的评测。端到端从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
-<p>双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
+<text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">全局模型继续训练 →</text>
+</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。分立模型取 v17 蒸馏前后、v18 和 v21 的评测。全局模型从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
+<p>分立模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。全局模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
 <p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。下文把这种测试称为零样本测试（zero-shot）。</p>
 <figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
-<title id="challenge-title">端到端 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
+<title id="challenge-title">全局模型 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="27" fill="#183f36" text-anchor="start" font-size="25" font-weight="700">各难度整局通关率</text>
 <text x="675" y="26" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">每档 1,000 局 · 无搜索</text>
 <text x="88" y="70" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度0</text>
@@ -235,57 +236,57 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>难度3还能打赢一半多。到了难度10，第三幕最后要连打两个 Boss。1,000 局里有 84 局打赢了第一个，最后只有 3 局通关。</p>
 
 <details><summary>文章版本号与原始实验编号对照</summary>
-<p>双模型和端到端模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
+<p>分立模型和全局模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
 <div class="table"><table>
 <tr><th>文章版本号</th><th>原始记录</th></tr>
-<tr><td>双模型 v1–v6</td><td>阶段 1–6（阶段 3 暂缓）</td></tr>
-<tr><td>双模型 v7–v21</td><td>迭代 1–15（It-01 至 It-15）</td></tr>
-<tr><td>端到端 v1</td><td>F（此前的 A–E 为预实验）</td></tr>
-<tr><td>端到端 v2–v8</td><td>F2–F8</td></tr>
-<tr><td>端到端 v8.4、v8.5</td><td>F8 v4、F8 v5</td></tr>
-<tr><td>端到端 v9、v10</td><td>F9 低频探索、F10 γ = 1</td></tr>
-<tr><td>端到端 v11</td><td>F11 混合进阶训练</td></tr>
+<tr><td>分立模型 v1–v6</td><td>阶段 1–6（阶段 3 暂缓）</td></tr>
+<tr><td>分立模型 v7–v21</td><td>迭代 1–15（It-01 至 It-15）</td></tr>
+<tr><td>全局模型 v1</td><td>F（此前的 A–E 为预实验）</td></tr>
+<tr><td>全局模型 v2–v8</td><td>F2–F8</td></tr>
+<tr><td>全局模型 v8.4、v8.5</td><td>F8 v4、F8 v5</td></tr>
+<tr><td>全局模型 v9、v10</td><td>F9 低频探索、F10 γ = 1</td></tr>
+<tr><td>全局模型 v11</td><td>F11 混合进阶训练</td></tr>
 </table></div>
-<p>双模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应双模型 v15。端到端 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
+<p>分立模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应分立模型 v15。全局模型 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
 <ol class="chapters" aria-label="文章目录">
 <li><a href="#story-results">目前的结果</a></li>
-<li><a href="#story-reward">一　双模型与人工奖励</a></li>
-<li><a href="#story-goals">二　端到端训练的尝试（v1–v5）</a></li>
-<li><a href="#story-curves">三　搜索与蒸馏：双模型的进一步优化</a></li>
+<li><a href="#story-reward">一　分立模型与人工奖励</a></li>
+<li><a href="#story-goals">二　全局模型如何从通关结果中学习（v1–v5）</a></li>
+<li><a href="#story-curves">三　搜索与蒸馏：分立模型的进一步优化</a></li>
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
-<li><a href="#story-iterations">五　端到端 v5 到 v8 的后续优化</a></li>
+<li><a href="#story-iterations">五　全局模型 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
-<li><a href="#story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</a></li>
+<li><a href="#story-after-f8">七　全局模型 v8 的搜索效果与高难度零样本挑战</a></li>
 <li><a href="#story-gamma">八　从 v8 到 v10，几百步后的胜利值多少？</a></li>
 <li><a href="#story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</a></li>
 <li><a href="#story-next">十　后续优化方向</a></li>
 </ol>
-<h2 id="story-reward">一　双模型与人工奖励</h2>
+<h2 id="story-reward">一　分立模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
 <div class="ms-group" role="group" aria-label="单场胜率">
 <div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">01</span>单场胜率</div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/m2_summary.md">双模型 v1</a></span>初始牌组打第一幕普通怪<span class="ms-count">（500 场）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/m2_summary.md">分立模型 v1</a></span>初始牌组打第一幕普通怪<span class="ms-count">（500 场）</span></div>
 <div class="ms-score"><b class="ms-up">+30</b>70%<span class="ms-arrow">→</span><strong class="ms-after">100%</strong></div>
 <div class="ms-note">胜 +1、负 −1。另试获胜时按掉血扣分。盲测限于训练见过的 13 种普通遭遇。</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage2_summary.md">双模型 v2</a></span>第一幕加入精英和 Boss<span class="ms-count">（500 场）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage2_summary.md">分立模型 v2</a></span>第一幕加入精英和 Boss<span class="ms-count">（500 场）</span></div>
 <div class="ms-score"><b class="ms-up">+21.2</b>69.2%<span class="ms-arrow">→</span><strong class="ms-after">90.4%</strong></div>
 <div class="ms-note">扩充牌池。胜利得分为 1 − 0.35 × 掉血量 ÷ 血量上限</div>
 </div>
-<div class="ms-paused"><span class="ms-step">双模型 v3</span>实机助手（暂缓），未评测</div>
+<div class="ms-paused"><span class="ms-step">分立模型 v3</span>实机助手（暂缓），未评测</div>
 </div>
 <div class="ms-group" role="group" aria-label="第一幕通过率">
 <div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">02</span>第一幕通过率</div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage4_fullrun/summary.md">双模型 v4</a></span>战斗模型配合留药规则<span class="ms-count">（140 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage4_fullrun/summary.md">分立模型 v4</a></span>战斗模型配合留药规则<span class="ms-count">（140 局）</span></div>
 <div class="ms-score"><b class="ms-up">+28.6</b>7.1%<span class="ms-arrow">→</span><strong class="ms-after">35.7%</strong></div>
 <div class="ms-note">沿用 v2，留药由规则控制</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage5_macro/summary.md">双模型 v5</a></span>宏观模型接手选路和组牌<span class="ms-count">（140 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage5_macro/summary.md">分立模型 v5</a></span>宏观模型接手选路和组牌<span class="ms-count">（140 局）</span></div>
 <div class="ms-score"><b class="ms-up">+41.4</b>35.7%<span class="ms-arrow">→</span><strong class="ms-after">77.1%</strong></div>
 <div class="ms-note">每爬一层 +0.03，过第一幕 +1.5，另按剩余血量加分</div>
 </div>
@@ -293,37 +294,37 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div class="ms-group" role="group" aria-label="第二幕通过率">
 <div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">03</span>第二幕通过率</div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage6_3act/summary.md">双模型 v6</a></span>宏观训练拓展到三幕<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage6_3act/summary.md">分立模型 v6</a></span>宏观训练拓展到三幕<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-down">−1</b>6%<span class="ms-arrow">→</span><strong class="ms-after">5%</strong></div>
 <div class="ms-note">过前两幕分别 +0.8、+1.2，通关 +2.5，另有血量分</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7a_multiact_eval/summary.md">双模型 v7</a></span>补充后两幕战斗样本<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7a_multiact_eval/summary.md">分立模型 v7</a></span>补充后两幕战斗样本<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-even">0</b>5%<span class="ms-arrow">→</span><strong class="ms-after">5%</strong></div>
 <div class="ms-note">战败也看打掉了敌人多少血，最多补回 0.3 分</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7b_search/summary.md">双模型 v8</a></span>精英战和 Boss 战开启搜索<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7b_search/summary.md">分立模型 v8</a></span>精英战和 Boss 战开启搜索<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+5</b>5%<span class="ms-arrow">→</span><strong class="ms-after">10%</strong></div>
 <div class="ms-note">只在出牌时搜索，不改训练奖励</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7c_semantics/summary.md">双模型 v9</a></span>补充事件和 Boss 能力信息<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7c_semantics/summary.md">分立模型 v9</a></span>补充事件和 Boss 能力信息<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+12</b>5%<span class="ms-arrow">→</span><strong class="ms-after">17%</strong></div>
 <div class="ms-note">沿用三幕进度奖励，补充模型能看到的信息</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7d_scaling/summary.md">双模型 v10</a></span>调整组牌、营火和 Boss 训练<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7d_scaling/summary.md">分立模型 v10</a></span>调整组牌、营火和 Boss 训练<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+6</b>17%<span class="ms-arrow">→</span><strong class="ms-after">23%</strong></div>
 <div class="ms-note">血量至少一半时选升级 +0.07，达到 85% 仍休息 −0.05</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7e_eval/summary.md">双模型 v11</a></span>扩充遗物信息，细化删牌选择<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7e_eval/summary.md">分立模型 v11</a></span>扩充遗物信息，细化删牌选择<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+4</b>23%<span class="ms-arrow">→</span><strong class="ms-after">27%</strong></div>
 <div class="ms-note">半血以上点升级 +0.06，取消只扣 0.03，可反复得分</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7f_eval/summary.md">双模型 v12</a></span>修复营火升级奖励循环<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7f_eval/summary.md">分立模型 v12</a></span>修复营火升级奖励循环<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+8</b>27%<span class="ms-arrow">→</span><strong class="ms-after">35%</strong></div>
 <div class="ms-note">打开菜单不计分，升级或删牌生效后才结算，取消 −0.08</div>
 </div>
@@ -331,55 +332,55 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div class="ms-group" role="group" aria-label="整局通关率">
 <div class="ms-heading"><span class="ms-unit">变化（百分点）</span><span class="ms-number">04</span>整局通关率</div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7g_eval/stage7g_full_report.json">双模型 v13</a></span>加强第二幕 Boss 战前准备<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/stage7g_eval/stage7g_full_report.json">分立模型 v13</a></span>加强第二幕 Boss 战前准备<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+4</b>1%<span class="ms-arrow">→</span><strong class="ms-after">5%</strong></div>
 <div class="ms-note">进入第二、三幕 Boss 战时，血量越高加分越多，最多 +0.15。打赢 Boss 不再因掉血扣分</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it08_final/report.json">双模型 v14</a></span>调整卡牌和遗物估值<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it08_final/report.json">分立模型 v14</a></span>调整卡牌和遗物估值<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-down">−1</b>5%<span class="ms-arrow">→</span><strong class="ms-after">4%</strong></div>
 <div class="ms-note">按选牌前后整副牌的估值变化调整奖励</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it09_final/summary.md">双模型 v15</a></span>战斗模型学习搜索结果<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it09_final/summary.md">分立模型 v15</a></span>战斗模型学习搜索结果<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+1</b>4%<span class="ms-arrow">→</span><strong class="ms-after">5%</strong></div>
 <div class="ms-note">按搜索分差调整各动作的目标概率</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it10_final/summary.md">双模型 v16</a></span>按第三幕 Boss 战表现调整组牌<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it10_final/summary.md">分立模型 v16</a></span>按第三幕 Boss 战表现调整组牌<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-down">−2</b>5%<span class="ms-arrow">→</span><strong class="ms-after">3%</strong></div>
 <div class="ms-note">把卡牌对第三幕 Boss 战的估计价值计入牌组评分</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it11_final/summary.md">双模型 v17</a></span>宏观模型学习搜索结果<span class="ms-count">（100 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it11_final/summary.md">分立模型 v17</a></span>宏观模型学习搜索结果<span class="ms-count">（100 局）</span></div>
 <div class="ms-score"><b class="ms-up">+12</b>3%<span class="ms-arrow">→</span><strong class="ms-after">15%</strong></div>
 <div class="ms-note">按预计通关率比较路线和选牌，用搜索选出的动作做示范</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it12_macro/r1/dev6000.json">双模型 v18</a></span>允许替换药水<span class="ms-count">（6,000 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it12_macro/r1/dev6000.json">分立模型 v18</a></span>允许替换药水<span class="ms-count">（6,000 局）</span></div>
 <div class="ms-score"><b class="ms-up">+0.90</b>21.68%<span class="ms-arrow">→</span><strong class="ms-after">22.58%</strong></div>
 <div class="ms-note">固定模型，只切换能否换药</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it13_macro/paired6000.json">双模型 v19</a></span>扩大搜索候选范围（A → B）<span class="ms-count">（6,000 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it13_macro/paired6000.json">分立模型 v19</a></span>扩大搜索候选范围（A → B）<span class="ms-count">（6,000 局）</span></div>
 <div class="ms-score"><b class="ms-down">−0.30</b>21.70%<span class="ms-arrow">→</span><strong class="ms-after">21.40%</strong></div>
 <div class="ms-note">沿用搜索示范，改变参与比较的选项</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it14_screen/paired.json">双模型 v20</a></span>从 B 继续训练一轮，KL 系数为 1<span class="ms-count">（3,000 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it14_screen/paired.json">分立模型 v20</a></span>从 B 继续训练一轮，KL 系数为 1<span class="ms-count">（3,000 局）</span></div>
 <div class="ms-score"><b class="ms-down">−1.63</b>22.43%<span class="ms-arrow">→</span><strong class="ms-after">20.80%</strong></div>
 <div class="ms-note">用新对局的搜索示范训练，限制策略偏离原模型</div>
 </div>
 <div class="ms-row">
-<div class="ms-label"><span class="ms-step"><a href="../experiments/it15_combat/README.md">双模型 v21</a></span>精英战和 Boss 战开启搜索<span class="ms-count">（600 局）</span></div>
+<div class="ms-label"><span class="ms-step"><a href="../experiments/it15_combat/README.md">分立模型 v21</a></span>精英战和 Boss 战开启搜索<span class="ms-count">（600 局）</span></div>
 <div class="ms-score"><b class="ms-up">+8.7</b>23.3%<span class="ms-arrow">→</span><strong class="ms-after">32.0%</strong></div>
 <div class="ms-note">不再训练，搜索时同时看能否获胜和掉血量</div>
 </div>
 </div>
 </div>
-<p>双模型 v1 测了 500 场。每场都用铁甲战士的初始牌组，对手从第一幕 Overgrowth 的 13 种普通遭遇里抽。训练时这些敌人都见过，盲测换了一批随机种子。手写规则赢了 350 场，战斗模型赢了 500 场。v2 换了一套考题，包含 200 场普通战、150 场精英战和 150 场 Boss 战。</p>
-<p>各项成绩反映整组改动的效果，无法单独归因于奖励变化。每项实验都在同一批开局上比较，双模型 v1、v2、v4 均以手写战斗规则为对照。双模型 v8 和 v21 比较开关搜索。v9 与 v7 的无搜索版本比较。双模型 v18 至 v21 使用开发集，各行单独比较。</p>
-<p>双模型 v4 和 v5 用的是同一批 140 张地图。先把出牌交给战斗模型，配合留药规则，多了 40 局通过第一幕。再把选路、组牌等决策交给宏观模型，又多了 58 局。</p>
+<p>分立模型 v1 测了 500 场。每场都用铁甲战士的初始牌组，对手从第一幕 Overgrowth 的 13 种普通遭遇里抽。训练时这些敌人都见过，盲测换了一批随机种子。手写规则赢了 350 场，战斗模型赢了 500 场。v2 换了一套考题，包含 200 场普通战、150 场精英战和 150 场 Boss 战。</p>
+<p>各项成绩反映整组改动的效果，无法单独归因于奖励变化。每项实验都在同一批开局上比较，分立模型 v1、v2、v4 均以手写战斗规则为对照。分立模型 v8 和 v21 比较开关搜索。v9 与 v7 的无搜索版本比较。分立模型 v18 至 v21 使用开发集，各行单独比较。</p>
+<p>分立模型 v4 和 v5 用的是同一批 140 张地图。先把出牌交给战斗模型，配合留药规则，多了 40 局通过第一幕。再把选路、组牌等决策交给宏观模型，又多了 58 局。</p>
 <p>同样是让模型学习搜索选出的动作，在各自的 100 局盲测里，改战斗模型多通关了 1 局，改宏观模型多通关了 12 局。第三章会展开这两次实验。</p>
 <p>让两个模型从头一起练，有个麻烦。<strong class="ms-key">战斗模型</strong>还不会出牌时，给它一副好牌也可能输。负责组牌的<strong class="ms-key">宏观模型</strong>就很难从胜负里学到该拿哪张牌。于是我们先练出牌，战斗以外的选择暂时交给手写规则。</p>
 <p>比如选路时，血量充足就倾向于多打精英，血量低就尽量找有营火的路线。如果营火只有休息和升级两个选项，血量不到六成就休息，否则升级。到了第 13 层，离 Boss 近了，血量不到七成半就休息。</p>
@@ -396,71 +397,71 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>改为连续训练三幕后，<a href="../experiments/stage6_3act/summary.md">最早的两组盲测</a>各打了 100 局，分别有 67 局和 70 局通过第一幕。打完第二幕只剩 4 局和 5 局，两组都没能通关。</p>
 <h3 id="story-act-two">把同一副牌交给不同的模型</h3>
 <p>这里正好可以利用两个模型的分工。把同一副牌交给更强的战斗模型，看看能多赢几场。再反过来，固定出牌的模型，让另一个宏观模型来组牌。先试了前一种。</p>
-<p><a href="../experiments/stage7a_multiact_eval/summary.md">双模型 v7</a> 增加了第二、三幕的战斗训练样本。沿用原宏观模型时，第二幕通过率仍为 5%（5/100）。<a href="../experiments/stage7b_search/summary.md">双模型 v8</a> 只在精英战和 Boss 战中加入出牌搜索，第二幕通过率提高到 10%（10/100）。</p>
-<p><a href="../experiments/stage7c_semantics/summary.md">双模型 v9</a> 的实验中，我们发现，问号事件的选项在预处理后只保留了序号。例如，两个事件的首个选项分别消耗金币和血量，模型收到的编号却相同。修复后，输入同时保留模拟器提供的事件标识和选项标识。</p>
+<p><a href="../experiments/stage7a_multiact_eval/summary.md">分立模型 v7</a> 增加了第二、三幕的战斗训练样本。沿用原宏观模型时，第二幕通过率仍为 5%（5/100）。<a href="../experiments/stage7b_search/summary.md">分立模型 v8</a> 只在精英战和 Boss 战中加入出牌搜索，第二幕通过率提高到 10%（10/100）。</p>
+<p><a href="../experiments/stage7c_semantics/summary.md">分立模型 v9</a> 的实验中，我们发现，问号事件的选项在预处理后只保留了序号。例如，两个事件的首个选项分别消耗金币和血量，模型收到的编号却相同。修复后，输入同时保留模拟器提供的事件标识和选项标识。</p>
 <p>这个版本也补上了战斗模型原来认不出的后两幕状态。用同一个新版战斗模型，搭配旧宏观模型，100 局里有 11 局通过第二幕，换成重新训练的宏观模型，有 17 局通过。两组都没开搜索。</p>
 <h3 id="story-campfire">营火决策中的休息偏好</h3>
 <p>通关率低的时候，单看输掉的对局很难决定该改哪里。一个简单而有用的办法，是把每种选择出现的次数也数一遍。营火总共只给几个选项，最容易检查。</p>
-<p>双模型 v9 打了 100 局，遇到 534 次营火决策。升级次数是零。先前只考第一幕时尚且可以用考核范围解释这个现象，现在已经练了三幕，模型还是一次都不升级。</p>
+<p>分立模型 v9 打了 100 局，遇到 534 次营火决策。升级次数是零。先前只考第一幕时尚且可以用考核范围解释这个现象，现在已经练了三幕，模型还是一次都不升级。</p>
 <p>先看模型在营火看到了什么。铁甲战士的血量上限如果是 80，休息能回 30%，也就是 24 点。剩 30 点血时能回满这 24 点，剩 78 点血时只能回 2 点。输入里有血量和回血比例，算出这个差别还得靠网络自己。</p>
 <p>两种选择的收益也有时间差。休息立即改变血量，升级攻击牌的收益则取决于后续能否抽到这张牌，以及额外伤害能否缩短战斗。现有记录无法确定这种差异对休息偏好的影响。</p>
 <h3 id="story-healing">把实际能回的血量算给模型看</h3>
-<p><a href="../experiments/stage7d_scaling/summary.md">双模型 v10</a> 把这道算术题放进了输入预处理。现在剩 78 点血时，模型能直接读到两个数，实际回 2 点，浪费 22 点。</p>
-<p>为增加升级样本，双模型 v10 还引入两条规则。血量至少为上限的 50% 时，选择升级加 0.07 分。血量达到 85% 仍选择休息，扣 0.05 分。</p>
+<p><a href="../experiments/stage7d_scaling/summary.md">分立模型 v10</a> 把这道算术题放进了输入预处理。现在剩 78 点血时，模型能直接读到两个数，实际回 2 点，浪费 22 点。</p>
+<p>为增加升级样本，分立模型 v10 还引入两条规则。血量至少为上限的 50% 时，选择升级加 0.07 分。血量达到 85% 仍选择休息，扣 0.05 分。</p>
 <p>这是个临时办法。能回 2 点血，是模拟器知道的事实。为了这 2 点血放弃一次升级值不值，要看下一场会遇到什么、手里的牌够不够用。后一个判断最终还是希望模型自己学会。</p>
 <p>在相同的 100 张地图上复测，模型在 568 次营火选择里有 214 次选了升级。走到第三幕时，牌组里平均有 4.8 张升过级的牌，之前只有 2.8 张。</p>
-<p>固定双模型 v9 的战斗模型后，替换宏观模型使第二幕通过率从 17% 提高到 24%。双模型 v10 同时调整了抓牌和删牌的奖励，商店删牌次数从 4 次增加到 197 次。现有对照无法分离营火改动的独立贡献。</p>
+<p>固定分立模型 v9 的战斗模型后，替换宏观模型使第二幕通过率从 17% 提高到 24%。分立模型 v10 同时调整了抓牌和删牌的奖励，商店删牌次数从 4 次增加到 197 次。现有对照无法分离营火改动的独立贡献。</p>
 <h3 id="story-reward-loop">奖励投机（reward hacking）与营火升级循环</h3>
-<p><a href="../experiments/stage7e_eval/summary.md">双模型 v11</a> 的营火操作中，选择升级的比例达到 98.5%。100 局游戏共记录了 <strong class="ms-contrast">19,225 次「升级」操作</strong>，远高于实际到达营火的次数。</p>
+<p><a href="../experiments/stage7e_eval/summary.md">分立模型 v11</a> 的营火操作中，选择升级的比例达到 98.5%。100 局游戏共记录了 <strong class="ms-contrast">19,225 次「升级」操作</strong>，远高于实际到达营火的次数。</p>
 <p>看一小段操作记录就能找到问题。打开升级菜单，取消，回到原来的营火。牌组没变，血量没变，又可以打开菜单了。</p>
 <p>在血量至少还有一半时，打开菜单得 0.06 分，取消扣 0.03 分。做完这一圈，<strong class="ms-contrast">游戏回到原处，奖励多了 0.03 分</strong>。重复下去，100 局中有 13 局跑到了步数上限。</p>
-<p>强化学习里把这种现象叫作<strong class="ms-key">奖励投机（reward hacking）</strong>。我们想奖励的是「牌组里多了一张升级过的牌」，代码实际检查的是「点了一下升级」。双模型 v10 就有这个漏洞。回头看，统计升级按钮被点了多少次，连到底升了几张牌都回答不了。</p>
-<p><a href="../experiments/stage7f_eval/summary.md">双模型 v12</a> 固定 v11 的战斗模型，继续训练宏观模型。只有在牌组中已升级的牌数增加后，程序才发放升级奖励。取消操作扣 0.08 分。商店删牌也改为在确认卡牌已移除后发放奖励。</p>
+<p>强化学习里把这种现象叫作<strong class="ms-key">奖励投机（reward hacking）</strong>。我们想奖励的是「牌组里多了一张升级过的牌」，代码实际检查的是「点了一下升级」。分立模型 v10 就有这个漏洞。回头看，统计升级按钮被点了多少次，连到底升了几张牌都回答不了。</p>
+<p><a href="../experiments/stage7f_eval/summary.md">分立模型 v12</a> 固定 v11 的战斗模型，继续训练宏观模型。只有在牌组中已升级的牌数增加后，程序才发放升级奖励。取消操作扣 0.08 分。商店删牌也改为在确认卡牌已移除后发放奖励。</p>
 <p>在相同的 100 张地图上复测，<strong class="ms-result">超时从 13 局降至 0 局</strong>。616 次营火决策中有 242 次选择升级。关闭搜索后，第一幕通过率从 72% 提高到 88%，第二幕通过率从 27% 提高到 35%，三幕通关率为 1%。</p>
 <p>固定阈值还会造成奖励跳变。例如，血量上限为 80 时，同一张攻击牌在剩余 40 点血时升级可得 0.08 分，剩余 39 点血时只能得 0.02 分。两种局面的实际收益差异未必与分值差异相符。</p>
-<h2 id="story-goals">二　端到端训练的尝试（v1–v5）</h2>
+<h2 id="story-goals">二　全局模型如何从通关结果中学习（v1–v5）</h2>
 <div class="milestones" id="end-to-end-gains">
 <div class="ms-group">
 <div class="ms-heading">训练期间的三幕通过率</div>
-<div class="ms-paused"><a href="#story-imitation">预实验</a>先模仿双模型，再用整局输赢训练。端到端 v1 从零开始训练。</div>
+<div class="ms-paused"><a href="#story-imitation">预实验</a>先模仿分立模型，再用整局输赢训练。全局模型 v1 从零开始训练。</div>
 <div class="ms-paused">三幕通过率都以全部开局为分母。第三幕通过率就是整局通关率。每格按「起始 → 结束」排列。</div>
 <table aria-label="v1 至 v5 各训练时段的三幕通过率">
 <thead><tr><th scope="col">通过第一幕</th><th scope="col">通过第二幕</th><th scope="col">通过第三幕</th></tr></thead>
 <tbody>
-<tr><th scope="rowgroup" colspan="3"><a href="#story-scratch">端到端 v1</a>　按上一轮的中位楼层设定目标<span class="ms-count">（第 1 轮与第 95 轮，各 256 局）</span></th></tr>
+<tr><th scope="rowgroup" colspan="3"><a href="#story-scratch">全局模型 v1</a>　按上一轮的中位楼层设定目标<span class="ms-count">（第 1 轮与第 95 轮，各 256 局）</span></th></tr>
 <tr><td><span class="ms-pair">0.00% → <b>29.69%</b></span></td><td><span class="ms-pair">0.00% → <b>0.00%</b></span></td><td><span class="ms-pair">0.00% → <b>0.00%</b></span></td></tr>
 </tbody>
 <tbody>
-<tr><th scope="rowgroup" colspan="3"><a href="#story-boss-gate">端到端 v2</a>　集中练习打赢第一幕 Boss<span class="ms-count">（第 1 轮与第 21 轮，各 256 局）</span></th></tr>
+<tr><th scope="rowgroup" colspan="3"><a href="#story-boss-gate">全局模型 v2</a>　集中练习打赢第一幕 Boss<span class="ms-count">（第 1 轮与第 21 轮，各 256 局）</span></th></tr>
 <tr><td><span class="ms-pair">21.09% → <b>53.52%</b></span></td><td><span class="ms-pair">0.00% → <b>3.13%</b></span></td><td><span class="ms-pair">0.00% → <b>0.00%</b></span></td></tr>
 </tbody>
 <tbody>
-<tr><th scope="rowgroup" colspan="3"><a href="#story-mixed">端到端 v3</a>　集中练习打赢第二幕 Boss<span class="ms-count">（第 1–10 轮与第 26–35 轮，各 5,120 局）</span></th></tr>
+<tr><th scope="rowgroup" colspan="3"><a href="#story-mixed">全局模型 v3</a>　集中练习打赢第二幕 Boss<span class="ms-count">（第 1–10 轮与第 26–35 轮，各 5,120 局）</span></th></tr>
 <tr><td><span class="ms-pair">77.13% → <b>66.04%</b></span></td><td><span class="ms-pair">16.45% → <b>12.38%</b></span></td><td><span class="ms-pair">0.61% → <b>0.51%</b></span></td></tr>
 </tbody>
 <tbody>
-<tr><th scope="rowgroup" colspan="3"><a href="#story-mixed">端到端 v4</a>　每局分配一个阶段目标<span class="ms-count">（第 1–10 轮与第 31–40 轮，各 5,120 局）</span></th></tr>
+<tr><th scope="rowgroup" colspan="3"><a href="#story-mixed">全局模型 v4</a>　每局分配一个阶段目标<span class="ms-count">（第 1–10 轮与第 31–40 轮，各 5,120 局）</span></th></tr>
 <tr><td><span class="ms-pair">75.68% → <b>77.62%</b></span></td><td><span class="ms-pair">15.88% → <b>19.84%</b></span></td><td><span class="ms-pair">0.61% → <b>1.25%</b></span></td></tr>
 </tbody>
 <tbody>
-<tr><th scope="rowgroup" colspan="3"><a href="#story-five-goals">端到端 v5</a>　每局都记录通关结果<span class="ms-count">（第 1–50 轮与第 1708–1757 轮，各 25,600 局）</span></th></tr>
+<tr><th scope="rowgroup" colspan="3"><a href="#story-five-goals">全局模型 v5</a>　每局都记录通关结果<span class="ms-count">（第 1–50 轮与第 1708–1757 轮，各 25,600 局）</span></th></tr>
 <tr><td><span class="ms-pair">79.76% → <b>95.18%</b></span></td><td><span class="ms-pair">29.16% → <b>81.17%</b></span></td><td><span class="ms-pair">2.49% → <b>36.47%</b></span></td></tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>双模型偶尔能打通三幕了，大约每 100 局能赢 1 到 3 局。这时候，我开始考虑另一种做法。能不能用一个端到端模型，把选路、抓牌、出牌都交给同一个网络，只根据最后有没有通关来给奖励？</p>
-<p>这样一来，我就不用事先规定在营火升级值多少分、战斗中多掉 10 点血该扣多少分。在继续改进双模型的同时，我也开始尝试端到端训练。</p>
+<p>分立模型偶尔能打通三幕了，大约每 100 局能赢 1 到 3 局。这时候，我开始考虑另一种做法。能不能用一个全局模型，把选路、抓牌、出牌都交给同一个网络，只根据最后有没有通关来给奖励？</p>
+<p>这样一来，我就不用事先规定在营火升级值多少分、战斗中多掉 10 点血该扣多少分。在继续改进分立模型的同时，我也开始训练全局模型。</p>
 <p>最初的奖励规则很简单，<strong class="ms-key">打通三幕得 1 分，否则得 0 分</strong>。麻烦出在第一批数据里。一个刚初始化的网络几乎不可能打通三幕。第一场就输了，得 0 分。好不容易打到最后一战才输，还是 0 分。光看这一列数字，连哪一局打得比较好都分不出来。</p>
-<h3 id="story-imitation">使用双模型对局进行模仿学习</h3>
-<p>既然双模型已经能偶尔通关，我就先试了试模仿学习（imitation learning），用双模型打出来的对局作为训练数据，让端到端模型学习它在不同局面下的选择。</p>
-<p>双模型在 256 局中只通关了 4 局。同一批数据，如果拿来学动作，就有九万多条示范。即使最终失败，前两幕的出牌和选路仍可作为示范。</p>
-<p>端到端模型在这批记录上训练了两个周期，耗时 59 秒。在<a href="../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline">同样的 60 张地图</a>上，双模型通过第一幕 56 次。端到端模型每步选择概率最高的动作，通过第一幕 51 次，打通三幕 1 次。</p>
+<h3 id="story-imitation">使用分立模型对局进行模仿学习</h3>
+<p>既然分立模型已经能偶尔通关，我就先试了试模仿学习（imitation learning），用分立模型打出来的对局作为训练数据，让全局模型学习它在不同局面下的选择。</p>
+<p>分立模型在 256 局中只通关了 4 局。同一批数据，如果拿来学动作，就有九万多条示范。即使最终失败，前两幕的出牌和选路仍可作为示范。</p>
+<p>全局模型在这批记录上训练了两个周期，耗时 59 秒。在<a href="../experiments/terminal_10m/summary.md#behavior-cloning-dev-baseline">同样的 60 张地图</a>上，分立模型通过第一幕 56 次。全局模型每步选择概率最高的动作，通过第一幕 51 次，打通三幕 1 次。</p>
 <p>接下来撤掉示范，让模型自己玩，重新用整局的输赢来学习。第一幕通过率反而掉了下来。<a href="../experiments/terminal_10m/adaptive_curve.md#entropy-bonus-ablation">有一组实验</a>使用固定的 60 张地图，每张重复三次。追加训练 4,096 局时，180 局评测中有 147 局通过第一幕。再训练 2,048 局后，<strong class="ms-contrast">通过第一幕的仅有 17 局</strong>。</p>
 <p>为了稳住第一幕的通过率，我先试着<a href="../experiments/terminal_10m/adaptive_curve.md#entropy-bonus-ablation">去掉鼓励模型探索的额外奖励</a>，又试着<a href="../experiments/terminal_10m/adaptive_curve.md#kl-early-stopping">限制每轮训练中策略的变化幅度</a>。后来我让模型<a href="../experiments/terminal_10m/branch_sampling.md">从同一个局面往下打四次</a>，还专门从<a href="../experiments/terminal_10m/success_replay.md">它自己赢过的对局里挑局面重打</a>。限制策略变化后，第一幕的表现稳了不少，但这几种办法都没能让整局通关率持续提高。</p>
 <h3 id="story-scratch">用阶段性奖励从头训练</h3>
 <p>要让刚初始化的网络也能碰到一些 1，最简单的办法是先把得分条件改得容易些。比如先练打赢第一场。这样仍然不需要告诉它出了哪张牌该加多少分。</p>
-<p>从这次实验开始，我们不再用双模型的对局做示范。这个从零开始训练的版本就是端到端 v1。</p>
+<p>从这次实验开始，我们不再用分立模型的对局做示范。这个从零开始训练的版本就是全局模型 v1。</p>
 <p>第一轮训练的目标是过第一关，也就是打赢第一场战斗。赢了得 1 分，输了得 0 分，后面打到第几层都不影响这一轮的得分。</p>
 <p>第一批 256 局里，模型还没更新过一次参数，就有 238 局拿到了 1 分。打通三幕太难，奖励几乎全是 0。只打赢第一场又太容易，奖励几乎全是 1。更合适的目标介于两者之间，让每批对局里都有不少成功和失败的例子。</p>
 <p>让目标跟着模型的水平往后移，这种训练方式叫<strong class="ms-key">课程学习（curriculum learning）</strong>。具体做法是，模拟器在达标后继续运行，记录每局通过的最高楼层。下一轮的目标以这批楼层的中位数为基准。第一轮的中位数为第 4 层，因此第二轮通过第 4 层才得 1 分。第三轮的目标提高到第 5 层。</p>
@@ -472,13 +473,13 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>找到原因后，我们决定降低开始练 Boss 战的门槛。第 95 轮已经有 211 局见到了 Boss，完全可以用这些对局来学怎么打赢它，不必等到第一幕通过率达到 50%。</p>
 <p>因为选取训练目标的规则变了，我们从 v1 第 95 轮保存的模型另开了一条训练分支，叫作 v2。第一轮就把目标设为「击败第一幕 Boss」，打赢得 1 分，没打赢得 0 分。50% 这个门槛留到下一步用，等到至少一半的开局都能打赢 Boss，再把训练目标推进到第二幕。</p>
 <p>v2 的<a href="../experiments/terminal_10m/floor_curriculum.md#f2-74-round-summary-256-gamesround-minibatch-64">前 21 轮</a>里，每批 256 局中打赢第一幕 Boss 的局数<strong class="ms-result">从 54 局升到 137 局（53.5%）</strong>。第 22 轮，训练目标进入第二幕。</p>
-<h3 id="story-mixed">端到端 v4　按对局分配阶段目标</h3>
+<h3 id="story-mixed">全局模型 v4　按对局分配阶段目标</h3>
 <p>v3 集中练习打赢第二幕 Boss。练到后期，能打进第三幕的对局反而少了。见到第二幕 Boss 后，模型的胜率一直在 31% 左右，但每 100 局能走到它面前的，从 53 局降到了 39 局。</p>
 <p>我们怀疑，目标推得太远，模型就很难判断前面哪些决定做对了。第一幕就输了，得 0 分。打过第一幕，差一点打赢第二幕 Boss，也得 0 分。模型在练后面几关时，可能把前面学会的打法也丢了。</p>
 <p>于是我们从 v3 第 20 轮另开了 <a href="../experiments/terminal_10m/floor_curriculum.md#f3-pause-and-f4-mixed-curriculum">v4 分支</a>，让同一个模型同时练几个目标。每轮把对局分成四组，分别以打赢第一幕 Boss、到达第二幕 Boss、打赢第二幕 Boss 和到达第三幕 Boss 为目标。每局只看一个目标，完成得 1 分，否则得 0 分。这样，模型挑战后面几关的同时，也能继续练习前面的打法。</p>
 <p>比较 v4 前十轮和第 31 到 40 轮的训练记录，两组各有 5,120 局。进入第三幕的比例从 15.88% 升至 19.84%，整局通关率从 0.61% 升至 1.25%。</p>
 <p>v4 有个很浪费数据的地方。一局游戏开始时如果抽到了「打赢第一幕 Boss」，模拟器在第一幕结束后仍然会继续打。哪怕这局最后通了关，训练程序在更新策略时也只用到第一幕为止。后两幕最难采到的那些决策，已经花时间算过一遍，却全都用不上。</p>
-<h3 id="story-five-goals">端到端 v5　让最后一战的输赢也算数</h3>
+<h3 id="story-five-goals">全局模型 v5　让最后一战的输赢也算数</h3>
 <p>v5 从 v4 第 131 轮接着练。<strong class="ms-key">目标是打通三幕。</strong>从这一版开始，每局都用最终的输赢更新模型。训练初期赢得少，程序也记下这局走到了哪里，让模型从没通关的对局里学到东西。</p>
 <p>比如两局都打到了第三幕 Boss 面前，一局输了，另一局赢了。假如 v4 给这两局分配的都是「打赢第一幕 Boss」，它收到的反馈完全一样。</p>
 <div class="table"><table>
@@ -488,15 +489,15 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>第一幕要不要打精英，可能一路影响到第三幕。到了最后一战，前面各幕的结果都已确定，接下来怎么出牌只影响能否通关。把很久之后的结果分给前面做过的决定，就是强化学习里的信用分配（credit assignment）问题。</p>
 <p>具体做法是让同一个网络估计各幕进度和最终通关的可能性。训练时，程序把每项实际结果和当时的预期作比较，加权合起来更新同一套出牌策略。<a href="tutorial-rl-from-scratch.md#f5--five-heads-and-a-shared-policy">整局通关的权重至少占 25%</a>。</p>
-<h4 id="story-engine">端到端 v5 的训练基础设施优化</h4>
+<h4 id="story-engine">全局模型 v5 的训练基础设施优化</h4>
 <p>v4 第 96 轮训练用了 150 秒，其中 105 秒都在采集对局。采集快结束时，GPU 平均利用率只有 14%。</p>
 <p>到了 v5，我们用 12 个进程并行运行 264 个模拟器，把不同对局的决策凑成一批交给 GPU 计算，训练时还启用了 Bv16 混合精度。</p>
 <p id="story-timing">同一张 RTX 4090，每轮同样打 512 局，<a href="../experiments/terminal_10m/collection_throughput.md">v5 第 881 到 910 轮</a>平均只用 32.6 秒采集对局，整轮耗时降到 61.4 秒，每小时能打约 3 万局。另一次<a href="../experiments/terminal_10m/throughput_redesign.md">128 局对照实验</a>中，用 NumPy 批量处理数据替代部分 Python 循环，采集和训练的总耗时缩短了 13%。</p>
-<p>v5 是我第一次把端到端模型长时间练下去。每轮 512 局，一共跑了 1,800 轮，打了 <strong class="ms-result">921,600 局</strong>。</p>
+<p>v5 是我第一次把全局模型长时间练下去。每轮 512 局，一共跑了 1,800 轮，打了 <strong class="ms-result">921,600 局</strong>。</p>
 <figure id="story-f5-curve" style="margin:22px 0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" style="display:block;width:100%;height:auto" role="img" aria-label="端到端 v5 训练通关率（无搜索），前 50 轮为 2.49%，第 1,708 至 1,757 轮为 36.47%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" style="display:block;width:100%;height:auto" role="img" aria-label="全局模型 v5 训练通关率（无搜索），前 50 轮为 2.49%，第 1,708 至 1,757 轮为 36.47%">
 <g fill="#506962" font-size="18" font-family="sans-serif">
-<text x="54" y="21" font-weight="bold" fill="#175e50">端到端 v5 训练通关率（无搜索）</text>
+<text x="54" y="21" font-weight="bold" fill="#175e50">全局模型 v5 训练通关率（无搜索）</text>
 <path d="M54 237H591" stroke="#d6e3df"/><text x="46" y="243" text-anchor="end">0%</text>
 <path d="M54 187H591" stroke="#d6e3df"/><text x="46" y="193" text-anchor="end">10%</text>
 <path d="M54 137H591" stroke="#d6e3df"/><text x="46" y="143" text-anchor="end">20%</text>
@@ -515,10 +516,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </g></svg>
 <figcaption>每个点统计截至该轮的最近 50 轮，共 25,600 局。训练期间模型持续更新，通关率从最初的 2.49% 升至第 1,757 轮的 36.47%。图中未包含最后 43 轮。</figcaption>
 </figure>
-<h2 id="story-curves">三　搜索与蒸馏：双模型的进一步优化</h2>
-<p>在端到端 v5 开始长时间训练的同时，我也在继续探索双模型的上限。这时候，主要的优化方向已经从人工设计奖励，转向了搜索和蒸馏。</p>
+<h2 id="story-curves">三　搜索与蒸馏：分立模型的进一步优化</h2>
+<p>在全局模型 v5 开始长时间训练的同时，我也在继续探索分立模型的上限。这时候，主要的优化方向已经从人工设计奖励，转向了搜索和蒸馏。</p>
 <h3 id="story-dual-combat">用搜索改进战斗模型</h3>
-<p>双模型 v14 开着搜索打了 1,000 局。472 局见到了最后一个 Boss，只有 71 局通关。有 401 局输在了最后一战。我们先从出牌顺序入手，看同一副牌还能多赢多少场。</p>
+<p>分立模型 v14 开着搜索打了 1,000 局。472 局见到了最后一个 Boss，只有 71 局通关。有 401 局输在了最后一战。我们先从出牌顺序入手，看同一副牌还能多赢多少场。</p>
 <p>举个只用初始牌就能摆出来的局面。铁甲战士有 3 点能量，最后一个敌人还剩 17 点血，没有格挡，这回合要打你 12 点。手里有一张<span data-sts="Bash">痛击</span>和一张<span data-sts="StrikeIronclad">打击</span>，都没升级。两张牌正好打完，先出哪张？</p>
 <div class="table"><table>
 <tr><th>出牌顺序</th><th>造成伤害</th><th>敌人行动前</th></tr>
@@ -546,10 +547,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>选牌时多了一个出牌搜索里不那么显眼的问题。拿了不同的牌，往下打四层，一边可能多剩 10 点血，另一边可能多拿到一件遗物。接下来用什么比较这两份存档？</p>
 <p>为此，我们又训练了一个价值模型。给它看三万局游戏里的记录，输入是当时的牌组、遗物和血量等信息，拿后来有没有通关做答案。练好以后，给它一份没打完的存档，它就能估计从这里继续玩有多大机会通关。</p>
 <p id="story-search">这样，从同一份战后存档出发，三张候选牌各拿一次，<strong class="ms-key">每个选项往下打四层，重复 12 次</strong>。四层之后还没打完的对局，就由价值模型估分。</p>
-<p>在相同的 420 张地图上，宏观模型直接决策的通关率为 5.0%，在低置信度局面启用搜索后为 9.05%。<a href="../experiments/it11_final/summary.md">双模型 v17</a> 使用搜索结果蒸馏宏观模型。每轮蒸馏后关闭搜索，另打 3,000 局。第五轮通关率为 23.5%，第六轮为 23.4%。</p>
+<p>在相同的 420 张地图上，宏观模型直接决策的通关率为 5.0%，在低置信度局面启用搜索后为 9.05%。<a href="../experiments/it11_final/summary.md">分立模型 v17</a> 使用搜索结果蒸馏宏观模型。每轮蒸馏后关闭搜索，另打 3,000 局。第五轮通关率为 23.5%，第六轮为 23.4%。</p>
 <p>回到第一章那批固定的 100 张盲测地图。关闭搜索，战斗模型保持不变，只替换宏观模型，<strong class="ms-result">通关数从 3 局增加到 15 局</strong>。这次多赢了 12 局。前面两轮战斗蒸馏多赢了 1 局。两次实验的起点不同，不能据此断定改进组牌总比改进出牌更有效。</p>
 <h3 id="story-removal-search">删牌三选一，三个选项都是打击</h3>
-<p>早期的双模型删掉<span data-sts="StrikeIronclad">打击</span>能得分，牌组里还有打击却删了<span data-sts="DefendIronclad">防御</span>就要扣分。到了双模型 v18，这条奖励已经取消，改由搜索比较删哪张牌更好。可搜索最多只试模型排在前面的三个选项，同名牌的每一张都占一个位置。</p>
+<p>早期的分立模型删掉<span data-sts="StrikeIronclad">打击</span>能得分，牌组里还有打击却删了<span data-sts="DefendIronclad">防御</span>就要扣分。到了分立模型 v18，这条奖励已经取消，改由搜索比较删哪张牌更好。可搜索最多只试模型排在前面的三个选项，同名牌的每一张都占一个位置。</p>
 <p>我们翻了 <a href="../experiments/it12_diag/removal_bias.md">3,000 局搜索记录</a>，只看第一幕里两种牌都能删、也确实启动了搜索的局面。</p>
 <div class="table"><table>
 <tr><th>删牌时实际比较了什么</th><th>次数</th></tr>
@@ -560,23 +561,23 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>如果第一幕第一次要删未升级的打击时，改删一张未升级的防御，之后让原模型接着打，结果会怎样？6,000 局里有 2,835 局符合条件。323 局由负转胜，275 局由胜转负，总通关数从 1,391 增至 1,439。</p>
 <p>多赢的 48 局还不足以定出一条通用的删牌顺序。这里更值得留意的是，<strong class="ms-key">旧模型决定了搜索能看到哪些选项</strong>。删防御连候选都进不去，搜索也就没机会教模型改掉这个习惯。</p>
 <h4 id="story-dual-search-scope">把搜索从 Boss 战扩展到精英战</h4>
-<p>双模型随后增加了替换药水的能力。<a href="../experiments/it15_combat/README.md">双模型 v21</a> 固定两个模型的参数，在同一批 600 张开发用地图上比较三种搜索设置。双模型直接决策能通关 140 局（23.3%），只在 Boss 战用搜索能通关 182 局（30.3%），精英战也用搜索则能通关 192 局（32.0%）。</p>
-<h3 id="story-f5-results"><span id="story-f5-resume">双模型 v21 与端到端 v5 的通关率对照</span></h3>
-<p>再看同时训练的端到端模型。我们固定端到端 v5 第 1,757 轮的参数，关闭搜索，用铁甲战士在难度0下独立评测 128 局。端到端 v5 <a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。该结果接近双模型开启精英战和 Boss 战搜索时的 32.0%。由于评测使用了不同的地图，两组数据不足以判断哪种方案更强。</p>
+<p>分立模型随后增加了替换药水的能力。<a href="../experiments/it15_combat/README.md">分立模型 v21</a> 固定两个模型的参数，在同一批 600 张开发用地图上比较三种搜索设置。分立模型直接决策能通关 140 局（23.3%），只在 Boss 战用搜索能通关 182 局（30.3%），精英战也用搜索则能通关 192 局（32.0%）。</p>
+<h3 id="story-f5-results"><span id="story-f5-resume">分立模型 v21 与全局模型 v5 的通关率对照</span></h3>
+<p>再看同时训练的全局模型。我们固定全局模型 v5 第 1,757 轮的参数，关闭搜索，用铁甲战士在难度0下独立评测 128 局。全局模型 v5 <a href="../experiments/terminal_10m/f5_r1757_ascension.md">通关了 42 局，通关率为 32.8%</a>。该结果接近分立模型开启精英战和 Boss 战搜索时的 32.0%。由于评测使用了不同的地图，两组数据不足以判断哪种方案更强。</p>
 <h3 id="story-bitter-lesson">从营火升级看《The Bitter Lesson》</h3>
-<p>回头看双模型的训练代码，有个变化很有意思。它一直保留了两个网络，最早用来教这两个网络做决定的人工奖励却陆续删掉了。</p>
-<p>拿掉血惩罚来说。在训练用的难度0下，打赢第一幕的 Boss 时还剩 1 点血，还是剩 50 点血，进入第二幕都会回满血。双模型 v13 取消了 Boss 战获胜时的掉血惩罚，胜利统一得 1 分。普通战和精英战仍保留掉血惩罚。</p>
+<p>回头看分立模型的训练代码，有个变化很有意思。它一直保留了两个网络，最早用来教这两个网络做决定的人工奖励却陆续删掉了。</p>
+<p>拿掉血惩罚来说。在训练用的难度0下，打赢第一幕的 Boss 时还剩 1 点血，还是剩 50 点血，进入第二幕都会回满血。分立模型 v13 取消了 Boss 战获胜时的掉血惩罚，胜利统一得 1 分。普通战和精英战仍保留掉血惩罚。</p>
 <p>宏观模型最初根据当前血量和营火操作直接计分。改用搜索蒸馏后，搜索根据后续通关概率和预计到达的楼层比较休息与升级，宏观模型学习搜索选出的动作。</p>
-<p>营火的例子很像 Rich Sutton 在 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a> 里讨论的情形。最初要由人定下剩多少血时升级能加几分。后来有了更多计算量，双模型可以把休息和升级都试一遍，端到端 v5 可以从大量对局里学。两种方法都省去了给升级手工定价这一步。</p>
-<p>到这里，端到端 v5 只靠一个网络直接做决定，通关率已经接近双模型加搜索的成绩。接下来我把主要精力放在端到端模型上，想弄清楚它还有哪些地方可以改进。</p>
+<p>营火的例子很像 Rich Sutton 在 <a href="https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf">《The Bitter Lesson》</a> 里讨论的情形。最初要由人定下剩多少血时升级能加几分。后来有了更多计算量，分立模型可以把休息和升级都试一遍，全局模型 v5 可以从大量对局里学。两种方法都省去了给升级手工定价这一步。</p>
+<p>到这里，全局模型 v5 只靠一个网络直接做决定，通关率已经接近分立模型加搜索的成绩。接下来我把主要精力放在全局模型上，想弄清楚它还有哪些地方可以改进。</p>
 <figure id="story-dual-win-rates" style="margin:22px 0">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 314" role="img" style="display:block;width:100%;height:auto" aria-label="难度0整局通关率。双模型无搜索 23.3%，仅搜索 Boss 战 30.3%，搜索精英战和 Boss 战 32.0%。端到端 v5 在另一批地图上无搜索 32.8%。">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 314" role="img" style="display:block;width:100%;height:auto" aria-label="难度0整局通关率。分立模型无搜索 23.3%，仅搜索 Boss 战 30.3%，搜索精英战和 Boss 战 32.0%。全局模型 v5 在另一批地图上无搜索 32.8%。">
 <g font-family="sans-serif" font-size="19" fill="#284d46">
 <text x="0" y="23" font-size="22" font-weight="bold">难度0整局通关率</text>
-<text x="0" y="63" font-weight="bold" fill="#147667">双模型 v21</text>
+<text x="0" y="63" font-weight="bold" fill="#147667">分立模型 v21</text>
 <text x="596" y="63" text-anchor="end">同一批 600 局</text>
 <path d="M0 211H600" stroke="#c9d9d3"/>
-<text x="0" y="246" font-weight="bold" fill="#96501e">端到端 v5 · 第 1,757 轮</text>
+<text x="0" y="246" font-weight="bold" fill="#96501e">全局模型 v5 · 第 1,757 轮</text>
 <text x="596" y="246" text-anchor="end">另测 128 局</text>
 <g transform="translate(0 96)">
 <text y="7">无搜索</text>
@@ -599,16 +600,16 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="596" y="7" text-anchor="end" font-weight="bold">32.8%</text>
 </g>
 </g></svg>
-<figcaption>在同一批地图上，双模型只搜 Boss 战比无搜索多通关 42 局，把搜索扩大到精英战又多通关 10 局。端到端 v5 使用另一批地图，不能据此判断两种模型的强弱。</figcaption>
+<figcaption>在同一批地图上，分立模型只搜 Boss 战比无搜索多通关 42 局，把搜索扩大到精英战又多通关 10 局。全局模型 v5 使用另一批地图，不能据此判断两种模型的强弱。</figcaption>
 </figure>
 <h2 id="story-mechanics">四　如何评估模型的进步</h2>
 <h3 id="story-act-rates">最终 Boss 胜率连涨，整局通关率为什么反而跌了？</h3>
-<p>端到端 v5 练到第 575 轮时，最近 25 轮比前 25 轮少通关了 84 局。可只看打到最终 Boss 的对局，胜率还在往上走。</p>
+<p>全局模型 v5 练到第 575 轮时，最近 25 轮比前 25 轮少通关了 84 局。可只看打到最终 Boss 的对局，胜率还在往上走。</p>
 <p>一局要通关，先得活着走到最终 Boss 面前，再打赢它。<strong class="ms-key">整局通关率就是这两个概率相乘。</strong></p>
 <figure id="story-act-flow" style="margin:24px 0">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 472" style="display:block;width:100%;height:auto" role="img" aria-labelledby="act-flow-title act-flow-desc">
 <title id="act-flow-title">最终战胜率逐段上升，中间少了 494 局打到最终战，整局通关率短暂回落</title>
-<desc id="act-flow-desc">端到端 v5 连续三段训练，每段 12,800 局。进入最终战的局数为 7,507、7,013、7,579，最终战胜率为 27.0%、27.7%、27.8%，整局通关率为 15.8%、15.2%、16.5%。</desc>
+<desc id="act-flow-desc">全局模型 v5 连续三段训练，每段 12,800 局。进入最终战的局数为 7,507、7,013、7,579，最终战胜率为 27.0%、27.7%、27.8%，整局通关率为 15.8%、15.2%、16.5%。</desc>
 <g font-family="system-ui,sans-serif" fill="#203b35" text-anchor="middle">
 <rect x="255" y="0" width="165" height="465" rx="10" fill="#fcf0e4"/>
 <path d="M0 52H610 M0 230H610" fill="none" stroke="#c5d5cf" stroke-width="1.5"/>
@@ -663,9 +664,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>但如果它学会的是提前留一瓶药，或者少往牌组里塞几张用不上的牌，也可能得到这个结果。分辨这两种解释，有一个简单的办法。<strong class="ms-key">把进战前的游戏存下来</strong>，让两个模型接手完全相同的牌组、血量和药水，再各打一遍。</p>
 <p>把这类能反复拿来考不同版本的测试放在一起，就有了一套基准测试（benchmark）。我们给铁甲战士做的第一版叫 Ironclad Benchmark V1，分六部分，分别考察整局通关、游戏机制、单回合战术、固定开局战斗、宏观决策和价值估计。评测使用铁甲战士，难度设为0，冻结模型参数，关闭搜索，每一步选择概率最高的动作。评测样本和答案不参与训练。</p>
 <h3 id="story-bench-runs">整局评测与固定开局对照</h3>
-<p>以 v5 之后的三代端到端模型为例。我们从 v6、v7 和 v8 各取两个版本，在同一批 2,000 张地图上进行评测。剔除任一版本出现超时的 4 张地图后，六个版本均完成了 1,996 局。整局通关率以这 1,996 局为分母，最终战胜率以各版本实际进入最终战的局数为分母。</p>
+<p>以 v5 之后的三代全局模型为例。我们从 v6、v7 和 v8 各取两个版本，在同一批 2,000 张地图上进行评测。剔除任一版本出现超时的 4 张地图后，六个版本均完成了 1,996 局。整局通关率以这 1,996 局为分母，最终战胜率以各版本实际进入最终战的局数为分母。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>到达最终战</th><th>通关局数</th><th>整局通关率</th><th>最终战胜率</th></tr>
+<tr><th>全局模型</th><th>到达最终战</th><th>通关局数</th><th>整局通关率</th><th>最终战胜率</th></tr>
 <tr><td>v6 第 87 轮</td><td>1,671</td><td>925</td><td>46.34%</td><td>55.36%</td></tr>
 <tr><td>v6 第 210 轮</td><td>1,701</td><td>915</td><td>45.84%</td><td>53.79%</td></tr>
 <tr><td>v7 第 180 轮</td><td>1,692</td><td>961</td><td>48.15%</td><td>56.80%</td></tr>
@@ -709,7 +710,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>从第一层开始，v8 比 v7 <strong class="ms-result">多通关 40 局</strong>。换成相同的最终战存档，v8 反而<strong class="ms-contrast">少赢了 3 场</strong>。这次复测没有显示出 v8 在最终战中的优势，也无法确定那 40 局里有多少是靠组牌赢下的。</p>
 <p>宏观决策测试包含 2,000 个局面。以战后选牌为例，分别模拟拿牌和跳过两种选择，在八组配对的随机条件下由同一参考模型继续游戏，比较当前幕的通过率。价值估计测试另取 1,000 个局面，将模型预测的回报与参考模型续打八次的平均折扣回报比较。</p>
 <h3 id="story-boss-handoff">在最终 Boss 门口交换存档</h3>
-<p>要把战前准备和临场出牌分开看，可以让两个版本互相接手对方打到最后一战的存档。端到端 v5 做过一次这样的<a href="../experiments/terminal_10m/behavior_handoff.md">交叉测试</a>。第 960 轮和第 1,220 轮各打同一批 256 个开局，分别有 179 局和 182 局见到最终 Boss。</p>
+<p>要把战前准备和临场出牌分开看，可以让两个版本互相接手对方打到最后一战的存档。全局模型 v5 做过一次这样的<a href="../experiments/terminal_10m/behavior_handoff.md">交叉测试</a>。第 960 轮和第 1,220 轮各打同一批 256 个开局，分别有 179 局和 182 局见到最终 Boss。</p>
 <p>每份存档保留当时的牌组、遗物、血量、药水和随机状态。两个版本各从这里打三次，下表是最终战胜率。</p>
 <div class="table"><table>
 <tr><th>谁打到门口</th><th>第 960 轮<br>接手</th><th>第 1,220 轮<br>接手</th></tr>
@@ -726,10 +727,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>开场平均药水数</td><td>1.1 瓶</td><td>1.6 瓶</td></tr>
 </table></div>
 <p>到了 Boss 战，两个版本的用药比例都在 91% 左右。让新版重打自己带来的 182 份最终战存档，禁止主动喝药后，胜率从 42.9% 降到 30.0%。药水在最后一战确实帮了忙。至于前面哪一瓶值得省，还得把喝与不喝两条路都从当时的普通战打到最后，连省药后提前阵亡的局也算进去。</p>
-<h2 id="story-iterations">五　端到端 v5 到 v8 的后续优化</h2>
+<h2 id="story-iterations">五　全局模型 v5 到 v8 的后续优化</h2>
 <p>从 v5 到 v8，我们希望模型做决定时能看到的信息和玩家一致。检查旧版输入时，我们发现有些信息明明显示在游戏界面上，模型却没收到。后面几版陆续补上了这些遗漏，没有给模型提供玩家看不到的额外信息。</p>
 <h3 id="story-attack-preview">敌人剩 11 点血，能斩杀却显示打不死</h3>
-<p>第三章里，端到端 v5 第 1,757 轮在 128 局里赢了 42 局。后来我们发现，模型收到的伤害预览有时连攻击次数都算错了。比如升级后的<span data-sts="TwinStrike">双重打击</span>能打死剩 11 点血的敌人，模拟器也确实判定敌人死亡，可出牌前传给模型的斩杀标记却是「否」。</p>
+<p>第三章里，全局模型 v5 第 1,757 轮在 128 局里赢了 42 局。后来我们发现，模型收到的伤害预览有时连攻击次数都算错了。比如升级后的<span data-sts="TwinStrike">双重打击</span>能打死剩 11 点血的敌人，模拟器也确实判定敌人死亡，可出牌前传给模型的斩杀标记却是「否」。</p>
 <p>我们让铁甲战士的 37 张攻击牌分别以升级前、升级后两种形态，在七种条件下各打一次，逐一核对预览伤害和敌人实际掉血。<a href="../experiments/terminal_10m/f5_attack_previews.md">检查出错的局面</a>后，我们修正了多段攻击等效果的预览，固定模型权重，<a href="../experiments/terminal_10m/f5_preview_fix.md">重跑原来的测试</a>。</p>
 <div class="table"><table>
 <tr><th>复测项目</th><th>修复前</th><th>修复后</th></tr>
@@ -737,18 +738,18 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>128 局无搜索通关数</td><td>42 局</td><td>48 局</td></tr>
 </table></div>
 <p>这 518 次单敌人测试里，预览和实际伤害已经对上了。整局复测有 9 局由负转胜，3 局由胜转负。只有 12 局改变了胜负，还不能确定换一批地图也能提高通关率。</p>
-<h3 id="story-f6-inputs">端到端 v6　补上战斗中看得见的细节</h3>
+<h3 id="story-f6-inputs">全局模型 v6　补上战斗中看得见的细节</h3>
 <p>以<span data-sts="PenNib">钢笔尖</span>为例，每打出 10 张攻击牌，第 10 张的伤害翻倍。玩家能直接看到遗物上的计数，v5 只知道自己有这件遗物，<strong class="ms-contrast">看不到计数</strong>。</p>
 <p>假设手里有两张攻击牌，一张伤害低，一张伤害高。计数是 8 时，先出伤害低的那张，就能让第二张翻倍。计数是 7 时，两张都打完也触发不了。v5 虽然能看到伤害预览，但这两种局面下，下一张攻击牌都不会翻倍，光看预览分不出区别。</p>
 <p><a href="../experiments/terminal_10m/f6.md#inputs">v6</a> 从 v5 第 1,800 轮接着练，沿用原来的训练方法，先补上这些缺失的信息。除了遗物计数和生效状态，模型还能读到敌人类型，并在一场战斗里区分同名牌的不同副本。</p>
-<h3 id="story-f7-events">端到端 v7　让模型看清事件里的交易条件</h3>
+<h3 id="story-f7-events">全局模型 v7　让模型看清事件里的交易条件</h3>
 <figure class="game-scene" style="margin:24px 0">
 <img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/0aa6bff0eff26e37ccfdb07ad6cab52f8ab1ed4b/ss_0aa6bff0eff26e37ccfdb07ad6cab52f8ab1ed4b.1920x1080.jpg?t=1797608977" width="1920" height="1080" loading="lazy" alt="地图事件展示两个选项和各自的代价" style="display:block;width:100%;height:auto;border-radius:5px">
 <figcaption style="color:#526c64;font-size:14px;line-height:1.7;margin-top:7px">同一场事件里，可以给一张攻击牌附魔，也可以选一张牌进行变化。　<a href="https://store.steampowered.com/app/2868840/Slay_the_Spire_2/">Steam 官方截图</a></figcaption>
 </figure>
 <p>地图事件里有个类似的问题。玩家遇到一笔遗物交易，得先看<strong class="ms-key">自己要交出哪件遗物，又能换回哪件</strong>。只知道有个「交换」选项，很难判断这笔交易值不值。</p>
 <p><a href="../experiments/terminal_10m/f7_event_offers.md">v7</a> 从 v6 第 210 轮接着练，把事件界面上写明的价格、数量和物品分别对应到每个选项。交易双方的遗物都已展示时，模型就能区分交出和获得的遗物。购买随机遗物时，模型只知道价格和数量，和玩家一样要等买完才知道拿到了什么。</p>
-<h3 id="story-f8-ppo">端到端 v8　让更多对局参与训练</h3>
+<h3 id="story-f8-ppo">全局模型 v8　让更多对局参与训练</h3>
 <p>训练 v7 时，我们发现每轮采集的决策有一半以上没用上。假设用旧策略收集了一批对局，拿其中一部分训练后，模型的打法已经变了很多。再用剩下的数据更新时，就有可能在反复学习一个自己已经很少会做的选择。</p>
 <p>我们用的训练算法叫 PPO。这里给它加了一道检查，每更新一批参数，就比较新旧策略给动作分配的概率。衡量两组概率分布差异的量叫 KL 散度。差异超过设定的上限，这一轮就停下来，换新策略重新打。</p>
 <p>看一下 v7 第 261 至 360 轮，100 轮里有 86 轮提前停了。辛苦模拟出来的决策，只有 47.3% 真正用于更新网络。</p>
@@ -768,12 +769,12 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>第 4 版<br>v8.4</td><td>最近四次操作、已知的牌堆顶</td></tr>
 <tr><td>第 5 版<br>v8.5</td><td>地图连线、选牌进度、<br>放弃的药水种类</td></tr>
 </table></div>
-<h3 id="story-f8-memory">端到端 v8.4　记住刚放回牌堆顶的那张牌</h3>
+<h3 id="story-f8-memory">全局模型 v8.4　记住刚放回牌堆顶的那张牌</h3>
 <p>打出<span data-sts="Headbutt">头槌</span>，把弃牌堆里的一张<span data-sts="Bash">痛击</span>放回抽牌堆顶。手里还有<span data-sts="Cascade">倾泻</span>，剩 1 点能量。这时打出去，会自动打出哪张牌？</p>
 <p>答案是刚放回去的<span data-sts="Bash">痛击</span>。只看抽牌堆里有哪些牌，没法确定下一张，但玩家记得刚才选的是哪张。<a href="../experiments/terminal_10m/f8_visible_v4.md">v8.4</a> 从原版 v8 第 180 轮接着练，开始单独记录<strong class="ms-key">玩家能确定顺序的牌堆顶，最多三张</strong>。抽走一张就从记录里去掉一张。牌堆发生变化、无法确认顺序时，就丢掉不确定的记录。模拟器不会把洗牌后的暗牌顺序交给模型。</p>
 <p>这版还给模型保留了本场战斗最近四次操作，包括出了哪张牌、选了哪个目标、用了什么药水。另有几个计数单独记录，比如本回合出了几张牌、掉过血没有。即使第一张牌已经挤出了最近四次操作，模型仍能看到本回合的出牌总数。</p>
 <p>加上这些信息后，我们先用原来的权重做了一次回放对照。新输入对应的权重初始值都是零，<strong class="ms-key">529 次决策的首选动作全部和原版一致</strong>。这一步检查的是迁移有没有改变原来的打法。要验证它后来会不会利用牌顶信息，还得换一张放回去的牌，看它会不会跟着改变出牌顺序。</p>
-<h3 id="story-f8-swaps">端到端 v8.5　药水栏满了，能不能换一瓶？</h3>
+<h3 id="story-f8-swaps">全局模型 v8.5　药水栏满了，能不能换一瓶？</h3>
 <p>下一层就是精英战，战后奖励里有一瓶能打 20 点伤害的<span data-sts="FirePotion">火焰药水</span>，药水栏已经满了。玩家可以扔掉一瓶旧药，给它腾个位置。模型的记录里却只写着「跳过」。</p>
 <p>我们检查了 <a href="../training-notes/2026-12-20-f8-v5-candidates.md">v8.4 第 40 轮的 64 局</a>。药水栏有空位时，模型能从「领取」动作读到药水种类。栏位一满，「领取」消失了，「跳过」又没写明放弃的是哪瓶药。即使把名字补上，模型能选的动作里还缺了「替换」。</p>
 <div class="table"><table>
@@ -787,11 +788,11 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>v8.5 从 v8.4 第 100 轮接着练。刚迁移完权重，还没更新参数，我们就让模型打了 18 局。164 次可以换药的机会里，它<strong class="ms-result">换了 58 次</strong>。这说明模型已经能执行这个动作。换得值不值，还得比较同一局里换与不换的结果。</p>
 <p id="story-f8-observations"><a href="../training-notes/2026-12-20-f8-v5.md">v8.5</a> 还补上了地图节点之间的连线、部分事件选项的标记，以及多选时已经选了哪些牌。</p>
 <p>在<a href="#story-f8-results">同一批 4,096 个难度0开局</a>上关闭搜索，v8.4 第 100 轮通关 2,186 局（53.37%），v8.5 第 100 轮通关 2,393 局（58.42%）。<strong class="ms-result">多赢的 207 局</strong>包含继续训练和多项改动的共同影响。要单独估计换药的作用，还得固定模型和输入，只切换是否允许替换。</p>
-<h3 id="story-f5-f8-rates">从端到端 v5 到 v8，整局通关率提高了多少？</h3>
+<h3 id="story-f5-f8-rates">从全局模型 v5 到 v8，整局通关率提高了多少？</h3>
 <p>从 v5 第 20 轮到原版 v8 第 180 轮，我们选了 23 个模型存档，各用铁甲战士打<a href="../experiments/terminal_10m/f8_blog_eval.json">同一批 96 个难度0开局</a>。每次从第一层开始，关闭搜索，选择概率最高的动作。v5 第 20 轮通关 4 局，v5 第 1,800 轮通关 44 局，v8 第 180 轮通关 57 局。</p>
 <figure id="story-lineage-curve" style="margin:22px 0">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 548" style="display:block;width:100%;height:auto" role="img" aria-labelledby="lineage-title lineage-desc">
-<title id="lineage-title">端到端 v5 到 v8 的整局通关率（无搜索）</title>
+<title id="lineage-title">全局模型 v5 到 v8 的整局通关率（无搜索）</title>
 <desc id="lineage-desc">各版在相同的 96 个开局上的通关局数。v5-R20 4 局，v5-R160 10 局，v5-R300 12 局，v5-R460 15 局，v5-R600 14 局，v5-R760 21 局，v5-R900 17 局，v5-R1000 22 局，v5-R1060 29 局，v5-R1200 29 局，v5-R1360 40 局，v5-R1500 38 局，v5-R1660 43 局，v5-R1800 44 局，v6-R160 50 局，v6-R210 40 局，v7-R160 47 局，v7-R300 43 局，v7-R363 53 局，v8-R20 47 局，v8-R120 51 局，v8-R160 60 局，v8-R180 57 局。</desc>
 <g font-family="sans-serif" font-size="19" fill="#29483f">
 <text x="4" y="24" font-size="22" font-weight="bold">整局通关率（无搜索）</text>
@@ -853,7 +854,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </figure>
 <p>这 96 个开局也用于观察模型选牌，样本较小，每多赢一局，通关率就变动约 1.04 个百分点。例如，v6 第 210 轮只赢了 40 局，比 v5 第 1,800 轮少 4 局。把这两个版本和后续的 v7、v8 放到另一批 4,096 个难度0开局上，仍然关闭搜索，v6 反而比 v5 多赢了 95 局。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
+<tr><th>全局模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
 <tr><td>v5 第 1,800 轮</td><td>1,780</td><td>43.46%</td></tr>
 <tr><td>v6 第 210 轮</td><td>1,875</td><td>45.78%</td></tr>
 <tr><td>v7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
@@ -864,10 +865,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h2 id="story-logits">六　从玩家角度理解模型的进化</h2>
 <p id="story-player">铁甲战士还剩七成血，走进营火。休息能把血回满，升级可以让一张牌在接下来的每场战斗里都更好用。如果下一层就要打 Boss，你会改主意吗？</p>
 <h3 id="story-player-fire">第 7 层敢升级，第 16 层先回血</h3>
-<p>第一章里，双模型 v9 遇到 534 次营火，一次也没升级。后来我们给升级加分，又遇到了反复打开升级菜单的问题。换成端到端模型后，训练程序不再给休息和升级分别打分。它会在什么时候放弃回血？</p>
+<p>第一章里，分立模型 v9 遇到 534 次营火，一次也没升级。后来我们给升级加分，又遇到了反复打开升级菜单的问题。换成全局模型后，训练程序不再给休息和升级分别打分。它会在什么时候放弃回血？</p>
 <p>我们从第一幕取出 <a href="../experiments/terminal_10m/f5_overnight.html">255 个只有休息和升级两个选项的营火存档</a>，把血量调到上限的 70%。每个存档问两遍，牌组、遗物和药水都不动，只改模型看到的楼层。下表列出模型给「休息」的平均概率。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>第 7 层休息</th><th>第 16 层休息</th></tr>
+<tr><th>全局模型</th><th>第 7 层休息</th><th>第 16 层休息</th></tr>
 <tr><td>v4</td><td>98.6%</td><td>99.4%</td></tr>
 <tr><td>v5 第 500 轮</td><td>56.7%</td><td>99.7%</td></tr>
 <tr><td>v5 第 580 轮</td><td>98.5%</td><td>100.0%</td></tr>
@@ -878,14 +879,14 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-player-route">少打的精英，主要是哪几场？</h3>
 <p>打精英能拿遗物，可还剩三成多血，你会绕路吗？我们挑了 166 个能绕开精英的岔路口，每个存档只改血量，比较模型选择精英路线的平均概率。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>剩 95% 血量</th><th>剩 35% 血量</th></tr>
+<tr><th>全局模型</th><th>剩 95% 血量</th><th>剩 35% 血量</th></tr>
 <tr><td>v4</td><td>约 31%</td><td>约 31%</td></tr>
 <tr><td>v5 第 1,757 轮</td><td>32.5%</td><td><strong class="ms-contrast">7.4%</strong></td></tr>
 </table></div>
 <p>接近满血时，两个版本差不多。<strong class="ms-key">v5 主要在残血时绕开精英。</strong></p>
 <h3 id="story-player-shop">进了商店，有钱就该删牌吗？</h3>
 <p>一张没升级的<span data-sts="StrikeIronclad">打击</span>花 1 点能量，打 6 点伤害。到了后期，抽到它就少了一次抽到关键牌的机会。可在第一幕，花钱删掉它，下一场战斗也就少了一张能立刻打伤害的牌。</p>
-<p>端到端 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
+<p>全局模型 v5 第 700 轮在 512 局中有 1,850 次逛商店时付得起删牌费，<strong class="ms-contrast">一次也没买过删牌服务</strong>。我们从中挑出 226 个第一幕商店存档，保证两张初始牌都能删。只改进店后的第一个动作，之后交还给同一个模型。</p>
 <div class="table"><table>
 <tr><th>进店后的第一个动作</th><th>进入第二幕</th><th>整局通关</th></tr>
 <tr><td>让模型自己买</td><td>206 局</td><td>66 局</td></tr>
@@ -894,7 +895,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>付费删掉一张<span data-sts="StrikeIronclad">打击</span>，进第二幕的多了 4 局，通关的却少了 20 局。换成删掉一张<span data-sts="DefendIronclad">防御</span>，多了 9 局进入第二幕，最后却少通关 7 局。<a href="../experiments/terminal_10m/f5_player.md#buying-removal-and-choosing-a-target">这次复测</a>里，删牌还会花掉原本能买药水、卡牌或遗物的钱。如果换成事件里免费删一张，答案可能不同。</p>
 <h3 id="story-boss-identity">把地图上的 Boss 换掉，抓牌会跟着变吗？</h3>
-<p>我们让端到端 v5 第 433 轮把同一批 60 个开局各打三次。每幕进 Boss 房之前，一次告诉模型真实的 Boss，一次隐藏身份，一次换成同一区域的另一个 Boss。实际遇到的敌人始终相同，进入 Boss 战就恢复真实信息。</p>
+<p>我们让全局模型 v5 第 433 轮把同一批 60 个开局各打三次。每幕进 Boss 房之前，一次告诉模型真实的 Boss，一次隐藏身份，一次换成同一区域的另一个 Boss。实际遇到的敌人始终相同，进入 Boss 战就恢复真实信息。</p>
 <p>三次走的路线可能不同。为了单看抓牌，我们又取出正常对局里的 711 个选牌局面，固定牌组和奖励，只改模型看到的 Boss 身份。</p>
 <div class="table"><table>
 <tr><th>进战前的信息</th><th>整局通关<br>共 60 局</th><th>直接改选<br>共 711 次</th></tr>
@@ -908,7 +909,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>还剩 3 点能量时，打出未升级的<span data-sts="Cascade">倾泻</span>，会从抽牌堆顶自动打出 3 张牌。先花 2 点能量打出<span data-sts="Bash">痛击</span>再用它，就只能打出 1 张，不过敌人已经有了易伤。选牌时得考虑牌堆里还有什么，到了手里还得决定先花多少能量。</p>
 <p>回到第五章的<a href="../experiments/terminal_10m/blog_card_picks.json">同一批 96 个开局</a>。下面每格是「拿了几次 / 奖励里出现几次」。各版走的路不同，看到的奖励也会不同。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th><span data-sts="FightMe">与我一战！</span></th><th><span data-sts="Cascade">倾泻</span></th><th><span data-sts="BurningPact">燃烧契约</span></th></tr>
+<tr><th>全局模型</th><th><span data-sts="FightMe">与我一战！</span></th><th><span data-sts="Cascade">倾泻</span></th><th><span data-sts="BurningPact">燃烧契约</span></th></tr>
 <tr><td>v5 第 1,800 轮</td><td>44 / 46</td><td>1 / 34</td><td>0 / 54</td></tr>
 <tr><td>v6 第 210 轮</td><td>42 / 45</td><td>9 / 34</td><td>0 / 54</td></tr>
 <tr><td>v7 第 363 轮</td><td>49 / 51</td><td>21 / 36</td><td>0 / 65</td></tr>
@@ -916,7 +917,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>从 v5 到 v8，<span data-sts="Cascade">倾泻</span>的选取率从 1/34 升到 25/37。旁边两张牌却一直走在两个极端。能立刻打两段伤害、又能加力量的<span data-sts="FightMe">与我一战！</span>几乎见到就拿。要消耗一张手牌换两张新牌的<span data-sts="BurningPact">燃烧契约</span>，四个版本一次也没拿。</p>
 <h4 id="story-picks">一次都没拿过，就能说它不会用吗？</h4>
-<p>我又翻了端到端 v5 第 1,107 轮的 1,024 局选牌记录。</p>
+<p>我又翻了全局模型 v5 第 1,107 轮的 1,024 局选牌记录。</p>
 <p><span data-sts="FightMe">与我一战！</span>出现 487 次，模型选择了 476 次（97.7%）。<span data-sts="BurningPact">燃烧契约</span>出现 477 次，模型一次也没有选择。</p>
 <p>第 1,757 轮模型在另一批地图上遇到 <span data-sts="BurningPact">燃烧契约</span> 83 次，仍未选择。两批记录都能反映模型的选牌偏好，但缺少选取这张牌后的对局，无法据此评估模型使用它的能力。</p>
 <p>反过来，<strong class="ms-key">更爱拿一张牌，也不等于更会用它</strong>。要测模型会不会用<span data-sts="Cascade">倾泻</span>，我想给它看一眼抽牌堆顶的三张牌，再换一组牌顶，看它会不会改变出牌顺序。这个实验还没做，不过我们有几道能直接看出对错的战术题。</p>
@@ -955,7 +956,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>这种设计与语言模型的<a href="https://arxiv.org/abs/2004.02709">阅读理解对照测试</a>类似。<strong class="ms-key">只改变一个条件，使正确答案随之改变</strong>，再检查模型能否同时答对两题。</p>
 <p>下表用的是敌人开战时的血量，每一步都选模型给出概率最高的动作。两张牌都按正确顺序打出来才算对。最后一列要求有无遗物两种情况都对。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>没有<span data-sts="Akabeko">赤牛</span></th><th>有<span data-sts="Akabeko">赤牛</span></th><th>两边都对</th></tr>
+<tr><th>全局模型</th><th>没有<span data-sts="Akabeko">赤牛</span></th><th>有<span data-sts="Akabeko">赤牛</span></th><th>两边都对</th></tr>
 <tr><td>v5 第 100 轮</td><td>0 / 10</td><td>10 / 10</td><td>0 / 10</td></tr>
 <tr><td>v5 第 900 轮</td><td>10 / 10</td><td>8 / 10</td><td>8 / 10</td></tr>
 <tr><td>v5 第 1,800 轮</td><td>10 / 10</td><td>0 / 10</td><td>0 / 10</td></tr>
@@ -1016,7 +1017,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>在数轴上，两个分差分别是 B − S 和 B + S。只有 S 大于 |B|，两者才会分居零点两侧。因此先按每组题计算翻转余量，再求平均，避免方向相反的错误相互抵消。</p>
 <div class="table"><table>
-<tr><th>端到端 v5</th><th>偏好中点 B</th><th>敏感度 S</th><th>翻转余量 M</th></tr>
+<tr><th>全局模型 v5</th><th>偏好中点 B</th><th>敏感度 S</th><th>翻转余量 M</th></tr>
 <tr><td>第 900 轮</td><td>+3.31</td><td>4.64</td><td><strong class="ms-result">+1.33</strong></td></tr>
 <tr><td>第 1,800 轮</td><td>−8.03</td><td>5.30</td><td><strong class="ms-contrast">−2.73</strong></td></tr>
 </table></div>
@@ -1026,8 +1027,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v3/index.html">580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 </details>
-<h2 id="story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</h2>
-<p>只在难度0训练的端到端 v8，在不更新参数的情况下，能把游戏打到什么程度？我们先给原版 v8 更多出牌前的计算时间，测量搜索能多赢多少局。随后关闭搜索，让 v8.5 直接挑战训练时从未遇到的难度。</p>
+<h2 id="story-after-f8">七　全局模型 v8 的搜索效果与高难度零样本挑战</h2>
+<p>只在难度0训练的全局模型 v8，在不更新参数的情况下，能把游戏打到什么程度？我们先给原版 v8 更多出牌前的计算时间，测量搜索能多赢多少局。随后关闭搜索，让 v8.5 直接挑战训练时从未遇到的难度。</p>
 <h3 id="story-boss-search">只在最终战开启搜索，能多赢多少局？</h3>
 <p>v8 第 94 到 113 轮打了 10,240 局，通关 5,308 局。把输掉的 4,932 局按死亡地点排个序，光是最后一战就有 3,362 局，占 68.2%。也就是说，8,670 局走到了最终 Boss 面前，其中将近四成没能打赢。</p>
 <p>沿用第四章的存档测试方法，我们让原版 v8 第 52 轮从第一层开始打 2,000 局，在进入最终战的 1,735 局中逐一保存进战时的局面。</p>
@@ -1040,7 +1041,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>v8 开启搜索后，127 局由负转胜，52 局由胜转负，<strong class="ms-result">净增 75 胜</strong>。由于前面的打法完全相同，这部分收益可以归因于最终战的决策变化。最终战胜率提高了 4.32 个百分点，折算到全部开局，通关率提高了 3.75 个百分点，配对差值的 95% 置信区间为 2.45 至 5.05 个百分点。</p>
 <p>多赢这 75 局也有计算成本。在 Mac Studio 的 CPU 上，直接出牌平均每步用时 5.71 毫秒，<strong class="ms-contrast">开启搜索后为 86.97 毫秒</strong>。</p>
-<p>我们也让双模型 v15 的战斗模型接手同一批最终战存档，在相同的搜索预算下只赢了 975 场，少于端到端 v8 的 1,127 场，因此保留 v8。</p>
+<p>我们也让分立模型 v15 的战斗模型接手同一批最终战存档，在相同的搜索预算下只赢了 975 场，少于全局模型 v8 的 1,127 场，因此保留 v8。</p>
 <h3 id="story-search-budget">搜索优化 -inference time scaling</h3>
 <p>这有点像大语言模型的<strong class="ms-key">推理时扩展（inference-time scaling）</strong>。比如做一道编程题，可以让模型<a href="https://arxiv.org/abs/2107.03374">写出几种解法</a>，跑过测试再挑一个。v8 出牌前也可以先在模拟器里试两种打法，看看各自打下去会怎样，再决定先出哪张牌。两种做法都保持模型参数不变，把额外的计算用在做决定之前。</p>
 <p>前面的实验比较开不开搜索。这次我们把每次搜索的深度上限固定在八步，看看更频繁地搜索能多赢多少局。</p>
@@ -1058,7 +1059,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <h3 id="story-f8-results">选择挑战高难度的模型</h3>
 <p>把各版铁甲战士放到同一批 4,096 个开局上，从第一层开始打，关闭搜索，每一步都选模型给出概率最高的动作。原版 v8 练到第 532 轮。另一条分支从第 180 轮接着练，先后换用 v8.4 和 v8.5 的输入格式。每次换格式，轮次都从零重新计数。</p>
 <div class="table"><table>
-<tr><th>端到端模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
+<tr><th>全局模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
 <tr><td>v7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
 <tr><td>v8 第 180 轮</td><td>2,309</td><td>56.37%</td></tr>
 <tr><td>v8 第 532 轮</td><td>2,303</td><td>56.23%</td></tr>
@@ -1066,7 +1067,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>v8.5 第 100 轮</td><td>2,393</td><td>58.42%</td></tr>
 <tr><td>v8.5 第 200 轮</td><td>2,275</td><td>55.54%</td></tr>
 </table></div>
-<p>端到端 v8.5 练到第 200 轮，比第 100 轮少赢了 118 局。按开局配对，有 588 局由负转胜，706 局由胜转负，通关率下降 2.88 个百分点。前面测得的 3.76 个百分点来自原版第 180 轮的搜索对照，不能直接加到 v8.5 的成绩上。</p>
+<p>全局模型 v8.5 练到第 200 轮，比第 100 轮少赢了 118 局。按开局配对，有 588 局由负转胜，706 局由胜转负，通关率下降 2.88 个百分点。前面测得的 3.76 个百分点来自原版第 180 轮的搜索对照，不能直接加到 v8.5 的成绩上。</p>
 <h3 id="story-f8-ascension">从难度0到难度10的零样本挑战（Zero-shot）</h3>
 <p>在这批难度0开局中，v8.5 第 100 轮的通关率最高（<strong class="ms-result">58.42%</strong>）。我们固定这个版本，直接用它挑战难度1至难度10。这里的「零样本」指<strong class="ms-key">模型没有用这些难度的对局训练或微调</strong>。我们另取 1,000 个新种子，每个种子从难度0到难度10各打一次，第一幕固定为同一区域。所有难度都关闭搜索。共计 11,000 局，其中 6 局达到 2,500 步上限，按未通关计算。</p>
 <div class="table"><table>
@@ -1088,7 +1089,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>难度10要连赢两个 Boss。1,000 局里有 274 局见到第一个 Boss，84 局打赢。按难度9的规则，这 84 局已经通关了。在难度10下，带着上一战剩下的资源迎战第二个 Boss，<strong class="ms-contrast">只有 3 局打赢</strong>。</p>
 <h2 id="story-gamma">八　从 v8 到 v10，几百步后的胜利值多少？</h2>
 <p>第一幕选完牌，离通关还有 400 步。假设通关记 1 分，按 v8 和 v9 的算法，算到这次选牌时，这 1 分只剩下 0.20 分。如果同样能赢，少用 100 步，算回来的分数就有 0.30 分。我们评测模型时，这两局都算一胜。</p>
-<p>端到端 v10 取消了这项时间折扣。从 v9 第 800 轮接着练了 300 轮，在同一批 2,000 个难度0开局上，<strong class="ms-result">通关率从 59.95% 升到 85.15%</strong>。要看清这次变化，先得分清 v8 之后的两条训练路线。</p>
+<p>全局模型 v10 取消了这项时间折扣。从 v9 第 800 轮接着练了 300 轮，在同一批 2,000 个难度0开局上，<strong class="ms-result">通关率从 59.95% 升到 85.15%</strong>。要看清这次变化，先得分清 v8 之后的两条训练路线。</p>
 <h3 id="story-f9-distillation">把搜索找到的打法教给 v8</h3>
 <p>第七章里，模型可以在出牌前多试几种打法。要省下每局搜索的时间，一种办法是把搜索结果存起来，让模型照着练。第一组实验从原版 v8 第 120 轮出发，把同一批教师数据学了三遍，再关掉搜索，让学生独立打完整局。</p>
 <p>在双方都打完的 1,998 个开局中，学生把 111 场败局打赢了，也输掉了原来能赢的 116 局。通关率从 55.11% 变为 54.85%。固定牌组、血量和药水，直接从同一批最终战开打，学生赢了 266 场，原模型赢了 267 场，共 450 场。<a href="../experiments/terminal_10m/f9_search_distill/benchmark_v1/comparison.json">这次蒸馏</a>没有显示出稳定收益。</p>
@@ -1116,7 +1117,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><strong class="ms-result">两组都赢了 157 局。</strong>换成新版的选择，有 21 局由负转胜，也有 21 局由胜转负。开局选什么确实能改变单局结果。固定后续打法后，原先看到的 55 胜差距消失了。<a href="../experiments/terminal_10m/f9_gamma1/neow.md">这 187 对复测</a>的通关率差值的 95% 置信区间仍有 −6.95 至 +6.95 个百分点，样本还不足以判定两套选法等效。</p>
 <h2 id="story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</h2>
 <p>在 A9，打赢第三幕的第一个 Boss 就通关了。在 A10，同一场战斗打完，剩下多少血、手里还有几瓶药，会直接影响下一场的胜算。第七章里，v8.5 在 A10 打赢了 84 场这样的首战，最后只有 3 局通关。</p>
-<p>这给训练提出了一个具体问题。即使眼前的敌人、手牌和血量完全一样，模型也需要知道，打完这一场还有没有下一场。端到端 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
+<p>这给训练提出了一个具体问题。即使眼前的敌人、手牌和血量完全一样，模型也需要知道，打完这一场还有没有下一场。全局模型 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
 <h3 id="story-ascension-rules">每升一级，游戏增加了什么</h3>
 <p>游戏把难度称为「进阶」（Ascension），简写为 A。A0 是基础规则。进阶效果逐级累加，表里每一行只列这一级新加的变化。例如到了 A6，敌人和宝箱掉落的金币已经从 A3 开始减少了，这时商人又提高了删牌价格。</p>
 <div class="table"><table>
@@ -1161,7 +1162,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p><strong>再测混合训练本身带来了多少进步。</strong><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
 <p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。第七章的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
 <h2 id="story-next">十　后续优化方向</h2>
-<h3 id="story-next-search">搜索能帮端到端 v8.5 连过两个 Boss 吗？</h3>
+<h3 id="story-next-search">搜索能帮全局模型 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
 <h3 id="story-subject">实验体占最终战败局的一半，值得优先练吗？</h3>
@@ -1213,7 +1214,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
-<p><a href="../experiments/terminal_10m/f8_blog_eval.json">端到端 v8 版本对照、搜索与进阶评测数据</a></p>
+<p><a href="../experiments/terminal_10m/f8_blog_eval.json">全局模型 v8 版本对照、搜索与进阶评测数据</a></p>
 <p><a href="training-notes/2026-12-20-f8-followups.md">第七、十章的 v8 实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
@@ -1255,7 +1256,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p class="note">这篇记录保留了当时的计划与判断。接下来读<a href="#early">早期实验与玩家经验</a>，或跳到<a href="#overnight">R1757 的后续观察</a>。</p>
 </article>
 <article id="overview">
-<div class="kicker">端到端强化学习　/　截至第 1,757 轮</div>
+<div class="kicker">全局模型的强化学习　/　截至第 1,757 轮</div>
 <h1>通关率在上升，哪些打法在变？</h1>
 <p class="lede">同一个模型负责选路、抓牌和出牌。跑过近九十万局后，它更常打到最后一战，也更常赢下这一战。回到第一层，旧模型却能用更少的血赢下同一场战斗。</p>
 <div class="stats">
@@ -1264,7 +1265,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div><span>整局通关率</span><strong>36.47%</strong><span>此前为 27.22%</span></div>
 </div>
 <figure>
-<p class="static-summary">端到端 v5 训练通关率　R50 约 2.5% → R1203 约 27.2% → R1757 约 36.5%</p>
+<p class="static-summary">全局模型 v5 训练通关率　R50 约 2.5% → R1203 约 27.2% → R1757 约 36.5%</p>
 <svg id="curve" viewBox="0 0 680 190" role="img" aria-label="v5 各阶段最近 50 轮通关率，从 R50 的约 2.5% 上升到 R1757 的 36.47%"></svg>
 <label class="range">训练轮次<input type="range" id="round" min="0" step="1" aria-label="选择截至轮次"><b id="roundName"></b></label>
 <output id="numbers" for="round" aria-live="polite"></output>
@@ -1288,19 +1289,19 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <div class="kicker">训练历程　/　早期实验</div>
 <h1>为什么换了训练目标？</h1>
 <p>很长一段时间，终局只有赢和输两种反馈。模型即便多打了一幕，最后只要输了，回报仍然一样。我们试过让它从同一个局面多打几遍，也试过专门回看成功经验。</p>
-<p>在重复续打实验的前 41 轮里，1,312 组局面中有 1,270 组连续四次全输，只有 34 组既赢过又输过。端到端系列后来从随机权重重新出发，让前面的战斗也能给出有区分度的结果。</p>
+<p>在重复续打实验的前 41 轮里，1,312 组局面中有 1,270 组连续四次全输，只有 34 组既赢过又输过。全局模型系列后来从随机权重重新出发，让前面的战斗也能给出有区分度的结果。</p>
 <h2>哪一段训练接到了下一段？</h2>
 <div class="table"><table>
 <tr><th>阶段</th><th>目标或变化</th></tr>
-<tr><td>端到端 v1</td><td>第一战起步，按表现推进楼层</td></tr>
-<tr><td>端到端 v2</td><td>把到达 Boss 改为打赢 Boss，扩大批量</td></tr>
-<tr><td>端到端 v3</td><td>专练第二幕 Boss，保留第 20 轮分叉</td></tr>
-<tr><td>端到端 v4</td><td>从 v3 第 20 轮接续，每局分配一个目标</td></tr>
-<tr><td>端到端 v5</td><td>从 v4 第 131 轮接续，每局都记录通关结果</td></tr>
+<tr><td>全局模型 v1</td><td>第一战起步，按表现推进楼层</td></tr>
+<tr><td>全局模型 v2</td><td>把到达 Boss 改为打赢 Boss，扩大批量</td></tr>
+<tr><td>全局模型 v3</td><td>专练第二幕 Boss，保留第 20 轮分叉</td></tr>
+<tr><td>全局模型 v4</td><td>从 v3 第 20 轮接续，每局分配一个目标</td></tr>
+<tr><td>全局模型 v5</td><td>从 v4 第 131 轮接续，每局都记录通关结果</td></tr>
 </table></div>
 <small>v3 第 35 轮是后来回退的支线。v5 从 R0 重新计轮，R1757 对应这段训练的 899,584 局。</small>
 <h2>爬得更高，为什么赢得更少？</h2>
-<p>在 S11SC0–599 的 600 张共同地图上，R800 平均比不搜索的双模型 v17 多走 3.37 层，通关却只有 114 局，对方赢了 139 局。R800 有 412 局进入第三幕，双模型 v17 有 350 局；进入后通关的比例分别为 27.7% 和 39.7%。</p>
+<p>在 S11SC0–599 的 600 张共同地图上，R800 平均比不搜索的分立模型 v17 多走 3.37 层，通关却只有 114 局，对方赢了 139 局。R800 有 412 局进入第三幕，分立模型 v17 有 350 局；进入后通关的比例分别为 27.7% 和 39.7%。</p>
 <p>这组比较只覆盖到 R800。不能拿 R1757 的训练通关率和这里的 600 图成绩直接排名。</p>
 <h2>照玩家的经验改一步会怎样？</h2>
 <p>R700 在 512 张地图上用贪心策略、无搜索，赢了 140 局。模型有 1,850 次付得起删牌费用的商店访问，却从未主动购买删牌。于是我们取出 226 个既能删<span data-sts="StrikeIronclad">打击</span>、又能删<span data-sts="DefendIronclad">防御</span>的第一幕商店存档，改变第一个动作。</p>
@@ -1320,17 +1321,17 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <article id="evidence">
 <div class="kicker">资料室　/　原始报告及数据</div>
 <h1>从结论查到具体实验</h1>
-<details><summary>双模型后续实验 · 搜索蒸馏与独立评测</summary>
-<p>在双模型训练里，我们给营火升级加过 0.06 分。可一次升级到底值多少分？剩一半血的时候，前面是普通怪还是精英，牌组里有没有特别值得升级的牌，都会影响这个决定。</p>
+<details><summary>分立模型后续实验 · 搜索蒸馏与独立评测</summary>
+<p>在分立模型训练里，我们给营火升级加过 0.06 分。可一次升级到底值多少分？剩一半血的时候，前面是普通怪还是精英，牌组里有没有特别值得升级的牌，都会影响这个决定。</p>
 <p>游戏有模拟器，遇到这种拿不准的情况，可以把两个选项都试一遍。比如从同一个营火存档出发，一次选休息，一次选升级，分别往后打几层。不过只试一次，很可能选升级的那局恰好碰到了好对付的敌人。</p>
 <p>实际做搜索时，我们保留玩家当时能看到的信息，把还没揭晓的部分重新随机生成。宏观模型拿不准时，排在前面的三个选项，每个都试 12 次，每次往后打 4 层。四层之后还没打完，就用另一个模型估计从那里继续打下去有多大机会通关。</p>
-<p>用双模型 v16 做了 420 局对照，直接选的通关率是 5.0%，加上搜索以后是 9.05%。这跟让大语言模型<a href="https://arxiv.org/abs/2107.03374">多写几种程序</a>、跑过测试再挑一个很像。模型参数没变，做决定时多花了些计算，这就是推理时扩展（inference-time scaling）。</p>
+<p>用分立模型 v16 做了 420 局对照，直接选的通关率是 5.0%，加上搜索以后是 9.05%。这跟让大语言模型<a href="https://arxiv.org/abs/2107.03374">多写几种程序</a>、跑过测试再挑一个很像。模型参数没变，做决定时多花了些计算，这就是推理时扩展（inference-time scaling）。</p>
 <p>碰上一次三选一，程序可能要多模拟 36 段游戏。既然这些计算已经做了，就把搜索最后选了什么也记下来，拿回去教原来的宏观模型。这样，下次遇到类似的局面，它有机会直接选出同样的答案。这就是搜索蒸馏。</p>
-<p><a href="../experiments/it11_final/summary.md">双模型 v17</a> 里，每蒸馏一轮，就关掉搜索，另打 3,000 局。通关率从最初的 5.6% 涨到了第五轮的 23.5%，第六轮是 23.4%。我们保留了第五轮的模型，换到之前留出的 100 张地图上，又试了一下把搜索用在战斗里。</p>
+<p><a href="../experiments/it11_final/summary.md">分立模型 v17</a> 里，每蒸馏一轮，就关掉搜索，另打 3,000 局。通关率从最初的 5.6% 涨到了第五轮的 23.5%，第六轮是 23.4%。我们保留了第五轮的模型，换到之前留出的 100 张地图上，又试了一下把搜索用在战斗里。</p>
 <div class="table"><table>
-<caption>双模型 v17，同一组 100 张难度0盲测地图</caption>
+<caption>分立模型 v17，同一组 100 张难度0盲测地图</caption>
 <tr><th>对局时的决策方式</th><th>三幕通关</th></tr>
-<tr><td>双模型直接决策，关闭搜索</td><td>15 / 100</td></tr>
+<tr><td>分立模型直接决策，关闭搜索</td><td>15 / 100</td></tr>
 <tr><td>精英战和 Boss 战启用搜索</td><td>28 / 100</td></tr>
 </table></div>
 <p>这次多赢的 13 局，靠的是在精英战和 Boss 战里多算几步。至于一开始想知道的，光凭玩家经验写奖励能把模型教到什么水平，到这里反而不太好回答了。宏观模型已经从搜索结果里学过好几轮，即使对局时关掉搜索，这部分经验也还在。</p>
@@ -1346,7 +1347,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </details>
 <details open><summary>早期研究：策略、搜索与玩家建议</summary>
 <ul>
-<li><a href="../experiments/terminal_10m/it11_comparison.json">双模型 v17 与端到端 v5 的 600 图对照</a> · <a href="tutorial-rl-from-scratch.md#when-does-f5-pull-ahead">比较方法</a></li>
+<li><a href="../experiments/terminal_10m/it11_comparison.json">分立模型 v17 与全局模型 v5 的 600 图对照</a> · <a href="tutorial-rl-from-scratch.md#when-does-f5-pull-ahead">比较方法</a></li>
 <li><a href="../experiments/terminal_10m/f5_analysis.md">失败楼层、表征和评测差异</a> · <a href="../experiments/terminal_10m/f5_boss_ablation.md">R433 隐藏 Boss 身份</a></li>
 <li><a href="../experiments/terminal_10m/f5_scan.md">卡牌和遗物的定向偏好扫描</a> · <a href="../experiments/terminal_10m/f5_player.md">R700 玩家建议实验</a> · <a href="../experiments/terminal_10m/f5_player.json">数据</a></li>
 </ul></details>
@@ -1393,7 +1394,7 @@ function setupLab(){
  const model=byId('lab-model'), test=byId('lab-test'), hand=byId('lab-hand');
  const keys=Object.keys(orders);
  const version=k=>k.replace(/^F(\d+)-(\d+)$/,(_,v,r)=>`v${v} · 第 ${Number(r)} 轮`);
- keys.forEach(k=>model.add(new Option('端到端 '+version(k),k)));
+ keys.forEach(k=>model.add(new Option('全局模型 '+version(k),k)));
  model.value=keys.at(-1);
  const names={Bludgeon:'重锤',Thunderclap:'闪电霹雳',TwinStrike:'双重打击',Bash:'痛击'};
  const card=k=>k==='end'?'结束回合':`<span data-sts="${k}">${names[k]}</span>`;
@@ -1457,7 +1458,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　端到端 v6 R87':link.hash==='#story'?'2026.12.22　·　端到端 v5–v11':'2026.12.18　·　端到端 v5 R1757';
+ byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　全局模型 v6 R87':link.hash==='#story'?'2026.12.22　·　全局模型 v5–v11':'2026.12.18　·　全局模型 v5 R1757';
  if(src){
   frame.title=label;
   frame.src=src;

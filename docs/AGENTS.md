@@ -2,6 +2,10 @@
 
 The guidance below applies to the Chinese article in [research.html](research.html#story). Keep the existing chapter anchors. The repository-wide rules still govern evidence, ownership, card references and verification.
 
+## Model names
+
+Use “分立模型” for the separate combat and macro policies and “全局模型” for the shared full-run policy. These names describe the architecture. Describe reward changes separately, including the later milestone objectives.
+
 ## Writing style
 
 Use the objective tone of a research report for the article and both reading editions. Write for interested readers who have not participated in the experiments.
