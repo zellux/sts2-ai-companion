@@ -119,121 +119,133 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>最初，我把游戏交给两个模型。一个负责战斗中怎么出牌，另一个负责选路、组牌、购物和营火决策。下文把这套组合称为<strong class="ms-key">分立模型</strong>。早期训练时，我分别给两个模型设计奖励，规定战斗中多掉一点血扣多少分，在营火升级一张牌加多少分。</p>
 <p>后来，我试着用同一个网络从第一层打到最后一战，称它为<strong class="ms-key">全局模型</strong>。我想让它从整局的结果中学会，第一幕多掉 10 点血换一件遗物，究竟值不值。最初我让它模仿分立模型，转到强化学习时却得花不少工夫才能让它记住原来的打法。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
-<p><a href="#story-gamma">全局模型 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
-<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，全局模型 v10 及之前的版本只练难度0。<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。下面这张图里，橙线代表<strong style="color:#b05023">分立模型</strong>，绿线代表<strong class="ms-key">全局模型</strong>。两条路线有一段时间在同时训练。</p>
-<figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
-<title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">分立模型在宏观搜索蒸馏后升至约 23%。全局模型 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于分立模型 v21 的 23.3%。全局模型 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
-<text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
-<text x="675" y="27" fill="#526c64" text-anchor="end" font-size="21" font-weight="500">难度0 · 无搜索</text>
-<line x1="62" x2="664" y1="416.0" y2="416.0" stroke="#cddbd4" stroke-width="1.5" />
-<text x="53" y="423.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">0%</text>
-<line x1="62" x2="664" y1="323.0" y2="323.0" stroke="#cddbd4" stroke-width="1.5" />
-<text x="53" y="330.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">20%</text>
-<line x1="62" x2="664" y1="230.0" y2="230.0" stroke="#cddbd4" stroke-width="1.5" />
-<text x="53" y="237.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">40%</text>
-<line x1="62" x2="664" y1="137.0" y2="137.0" stroke="#cddbd4" stroke-width="1.5" />
-<text x="53" y="144.0" fill="#526c64" text-anchor="end" font-size="19" font-weight="500">60%</text>
-<text x="102" y="68" fill="#b05023" text-anchor="middle" font-size="20" font-weight="700">分立模型 v17</text>
-<text x="102" y="96" fill="#b05023" text-anchor="middle" font-size="20" font-weight="500">组牌蒸馏</text>
-<line x1="102" x2="102" y1="108" y2="416" stroke="#b05023" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
-<text x="190" y="83" fill="#087460" text-anchor="start" font-size="20" font-weight="700">全局模型 v5</text>
-<line x1="204" x2="204" y1="94" y2="416" stroke="#087460" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
-<text x="469" y="68" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">v6、v7</text>
-<text x="469" y="96" fill="#087460" text-anchor="middle" font-size="20" font-weight="500">补全信息</text>
-<line x1="469" x2="469" y1="108" y2="416" stroke="#087460" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
-<text x="591" y="68" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">v8</text>
-<text x="591" y="96" fill="#087460" text-anchor="middle" font-size="20" font-weight="500">调整学习率</text>
-<line x1="591" x2="591" y1="108" y2="416" stroke="#087460" stroke-width="1.6" stroke-dasharray="5 7" opacity=".55"/>
-<polyline points="65,389.96 102,370.43 119,355.55 136,336.49 153,321.14 170,306.73 260,311.0 389,307.5" fill="none" stroke="#b05023" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="65" cy="389.96" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="102" cy="370.43" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="119" cy="355.55" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="136" cy="336.49" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="153" cy="321.14" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="170" cy="306.73" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="260" cy="311.0" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<circle cx="389" cy="307.5" r="5.6" fill="#b05023" stroke="#fff" stroke-width="1.8"/>
-<polyline points="204,396.62 225,367.56 246,357.88 267,343.34 288,348.19 309,314.28 328,333.66 346,309.44 366,275.53 386,275.53 409,222.25 427,231.94 442,207.72 455,213.92 469,203.14 530,175.33 591,153.87 621,167.83 656,144.33" fill="none" stroke="#087460" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="204" cy="396.62" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="225" cy="367.56" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="246" cy="357.88" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="267" cy="343.34" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="288" cy="348.19" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="309" cy="314.28" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="328" cy="333.66" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="346" cy="309.44" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="366" cy="275.53" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="386" cy="275.53" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="409" cy="222.25" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="427" cy="231.94" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="442" cy="207.72" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="455" cy="213.92" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="469" cy="203.14" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="530" cy="175.33" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="591" cy="153.87" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="621" cy="167.83" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<circle cx="656" cy="144.33" r="5.6" fill="#087460" stroke="#fff" stroke-width="1.8"/>
-<text x="171" y="286" fill="#b05023" text-anchor="middle" font-size="21" font-weight="700">23.5%</text>
-<text x="406" y="315" fill="#b05023" text-anchor="start" font-size="22" font-weight="700">分立模型 v21 · 23.3%</text>
-<text x="162" y="395" fill="#087460" text-anchor="middle" font-size="20" font-weight="700">4.2%</text>
-<text x="660" y="123" fill="#087460" text-anchor="end" font-size="22" font-weight="700">v8.5 · 58.42%</text>
-<text x="318" y="249" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">30.2%</text>
-<text x="66" y="454" fill="#526c64" text-anchor="start" font-size="20" font-weight="500">分立模型先行</text>
-<text x="292" y="454" fill="#526c64" text-anchor="middle" font-size="20" font-weight="500">两条路线并行</text>
-<text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">全局模型继续训练 →</text>
-</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。分立模型取 v17 蒸馏前后、v18 和 v21 的评测。全局模型从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
-<p>分立模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。全局模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
-<p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。下文把这种测试称为零样本测试（zero-shot）。</p>
-<figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
-<title id="challenge-title">全局模型 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
-<text x="4" y="27" fill="#183f36" text-anchor="start" font-size="25" font-weight="700">各难度整局通关率</text>
-<text x="675" y="26" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">每档 1,000 局 · 无搜索</text>
-<text x="88" y="70" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度0</text>
-<rect x="106" y="53" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="53" width="420.9" height="20" rx="2" fill="#b05023"/>
-<text x="660" y="71" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">61.0%</text>
-<text x="88" y="107" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度1</text>
-<rect x="106" y="90" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="90" width="447.81" height="20" rx="2" fill="#087460"/>
-<text x="660" y="108" fill="#087460" text-anchor="end" font-size="23" font-weight="700">64.9%</text>
-<text x="88" y="144" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度2</text>
-<rect x="106" y="127" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="127" width="395.37" height="20" rx="2" fill="#087460"/>
-<text x="660" y="145" fill="#087460" text-anchor="end" font-size="23" font-weight="700">57.3%</text>
-<text x="88" y="181" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度3</text>
-<rect x="106" y="164" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="164" width="367.77" height="20" rx="2" fill="#087460"/>
-<text x="660" y="182" fill="#087460" text-anchor="end" font-size="23" font-weight="700">53.3%</text>
-<text x="88" y="218" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度4</text>
-<rect x="106" y="201" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="201" width="315.33" height="20" rx="2" fill="#087460"/>
-<text x="660" y="219" fill="#087460" text-anchor="end" font-size="23" font-weight="700">45.7%</text>
-<text x="88" y="255" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度5</text>
-<rect x="106" y="238" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="238" width="284.28" height="20" rx="2" fill="#087460"/>
-<text x="660" y="256" fill="#087460" text-anchor="end" font-size="23" font-weight="700">41.2%</text>
-<text x="88" y="292" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度6</text>
-<rect x="106" y="275" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="275" width="288.42" height="20" rx="2" fill="#087460"/>
-<text x="660" y="293" fill="#087460" text-anchor="end" font-size="23" font-weight="700">41.8%</text>
-<text x="88" y="329" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度7</text>
-<rect x="106" y="312" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="312" width="249.78" height="20" rx="2" fill="#087460"/>
-<text x="660" y="330" fill="#087460" text-anchor="end" font-size="23" font-weight="700">36.2%</text>
-<text x="88" y="366" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度8</text>
-<rect x="106" y="349" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="349" width="166.98" height="20" rx="2" fill="#087460"/>
-<text x="660" y="367" fill="#087460" text-anchor="end" font-size="23" font-weight="700">24.2%</text>
-<text x="88" y="403" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度9</text>
-<rect x="106" y="386" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="386" width="57.96" height="20" rx="2" fill="#087460"/>
-<text x="660" y="404" fill="#087460" text-anchor="end" font-size="23" font-weight="700">8.4%</text>
-<text x="88" y="440" fill="#183f36" text-anchor="end" font-size="21" font-weight="500">难度10</text>
-<rect x="106" y="423" width="449" height="20" rx="2" fill="#e5ede8"/>
-<rect x="106" y="423" width="2.07" height="20" rx="2" fill="#087460"/>
-<text x="660" y="441" fill="#087460" text-anchor="end" font-size="23" font-weight="700">0.3%</text>
-</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">橙色是训练难度，绿色是没练过的难度。关闭搜索，用同一批 1,000 个新开局在每档难度各打一次。难度0的两次评测用了不同的开局，所以两张图里的通关率略有差别。</figcaption></figure>
-<p>难度3还能打赢一半多。到了难度10，第三幕最后要连打两个 Boss。1,000 局里有 84 局打赢了第一个，最后只有 3 局通关。</p>
+<p>用<strong class="ms-key">铁甲战士（Ironclad）</strong>打难度0，训练到第 400 轮的全局模型 v10 在 1,000 局里赢了 <strong class="ms-result">858 局</strong>。只在第三幕 Boss 战开搜索，又多赢了 14 局，通关率从 <strong>85.8% 升到 87.2%</strong>。</p>
+<p>最早的分立模型练到最后，不开搜索能打赢 23.3% 的对局。全局模型到 v5 第 1,000 轮左右才追上来。后来进步最大的一段，出现在我们把胜利奖励的折扣取消之后。</p>
+<figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
+<title id="overview-title">难度0整局通关率（无搜索）</title><desc id="overview-desc">分立模型 v21 通关率 23.3%。全局模型 v8.5 为 58.42%，v9 为 59.95%，v10 第 400 轮为 85.8%。</desc><g font-family="system-ui,sans-serif">
+<text x="4" y="26" fill="#183f36" text-anchor="start" font-size="24" font-weight="700">难度0 · 无搜索</text>
+<text x="408" y="26" fill="#b05023" text-anchor="start" font-size="21" font-weight="700">分立模型</text>
+<text x="665" y="26" fill="#087460" text-anchor="end" font-size="21" font-weight="700">全局模型</text>
+<line x1="62" x2="665" y1="412.0" y2="412.0" stroke="#cddbd4" />
+<text x="55" y="419.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">0%</text>
+<line x1="62" x2="665" y1="342.0" y2="342.0" stroke="#cddbd4" />
+<text x="55" y="349.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">20%</text>
+<line x1="62" x2="665" y1="272.0" y2="272.0" stroke="#cddbd4" />
+<text x="55" y="279.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">40%</text>
+<line x1="62" x2="665" y1="202.0" y2="202.0" stroke="#cddbd4" />
+<text x="55" y="209.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">60%</text>
+<line x1="62" x2="665" y1="132.0" y2="132.0" stroke="#cddbd4" />
+<text x="55" y="139.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">80%</text>
+<line x1="62" x2="665" y1="62.0" y2="62.0" stroke="#cddbd4" />
+<text x="55" y="69.0" fill="#526c64" text-anchor="end" font-size="18" font-weight="500">100%</text>
+<polyline points="65.0,392.4 90.2,377.7 101.7,366.5 113.3,352.2 124.8,340.6 136.4,329.8 197.6,333.0 285.3,330.3" fill="none" stroke="#b05023" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="65.0" cy="392.4" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="90.2" cy="377.7" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="101.7" cy="366.5" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="113.3" cy="352.2" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="124.8" cy="340.6" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="136.4" cy="329.8" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="197.6" cy="333.0" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<circle cx="285.3" cy="330.3" r="5" fill="#b05023" stroke="#fff" stroke-width="1.5"/>
+<polyline points="159.5,397.4 173.8,375.5 188.1,368.3 202.4,357.3 216.6,361.0 230.9,335.4 243.8,350.0 256.1,331.8 269.7,306.3 283.3,306.3 298.9,266.2 311.2,273.5 321.4,255.2 330.2,259.9 339.7,251.8 381.2,230.9 422.7,214.7 443.1,225.2 466.9,207.5 510,202.2 550,135.0 582,129.0 620,114.0 658,111.7" fill="none" stroke="#087460" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="159.5" cy="397.4" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="173.8" cy="375.5" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="188.1" cy="368.3" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="202.4" cy="357.3" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="216.6" cy="361.0" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="230.9" cy="335.4" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="243.8" cy="350.0" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="256.1" cy="331.8" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="269.7" cy="306.3" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="283.3" cy="306.3" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="298.9" cy="266.2" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="311.2" cy="273.5" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="321.4" cy="255.2" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="330.2" cy="259.9" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="339.7" cy="251.8" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="381.2" cy="230.9" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="422.7" cy="214.7" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="443.1" cy="225.2" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="466.9" cy="207.5" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="510" cy="202.2" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="550" cy="135.0" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="582" cy="129.0" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="620" cy="114.0" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<circle cx="658" cy="111.7" r="5" fill="#087460" stroke="#fff" stroke-width="1.5"/>
+<text x="130" y="300" fill="#b05023" text-anchor="middle" font-size="21" font-weight="700">v17 蒸馏</text>
+<text x="389" y="339" fill="#b05023" text-anchor="middle" font-size="21" font-weight="700">v21 · 23.3%</text>
+<text x="131" y="402" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">v5</text>
+<text x="253" y="280" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">30.2%</text>
+<text x="389" y="184" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">v8.5 · 58.42%</text>
+<text x="540" y="233" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">v9 · 59.95%</text>
+<text x="579" y="89" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">v10 · 85.8%</text>
+<text x="65" y="446" fill="#526c64" text-anchor="start" font-size="21" font-weight="500">早期实验</text>
+<text x="665" y="446" fill="#526c64" text-anchor="end" font-size="21" font-weight="500">训练进程 →</text>
+</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验先后排列，间距不代表训练时长。全局模型 v5 早期每次测 96 局，v5 第 1,800 轮到 v8.5 每次测 4,096 局，v9 和 v10 前 300 轮每次约 2,000 局。最后一点是 v10 第 400 轮在另一批 1,000 个开局上的成绩。</figcaption></figure>
+<p>把开局固定下来，能看得更清楚。同样的 2,000 局，v8.5 赢了 1,109 局（55.45%），<a href="#story-exploration">v9 增加探索</a>后赢了 1,199 局（59.95%），<a href="#story-gamma">v10 把 γ 调到 1</a>，再练 300 轮，赢了 1,703 局（85.15%）。</p>
+<p>到 v10 为止，模型只练过难度0（A0）。如果直接让它去打从没练过的 A1 到 A10，能走多远？我们固定 v10 第 400 轮的模型，不再更新参数。这就是<a href="#story-f10-limit">第九章的零样本测试（zero-shot）</a>。</p>
+<figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 566" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
+<title id="challenge-title">v10 第 400 轮各难度通关率</title><desc id="challenge-desc">每档 1,000 局，无搜索和最终战搜索分别为A0 85.8% 和 87.2%，A1 88.7% 和 89.4%，A2 87.5% 和 88.9%，A3 85.5% 和 85.8%，A4 76.8% 和 79.9%，A5 72.9% 和 75.6%，A6 73.2% 和 75.1%，A7 68.5% 和 71.7%，A8 57.4% 和 58.9%，A9 28.2% 和 29.2%，A10 4.5% 和 5.0%</desc><g font-family="system-ui,sans-serif">
+<text x="4" y="26" fill="#183f36" text-anchor="start" font-size="23" font-weight="700">v10 · 整局通关率</text>
+<text x="538" y="26" fill="#b05023" text-anchor="end" font-size="21" font-weight="700">无搜索</text>
+<text x="674" y="26" fill="#087460" text-anchor="end" font-size="21" font-weight="700">最终战搜索</text>
+<text x="54" y="68" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A0</text>
+<rect x="68" y="49" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="49" width="326.04" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="68" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">85.8%</text>
+<rect x="68" y="63" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="63" width="331.36" height="10" rx="2" fill="#087460"/>
+<text x="674" y="68" fill="#087460" text-anchor="end" font-size="23" font-weight="700">87.2%</text>
+<text x="54" y="115" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A1</text>
+<rect x="68" y="96" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="96" width="337.06" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="115" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">88.7%</text>
+<rect x="68" y="110" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="110" width="339.72" height="10" rx="2" fill="#087460"/>
+<text x="674" y="115" fill="#087460" text-anchor="end" font-size="23" font-weight="700">89.4%</text>
+<text x="54" y="162" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A2</text>
+<rect x="68" y="143" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="143" width="332.50" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="162" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">87.5%</text>
+<rect x="68" y="157" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="157" width="337.82" height="10" rx="2" fill="#087460"/>
+<text x="674" y="162" fill="#087460" text-anchor="end" font-size="23" font-weight="700">88.9%</text>
+<text x="54" y="209" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A3</text>
+<rect x="68" y="190" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="190" width="324.90" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="209" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">85.5%</text>
+<rect x="68" y="204" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="204" width="326.04" height="10" rx="2" fill="#087460"/>
+<text x="674" y="209" fill="#087460" text-anchor="end" font-size="23" font-weight="700">85.8%</text>
+<text x="54" y="256" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A4</text>
+<rect x="68" y="237" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="237" width="291.84" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="256" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">76.8%</text>
+<rect x="68" y="251" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="251" width="303.62" height="10" rx="2" fill="#087460"/>
+<text x="674" y="256" fill="#087460" text-anchor="end" font-size="23" font-weight="700">79.9%</text>
+<text x="54" y="303" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A5</text>
+<rect x="68" y="284" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="284" width="277.02" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="303" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">72.9%</text>
+<rect x="68" y="298" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="298" width="287.28" height="10" rx="2" fill="#087460"/>
+<text x="674" y="303" fill="#087460" text-anchor="end" font-size="23" font-weight="700">75.6%</text>
+<text x="54" y="350" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A6</text>
+<rect x="68" y="331" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="331" width="278.16" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="350" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">73.2%</text>
+<rect x="68" y="345" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="345" width="285.38" height="10" rx="2" fill="#087460"/>
+<text x="674" y="350" fill="#087460" text-anchor="end" font-size="23" font-weight="700">75.1%</text>
+<text x="54" y="397" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A7</text>
+<rect x="68" y="378" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="378" width="260.30" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="397" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">68.5%</text>
+<rect x="68" y="392" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="392" width="272.46" height="10" rx="2" fill="#087460"/>
+<text x="674" y="397" fill="#087460" text-anchor="end" font-size="23" font-weight="700">71.7%</text>
+<text x="54" y="444" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A8</text>
+<rect x="68" y="425" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="425" width="218.12" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="444" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">57.4%</text>
+<rect x="68" y="439" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="439" width="223.82" height="10" rx="2" fill="#087460"/>
+<text x="674" y="444" fill="#087460" text-anchor="end" font-size="23" font-weight="700">58.9%</text>
+<text x="54" y="491" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A9</text>
+<rect x="68" y="472" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="472" width="107.16" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="491" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">28.2%</text>
+<rect x="68" y="486" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="486" width="110.96" height="10" rx="2" fill="#087460"/>
+<text x="674" y="491" fill="#087460" text-anchor="end" font-size="23" font-weight="700">29.2%</text>
+<text x="54" y="538" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A10</text>
+<rect x="68" y="519" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="519" width="17.10" height="10" rx="2" fill="#b05023"/>
+<text x="538" y="538" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">4.5%</text>
+<rect x="68" y="533" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="533" width="19.00" height="10" rx="2" fill="#087460"/>
+<text x="674" y="538" fill="#087460" text-anchor="end" font-size="23" font-weight="700">5.0%</text>
+</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">每档 1,000 局。两种打法共用同一批开局，直到第三幕 Boss 战才开始分开打。A10 要连打两个 Boss，两场都可以搜索。</figcaption></figure>
+<p>不开搜索，A1 的通关率反而比 A0 高了 2.9 个百分点。到了 A8 还能赢一半多，A9 就只剩 28.2%。A10 要连赢两场，开了搜索也只有 5.0% 能通关。接下来，<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。</p>
 
 <details><summary>文章版本号与原始实验编号对照</summary>
 <p>分立模型和全局模型各自从 v1 开始编号。只讨论一条路线时，文中会省略路线名。</p>
@@ -259,8 +271,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
 <li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局 (exploration)</a></li>
 <li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？ (gamma=>1)</a></li>
-<li><a href="#story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</a></li>
-<li><a href="#story-next">十　后续优化方向</a></li>
+<li><a href="#story-f10-limit">九　全局模型 v10：只练过 A0，开搜索能打到哪一级？（零样本评测）</a></li>
+<li><a href="#story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</a></li>
+<li><a href="#story-next">十一　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　分立模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -1132,8 +1145,34 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <details><summary>另外 1,813 局选了相同的遗物，结果怎样？</summary>
 <p>这些局里，胜场从 1,097 增至 1,460，占第 200 轮净增 418 胜中的 363 胜。另 187 局在固定后续策略后，<a href="../experiments/terminal_10m/f9_gamma1/neow.md">通关率差值的 95% 置信区间</a>为 −6.95 至 +6.95 个百分点。胜场相同还不足以判定两套选法等效。</p>
 </details>
-<h2 id="story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</h2>
-<h3 id="story-f8-ascension">只练过难度0，能打到哪一级？</h3>
+<h2 id="story-f10-limit">九　全局模型 v10：只练过 A0，开搜索能打到哪一级？（零样本评测）</h2>
+<p>如果只看 A0，打到最后一个 Boss 才开搜索，1,000 局能多赢 14 局。难度越高，这几步搜索是不是就越值钱？</p>
+<p>我们把 v10 停在第 400 轮，每档都打同样的 1,000 个开局。A0 是练过的难度，留作对照。A1 到 A10 都是第一次拿这份模型直接上场，不做任何针对性训练。</p>
+<p>每局打到第三幕 Boss 面前，我们把游戏存下来。一份让模型照常出牌，另一份允许它拿不准时往前试几步。没走到这里就输掉的局，两边都算输。下表算的是<strong>从第一层出发，最后能通关的比例</strong>。</p>
+<div class="table"><table>
+<tr><th>难度</th><th>无搜索</th><th>最终战搜索</th><th>差值（百分点）</th></tr>
+<tr><td>A0</td><td>85.8%</td><td>87.2%</td><td>+1.4</td></tr>
+<tr><td>A1</td><td>88.7%</td><td>89.4%</td><td>+0.7</td></tr>
+<tr><td>A2</td><td>87.5%</td><td>88.9%</td><td>+1.4</td></tr>
+<tr><td>A3</td><td>85.5%</td><td>85.8%</td><td>+0.3</td></tr>
+<tr><td>A4</td><td>76.8%</td><td>79.9%</td><td>+3.1</td></tr>
+<tr><td>A5</td><td>72.9%</td><td>75.6%</td><td>+2.7</td></tr>
+<tr><td>A6</td><td>73.2%</td><td>75.1%</td><td>+1.9</td></tr>
+<tr><td>A7</td><td>68.5%</td><td>71.7%</td><td>+3.2</td></tr>
+<tr><td>A8</td><td>57.4%</td><td>58.9%</td><td>+1.5</td></tr>
+<tr><td>A9</td><td>28.2%</td><td>29.2%</td><td>+1.0</td></tr>
+<tr><td>A10</td><td>4.5%</td><td>5.0%</td><td>+0.5</td></tr>
+</table></div>
+<p>这批开局里，搜索帮得最多的是 A7，1,000 局多赢了 32 局。到了 A9，只多赢了 10 局。有个很直接的限制，A7 有 878 局走到最终战，A9 只有 496 局。剩下的 504 局，搜索还没机会出手就已经输了。</p>
+<h3 id="story-f10-double">A10 多赢了 10 场首战，为什么只多通关 5 局？</h3>
+<p>A10 和 A9 一样，有 496 局走到第三幕 Boss 面前。区别在于，打赢之后还得带着剩下的血量和药水再打一场。</p>
+<p>不开搜索，282 局赢下首战，其中 45 局通关。两场都允许搜索，292 局赢下首战，最后 50 局通关。<strong>即使开了搜索，打赢第一场的 292 局里，仍有 242 局输在第二场。</strong></p>
+<p>逐局对照，搜索让 12 局由输变赢，也让 7 局由赢变输。净多出的 5 胜只相当于 0.5 个百分点，95% 置信区间从 −0.3 到 +1.4 个百分点。只凭这批开局，还不能确定搜索在 A10 能稳定提高通关率。</p>
+<details><summary>搜索往前看多远？这 11,000 对结果怎么核对？</summary>
+<p>模型给首选动作的概率低于 90%，又给次选动作超过万分之一的概率时，我们才比较这两个动作。每个动作都用同样的四组随机条件，最多往前试八步。A10 的两场 Boss 战都用这套规则。</p>
+<p>每档按开局配对，重复抽样 50,000 次估计差值的 95% 置信区间。各档单独计算，未做多重比较校正。<a href="../experiments/terminal_10m/f10_limit/README.md">评测方法</a>和<a href="../experiments/terminal_10m/f10_limit/results.json">各档胜负变化及区间</a>都保留在实验记录里。</p>
+</details>
+<h3 id="story-f8-ascension">回看 v8.5，第二个 Boss 就已经是难关</h3>
 <p>我们先让 v8.5 第 100 轮挑战全部十一档难度。每档用同样的 1,000 个开局，不开搜索，也不更新参数。前两档就有个意外。难度0赢了 610 局，难度1多了精英，反而赢了 649 局。</p>
 <p>到了难度10，有 84 局打赢了第三幕的第一个 Boss。按难度9的规则，到这里就通关了。可难度10还有第二个 Boss。带着上一场剩下的血量和药水，<strong class="ms-contrast">84 局里只有 3 局又赢了一场。</strong></p>
 <details><summary>展开十一档难度的成绩，看看败局集中在哪一幕</summary>
@@ -1153,8 +1192,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>每档都用同一批 1,000 个开局，达到步数上限也计入总局数。这里难度0的 61.0% 和第五章的 58.42% 来自两批不同的开局。</p>
 </details>
-<p>后来我们让 v10 第 400 轮也打了同一批开局。同样关闭搜索，难度10有 282 局赢下首战，<a href="../experiments/terminal_10m/f10_limit/results.json">45 局通关</a>。两次评测的模拟器版本有过更新。即使只看 v10，仍有 237 局倒在第二场。</p>
-<p>这给训练提出了一个具体问题。即使眼前的敌人、手牌和血量完全一样，模型也需要知道，打完这一场还有没有下一场。全局模型 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
+<p>v8.5 和 v10 用的是同一批开局，但中间更新过模拟器，修正了搜索时洗牌和抽牌的计数。上面这组旧成绩只用来回顾当时遇到的困难。</p>
+<h2 id="story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</h2>
+<p>假设只剩一瓶药，喝了就能打赢眼前的 Boss。在 A9，这样就通关了。在 A10，下一场怎么办？</p>
+<p>要让模型学会区别对待这两种局面，得先告诉它这局打的是哪一档。全局模型 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
 <h3 id="story-ascension-rules">每升一级，游戏增加了什么</h3>
 <p>游戏把难度称为「进阶」（Ascension），简写为 A。A0 是基础规则。进阶效果逐级累加，表里每一行只列这一级新加的变化。例如到了 A6，敌人和宝箱掉落的金币已经从 A3 开始减少了，这时商人又提高了删牌价格。</p>
 <div class="table"><table>
@@ -1194,11 +1235,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>第一轮还没有历史成绩，各档的初始胜率估计都是 50%。按分配公式取整后，A0 分到 35 局，A5 分到 47 局，A10 分到 58 局。之后，如果 A10 几乎每局都输，它在第二部分分到的局数就会减少，第一部分仍然保留。各档局数定下来后，再打乱顺序分给本轮的开局。</p>
 <p>具体地说，难度为 <em>a</em>、估计通关率为 <em>p</em> 时，第二部分按 <strong>(1 + a/5) × √(p × (1 − p))</strong> 的比例分配。估计通关率时，各档都先补一胜一负。胜率相同时，A10 在这部分的权重是 A0 的三倍。难度相同时，胜率越接近一半，权重越大。</p>
 <h3 id="story-ascension-eval">把专项训练的进步和搜索的收益分开测</h3>
-<p>假如下一轮分到了更多 A10，就算每一档的通关率都没变，合在一起的胜率也可能下降。为此，我们保留了两套独立评测。</p>
-<p><strong>先测只练过 A0 的 v10 能打到哪里。</strong><a href="../experiments/terminal_10m/f10_limit/README.md">固定第 400 轮权重</a>，沿用 v8.5 的 1,000 个开局，在每档分别测试直接出牌和最终战搜索。两组共用到达第三幕 Boss 前的全部选择。和 v8 一样，只有当首选概率低于 90% 且次选概率高于万分之一时，才比较前两个动作。每个动作都用同样的四组随机条件，最多往前试八步。A10 的两场 Boss 战都可以触发搜索。这样能测出同一份权重在最终战多算几步的收益。模拟器已经修正了搜索分支中的洗牌抽牌计数，跨版本比较还要考虑这项差异。</p>
-<p><strong>再测混合训练本身带来了多少进步。</strong><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
+<p>假如下一轮分到了更多 A10，就算每一档的通关率都没变，合在一起的胜率也可能下降。所以我们按难度分别看成绩。<a href="#story-f10-limit">第九章</a>已经测过搜索能多赢几局。现在关掉搜索，只看继续训练有没有用。</p>
+<p><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
 <p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。v8.5 的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
-<h2 id="story-next">十　后续优化方向</h2>
+<h2 id="story-next">十一　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮全局模型 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -1234,7 +1274,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>铁甲战士打完一场普通战，靠初始遗物就能回一点血。换个没有这件遗物的角色，同样是挨一下换来提前一回合结束战斗，代价就变了。可敌人下一回合要打几次、地图上哪条路能走到营火，这些信息每个角色都用得上。</p>
 <p>下一步要比较两种方案。<strong class="ms-key">每个角色单独训练一个模型</strong>，或者<strong class="ms-key">共用一个模型，给每个角色加一个专门处理卡牌和独有机制的模块</strong>。给新角色同样多的训练局数，看哪种方案起步更快、最后通关率更高。共享模型还要让铁甲战士重打原来的测试集，检查学新角色时有没有忘掉旧打法。</p>
 <h3 id="story-next-difficulty">双 Boss 首战该给第二场留多少资源？</h3>
-<p>第九章的整局评测能统计多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
+<p>第十章的整局评测能统计训练后多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
 <p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
