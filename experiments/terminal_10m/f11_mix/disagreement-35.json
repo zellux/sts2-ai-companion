@@ -1,0 +1,145 @@
+{
+  "round": 35,
+  "sha": "155fb350fa412ac9f7311be08acbe389068ed6555619b1ecb5fa872c6d86598e",
+  "reference": "0b20ea45ccc09c0ccb9dc4cae7e3444d5443914af021dbb50f8dde71a70a29a6",
+  "levels": {
+    "0": {
+      "trace": "66f5896922555373d96e6ed98843c0300e5865331f46ebffab2ced7e0a3847f2",
+      "changed": 16,
+      "phases": {
+        "ancient": [
+          0,
+          48
+        ],
+        "bundles": [
+          0,
+          1
+        ],
+        "card_select": [
+          4,
+          122
+        ],
+        "combat": [
+          153,
+          4780
+        ],
+        "event": [
+          0,
+          163
+        ],
+        "map": [
+          4,
+          471
+        ],
+        "rest_site": [
+          4,
+          147
+        ],
+        "rewards": [
+          21,
+          988
+        ],
+        "shop": [
+          6,
+          176
+        ],
+        "treasure": [
+          0,
+          79
+        ]
+      }
+    },
+    "5": {
+      "trace": "4cdffc39464c0b914fbcaf855ad10f493d192ca2f91e77730ebf0f4cdd37d62e",
+      "changed": 16,
+      "phases": {
+        "ancient": [
+          0,
+          46
+        ],
+        "bundles": [
+          0,
+          1
+        ],
+        "card_select": [
+          6,
+          89
+        ],
+        "combat": [
+          169,
+          4540
+        ],
+        "event": [
+          0,
+          161
+        ],
+        "map": [
+          9,
+          398
+        ],
+        "rest_site": [
+          2,
+          135
+        ],
+        "rewards": [
+          36,
+          975
+        ],
+        "shop": [
+          10,
+          144
+        ],
+        "treasure": [
+          1,
+          66
+        ]
+      }
+    },
+    "10": {
+      "trace": "bc3c99d5298c4a0191bb6d4260ed4f022ca52f6cc184d5c1a3df7760c018790c",
+      "changed": 16,
+      "phases": {
+        "ancient": [
+          0,
+          42
+        ],
+        "bundles": [
+          0,
+          1
+        ],
+        "card_select": [
+          3,
+          62
+        ],
+        "combat": [
+          172,
+          4319
+        ],
+        "event": [
+          2,
+          130
+        ],
+        "map": [
+          11,
+          353
+        ],
+        "rest_site": [
+          4,
+          118
+        ],
+        "rewards": [
+          81,
+          836
+        ],
+        "shop": [
+          17,
+          132
+        ],
+        "treasure": [
+          0,
+          63
+        ]
+      }
+    }
+  }
+}

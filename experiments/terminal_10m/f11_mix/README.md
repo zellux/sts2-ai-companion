@@ -71,3 +71,21 @@ historical F10 Benchmark V1 seed stream. R0 runs the migrated F10 R400 policy
 before its first update. Evaluation uses the Studio bridge and eight CPU
 workers, with 16 games per worker batch. All raw per-seed results stay local
 to the Studio and training host. The dashboard exposes only aggregates.
+
+## Policy disagreement
+
+Run `bash experiments/terminal_10m/f11_mix/watch_disagreement.sh` on the Studio
+alongside the fixed evaluation watcher. It publishes the R35 aggregate and
+waits for each completed local evaluation before scoring R100 through R400.
+It uses three CPU workers. Only R0 drives the simulator. Both policies score
+the same batches on the first 16 F11FIX starts at each of A0, A5 and A10.
+The denominator counts decisions with multiple legal actions. The numerator
+counts different greedy action indices. Aggregate counts pool decisions across
+levels. The fraction of games with any disagreement is reported separately.
+A changed action is not evidence of improved play.
+
+The [R35 report](disagreement-35.json) is the reference for checking R0
+replay consistency. Regenerate with the original local R35 checkpoint at
+`target/f11_route/35.pt` and the Studio R0 files using
+`PYTHONPATH=python .venv/bin/python experiments/terminal_10m/f11_mix/disagreement.py 35`.
+The trace digest covers trajectory slot, phase, action count and R0 choice.
