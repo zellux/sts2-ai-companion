@@ -28,6 +28,10 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 
 
 @media(max-width:600px){body{padding:0 10px}section{padding:12px}th,td{padding:6px}#metrics>div{width:46%}h1{font-size:23px}}
+#diffSummary{display:flex;gap:12px 36px;flex-wrap:wrap;margin:12px 0}
+#diffSummary strong{color:#07685d}
+#diffTable td small{display:block}
+#diffTable tr:last-child{background:#eff8f6}
 </style></head><body>
 <nav><a href="/history/">F 系列全景</a>　<a href="/f10/">F10 历史训练与评测</a></nav>
 <h1>F11 · A0–A10 混合训练</h1>
@@ -47,6 +51,11 @@ th,td{padding:7px 10px;border-bottom:1px solid #ebefed}th:first-child{text-align
 <div class="scroll"><table><thead><tr><th>难度</th><th>通关 / 对局</th><th>过第一幕</th><th>过第二幕</th><th>到第三幕 Boss</th><th>最终通关率</th></tr></thead><tbody id="training"></tbody></table></div>
 <small>各列均以该难度的开局数为分母，包含探索局。A10 需要击败两个最终 Boss。每轮动态分配局数。</small>
 </section>
+<section><header><h2>策略分歧率 · 对比 R0</h2>
+<label>决策场景　<select id="phase"><option value="all">全部场景</option></select></label></header>
+<div id="diffSummary"></div>
+<div class="scroll"><table id="diffTable"><thead><tr><th>轮次</th><th>总体</th><th>A0</th><th>A5</th><th>A10</th></tr></thead><tbody id="diffBody"></tbody></table></div>
+<small>固定回放 R0 的 48 局，每个难度 16 局。分歧率 = 两个模型首选动作不同的次数 / 有多个合法动作的决策数。总体按决策数加权。分歧只表示行为变化。R35 后每 100 轮更新。</small></section>
 <section><header><h2>独立评测 · 固定种子</h2><select id="checkpoint" aria-label="评测轮次"></select></header>
 <p>每 100 轮评测 512 局。A0 固定 128 局，A5 固定 64 局，A10 固定 256 局。另两个难度各 32 局，四次轮完。</p>
 <div id="evals" class="scroll"></div>
@@ -150,6 +159,35 @@ el('reset').onclick=()=>{hidden.clear();render()}
 new ResizeObserver(()=>{if(data?.rows.length)plot(data.rows,windowRounds)}).observe(chart)
 cursor.oninput=()=>inspect(cursor.value)
 el('metric').onchange=render
+const phaseNames={bundles:'卡包',combat:'战斗',rewards:'奖励',shop:'商店',map:'地图',event:'事件',rest_site:'休息点',card_select:'选牌',ancient:'先古之民',treasure:'宝箱'}
+function disagreement(){
+ const reports=data.disagreements||[],select=el('phase')
+ const phases=new Set(reports.flatMap(r=>Object.values(r.levels).flatMap(l=>Object.keys(l.phases))))
+ const old=select.value
+ select.replaceChildren(new Option('全部场景','all'))
+ for(const key of phases)select.add(new Option(phaseNames[key]||key,key))
+ if(phases.has(old))select.value=old
+ select.disabled=!reports.length
+ el('diffSummary').textContent='等待固定局面评估'
+ el('diffBody').replaceChildren()
+ for(const report of reports){
+  const byLevel=[0,5,10].map(a=>{
+   const counts=report.levels[a].phases
+   const pairs=select.value==='all'?Object.values(counts):[counts[select.value]||[0,0]]
+   return [sum(pairs,p=>p[0]),sum(pairs,p=>p[1])]
+  })
+  const changed=sum(byLevel,p=>p[0]),total=sum(byLevel,p=>p[1])
+  const rate=(x,n)=>n?(100*x/n).toFixed(2)+'%':'—'
+  const tr=el('diffBody').insertRow()
+  tr.innerHTML=`<th>R${report.round}</th>`+[[changed,total],...byLevel].map(([x,n])=>
+    `<td>${rate(x,n)}<small>${x.toLocaleString()} / ${n.toLocaleString()}</small></td>`).join('')
+  const games=sum(Object.values(report.levels),l=>l.changed)
+  el('diffSummary').innerHTML=`<div><small>R${report.round} · 分歧率</small><strong>${rate(changed,total)}</strong></div>
+   <div><small>首选动作不同 / 有效决策</small><strong>${changed.toLocaleString()} / ${total.toLocaleString()}</strong></div>`+
+   (select.value==='all'?`<div><small>出现分歧的对局</small><strong>${games} / 48</strong></div>`:'')
+ }
+}
+el('phase').onchange=disagreement
 function evaluation(){
  const report=data.evaluations.find(r=>r.round===Number(el('checkpoint').value))
  if(!report){el('evals').textContent='等待 R0 基线结果';return}
@@ -173,7 +211,7 @@ function render(){
   const s=fn=>sum(recent,r=>fn(r.ascensions[a])),total=s(b=>b.n),wins=s(b=>b.wins),rate=pct(wins,total)
   return `<tr class="${[0,5,10].includes(a)?'key':''}"><th>A${a}</th><td>${wins} / ${total}</td><td>${pct(s(b=>b.passes[0]),total)}</td><td>${pct(s(b=>b.passes[1]),total)}</td><td>${pct(s(b=>b.arrivals[2]),total)}</td><td class="bar" style="--p:${rate}"><span>${rate}</span></td></tr>`
  }).join('')
- plot(rows,k);evaluation()
+ plot(rows,k);evaluation();disagreement()
  el('health').textContent='已检查 '+sum(rows,r=>r.inputs_checked).toLocaleString()+' 个决策 · 每 60 秒刷新'
 }
 async function refresh(){

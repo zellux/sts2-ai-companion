@@ -28,4 +28,24 @@ def snapshot(target):
             if data["round"] != r:
                 raise ValueError("checkpoint mismatch")
             evaluations.append(dict(round=r, scores=data["scores"]))
-    return dict(rows=rows, goal=400, status=status, updated=curve["updated"], evaluations=evaluations)
+    probes = []
+    traces = None
+    for r in [35, *range(100, len(rows)+1, 100)]:
+        path = root / f"disagreement-{r}.json"
+        if r > len(rows) or not path.exists() or not (root / "eval-0.json").exists():
+            continue
+        report = json.loads(path.read_bytes())
+        if report["round"] != r or report["reference"] != json.loads((root / "eval-0.json").read_bytes())["sha"]:
+            continue
+        if r != 35:
+            evaluation = root / f"eval-{r}.json"
+            if not evaluation.exists() or json.loads(evaluation.read_bytes())["sha"] != report["sha"]:
+                continue
+        levels = report["levels"]
+        current = [levels[a]["trace"] for a in ("0", "5", "10")]
+        if traces is None:
+            traces = current
+        if traces == current:
+            probes.append(dict(round=r, levels={a: dict(changed=levels[a]["changed"],
+                                                        phases=levels[a]["phases"]) for a in ("0", "5", "10")}))
+    return dict(disagreements=probes, rows=rows, goal=400, status=status, updated=curve["updated"], evaluations=evaluations)
