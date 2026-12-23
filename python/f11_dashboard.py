@@ -48,4 +48,17 @@ def snapshot(target):
         if traces == current:
             probes.append(dict(round=r, levels={a: dict(changed=levels[a]["changed"],
                                                         phases=levels[a]["phases"]) for a in ("0", "5", "10")}))
-    return dict(disagreements=probes, rows=rows, goal=400, status=status, updated=curve["updated"], evaluations=evaluations)
+    rolling = []
+    for path in root.glob("lag-*-*.json"):
+        report = json.loads(path.read_bytes())
+        r, prior = report["round"], report["previous"]
+        lag = r - prior
+        if (not 0 <= prior < r <= len(rows) or lag not in (10, 50)
+                or path.name != f"lag-{lag}-{r}.json" or not probes
+                or report["reference"] != json.loads((root / "eval-0.json").read_bytes())["sha"]):
+            continue
+        levels = {a: dict(changed=report["levels"][a]["changed"], phases=report["levels"][a]["phases"])
+                  for a in ("0", "5", "10")}
+        rolling.append(dict(round=r, previous=prior, levels=levels))
+    rolling.sort(key=lambda x: x["round"])
+    return dict(rolling=rolling, disagreements=probes, rows=rows, goal=400, status=status, updated=curve["updated"], evaluations=evaluations)
