@@ -257,7 +257,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
 <li><a href="#story-iterations">五　全局模型 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
-<li><a href="#story-after-f8">七　全局模型 v8 的搜索效果与高难度零样本挑战</a></li>
+<li><a href="#story-after-f8">七　全局模型 v8: 搜索效果与高难度零样本挑战</a></li>
 <li><a href="#story-exploration">八　全局模型 v9：让很少入选的牌有机会打完整局</a></li>
 <li><a href="#story-gamma">九　全局模型 v10：几百步后的胜利值多少？</a></li>
 <li><a href="#story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</a></li>
@@ -1028,7 +1028,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v3/index.html">580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 </details>
-<h2 id="story-after-f8">七　全局模型 v8 的搜索效果与高难度零样本挑战</h2>
+<h2 id="story-after-f8">七　全局模型 v8: 搜索效果与高难度零样本挑战</h2>
 <p>只在难度0训练的全局模型 v8，在不更新参数的情况下，能把游戏打到什么程度？我们先给原版 v8 更多出牌前的计算时间，测量搜索能多赢多少局。随后关闭搜索，让 v8.5 直接挑战训练时从未遇到的难度。</p>
 <h3 id="story-boss-search">只在最终战开启搜索，能多赢多少局？</h3>
 <p>v8 第 94 到 113 轮打了 10,240 局，通关 5,308 局。把输掉的 4,932 局按死亡地点排个序，光是最后一战就有 3,362 局，占 68.2%。也就是说，8,670 局走到了最终 Boss 面前，其中将近四成没能打赢。</p>
