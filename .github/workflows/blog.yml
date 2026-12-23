@@ -1,0 +1,39 @@
+name: Publish blog
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/research.html
+      - docs/blog/**
+      - docs/refs/**
+      - .github/workflows/blog.yml
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build public editions
+        run: |
+          python3 docs/blog/build.py
+          mkdir _site
+          cp target/blog/public/{index,single}.html _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
