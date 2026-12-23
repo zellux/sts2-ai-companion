@@ -107,3 +107,25 @@ R85 compares with R75 and R35. R95 compares with R85 only because R45 is
 unavailable. Both lags are regularly available from R125. R0 remains a
 separate historical comparison. Low recent disagreement indicates stable
 greedy choices on this panel, even if the action probabilities still move.
+
+## Exploration and deck composition
+
+Run `bash experiments/terminal_10m/f11_mix/watch_decks.sh` on the Studio from
+the repository root alongside the evaluation watcher. Copy [rare.json](rare.json)
+into the F11 runtime root for the dashboard. The fixed list contains cards
+with at least 100 reward appearances and under 5% actual picks in normal
+F10 R351–400 traffic (absolute 1151–1200). The live table pools per-candidate
+probability sums before and after the exploration adjustment on the same
+offers. Actual pick rates include sampling noise. Traffic logs combine levels.
+
+The [R100 comparison](builds-100.json) and later panels replay F11FIX000000
+through F11FIX000047 at A0, A5 and A10 for each checkpoint, including R0.
+The probe checks all outcomes against the independent greedy panel. Reward
+counts cover explicit picks, skips and card alternatives through each act,
+excluding generic proceed actions. A run with no pick contributes zero to
+the 48-start adoption count. Individual card denominators count resolved
+offers containing the card, once per group. Deck metrics compare only seeds
+reaching the same act's first boss in both versions, using permanent cards
+from all sources. Counts of distinct low-frequency cards and the four
+[co-occurrence rules](deck_summary.py) are descriptive proxies. They do not
+measure execution quality or establish a causal effect of difficulty.

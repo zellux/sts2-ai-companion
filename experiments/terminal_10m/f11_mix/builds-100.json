@@ -1,0 +1,3109 @@
+{
+  "round": 100,
+  "reference": "0b20ea45ccc09c0ccb9dc4cae7e3444d5443914af021dbb50f8dde71a70a29a6",
+  "sha": "c1354ca8a5adcdc20133c8270f720e83bd653194ad984d0ff38100baf5552e30",
+  "acts": {
+    "1": {
+      "0": [
+        {
+          "n": 48,
+          "opportunities": 267,
+          "picks": 3,
+          "games": 3,
+          "matched": 48,
+          "rare2": 0,
+          "any_pair": 5,
+          "by_card": {
+            "Armaments": [
+              0,
+              21
+            ],
+            "AshenStrike": [
+              0,
+              5
+            ],
+            "Barricade": [
+              0,
+              4
+            ],
+            "BloodWall": [
+              0,
+              23
+            ],
+            "Bloodletting": [
+              0,
+              7
+            ],
+            "BodySlam": [
+              0,
+              20
+            ],
+            "Brand": [
+              0,
+              6
+            ],
+            "Breakthrough": [
+              2,
+              17
+            ],
+            "BurningPact": [
+              0,
+              9
+            ],
+            "Cinder": [
+              1,
+              23
+            ],
+            "Colossus": [
+              0,
+              11
+            ],
+            "Cruelty": [
+              0,
+              9
+            ],
+            "DarkEmbrace": [
+              0,
+              4
+            ],
+            "DrumOfBattle": [
+              0,
+              8
+            ],
+            "EvilEye": [
+              0,
+              2
+            ],
+            "ExpectAFight": [
+              0,
+              7
+            ],
+            "FeelNoPain": [
+              0,
+              8
+            ],
+            "FiendFire": [
+              0,
+              4
+            ],
+            "FlameBarrier": [
+              0,
+              6
+            ],
+            "Headbutt": [
+              0,
+              20
+            ],
+            "HowlFromBeyond": [
+              0,
+              8
+            ],
+            "Impervious": [
+              0,
+              7
+            ],
+            "Juggernaut": [
+              0,
+              5
+            ],
+            "Juggling": [
+              0,
+              7
+            ],
+            "NotYet": [
+              0,
+              8
+            ],
+            "OneTwoPunch": [
+              0,
+              5
+            ],
+            "PactsEnd": [
+              0,
+              5
+            ],
+            "Pillage": [
+              0,
+              8
+            ],
+            "Pyre": [
+              0,
+              5
+            ],
+            "Rupture": [
+              0,
+              6
+            ],
+            "SecondWind": [
+              0,
+              8
+            ],
+            "ShrugItOff": [
+              0,
+              23
+            ],
+            "Stoke": [
+              0,
+              7
+            ],
+            "Thrash": [
+              0,
+              5
+            ],
+            "Tremble": [
+              0,
+              25
+            ],
+            "TrueGrit": [
+              0,
+              16
+            ],
+            "Unmovable": [
+              0,
+              3
+            ],
+            "Vicious": [
+              0,
+              10
+            ],
+            "Whirlwind": [
+              0,
+              8
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 5
+        },
+        {
+          "n": 48,
+          "opportunities": 278,
+          "picks": 2,
+          "games": 2,
+          "matched": 48,
+          "rare2": 0,
+          "any_pair": 7,
+          "by_card": {
+            "Armaments": [
+              0,
+              19
+            ],
+            "AshenStrike": [
+              0,
+              8
+            ],
+            "Barricade": [
+              0,
+              7
+            ],
+            "BloodWall": [
+              0,
+              22
+            ],
+            "Bloodletting": [
+              0,
+              7
+            ],
+            "BodySlam": [
+              0,
+              20
+            ],
+            "Brand": [
+              0,
+              8
+            ],
+            "Breakthrough": [
+              1,
+              17
+            ],
+            "BurningPact": [
+              0,
+              10
+            ],
+            "Cinder": [
+              1,
+              19
+            ],
+            "Colossus": [
+              0,
+              11
+            ],
+            "Cruelty": [
+              0,
+              11
+            ],
+            "DarkEmbrace": [
+              0,
+              4
+            ],
+            "DrumOfBattle": [
+              0,
+              8
+            ],
+            "EvilEye": [
+              0,
+              3
+            ],
+            "ExpectAFight": [
+              0,
+              7
+            ],
+            "FeelNoPain": [
+              0,
+              6
+            ],
+            "FiendFire": [
+              0,
+              8
+            ],
+            "FlameBarrier": [
+              0,
+              8
+            ],
+            "Headbutt": [
+              0,
+              24
+            ],
+            "HowlFromBeyond": [
+              0,
+              7
+            ],
+            "Impervious": [
+              0,
+              9
+            ],
+            "Juggernaut": [
+              0,
+              6
+            ],
+            "Juggling": [
+              0,
+              8
+            ],
+            "NotYet": [
+              0,
+              9
+            ],
+            "OneTwoPunch": [
+              0,
+              8
+            ],
+            "PactsEnd": [
+              0,
+              6
+            ],
+            "Pillage": [
+              0,
+              7
+            ],
+            "Pyre": [
+              0,
+              5
+            ],
+            "Rupture": [
+              0,
+              7
+            ],
+            "SecondWind": [
+              0,
+              8
+            ],
+            "ShrugItOff": [
+              0,
+              24
+            ],
+            "Stoke": [
+              0,
+              7
+            ],
+            "Thrash": [
+              0,
+              7
+            ],
+            "Tremble": [
+              0,
+              28
+            ],
+            "TrueGrit": [
+              0,
+              20
+            ],
+            "Unmovable": [
+              0,
+              3
+            ],
+            "Vicious": [
+              0,
+              10
+            ],
+            "Whirlwind": [
+              0,
+              7
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 7
+        }
+      ],
+      "5": [
+        {
+          "n": 48,
+          "opportunities": 284,
+          "picks": 4,
+          "games": 4,
+          "matched": 45,
+          "rare2": 0,
+          "any_pair": 6,
+          "by_card": {
+            "Armaments": [
+              0,
+              19
+            ],
+            "AshenStrike": [
+              0,
+              6
+            ],
+            "Barricade": [
+              0,
+              8
+            ],
+            "BloodWall": [
+              0,
+              27
+            ],
+            "Bloodletting": [
+              0,
+              8
+            ],
+            "BodySlam": [
+              0,
+              21
+            ],
+            "Brand": [
+              0,
+              5
+            ],
+            "Breakthrough": [
+              1,
+              29
+            ],
+            "BurningPact": [
+              0,
+              12
+            ],
+            "Cinder": [
+              1,
+              18
+            ],
+            "Colossus": [
+              0,
+              11
+            ],
+            "Cruelty": [
+              0,
+              7
+            ],
+            "DarkEmbrace": [
+              0,
+              6
+            ],
+            "DrumOfBattle": [
+              0,
+              7
+            ],
+            "EvilEye": [
+              0,
+              5
+            ],
+            "ExpectAFight": [
+              0,
+              8
+            ],
+            "FeelNoPain": [
+              0,
+              8
+            ],
+            "FiendFire": [
+              0,
+              4
+            ],
+            "FlameBarrier": [
+              0,
+              9
+            ],
+            "Headbutt": [
+              0,
+              25
+            ],
+            "HowlFromBeyond": [
+              0,
+              7
+            ],
+            "Impervious": [
+              1,
+              7
+            ],
+            "Juggernaut": [
+              1,
+              8
+            ],
+            "Juggling": [
+              0,
+              9
+            ],
+            "NotYet": [
+              0,
+              10
+            ],
+            "OneTwoPunch": [
+              0,
+              4
+            ],
+            "PactsEnd": [
+              0,
+              4
+            ],
+            "Pillage": [
+              0,
+              8
+            ],
+            "Pyre": [
+              0,
+              5
+            ],
+            "Rupture": [
+              0,
+              6
+            ],
+            "SecondWind": [
+              0,
+              9
+            ],
+            "ShrugItOff": [
+              0,
+              20
+            ],
+            "Stoke": [
+              0,
+              8
+            ],
+            "Thrash": [
+              0,
+              6
+            ],
+            "Tremble": [
+              0,
+              26
+            ],
+            "TrueGrit": [
+              0,
+              24
+            ],
+            "Unmovable": [
+              0,
+              5
+            ],
+            "Vicious": [
+              0,
+              13
+            ],
+            "Whirlwind": [
+              0,
+              10
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 6
+        },
+        {
+          "n": 48,
+          "opportunities": 295,
+          "picks": 4,
+          "games": 4,
+          "matched": 45,
+          "rare2": 0,
+          "any_pair": 6,
+          "by_card": {
+            "Armaments": [
+              0,
+              20
+            ],
+            "AshenStrike": [
+              0,
+              8
+            ],
+            "Barricade": [
+              0,
+              9
+            ],
+            "BloodWall": [
+              0,
+              29
+            ],
+            "Bloodletting": [
+              0,
+              8
+            ],
+            "BodySlam": [
+              0,
+              24
+            ],
+            "Brand": [
+              0,
+              3
+            ],
+            "Breakthrough": [
+              1,
+              26
+            ],
+            "BurningPact": [
+              0,
+              16
+            ],
+            "Cinder": [
+              1,
+              21
+            ],
+            "Colossus": [
+              0,
+              11
+            ],
+            "Cruelty": [
+              0,
+              9
+            ],
+            "DarkEmbrace": [
+              0,
+              3
+            ],
+            "DrumOfBattle": [
+              0,
+              8
+            ],
+            "EvilEye": [
+              0,
+              5
+            ],
+            "ExpectAFight": [
+              0,
+              8
+            ],
+            "FeelNoPain": [
+              0,
+              8
+            ],
+            "FiendFire": [
+              1,
+              5
+            ],
+            "FlameBarrier": [
+              0,
+              10
+            ],
+            "Headbutt": [
+              0,
+              31
+            ],
+            "HowlFromBeyond": [
+              0,
+              6
+            ],
+            "Impervious": [
+              1,
+              5
+            ],
+            "Juggernaut": [
+              0,
+              11
+            ],
+            "Juggling": [
+              0,
+              7
+            ],
+            "NotYet": [
+              0,
+              11
+            ],
+            "OneTwoPunch": [
+              0,
+              8
+            ],
+            "PactsEnd": [
+              0,
+              7
+            ],
+            "Pillage": [
+              0,
+              11
+            ],
+            "Pyre": [
+              0,
+              6
+            ],
+            "Rupture": [
+              0,
+              4
+            ],
+            "SecondWind": [
+              0,
+              7
+            ],
+            "ShrugItOff": [
+              0,
+              20
+            ],
+            "Stoke": [
+              0,
+              9
+            ],
+            "Thrash": [
+              0,
+              6
+            ],
+            "Tremble": [
+              0,
+              30
+            ],
+            "TrueGrit": [
+              0,
+              21
+            ],
+            "Unmovable": [
+              0,
+              2
+            ],
+            "Vicious": [
+              0,
+              12
+            ],
+            "Whirlwind": [
+              0,
+              6
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 6
+        }
+      ],
+      "10": [
+        {
+          "n": 48,
+          "opportunities": 277,
+          "picks": 8,
+          "games": 7,
+          "matched": 39,
+          "rare2": 0,
+          "any_pair": 7,
+          "by_card": {
+            "Armaments": [
+              0,
+              20
+            ],
+            "AshenStrike": [
+              0,
+              7
+            ],
+            "Barricade": [
+              0,
+              8
+            ],
+            "BloodWall": [
+              0,
+              29
+            ],
+            "Bloodletting": [
+              0,
+              7
+            ],
+            "BodySlam": [
+              0,
+              25
+            ],
+            "Brand": [
+              0,
+              2
+            ],
+            "Breakthrough": [
+              1,
+              28
+            ],
+            "BurningPact": [
+              0,
+              13
+            ],
+            "Cinder": [
+              4,
+              25
+            ],
+            "Colossus": [
+              0,
+              13
+            ],
+            "Cruelty": [
+              0,
+              12
+            ],
+            "DarkEmbrace": [
+              0,
+              4
+            ],
+            "DrumOfBattle": [
+              0,
+              9
+            ],
+            "EvilEye": [
+              0,
+              3
+            ],
+            "ExpectAFight": [
+              0,
+              5
+            ],
+            "FeelNoPain": [
+              0,
+              8
+            ],
+            "FiendFire": [
+              1,
+              5
+            ],
+            "FlameBarrier": [
+              0,
+              9
+            ],
+            "Headbutt": [
+              0,
+              27
+            ],
+            "HowlFromBeyond": [
+              0,
+              6
+            ],
+            "Impervious": [
+              0,
+              6
+            ],
+            "Juggernaut": [
+              1,
+              3
+            ],
+            "Juggling": [
+              0,
+              9
+            ],
+            "NotYet": [
+              1,
+              10
+            ],
+            "OneTwoPunch": [
+              0,
+              1
+            ],
+            "PactsEnd": [
+              0,
+              2
+            ],
+            "Pillage": [
+              0,
+              9
+            ],
+            "Pyre": [
+              0,
+              6
+            ],
+            "Rupture": [
+              0,
+              8
+            ],
+            "SecondWind": [
+              0,
+              5
+            ],
+            "ShrugItOff": [
+              0,
+              23
+            ],
+            "Stoke": [
+              0,
+              6
+            ],
+            "Thrash": [
+              0,
+              4
+            ],
+            "Tremble": [
+              0,
+              31
+            ],
+            "TrueGrit": [
+              0,
+              19
+            ],
+            "Unmovable": [
+              0,
+              4
+            ],
+            "Vicious": [
+              0,
+              11
+            ],
+            "Whirlwind": [
+              0,
+              7
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 7
+        },
+        {
+          "n": 48,
+          "opportunities": 298,
+          "picks": 5,
+          "games": 5,
+          "matched": 39,
+          "rare2": 0,
+          "any_pair": 7,
+          "by_card": {
+            "Armaments": [
+              0,
+              28
+            ],
+            "AshenStrike": [
+              0,
+              9
+            ],
+            "Barricade": [
+              0,
+              8
+            ],
+            "BloodWall": [
+              0,
+              30
+            ],
+            "Bloodletting": [
+              0,
+              6
+            ],
+            "BodySlam": [
+              0,
+              25
+            ],
+            "Brand": [
+              0,
+              4
+            ],
+            "Breakthrough": [
+              1,
+              24
+            ],
+            "BurningPact": [
+              0,
+              18
+            ],
+            "Cinder": [
+              3,
+              24
+            ],
+            "Colossus": [
+              0,
+              13
+            ],
+            "Cruelty": [
+              0,
+              13
+            ],
+            "DarkEmbrace": [
+              0,
+              2
+            ],
+            "DrumOfBattle": [
+              0,
+              8
+            ],
+            "EvilEye": [
+              0,
+              5
+            ],
+            "ExpectAFight": [
+              0,
+              7
+            ],
+            "FeelNoPain": [
+              0,
+              9
+            ],
+            "FiendFire": [
+              0,
+              5
+            ],
+            "FlameBarrier": [
+              0,
+              11
+            ],
+            "Headbutt": [
+              0,
+              31
+            ],
+            "HowlFromBeyond": [
+              0,
+              8
+            ],
+            "Impervious": [
+              1,
+              5
+            ],
+            "Juggernaut": [
+              0,
+              6
+            ],
+            "Juggling": [
+              0,
+              6
+            ],
+            "NotYet": [
+              0,
+              10
+            ],
+            "OneTwoPunch": [
+              0,
+              4
+            ],
+            "PactsEnd": [
+              0,
+              3
+            ],
+            "Pillage": [
+              0,
+              11
+            ],
+            "Pyre": [
+              0,
+              3
+            ],
+            "Rupture": [
+              0,
+              8
+            ],
+            "SecondWind": [
+              0,
+              8
+            ],
+            "ShrugItOff": [
+              0,
+              27
+            ],
+            "Stoke": [
+              0,
+              9
+            ],
+            "Thrash": [
+              0,
+              6
+            ],
+            "Tremble": [
+              0,
+              33
+            ],
+            "TrueGrit": [
+              0,
+              25
+            ],
+            "Unmovable": [
+              0,
+              1
+            ],
+            "Vicious": [
+              0,
+              14
+            ],
+            "Whirlwind": [
+              0,
+              8
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 7
+        }
+      ]
+    },
+    "2": {
+      "0": [
+        {
+          "n": 48,
+          "opportunities": 480,
+          "picks": 6,
+          "games": 6,
+          "matched": 48,
+          "rare2": 1,
+          "any_pair": 14,
+          "by_card": {
+            "Armaments": [
+              0,
+              32
+            ],
+            "AshenStrike": [
+              0,
+              10
+            ],
+            "Barricade": [
+              0,
+              13
+            ],
+            "BloodWall": [
+              0,
+              36
+            ],
+            "Bloodletting": [
+              0,
+              22
+            ],
+            "BodySlam": [
+              0,
+              30
+            ],
+            "Brand": [
+              0,
+              13
+            ],
+            "Breakthrough": [
+              2,
+              30
+            ],
+            "BurningPact": [
+              0,
+              12
+            ],
+            "Cinder": [
+              2,
+              42
+            ],
+            "Colossus": [
+              0,
+              17
+            ],
+            "Cruelty": [
+              0,
+              15
+            ],
+            "DarkEmbrace": [
+              0,
+              13
+            ],
+            "DrumOfBattle": [
+              0,
+              19
+            ],
+            "EvilEye": [
+              0,
+              9
+            ],
+            "ExpectAFight": [
+              0,
+              9
+            ],
+            "FeelNoPain": [
+              0,
+              13
+            ],
+            "FiendFire": [
+              0,
+              14
+            ],
+            "FlameBarrier": [
+              0,
+              13
+            ],
+            "Headbutt": [
+              0,
+              33
+            ],
+            "HowlFromBeyond": [
+              0,
+              12
+            ],
+            "Impervious": [
+              0,
+              11
+            ],
+            "Juggernaut": [
+              0,
+              8
+            ],
+            "Juggling": [
+              0,
+              12
+            ],
+            "NotYet": [
+              0,
+              12
+            ],
+            "OneTwoPunch": [
+              0,
+              11
+            ],
+            "PactsEnd": [
+              0,
+              9
+            ],
+            "Pillage": [
+              2,
+              17
+            ],
+            "Pyre": [
+              0,
+              12
+            ],
+            "Rupture": [
+              0,
+              10
+            ],
+            "SecondWind": [
+              0,
+              11
+            ],
+            "ShrugItOff": [
+              0,
+              38
+            ],
+            "Stoke": [
+              0,
+              13
+            ],
+            "Thrash": [
+              0,
+              11
+            ],
+            "Tremble": [
+              0,
+              39
+            ],
+            "TrueGrit": [
+              0,
+              27
+            ],
+            "Unmovable": [
+              0,
+              6
+            ],
+            "Vicious": [
+              0,
+              15
+            ],
+            "Whirlwind": [
+              0,
+              13
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 14
+        },
+        {
+          "n": 48,
+          "opportunities": 506,
+          "picks": 4,
+          "games": 4,
+          "matched": 48,
+          "rare2": 0,
+          "any_pair": 16,
+          "by_card": {
+            "Armaments": [
+              0,
+              30
+            ],
+            "AshenStrike": [
+              0,
+              15
+            ],
+            "Barricade": [
+              0,
+              18
+            ],
+            "BloodWall": [
+              0,
+              34
+            ],
+            "Bloodletting": [
+              0,
+              20
+            ],
+            "BodySlam": [
+              0,
+              31
+            ],
+            "Brand": [
+              0,
+              18
+            ],
+            "Breakthrough": [
+              1,
+              31
+            ],
+            "BurningPact": [
+              0,
+              13
+            ],
+            "Cinder": [
+              1,
+              39
+            ],
+            "Colossus": [
+              0,
+              19
+            ],
+            "Cruelty": [
+              0,
+              17
+            ],
+            "DarkEmbrace": [
+              0,
+              11
+            ],
+            "DrumOfBattle": [
+              0,
+              20
+            ],
+            "EvilEye": [
+              0,
+              9
+            ],
+            "ExpectAFight": [
+              0,
+              9
+            ],
+            "FeelNoPain": [
+              0,
+              11
+            ],
+            "FiendFire": [
+              0,
+              17
+            ],
+            "FlameBarrier": [
+              0,
+              16
+            ],
+            "Headbutt": [
+              0,
+              41
+            ],
+            "HowlFromBeyond": [
+              0,
+              14
+            ],
+            "Impervious": [
+              0,
+              14
+            ],
+            "Juggernaut": [
+              0,
+              10
+            ],
+            "Juggling": [
+              0,
+              15
+            ],
+            "NotYet": [
+              0,
+              13
+            ],
+            "OneTwoPunch": [
+              0,
+              16
+            ],
+            "PactsEnd": [
+              0,
+              8
+            ],
+            "Pillage": [
+              1,
+              16
+            ],
+            "Pyre": [
+              0,
+              11
+            ],
+            "Rupture": [
+              0,
+              12
+            ],
+            "SecondWind": [
+              0,
+              13
+            ],
+            "ShrugItOff": [
+              1,
+              42
+            ],
+            "Stoke": [
+              0,
+              12
+            ],
+            "Thrash": [
+              0,
+              10
+            ],
+            "Tremble": [
+              0,
+              41
+            ],
+            "TrueGrit": [
+              0,
+              33
+            ],
+            "Unmovable": [
+              0,
+              7
+            ],
+            "Vicious": [
+              0,
+              18
+            ],
+            "Whirlwind": [
+              0,
+              15
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 16
+        }
+      ],
+      "5": [
+        {
+          "n": 48,
+          "opportunities": 507,
+          "picks": 11,
+          "games": 8,
+          "matched": 42,
+          "rare2": 1,
+          "any_pair": 15,
+          "by_card": {
+            "Armaments": [
+              0,
+              38
+            ],
+            "AshenStrike": [
+              0,
+              8
+            ],
+            "Barricade": [
+              0,
+              16
+            ],
+            "BloodWall": [
+              0,
+              40
+            ],
+            "Bloodletting": [
+              0,
+              20
+            ],
+            "BodySlam": [
+              0,
+              38
+            ],
+            "Brand": [
+              0,
+              8
+            ],
+            "Breakthrough": [
+              4,
+              42
+            ],
+            "BurningPact": [
+              0,
+              17
+            ],
+            "Cinder": [
+              2,
+              43
+            ],
+            "Colossus": [
+              2,
+              20
+            ],
+            "Cruelty": [
+              0,
+              13
+            ],
+            "DarkEmbrace": [
+              0,
+              9
+            ],
+            "DrumOfBattle": [
+              0,
+              15
+            ],
+            "EvilEye": [
+              0,
+              10
+            ],
+            "ExpectAFight": [
+              0,
+              12
+            ],
+            "FeelNoPain": [
+              0,
+              15
+            ],
+            "FiendFire": [
+              0,
+              10
+            ],
+            "FlameBarrier": [
+              0,
+              16
+            ],
+            "Headbutt": [
+              0,
+              41
+            ],
+            "HowlFromBeyond": [
+              0,
+              14
+            ],
+            "Impervious": [
+              1,
+              11
+            ],
+            "Juggernaut": [
+              2,
+              15
+            ],
+            "Juggling": [
+              0,
+              17
+            ],
+            "NotYet": [
+              0,
+              21
+            ],
+            "OneTwoPunch": [
+              0,
+              8
+            ],
+            "PactsEnd": [
+              0,
+              14
+            ],
+            "Pillage": [
+              0,
+              18
+            ],
+            "Pyre": [
+              0,
+              8
+            ],
+            "Rupture": [
+              0,
+              9
+            ],
+            "SecondWind": [
+              0,
+              14
+            ],
+            "ShrugItOff": [
+              0,
+              37
+            ],
+            "Stoke": [
+              0,
+              14
+            ],
+            "Thrash": [
+              0,
+              13
+            ],
+            "Tremble": [
+              0,
+              41
+            ],
+            "TrueGrit": [
+              0,
+              37
+            ],
+            "Unmovable": [
+              0,
+              10
+            ],
+            "Vicious": [
+              0,
+              17
+            ],
+            "Whirlwind": [
+              0,
+              12
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 15
+        },
+        {
+          "n": 48,
+          "opportunities": 527,
+          "picks": 14,
+          "games": 12,
+          "matched": 42,
+          "rare2": 1,
+          "any_pair": 13,
+          "by_card": {
+            "Armaments": [
+              0,
+              36
+            ],
+            "AshenStrike": [
+              1,
+              13
+            ],
+            "Barricade": [
+              0,
+              21
+            ],
+            "BloodWall": [
+              0,
+              42
+            ],
+            "Bloodletting": [
+              0,
+              21
+            ],
+            "BodySlam": [
+              0,
+              48
+            ],
+            "Brand": [
+              0,
+              7
+            ],
+            "Breakthrough": [
+              3,
+              37
+            ],
+            "BurningPact": [
+              0,
+              18
+            ],
+            "Cinder": [
+              2,
+              46
+            ],
+            "Colossus": [
+              1,
+              19
+            ],
+            "Cruelty": [
+              0,
+              16
+            ],
+            "DarkEmbrace": [
+              0,
+              6
+            ],
+            "DrumOfBattle": [
+              0,
+              16
+            ],
+            "EvilEye": [
+              0,
+              9
+            ],
+            "ExpectAFight": [
+              0,
+              12
+            ],
+            "FeelNoPain": [
+              0,
+              15
+            ],
+            "FiendFire": [
+              2,
+              10
+            ],
+            "FlameBarrier": [
+              0,
+              20
+            ],
+            "Headbutt": [
+              0,
+              45
+            ],
+            "HowlFromBeyond": [
+              0,
+              12
+            ],
+            "Impervious": [
+              2,
+              12
+            ],
+            "Juggernaut": [
+              0,
+              19
+            ],
+            "Juggling": [
+              0,
+              17
+            ],
+            "NotYet": [
+              0,
+              19
+            ],
+            "OneTwoPunch": [
+              0,
+              18
+            ],
+            "PactsEnd": [
+              0,
+              19
+            ],
+            "Pillage": [
+              0,
+              19
+            ],
+            "Pyre": [
+              0,
+              10
+            ],
+            "Rupture": [
+              0,
+              6
+            ],
+            "SecondWind": [
+              0,
+              18
+            ],
+            "ShrugItOff": [
+              3,
+              41
+            ],
+            "Stoke": [
+              0,
+              13
+            ],
+            "Thrash": [
+              0,
+              9
+            ],
+            "Tremble": [
+              0,
+              45
+            ],
+            "TrueGrit": [
+              0,
+              39
+            ],
+            "Unmovable": [
+              0,
+              7
+            ],
+            "Vicious": [
+              0,
+              21
+            ],
+            "Whirlwind": [
+              0,
+              11
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 13
+        }
+      ],
+      "10": [
+        {
+          "n": 48,
+          "opportunities": 450,
+          "picks": 12,
+          "games": 9,
+          "matched": 25,
+          "rare2": 1,
+          "any_pair": 9,
+          "by_card": {
+            "Armaments": [
+              0,
+              31
+            ],
+            "AshenStrike": [
+              0,
+              9
+            ],
+            "Barricade": [
+              0,
+              14
+            ],
+            "BloodWall": [
+              0,
+              45
+            ],
+            "Bloodletting": [
+              0,
+              15
+            ],
+            "BodySlam": [
+              0,
+              44
+            ],
+            "Brand": [
+              0,
+              5
+            ],
+            "Breakthrough": [
+              2,
+              40
+            ],
+            "BurningPact": [
+              0,
+              16
+            ],
+            "Cinder": [
+              6,
+              47
+            ],
+            "Colossus": [
+              0,
+              16
+            ],
+            "Cruelty": [
+              0,
+              20
+            ],
+            "DarkEmbrace": [
+              0,
+              6
+            ],
+            "DrumOfBattle": [
+              0,
+              19
+            ],
+            "EvilEye": [
+              0,
+              10
+            ],
+            "ExpectAFight": [
+              0,
+              10
+            ],
+            "FeelNoPain": [
+              0,
+              16
+            ],
+            "FiendFire": [
+              1,
+              11
+            ],
+            "FlameBarrier": [
+              0,
+              15
+            ],
+            "Headbutt": [
+              0,
+              41
+            ],
+            "HowlFromBeyond": [
+              0,
+              10
+            ],
+            "Impervious": [
+              0,
+              7
+            ],
+            "Juggernaut": [
+              2,
+              6
+            ],
+            "Juggling": [
+              0,
+              12
+            ],
+            "NotYet": [
+              1,
+              13
+            ],
+            "OneTwoPunch": [
+              0,
+              5
+            ],
+            "PactsEnd": [
+              0,
+              5
+            ],
+            "Pillage": [
+              0,
+              14
+            ],
+            "Pyre": [
+              0,
+              7
+            ],
+            "Rupture": [
+              0,
+              15
+            ],
+            "SecondWind": [
+              0,
+              8
+            ],
+            "ShrugItOff": [
+              0,
+              44
+            ],
+            "Stoke": [
+              0,
+              10
+            ],
+            "Thrash": [
+              0,
+              9
+            ],
+            "Tremble": [
+              0,
+              44
+            ],
+            "TrueGrit": [
+              0,
+              30
+            ],
+            "Unmovable": [
+              0,
+              6
+            ],
+            "Vicious": [
+              0,
+              14
+            ],
+            "Whirlwind": [
+              0,
+              12
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 9
+        },
+        {
+          "n": 48,
+          "opportunities": 489,
+          "picks": 10,
+          "games": 7,
+          "matched": 25,
+          "rare2": 0,
+          "any_pair": 10,
+          "by_card": {
+            "Armaments": [
+              0,
+              38
+            ],
+            "AshenStrike": [
+              0,
+              13
+            ],
+            "Barricade": [
+              0,
+              13
+            ],
+            "BloodWall": [
+              0,
+              51
+            ],
+            "Bloodletting": [
+              0,
+              15
+            ],
+            "BodySlam": [
+              0,
+              49
+            ],
+            "Brand": [
+              0,
+              7
+            ],
+            "Breakthrough": [
+              1,
+              37
+            ],
+            "BurningPact": [
+              0,
+              22
+            ],
+            "Cinder": [
+              3,
+              48
+            ],
+            "Colossus": [
+              1,
+              17
+            ],
+            "Cruelty": [
+              0,
+              20
+            ],
+            "DarkEmbrace": [
+              0,
+              5
+            ],
+            "DrumOfBattle": [
+              0,
+              16
+            ],
+            "EvilEye": [
+              0,
+              12
+            ],
+            "ExpectAFight": [
+              0,
+              9
+            ],
+            "FeelNoPain": [
+              0,
+              16
+            ],
+            "FiendFire": [
+              0,
+              9
+            ],
+            "FlameBarrier": [
+              2,
+              21
+            ],
+            "Headbutt": [
+              0,
+              50
+            ],
+            "HowlFromBeyond": [
+              0,
+              15
+            ],
+            "Impervious": [
+              1,
+              8
+            ],
+            "Juggernaut": [
+              0,
+              9
+            ],
+            "Juggling": [
+              0,
+              8
+            ],
+            "NotYet": [
+              0,
+              15
+            ],
+            "OneTwoPunch": [
+              0,
+              8
+            ],
+            "PactsEnd": [
+              0,
+              7
+            ],
+            "Pillage": [
+              0,
+              18
+            ],
+            "Pyre": [
+              0,
+              6
+            ],
+            "Rupture": [
+              0,
+              14
+            ],
+            "SecondWind": [
+              0,
+              16
+            ],
+            "ShrugItOff": [
+              2,
+              49
+            ],
+            "Stoke": [
+              0,
+              12
+            ],
+            "Thrash": [
+              0,
+              10
+            ],
+            "Tremble": [
+              0,
+              44
+            ],
+            "TrueGrit": [
+              0,
+              41
+            ],
+            "Unmovable": [
+              0,
+              4
+            ],
+            "Vicious": [
+              0,
+              18
+            ],
+            "Whirlwind": [
+              0,
+              13
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 10
+        }
+      ]
+    },
+    "3": {
+      "0": [
+        {
+          "n": 48,
+          "opportunities": 630,
+          "picks": 8,
+          "games": 8,
+          "matched": 47,
+          "rare2": 2,
+          "any_pair": 26,
+          "by_card": {
+            "Armaments": [
+              0,
+              46
+            ],
+            "AshenStrike": [
+              0,
+              17
+            ],
+            "Barricade": [
+              0,
+              13
+            ],
+            "BloodWall": [
+              0,
+              50
+            ],
+            "Bloodletting": [
+              0,
+              27
+            ],
+            "BodySlam": [
+              0,
+              43
+            ],
+            "Brand": [
+              0,
+              15
+            ],
+            "Breakthrough": [
+              2,
+              39
+            ],
+            "BurningPact": [
+              0,
+              15
+            ],
+            "Cinder": [
+              2,
+              57
+            ],
+            "Colossus": [
+              1,
+              21
+            ],
+            "Cruelty": [
+              0,
+              18
+            ],
+            "DarkEmbrace": [
+              0,
+              13
+            ],
+            "DrumOfBattle": [
+              0,
+              26
+            ],
+            "EvilEye": [
+              0,
+              13
+            ],
+            "ExpectAFight": [
+              0,
+              10
+            ],
+            "FeelNoPain": [
+              0,
+              16
+            ],
+            "FiendFire": [
+              0,
+              15
+            ],
+            "FlameBarrier": [
+              0,
+              27
+            ],
+            "Headbutt": [
+              0,
+              48
+            ],
+            "HowlFromBeyond": [
+              0,
+              17
+            ],
+            "Impervious": [
+              0,
+              12
+            ],
+            "Juggernaut": [
+              0,
+              8
+            ],
+            "Juggling": [
+              0,
+              17
+            ],
+            "NotYet": [
+              0,
+              13
+            ],
+            "OneTwoPunch": [
+              0,
+              12
+            ],
+            "PactsEnd": [
+              0,
+              10
+            ],
+            "Pillage": [
+              2,
+              22
+            ],
+            "Pyre": [
+              0,
+              13
+            ],
+            "Rupture": [
+              0,
+              13
+            ],
+            "SecondWind": [
+              0,
+              13
+            ],
+            "ShrugItOff": [
+              1,
+              56
+            ],
+            "Stoke": [
+              0,
+              13
+            ],
+            "Thrash": [
+              0,
+              12
+            ],
+            "Tremble": [
+              0,
+              49
+            ],
+            "TrueGrit": [
+              0,
+              41
+            ],
+            "Unmovable": [
+              0,
+              8
+            ],
+            "Vicious": [
+              0,
+              19
+            ],
+            "Whirlwind": [
+              0,
+              16
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 26
+        },
+        {
+          "n": 48,
+          "opportunities": 667,
+          "picks": 9,
+          "games": 9,
+          "matched": 47,
+          "rare2": 1,
+          "any_pair": 24,
+          "by_card": {
+            "Armaments": [
+              0,
+              52
+            ],
+            "AshenStrike": [
+              0,
+              22
+            ],
+            "Barricade": [
+              0,
+              19
+            ],
+            "BloodWall": [
+              0,
+              55
+            ],
+            "Bloodletting": [
+              0,
+              25
+            ],
+            "BodySlam": [
+              0,
+              46
+            ],
+            "Brand": [
+              0,
+              18
+            ],
+            "Breakthrough": [
+              1,
+              40
+            ],
+            "BurningPact": [
+              0,
+              18
+            ],
+            "Cinder": [
+              1,
+              56
+            ],
+            "Colossus": [
+              1,
+              20
+            ],
+            "Cruelty": [
+              0,
+              18
+            ],
+            "DarkEmbrace": [
+              0,
+              12
+            ],
+            "DrumOfBattle": [
+              0,
+              25
+            ],
+            "EvilEye": [
+              0,
+              14
+            ],
+            "ExpectAFight": [
+              0,
+              14
+            ],
+            "FeelNoPain": [
+              0,
+              15
+            ],
+            "FiendFire": [
+              0,
+              17
+            ],
+            "FlameBarrier": [
+              0,
+              23
+            ],
+            "Headbutt": [
+              0,
+              56
+            ],
+            "HowlFromBeyond": [
+              0,
+              19
+            ],
+            "Impervious": [
+              0,
+              14
+            ],
+            "Juggernaut": [
+              0,
+              10
+            ],
+            "Juggling": [
+              2,
+              21
+            ],
+            "NotYet": [
+              0,
+              13
+            ],
+            "OneTwoPunch": [
+              0,
+              18
+            ],
+            "PactsEnd": [
+              0,
+              9
+            ],
+            "Pillage": [
+              1,
+              21
+            ],
+            "Pyre": [
+              0,
+              11
+            ],
+            "Rupture": [
+              0,
+              15
+            ],
+            "SecondWind": [
+              0,
+              17
+            ],
+            "ShrugItOff": [
+              3,
+              59
+            ],
+            "Stoke": [
+              0,
+              12
+            ],
+            "Thrash": [
+              0,
+              11
+            ],
+            "Tremble": [
+              0,
+              48
+            ],
+            "TrueGrit": [
+              0,
+              49
+            ],
+            "Unmovable": [
+              0,
+              9
+            ],
+            "Vicious": [
+              0,
+              23
+            ],
+            "Whirlwind": [
+              0,
+              21
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 24
+        }
+      ],
+      "5": [
+        {
+          "n": 48,
+          "opportunities": 648,
+          "picks": 13,
+          "games": 9,
+          "matched": 38,
+          "rare2": 0,
+          "any_pair": 16,
+          "by_card": {
+            "Armaments": [
+              0,
+              51
+            ],
+            "AshenStrike": [
+              0,
+              12
+            ],
+            "Barricade": [
+              0,
+              16
+            ],
+            "BloodWall": [
+              0,
+              53
+            ],
+            "Bloodletting": [
+              0,
+              27
+            ],
+            "BodySlam": [
+              0,
+              48
+            ],
+            "Brand": [
+              0,
+              9
+            ],
+            "Breakthrough": [
+              4,
+              59
+            ],
+            "BurningPact": [
+              0,
+              21
+            ],
+            "Cinder": [
+              2,
+              56
+            ],
+            "Colossus": [
+              3,
+              28
+            ],
+            "Cruelty": [
+              0,
+              16
+            ],
+            "DarkEmbrace": [
+              0,
+              10
+            ],
+            "DrumOfBattle": [
+              0,
+              17
+            ],
+            "EvilEye": [
+              0,
+              13
+            ],
+            "ExpectAFight": [
+              0,
+              15
+            ],
+            "FeelNoPain": [
+              0,
+              19
+            ],
+            "FiendFire": [
+              0,
+              10
+            ],
+            "FlameBarrier": [
+              0,
+              19
+            ],
+            "Headbutt": [
+              0,
+              52
+            ],
+            "HowlFromBeyond": [
+              0,
+              19
+            ],
+            "Impervious": [
+              2,
+              12
+            ],
+            "Juggernaut": [
+              2,
+              15
+            ],
+            "Juggling": [
+              0,
+              21
+            ],
+            "NotYet": [
+              0,
+              22
+            ],
+            "OneTwoPunch": [
+              0,
+              10
+            ],
+            "PactsEnd": [
+              0,
+              15
+            ],
+            "Pillage": [
+              0,
+              21
+            ],
+            "Pyre": [
+              0,
+              9
+            ],
+            "Rupture": [
+              0,
+              12
+            ],
+            "SecondWind": [
+              0,
+              16
+            ],
+            "ShrugItOff": [
+              0,
+              48
+            ],
+            "Stoke": [
+              0,
+              16
+            ],
+            "Thrash": [
+              0,
+              13
+            ],
+            "Tremble": [
+              0,
+              55
+            ],
+            "TrueGrit": [
+              0,
+              55
+            ],
+            "Unmovable": [
+              0,
+              11
+            ],
+            "Vicious": [
+              0,
+              22
+            ],
+            "Whirlwind": [
+              0,
+              15
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 16
+        },
+        {
+          "n": 48,
+          "opportunities": 673,
+          "picks": 23,
+          "games": 17,
+          "matched": 38,
+          "rare2": 6,
+          "any_pair": 16,
+          "by_card": {
+            "Armaments": [
+              0,
+              45
+            ],
+            "AshenStrike": [
+              2,
+              20
+            ],
+            "Barricade": [
+              0,
+              21
+            ],
+            "BloodWall": [
+              0,
+              55
+            ],
+            "Bloodletting": [
+              0,
+              26
+            ],
+            "BodySlam": [
+              0,
+              56
+            ],
+            "Brand": [
+              0,
+              7
+            ],
+            "Breakthrough": [
+              3,
+              49
+            ],
+            "BurningPact": [
+              0,
+              23
+            ],
+            "Cinder": [
+              2,
+              60
+            ],
+            "Colossus": [
+              3,
+              24
+            ],
+            "Cruelty": [
+              0,
+              20
+            ],
+            "DarkEmbrace": [
+              0,
+              7
+            ],
+            "DrumOfBattle": [
+              0,
+              22
+            ],
+            "EvilEye": [
+              0,
+              11
+            ],
+            "ExpectAFight": [
+              0,
+              17
+            ],
+            "FeelNoPain": [
+              0,
+              20
+            ],
+            "FiendFire": [
+              2,
+              10
+            ],
+            "FlameBarrier": [
+              1,
+              27
+            ],
+            "Headbutt": [
+              0,
+              57
+            ],
+            "HowlFromBeyond": [
+              0,
+              20
+            ],
+            "Impervious": [
+              2,
+              14
+            ],
+            "Juggernaut": [
+              0,
+              21
+            ],
+            "Juggling": [
+              1,
+              18
+            ],
+            "NotYet": [
+              0,
+              19
+            ],
+            "OneTwoPunch": [
+              0,
+              19
+            ],
+            "PactsEnd": [
+              0,
+              21
+            ],
+            "Pillage": [
+              0,
+              28
+            ],
+            "Pyre": [
+              0,
+              11
+            ],
+            "Rupture": [
+              0,
+              13
+            ],
+            "SecondWind": [
+              0,
+              23
+            ],
+            "ShrugItOff": [
+              6,
+              55
+            ],
+            "Stoke": [
+              0,
+              15
+            ],
+            "Thrash": [
+              0,
+              9
+            ],
+            "Tremble": [
+              0,
+              60
+            ],
+            "TrueGrit": [
+              0,
+              58
+            ],
+            "Unmovable": [
+              0,
+              7
+            ],
+            "Vicious": [
+              1,
+              24
+            ],
+            "Whirlwind": [
+              0,
+              13
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 16
+        }
+      ],
+      "10": [
+        {
+          "n": 48,
+          "opportunities": 530,
+          "picks": 13,
+          "games": 10,
+          "matched": 15,
+          "rare2": 1,
+          "any_pair": 5,
+          "by_card": {
+            "Armaments": [
+              0,
+              36
+            ],
+            "AshenStrike": [
+              0,
+              12
+            ],
+            "Barricade": [
+              0,
+              14
+            ],
+            "BloodWall": [
+              0,
+              54
+            ],
+            "Bloodletting": [
+              0,
+              18
+            ],
+            "BodySlam": [
+              0,
+              50
+            ],
+            "Brand": [
+              0,
+              5
+            ],
+            "Breakthrough": [
+              2,
+              51
+            ],
+            "BurningPact": [
+              0,
+              17
+            ],
+            "Cinder": [
+              6,
+              51
+            ],
+            "Colossus": [
+              0,
+              19
+            ],
+            "Cruelty": [
+              0,
+              26
+            ],
+            "DarkEmbrace": [
+              0,
+              6
+            ],
+            "DrumOfBattle": [
+              0,
+              21
+            ],
+            "EvilEye": [
+              0,
+              12
+            ],
+            "ExpectAFight": [
+              0,
+              12
+            ],
+            "FeelNoPain": [
+              0,
+              18
+            ],
+            "FiendFire": [
+              1,
+              11
+            ],
+            "FlameBarrier": [
+              0,
+              16
+            ],
+            "Headbutt": [
+              0,
+              48
+            ],
+            "HowlFromBeyond": [
+              0,
+              13
+            ],
+            "Impervious": [
+              0,
+              7
+            ],
+            "Juggernaut": [
+              2,
+              6
+            ],
+            "Juggling": [
+              0,
+              15
+            ],
+            "NotYet": [
+              1,
+              13
+            ],
+            "OneTwoPunch": [
+              0,
+              5
+            ],
+            "PactsEnd": [
+              0,
+              6
+            ],
+            "Pillage": [
+              0,
+              15
+            ],
+            "Pyre": [
+              0,
+              7
+            ],
+            "Rupture": [
+              0,
+              19
+            ],
+            "SecondWind": [
+              0,
+              10
+            ],
+            "ShrugItOff": [
+              0,
+              58
+            ],
+            "Stoke": [
+              0,
+              11
+            ],
+            "Thrash": [
+              0,
+              9
+            ],
+            "Tremble": [
+              1,
+              53
+            ],
+            "TrueGrit": [
+              0,
+              35
+            ],
+            "Unmovable": [
+              0,
+              6
+            ],
+            "Vicious": [
+              0,
+              17
+            ],
+            "Whirlwind": [
+              0,
+              13
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 5
+        },
+        {
+          "n": 48,
+          "opportunities": 568,
+          "picks": 12,
+          "games": 8,
+          "matched": 15,
+          "rare2": 0,
+          "any_pair": 5,
+          "by_card": {
+            "Armaments": [
+              0,
+              48
+            ],
+            "AshenStrike": [
+              0,
+              15
+            ],
+            "Barricade": [
+              0,
+              13
+            ],
+            "BloodWall": [
+              0,
+              58
+            ],
+            "Bloodletting": [
+              0,
+              18
+            ],
+            "BodySlam": [
+              0,
+              53
+            ],
+            "Brand": [
+              0,
+              7
+            ],
+            "Breakthrough": [
+              1,
+              45
+            ],
+            "BurningPact": [
+              0,
+              24
+            ],
+            "Cinder": [
+              3,
+              54
+            ],
+            "Colossus": [
+              2,
+              21
+            ],
+            "Cruelty": [
+              0,
+              23
+            ],
+            "DarkEmbrace": [
+              0,
+              5
+            ],
+            "DrumOfBattle": [
+              0,
+              18
+            ],
+            "EvilEye": [
+              0,
+              15
+            ],
+            "ExpectAFight": [
+              0,
+              11
+            ],
+            "FeelNoPain": [
+              0,
+              19
+            ],
+            "FiendFire": [
+              0,
+              9
+            ],
+            "FlameBarrier": [
+              2,
+              25
+            ],
+            "Headbutt": [
+              0,
+              56
+            ],
+            "HowlFromBeyond": [
+              0,
+              20
+            ],
+            "Impervious": [
+              1,
+              9
+            ],
+            "Juggernaut": [
+              0,
+              9
+            ],
+            "Juggling": [
+              0,
+              10
+            ],
+            "NotYet": [
+              0,
+              15
+            ],
+            "OneTwoPunch": [
+              0,
+              8
+            ],
+            "PactsEnd": [
+              0,
+              8
+            ],
+            "Pillage": [
+              0,
+              20
+            ],
+            "Pyre": [
+              0,
+              6
+            ],
+            "Rupture": [
+              0,
+              16
+            ],
+            "SecondWind": [
+              0,
+              18
+            ],
+            "ShrugItOff": [
+              3,
+              58
+            ],
+            "Stoke": [
+              0,
+              13
+            ],
+            "Thrash": [
+              0,
+              10
+            ],
+            "Tremble": [
+              0,
+              47
+            ],
+            "TrueGrit": [
+              0,
+              49
+            ],
+            "Unmovable": [
+              0,
+              4
+            ],
+            "Vicious": [
+              0,
+              19
+            ],
+            "Whirlwind": [
+              0,
+              14
+            ]
+          },
+          "exhaust": 0,
+          "blood": 0,
+          "block": 0,
+          "strength": 5
+        }
+      ]
+    }
+  }
+}
