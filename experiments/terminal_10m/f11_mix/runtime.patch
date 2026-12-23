@@ -1,0 +1,198 @@
+--- a/checkpoint.py
++++ b/checkpoint.py
+@@ -160,11 +160,14 @@
+
+ def load(
+     path: Path, model: RunTransformer, optimizer: torch.optim.Optimizer, device: torch.device,
+-    *, from_v3=False, from_v4=False,
++    *, from_v3=False, from_v4=False, from_f10=False,
+ ) -> tuple[int, int, dict]:
+     payload = torch.load(path, map_location="cpu", weights_only=True)
+     if payload["format_version"] != 1 or payload["device_type"] != device.type:
+         raise ValueError("checkpoint version or device type does not match")
++    if from_f10:
++        from .ascension import widen
++        widen(payload, model)
+     version = payload.get("input_version", 1)
+     expected = model.inputs.version if model.inputs else 1
+     if from_v4:
+--- a/rollout_pool.py
++++ b/rollout_pool.py
+@@ -74,7 +74,8 @@
+     os.environ["OMP_NUM_THREADS"] = "1"
+     os.environ["OPENBLAS_NUM_THREADS"] = "1"
+     from .f7 import configure
+-    encoder = RunEncoder(p0=p0, f6=f6, event_offers=bool(strict_run), v4=v4, v5=v5, guard=configure(*strict_run) if strict_run else None)
++    from .ascension import AscensionEncoder, check
++    encoder = AscensionEncoder(p0=p0, f6=f6, event_offers=bool(strict_run), v4=v4, v5=v5, guard=configure(*strict_run) if strict_run else None)
+     try:
+         with ExitStack() as stack:
+             engines = [stack.enter_context(Combat()) for _ in range(num_engines)]
+@@ -83,6 +84,8 @@
+                 if cmd is None:
+                     break
+                 _, items, targets, packed = cmd
++                levels = {s: pair[1] for s, pair in targets.items()}
++                targets = {s: pair[0] for s, pair in targets.items()}
+
+                 def send_active(*prefix):
+                     rows = [slot[6] for slot in active]
+@@ -106,12 +109,13 @@
+                     env.current = None
+                     _send_request(
+                         env.engine,
+-                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
++                        dict(op="run_reset", seed=seed, character="Ironclad", ascension=levels[seed], act1="Overgrowth", swap_potions=v5),
+                     )
+                     init_slots.append((env, idx, seed))
+
+                 for env, idx, seed in init_slots:
+                     st = _recv_state(env.engine)
++                    check(st, levels[seed])
+                     tr = env._transition(st)
+                     env.current = tr
+                     env.progress = Progress(reached=tr.state["total_floor"])
+@@ -142,6 +146,7 @@
+                     for slot, action in zip(active, actions, strict=True):
+                         env, idx, seed, phases, combat_exits, prev_tr, obs = slot
+                         st = _recv_state(env.engine)
++                        check(st, levels[seed])
+                         before = prev_tr.state
+                         env.steps += 1
+                         tr = env._transition(st)
+@@ -170,12 +175,13 @@
+                                 env.current = None
+                                 _send_request(
+                                     env.engine,
+-                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=0, act1="Overgrowth", swap_potions=v5),
++                                    dict(op="run_reset", seed=n_seed, character="Ironclad", ascension=levels[n_seed], act1="Overgrowth", swap_potions=v5),
+                                 )
+                                 need_reset.append((env, n_idx, n_seed))
+
+                     for env, n_idx, n_seed in need_reset:
+                         st = _recv_state(env.engine)
++                        check(st, levels[n_seed])
+                         tr = env._transition(st)
+                         env.current = tr
+                         env.progress = Progress(reached=tr.state["total_floor"])
+--- a/explore.py
++++ b/explore.py
+@@ -165,6 +165,8 @@
+ @torch.no_grad()
+ def probe(model,device):
+  with gzip.open('probes.gz','rb') as f:bank=pickle.load(f)
++ from .ascension import append_level
++ for item in bank:append_level(item[0],0)
+  stats={}
+  for j in range(0,len(bank),128):
+   block=bank[j:j+128]
+--- a/train_curriculum.py
++++ b/train_curriculum.py
+@@ -41,7 +41,7 @@
+     update_multihead,
+ )
+ from .model import RunTransformer
+-from .observation import RunEncoder
++from . import ascension
+ from .rollout_pool import ParallelCurriculumPool
+ from .train import collection_summary, vram
+
+@@ -245,7 +245,10 @@
+             (("visible_v4.py", "visible_v5.py", "model.py", "identities.py", "inputs.py", "observation.py")
+              if v5 else ("visible_v4.py",)))).hexdigest()
+     assert v5 and f8 and out.name in ('boost','control') and rollout_procs>0 and size==512
+-    cfg['experiment']='F8Explore36-'+out.name
++    cfg.update(experiment="F11", input_version=7,
++               ascension_schema=hashlib.sha256(Path(ascension.__file__).read_bytes()).hexdigest())
++    if cfg["initial_sha256"] != ascension.PARENT:
++        raise ValueError("expected F10 R400")
+     device = torch.device(device_name)
+     if bf16 and device.type != "cuda":
+         raise ValueError("--bf16 requires CUDA")
+@@ -256,7 +259,7 @@
+         if not multi_head or not (out / "state.json").exists():
+             raise ValueError("--p0 requires a migrated multi-head run from migrate_p0")
+         cfg["p0"] = True
+-    encoder = RunEncoder(p0=p0, f6=f6, event_offers=f7, v4=v4, v5=v5, guard=configure(*strict_run) if f7 else None)
++    encoder = ascension.AscensionEncoder(p0=p0, f6=f6, event_offers=f7, v4=v4, v5=v5, guard=configure(*strict_run) if f7 else None)
+     model = RunTransformer(
+         encoder,
+         num_value_heads=cfg.get("num_value_heads", 1),
+@@ -282,13 +285,14 @@
+         if f7:
+             if (out / "initial.pt").exists():
+                 raise FileExistsError(f"incomplete {cfg['arm']} run, preserve the initial checkpoint")
+-            assert cfg['initial_sha256']=='3580b749e45261dfd3a407d2f8739de128030823cc75d0d774f807316126bf0f'
+-            cursor,updates,saved=checkpoint.load(initial,model,optimizer,device)
+-            assert updates==200 and cursor==first==539136 and saved['arm']=='F8' and saved['input_version']==5
++            cursor,updates,saved=checkpoint.load(initial,model,optimizer,device,from_f10=True)
++            assert updates==1200 and cursor==1153536 and first==1166336 and saved['arm']=='F8' and saved['input_version']==7
+             for key in ('visible_schema','vocabulary_sha256','seed_prefix','size','batch_size','gamma','gae_lambda','target_kl'):
+                 assert saved[key]==cfg[key],key
+             history=json.loads(initial.with_name('state.json').read_text())['batches']
+-            assert len(history)==200 and history[-1]['next_lr']==optimizer.param_groups[0]['lr']
++            history=history[:updates]
++            saved=dict(saved, input_version=5)
++            assert len(history)==updates and history[-1]['next_lr']==optimizer.param_groups[0]['lr']
+             state.update(parent_updates=updates, parent_history=parent_history(initial,updates,saved),
+                          parent_controller=history[-cfg['lr_window']:],victory_floor=saved['victory_floor'])
+         checkpoint.save(out / "initial.pt", model, optimizer, device, next_seed=first, updates=0,
+@@ -313,7 +317,9 @@
+         )
+         engines = [] if pool is not None else [stack.enter_context(Combat()) for _ in range(cfg["workers"])]
+         if not Path('STOP').exists() and not Path('HOLD').exists():
+-            explore.calibrate(pool,model,device,cfg['initial_sha256'])
++            # Carry forward the F10 calibration bank and rolling traffic controls.
++            if explore.read(Path("calibration.json"))["initial"] != "3580b749e45261dfd3a407d2f8739de128030823cc75d0d774f807316126bf0f":
++                raise ValueError("wrong exploration calibration")
+         while len(batches) < rounds:
+             if any((p / m).exists() for p in (out,Path(".")) for m in ("STOP","HOLD")):
+                 publish("暂停")
+@@ -329,8 +335,9 @@
+                 else [MULTI_HEAD] * size if multi_head
+                 else [target] * size
+             )
+-            assigned = dict(zip(seeds, goals, strict=True))
+-            levels=explore.start(out,step,seeds)
++            difficulty = ascension.assign(seeds, batches)
++            assigned = {s: (g, difficulty[s]) for s, g in zip(seeds, goals, strict=True)}
++            levels=explore.start(out,1200+step,seeds)
+             publish(f"第 {step} 轮采集中")
+             if device.type == "cuda":
+                 torch.cuda.reset_peak_memory_stats(device)
+@@ -356,7 +363,17 @@
+                         goal_reward=int(p.victory_floor is not None),
+                     )
+                 write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
+-                explore.finish(out,step,rows,runs,levels)
++                stats = [dict(n=0, wins=0, arrivals=[0]*3, passes=[0]*3) for _ in range(11)]
++                for row in rows:
++                    a = row["ascension"] = difficulty[row["seed"]]
++                    stats[a]["n"] += 1
++                    stats[a]["wins"] += row["goal_reward"]
++                    for act in range(1, 4):
++                        stats[a]["arrivals"][act-1] += int(act in row["arrivals"])
++                        stats[a]["passes"][act-1] += (int(act in row["passes"]) if act < 3 else row["goal_reward"])
++                if any(not x["n"] for x in stats):
++                    raise ValueError("missing difficulty")
++                explore.finish(out,1200+step,rows,runs,levels)
+                 write(out / f"runs-{step:03d}.json", json.dumps(rows, allow_nan=False))
+                 data = MultiHeadTrainingBatch.build(
+                     runs, progress,
+@@ -444,14 +461,14 @@
+                 sum(p.victory_floor is not None for p in progress) if multi_head
+                 else sum(p.hit is not None for p in progress)
+             )
+-            batches.append(dict(round=step, first=offset, games=step * size, size=size,
++            batches.append(dict(ascensions=stats, round=step, first=offset, games=step * size, size=size,
+                                 target=target, next_target=following, hits=hits,
+                                 first_wins=sum(p.first_win is not None for p in progress),
+                                 median_reached=median_low(p.reached for p in progress),
+                                 median_cleared=median_low(p.cleared for p in progress),
+                                 mean_cleared=sum(p.cleared for p in progress) / size,
+                                 boss_arrivals=[sum(a in p.arrivals for p in progress) for a in (1, 2, 3)],
+-                                boss_passes=[sum(a in p.passes for p in progress) for a in (1, 2, 3)],
++                                boss_passes=[sum(s["passes"][a] for s in stats) for a in range(3)],
+                                 prepare_s=update_start - collected, update_s=updated - update_start,
+                                 checkpoint_s=saved - save_start,
+                                 seconds=perf_counter() - start, **extra, **summary, **metrics, **vram(device)))
