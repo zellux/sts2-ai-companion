@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent
 OUT = DOCS.parent / "target" / "blog"
 MILESTONES = (HERE / "milestones.css").read_text()
+REPO_URL = "https://github.com/zellux/sts2-ai-companion"
 HEADING = re.compile(r'<h2 id="([^"]+)">(.+?)</h2>')
 
 
@@ -101,7 +102,9 @@ def web(body, source, art):
 {MILESTONES}</style>
 <header><div><button id="menu" aria-controls="contents" aria-expanded="false">☰　目录</button>
 <a class="brand" href="#story">杀戮尖塔 2　<span>强化学习</span></a>
-<span id="where"></span></div><i id="progress"></i></header>
+<span id="where"></span>
+<a class="repo" href="{REPO_URL}" aria-label="在 GitHub 查看项目源码" title="在 GitHub 查看项目源码">
+{(HERE / "mark-github.svg").read_text()}</a></div><i id="progress"></i></header>
 <div id="shade" hidden></div>
 <main><nav id="contents" aria-label="章节导航"><a class="home" href="#story">从《杀戮尖塔》学强化学习</a>
 {''.join(nav)}
@@ -122,11 +125,6 @@ def build(private=False, first=1, last=None):
     story = story.split('<!-- end of reading editions -->', 1)[0]
     story = re.sub(r'<details><summary>测试记录与复现方法</summary>.*?</details>', '', story, flags=re.S)
     story = re.sub(r'<a href="(?!https://)[^"]*"[^>]*>(.*?)</a>',r'\1',story,flags=re.S)
-    story = story.replace(
-        '</h1>',
-        '</h1><p><a href="https://github.com/zellux/sts2-ai-companion">在 GitHub 查看项目源码</a></p>',
-        1,
-    )
     headings = list(HEADING.finditer(story))
     last = last or len(headings)
     if not 1 <= first <= last <= len(headings):
@@ -139,6 +137,7 @@ def build(private=False, first=1, last=None):
     pages = {}
     if first == 1 and last == len(headings):
         pages["index.html"] = web(story,source,art)
+        story = story.replace('</h1>', f'</h1><p><a href="{REPO_URL}">在 GitHub 查看项目源码</a></p>', 1)
         name = "single.html"
     else:
         name = f"single-{first}-{last}.html"
