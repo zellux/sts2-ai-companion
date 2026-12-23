@@ -119,7 +119,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>最初，我把游戏交给两个模型。一个负责战斗中怎么出牌，另一个负责选路、组牌、购物和营火决策。下文把这套组合称为<strong class="ms-key">分立模型</strong>。早期训练时，我分别给两个模型设计奖励，规定战斗中多掉一点血扣多少分，在营火升级一张牌加多少分。</p>
 <p>后来，我试着用同一个网络从第一层打到最后一战，称它为<strong class="ms-key">全局模型</strong>。我想让它从整局的结果中学会，第一幕多掉 10 点血换一件遗物，究竟值不值。最初我让它模仿分立模型，转到强化学习时却得花不少工夫才能让它记住原来的打法。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
-<p><a href="#story-gamma">全局模型 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第九章用另一批固定开局比较 v9 和 v10。</p>
+<p><a href="#story-gamma">全局模型 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
 <p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，全局模型 v10 及之前的版本只练难度0。<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。下面这张图里，橙线代表<strong style="color:#b05023">分立模型</strong>，绿线代表<strong class="ms-key">全局模型</strong>。两条路线有一段时间在同时训练。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">分立模型在宏观搜索蒸馏后升至约 23%。全局模型 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于分立模型 v21 的 23.3%。全局模型 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
@@ -257,11 +257,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-mechanics">四　如何评估模型的进步</a></li>
 <li><a href="#story-iterations">五　全局模型 v5 到 v8 的后续优化</a></li>
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
-<li><a href="#story-after-f8">七　全局模型 v8: 搜索效果与高难度零样本挑战</a></li>
-<li><a href="#story-exploration">八　全局模型 v9：让很少入选的牌有机会打完整局</a></li>
-<li><a href="#story-gamma">九　全局模型 v10：几百步后的胜利值多少？</a></li>
-<li><a href="#story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</a></li>
-<li><a href="#story-next">十一　后续优化方向</a></li>
+<li><a href="#story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局</a></li>
+<li><a href="#story-gamma">八　全局模型 v10：几百步后的胜利值多少？</a></li>
+<li><a href="#story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</a></li>
+<li><a href="#story-next">十　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　分立模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -861,8 +860,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>v7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
 <tr><td>原版 v8 第 180 轮</td><td>2,309</td><td>56.37%</td></tr>
 </table></div>
-<p>在这 4,096 局中，v7 的通关率超过了一半。原版 v8 第 180 轮比 v5 第 1,800 轮多赢了 529 局，<strong class="ms-result">通关率提高了 12.92 个百分点</strong>。沿着 v8.4、v8.5 这条分支继续训练，<a href="#story-f8-results">v8.5 第 100 轮</a>赢了 2,393 局（58.42%），比 v5 多赢 613 局。各代模型的输入和训练时长都在变，单凭这组成绩无法分出每项改动的贡献。</p>
-<p>同一个模型在出牌前多算几步，又能多赢多少局？在<a href="#story-search-budget">第七章的搜索实验</a>中，原版 v8 第 180 轮另打了 2,048 个开局。关闭搜索时通关 1,125 局（54.93%），只在最终战用 90% 的门槛触发搜索时通关 1,202 局（58.69%）。这 77 局的增益来自原版 v8 的同图对照，不能直接加到 v8.5 的成绩上。</p>
+<p id="story-f8-results">在这 4,096 局中，v7 的通关率超过了一半。原版 v8 第 180 轮比 v5 第 1,800 轮多赢了 529 局，<strong class="ms-result">通关率提高了 12.92 个百分点</strong>。沿着 v8.4、v8.5 这条分支继续训练，v8.5 第 100 轮赢了 2,393 局（58.42%），比 v5 多赢 613 局。各代模型的输入和训练时长都在变，单凭这组成绩无法分出每项改动的贡献。</p>
+<h3 id="story-after-f8"><span id="story-boss-search">搜索有用，这次蒸馏却没能多赢</span></h3>
+<p id="story-search-budget">我们也让 v8 在最后一场 Boss 战里多想几步。用第 180 轮的模型打同样的 2,048 局，直接出牌赢了 1,125 局，开搜索赢了 1,202 局，<strong class="ms-result">多赢了 77 局</strong>。</p>
+<p id="story-f9-distillation">第三章里，分立模型把搜索找到的打法学了下来，关掉搜索也能多赢。我们在 v8 上也试了<a href="../experiments/terminal_10m/f9_search_distill/benchmark_v1/comparison.json">搜索蒸馏</a>。这次用的是第 120 轮的模型。关掉搜索后，在双方都打完的 1,998 局里，蒸馏版比原版少赢了 5 局。没看到收益，我们就沿用原版继续练。</p>
 <h2 id="story-logits">六　从玩家角度理解模型的进化</h2>
 <p id="story-player">铁甲战士还剩七成血，走进营火。休息能把血回满，升级可以让一张牌在接下来的每场战斗里都更好用。如果下一层就要打 Boss，你会改主意吗？</p>
 <h3 id="story-player-fire">第 7 层敢升级，第 16 层先回血</h3>
@@ -1028,80 +1029,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>两张牌以外，模型还可以选「结束回合」。四个模型在这两套出牌顺序题上，只比较两张牌和比较所有合法动作，得到的通过率相同。不同模型的分数尺度可能变化，跨版本比较时还需查看分数跨度和动作概率。</p>
 <p><a href="../experiments/terminal_10m/mechanics_v3/index.html">580 组配对题的汇总</a> · <a href="../experiments/terminal_10m/mechanics_v3/README.md">复现实验</a></p>
 </details>
-<h2 id="story-after-f8">七　全局模型 v8: 搜索效果与高难度零样本挑战</h2>
-<p>v8 输得最多的地方，离通关只差一场战斗。</p>
-<p>我们翻了它连续 20 轮的训练记录。输了将近五千局，其中三分之二都死在第三幕最后一个 Boss 手里。</p>
-<p>要是能让它在这场战斗里多想几步，能救回来多少局？</p>
-<h3 id="story-boss-search">把最后一战再打一遍</h3>
-<p>这次可以把前面几十层的选择都固定下来。我们让 v8 从头打了 2,000 局，每次见到最终 Boss 就存档。这样就有了 1,735 场可以重打的战斗，连开场抽到的手牌都一样。</p>
-<p>第一遍照常打，模型最想出哪张就出哪张。第二遍读档重来，碰到拿不准的地方，先把最想做的两个动作各试一遍。比如先攻击和先防御，分别往后打几步，再回来决定第一步怎么走。</p>
-<p>有 127 局，第一遍输了，第二遍赢了。可要是只看这 127 局，就会漏掉另外 52 局。那些局原本能赢，多算了几步反倒输了。</p>
-<p>两边抵消，<strong class="ms-result">只改最后一战，2,000 局里就多赢了 75 局</strong>。代价也很实在。在同一台 Mac Studio 上，每步平均从不到 6 毫秒增加到 87 毫秒。</p>
-<details><summary>搜索怎么算？为什么有两种胜率？</summary>
-<p>前面的训练记录来自原版 v8 第 94 至 113 轮。10,240 局里输了 4,932 局，其中 3,362 局输在最终战。读档实验另用第 52 轮的模型。</p>
-<p>两个动作各自最多向前模拟八步。为了减少抽牌运气的影响，两边用相同的四组随机条件。八步后还没分出胜负，就让模型估计接下来的胜算。最终战胜率只算进战的 1,735 局，整局通关率还包括之前就输掉的 265 局。</p>
-<div class="table"><table>
-<tr><th>最终战策略</th><th>通关局数</th><th>最终战胜率</th><th>整局通关率</th></tr>
-<tr><td>v8 直接出牌</td><td>1,052</td><td>60.63%</td><td>52.60%</td></tr>
-<tr><td>v8 加搜索</td><td>1,127</td><td>64.96%</td><td>56.35%</td></tr>
-</table></div>
-<p>整局通关率的配对差值为 3.75 个百分点，95% 置信区间为 2.45 至 5.05 个百分点。CPU 每步平均耗时从 5.71 毫秒增加到 86.97 毫秒。换分立模型 v15 接手同一批存档，同样的搜索预算下只赢了 975 场。</p>
-</details>
-<h3 id="story-search-budget">多出来的计算时间，花在哪儿最划算？</h3>
-<p>有两种花法。可以从第二幕的 Boss 就开始搜，也可以把计算时间留到最后一战，让模型在更多次出牌前仔细算一算。</p>
-<p>我们换用训练到第 180 轮的 v8。假设模型给某个动作的概率是 80%。把搜索门槛设在 75%，它就直接出手。把门槛提高到 90%，它就会停下来比较前两种打法。</p>
-<p>在同一批 2,048 个开局上，把搜索从第三幕提前到第二幕，两边都用 75% 的门槛，只多赢了 3 局。把搜索留在第三幕，门槛从 75% 提到 90%，却多赢了 13 局。和完全不搜相比，后一种打法<strong class="ms-result">多赢了 77 局</strong>。</p>
-<details><summary>五种搜索设置的完整成绩</summary>
-<div class="table"><table>
-<tr><th>搜索范围</th><th>门槛</th><th>通关局数</th><th>整局通关率</th></tr>
-<tr><td>关闭搜索</td><td>—</td><td>1,125</td><td>54.93%</td></tr>
-<tr><td>第三幕 Boss</td><td>60%</td><td>1,166</td><td>56.93%</td></tr>
-<tr><td>第三幕 Boss</td><td>75%</td><td>1,189</td><td>58.06%</td></tr>
-<tr><td>第三幕 Boss</td><td>90%</td><td>1,202</td><td>58.69%</td></tr>
-<tr><td>第二、三幕 Boss</td><td>75%</td><td>1,192</td><td>58.20%</td></tr>
-</table></div>
-<p>每次最多算八步，使用四组随机条件。只有首选概率低于门槛、次选概率高于万分之一时才搜索。最终战门槛设为 90% 时，相比关闭搜索，121 局翻赢，44 局翻输。各组实际计算量不同，这次比较没有测量每秒能换来多少胜场。</p>
-</details>
-<h3 id="story-f8-results">关掉搜索，换个难度</h3>
-<p>到这里，我们一直在难度0上训练，也在难度0上考试。要看看模型学到的打法换个难度还能不能用，我们关掉搜索，先从几个版本里挑出一个来。</p>
-<p>同样打 4,096 局，成绩最好的是 v8.5 第 100 轮，通关率 58.42%。再往后练 100 轮，它反而少赢了 118 局。于是我们把第 100 轮的模型固定下来，接下来的十一档难度都用它打，一局也不拿回去训练。这就是这里说的零样本挑战。</p>
-<details><summary>挑选模型时，各版本在难度0上的成绩</summary>
-<div class="table"><table>
-<tr><th>全局模型</th><th>通关局数</th><th>整局通关率（无搜索）</th></tr>
-<tr><td>v7 第 363 轮</td><td>2,120</td><td>51.76%</td></tr>
-<tr><td>v8 第 180 轮</td><td>2,309</td><td>56.37%</td></tr>
-<tr><td>v8 第 532 轮</td><td>2,303</td><td>56.23%</td></tr>
-<tr><td>v8.4 第 100 轮</td><td>2,186</td><td>53.37%</td></tr>
-<tr><td>v8.5 第 100 轮</td><td>2,393</td><td>58.42%</td></tr>
-<tr><td>v8.5 第 200 轮</td><td>2,275</td><td>55.54%</td></tr>
-</table></div>
-<p>原版从第 180 轮分出一条路线，先后换用 v8.4、v8.5 的输入，每次换版从零重新计数。v8.5 从第 100 到 200 轮，588 局翻赢，706 局翻输。前面的搜索试验用的是原版 v8，不能把它的增幅直接加到 v8.5 上。</p>
-</details>
-<h3 id="story-f8-ascension">打赢了最后一个 Boss，怎么还没通关？</h3>
-<p>换一批种子，每个难度各打 1,000 局。第一档变化就挺有意思。难度0赢了 610 局，难度1多了精英，反而赢了 649 局。打精英有风险，也能多拿遗物。后面我们还会单独算这笔账。</p>
-<p>真正的大坎在难度9。敌人打得更疼，很多局连第三幕都没见到。难度8还有 635 局能进第三幕，升一级就只剩 351 局了。</p>
-<p>再升一级，进第三幕的还是 351 局，见到第一个 Boss 的也还是 274 局。模型打赢了其中 84 场。按难度9的规则，到这里就可以庆祝通关了。</p>
-<p>难度10还有第二个 Boss。</p>
-<p>第一场险胜时剩下的那点血、刚才为了保命喝掉的药水，这时都要算进来。<strong class="ms-contrast">84 局里，只有 3 局又赢了一场。</strong></p>
-<details><summary>展开十一档难度的成绩，看看败局集中在哪一幕</summary>
-<div class="table"><table>
-<tr><th>难度</th><th>进入第三幕</th><th>进入第三幕<br>首场 Boss 战</th><th>通关</th><th>通关率</th></tr>
-<tr><td>难度0</td><td>915</td><td>899</td><td>610</td><td>61.0%</td></tr>
-<tr><td>难度1</td><td>899</td><td>882</td><td>649</td><td>64.9%</td></tr>
-<tr><td>难度2</td><td>873</td><td>852</td><td>573</td><td>57.3%</td></tr>
-<tr><td>难度3</td><td>849</td><td>813</td><td>533</td><td>53.3%</td></tr>
-<tr><td>难度4</td><td>829</td><td>792</td><td>457</td><td>45.7%</td></tr>
-<tr><td>难度5</td><td>775</td><td>725</td><td>412</td><td>41.2%</td></tr>
-<tr><td>难度6</td><td>775</td><td>727</td><td>418</td><td>41.8%</td></tr>
-<tr><td>难度7</td><td>760</td><td>703</td><td>362</td><td>36.2%</td></tr>
-<tr><td>难度8</td><td>635</td><td>554</td><td>242</td><td>24.2%</td></tr>
-<tr><td>难度9</td><td>351</td><td>274</td><td>84</td><td>8.4%</td></tr>
-<tr><td>难度10</td><td>351</td><td>274</td><td>3</td><td>0.3%</td></tr>
-</table></div>
-<p>每档都用同一批 1,000 个开局，达到步数上限也计入总局数。这里难度0的 61.0% 和选模型时的 58.42% 来自两批不同的开局。</p>
-</details>
-<p>搜索能让模型在关键时刻试试第二种打法。可有些选择，它在几百局里连一次都不肯试。我们在战后选牌时就碰到了这样的例子。</p>
-<h2 id="story-exploration">八　全局模型 v9：让很少入选的牌有机会打完整局</h2>
+<h2 id="story-exploration">七　全局模型 v9：让很少入选的牌有机会打完整局</h2>
 <p>我们查了 v8 第 120 轮的选牌记录。<span data-sts="BurningPact">燃烧契约</span>出现了 527 次，它一次都没拿。</p>
 <p>这张牌要花一点能量，消耗一张手牌，再抽两张。模型是试过以后觉得不值，还是因为一直不拿，根本没学会怎么用？</p>
 <p>光看这 527 次跳过，分不出来。麻烦在于，照原来的办法继续练，它可能还是碰不到几次用这张牌的机会。</p>
@@ -1156,11 +1084,6 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>第二、三行把助手建议和模型首选的概率互换，实际抽出不同动作就停止干预。最后一行用同一批对局做一轮 PPO 更新，只有一组额外学习助手的建议。撤掉助手后多赢了 59 局，差值为 0.48 个百分点，95% 置信区间为 −0.09 至 +1.05 个百分点。</p>
 <p>另一次只改采样、不更新模型。把局部采样温度调到 2，原概率低于 0.1% 的动作从抽中 25 次增加到 776 次，6,144 局里从 3,146 胜变成 3,140 胜。这个实验只测了临时改变选法的代价。</p>
 </details>
-<h4 id="story-f9-distillation">把搜索的打法教给模型</h4>
-<p>第七章里，v8 多算几步就能多赢几十局。我们把搜索选出的动作存下来，让模型照着学了三遍，再关掉搜索去考试。它救回了 111 局，也输掉了原本能赢的 116 局。搜索时能找到的优势，学生没能保留下来。</p>
-<details><summary>固定同一批最终战，结果如何？</summary>
-<p><a href="../experiments/terminal_10m/f9_search_distill/benchmark_v1/comparison.json">这次蒸馏</a>从原版 v8 第 120 轮出发。双方共同打完 1,998 局，通关率从 55.11% 变为 54.85%。从同一批 450 个最终战存档出发，原模型赢了 267 场，学生赢了 266 场。</p>
-</details>
 <h4 id="story-ema">把相邻几版模型的参数取平均</h4>
 <p>同一个局面，隔十轮再问，模型有时会改主意。把相邻几版的参数取个平均，能不能让它打得更稳？第一次测 60 局，平均模型多赢了 6 局。再过十轮，把样本扩大到近两千局，它反而少赢了 12 局。</p>
 <details><summary>参数怎么平均？两次复测差在哪里？</summary>
@@ -1170,7 +1093,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>按地图配对后，295 局由负转胜，307 局由胜转负。两类变化大致抵消，通关率差值的 95% 置信区间为 −2.95 至 +1.75 个百分点。第 110 轮的<strong class="ms-contrast">小样本优势未在第 120 轮的大样本中重现</strong>。两次评测同时换了权重和地图，无法将差异单独归因于样本量。该方案未达到预设的复测条件，即通关率至少提高 1.5 个百分点且区间下界大于零。</p>
 </details>
 <p>这些实验都在改模型怎么做选择。接下来，我们回头检查了一个从训练初期就一直在用的数字。它决定了第一幕选牌的时候，第三幕的胜利还值多少分。</p>
-<h2 id="story-gamma">九　全局模型 v10：几百步后的胜利值多少？</h2>
+<h2 id="story-gamma">八　全局模型 v10：几百步后的胜利值多少？</h2>
 <p>假设两局都能通关。一局打得快，选完第一张牌再做 300 次决定就赢了。另一局打得慢，花了 400 步。</p>
 <p>看通关率，两局各算一胜。可在 v9 的训练里，回头给第一次选牌算分时，前一局的胜利值 0.30 分，后一局只值 0.20 分。<strong class="ms-key">同样是赢，快的那局多算了五成。</strong></p>
 <h3 id="story-gae">每一步只扣 0.4%，怎么最后只剩两成？</h3>
@@ -1209,10 +1132,28 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <details><summary>另外 1,813 局选了相同的遗物，结果怎样？</summary>
 <p>这些局里，胜场从 1,097 增至 1,460，占第 200 轮净增 418 胜中的 363 胜。另 187 局在固定后续策略后，<a href="../experiments/terminal_10m/f9_gamma1/neow.md">通关率差值的 95% 置信区间</a>为 −6.95 至 +6.95 个百分点。胜场相同还不足以判定两套选法等效。</p>
 </details>
-<p>最后，我们让 v10 第 400 轮也去打了一次难度10。和第七章一样，关闭搜索，用同样的 1,000 个开局。v8.5 当时赢了 3 局，<a href="../experiments/terminal_10m/f10_limit/results.json">v10 赢了 45 局</a>。两次评测的模拟器版本有过更新，这里只比较各自的成绩。</p>
-<p>这次有 282 局打赢了第一个 Boss。也就是说，仍有 237 局倒在第二场。模型在难度0练了这么久，从来没有一局需要它在打赢最后一个 Boss 之后，还得给下一场留点什么。</p>
-<h2 id="story-ascensions">十　从 A0 到 A10，用一个模型练十一档难度</h2>
-<p>在 A9，打赢第三幕的第一个 Boss 就通关了。在 A10，同一场战斗打完，剩下多少血、手里还有几瓶药，会直接影响下一场的胜算。第七章里，v8.5 在 A10 打赢了 84 场这样的首战，最后只有 3 局通关。</p>
+<h2 id="story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</h2>
+<h3 id="story-f8-ascension">只练过难度0，能打到哪一级？</h3>
+<p>我们先让 v8.5 第 100 轮挑战全部十一档难度。每档用同样的 1,000 个开局，不开搜索，也不更新参数。前两档就有个意外。难度0赢了 610 局，难度1多了精英，反而赢了 649 局。</p>
+<p>到了难度10，有 84 局打赢了第三幕的第一个 Boss。按难度9的规则，到这里就通关了。可难度10还有第二个 Boss。带着上一场剩下的血量和药水，<strong class="ms-contrast">84 局里只有 3 局又赢了一场。</strong></p>
+<details><summary>展开十一档难度的成绩，看看败局集中在哪一幕</summary>
+<div class="table"><table>
+<tr><th>难度</th><th>进入第三幕</th><th>进入第三幕<br>首场 Boss 战</th><th>通关</th><th>通关率</th></tr>
+<tr><td>难度0</td><td>915</td><td>899</td><td>610</td><td>61.0%</td></tr>
+<tr><td>难度1</td><td>899</td><td>882</td><td>649</td><td>64.9%</td></tr>
+<tr><td>难度2</td><td>873</td><td>852</td><td>573</td><td>57.3%</td></tr>
+<tr><td>难度3</td><td>849</td><td>813</td><td>533</td><td>53.3%</td></tr>
+<tr><td>难度4</td><td>829</td><td>792</td><td>457</td><td>45.7%</td></tr>
+<tr><td>难度5</td><td>775</td><td>725</td><td>412</td><td>41.2%</td></tr>
+<tr><td>难度6</td><td>775</td><td>727</td><td>418</td><td>41.8%</td></tr>
+<tr><td>难度7</td><td>760</td><td>703</td><td>362</td><td>36.2%</td></tr>
+<tr><td>难度8</td><td>635</td><td>554</td><td>242</td><td>24.2%</td></tr>
+<tr><td>难度9</td><td>351</td><td>274</td><td>84</td><td>8.4%</td></tr>
+<tr><td>难度10</td><td>351</td><td>274</td><td>3</td><td>0.3%</td></tr>
+</table></div>
+<p>每档都用同一批 1,000 个开局，达到步数上限也计入总局数。这里难度0的 61.0% 和第五章的 58.42% 来自两批不同的开局。</p>
+</details>
+<p>后来我们让 v10 第 400 轮也打了同一批开局。同样关闭搜索，难度10有 282 局赢下首战，<a href="../experiments/terminal_10m/f10_limit/results.json">45 局通关</a>。两次评测的模拟器版本有过更新。即使只看 v10，仍有 237 局倒在第二场。</p>
 <p>这给训练提出了一个具体问题。即使眼前的敌人、手牌和血量完全一样，模型也需要知道，打完这一场还有没有下一场。全局模型 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
 <h3 id="story-ascension-rules">每升一级，游戏增加了什么</h3>
 <p>游戏把难度称为「进阶」（Ascension），简写为 A。A0 是基础规则。进阶效果逐级累加，表里每一行只列这一级新加的变化。例如到了 A6，敌人和宝箱掉落的金币已经从 A3 开始减少了，这时商人又提高了删牌价格。</p>
@@ -1232,7 +1173,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </table></div>
 <p>以商店为例，在 A5，前两次删牌分别要花 75 和 100 金币，A6 变成 100 和 150 金币。整局删两次牌，开销从 175 涨到 250。到了 A7，精英战奖励里每张牌的基础稀有概率又从 10% 降到了 5%。实际抽到稀有牌的概率还会随之前的奖励变化。</p>
 <p>A8 和 A9 的区别可以用下水道蚌来说明。在 A7，它有 56 点生命和 8 层覆甲，开场的「喷射」打 10 点伤害。A8 把生命提高到 58 点、覆甲加到 9 层，第一击仍打 10 点。A9 保留这两项变化，再把第一击提高到 11 点。</p>
-<p>在<a href="#story-f8-ascension">第七章的 1,000 个固定开局</a>里，v8.5 从 A8 升到 A9，进入第三幕的局数从 635 降到 351。再从 A9 升到 A10，两档都有 351 局进入第三幕，差距出现在最后。要判断训练有没有改善 A9 的成绩，可以先看有多少局能通过前两幕。到了 A10，还得单独统计打赢首战后有多少局能再赢一场。</p>
+<p>在<a href="#story-f8-ascension">前面的 1,000 个固定开局</a>里，v8.5 从 A8 升到 A9，进入第三幕的局数从 635 降到 351。再从 A9 升到 A10，两档都有 351 局进入第三幕，差距出现在最后。要判断训练有没有改善 A9 的成绩，可以先看有多少局能通过前两幕。到了 A10，还得单独统计打赢首战后有多少局能再赢一场。</p>
 <h3 id="story-ascension-input">累积掩码：每升一级，只多加一个向量</h3>
 <p>A4 把药水栏从三格减到两格。升到 A5，开局多了一张诅咒牌，药水栏仍然只有两格。游戏规则逐级累加，v11 也按这个顺序构造难度表示。</p>
 <p>编码器在整局状态后面加了一个十位的<strong class="ms-key">累积掩码</strong>。从左到右，每一位记录对应的进阶规则是否生效。到了第几级，前几位就填 1，其余填 0。模型的输入投影层为每一位学习一个向量，记作 Δ₁ 到 Δ₁₀。掩码中哪一位是 1，就把对应的向量加到整局状态的表示上。</p>
@@ -1246,7 +1187,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>A10</td><td><code>1111111111</code></td><td>A9 的难度向量 + Δ₁₀</td></tr>
 </table></div>
 <p>以第四位为例，A4 到 A10 的对局都会用到 Δ₄，也都能在训练中更新它。这样，模型不必为七档难度分别从头学习药水栏减少带来的影响。到了 A10，前九个向量继续沿用，只有 Δ₁₀ 专门由 A10 的对局学习。</p>
-<p>这种表示把规则的累积关系写进了模型。至于每条规则对胜算有什么影响，仍要从对局里学。第七章里，v8.5 在 A1 遇到更多精英，反而比 A0 多赢了 39 局。掩码并不要求模型每升一级就把胜率估得更低。</p>
+<p>这种表示把规则的累积关系写进了模型。至于每条规则对胜算有什么影响，仍要从对局里学。前面的零样本测试里，v8.5 在 A1 遇到更多精英，反而比 A0 多赢了 39 局。掩码并不要求模型每升一级就把胜率估得更低。</p>
 <p>迁移时，原有参数和优化器的历史记录照原样保留，<strong class="ms-key">新增十列的权重和优化器记录全部从零开始</strong>。所以在第一次更新前，单独改变累积掩码不会改变模型的判断。游戏规则已经生效，模型仍然能从当前血量、药水栏和敌人意图中看到它们造成的变化。</p>
 <h3 id="story-ascension-mix">每轮 512 局怎么分</h3>
 <p>v11 让同一个模型混合练习 A0 到 A10。<a href="../experiments/terminal_10m/f11_mix/ascension.py">每轮拿出一半局数</a>均分给十一档，保证每档都有练习机会。另一半参考最近十轮的分档通关率，优先分给胜负比较接近的难度，同时给高进阶更大的权重。</p>
@@ -1254,15 +1195,15 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>具体地说，难度为 <em>a</em>、估计通关率为 <em>p</em> 时，第二部分按 <strong>(1 + a/5) × √(p × (1 − p))</strong> 的比例分配。估计通关率时，各档都先补一胜一负。胜率相同时，A10 在这部分的权重是 A0 的三倍。难度相同时，胜率越接近一半，权重越大。</p>
 <h3 id="story-ascension-eval">把专项训练的进步和搜索的收益分开测</h3>
 <p>假如下一轮分到了更多 A10，就算每一档的通关率都没变，合在一起的胜率也可能下降。为此，我们保留了两套独立评测。</p>
-<p><strong>先测只练过 A0 的 v10 能打到哪里。</strong><a href="../experiments/terminal_10m/f10_limit/README.md">固定第 400 轮权重</a>，沿用 v8.5 的 1,000 个开局，在每档分别测试直接出牌和最终战搜索。两组共用到达第三幕 Boss 前的全部选择。搜索沿用第七章的预算，A10 两场都可以触发。这样能测出同一份权重在最终战多算几步的收益。模拟器已经修正了搜索分支中的洗牌抽牌计数，跨版本比较还要考虑这项差异。</p>
+<p><strong>先测只练过 A0 的 v10 能打到哪里。</strong><a href="../experiments/terminal_10m/f10_limit/README.md">固定第 400 轮权重</a>，沿用 v8.5 的 1,000 个开局，在每档分别测试直接出牌和最终战搜索。两组共用到达第三幕 Boss 前的全部选择。和 v8 一样，只有当首选概率低于 90% 且次选概率高于万分之一时，才比较前两个动作。每个动作都用同样的四组随机条件，最多往前试八步。A10 的两场 Boss 战都可以触发搜索。这样能测出同一份权重在最终战多算几步的收益。模拟器已经修正了搜索分支中的洗牌抽牌计数，跨版本比较还要考虑这项差异。</p>
 <p><strong>再测混合训练本身带来了多少进步。</strong><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
-<p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。第七章的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
-<h2 id="story-next">十一　后续优化方向</h2>
+<p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。v8.5 的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
+<h2 id="story-next">十　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮全局模型 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
 <h3 id="story-subject">实验体占最终战败局的一半，值得优先练吗？</h3>
-<p>回到第七章原版 v8 第 52 轮的 2,000 局评测。三个最终 Boss 出现的次数相近，但直接出牌时，模型在 580 场实验体战斗中只赢了 238 场。最终战共输掉 683 场，其中 342 场输给了实验体。</p>
+<p>我们另用原版 v8 第 52 轮打了 2,000 局。三个最终 Boss 出现的次数相近，但直接出牌时，模型在 580 场实验体战斗中只赢了 238 场。最终战共输掉 683 场，其中 342 场输给了实验体。</p>
 <div class="table"><table>
 <tr><th>最终 Boss</th><th>进战场次</th><th>直接出牌</th><th>使用搜索</th><th>净增胜场</th></tr>
 <tr><td>实验体</td><td>580</td><td>41.03%</td><td>44.14%</td><td>18</td></tr>
@@ -1293,12 +1234,12 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>铁甲战士打完一场普通战，靠初始遗物就能回一点血。换个没有这件遗物的角色，同样是挨一下换来提前一回合结束战斗，代价就变了。可敌人下一回合要打几次、地图上哪条路能走到营火，这些信息每个角色都用得上。</p>
 <p>下一步要比较两种方案。<strong class="ms-key">每个角色单独训练一个模型</strong>，或者<strong class="ms-key">共用一个模型，给每个角色加一个专门处理卡牌和独有机制的模块</strong>。给新角色同样多的训练局数，看哪种方案起步更快、最后通关率更高。共享模型还要让铁甲战士重打原来的测试集，检查学新角色时有没有忘掉旧打法。</p>
 <h3 id="story-next-difficulty">双 Boss 首战该给第二场留多少资源？</h3>
-<p>第十章的整局评测能统计多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
+<p>第九章的整局评测能统计多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
 <p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">全局模型 v8 版本对照、搜索与进阶评测数据</a></p>
-<p><a href="training-notes/2026-12-20-f8-followups.md">第七、八、十一章的 v8 实验记录与版本索引</a></p>
+<p><a href="training-notes/2026-12-20-f8-followups.md">第五、七、九、十章的 v8 实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
 <div class="kicker">开发日志　/　2026.12.19　·　v6 R87</div>
@@ -1518,7 +1459,7 @@ function setupLab(){
 for(const a of document.querySelectorAll('a[data-route]'))a.setAttribute('href',a.dataset.route);
 const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const frame=byId('report'), reader=byId('reader');
-const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
+const chapters=new Map([...document.querySelectorAll('#story :is(h2,h3,h4,p#story-timing,#story-f8-results,#story-search-budget,#story-f9-distillation,#story-boss-search,#story-why,#story-simulator,#story-search)[id]')].map(h=>['#'+h.id,h]));
 chapters.set('#story-f5-resume',chapters.get('#story-f5-results'));
 // Keep links to deferred sections pointing to the relevant F8 experiments.
 for(const id of ['story-training-mix','story-distill-results','story-mix-controls']) chapters.set('#'+id,byId('story-search-budget'));
