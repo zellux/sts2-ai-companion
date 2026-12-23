@@ -18,6 +18,9 @@ nav .home{font-weight:650;color:var(--ink);margin-bottom:10px}
 nav [aria-current],nav a:hover{background:#e9f1ea;color:#104e41;border-color:var(--accent)}
 nav .minor{font-size:13px;padding:6px 8px 6px 42px}
 #mode{margin:16px 12px;border:1px solid #b6cbc1;border-radius:20px;padding:5px 14px}
+article details{margin:1em 0;color:var(--muted);font-size:.94em}
+article summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}
+article details[open]{border-left:2px solid var(--line);padding-left:14px;color:var(--ink)}
 article{min-width:0;padding:55px 0 16vh;overflow-wrap:anywhere}
 article,article :is(h2,h3,h4,[id]){scroll-margin-top:82px}
 h1,h2{font-family:Georgia,"Songti SC",serif;line-height:1.45;letter-spacing:-.025em}
