@@ -262,8 +262,26 @@ class TrainingBatch:
 def probe_kl(model, probes, *, bf16: bool = False) -> float:
     """Mean KL(old || current) across the probe states, summing all legal actions."""
     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=bf16):
-        terms = [torch.distributions.kl_divergence(old, model(obs)[0]) for obs, old in probes]
+        pairs = [(old, model(obs)[0], obs["action"].mask) for obs, old in probes]
+        terms = [torch.distributions.kl_divergence(old, new) for old, new, mask in pairs]
     result = torch.cat(terms).mean().item()
+    if result == float("inf"):
+        # Categorical KL treats softmax underflow as a loss of support.
+        for i, (old, new, mask) in enumerate(pairs):
+            bad = terms[i].isposinf()
+            if not bad.any():
+                continue
+            for logits in (old.logits, new.logits):
+                if not logits[mask].isfinite().all() or not logits[~mask].isneginf().all():
+                    raise RuntimeError("invalid policy support")
+            lost = (old.probs > 0) & (new.probs == 0) & mask
+            if not torch.equal(lost.any(-1), bad):
+                raise RuntimeError("unexplained infinite policy KL")
+            a, b = (x.logits[bad].double().log_softmax(-1) for x in (old, new))
+            delta = a.masked_fill(~mask[bad], 0) - b.masked_fill(~mask[bad], 0)
+            stable = (a.exp() * delta).sum(-1)
+            terms[i][bad] = stable.to(terms[i])
+        result = torch.cat(terms).mean().item()
     if not np.isfinite(result):
         raise RuntimeError("nonfinite policy KL")
     return max(0.0, result)
@@ -413,6 +431,7 @@ class MultiHeadTrainingBatch:
     masks: np.ndarray
     act3_boss_steps: int
     trace_metrics: dict | None = None
+    groups: np.ndarray | None = None
 
     @classmethod
     def build(
@@ -425,6 +444,7 @@ class MultiHeadTrainingBatch:
         gae_lambda: float = 0.95,
         victory_long_lambda: float | None = None,
         victory_long_weight: float = 0.0,
+        episode_groups: list[int] | None = None,
     ) -> MultiHeadTrainingBatch:
         dual = victory_long_lambda is not None
         if (dual and (num_heads != 5 or not gae_lambda < victory_long_lambda <= 1
@@ -433,6 +453,8 @@ class MultiHeadTrainingBatch:
         long_chunks = []
         if len(episodes) != len(progresses):
             raise ValueError("episodes and progresses must have equal length")
+        if episode_groups is not None and len(episode_groups) != len(episodes):
+            raise ValueError("episodes and episode_groups must have equal length")
         if not 0.0 < gamma <= 1.0 or not 0.0 <= gae_lambda <= 1.0:
             raise ValueError("gamma must be in (0, 1] and gae_lambda in [0, 1]")
         obs_all: list[Observation] = []
@@ -442,9 +464,10 @@ class MultiHeadTrainingBatch:
         ret_chunks: list[np.ndarray] = []
         adv_chunks: list[np.ndarray] = []
         mask_chunks: list[np.ndarray] = []
+        group_chunks: list[np.ndarray] = []
         act3_boss_steps = 0
 
-        for ep, prog in zip(episodes, progresses, strict=True):
+        for ep_idx, (ep, prog) in enumerate(zip(episodes, progresses, strict=True)):
             length = len(ep.choices)
             if length == 0:
                 continue
@@ -500,7 +523,7 @@ class MultiHeadTrainingBatch:
             if num_heads >= 5 and prog.milestone_hits[3] is not None:
                 arr_step = prog.milestone_hits[3]
                 if arr_step < length:
-                    act3_boss_steps += int(ep_mask[arr_step:, 4].sum())
+                    act3_boss_steps += int(ep_mask[arr_step:, -1].sum())
 
             keep_idx = np.flatnonzero(keep)
             obs_all.extend(ep.observations[i] for i in keep_idx.tolist())
@@ -510,6 +533,8 @@ class MultiHeadTrainingBatch:
             ret_chunks.append(ep_returns[keep_idx])
             adv_chunks.append(ep_adv[keep_idx])
             mask_chunks.append(ep_mask[keep_idx])
+            if episode_groups is not None:
+                group_chunks.append(np.full(len(keep_idx), episode_groups[ep_idx], dtype=np.int32))
             if dual:
                 long_chunks.append(ep_long[ep_mask[:, 4]])
 
@@ -518,6 +543,7 @@ class MultiHeadTrainingBatch:
                 [], np.empty(0, np.int64), np.empty(0, np.float32),
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), np.float32),
                 np.empty((0, num_heads), np.float32), np.empty((0, num_heads), bool), 0,
+                groups=np.empty(0, np.int32) if episode_groups is not None else None,
             )
         advantages = np.concatenate(adv_chunks)
         masks = np.concatenate(mask_chunks)
@@ -537,6 +563,7 @@ class MultiHeadTrainingBatch:
             advantages=advantages,
             masks=masks,
             act3_boss_steps=act3_boss_steps,
+            groups=np.concatenate(group_chunks) if episode_groups is not None else None,
         )
 
 
@@ -582,6 +609,10 @@ def update_multihead(
     head_ev: list[float] = []
     head_valid_steps: list[int] = []
     norm_adv = np.zeros_like(data.advantages, dtype=np.float32)
+    groups = data.groups
+    if groups is not None and len(groups) != size:
+        raise ValueError(f"groups length {len(groups)} does not match batch size {size}")
+    unique_groups = np.unique(groups) if groups is not None else None
     for k in range(num_heads):
         valid = data.masks[:, k]
         count = int(valid.sum())
@@ -593,10 +624,20 @@ def update_multihead(
         v_k = data.old_values[valid, k]
         var_y = float(np.var(y_k))
         head_ev.append(float(1.0 - np.var(y_k - v_k) / var_y) if var_y > 1e-12 else 0.0)
-        a_k = data.advantages[valid, k]
-        std_k = float(a_k.std())
-        if std_k > 1e-8:
-            norm_adv[valid, k] = (a_k - float(a_k.mean())) / std_k
+        if unique_groups is None:
+            a_k = data.advantages[valid, k]
+            std_k = float(a_k.std())
+            if std_k > 1e-8:
+                norm_adv[valid, k] = (a_k - float(a_k.mean())) / std_k
+        else:
+            for g in unique_groups:
+                sel = valid & (groups == g)
+                if int(sel.sum()) < 2:
+                    continue
+                a_g = data.advantages[sel, k]
+                std_g = float(a_g.std())
+                if std_g > 1e-8:
+                    norm_adv[sel, k] = (a_g - float(a_g.mean())) / std_g
 
     # Aggregate active (unachieved) milestone advantages per step with adaptive weights.
     w = np.asarray(head_weights, dtype=np.float32)

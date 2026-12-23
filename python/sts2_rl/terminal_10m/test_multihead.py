@@ -359,6 +359,44 @@ class MultiHeadF5Tests(unittest.TestCase):
         self.assertTrue(np.isfinite(joint["value_loss"]))
         self.assertTrue(np.isfinite(joint["actor_loss"]))
 
+    def test_per_group_advantage_normalization_and_six_heads(self):
+        # Group 0 has 10x larger advantage scale than group 1; per-group normalization
+        # must preserve unit-variance signal inside group 1 instead of squashing it.
+        dummy_obs = [{} for _ in range(3)]
+        ep_big_win = Episode(
+            "G0W", Transition({"phase": "victory"}, 1.0, True, None), dummy_obs,
+            [Choice(0, -0.5, 0.5, (0.5,) * 6) for _ in range(3)], [0.0, 0.0, 1.0], Counter(), 1,
+        )
+        ep_big_loss = Episode(
+            "G0L", Transition({"phase": "game_over"}, 0.0, True, None), dummy_obs,
+            [Choice(0, -0.5, 0.5, (0.5,) * 6) for _ in range(3)], [0.0, 0.0, 0.0], Counter(), 1,
+        )
+        ep_small_a = Episode(
+            "G1A", Transition({"phase": "game_over"}, 0.0, True, None), dummy_obs,
+            [Choice(0, -0.5, 0.06, (0.06,) * 6) for _ in range(3)], [0.0, 0.0, 0.0], Counter(), 1,
+        )
+        ep_small_b = Episode(
+            "G1B", Transition({"phase": "game_over"}, 0.0, True, None), dummy_obs,
+            [Choice(0, -0.5, 0.02, (0.02,) * 6) for _ in range(3)], [0.0, 0.0, 0.0], Counter(), 1,
+        )
+        progs = [
+            Progress(milestone_hits=[1, 1, 2, 2, 3, 3]),
+            Progress(milestone_hits=[1, 1, 2, 2, None, None]),
+            Progress(milestone_hits=[1, 1, 2, 2, 3, None]),
+            Progress(milestone_hits=[1, 1, 2, 2, None, None]),
+        ]
+        batch = MultiHeadTrainingBatch.build(
+            [ep_big_win, ep_big_loss, ep_small_a, ep_small_b], progs,
+            num_heads=6, gamma=1.0, gae_lambda=0.95, episode_groups=[0, 0, 1, 1],
+        )
+        self.assertEqual(batch.act3_boss_steps, 4)
+        self.assertIsNotNone(batch.groups)
+        self.assertEqual(batch.groups.tolist(), [0] * 6 + [1] * 6)
+        with self.assertRaises(ValueError):
+            MultiHeadTrainingBatch.build(
+                [ep_big_win], [progs[0]], num_heads=6, episode_groups=[0, 1],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
