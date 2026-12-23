@@ -119,10 +119,11 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>最初，我把游戏交给两个模型。一个负责战斗中怎么出牌，另一个负责选路、组牌、购物和营火决策。下文把这套组合称为<strong class="ms-key">分立模型</strong>。早期训练时，我分别给两个模型设计奖励，规定战斗中多掉一点血扣多少分，在营火升级一张牌加多少分。</p>
 <p>后来，我试着用同一个网络从第一层打到最后一战，称它为<strong class="ms-key">全局模型</strong>。我想让它从整局的结果中学会，第一幕多掉 10 点血换一件遗物，究竟值不值。最初我让它模仿分立模型，转到强化学习时却得花不少工夫才能让它记住原来的打法。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
-<p>用<strong class="ms-key">铁甲战士（Ironclad）</strong>打难度0，训练到第 400 轮的全局模型 v10 在 1,000 局里赢了 <strong class="ms-result">858 局</strong>。只在第三幕 Boss 战开搜索，又多赢了 14 局，通关率从 <strong>85.8% 升到 87.2%</strong>。</p>
-<p>最早的分立模型练到最后，不开搜索能打赢 23.3% 的对局。全局模型到 v5 第 1,000 轮左右才追上来。后来进步最大的一段，出现在我们把胜利奖励的折扣取消之后。</p>
-<figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
-<title id="overview-title">难度0整局通关率（无搜索）</title><desc id="overview-desc">分立模型 v21 通关率 23.3%。全局模型 v8.5 为 58.42%，v9 为 59.95%，v10 第 400 轮为 85.8%。</desc><g font-family="system-ui,sans-serif">
+<p>用<strong class="ms-key">铁甲战士（Ironclad）</strong>打难度0，全局模型 v10 第 400 轮不开搜索能赢 <strong class="ms-result">85.8%</strong>。只在第三幕 Boss 战开搜索，1,000 局里从 858 胜提高到 872 胜，通关率到了 <strong class="ms-result">87.2%</strong>。</p>
+<p>分立模型的搜索范围更广。<a href="#story-f5-results">分立模型 v21</a> 在 600 局里直接出牌赢了 140 局（23.3%）。所有 Boss 战都开搜索，赢了 182 局（30.3%）。精英战也开，赢了 192 局（<strong style="color:#b05023">32.0%</strong>）。</p>
+<p>两套模型用的地图不同，开搜索的时机也不同。要看模型自己学到了什么，我们把搜索关掉，再看每一版的通关率。</p>
+<figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 620" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
+<title id="overview-title">难度0无搜索训练曲线与开启搜索后的通关率</title><desc id="overview-desc">分立模型 v21 无搜索 23.3%，精英战和 Boss 战搜索 32.0%。全局模型 v8.5 为 58.42%，v9 为 59.95%，v10 第 400 轮无搜索 85.8%，最终战搜索 87.2%。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="26" fill="#183f36" text-anchor="start" font-size="24" font-weight="700">难度0 · 无搜索</text>
 <text x="408" y="26" fill="#b05023" text-anchor="start" font-size="21" font-weight="700">分立模型</text>
 <text x="665" y="26" fill="#087460" text-anchor="end" font-size="21" font-weight="700">全局模型</text>
@@ -181,6 +182,19 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="579" y="89" fill="#087460" text-anchor="middle" font-size="21" font-weight="700">v10 · 85.8%</text>
 <text x="65" y="446" fill="#526c64" text-anchor="start" font-size="21" font-weight="500">早期实验</text>
 <text x="665" y="446" fill="#526c64" text-anchor="end" font-size="21" font-weight="500">训练进程 →</text>
+<rect x="2" y="464" width="676" height="151" rx="10" fill="#edf2ee"/>
+<text x="18" y="498" fill="#526c64" text-anchor="start" font-size="22" font-weight="600">难度0</text>
+<text x="253" y="498" fill="#526c64" text-anchor="middle" font-size="22" font-weight="600">无搜索</text>
+<text x="385" y="498" fill="#526c64" text-anchor="middle" font-size="22" font-weight="600">开搜索</text>
+<text x="656" y="498" fill="#526c64" text-anchor="end" font-size="22" font-weight="600">搜索范围</text>
+<text x="18" y="546" fill="#b05023" text-anchor="start" font-size="22" font-weight="600">分立模型 v21</text>
+<text x="253" y="546" fill="#b05023" text-anchor="middle" font-size="22" font-weight="600">23.3%</text>
+<text x="385" y="546" fill="#b05023" text-anchor="middle" font-size="22" font-weight="600">32.0%</text>
+<text x="656" y="546" fill="#b05023" text-anchor="end" font-size="22" font-weight="600">精英战和 Boss 战</text>
+<text x="18" y="593" fill="#087460" text-anchor="start" font-size="22" font-weight="600">全局模型 v10</text>
+<text x="253" y="593" fill="#087460" text-anchor="middle" font-size="22" font-weight="600">85.8%</text>
+<text x="385" y="593" fill="#087460" text-anchor="middle" font-size="22" font-weight="600">87.2%</text>
+<text x="656" y="593" fill="#087460" text-anchor="end" font-size="22" font-weight="600">第三幕 Boss 战</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验先后排列，间距不代表训练时长。全局模型 v5 早期每次测 96 局，v5 第 1,800 轮到 v8.5 每次测 4,096 局，v9 和 v10 前 300 轮每次约 2,000 局。最后一点是 v10 第 400 轮在另一批 1,000 个开局上的成绩。</figcaption></figure>
 <p>把开局固定下来，能看得更清楚。同样的 2,000 局，v8.5 赢了 1,109 局（55.45%），<a href="#story-exploration">v9 增加探索</a>后赢了 1,199 局（59.95%），<a href="#story-gamma">v10 把 γ 调到 1</a>，再练 300 轮，赢了 1,703 局（85.15%）。</p>
 <p>到 v10 为止，模型只练过难度0（A0）。如果直接让它去打从没练过的 A1 到 A10，能走多远？我们固定 v10 第 400 轮的模型，不再更新参数。这就是<a href="#story-f10-limit">第九章的零样本测试（zero-shot）</a>。</p>
