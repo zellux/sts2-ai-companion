@@ -1330,6 +1330,17 @@ fn observe_run(sess: &RunSession) -> Result<Value, String> {
         })
         .collect();
 
+    let has_second_boss = s.map.second_boss().is_some();
+    let on_second_boss = s
+        .map
+        .second_boss()
+        .is_some_and(|p| s.coord() == Some(p.coord));
+    let public_boss_id = if on_second_boss {
+        s.act().second_boss.map_or(s.act().boss.id, |b| b.id)
+    } else {
+        s.act().boss.id
+    };
+
     let mut out = json!({
         "protocol_version": RUN_PROTOCOL_VERSION,
         "game_version": GAME_VERSION,
@@ -1339,7 +1350,10 @@ fn observe_run(sess: &RunSession) -> Result<Value, String> {
         "ascension": s.ascension,
         "act_index": s.act_index,
         "act_id": s.act().act.id,
-        "boss_id": s.act().boss.id,
+        "boss_id": public_boss_id,
+        "boss_encounters_visited": s.act().boss_encounters_visited,
+        "has_second_boss": has_second_boss,
+        "on_second_boss": on_second_boss,
         "act_floor": s.act_floor,
         "total_floor": s.total_floor(),
         "hp": s.hp,
