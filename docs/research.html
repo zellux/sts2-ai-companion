@@ -119,7 +119,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>真正动手做的时候，我绕了些弯路。最初为了做个对照，我把战斗和选路组牌分给两个模型，分别设计奖励。后来想<strong class="ms-key">用一个模型打完整局</strong>，就先让它模仿这两个模型。结果转到强化学习时，光是让它别忘掉已经学会的打法，就得额外花不少工夫。于是我又试了试从零开始训练。</p>
 <h2 class="overview-heading" id="story-results">目前的结果</h2>
 <p><a href="#story-gamma">端到端 v10 第 300 轮</a>在难度0关闭搜索，在 2,000 局中通关 1,703 局（<strong class="ms-result">85.15%</strong>）。下图回顾到 v8.5 为止的训练过程。第八章用另一批固定开局比较 v9 和 v10。</p>
-<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，训练难度一直是 0。下面这张图里，橙线是分开练出牌和组牌的<strong style="color:#b05023">双模型</strong>，绿线是用一个模型打完整局的<strong class="ms-key">端到端模型</strong>。两条路线有一段时间在同时训练。</p>
+<p>目前只练了<strong class="ms-key">铁甲战士（Ironclad）</strong>，端到端 v10 及之前的版本只练难度0。<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。下面这张图里，橙线是分开练出牌和组牌的<strong style="color:#b05023">双模型</strong>，绿线是用一个模型打完整局的<strong class="ms-key">端到端模型</strong>。两条路线有一段时间在同时训练。</p>
 <figure id="story-overview" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 477" style="display:block;width:100%;height:auto" role="img" aria-labelledby="overview-title overview-desc">
 <title id="overview-title">两条训练路线的整局通关率（难度0，无搜索）</title><desc id="overview-desc">双模型在宏观搜索蒸馏后升至约 23%。端到端 v5 从第 20 轮的 4.2% 升到第 1,060 轮的 30.2%，此后所列评测点均高于双模型 v21 的 23.3%。端到端 v8.5 第 100 轮达到 58.42%。横轴按实验阶段排列，间距不代表时长。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="28" fill="#183f36" text-anchor="start" font-size="26" font-weight="700">整局通关率</text>
@@ -182,7 +182,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="662" y="454" fill="#526c64" text-anchor="end" font-size="20" font-weight="500">端到端继续训练 →</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验阶段排列，间距不代表时长。双模型取 v17 蒸馏前后、v18 和 v21 的评测。端到端从 v5 第 20 轮画起，早期每点 96 局，从第 1,800 轮起每点 4,096 局。两条路线用的开局不同，交点只表示大致趋势。</figcaption></figure>
 <p>双模型进展快一些，最后一版不开搜索能打通 23.3% 的对局。端到端模型练到 v5 的第 1,000 轮左右才赶上来。后面又改了几版，在同一批 4,096 个开局上，成绩最好的是 v8.5 第 100 轮，通关了 2,393 局（<strong class="ms-key">58.42%</strong>）。</p>
-<p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。后文提到的零样本测试（zero-shot）指的就是这次实验。</p>
+<p>我又拿这个版本把游戏里的 11 档难度都跑了一遍，每档 1,000 局。<strong class="ms-key">难度1到难度10，模型之前都没练过</strong>，测试期间也没有更新参数。下文把这种测试称为零样本测试（zero-shot）。</p>
 <figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 466" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
 <title id="challenge-title">端到端 v8.5 零样本挑战（无搜索）</title><desc id="challenge-desc">难度0通关610局，难度1通关649局，难度2通关573局，难度3通关533局，难度4通关457局，难度5通关412局，难度6通关418局，难度7通关362局，难度8通关242局，难度9通关84局，难度10通关3局。各难度均为 1,000 局。</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="27" fill="#183f36" text-anchor="start" font-size="25" font-weight="700">各难度整局通关率</text>
@@ -244,6 +244,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <tr><td>端到端 v2–v8</td><td>F2–F8</td></tr>
 <tr><td>端到端 v8.4、v8.5</td><td>F8 v4、F8 v5</td></tr>
 <tr><td>端到端 v9、v10</td><td>F9 低频探索、F10 γ = 1</td></tr>
+<tr><td>端到端 v11</td><td>F11 混合进阶训练</td></tr>
 </table></div>
 <p>双模型的迭代编号加 6 就是文中的版本号。例如，迭代 9 对应双模型 v15。端到端 v8.4 和 v8.5 的小数点后是输入格式的版本号。原版 v8 沿用第 3 版输入，<a href="#story-f8-inputs">第五章</a>列出了五版输入的对应关系。</p>
 </details>
@@ -257,7 +258,8 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <li><a href="#story-logits">六　从玩家角度理解模型的进化</a></li>
 <li><a href="#story-after-f8">七　端到端 v8 的搜索效果与高难度零样本挑战</a></li>
 <li><a href="#story-gamma">八　从 v8 到 v10，几百步后的胜利值多少？</a></li>
-<li><a href="#story-next">九　后续优化方向</a></li>
+<li><a href="#story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</a></li>
+<li><a href="#story-next">十　后续优化方向</a></li>
 </ol>
 <h2 id="story-reward">一　双模型与人工奖励</h2>
 <div class="milestones" id="dual-gains">
@@ -1112,7 +1114,42 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>这次复测用的是 v10 第 200 轮。与 v9 相比，它在 2,000 局里多赢了 418 局。两版看到的开局三选一完全相同，其中 1,813 局连选的遗物都一样。仅在这些开局选择相同的对局里，胜场就从 1,097 增加到 1,460，已经占了净增 418 胜中的 363 胜。</p>
 <p>剩下 187 局，两版选了不同的遗物。各自打到底，v9 赢了 102 局，v10 赢了 157 局。我们把这 187 个开局各复制两份，一份拿 v9 选的遗物，一份拿 v10 选的遗物。从下一步起，两份都交给 v10 第 200 轮。</p>
 <p><strong class="ms-result">两组都赢了 157 局。</strong>换成新版的选择，有 21 局由负转胜，也有 21 局由胜转负。开局选什么确实能改变单局结果。固定后续打法后，原先看到的 55 胜差距消失了。<a href="../experiments/terminal_10m/f9_gamma1/neow.md">这 187 对复测</a>的通关率差值的 95% 置信区间仍有 −6.95 至 +6.95 个百分点，样本还不足以判定两套选法等效。</p>
-<h2 id="story-next">九　后续优化方向</h2>
+<h2 id="story-ascensions">九　从 A0 到 A10，用一个模型练十一档难度</h2>
+<p>在 A9，打赢第三幕的第一个 Boss 就通关了。在 A10，同一场战斗打完，剩下多少血、手里还有几瓶药，会直接影响下一场的胜算。第七章里，v8.5 在 A10 打赢了 84 场这样的首战，最后只有 3 局通关。</p>
+<p>这给训练提出了一个具体问题。即使眼前的敌人、手牌和血量完全一样，模型也需要知道，打完这一场还有没有下一场。端到端 v11 从 v10 第 400 轮接着练，第一次把当前难度明确告诉模型，并让它在每轮训练里都打到全部十一档难度。</p>
+<h3 id="story-ascension-rules">每升一级，游戏增加了什么</h3>
+<p>游戏把难度称为「进阶」（Ascension），简写为 A。A0 是基础规则。进阶效果逐级累加，表里每一行只列这一级新加的变化。例如到了 A6，敌人和宝箱掉落的金币已经从 A3 开始减少了，这时商人又提高了删牌价格。</p>
+<div class="table"><table>
+<tr><th>进阶</th><th>游戏内名称</th><th>本级新增规则</th></tr>
+<tr><td>A0</td><td>无进阶</td><td>使用基础规则。</td></tr>
+<tr><td>A1</td><td>精英蜂拥</td><td>地图上出现更多精英。</td></tr>
+<tr><td>A2</td><td>旅途劳顿</td><td>先古之民只回复已损失生命值的 80%。</td></tr>
+<tr><td>A3</td><td>贫穷</td><td>敌人和宝箱掉落的金币减少 25%。</td></tr>
+<tr><td>A4</td><td>收紧腰带</td><td>初始药水栏从 3 格减到 2 格。</td></tr>
+<tr><td>A5</td><td>进阶之灾</td><td>初始牌组多一张诅咒牌。</td></tr>
+<tr><td>A6</td><td>通货膨胀</td><td>商店删牌更贵，涨价幅度也更大。</td></tr>
+<tr><td>A7</td><td>稀缺</td><td>稀有牌和已升级的牌更少出现。</td></tr>
+<tr><td>A8</td><td>强韧敌人</td><td>敌人更难击杀。</td></tr>
+<tr><td>A9</td><td>致命敌人</td><td>敌人的攻击更危险。</td></tr>
+<tr><td>A10</td><td>双重Boss</td><td>第三幕末尾要连续打赢两个 Boss。</td></tr>
+</table></div>
+<p>以商店为例，在 A5，前两次删牌分别要花 75 和 100 金币，A6 变成 100 和 150 金币。整局删两次牌，开销从 175 涨到 250。到了 A7，精英战奖励里每张牌的基础稀有概率又从 10% 降到了 5%。实际抽到稀有牌的概率还会随之前的奖励变化。</p>
+<p>A8 和 A9 的区别可以用下水道蚌来说明。在 A7，它有 56 点生命和 8 层覆甲，开场的「喷射」打 10 点伤害。A8 把生命提高到 58 点、覆甲加到 9 层，第一击仍打 10 点。A9 保留这两项变化，再把第一击提高到 11 点。</p>
+<p>在<a href="#story-f8-ascension">第七章的 1,000 个固定开局</a>里，v8.5 从 A8 升到 A9，进入第三幕的局数从 635 降到 351。再从 A9 升到 A10，两档都有 351 局进入第三幕，差距出现在最后。要判断训练有没有改善 A9 的成绩，可以先看有多少局能通过前两幕。到了 A10，还得单独统计打赢首战后有多少局能再赢一场。</p>
+<h3 id="story-ascension-input">把十条规则分别告诉模型</h3>
+<p>v11 在描述整局状态的输入里增加了十个开关，依次对应 A1 到 A10。A0 全关，A4 打开前四个，A9 只剩最后一个关闭。升到 A10 时，模型收到的难度信息只多了一项，表示第三幕还要再打一场 Boss。</p>
+<p>这样编码，模型在 A10 练习如何用好两格药水栏时，也能更新 A4 到 A9 共用的「收紧腰带」那一列参数。决定下一步怎么走的策略网络和估计胜算的价值网络都能读到这些信息。每次模拟器返回局面，训练程序都会核对实际难度和这局分配到的难度。</p>
+<p>迁移时，原有参数和优化器的历史记录照原样保留，<strong class="ms-key">新增十列的权重和优化器记录全部从零开始</strong>。所以在第一次更新前，单独改变难度开关不会改变模型的判断。游戏规则已经生效，模型仍然能从当前血量、药水栏和敌人意图中看到它们造成的变化。</p>
+<h3 id="story-ascension-mix">每轮 512 局怎么分</h3>
+<p>v11 让同一个模型混合练习 A0 到 A10。<a href="../experiments/terminal_10m/f11_mix/ascension.py">每轮拿出一半局数</a>均分给十一档，保证每档都有练习机会。另一半参考最近十轮的分档通关率，优先分给胜负比较接近的难度，同时给高进阶更大的权重。</p>
+<p>第一轮还没有历史成绩，各档的初始胜率估计都是 50%。按分配公式取整后，A0 分到 35 局，A5 分到 47 局，A10 分到 58 局。之后，如果 A10 几乎每局都输，它在第二部分分到的局数就会减少，第一部分仍然保留。各档局数定下来后，再打乱顺序分给本轮的开局。</p>
+<p>具体地说，难度为 <em>a</em>、估计通关率为 <em>p</em> 时，第二部分按 <strong>(1 + a/5) × √(p × (1 − p))</strong> 的比例分配。估计通关率时，各档都先补一胜一负。胜率相同时，A10 在这部分的权重是 A0 的三倍。难度相同时，胜率越接近一半，权重越大。</p>
+<h3 id="story-ascension-eval">把专项训练的进步和搜索的收益分开测</h3>
+<p>假如下一轮分到了更多 A10，就算每一档的通关率都没变，合在一起的胜率也可能下降。为此，我们保留了两套独立评测。</p>
+<p><strong>先测只练过 A0 的 v10 能打到哪里。</strong><a href="../experiments/terminal_10m/f10_limit/README.md">固定第 400 轮权重</a>，沿用 v8.5 的 1,000 个开局，在每档分别测试直接出牌和最终战搜索。两组共用到达第三幕 Boss 前的全部选择。搜索沿用第七章的预算，A10 两场都可以触发。这样能测出同一份权重在最终战多算几步的收益。模拟器已经修正了搜索分支中的洗牌抽牌计数，跨版本比较还要考虑这项差异。</p>
+<p><strong>再测混合训练本身带来了多少进步。</strong><a href="../experiments/terminal_10m/f11_mix/README.md">v11 在第一次更新前</a>先关闭搜索，打完 704 局，作为第 0 轮的起点。之后每 100 轮测 512 局，其中 A0 打 128 局，A5 打 64 局，A10 打 256 局。剩下 64 局每次轮到两个难度，各打 32 局。四次评测覆盖其余八档。</p>
+<p>例如，v11 第 0 轮在 A10 的 256 个开局里通关了 12 局。复测时，先找出这批开局里原来输、现在赢的有多少，再扣掉原来赢、现在输的局数。这个差值才是同一批开局上新增的胜场。第七章的 3 胜来自另一版模型和另一批 1,000 个开局，不能直接拿来相减。</p>
+<h2 id="story-next">十　后续优化方向</h2>
 <h3 id="story-next-search">搜索能帮端到端 v8.5 连过两个 Boss 吗？</h3>
 <p>在难度10打赢第一个 Boss 的 84 局里，有 81 局输给了第二个。原版 v8 在难度0靠搜索多赢了 77 局。换成 v8.5，面对连续两场战斗，第一场怎么赢也可能影响第二场的结果。</p>
 <p>下一步可以从同一批第一场 Boss 战前的存档出发，分别测试关闭搜索、只在第二场搜索、两场都搜索。三组都统计最终连胜两场的比例，再看第一场打完还剩多少血、多少药水。这样就能检查，提前开启搜索能否为第二场留下更多资源。</p>
@@ -1160,13 +1197,13 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 </figure>
 <p>铁甲战士打完一场普通战，靠初始遗物就能回一点血。换个没有这件遗物的角色，同样是挨一下换来提前一回合结束战斗，代价就变了。可敌人下一回合要打几次、地图上哪条路能走到营火，这些信息每个角色都用得上。</p>
 <p>下一步要比较两种方案。<strong class="ms-key">每个角色单独训练一个模型</strong>，或者<strong class="ms-key">共用一个模型，给每个角色加一个专门处理卡牌和独有机制的模块</strong>。给新角色同样多的训练局数，看哪种方案起步更快、最后通关率更高。共享模型还要让铁甲战士重打原来的测试集，检查学新角色时有没有忘掉旧打法。</p>
-<h3 id="story-next-difficulty">开始练高难度，重点是难度10的双 Boss</h3>
-<p>前面的高难度挑战全程没有训练。接下来会让模型在更高难度下实际打、用这些对局更新参数。先比较逐级提高难度和直接从难度10开练，两组都从同一份铁甲战士模型出发。</p>
-<p>双 Boss 最值得单独练的是第一场快赢的时候。手里有一瓶药，喝掉能少挨一轮攻击，留着又可能帮第二场撑过开局。我们会从第一场战前的存档开始，保留战后的血量和药水，<strong class="ms-key">连赢两场才算通关</strong>。复测时先关闭搜索，既看见到第一个 Boss 后有多少局能连胜，也从第一层重打，和零样本时的 1,000 局 3 胜比较。</p>
+<h3 id="story-next-difficulty">双 Boss 首战该给第二场留多少资源？</h3>
+<p>第九章的整局评测能统计多赢了几局。要进一步判断模型有没有学会为第二场留药，可以从同一批首战存档出发，在首战快结束时，分别尝试立即使用药水和保留药水。随后都由同一个模型接手，保留战后的血量和药水，继续打到整局结束。</p>
+<p>统计时要把第一场就输掉的对局也算进去。留药可能提高第二场的胜率，同时让模型更难打赢第一场。两种选择的得失最终要看从首战开始连赢两场的比例。</p>
 <p><strong class="ms-key">未完待续。</strong></p>
 <!-- end of reading editions -->
 <p><a href="../experiments/terminal_10m/f8_blog_eval.json">端到端 v8 版本对照、搜索与进阶评测数据</a></p>
-<p><a href="training-notes/2026-12-20-f8-followups.md">第七、九章的 v8 实验记录与版本索引</a></p>
+<p><a href="training-notes/2026-12-20-f8-followups.md">第七、十章的 v8 实验记录与版本索引</a></p>
 <p><a href="#story">回到目录</a> · <a href="#early">早期实验与玩家经验</a> · <a href="../experiments/terminal_10m/f5_overnight.html" data-route="#overnight">R1757 的后续观察</a></p>
 <h2 id="story-seven-card">第七张牌才打赢，怎么教会模型出第一张？</h2>
 <div class="kicker">开发日志　/　2026.12.19　·　v6 R87</div>
@@ -1409,7 +1446,7 @@ function navigate(hash=location.hash){
  frame.hidden=!src;
  byId('separate').hidden=!src;
  byId('stamp').hidden=!!src;
- byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　端到端 v6 R87':link.hash==='#story'?'2026.12.22　·　端到端 v5–v10':'2026.12.18　·　端到端 v5 R1757';
+ byId('stamp').textContent=hash==='#story-seven-card'?'2026.12.19　·　端到端 v6 R87':link.hash==='#story'?'2026.12.22　·　端到端 v5–v11':'2026.12.18　·　端到端 v5 R1757';
  if(src){
   frame.title=label;
   frame.src=src;
