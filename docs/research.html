@@ -205,9 +205,9 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="665" y="525" fill="#526c64" text-anchor="end" font-size="20" font-weight="600">训练进程 →</text>
 </g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">横轴按实验先后排列，间距不代表训练时长。虚线只连接做过搜索评测的版本，菱形是实测值。分立模型测了 v8、v14 和 v21（分别为 100、1,000 和 600 局），全局模型测了 v8 第 52 轮、第 180 轮和 v10 第 400 轮（分别为 2,000、2,048 和 1,000 局）。每个菱形和它正下方的圆点用的是同一批开局。</figcaption></figure>
 <p>把开局固定下来，能看得更清楚。同样的 2,000 局，v8.5 赢了 1,109 局（55.45%），<a href="#story-exploration">v9 增加探索</a>后赢了 1,199 局（59.95%），<a href="#story-gamma">v10 把 γ 调到 1</a>，再练 300 轮，赢了 1,703 局（85.15%）。</p>
-<p>到 v10 为止，模型只练过难度0（A0）。如果直接让它去打从没练过的 A1 到 A10，能走多远？我们固定 v10 第 400 轮的模型，不再更新参数。这就是<a href="#story-f10-limit">第九章的零样本测试（zero-shot）</a>。</p>
-<figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 566" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
-<title id="challenge-title">v10 第 400 轮各难度通关率</title><desc id="challenge-desc">每档 1,000 局，无搜索和最终战搜索分别为A0 85.8% 和 87.2%，A1 88.7% 和 89.4%，A2 87.5% 和 88.9%，A3 85.5% 和 85.8%，A4 76.8% 和 79.9%，A5 72.9% 和 75.6%，A6 73.2% 和 75.1%，A7 68.5% 和 71.7%，A8 57.4% 和 58.9%，A9 28.2% 和 29.2%，A10 4.5% 和 5.0%</desc><g font-family="system-ui,sans-serif">
+<p>到 v10 为止，模型只练过难度0（A0）。如果直接让它去打从没练过的 A1 到 A10，能走多远？我们固定 v10 第 400 轮的模型，不再更新参数。这就是<a href="#story-f10-limit">第九章的零样本评测（zero-shot）</a>。</p>
+<figure id="story-challenge" style="margin:24px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 620" style="display:block;width:100%;height:auto" role="img" aria-labelledby="challenge-title challenge-desc">
+<title id="challenge-title">v10 第 400 轮各难度通关率</title><desc id="challenge-desc">A0 是训练难度，A1 到 A10 是零样本评测。每档 1,000 局，无搜索和最终战搜索分别为 A0 85.8% 和 87.2%，A1 88.7% 和 89.4%，A2 87.5% 和 88.9%，A3 85.5% 和 85.8%，A4 76.8% 和 79.9%，A5 72.9% 和 75.6%，A6 73.2% 和 75.1%，A7 68.5% 和 71.7%，A8 57.4% 和 58.9%，A9 28.2% 和 29.2%，A10 4.5% 和 5.0%</desc><g font-family="system-ui,sans-serif">
 <text x="4" y="26" fill="#183f36" text-anchor="start" font-size="23" font-weight="700">v10 · 整局通关率</text>
 <text x="538" y="26" fill="#b05023" text-anchor="end" font-size="21" font-weight="700">无搜索</text>
 <text x="674" y="26" fill="#087460" text-anchor="end" font-size="21" font-weight="700">最终战搜索</text>
@@ -216,6 +216,10 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="538" y="68" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">85.8%</text>
 <rect x="68" y="63" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="63" width="331.36" height="10" rx="2" fill="#087460"/>
 <text x="674" y="68" fill="#087460" text-anchor="end" font-size="23" font-weight="700">87.2%</text>
+<rect x="2" y="88" width="676" height="46" rx="6" fill="#e5f2eb"/>
+<text x="15" y="119" fill="#075d4c" font-size="23" font-weight="700">A1–A10 · 零样本评测（zero-shot）</text>
+<text x="664" y="118" text-anchor="end" fill="#22584b" font-size="21" font-weight="600">模型只练过 A0</text>
+<g transform="translate(0 54)">
 <text x="54" y="115" fill="#183f36" text-anchor="end" font-size="22" font-weight="700">A1</text>
 <rect x="68" y="96" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="96" width="337.06" height="10" rx="2" fill="#b05023"/>
 <text x="538" y="115" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">88.7%</text>
@@ -266,7 +270,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <text x="538" y="538" fill="#b05023" text-anchor="end" font-size="23" font-weight="700">4.5%</text>
 <rect x="68" y="533" width="380" height="10" rx="2" fill="#e5ede8"/><rect x="68" y="533" width="19.00" height="10" rx="2" fill="#087460"/>
 <text x="674" y="538" fill="#087460" text-anchor="end" font-size="23" font-weight="700">5.0%</text>
-</g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">每档 1,000 局。两种打法共用同一批开局，直到第三幕 Boss 战才开始分开打。A10 要连打两个 Boss，两场都可以搜索。</figcaption></figure>
+</g></g></svg><figcaption style="font-size:14px;line-height:1.7;color:#526c64">每档 1,000 局。两种打法共用同一批开局，直到第三幕 Boss 战才开始分开打。A10 要连打两个 Boss，两场都可以搜索。</figcaption></figure>
 <p>不开搜索，A1 的通关率反而比 A0 高了 2.9 个百分点。到了 A8 还能赢一半多，A9 就只剩 28.2%。A10 要连赢两场，开了搜索也只有 5.0% 能通关。接下来，<a href="#story-ascensions">v11 开始混合训练十一档难度</a>。</p>
 
 <details><summary>文章版本号与原始实验编号对照</summary>
@@ -1172,6 +1176,7 @@ body:not(.interactive) nav{position:sticky;top:0;max-height:100vh;align-self:sta
 <p>我们把 v10 停在第 400 轮，每档都打同样的 1,000 个开局。A0 是练过的难度，留作对照。A1 到 A10 都是第一次拿这份模型直接上场，不做任何针对性训练。</p>
 <p>每局打到第三幕 Boss 面前，我们把游戏存下来。一份让模型照常出牌，另一份允许它拿不准时往前试几步。没走到这里就输掉的局，两边都算输。下表算的是<strong>从第一层出发，最后能通关的比例</strong>。</p>
 <div class="table"><table>
+<caption style="text-align:left;padding:10px 12px;background:#e5f2eb;color:#075d4c"><strong>A1–A10 零样本评测（zero-shot）</strong> · A0 是训练难度，作为对照。</caption>
 <tr><th>难度</th><th>无搜索</th><th>最终战搜索</th><th>差值（百分点）</th></tr>
 <tr><td>A0</td><td>85.8%</td><td>87.2%</td><td>+1.4</td></tr>
 <tr><td>A1</td><td>88.7%</td><td>89.4%</td><td>+0.7</td></tr>
