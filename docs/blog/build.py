@@ -122,6 +122,11 @@ def build(private=False, first=1, last=None):
     story = story.split('<!-- end of reading editions -->', 1)[0]
     story = re.sub(r'<details><summary>测试记录与复现方法</summary>.*?</details>', '', story, flags=re.S)
     story = re.sub(r'<a href="(?!https://)[^"]*"[^>]*>(.*?)</a>',r'\1',story,flags=re.S)
+    story = story.replace(
+        '</h1>',
+        '</h1><p><a href="https://github.com/zellux/sts2-ai-companion">在 GitHub 查看项目源码</a></p>',
+        1,
+    )
     headings = list(HEADING.finditer(story))
     last = last or len(headings)
     if not 1 <= first <= last <= len(headings):
